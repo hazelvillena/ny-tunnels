@@ -1,0 +1,275 @@
+"""Build web/public/data/system.json from MTA GTFS + station list + borough outlines.
+
+Usage:
+  python3 pipeline/build_system.py <raw_dir> <out_json>
+
+raw_dir must contain (see pipeline/fetch.sh):
+  gtfs/shapes.txt, gtfs/trips.txt, gtfs/routes.txt  (MTA subway static GTFS)
+  mta_stations.csv                                    (MTA Stations.csv: structure + routes per stop)
+  boroughs.geojson                                    (NYC borough outlines, shoreline-clipped)
+
+Coordinates are written in feet in a local frame centred on Fulton St:
+  x = east, y = north, z = up (0 = street level).
+
+Depth along each track is estimated:
+  1. every station gets a depth (curated override, else a default by structure/division)
+  2. depth is linearly interpolated along the track between stations
+  3. points over water become river tunnels (or bridge decks) at a fixed depth
+  4. a max-grade envelope (3%) ramps the track into and out of river crossings
+"""
+import csv, json, math, sys, os
+from collections import defaultdict
+from shapely.geometry import shape, Point
+from shapely.prepared import prep
+from shapely.ops import unary_union
+
+RAW, OUT = sys.argv[1], sys.argv[2]
+HERE = os.path.dirname(os.path.abspath(__file__))
+CFG = json.load(open(os.path.join(HERE, "depth_overrides.json")))
+
+LAT0, LON0 = 40.7100, -74.0080
+FT_PER_DEG_LAT = 364_000.0
+FT_PER_DEG_LON = FT_PER_DEG_LAT * math.cos(math.radians(LAT0))
+
+
+def to_xy(lat, lon):
+    return ((lon - LON0) * FT_PER_DEG_LON, (lat - LAT0) * FT_PER_DEG_LAT)
+
+
+# ---------- land ----------
+boro = json.load(open(os.path.join(RAW, "boroughs.geojson")))
+land = unary_union([shape(f["geometry"]) for f in boro["features"]])
+land_p = prep(land)
+
+
+def on_land(lat, lon):
+    return land_p.contains(Point(lon, lat))
+
+
+land_lines = []
+for f in boro["features"]:
+    g = shape(f["geometry"]).simplify(0.0003)
+    polys = list(g.geoms) if g.geom_type == "MultiPolygon" else [g]
+    for p in polys:
+        if p.area < 2e-6:
+            continue
+        ring = [to_xy(lat, lon) for lon, lat in p.exterior.coords]
+        land_lines.append({"boro": f["properties"]["BoroName"], "pts": [[round(x), round(y)] for x, y in ring]})
+
+# ---------- routes ----------
+routes = {}
+for r in csv.DictReader(open(os.path.join(RAW, "gtfs/routes.txt"))):
+    routes[r["route_id"]] = {"name": r["route_short_name"], "color": "#" + (r["route_color"] or "808183")}
+
+shapes = defaultdict(list)
+for r in csv.DictReader(open(os.path.join(RAW, "gtfs/shapes.txt"))):
+    shapes[r["shape_id"]].append((int(r["shape_pt_sequence"]), float(r["shape_pt_lat"]), float(r["shape_pt_lon"])))
+for k in shapes:
+    shapes[k] = [(lat, lon) for _, lat, lon in sorted(shapes[k])]
+
+ROUTE_ALIASES = {"GS": "S", "FS": "S", "H": "S", "FX": "F", "6X": "6", "7X": "7", "SI": "SIR"}
+
+# ---------- stations ----------
+stations = []
+for s in csv.DictReader(open(os.path.join(RAW, "mta_stations.csv"))):
+    sid = s["GTFS Stop ID"]
+    lat, lon = float(s["GTFS Latitude"]), float(s["GTFS Longitude"])
+    struct = s["Structure"]
+    div = s["Division"]
+    ov = CFG["stations"].get(sid)
+    if ov:
+        z, src = ov["z"], ov["src"]
+    else:
+        d = CFG["defaults"][struct]
+        z = d.get(div, -30) if isinstance(d, dict) else d
+        src = "default"
+    x, y = to_xy(lat, lon)
+    stations.append({
+        "id": sid, "complex": s["Complex ID"], "name": s["Stop Name"], "line": s["Line"],
+        "routes": s["Daytime Routes"].split(), "structure": struct, "division": div,
+        "boro": s["Borough"], "lat": lat, "lon": lon, "x": round(x), "y": round(y), "z": z,
+        "depth_src": src, "depth_note": (ov or {}).get("note", ""), "ada": s["ADA"] != "0",
+    })
+st_by_route = defaultdict(list)
+for s in stations:
+    for r in s["routes"]:
+        st_by_route[r].append(s)
+
+
+def densify(pts, step=100.0):
+    out = [pts[0]]
+    for (x0, y0, la0, lo0), (x1, y1, la1, lo1) in zip(pts, pts[1:]):
+        d = math.hypot(x1 - x0, y1 - y0)
+        n = max(1, int(d // step))
+        for i in range(1, n + 1):
+            t = i / n
+            out.append((x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, la0 + (la1 - la0) * t, lo0 + (lo1 - lo0) * t))
+    return out
+
+
+def in_bbox(lat, lon, b):
+    return b[0] <= lon <= b[2] and b[1] <= lat <= b[3]
+
+
+def profile(route_key, latlon):
+    pts = densify([(*to_xy(la, lo), la, lo) for la, lo in latlon])
+    n = len(pts)
+    cum = [0.0]
+    for a, b in zip(pts, pts[1:]):
+        cum.append(cum[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+    # 1. anchor stations
+    anchors = {}
+    for s in st_by_route.get(route_key, []):
+        best, bi = 1e18, -1
+        for i, p in enumerate(pts):
+            d = (p[0] - s["x"]) ** 2 + (p[1] - s["y"]) ** 2
+            if d < best:
+                best, bi = d, i
+        if best < 600 ** 2:
+            anchors[bi] = s["z"]
+    if not anchors:
+        z = [0.0] * n
+    else:
+        ks = sorted(anchors)
+        z = []
+        for i in range(n):
+            if i <= ks[0]:
+                z.append(anchors[ks[0]])
+            elif i >= ks[-1]:
+                z.append(anchors[ks[-1]])
+            else:
+                j = next(k for k in ks if k >= i)
+                h = ks[ks.index(j) - 1]
+                t = (cum[i] - cum[h]) / max(1e-6, cum[j] - cum[h])
+                z.append(anchors[h] + (anchors[j] - anchors[h]) * t)
+    # 2. water: tunnels or bridges
+    g = CFG["max_grade"]
+    low, high = [None] * n, [None] * n
+    for i, (x, y, la, lo) in enumerate(pts):
+        if on_land(la, lo):
+            continue
+        br = next((b for b in CFG["bridges"] if route_key in b["routes"] and in_bbox(la, lo, b["bbox"])), None)
+        if br:
+            high[i] = br["z"]
+        elif z[i] >= 0:
+            high[i] = max(z[i], 15)  # trestle / viaduct over water
+        else:
+            low[i] = CFG["underwater_tunnel_z"]
+    # 3. grade envelopes (forward + backward passes)
+    def envelope(vals, mode):
+        env = [None] * n
+        cur = None
+        for i in range(n):
+            if cur is not None:
+                cur = cur + (g if mode == "low" else -g) * (cum[i] - cum[i - 1])
+            if vals[i] is not None:
+                cur = vals[i] if cur is None else (min(cur, vals[i]) if mode == "low" else max(cur, vals[i]))
+            env[i] = cur
+        cur = None
+        for i in range(n - 1, -1, -1):
+            if cur is not None:
+                cur = cur + (g if mode == "low" else -g) * (cum[i + 1] - cum[i])
+            if vals[i] is not None:
+                cur = vals[i] if cur is None else (min(cur, vals[i]) if mode == "low" else max(cur, vals[i]))
+            if cur is not None:
+                env[i] = cur if env[i] is None else (min(env[i], cur) if mode == "low" else max(env[i], cur))
+        return env
+    lo_env, hi_env = envelope(low, "low"), envelope(high, "high")
+    for i in range(n):
+        if lo_env[i] is not None:
+            z[i] = min(z[i], lo_env[i])
+        if hi_env[i] is not None:
+            z[i] = max(z[i], hi_env[i])
+    return [(p[0], p[1], zz) for p, zz in zip(pts, z)]
+
+
+def simplify3d(pts, tol=12.0):
+    if len(pts) < 3:
+        return pts
+    keep = [False] * len(pts)
+    keep[0] = keep[-1] = True
+    stack = [(0, len(pts) - 1)]
+    while stack:
+        a, b = stack.pop()
+        A, B = pts[a], pts[b]
+        AB = [B[k] - A[k] for k in range(3)]
+        L2 = sum(c * c for c in AB) or 1e-9
+        best, bi = -1, -1
+        for i in range(a + 1, b):
+            P = pts[i]
+            t = max(0, min(1, sum((P[k] - A[k]) * AB[k] for k in range(3)) / L2))
+            d = math.sqrt(sum((P[k] - A[k] - t * AB[k]) ** 2 for k in range(3)))
+            if d > best:
+                best, bi = d, i
+        if best > tol:
+            keep[bi] = True
+            stack += [(a, bi), (bi, b)]
+    return [p for p, k in zip(pts, keep) if k]
+
+
+def far_from(pts, ref, thresh=400.0):
+    """fraction of pts farther than thresh from any ref pt (cheap grid lookup)."""
+    cell = thresh
+    grid = defaultdict(list)
+    for x, y in ref:
+        grid[(int(x // cell), int(y // cell))].append((x, y))
+    far = 0
+    for x, y in pts:
+        cx, cy = int(x // cell), int(y // cell)
+        hit = False
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for rx, ry in grid.get((cx + dx, cy + dy), ()):
+                    if (rx - x) ** 2 + (ry - y) ** 2 < thresh ** 2:
+                        hit = True
+                        break
+                if hit:
+                    break
+            if hit:
+                break
+        far += not hit
+    return far / max(1, len(pts))
+
+
+out_routes = []
+for rid, meta in routes.items():
+    cand = [k for k in shapes if k.split(".")[0] == rid and ".N" in k]
+    if not cand:
+        cand = [k for k in shapes if k.split(".")[0] == rid]
+    if not cand:
+        continue
+    cand.sort(key=lambda k: -len(shapes[k]))
+    chosen, ref = [], []
+    for k in cand:
+        xy = [to_xy(la, lo) for la, lo in shapes[k]]
+        if not chosen or far_from(xy, ref) > 0.15:
+            chosen.append(k)
+            ref += xy
+    key = ROUTE_ALIASES.get(rid, rid)
+    lines = []
+    for k in chosen:
+        prof = simplify3d(profile(key, shapes[k]))
+        lines.append([[round(x), round(y), round(z, 1)] for x, y, z in prof])
+    out_routes.append({"id": rid, "name": meta["name"], "color": meta["color"], "lines": lines})
+
+# bearing of each station's track (degrees clockwise from north), for platform orientation
+for s in stations:
+    best = None
+    for r in out_routes:
+        if ROUTE_ALIASES.get(r["id"], r["id"]) not in s["routes"]:
+            continue
+        for ln in r["lines"]:
+            for a, b in zip(ln, ln[1:]):
+                mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+                d = (mx - s["x"]) ** 2 + (my - s["y"]) ** 2
+                if (best is None or d < best[0]) and math.hypot(b[0] - a[0], b[1] - a[1]) > 1:
+                    best = (d, math.degrees(math.atan2(b[0] - a[0], b[1] - a[1])) % 180)
+    s["bearing"] = round(best[1], 1) if best else 0
+
+json.dump({
+    "frame": {"lat0": LAT0, "lon0": LON0, "units": "ft", "axes": "x=east y=north z=up"},
+    "routes": out_routes, "stations": stations, "land": land_lines,
+}, open(OUT, "w"), separators=(",", ":"))
+print("routes", len(out_routes), "lines", sum(len(r["lines"]) for r in out_routes),
+      "pts", sum(len(l) for r in out_routes for l in r["lines"]), "stations", len(stations),
+      "bytes", os.path.getsize(OUT))

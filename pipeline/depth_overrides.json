@@ -1,0 +1,168 @@
+{
+  "_note": "Feet relative to street level (negative = below). 'documented' values come from published figures; 'estimated' values are informed guesses to be replaced as better sources turn up.",
+  "stations": {
+    "110": {
+      "z": -180,
+      "src": "documented",
+      "note": "191 St (1): deepest station in the system, ~180 ft"
+    },
+    "111": {
+      "z": -120,
+      "src": "estimated",
+      "note": "181 St (1): deep rock station"
+    },
+    "112": {
+      "z": -100,
+      "src": "estimated",
+      "note": "168 St (1): deep rock station"
+    },
+    "A05": {
+      "z": -140,
+      "src": "estimated",
+      "note": "190 St (A): deep rock station under Fort Washington Av"
+    },
+    "A06": {
+      "z": -100,
+      "src": "estimated",
+      "note": "181 St (A)"
+    },
+    "B06": {
+      "z": -100,
+      "src": "documented",
+      "note": "Roosevelt Island (F): ~100 ft below grade"
+    },
+    "B08": {
+      "z": -110,
+      "src": "estimated",
+      "note": "Lexington Av/63 St"
+    },
+    "B04": {
+      "z": -60,
+      "src": "estimated",
+      "note": "21 St-Queensbridge"
+    },
+    "726": {
+      "z": -125,
+      "src": "documented",
+      "note": "34 St-Hudson Yards (7): ~125 ft"
+    },
+    "Q03": {
+      "z": -90,
+      "src": "estimated",
+      "note": "72 St (Q, Second Av)"
+    },
+    "Q04": {
+      "z": -90,
+      "src": "estimated",
+      "note": "86 St (Q, Second Av)"
+    },
+    "Q05": {
+      "z": -55,
+      "src": "estimated",
+      "note": "96 St (Q, Second Av)"
+    },
+    "231": {
+      "z": -100,
+      "src": "estimated",
+      "note": "Clark St (2/3): deep, elevator-only access"
+    },
+    "142": {
+      "z": -60,
+      "src": "estimated",
+      "note": "South Ferry (1), 2009 loop replacement"
+    },
+    "F11": {
+      "z": -100,
+      "src": "estimated",
+      "note": "Lexington Av/53 St (E/M): long escalators"
+    },
+    "F12": {
+      "z": -80,
+      "src": "estimated",
+      "note": "5 Av/53 St (E/M)"
+    },
+    "418": {
+      "z": -25,
+      "src": "estimated",
+      "note": "Fulton St (4/5): 1905 cut-and-cover under Broadway"
+    },
+    "229": {
+      "z": -40,
+      "src": "estimated",
+      "note": "Fulton St (2/3): under William St"
+    },
+    "A38": {
+      "z": -60,
+      "src": "estimated",
+      "note": "Fulton St (A/C): IND, passes beneath the older lines"
+    },
+    "M22": {
+      "z": -35,
+      "src": "estimated",
+      "note": "Fulton St (J/Z): under Nassau St"
+    },
+    "R25": {
+      "z": -30,
+      "src": "estimated",
+      "note": "Cortlandt St (R/W)"
+    },
+    "E01": {
+      "z": -40,
+      "src": "estimated",
+      "note": "World Trade Center (E)"
+    },
+    "138": {
+      "z": -30,
+      "src": "estimated",
+      "note": "WTC Cortlandt (1), rebuilt 2018"
+    }
+  },
+  "defaults": {
+    "Subway": {
+      "IRT": -25,
+      "BMT": -30,
+      "IND": -40,
+      "SIR": -25
+    },
+    "Open Cut": -20,
+    "At Grade": 0,
+    "Embankment": 12,
+    "Elevated": 30,
+    "Viaduct": 45
+  },
+  "underwater_tunnel_z": -95,
+  "bridges": [
+    {
+      "name": "Manhattan Bridge",
+      "bbox": [
+        -73.9945,
+        40.702,
+        -73.986,
+        40.7135
+      ],
+      "z": 110,
+      "routes": [
+        "B",
+        "D",
+        "N",
+        "Q"
+      ]
+    },
+    {
+      "name": "Williamsburg Bridge",
+      "bbox": [
+        -73.9775,
+        40.7075,
+        -73.962,
+        40.7175
+      ],
+      "z": 110,
+      "routes": [
+        "J",
+        "M",
+        "Z"
+      ]
+    }
+  ],
+  "max_grade": 0.03
+}
