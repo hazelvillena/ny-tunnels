@@ -1,9 +1,11 @@
-// NY Tunnels end-to-end prototype: city map -> Fulton chunk, ride mode, walk mode, train library, sources.
+// NY Tunnels prototype: city map, walkable Fulton complex, ride mode, train library, sources.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { P, L, lineMats, Kit, applyTruth } from './ink.js';
-import { buildFulton, INFO } from './fulton.js';
+import { createComplex } from './complex.js';
+import { createInput } from './core/input.js';
+import { DT, MAX_STEPS } from './core/loop.js';
 import { buildCity, ROUTE_ALIAS, MAPPED, IN_PROGRESS } from './city.js';
 import { SRC } from './sources.js';
 import { CARS, DIV, TRAIN_SOURCES } from './trains.js';
@@ -47,14 +49,12 @@ const colorFor = name => {
   return name === 'SIR' ? '#08179C' : name === 'S' ? '#808183' : r ? r.color : '#808183';
 };
 
-// ---------- Fulton chunk, placed at its real spot under Broadway ----------
-const ful = buildFulton();
+// ---------- Fulton complex, placed at its real spot ----------
+const input = createInput(window);
+const fx = await createComplex('./data/complexes/fulton.json', { scene, camera, controls, input, bubble: (...a) => bubble(...a) });
+const chunk = fx.root;
+if (import.meta.env.DEV || location.search.includes('debug')) window.__nyt = { fx, setSpan: sp => { camera.zoom = H0 / sp; camera.updateProjectionMatrix(); } };
 const st418 = data.stations.find(s => s.id === '418');
-const chunk = ful.group;
-chunk.position.set(st418.x, 0, -st418.y);
-chunk.rotation.y = Math.PI / 3;           // local +X -> bearing 30 deg (Broadway)
-scene.add(chunk);
-chunk.traverse(o => { if (o.isMesh) o.layers.enable(1); });
 
 // ---------- silhouette: bold ink only where the chunk meets the paper, recomputed every frame ----------
 const maskRT = new THREE.WebGLRenderTarget(2, 2);
@@ -99,11 +99,9 @@ function renderSilhouette() {
   renderer.render(silScene, silCam);
   renderer.autoClear = true;
 }
-const FULTON_DIR = new THREE.Vector3(1, 0.82, 1.15).applyAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 3).normalize();
-const FULTON_TARGET = new THREE.Vector3(-2, -18, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 3).add(chunk.position);
 {
   const d = document.createElement('div'); d.className = 'clab fulton';
-  d.innerHTML = 'Fulton St / WTC<small>1 station drawn, 6 in progress. Click to go down.</small>';
+  d.innerHTML = 'Fulton St complex<small>5 stations drawn and walkable. Click to go down.</small>';
   d.addEventListener('click', () => go('fulton'));
   const o = new CSS2DObject(d); o.position.set(st418.x, 0, -st418.y); o.center.set(-0.05, 1.2);
   scene.add(o); city.labels.push(o); city.fultonLabel = o;
@@ -162,7 +160,7 @@ function go(m) {
   mode = m;
   document.body.className = document.body.className.replace(/mode-\w+/, '') + ' mode-' + m;
   document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
-  $('peelbox').hidden = m !== 'fulton'; $('emotes').hidden = m !== 'fulton'; $('ridebox').hidden = m !== 'ride';
+  $('hud').hidden = m !== 'fulton'; $('emotes').hidden = m !== 'fulton'; $('ridebox').hidden = m !== 'ride';
   $('card').style.display = 'none';
   if (m === 'map') {
     ride.on = false;
@@ -176,12 +174,12 @@ function go(m) {
     $('hint').textContent = 'Scroll to zoom: depth eases to true scale as you go down · click a station to see where its depth comes from';
   } else if (m === 'fulton') {
     ride.on = false;
-    flyTo(FULTON_TARGET, FULTON_DIR, 125, 2600);
-    titleBlock('Fulton St (4 5)', 'IRT Lexington Avenue Line under Broadway, Lower Manhattan', [
-      ['Drawing', 'Style frame 01, isometric cutaway'], ['Opened', '1905'],
-      ['Depth', 'Platform about 22 ft below street (est.)'], ['Drawn', 'Dec 5, 2026'],
+    flyTo(fx.overview.target, fx.overview.dir, fx.overview.span, 2600);
+    titleBlock('Fulton St complex', '4 5, 2 3, A C, J Z and R W, joined by Fulton Center and the Dey St passage', [
+      ['Levels', 'Street to about 72 ft down (est.)'], ['Entrances', `${fx.spec.entrances.length} from MTA data`],
+      ['Layouts', 'Wikipedia station articles'], ['Drawn', 'Dec 5, 2026'],
     ]);
-    $('hint').textContent = 'Click the platform to walk · bump into people · click anything else to see its sources';
+    $('hint').textContent = 'WASD or arrows to walk · click a floor to go there · Q/R rotate · ? for keys';
   } else if (m === 'ride') {
     startRide(ride.route ? ride.route.id : '1');
   }
@@ -193,20 +191,16 @@ $('t-labels').addEventListener('click', e => {
   const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
   e.currentTarget.setAttribute('aria-pressed', String(on));
   document.body.classList.toggle('hide-labels', !on);
-  for (const o of ful.labels) o.visible = on;
+  labelsOn = on;
 });
 let truth = false;
 $('t-truth').addEventListener('click', e => {
   truth = !truth; e.currentTarget.setAttribute('aria-pressed', String(truth));
   document.body.classList.toggle('truth', truth);
-  applyTruth(ful.registry, truth);
   // city: in truth mode only documented stations stay bold
   city.markers[0].material.opacity = truth ? 0.35 : 1;
 });
-$('peel').addEventListener('input', e => {
-  const t = Number(e.target.value);
-  ful.lid.position.y = t * 40; ful.lid.position.z = -t * 30; ful.lid.visible = t < 0.98;
-});
+let labelsOn = true;
 
 // ---------- info cards ----------
 const CLS = { sourced: 'Sourced', derived: 'Derived', estimated: 'Estimated', artistic: 'Artistic', documented: 'Sourced', default: 'Estimated' };
@@ -233,8 +227,13 @@ function stationCard(s) {
     Depth ${depthTxt}<span class="cls ${cls}">${CLS[cls]}</span><br><span>${why}${docLink}</span><br>
     <span style="color:var(--quiet)">Position: MTA GTFS stop ${esc(s.id)} · structure: MTA Stations.</span><br>${srcLinks(['mta-gtfs', 'mta-stations'])}`);
 }
+function refLinks(refs) {
+  return refs.map(r => SRC[r.id] ? `<a href="${esc(SRC[r.id].url)}" target="_blank" rel="noopener">${esc(SRC[r.id].t)}</a>`
+    : r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.id)}</a>` : `<span>${esc(r.note || r.id)}</span>`).join(' · ');
+}
 function infoCard(info) {
-  showCard(`<b>${esc(info.t)}</b><span class="cls ${info.cls}">${CLS[info.cls]}</span><div>${esc(info.s)}</div>${info.src && info.src.length ? '<div>' + srcLinks(info.src) + '</div>' : ''}`);
+  const refs = info.refs ? refLinks(info.refs) : info.src && info.src.length ? srcLinks(info.src) : '';
+  showCard(`<b>${esc(info.t)}</b><span class="cls ${info.cls}">${CLS[info.cls]}</span><div>${esc(info.s)}</div>${refs ? '<div>' + refs + '</div>' : ''}`);
 }
 
 // ---------- picking: stations (city), elements + walking (chunk) ----------
@@ -247,9 +246,10 @@ renderer.domElement.addEventListener('pointerup', e => {
   const ndc = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
   if (chunk.visible) {
-    const walk = ray.intersectObjects(ful.walkSurfaces, false)[0];
-    if (walk && mode === 'fulton') { walkTo(walk.point); return; }
-    const hit = ray.intersectObjects(ful.registry.filter(m => m.visible && m.parent.visible), false).find(h => !(truth && h.object.userData.cls === 'artistic'));
+    const hit = ray.intersectObjects(fx.pickables(), false).find(h => h.object.material.opacity > 0.4)
+      || ray.intersectObjects(fx.pickables(), false)[0];
+    if (hit && (e.altKey || e.shiftKey || mode !== 'fulton')) { infoCard(hit.object.userData.info); return; }
+    if (mode === 'fulton' && fx.click(ray)) { $('card').style.display = 'none'; return; }
     if (hit) { infoCard(hit.object.userData.info); return; }
   }
   // stations: nearest marker within 10 px
@@ -267,75 +267,43 @@ renderer.domElement.addEventListener('pointerup', e => {
   void ftPerPx;
 });
 
-// ---------- walk mode ----------
-const you = ful.you;
-const walk = { target: null, t: 0 };
+// ---------- speech bubbles + emotes ----------
 const bubbles = [];
 function bubble(obj, text, ms = 1400) {
   const d = document.createElement('div'); d.className = 'bubble'; d.textContent = text;
   const o = new CSS2DObject(d); o.position.set(0, 7.2, 0); obj.add(o);
   bubbles.push({ o, obj, until: performance.now() + ms });
 }
-function walkTo(worldPoint) {
-  const p = chunk.worldToLocal(worldPoint.clone());
-  const b = ful.bounds;
-  const onA = p.z > 0, youA = you.position.z > 0;
-  if (onA !== youA) { bubble(you, 'No track walking!'); return; }
-  const zr = onA ? [b.PA[0] + 1.2, b.PA[1] - 1.2] : [b.PB[0] + 1.2, b.PB[1] - 1.2];
-  const xr = onA ? [b.X0 + 2, b.X1 - 2] : [b.LX1 + 1, b.X1 - 2];
-  walk.target = new THREE.Vector3(THREE.MathUtils.clamp(p.x, ...xr), b.PLAT, THREE.MathUtils.clamp(p.z, ...zr));
-}
-const OUCH = ['oof!', 'watch it!', 'hey!', 'excuse YOU', 'ow', 'rude.'];
-function stepWalk(dt) {
-  if (walk.target) {
-    const d = walk.target.clone().sub(you.position); d.y = 0;
-    const dist = d.length();
-    if (dist < 0.3) { walk.target = null; you.position.y = ful.bounds.PLAT; }
-    else {
-      const step = Math.min(dist, 7 * dt);
-      you.position.add(d.normalize().multiplyScalar(step));
-      you.rotation.y = Math.atan2(d.x, d.z) - Math.PI / 2;
-      walk.t += dt * 10; you.position.y = ful.bounds.PLAT + Math.abs(Math.sin(walk.t)) * 0.35;
-    }
-  }
-  for (const n of ful.npcs) {
-    const dd = n.position.clone().sub(you.position); dd.y = 0;
-    if (walk.target && dd.length() < 1.7 && !(n.userData.bumped > performance.now())) {
-      n.userData.bumped = performance.now() + 2500;
-      n.userData.wob = 1;
-      bubble(n, OUCH[Math.floor(Math.random() * OUCH.length)]);
-    }
-    if (n.userData.wob > 0) { n.userData.wob = Math.max(0, n.userData.wob - dt * 1.5); n.rotation.z = Math.sin(n.userData.wob * 20) * 0.25 * n.userData.wob; }
-  }
+function stepBubbles() {
   const now = performance.now();
   for (let i = bubbles.length - 1; i >= 0; i--) if (bubbles[i].until < now) { bubbles[i].obj.remove(bubbles[i].o); bubbles[i].o.element.remove(); bubbles.splice(i, 1); }
 }
-$('e-yell').addEventListener('click', () => {
-  bubble(you, 'HEY!!');
-  for (const n of ful.npcs) {
-    if (n.position.distanceTo(you.position) < 25) { const d = you.position.clone().sub(n.position); n.rotation.y = Math.atan2(d.x, d.z) - Math.PI / 2; }
-  }
-  const near = ful.npcs.filter(n => n.position.distanceTo(you.position) < 25);
-  if (near.length) bubble(near[0], '…ok?', 1800);
-});
-const trash = [];
-const tossKit = new Kit(chunk);
-$('e-toss').addEventListener('click', () => {
-  const m = tossKit.B(-0.35, 0.35, -0.35, 0.35, -0.35, 0.35, '#f3efe6', { cls: 'artistic', info: INFO.life, line: L.THIN });
-  ful.registry.push(m);
-  m.position.copy(you.position).add(new THREE.Vector3(0, 4.5, 0));
-  const dir = new THREE.Vector3(Math.cos(-you.rotation.y), 0, Math.sin(-you.rotation.y));
-  trash.push({ m, v: dir.multiplyScalar(14).add(new THREE.Vector3(0, 9, 0)) });
-  bubble(you, 'yeet', 900);
-});
-function stepTrash(dt) {
-  for (const t of trash) {
-    if (!t.v) continue;
-    t.v.y -= 32 * dt; t.m.position.addScaledVector(t.v, dt); t.m.rotation.x += dt * 8;
-    const floor = Math.abs(t.m.position.z) < 16 ? -26.6 : ful.bounds.PLAT + 0.35;
-    if (t.m.position.y < floor) { t.m.position.y = floor; t.v = null; }
-  }
-}
+$('e-yell').addEventListener('click', () => fx.yell());
+$('e-toss').addEventListener('click', () => fx.toss());
+$('e-check').addEventListener('click', () => fx.shoulderCheck());
+fx.onStart = () => { $('hint').textContent = 'Shift to run · C shoulder-check · Y yell · X toss trash · drag to look around'; if (span() > 400) flyTo(fx.playerWorld(), camera.position.clone().sub(controls.target), 150, 1200); };
+controls.addEventListener('start', () => { if (mode === 'fulton') fx.stopFollow(); });
+
+// keyboard
+const onKey = (a, fn) => input.on(a, fn);
+onKey('yell', () => mode === 'fulton' && fx.yell());
+onKey('toss', () => mode === 'fulton' && fx.toss());
+onKey('check', () => mode === 'fulton' && fx.shoulderCheck());
+onKey('truth', () => $('t-truth').click());
+onKey('labels', () => $('t-labels').click());
+onKey('map', () => go('map'));
+onKey('help', () => { $('help').hidden = !$('help').hidden; });
+onKey('zoomIn', () => { camera.zoom *= 1.4; camera.updateProjectionMatrix(); });
+onKey('zoomOut', () => { camera.zoom /= 1.4; camera.updateProjectionMatrix(); });
+onKey('reset', () => { if (mode === 'fulton') { fx.follow(); flyTo(fx.playerWorld(), camera.position.clone().sub(controls.target), 150, 800); } });
+const rotate = sgn => {
+  if (mode !== 'fulton') return;
+  const off = camera.position.clone().sub(controls.target).applyAxisAngle(new THREE.Vector3(0, 1, 0), sgn * Math.PI / 2);
+  flyTo(controls.target.clone(), off, span(), 700);
+};
+onKey('rotL', () => rotate(-1));
+onKey('rotR', () => rotate(1));
+$('help-x').addEventListener('click', () => { $('help').hidden = true; });
 
 // ---------- ride mode ----------
 const ride = { on: false, route: null, pts: [], cum: [], s: 0, stations: [], speed: 1, playing: true };
@@ -368,7 +336,7 @@ function startRide(id) {
   mode = 'ride';
   document.body.className = document.body.className.replace(/mode-\w+/, '') + ' mode-ride';
   document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === 'ride')));
-  $('peelbox').hidden = true; $('emotes').hidden = true; $('ridebox').hidden = false;
+  $('hud').hidden = true; $('emotes').hidden = true; $('ridebox').hidden = false;
   const r = city.routeById[id];
   const line = r.lines.reduce((a, b) => (b.length > a.length ? b : a));
   ride.route = r; ride.pts = line; ride.cum = [0];
@@ -513,13 +481,13 @@ function buildLibrary(lib) {
     <p class="foot">Sources: ${srcLinks(TRAIN_SOURCES)}. Car bodies are drawn simplified from published dimensions, not traced from drawings.</p>`;
   lib.querySelector('.x').addEventListener('click', () => { lib.style.display = 'none'; });
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('lib').style.display = 'none'; $('drawer').style.display = 'none'; $('card').style.display = 'none'; } });
+onKey('back', () => { $('lib').style.display = 'none'; $('drawer').style.display = 'none'; $('card').style.display = 'none'; $('help').hidden = true; });
 
 // ---------- frame loop ----------
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-let last = performance.now();
+let last = performance.now(), acc = 0;
 function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (fly) {
     const t = Math.min(1, reduce ? 1 : (now - fly.t0) / fly.ms);
     const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -538,7 +506,7 @@ function frame(now) {
   chunk.visible = close;
   city.land.visible = !close;
   city.fillMat.opacity = mode === 'ride' ? 0.3 : 0.5;
-  const fade = THREE.MathUtils.clamp((sp - 500) / 900, 0, 1);
+  const fade = THREE.MathUtils.clamp((sp - (mode === 'fulton' ? 2600 : 500)) / 900, 0, 1);
   for (const m of city.trackMats) m.opacity = fade;
   city.exag.visible = fade > 0.01;
   for (const o of city.labels) o.visible = !close && !document.body.classList.contains('hide-labels');
@@ -552,7 +520,12 @@ function frame(now) {
   const R = Math.max(1200, sp * 2.5);
   camera.near = D - R; camera.far = D + R; camera.updateProjectionMatrix();
   controls.update();
-  stepWalk(dt); stepTrash(dt); stepRide(dt);
+  // fixed 60 Hz simulation for walking (ADR 0005), rendering interpolates
+  acc += dt; let n = 0;
+  while (acc >= DT && n < MAX_STEPS) { if (mode === 'fulton') fx.tick(DT); acc -= DT; n++; }
+  if (n === MAX_STEPS) acc = 0;
+  if (chunk.visible) fx.frame(dt, acc / DT, sp, truth, labelsOn && !document.body.classList.contains('hide-labels'));
+  stepBubbles(); stepRide(dt);
   updateHud();
   renderer.render(scene, camera);
   if (chunk.visible) renderSilhouette();
@@ -563,7 +536,7 @@ resize();
 setCamera(CITY_TARGET, CITY_DIR, 105000);
 const start = (location.hash || '#map').slice(1);
 go(['map', 'fulton', 'ride'].includes(start) ? start : 'map');
-if (start === 'fulton') { fly = null; setCamera(FULTON_TARGET, FULTON_DIR, 125); }
+if (start === 'fulton') { fly = null; setCamera(fx.overview.target, fx.overview.dir, fx.overview.span); }
 if (start === 'trains') openLibrary();
 if (start === 'sources') openSources();
 requestAnimationFrame(frame);
