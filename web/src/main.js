@@ -54,6 +54,51 @@ const chunk = ful.group;
 chunk.position.set(st418.x, 0, -st418.y);
 chunk.rotation.y = Math.PI / 3;           // local +X -> bearing 30 deg (Broadway)
 scene.add(chunk);
+chunk.traverse(o => { if (o.isMesh) o.layers.enable(1); });
+
+// ---------- silhouette: bold ink only where the chunk meets the paper, recomputed every frame ----------
+const maskRT = new THREE.WebGLRenderTarget(2, 2);
+const maskMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+const silScene = new THREE.Scene();
+const silCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const silMat = new THREE.ShaderMaterial({
+  uniforms: { tMask: { value: maskRT.texture }, texel: { value: new THREE.Vector2() }, radius: { value: 2.2 } },
+  transparent: true, depthTest: false, depthWrite: false,
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+  fragmentShader: `uniform sampler2D tMask; uniform vec2 texel; uniform float radius; varying vec2 vUv;
+    void main(){
+      float c = texture2D(tMask, vUv).a;
+      if (c > 0.5) discard;
+      float m = 0.0;
+      for (int i = 0; i < 16; i++) {
+        float a = float(i) * 0.3927;
+        vec2 d = vec2(cos(a), sin(a)) * texel;
+        m = max(m, texture2D(tMask, vUv + d * radius).a);
+        m = max(m, texture2D(tMask, vUv + d * radius * 0.5).a);
+      }
+      if (m < 0.5) discard;
+      gl_FragColor = vec4(0.114, 0.106, 0.098, 1.0);
+    }`,
+});
+silScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), silMat));
+function renderSilhouette() {
+  const size = renderer.getDrawingBufferSize(new THREE.Vector2());
+  if (maskRT.width !== size.x || maskRT.height !== size.y) maskRT.setSize(size.x, size.y);
+  silMat.uniforms.texel.value.set(1 / size.x, 1 / size.y);
+  silMat.uniforms.radius.value = 1.8 * renderer.getPixelRatio();
+  const bg = scene.background;
+  scene.overrideMaterial = maskMat;
+  camera.layers.set(1);
+  renderer.setRenderTarget(maskRT);
+  renderer.setClearColor(0x000000, 0); renderer.clear();
+  renderer.render(scene, camera);
+  renderer.setRenderTarget(null);
+  camera.layers.set(0);
+  scene.overrideMaterial = null; scene.background = bg;
+  renderer.autoClear = false;
+  renderer.render(silScene, silCam);
+  renderer.autoClear = true;
+}
 const FULTON_DIR = new THREE.Vector3(1, 0.82, 1.15).applyAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 3).normalize();
 const FULTON_TARGET = new THREE.Vector3(-2, -18, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 3).add(chunk.position);
 {
@@ -505,6 +550,7 @@ function frame(now) {
   stepWalk(dt); stepTrash(dt); stepRide(dt);
   updateHud();
   renderer.render(scene, camera);
+  if (chunk.visible) renderSilhouette();
   labelRenderer.render(scene, camera);
   requestAnimationFrame(frame);
 }

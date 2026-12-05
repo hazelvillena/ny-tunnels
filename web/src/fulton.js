@@ -34,19 +34,19 @@ export function buildFulton() {
 
   // ===== earth (bold silhouette) =====
   kit.info = INFO.soil;
-  B(X0, X1, BOTTOM, ROCK, ZF - 20, ZN + 6, P.rock, { tex: 'rock', cls: 'estimated', info: INFO.rock, line: L.BOLD });
-  B(X0, X1, ROCK, PIT, ZF, ZN, P.soil, { tex: 'soil', cls: 'estimated', line: L.BOLD });
-  B(X0, X1, ROCK, -1, ZF - 20, ZF, P.soil, { tex: 'soil', cls: 'estimated', line: L.BOLD });
-  B(X0, X1, ROCK, NEAR_CUT, ZN, ZN + 6, P.soil, { tex: 'soil', cls: 'estimated', line: L.BOLD });
+  B(X0, X1, BOTTOM, ROCK, ZF - 20, ZN + 6, P.rock, { tex: 'rock', cls: 'estimated', info: INFO.rock });
+  B(X0, X1, ROCK, PIT, ZF, ZN, P.soil, { tex: 'soil', cls: 'estimated' });
+  B(X0, X1, ROCK, -1, ZF - 20, ZF, P.soil, { tex: 'soil', cls: 'estimated' });
+  B(X0, X1, ROCK, NEAR_CUT, ZN, ZN + 6, P.soil, { tex: 'soil', cls: 'estimated' });
 
   // ===== street =====
   kit.info = INFO.street;
-  B(X0, X1, -1, 0.5, ZF - 20, ZF - 4, P.sidewalk, { tex: 'sidewalk', faces: { px: { color: P.concrete }, pz: P.curb }, line: L.BOLD });
+  B(X0, X1, -1, 0.5, ZF - 20, ZF - 4, P.sidewalk, { tex: 'sidewalk', faces: { px: { color: P.concrete }, pz: P.curb } });
   const lid = new THREE.Group();
   group.add(lid);
-  B(X0, LX1, CUT, -8, ZF, ZN + 6, P.concrete, { cls: 'estimated', info: INFO.depth, parent: lid, faces: { px: P.cap }, line: L.BOLD });
-  B(X0, LX1, -8, -1, ZF, ZN + 6, P.soil, { tex: 'soil', cls: 'estimated', info: INFO.soil, parent: lid, line: L.BOLD });
-  B(X0, LX1, -1, 0, ZF - 4, ZN + 6, P.asphalt, { tex: 'asphalt', parent: lid, faces: { px: P.concreteDark, pz: P.concreteDark }, line: L.BOLD });
+  B(X0, LX1, CUT, -8, ZF, ZN + 6, P.concrete, { cls: 'estimated', info: INFO.depth, parent: lid, faces: { px: P.cap } });
+  B(X0, LX1, -8, -1, ZF, ZN + 6, P.soil, { tex: 'soil', cls: 'estimated', info: INFO.soil, parent: lid });
+  B(X0, LX1, -1, 0, ZF - 4, ZN + 6, P.asphalt, { tex: 'asphalt', parent: lid, faces: { px: P.concreteDark, pz: P.concreteDark } });
   for (let x = X0 + 2; x < LX1 - 2; x += 8) B(x, x + 4, 0, 0.06, 7.6, 8.4, P.stripe, { outline: false, parent: lid, flat: true });
   for (let z = ZF; z < ZN + 4; z += 3) B(X0 + 4, X0 + 12, 0, 0.06, z, z + 1.6, P.stripe, { outline: false, parent: lid, flat: true });
 
