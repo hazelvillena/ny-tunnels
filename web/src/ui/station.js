@@ -46,6 +46,7 @@ export function createStationUI(fx, { refLinks, onView }) {
         const r = d.room.rect, longU = r[2] - r[0] > r[3] - r[1];
         const axis = (a === 'secv') === longU ? 'u' : 'v';
         fx.sectionAt(d.room, axis); showView('section');
+        $('secbar').querySelectorAll('button[data-axis]').forEach(x => x.setAttribute('aria-pressed', 'false'));
       }
       if (a === 'plan') { fx.setView('plan'); fx.setLevel(d.room.z); showView('plan'); }
       close();

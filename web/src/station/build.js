@@ -20,7 +20,7 @@ export class Part {
   constructor(id, info) {
     this.id = id; this.info = info;
     this.group = new THREE.Group();
-    this.ink = lineMat(2.0); this.thin = lineMat(1.0);
+    this.ink = lineMat(1.3); this.thin = lineMat(0.6);
     this.geo = []; this.inkPts = []; this.thinPts = [];
     this.style = { fill: 1, line: 1, dashed: false };
   }
@@ -64,7 +64,7 @@ export class Part {
     this.inkPts = []; this.thinPts = [];
     this.group.traverse(o => { o.userData.part = this; });
     // adopt stray line materials (e.g. from people) so styling reaches them
-    this.group.traverse(o => { if (o.isLineSegments2 && o.material !== this.ink && o.material !== this.thin) o.material = o.material.linewidth > 1.2 ? this.ink : this.thin; });
+    this.group.traverse(o => { if (o.isLineSegments2 && o.material !== this.ink && o.material !== this.thin) o.material = o.material.linewidth > 0.9 ? this.ink : this.thin; });
     return this;
   }
   // fill/line opacity 0..1, dashed lines for estimates; drops out of the silhouette mask when faint
@@ -255,7 +255,7 @@ export function buildComplex(spec, nav) {
     if (r.kind === 'street') continue;
     const line = spec.lines[r.line] || {};
     const z = r.z ?? Math.max(r.ramp.z0, r.ramp.z1);
-    const part = new Part(r.id, infoFrom(r.name, [r.note, `${r.ramp ? `From ${Math.max(r.ramp.z0, r.ramp.z1)} to ${Math.min(r.ramp.z0, r.ramp.z1)} ft` : `Floor ${r.z} ft`} below street`].filter(Boolean).join('. ') + '.', r.src));
+    const part = new Part(r.id, infoFrom(r.name, [r.note, r.kind === 'street' ? '' : r.ramp ? `From ${-Math.max(r.ramp.z0, r.ramp.z1)} to ${-Math.min(r.ramp.z0, r.ramp.z1)} ft below street` : `Floor ${-r.z} ft below street`].filter(Boolean).join('. ') + '.', r.src));
     if (r.ramp) stairs(part, r, r.kind === 'escalator' ? P.steelDark : P.concrete);
     else {
       const depth = r.kind === 'platform' ? (r.z - ((shellOf(r)?.floor ?? r.z - 4.5))) : 1.5;
@@ -310,11 +310,16 @@ export function buildComplex(spec, nav) {
           const post = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 8, 8), flat(P.tealDark)); post.position.set(d, 4, 0); post.userData.info = info; g.add(post);
           const ball = new THREE.Mesh(new THREE.SphereGeometry(0.9, 14, 10), flat(P.globe)); ball.position.set(d, 8.6, 0); ball.userData.info = info; g.add(ball);
         }
+      } else if (e.type === 'Station House') {
+        // glass pavilion: thin roof slab over a glazed box
+        for (const [w, h, d, y, c] of [[7, 8, 7, 4, '#cfdde4'], [8.4, 0.5, 8.4, 8.25, P.steel]]) {
+          const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), flat(c)); b.position.y = y; b.userData.info = info; g.add(b);
+          const l = new LineSegments2(new LineSegmentsGeometry().fromEdgesGeometry(new THREE.EdgesGeometry(b.geometry)), ent.thin); l.computeLineDistances(); b.add(l);
+        }
       } else {
-        const station = e.type === 'Station House';
-        const b = new THREE.Mesh(new THREE.BoxGeometry(station ? 6 : 3, station ? 7 : 3, station ? 6 : 3), flat(station ? '#9fb7c4' : P.concreteDark));
-        b.position.y = station ? 3.5 : 1.5; b.userData.info = info; g.add(b);
-        const l = new LineSegments2(new LineSegmentsGeometry().fromEdgesGeometry(new THREE.EdgesGeometry(b.geometry)), ent.thin); l.computeLineDistances(); b.add(l);
+        // entrance inside a building: one post and globe at the door
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 7, 8), flat(P.tealDark)); post.position.y = 3.5; post.userData.info = info; g.add(post);
+        const ball = new THREE.Mesh(new THREE.SphereGeometry(0.7, 14, 10), flat(P.globe)); ball.position.y = 7.4; ball.userData.info = info; g.add(ball);
       }
       ent.group.add(g);
     }
@@ -342,7 +347,7 @@ function platformDetails(part, r, line, npcs, shell) {
       const c = { u0: u0 + 3, u1: u1 - 3, v0: v0 + 3, v1: v1 - 3 }[e];
       const [cu, cv] = along ? [c, s] : [s, c];
       if (inHole(cu, cv)) continue;
-      part.box(cu - 0.5, cu + 0.5, cv - 0.5, cv + 0.5, z, top, colColor, 'thin');
+      part.box(cu - 0.35, cu + 0.35, cv - 0.35, cv + 0.35, z, top, colColor, 'thin');
     }
   }
   // benches, cans, people (artistic)

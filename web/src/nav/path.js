@@ -15,16 +15,41 @@ export function findPath(nav, from, to) {
   for (let i = 0; i < chain.length - 1; i++) {
     const p = nav.portals.get(chain[i]).get(chain[i + 1]);
     const r = nav.byId.get(chain[i + 1]);
-    // for ramps, walk the centre line to the far end (a portal on the ramp's edge would graze it)
+    // ramps: walk the centre line from just before one end to just past the other (portals on a
+    // ramp's side would graze its edge and slide you down the wrong way)
     if (r.ramp) {
       const next = chain[i + 2] ? nav.portals.get(chain[i + 1]).get(chain[i + 2]) : null;
-      const mid = r.ramp.axis === 'u' ? q => ({ u: q[0], v: (r.rect[1] + r.rect[3]) / 2 }) : q => ({ u: (r.rect[0] + r.rect[2]) / 2, v: q[1] });
-      pts.push(mid(p));
-      if (next) pts.push(mid(next));
-    } else pts.push({ u: p[0], v: p[1] });
+      pts.push(rampEnd(r, p));
+      if (next) {
+        // step off to the side the walk continues on, so the next leg doesn't cross back over the ramp
+        const after = chain[i + 3] ? nav.portals.get(chain[i + 2]).get(chain[i + 3]) : [to.u, to.v];
+        pts.push(...rampExit(r, next, after));
+      }
+    } else if (!nav.byId.get(chain[i]).ramp) pts.push({ u: p[0], v: p[1] }); // leaving a ramp: its exit point is already in
   }
   pts.push({ u: to.u, v: to.v });
   return pts;
+}
+
+// Point 1.5 ft beyond the ramp end nearest q, on its centre line.
+function rampEnd(r, q) {
+  const ax = r.ramp.axis === 'u' ? 0 : 1, bx = 1 - ax;
+  const along = Math.abs(q[ax] - r.rect[ax]) < Math.abs(q[ax] - r.rect[ax + 2]) ? r.rect[ax] - 1.5 : r.rect[ax + 2] + 1.5;
+  const c = (r.rect[bx] + r.rect[bx + 2]) / 2;
+  return ax === 0 ? { u: along, v: c } : { u: c, v: along };
+}
+
+// Leave a ramp at the end nearest q, then step to the side facing `toward` so the next leg never
+// crosses back over the ramp. If `toward` is behind the ramp, walk round it along that side.
+function rampExit(r, q, toward) {
+  const ax = r.ramp.axis === 'u' ? 0 : 1, bx = 1 - ax, lo = r.rect[ax], hi = r.rect[ax + 2], c0 = r.rect[bx], c1 = r.rect[bx + 2];
+  const atLo = Math.abs(q[ax] - lo) < Math.abs(q[ax] - hi), end = atLo ? lo - 1.5 : hi + 1.5, far = atLo ? hi + 1.5 : lo - 1.5;
+  const t = toward[bx], behind = atLo ? toward[ax] > lo : toward[ax] < hi;
+  const pt = (a, b) => (ax === 0 ? { u: a, v: b } : { u: b, v: a });
+  if (t < c0 || t > c1) return [pt(end, t < c0 ? c0 - 1.5 : c1 + 1.5)];
+  if (!behind) return [pt(end, (c0 + c1) / 2)];
+  const side = t - c0 < c1 - t ? c0 - 1.5 : c1 + 1.5;
+  return [pt(end, side), pt(far, side)];
 }
 
 // Intent that steers a mover along a path; drops waypoints as they are reached.

@@ -11,10 +11,12 @@ Tokens live in `web/src/styles/tokens.css` (ADR 0012).
 | `--bg` | #ededeb | Neutral ground, with a faint dot screen |
 | `--surface` | #f7f7f5 | Panels |
 | `--ink` | #18181a | Lines, text |
-| `--accent` | #b4483c | Brick red from the reference: active state, cut structure, selection |
+| `--accent` | #e0362c | Signal red: active state, cut structure, selection |
 | `--yellow` | #e4b420 | Platform edges, focus ring |
 
 Line colours are the MTA's own.
+
+Type runs 10.5–14 px on desktop. Controls are 34 px high, 44 px on touch screens (`--hit`).
 
 ## Halftone
 
@@ -24,9 +26,9 @@ A soft 45° dot screen darkens mid-tones only (`render/halftone.js`). Paper and 
 
 | Weight | Use |
 |---|---|
-| Silhouette (~1.8 px) | Outer outline of the drawing only |
-| Ink 1.6 | Object edges |
-| Thin 0.85 | Detail: tiles, rails, steps, people |
+| Silhouette (~1.3 px) | Outer outline of the drawing only |
+| Ink 1.1–1.3 | Object edges |
+| Thin 0.55–0.6 | Detail: tiles, rails, steps, people |
 | Dash | Estimated geometry, levels above you |
 | Faint | Unknown rooms |
 

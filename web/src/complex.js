@@ -113,11 +113,9 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     style(sp, truth, z);
     walls();
     labels(sp, labelsOn, z);
-    declutter();
     if (section) {
       for (const o of section.labels) o.visible = labelsOn;
-      // keep the depth ruler 12px in from the screen's left edge
-      // the screen-left ray, met with the cut plane (camera may sit a hair off-axis)
+      // depth ruler 12px from the screen edge: the screen-left ray met with the cut plane
       const nx = -1 + 24 / innerWidth; camera.updateMatrixWorld();
       const p0 = root.worldToLocal(tmpV.set(nx, 0, -1).unproject(camera)).clone(), p1 = root.worldToLocal(tmpV.set(nx, 0, 1).unproject(camera));
       const x = sec.axis === 'v' ? THREE.MathUtils.lerp(p0.x, p1.x, (-sec.at - p0.z) / (p1.z - p0.z))
@@ -125,6 +123,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       const [a0, a1] = section.along;
       section.setRuler(THREE.MathUtils.clamp(x, a0 - 40, a1));
     }
+    declutter();
     bumps(dt);
     hud(z);
   }
@@ -195,24 +194,41 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
 
   // ----- HUD: breadcrumb, depth strip, minimap -----
   const levels = [...new Set(nav.rooms.filter(r => r.kind === 'platform').map(r => r.z))].sort((a, b) => b - a);
-  const lineAt = zz => [...new Set(nav.rooms.filter(r => r.kind === 'platform' && r.z === zz).map(r => r.line))].flatMap(k => spec.lines[k].routes.map(n => ({ n, color: spec.lines[k].color })));
-  function hud(z) {
-    const r = nav.byId.get(me.state.room);
-    $('where').innerHTML = `<span class="crumb">NYC › ${esc(spec.name)} ›</span> <b>${esc(r.name)}</b> ${z > -0.5 ? '' : `<span class="depth">${Math.round(-z)} ft below street</span>`} <span class="disc">${fog.count()} of ${nav.rooms.length} places found</span>`;
-    const svg = $('strip'), H = 270, top = 8, zmin = -80, Y = zz => top + (-zz / -zmin) * (H - 24);
-    let out = `<text x="4" y="${top + 4}" class="t">0</text><line x1="26" x2="118" y1="${Y(0)}" y2="${Y(0)}" stroke="${T.ink}" stroke-width="1.5"/>`;
+  const lineAt = zz => [...new Set(nav.rooms.filter(r => r.kind === 'platform' && r.z === zz).map(r => r.line))]
+    .flatMap(k => { const l = spec.lines[k]; return l.routes.length ? l.routes.map(n => ({ n, color: l.color })) : [{ n: l.name, color: l.color, pill: true }]; });
+  // depth strip: drawn once; rows keep true depth on the ruler but spread apart so chips never overlap
+  const SH = 270, STOP = 10, ZMIN = -80, sy = zz => STOP + (-zz / -ZMIN) * (SH - 24);
+  function drawStrip() {
+    let out = `<text x="4" y="${STOP + 4}" class="t">0</text><line x1="26" x2="128" y1="${sy(0)}" y2="${sy(0)}" stroke="${T.ink}" stroke-width="1.2"/>`;
+    let last = -1e9;
     for (const lv of levels) {
       if (lv === 0) continue;
-      const ls = lineAt(lv);
-      out += `<line x1="26" x2="118" y1="${Y(lv)}" y2="${Y(lv)}" stroke="#bdb6a8"/><text x="4" y="${Y(lv) + 4}" class="t">${-lv}</text>`;
-      ls.forEach((l, i) => { out += `<circle cx="${40 + i * 18}" cy="${Y(lv)}" r="7.5" fill="${l.color}" stroke="${T.ink}" stroke-width="1.2"/><text x="${40 + i * 18}" y="${Y(lv) + 3.5}" text-anchor="middle" class="b"${'RWNQ'.includes(l.n) ? ' style="fill:#1d1b19"' : ''}>${esc(l.n)}</text>`; });
+      const y = Math.max(sy(lv), last + 15); last = y;
+      out += `<g data-z="${lv}"><line x1="24" x2="128" y1="${sy(lv)}" y2="${sy(lv)}" stroke="${T.rule}"/><path d="M26 ${sy(lv)} L32 ${y}" stroke="${T.rule}" fill="none"/><text x="4" y="${y + 3.5}" class="t">${-lv}</text>`;
+      let x = 40;
+      for (const l of lineAt(lv)) {
+        if (l.pill) { const w = 8 + l.n.length * 5.6; out += `<rect x="${x - 6.5}" y="${y - 6.5}" width="${w}" height="13" rx="6.5" fill="${l.color}" stroke="${T.ink}" stroke-width="1"/><text x="${x - 6.5 + w / 2}" y="${y + 3}" text-anchor="middle" class="b">${esc(l.n)}</text>`; x += w + 4; continue; }
+        out += `<circle cx="${x}" cy="${y}" r="6.5" fill="${l.color}" stroke="${T.ink}" stroke-width="1"/><text x="${x}" y="${y + 3}" text-anchor="middle" class="b"${'RWNQ'.includes(l.n) ? ` style="fill:${T.ink}"` : ''}>${esc(l.n)}</text>`; x += 15;
+      }
+      out += '</g>';
     }
-    out += `<path d="M120 ${Y(z)} l9 -6 v12 z" fill="${T.yellow}" stroke="${T.ink}" stroke-width="1.2"/>`;
-    svg.innerHTML = out;
-    minimap(z);
+    out += `<path id="you-mark" d="M0 0 l8 -5 v10 z" fill="${T.yellow}" stroke="${T.ink}" stroke-width="1"/>`;
+    $('strip').innerHTML = out;
+  }
+  drawStrip();
+  let whereKey = '';
+  function hud(z) {
+    const r = nav.byId.get(me.state.room), found = fog.count();
+    const key = `${r.id}|${Math.round(z)}|${found}`;
+    if (key !== whereKey) {
+      whereKey = key;
+      $('where').innerHTML = `<span class="crumb">${esc(spec.name)} ›</span> <b>${esc(r.name)}</b> ${z > -0.5 ? '' : `<span class="depth">${Math.round(-z)} ft down</span>`} <span class="disc">${found} of ${nav.rooms.length} places found</span>`;
+    }
+    $('you-mark')?.setAttribute('transform', `translate(130 ${sy(z)})`);
+    if (view === 'walk') minimap(z);
   }
   const mm = $('minimap'), g2 = mm.getContext('2d');
-  const B = [-480, -420, 1000, 580];
+  const B = nav.rooms.find(r => r.kind === 'street').rect;
   function minimap(z) {
     const W = mm.width, H = mm.height, sx = W / (B[2] - B[0]), sy = H / (B[3] - B[1]), s = Math.min(sx, sy);
     const X = u => (u - B[0]) * s, Y = v => H - (v - B[1]) * s;
@@ -307,9 +323,9 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       if (section) { root.remove(section.group); section.labels.forEach(l => l.element.remove()); section = null; }
       if (name === 'plan') {
         if (cutZ === null) cutZ = -22 + 6;
-        rig.view(opt.target || center(), worldDir(new THREE.Vector3(0, 1, 0.002)), opt.span || 1500 * fitK);
+        rig.view(opt.target || center(), worldDir(new THREE.Vector3(0, 1, 0.002)), opt.span || 2300 * fitK);
       } else if (name === 'axon') {
-        rig.view(opt.target || center(), worldDir(new THREE.Vector3(1, 0.95, 1.15)), opt.span || 1150 * fitK);
+        rig.view(opt.target || center(), worldDir(new THREE.Vector3(1, 0.95, 1.15)), opt.span || 1750 * fitK);
       } else if (name === 'walk') {
         cutZ = null; follow = true; started = true;
         rig.view(toWorld(me.state.u, me.state.v, me.state.z + 4), worldDir(new THREE.Vector3(1, 0.95, 1.15)), 130);
@@ -331,7 +347,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
         .map(el => el.getBoundingClientRect()).filter(b => b.width).map(b => [b.left, b.top, b.right, b.bottom]);
     }
     boxes.push(...panels);
-    const order = cx.labels.filter(o => o.visible).sort((a, b) => (b.userData.scale === 'complex') - (a.userData.scale === 'complex'));
+    const order = [...cx.labels, ...(section ? section.labels.filter(o => o.element.className !== 'tick') : [])].filter(o => o.visible).sort((a, b) => (b.userData.scale === 'complex') - (a.userData.scale === 'complex'));
     for (const o of order) {
       o.getWorldPosition(tmpV).project(camera);
       const x = (tmpV.x + 1) / 2 * W, y = (1 - tmpV.y) / 2 * H;

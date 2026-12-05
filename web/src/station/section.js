@@ -11,7 +11,7 @@ import { T } from '../theme.js';
 export const ACCENT = T.accent;
 export const ROCK_Z = -65; // placeholder until the USGS bedrock surface is ingested
 const BOTTOM = -100;
-const ink = lineMat(2.4), thin = lineMat(1);
+const ink = lineMat(1.5), thin = lineMat(0.6);
 
 // axis 'v': plane v = at, viewer looks toward +v.  axis 'u': plane u = at, viewer looks toward -u.
 export function buildSection(spec, nav, axis, at) {

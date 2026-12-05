@@ -26,12 +26,12 @@ export function lineMat(width, opts = {}) {
   return m;
 }
 export const L = {
-  BOLD: lineMat(3.0),
-  INK: lineMat(1.6),
-  THIN: lineMat(0.85),
-  DASH_BOLD: lineMat(3.0, { dashed: true, dashSize: 0.7, gapSize: 0.55 }),
-  DASH: lineMat(1.6, { dashed: true, dashSize: 0.7, gapSize: 0.55 }),
-  FAINT: lineMat(0.85, { opacity: 0.16 }),
+  BOLD: lineMat(2.0),
+  INK: lineMat(1.1),
+  THIN: lineMat(0.55),
+  DASH_BOLD: lineMat(2.0, { dashed: true, dashSize: 0.7, gapSize: 0.55 }),
+  DASH: lineMat(1.1, { dashed: true, dashSize: 0.7, gapSize: 0.55 }),
+  FAINT: lineMat(0.55, { opacity: 0.16 }),
 };
 const DASHED_OF = new Map([[L.BOLD, L.DASH_BOLD], [L.INK, L.DASH], [L.THIN, L.DASH]]);
 

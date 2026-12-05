@@ -54,8 +54,8 @@ export function buildCity(data) {
   const routeById = {};
   for (const r of data.routes) {
     routeById[r.id] = r;
-    const under = lineMat(5.4, { color: P.ink });
-    const col = lineMat(3.2, { color: r.color });
+    const under = lineMat(3.6, { color: P.ink });
+    const col = lineMat(2.2, { color: r.color });
     trackMats.push(under, col);
     for (const ln of r.lines) {
       const pos = ln.flatMap(([x, y, z]) => [x, z, -y]);

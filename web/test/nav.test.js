@@ -77,6 +77,16 @@ describe('path + fog', () => {
     for (let i = 0; i < 60 * 120 && p.length; i++) m.tick(steer(p, m.state), DT);
     expect(m.state.room).toBe('ac-p');
   });
+  for (const [to, u, v] of [['path-c', -1050, 300], ['wtc1-nb', -888, 0], ['e-p', -465, 700]]) {
+    it(`walks from the 4 5 through the Dey St passage to ${to}`, () => {
+      const from = { u: 20, v: 100, room: 'lex-nb' };
+      const p = findPath(nav, from, { u, v, room: to });
+      expect(p).not.toBeNull();
+      const m = createMover(nav, from);
+      for (let i = 0; i < 60 * 300 && p.length; i++) m.tick(steer(p, m.state), DT);
+      expect(m.state.room).toBe(to);
+    });
+  }
   it('walks from the street down the Broadway stair to the 4 5', () => {
     const from = { u: -46, v: 262, room: 'street' }, to = { u: -18, v: 150, room: 'lex-sb' };
     const p = findPath(nav, from, to);

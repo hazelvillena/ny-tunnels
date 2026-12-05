@@ -49,7 +49,7 @@ const colorFor = name => {
 const input = createInput(window);
 const fx = await createComplex('./data/complexes/fulton.json', { scene, camera, rig, renderer, input, bubble: (...a) => bubble(...a) });
 const chunk = fx.root;
-if (import.meta.env.DEV || location.search.includes('debug')) window.__nyt = { fx, rig, setSpan: sp => rig.cc.zoomTo(H0 / sp, false) };
+if (import.meta.env.DEV || location.search.includes('debug')) window.__nyt = { fx, rig, scene, halftone, setSpan: sp => rig.cc.zoomTo(H0 / sp, false) };
 const st418 = data.stations.find(s => s.id === '418');
 
 // ---------- silhouette: bold ink only where the chunk meets the paper, recomputed every frame ----------
@@ -81,7 +81,7 @@ function renderSilhouette() {
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
   if (maskRT.width !== size.x || maskRT.height !== size.y) maskRT.setSize(size.x, size.y);
   silMat.uniforms.texel.value.set(1 / size.x, 1 / size.y);
-  silMat.uniforms.radius.value = 1.8 * renderer.getPixelRatio();
+  silMat.uniforms.radius.value = 1.3 * renderer.getPixelRatio();
   const bg = scene.background;
   scene.overrideMaterial = maskMat;
   camera.layers.set(1);
@@ -97,7 +97,7 @@ function renderSilhouette() {
 }
 {
   const d = document.createElement('div'); d.className = 'clab fulton';
-  d.innerHTML = 'Fulton St complex<small>5 stations drawn and walkable. Click to go down.</small>';
+  d.innerHTML = 'Fulton St and WTC<small>7 subway stations and PATH, drawn and walkable. Click to go down.</small>';
   d.addEventListener('click', () => go('fulton'));
   const o = new CSS2DObject(d); o.position.set(st418.x, 0, -st418.y); o.center.set(-0.05, 1.2);
   scene.add(o); city.labels.push(o); city.fultonLabel = o;
@@ -146,6 +146,7 @@ let fly = null; // kept for ride mode checks
 function flyTo(target, dir, sp, ms = 1600) {
   rig.cc.smoothTime = reduce ? 0 : Math.min(0.6, ms / 3000);
   rig.view(target, dir, sp, !reduce);
+  setTimeout(() => { rig.cc.smoothTime = 0.35; }, ms);
 }
 const CITY_TARGET = new THREE.Vector3(6000, 0, -8000);
 
@@ -160,7 +161,7 @@ function go(m) {
   if (m !== 'fulton') { fx.clearClip(); ui.close(); delete document.body.dataset.view; }
   if (m === 'map') {
     ride.on = false;
-    flyTo(CITY_TARGET, CITY_DIR, 105000, 1800);
+    flyTo(CITY_TARGET, CITY_DIR, 105000 * (innerWidth < innerHeight ? 1.5 : 1), 1800);
     titleBlock('New York, underground', `${city.stats.routes} routes, ${city.stats.stations} stations, at estimated depth`, [
       ['Mapped in detail', `1 of ${city.stats.complexes} station complexes`],
       ['Depth', `${city.stats.doc} documented, the rest estimated`],
@@ -171,7 +172,7 @@ function go(m) {
   } else if (m === 'fulton') {
     ride.on = false;
     fx.setView('axon'); ui.showView('axon'); setTimeout(() => ui.onboard(), 2200);
-    titleBlock('Fulton St complex', '4 5, 2 3, A C, J Z and R W, joined by Fulton Center and the Dey St passage', [
+    titleBlock(fx.spec.name, '12 subway lines and PATH, joined by Fulton Center, the Dey St passage and the Oculus', [
       ['Levels', 'Street to about 72 ft down (est.)'], ['Entrances', `${fx.spec.entrances.length} from MTA data`],
       ['Layouts', 'Wikipedia station articles'], ['Drawn', 'Dec 5, 2026'],
     ]);
@@ -301,8 +302,9 @@ $('e-toss').addEventListener('click', () => fx.toss());
 $('e-check').addEventListener('click', () => fx.shoulderCheck());
 const ui = createStationUI(fx, { refLinks: r => refLinks(r) });
 $('strip').addEventListener('click', e => {
+  const row = e.target.closest('g[data-z]');
   const b = e.currentTarget.getBoundingClientRect(), y = e.clientY - b.top;
-  const z = -((y - 8) / (270 - 24)) * 80;
+  const z = row ? Number(row.dataset.z) : -((y - 10) / (270 - 24)) * 80;
   const lv = [0, ...[...new Set(fx.nav.rooms.filter(r => r.kind === 'platform').map(r => r.z))]];
   const best = lv.reduce((a, c) => Math.abs(c - z) < Math.abs(a - z) ? c : a);
   if (fx.view === 'walk' || fx.view === 'section') { fx.setView('axon'); ui.showView('axon'); }
@@ -550,7 +552,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 resize();
-setCamera(CITY_TARGET, CITY_DIR, 105000);
+setCamera(CITY_TARGET, CITY_DIR, 105000 * (innerWidth < innerHeight ? 1.5 : 1));
 const start = (location.hash || '#map').slice(1);
 go(['map', 'fulton', 'ride'].includes(start) ? start : 'map');
 
