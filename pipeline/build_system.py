@@ -88,7 +88,7 @@ for s in csv.DictReader(open(os.path.join(RAW, "mta_stations.csv"))):
         "id": sid, "complex": s["Complex ID"], "name": s["Stop Name"], "line": s["Line"],
         "routes": s["Daytime Routes"].split(), "structure": struct, "division": div,
         "boro": s["Borough"], "lat": lat, "lon": lon, "x": round(x), "y": round(y), "z": z,
-        "depth_src": src, "depth_note": (ov or {}).get("note", ""), "ada": s["ADA"] != "0",
+        "depth_src": src, "depth_note": (ov or {}).get("note", ""), "depth_url": (ov or {}).get("url", ""), "ada": s["ADA"] != "0",
     })
 st_by_route = defaultdict(list)
 for s in stations:

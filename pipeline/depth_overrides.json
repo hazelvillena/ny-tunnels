@@ -4,7 +4,8 @@
     "110": {
       "z": -180,
       "src": "documented",
-      "note": "191 St (1): deepest station in the system, ~180 ft"
+      "note": "191 St (1): 180 ft below street, deepest in the system",
+      "url": "https://untappedcities.com/2013/06/26/deepest-highest-subway-stations-nyc/"
     },
     "111": {
       "z": -120,
@@ -18,8 +19,9 @@
     },
     "A05": {
       "z": -140,
-      "src": "estimated",
-      "note": "190 St (A): deep rock station under Fort Washington Av"
+      "src": "documented",
+      "note": "190 St (A): 140 ft below street",
+      "url": "https://untappedcities.com/2013/06/26/deepest-highest-subway-stations-nyc/"
     },
     "A06": {
       "z": -100,
@@ -29,12 +31,14 @@
     "B06": {
       "z": -100,
       "src": "documented",
-      "note": "Roosevelt Island (F): ~100 ft below grade"
+      "note": "Roosevelt Island (F): about 100 ft below street",
+      "url": "https://untappedcities.com/2013/06/26/deepest-highest-subway-stations-nyc/"
     },
     "B08": {
-      "z": -110,
-      "src": "estimated",
-      "note": "Lexington Av/63 St"
+      "z": -100,
+      "src": "documented",
+      "note": "Lexington Av/63 St: about 100 ft below street",
+      "url": "https://untappedcities.com/2013/06/26/deepest-highest-subway-stations-nyc/"
     },
     "B04": {
       "z": -60,
@@ -43,7 +47,7 @@
     },
     "726": {
       "z": -125,
-      "src": "documented",
+      "src": "estimated",
       "note": "34 St-Hudson Yards (7): ~125 ft"
     },
     "Q03": {
@@ -115,6 +119,12 @@
       "z": -30,
       "src": "estimated",
       "note": "WTC Cortlandt (1), rebuilt 2018"
+    },
+    "F22": {
+      "z": 88,
+      "src": "documented",
+      "note": "Smith-9 Sts (F/G): 88 ft above street, highest in the system",
+      "url": "https://untappedcities.com/2013/06/26/deepest-highest-subway-stations-nyc/"
     }
   },
   "defaults": {
@@ -164,5 +174,11 @@
       ]
     }
   ],
-  "max_grade": 0.03
+  "max_grade": 0.03,
+  "sources": {
+    "untapped-2013": {
+      "title": "Untapped Cities: deepest and highest subway stations (2013)",
+      "url": "https://untappedcities.com/2013/06/26/deepest-highest-subway-stations-nyc/"
+    }
+  }
 }
