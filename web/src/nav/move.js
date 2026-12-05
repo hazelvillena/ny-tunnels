@@ -1,0 +1,43 @@
+// Kinematic walker on the nav mesh: acceleration, friction, wall sliding, stairs change height. No three.js.
+export const WALK = 6.5, RUN = 13, ACCEL = 60, FRICTION = 14;
+
+export function createMover(nav, start) {
+  const room0 = nav.byId.get(start.room) || nav.locate(start.u, start.v, start.z ?? 0);
+  const s = { u: start.u, v: start.v, z: nav.z(room0, start.u, start.v), room: room0.id, vu: 0, vv: 0, heading: 0, moving: false };
+
+  function tryMove(u, v) {
+    const r = nav.locate(u, v, s.z, s.room);
+    if (!r) return false;
+    s.u = u; s.v = v; s.room = r.id; s.z = nav.z(r, u, v);
+    return true;
+  }
+
+  // intent: {u, v} desired direction in the complex frame (any length), run: bool. dt seconds.
+  function tick(intent, dt) {
+    let iu = intent.u || 0, iv = intent.v || 0;
+    const len = Math.hypot(iu, iv);
+    if (len > 1) { iu /= len; iv /= len; }
+    const max = intent.run ? RUN : WALK;
+    if (len > 0.01) {
+      s.vu += (iu * max - s.vu) * Math.min(1, ACCEL * dt / max);
+      s.vv += (iv * max - s.vv) * Math.min(1, ACCEL * dt / max);
+      s.heading = Math.atan2(iv, iu);
+    } else {
+      const k = Math.max(0, 1 - FRICTION * dt);
+      s.vu *= k; s.vv *= k;
+    }
+    const sp = Math.hypot(s.vu, s.vv);
+    if (sp > max) { s.vu *= max / sp; s.vv *= max / sp; }
+    s.moving = sp > 0.3;
+    const du = s.vu * dt, dv = s.vv * dt;
+    if (du === 0 && dv === 0) return s;
+    if (tryMove(s.u + du, s.v + dv)) return s;
+    // slide: keep the component that is still allowed
+    const okU = tryMove(s.u + du, s.v);
+    const okV = tryMove(s.u, s.v + dv);
+    if (!okU) s.vu = 0;
+    if (!okV) s.vv = 0;
+    return s;
+  }
+  return { state: s, tick, teleport: (u, v, room) => { const r = nav.byId.get(room); s.u = u; s.v = v; s.room = room; s.z = nav.z(r, u, v); s.vu = s.vv = 0; } };
+}

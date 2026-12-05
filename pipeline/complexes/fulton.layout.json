@@ -1,0 +1,92 @@
+{
+  "id": "fulton",
+  "name": "Fulton St complex",
+  "anchor_stop": "418",
+  "bearing_deg": 30,
+  "frame_note": "u runs along Fulton St (bearing 120), v along Broadway (bearing 30). Origin: GTFS stop 418 (4 5 Fulton St). Feet.",
+  "streets": [
+    {"name": "Broadway", "rect": [-40, -420, 40, 580]},
+    {"name": "Fulton St", "rect": [-480, 176, 1000, 224]},
+    {"name": "Dey St", "rect": [-480, -28, -40, 8]},
+    {"name": "John St", "rect": [40, -30, 1000, 6]},
+    {"name": "Nassau St", "rect": [418, -420, 492, 580]},
+    {"name": "William St", "rect": [850, -420, 900, 580]},
+    {"name": "Church St", "rect": [-460, -420, -376, 580]},
+    {"name": "Cortlandt St", "rect": [-480, -318, -40, -282]},
+    {"name": "Ann St", "rect": [40, 470, 1000, 500]}
+  ],
+  "lines": {
+    "lex": {"name": "4 5", "routes": ["4", "5"], "stop": "418", "opened": 1905, "street": "Broadway", "layout": "2 tracks, 2 side platforms", "finish": "lex-1905", "car": "R142", "color": "#00933C"},
+    "rw": {"name": "R W", "routes": ["R", "W"], "stop": "R25", "opened": 1918, "street": "Church St", "layout": "2 tracks, 2 side platforms", "finish": "bmt-plain", "car": "R160", "color": "#FCCC0A"},
+    "jz": {"name": "J Z", "routes": ["J", "Z"], "stop": "M22", "opened": 1931, "street": "Nassau St", "layout": "split level: downtown upper, uptown lower", "finish": "nassau-1931", "car": "R160", "color": "#996633"},
+    "23": {"name": "2 3", "routes": ["2", "3"], "stop": "229", "opened": 1918, "street": "William St", "layout": "2 tracks, 1 island platform 525 x 13.5 ft", "finish": "irt-1918", "car": "R142", "color": "#EE352E"},
+    "ac": {"name": "A C", "routes": ["A", "C"], "stop": "A38", "opened": 1933, "street": "Fulton St", "layout": "2 tracks, 1 island platform about 22 ft wide, three levels down", "finish": "ind-1933", "car": "R211A", "color": "#0039A6"},
+    "fc": {"name": "Fulton Center", "routes": [], "opened": 2014, "finish": "fulton-center", "color": "#8a8f94"}
+  },
+  "src": {
+    "wiki": {"id": "wiki-fulton", "class": "sourced", "url": "https://en.wikipedia.org/wiki/Fulton_Street_station_(New_York_City_Subway)"},
+    "gtfs": {"id": "mta-gtfs", "class": "derived", "note": "Centered on the GTFS stop position, aligned to the street"},
+    "est": {"id": "estimate", "class": "estimated"},
+    "ent": {"id": "mta-entrances", "class": "sourced"}
+  },
+  "shells": [
+    {"id": "lex-box", "line": "lex", "rect": [-26, -290, 26, 235], "floor": -27.5, "ceil": -9, "finish": "lex-1905", "src": ["wiki", "gtfs", "est"]},
+    {"id": "rw-box", "line": "rw", "rect": [-446, -378, -390, 147], "floor": -35.5, "ceil": -17, "finish": "bmt-plain", "src": ["gtfs", "est"]},
+    {"id": "jz-up-box", "line": "jz", "rect": [436, 0, 472, 535], "floor": -39.5, "ceil": -24, "finish": "nassau-1931", "src": ["wiki", "gtfs", "est"]},
+    {"id": "jz-lo-box", "line": "jz", "rect": [436, 0, 472, 535], "floor": -57.5, "ceil": -42, "finish": "nassau-1931", "src": ["wiki", "gtfs", "est"]},
+    {"id": "23-box", "line": "23", "rect": [850, -157, 900, 368], "floor": -45.5, "ceil": -26, "finish": "irt-1918", "src": ["wiki", "gtfs", "est"]},
+    {"id": "ac-box", "line": "ac", "rect": [135, 171, 795, 229], "floor": -77.5, "ceil": -58, "finish": "ind-1933", "src": ["wiki", "gtfs", "est"]}
+  ],
+  "rooms": [
+    {"id": "street", "name": "Street level", "kind": "street", "rect": [-480, -420, 1000, 580], "z": 0, "src": ["gtfs"]},
+
+    {"id": "lex-sb", "name": "4 5 downtown platform", "line": "lex", "kind": "platform", "rect": [-24, -290, -13, 235], "z": -22, "edge": ["u1"], "src": ["wiki", "est"]},
+    {"id": "lex-nb", "name": "4 5 uptown platform", "line": "lex", "kind": "platform", "rect": [13, -290, 24, 235], "z": -22, "edge": ["u0"], "src": ["wiki", "est"]},
+    {"id": "lex-x", "name": "4 5 crossunder", "line": "lex", "kind": "passage", "rect": [-24, 28, 24, 40], "z": -36, "ceil": 8, "shell": true, "src": ["est"]},
+    {"id": "lex-x-sb", "name": "Stair to crossunder", "line": "lex", "kind": "stair", "rect": [-22, 40, -16, 68], "ramp": {"axis": "v", "z0": -36, "z1": -22}, "src": ["est"]},
+    {"id": "lex-x-nb", "name": "Stair to crossunder", "line": "lex", "kind": "stair", "rect": [16, 40, 22, 68], "ramp": {"axis": "v", "z0": -36, "z1": -22}, "src": ["est"]},
+
+    {"id": "dey", "name": "Dey St passageway", "line": "fc", "kind": "passage", "rect": [-360, -24, -24, 5], "z": -22, "ceil": 11, "shell": true, "note": "300 ft long, 29 ft wide, opened 2016, outside fare control", "src": ["wiki", "est"]},
+    {"id": "dey-rw", "name": "Stair down to the R W", "line": "rw", "kind": "stair", "rect": [-393, -16, -360, -3], "ramp": {"axis": "u", "z0": -30, "z1": -22}, "src": ["est"]},
+    {"id": "rw-nb", "name": "R W uptown platform", "line": "rw", "kind": "platform", "rect": [-405, -378, -393, 147], "z": -30, "edge": ["u0"], "src": ["gtfs", "est"]},
+    {"id": "rw-sb", "name": "R W downtown platform", "line": "rw", "kind": "platform", "rect": [-443, -378, -431, 147], "z": -30, "edge": ["u1"], "src": ["gtfs", "est"]},
+
+    {"id": "conc", "name": "Fulton Center concourse", "line": "fc", "kind": "concourse", "rect": [24, 182, 870, 218], "z": -22, "ceil": 12, "shell": true, "note": "Under Fulton St, links all four stations; Fulton Center opened 2014", "src": ["wiki", "est"]},
+    {"id": "fc-esc", "name": "Fulton Center escalators", "line": "fc", "kind": "escalator", "rect": [60, 183, 98, 190], "ramp": {"axis": "u", "z0": 0, "z1": -22}, "src": ["ent", "est"]},
+
+    {"id": "jz-st", "name": "Stair to J Z downtown", "line": "jz", "kind": "stair", "rect": [412, 186, 440, 198], "ramp": {"axis": "u", "z0": -22, "z1": -34}, "src": ["est"]},
+    {"id": "jz-up", "name": "J Z downtown platform (upper)", "line": "jz", "kind": "platform", "rect": [440, 0, 456, 535], "z": -34, "edge": ["u1"], "src": ["wiki", "est"]},
+    {"id": "jz-ud", "name": "Stair between J Z levels", "line": "jz", "kind": "stair", "rect": [442, 470, 452, 506], "ramp": {"axis": "v", "z0": -34, "z1": -52}, "src": ["est"]},
+    {"id": "jz-lo", "name": "J Z uptown platform (lower)", "line": "jz", "kind": "platform", "rect": [440, 0, 456, 535], "z": -52, "edge": ["u1"], "src": ["wiki", "est"]},
+
+    {"id": "23-mn", "name": "2 3 north mezzanine", "line": "23", "kind": "mezzanine", "rect": [853, 215, 897, 368], "z": -22, "ceil": 9, "shell": true, "note": "Open at all times", "src": ["wiki", "est"]},
+    {"id": "23-ms", "name": "2 3 south mezzanine", "line": "23", "kind": "mezzanine", "rect": [853, -157, 897, 175], "z": -22, "ceil": 9, "shell": true, "note": "Part-time; separate from the north mezzanine at Fulton St", "src": ["wiki", "est"]},
+    {"id": "23-sn", "name": "Stair to 2 3 platform", "line": "23", "kind": "stair", "rect": [871, 240, 879, 276], "ramp": {"axis": "v", "z0": -40, "z1": -22}, "src": ["est"]},
+    {"id": "23-ss", "name": "Stair to 2 3 platform", "line": "23", "kind": "stair", "rect": [871, 140, 879, 176], "ramp": {"axis": "v", "z0": -22, "z1": -40}, "src": ["est"]},
+    {"id": "23-p", "name": "2 3 island platform", "line": "23", "kind": "platform", "rect": [868, -157, 882, 368], "z": -40, "edge": ["u0", "u1"], "src": ["wiki", "est"]},
+
+    {"id": "ac-e1", "name": "Escalator to A C", "line": "ac", "kind": "escalator", "rect": [200, 192, 287, 199], "ramp": {"axis": "u", "z0": -22, "z1": -72}, "src": ["est"]},
+    {"id": "ac-e2", "name": "Escalator to A C", "line": "ac", "kind": "escalator", "rect": [200, 201, 287, 208], "ramp": {"axis": "u", "z0": -22, "z1": -72}, "src": ["est"]},
+    {"id": "ac-p", "name": "A C island platform", "line": "ac", "kind": "platform", "rect": [135, 189, 795, 211], "z": -72, "edge": ["v0", "v1"], "src": ["wiki", "est"]},
+
+    {"id": "e-bway-w", "name": "Street stair, Broadway at Fulton", "line": "lex", "kind": "stair", "rect": [-50, 215, -43, 253], "ramp": {"axis": "v", "z0": -22, "z1": 0}, "entrance": 20, "src": ["ent", "est"]},
+    {"id": "e-bway-w-l", "name": "Stair landing", "line": "lex", "kind": "passage", "rect": [-50, 205, -24, 215], "z": -22, "ceil": 9, "shell": true, "src": ["est"]},
+    {"id": "e-cortlandt", "name": "Street stair, Broadway at Cortlandt", "line": "lex", "kind": "stair", "rect": [17, -290, 23, -254], "ramp": {"axis": "v", "z0": 0, "z1": -22}, "entrance": 22, "src": ["ent", "est"]},
+    {"id": "e-fulton-nw", "name": "Street stair, Fulton St west of Nassau", "line": "fc", "kind": "stair", "rect": [340, 210, 376, 217], "ramp": {"axis": "u", "z0": -22, "z1": 0}, "entrance": 3, "src": ["ent", "est"]},
+    {"id": "e-fulton-ne", "name": "Street stair, Fulton St east of Nassau", "line": "fc", "kind": "stair", "rect": [484, 210, 520, 217], "ramp": {"axis": "u", "z0": 0, "z1": -22}, "entrance": 5, "src": ["ent", "est"]},
+    {"id": "e-william", "name": "Street stair, William St", "line": "23", "kind": "stair", "rect": [897, 105, 904, 143], "ramp": {"axis": "v", "z0": -22, "z1": 0}, "entrance": 11, "src": ["ent", "est"]},
+    {"id": "e-william-l", "name": "Stair landing", "line": "23", "kind": "passage", "rect": [890, 95, 904, 105], "z": -22, "ceil": 9, "shell": true, "src": ["est"]}
+  ],
+  "tracks": [
+    {"id": "lex-s", "line": "lex", "axis": "v", "at": -6.5, "range": [-290, 235], "rail": -26.5, "dir": -1},
+    {"id": "lex-n", "line": "lex", "axis": "v", "at": 6.5, "range": [-290, 235], "rail": -26.5, "dir": 1},
+    {"id": "rw-n", "line": "rw", "axis": "v", "at": -411.5, "range": [-378, 147], "rail": -34.5, "dir": 1},
+    {"id": "rw-s", "line": "rw", "axis": "v", "at": -424.5, "range": [-378, 147], "rail": -34.5, "dir": -1},
+    {"id": "jz-s", "line": "jz", "axis": "v", "at": 463, "range": [0, 535], "rail": -38.5, "dir": -1},
+    {"id": "jz-n", "line": "jz", "axis": "v", "at": 463, "range": [0, 535], "rail": -56.5, "dir": 1},
+    {"id": "23-w", "line": "23", "axis": "v", "at": 861, "range": [-157, 368], "rail": -44.5, "dir": -1},
+    {"id": "23-e", "line": "23", "axis": "v", "at": 889, "range": [-157, 368], "rail": -44.5, "dir": 1},
+    {"id": "ac-1", "line": "ac", "axis": "u", "at": 182, "range": [135, 795], "rail": -76.5, "dir": 1},
+    {"id": "ac-2", "line": "ac", "axis": "u", "at": 218, "range": [135, 795], "rail": -76.5, "dir": -1}
+  ]
+}

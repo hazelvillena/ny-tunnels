@@ -1,0 +1,99 @@
+"""Build a station-complex spec (web/public/data/complexes/<id>.json) from a hand-checked layout file,
+MTA entrance rows and the city system.json. Usage:
+    python3 pipeline/build_complex.py fulton web/public/data/system.json web/public/data/complexes/fulton.json
+The layout file stores geometry in a local street-aligned frame (u, v in feet); this script anchors it to the
+GTFS stop position, converts entrances into that frame, resolves source tags and validates the result."""
+import json, math, os, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+LAT0, LON0 = 40.7100, -74.0080
+FT_PER_DEG_LAT = 364_000.0
+FT_PER_DEG_LON = FT_PER_DEG_LAT * math.cos(math.radians(LAT0))
+CLASS_RANK = {"sourced": 0, "derived": 1, "estimated": 2, "artistic": 3}
+
+
+def to_xy(lat, lon):
+    return ((lon - LON0) * FT_PER_DEG_LON, (lat - LAT0) * FT_PER_DEG_LAT)
+
+
+def frame(origin, bearing_deg):
+    b = math.radians(bearing_deg)
+    def to_uv(x, y):
+        dx, dy = x - origin[0], y - origin[1]
+        return (dx * math.cos(b) - dy * math.sin(b), dx * math.sin(b) + dy * math.cos(b))
+    return to_uv
+
+
+def resolve_src(keys, table):
+    out = [dict(table[k]) for k in keys]
+    for s in out:
+        if s["id"] == "estimate":
+            s["note"] = s.get("note", "Depth and exact footprint are estimates; no published drawing found yet")
+    cls = max((s["class"] for s in out), key=CLASS_RANK.get)
+    return {"class": cls, "refs": out}
+
+
+def validate(spec):
+    errs = []
+    ids = set()
+    for r in spec["rooms"]:
+        if r["id"] in ids:
+            errs.append(f"duplicate room id {r['id']}")
+        ids.add(r["id"])
+        u0, v0, u1, v1 = r["rect"]
+        if not (u0 < u1 and v0 < v1):
+            errs.append(f"room {r['id']} has an empty rect")
+        if "z" not in r and "ramp" not in r:
+            errs.append(f"room {r['id']} needs z or ramp")
+        if "src" not in r:
+            errs.append(f"room {r['id']} has no src")
+    for t in spec["tracks"]:
+        if t["line"] not in spec["lines"]:
+            errs.append(f"track {t['id']} has unknown line {t['line']}")
+    return errs
+
+
+def build(cid, system_path, out_path):
+    lay = json.load(open(os.path.join(HERE, "complexes", f"{cid}.layout.json")))
+    ent = json.load(open(os.path.join(HERE, "complexes", f"{cid}.entrances.json")))
+    system = json.load(open(system_path))
+    stops = {s["id"]: s for s in system["stations"]}
+    anchor = stops[lay["anchor_stop"]]
+    to_uv = frame((anchor["x"], anchor["y"]), lay["bearing_deg"])
+
+    table = dict(lay["src"])
+    table["ent"] = {**table["ent"], "url": ent["url"], "note": f"MTA Subway Entrances and Exits, retrieved {ent['retrieved']}"}
+    spec = {
+        "id": lay["id"], "name": lay["name"],
+        "frame": {"origin": [round(anchor["x"], 1), round(anchor["y"], 1)], "bearing_deg": lay["bearing_deg"],
+                  "note": lay["frame_note"]},
+        "lines": lay["lines"], "streets": lay["streets"], "shells": [], "rooms": [], "tracks": lay["tracks"],
+        "entrances": [], "stops": {},
+    }
+    for k, ln in lay["lines"].items():
+        if ln.get("stop") in stops:
+            s = stops[ln["stop"]]
+            u, v = to_uv(s["x"], s["y"])
+            spec["stops"][k] = {"stop": ln["stop"], "u": round(u), "v": round(v), "z_est": s["z"]}
+    for sh in lay["shells"]:
+        spec["shells"].append({**sh, "src": resolve_src(sh["src"], table)})
+    for r in lay["rooms"]:
+        spec["rooms"].append({**r, "src": resolve_src(r["src"], table)})
+    for i, (kind, lat, lon) in enumerate(ent["rows"]):
+        u, v = to_uv(*to_xy(lat, lon))
+        room = next((r["id"] for r in lay["rooms"] if r.get("entrance") == i), None)
+        spec["entrances"].append({"id": f"e{i}", "type": kind, "u": round(u, 1), "v": round(v, 1),
+                                  "lat": lat, "lon": lon, "room": room,
+                                  "src": {"class": "sourced", "refs": [table["ent"]]}})
+    errs = validate(spec)
+    if errs:
+        raise SystemExit("\n".join(errs))
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    json.dump(spec, open(out_path, "w"), separators=(",", ":"))
+    print(f"wrote {out_path}: {len(spec['rooms'])} rooms, {len(spec['tracks'])} tracks, {len(spec['entrances'])} entrances")
+    for k, s in spec["stops"].items():
+        print("  stop", k, s)
+
+
+if __name__ == "__main__":
+    build(*sys.argv[1:4])
