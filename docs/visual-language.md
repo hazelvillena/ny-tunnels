@@ -1,6 +1,24 @@
 # Visual language
 
-Borrow the reference's graphic quality (flat fills, confident ink, cutaway clarity), not its palette.
+Borrow the reference's graphic quality (flat fills, confident ink, cutaway clarity, wavy earth cuts).
+
+## Colour
+
+Tokens live in `web/src/styles/tokens.css` (ADR 0012).
+
+| Token | Value | Use |
+|---|---|---|
+| `--bg` | #ededeb | Neutral ground, with a faint dot screen |
+| `--surface` | #f7f7f5 | Panels |
+| `--ink` | #18181a | Lines, text |
+| `--accent` | #b4483c | Brick red from the reference: active state, cut structure, selection |
+| `--yellow` | #e4b420 | Platform edges, focus ring |
+
+Line colours are the MTA's own.
+
+## Halftone
+
+A soft 45° dot screen darkens mid-tones only (`render/halftone.js`). Paper and ink stay clean.
 
 ## Lines
 

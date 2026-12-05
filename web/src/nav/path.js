@@ -15,11 +15,12 @@ export function findPath(nav, from, to) {
   for (let i = 0; i < chain.length - 1; i++) {
     const p = nav.portals.get(chain[i]).get(chain[i + 1]);
     const r = nav.byId.get(chain[i + 1]);
-    // for ramps, aim for the far end so you actually go up or down
+    // for ramps, walk the centre line to the far end (a portal on the ramp's edge would graze it)
     if (r.ramp) {
       const next = chain[i + 2] ? nav.portals.get(chain[i + 1]).get(chain[i + 2]) : null;
-      pts.push({ u: p[0], v: p[1] });
-      if (next) pts.push({ u: next[0], v: next[1] });
+      const mid = r.ramp.axis === 'u' ? q => ({ u: q[0], v: (r.rect[1] + r.rect[3]) / 2 }) : q => ({ u: (r.rect[0] + r.rect[2]) / 2, v: q[1] });
+      pts.push(mid(p));
+      if (next) pts.push(mid(next));
     } else pts.push({ u: p[0], v: p[1] });
   }
   pts.push({ u: to.u, v: to.v });

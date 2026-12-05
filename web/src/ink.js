@@ -1,18 +1,19 @@
 // Shared drawing kit: palette, line weights, textures and provenance-tagged geometry helpers.
 import * as THREE from 'three';
+import { T } from './theme.js';
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 
 export const P = {
-  ink: '#1d1b19', paper: '#f6f3ec', cap: '#fbfaf6',
+  ink: T.ink, paper: T.bg, cap: '#fbfbfa',
   tile: '#efe9dc', tileLine: '#d3cab8', teal: '#2f6f68', tealDark: '#24564f',
-  floor: '#bdb6a8', floorLine: '#a39b8b', edge: '#f2c230', concrete: '#c9c3b8', concreteDark: '#a9a296',
+  floor: '#c2bfb6', floorLine: '#a6a299', edge: T.yellow, concrete: '#c8c7c2', concreteDark: '#a7a6a0',
   trough: '#6a655e', tie: '#6b4f3a', rail: '#a4a9ad', cover: '#b2976c',
   soil: '#c9a26a', soilDot: '#a87f4a', rock: '#7d8d7e', rockLine: '#5d6b5f',
-  asphalt: '#6e6b67', stripe: '#f3efe6', sidewalk: '#d2cabb', curb: '#b9b1a2',
+  asphalt: '#6e6b67', stripe: '#f3efe6', sidewalk: '#dcdcd8', curb: '#b9b9b4',
   steel: '#d6d9db', steelDark: '#b4b9bd', glass: '#33424d', bullet: '#00933c', globe: '#4fae5c',
-  wood: '#b07a45', can: '#4d5257', rat: '#8d8780', puddle: '#9fb3bd', land: '#ebe5d8',
+  wood: '#b07a45', can: '#4d5257', rat: '#8d8780', puddle: '#9fb3bd', land: '#e4e4e0',
   skin: ['#e9c39b', '#c98e62', '#8d5a3b', '#f1d2b4', '#5e3b26'],
   cloth: ['#e07a5f', '#e0b04a', '#3d5a80', '#2f6f68', '#7a8450', '#8e5572', '#f0e6d2', '#4a4e69', '#c44536', '#2b2d42'],
 };

@@ -1,5 +1,6 @@
 // Walkable station complex: spec → drawing + nav, player, camera follow, cutaways, fog, HUD, mock presence.
 import * as THREE from 'three';
+import { T } from './theme.js';
 import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { buildNav } from './nav/navmesh.js';
 import { createMover } from './nav/move.js';
@@ -8,12 +9,13 @@ import { createFog } from './nav/fog.js';
 import { screenToFrame } from './core/input.js';
 import { validateSpec } from './data/spec.js';
 import { buildComplex, stepTrain, person, Part } from './station/build.js';
+import { buildSection, ACCENT } from './station/section.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const OUCH = ['oof!', 'watch it!', 'hey!', 'excuse YOU', 'ow', 'rude.'];
 
-export async function createComplex(url, { scene, camera, controls, input, bubble }) {
+export async function createComplex(url, { scene, camera, rig, renderer, input, bubble }) {
   const spec = await fetch(url).then(r => r.json());
   const errs = validateSpec(spec);
   if (errs.length) console.warn('spec problems', errs);
@@ -26,6 +28,13 @@ export async function createComplex(url, { scene, camera, controls, input, bubbl
   root.updateMatrixWorld(true);
 
   const V = cx.V;
+  for (const t of cx.parts.trains) {
+    const { axis, range: [r0, r1] } = t.train.t;
+    const planes = (axis === 'v' ? [new THREE.Plane(new THREE.Vector3(0, 0, -1), -r0), new THREE.Plane(new THREE.Vector3(0, 0, 1), r1)]
+      : [new THREE.Plane(new THREE.Vector3(1, 0, 0), -r0), new THREE.Plane(new THREE.Vector3(-1, 0, 0), r1)]).map(pl => pl.applyMatrix4(root.matrixWorld));
+    t.group.traverse(o => { if (o.material) for (const m of [].concat(o.material)) m.clippingPlanes = planes; });
+    t.ink.clippingPlanes = planes; t.thin.clippingPlanes = planes;
+  }
   const toWorld = (u, v, z) => root.localToWorld(V(u, v, z));
   const START = { u: -46, v: 268, room: 'street' };
   const me = createMover(nav, START);
@@ -33,6 +42,11 @@ export async function createComplex(url, { scene, camera, controls, input, bubbl
   const fog = createFog(nav, window.localStorage);
   fog.visit('street');
   let path = null, follow = false, started = false;
+  let view = 'axon', cutZ = null, section = null;
+  const sec = { axis: 'v', at: 200 };
+  const bounds = new THREE.Box3();
+  for (const s2 of spec.shells) { bounds.expandByPoint(toWorldRaw(s2.rect[0], s2.rect[1], s2.floor - 2)); bounds.expandByPoint(toWorldRaw(s2.rect[2], s2.rect[3], 0)); }
+  function toWorldRaw(u, v, z) { return root.localToWorld(V(u, v, z)); }
 
   // ghosts (mock presence)
   const { createPresence } = await import('./net/presence.js');
@@ -60,7 +74,7 @@ export async function createComplex(url, { scene, camera, controls, input, bubbl
   let lastRoom = me.state.room;
   function tick(dt) {
     Object.assign(prev, { u: me.state.u, v: me.state.v, z: me.state.z });
-    const k = input.intent();
+    const k = view === 'walk' ? input.intent() : { x: 0, y: 0 };
     let intent;
     if (k.x || k.y) {
       path = null;
@@ -93,35 +107,47 @@ export async function createComplex(url, { scene, camera, controls, input, bubbl
     // camera follow (dt-independent smoothing)
     if (follow) {
       root.localToWorld(target.copy(V(u, v, z + 4)));
-      tmp.copy(target).sub(controls.target).multiplyScalar(1 - Math.exp(-dt * 5));
-      controls.target.add(tmp); camera.position.add(tmp);
+      tmp.copy(target).sub(rig.target()).multiplyScalar(1 - Math.exp(-dt * 5));
+      rig.moveBy(tmp);
     }
     style(sp, truth, z);
     walls();
     labels(sp, labelsOn, z);
+    declutter();
+    if (section) {
+      for (const o of section.labels) o.visible = labelsOn;
+      // keep the depth ruler 12px in from the screen's left edge
+      // the screen-left ray, met with the cut plane (camera may sit a hair off-axis)
+      const nx = -1 + 24 / innerWidth; camera.updateMatrixWorld();
+      const p0 = root.worldToLocal(tmpV.set(nx, 0, -1).unproject(camera)).clone(), p1 = root.worldToLocal(tmpV.set(nx, 0, 1).unproject(camera));
+      const x = sec.axis === 'v' ? THREE.MathUtils.lerp(p0.x, p1.x, (-sec.at - p0.z) / (p1.z - p0.z))
+        : -THREE.MathUtils.lerp(p0.z, p1.z, (sec.at - p0.x) / (p1.x - p0.x));
+      const [a0, a1] = section.along;
+      section.setRuler(THREE.MathUtils.clamp(x, a0 - 40, a1));
+    }
     bumps(dt);
     hud(z);
   }
 
   const levelOf = r => r.z ?? Math.min(r.ramp.z0, r.ramp.z1);
   function style(sp, truth, z) {
-    const far = sp > 450;
+    const far = sp > 450 || view !== 'walk';
     const fogStyle = st => st === 'known' || far ? 1 : st === 'glimpsed' ? 0.55 : 0.28;
     for (const [id, part] of cx.parts.rooms) {
       const r = nav.byId.get(id), st = fog.state(id), above = !far && levelOf(r) > z + 4;
       const f = above ? 0.12 : fogStyle(st);
-      part.setStyle({ fill: f, line: above ? 0.35 : Math.max(0.35, f), dashed: above || st === 'unknown' || (truth && part.info.cls === 'estimated'), truth });
+      part.setStyle({ fill: f, line: above ? 0.35 : Math.max(0.35, f), dashed: above || (!far && st === 'unknown') || (truth && part.info.cls === 'estimated'), truth });
     }
     for (const [, part] of cx.parts.shells) {
       const sts = part.rooms.map(fog.state);
       const st = sts.includes('known') ? 'known' : sts.includes('glimpsed') ? 'glimpsed' : 'unknown';
       const floor = Math.min(...part.rooms.map(id => levelOf(nav.byId.get(id))));
       const above = !far && floor > z + 4, f = above ? 0.1 : fogStyle(st);
-      part.setStyle({ fill: f, line: above ? 0.3 : Math.max(0.35, f), dashed: above || st === 'unknown' || (truth && part.info.cls === 'estimated'), truth });
+      part.setStyle({ fill: f, line: above ? 0.3 : Math.max(0.35, f), dashed: above || (!far && st === 'unknown') || (truth && part.info.cls === 'estimated'), truth });
     }
-    const under = z < -3 || sp > 400;
+    const under = view === 'walk' ? z < -3 : view === 'axon' ? cutZ === null && sp > 400 || cutZ !== null : true;
     cx.parts.lid.setStyle({ fill: under ? 0.1 : 0.92, line: under ? 0.3 : 1, dashed: under, truth });
-    cx.parts.entrances.setStyle({ fill: under && !far ? 0.15 : 1, line: under && !far ? 0.3 : 1, truth });
+    cx.parts.entrances.setStyle({ fill: view === 'walk' && under ? 0.15 : 1, line: view === 'walk' && under ? 0.3 : 1, truth });
     for (const t of cx.parts.trains) {
       const shell = [...cx.parts.shells.values()].find(p => p.id.startsWith(t.train.t.line) || p.rooms.some(id => nav.byId.get(id).line === t.train.t.line && Math.abs(levelOf(nav.byId.get(id)) - t.train.t.rail) < 8));
       t.setStyle({ fill: shell ? Math.max(0.12, shell.style.fill) : 1, line: shell ? shell.style.line : 1, dashed: false, truth });
@@ -133,7 +159,7 @@ export async function createComplex(url, { scene, camera, controls, input, bubbl
   // cut walls that face the camera down to sill height, like a plan section
   function walls() {
     const inv = new THREE.Quaternion().copy(root.quaternion).invert();
-    const d = camera.position.clone().sub(controls.target).applyQuaternion(inv);
+    const d = rig.dir().applyQuaternion(inv);
     const du = d.x, dv = -d.z;
     for (const w of cx.walls) {
       const { n, H } = w.userData.wall;
@@ -144,7 +170,8 @@ export async function createComplex(url, { scene, camera, controls, input, bubbl
   function labels(sp, on, z) {
     for (const o of cx.labels) {
       const sc = o.userData.scale, part = o.userData.part;
-      const vis = on && (sc === 'complex' ? sp > 220 && sp < 4000 : sc === 'room' ? sp < 220 && part.style.fill > 0.5 : sc === 'street' ? sp < 2000 && z > -3 : true);
+      let vis = on && view !== 'section' && (sc === 'complex' ? sp > 220 && sp < 4000 : sc === 'room' ? sp < 220 && part.style.fill > 0.5 : sc === 'street' ? sp < 2000 && (view === 'walk' ? z > -3 : cutZ === null) : true);
+      if (vis && cutZ !== null && o.position.y - 7 > cutZ) vis = false;
       o.visible = vis;
     }
   }
@@ -173,14 +200,14 @@ export async function createComplex(url, { scene, camera, controls, input, bubbl
     const r = nav.byId.get(me.state.room);
     $('where').innerHTML = `<span class="crumb">NYC › ${esc(spec.name)} ›</span> <b>${esc(r.name)}</b> ${z > -0.5 ? '' : `<span class="depth">${Math.round(-z)} ft below street</span>`} <span class="disc">${fog.count()} of ${nav.rooms.length} places found</span>`;
     const svg = $('strip'), H = 270, top = 8, zmin = -80, Y = zz => top + (-zz / -zmin) * (H - 24);
-    let out = `<text x="4" y="${top + 4}" class="t">0</text><line x1="26" x2="118" y1="${Y(0)}" y2="${Y(0)}" stroke="#1d1b19" stroke-width="1.5"/>`;
+    let out = `<text x="4" y="${top + 4}" class="t">0</text><line x1="26" x2="118" y1="${Y(0)}" y2="${Y(0)}" stroke="${T.ink}" stroke-width="1.5"/>`;
     for (const lv of levels) {
       if (lv === 0) continue;
       const ls = lineAt(lv);
       out += `<line x1="26" x2="118" y1="${Y(lv)}" y2="${Y(lv)}" stroke="#bdb6a8"/><text x="4" y="${Y(lv) + 4}" class="t">${-lv}</text>`;
-      ls.forEach((l, i) => { out += `<circle cx="${40 + i * 18}" cy="${Y(lv)}" r="7.5" fill="${l.color}" stroke="#1d1b19" stroke-width="1.2"/><text x="${40 + i * 18}" y="${Y(lv) + 3.5}" text-anchor="middle" class="b"${'RWNQ'.includes(l.n) ? ' style="fill:#1d1b19"' : ''}>${esc(l.n)}</text>`; });
+      ls.forEach((l, i) => { out += `<circle cx="${40 + i * 18}" cy="${Y(lv)}" r="7.5" fill="${l.color}" stroke="${T.ink}" stroke-width="1.2"/><text x="${40 + i * 18}" y="${Y(lv) + 3.5}" text-anchor="middle" class="b"${'RWNQ'.includes(l.n) ? ' style="fill:#1d1b19"' : ''}>${esc(l.n)}</text>`; });
     }
-    out += `<path d="M120 ${Y(z)} l9 -6 v12 z" fill="#f2c230" stroke="#1d1b19" stroke-width="1.2"/>`;
+    out += `<path d="M120 ${Y(z)} l9 -6 v12 z" fill="${T.yellow}" stroke="${T.ink}" stroke-width="1.2"/>`;
     svg.innerHTML = out;
     minimap(z);
   }
@@ -197,11 +224,11 @@ export async function createComplex(url, { scene, camera, controls, input, bubbl
       g2.globalAlpha = st === 'known' ? 1 : st === 'glimpsed' ? 0.5 : 0.18;
       g2.fillStyle = r.kind === 'platform' ? l?.color || '#888' : '#cfc8b8';
       g2.fillRect(X(r.rect[0]), Y(r.rect[3]), Math.max(1.5, (r.rect[2] - r.rect[0]) * s), Math.max(1.5, (r.rect[3] - r.rect[1]) * s));
-      if (r.id === me.state.room) { g2.globalAlpha = 1; g2.strokeStyle = '#1d1b19'; g2.lineWidth = 1.5; g2.strokeRect(X(r.rect[0]), Y(r.rect[3]), (r.rect[2] - r.rect[0]) * s, (r.rect[3] - r.rect[1]) * s); }
+      if (r.id === me.state.room) { g2.globalAlpha = 1; g2.strokeStyle = T.ink; g2.lineWidth = 1.5; g2.strokeRect(X(r.rect[0]), Y(r.rect[3]), (r.rect[2] - r.rect[0]) * s, (r.rect[3] - r.rect[1]) * s); }
     }
     g2.globalAlpha = 1;
     for (const p of presence.peers) { g2.fillStyle = p.look; g2.beginPath(); g2.arc(X(p.mover.state.u), Y(p.mover.state.v), 2.2, 0, 7); g2.fill(); }
-    g2.fillStyle = '#f2c230'; g2.strokeStyle = '#1d1b19'; g2.lineWidth = 1.5;
+    g2.fillStyle = T.yellow; g2.strokeStyle = T.ink; g2.lineWidth = 1.5;
     g2.beginPath(); g2.arc(X(me.state.u), Y(me.state.v), 4.5, 0, 7); g2.fill(); g2.stroke();
   }
 
@@ -212,21 +239,108 @@ export async function createComplex(url, { scene, camera, controls, input, bubbl
   }
 
   // click a floor to walk there; returns true if handled
-  function click(ray) {
-    const hit = ray.intersectObjects(cx.floors.filter(f => f.visible), false).find(h => {
-      const r = nav.byId.get(h.object.userData.room);
-      return fog.state(r.id) !== 'unknown' || true;
-    });
+  function click(ray, shift = false) {
+    if (view !== 'walk') return false;
+    const hit = ray.intersectObjects(cx.floors.filter(f => f.visible && f.userData.part.style.fill > 0.5), false)[0];
     if (!hit) return false;
     const p = root.worldToLocal(hit.point.clone());
     const to = { u: p.x, v: -p.z, room: hit.object.userData.room };
     const pth = findPath(nav, me.state, to);
     if (!pth) { bubble(cx.you, 'no way through', 1200); return true; }
+    if (shift && fog.state(to.room) !== 'unknown') { me.teleport(to.u, to.v, to.room); Object.assign(prev, { u: to.u, v: to.v, z: me.state.z }); follow = true; return true; }
     path = pth; follow = true;
     if (!started) { started = true; onStart(); }
     return true;
   }
-  const pickables = () => { const out = []; root.traverse(o => { if (o.isMesh && o.visible && o.userData.info && !o.userData.room) out.push(o); }); return out; };
+  const pickables = () => {
+    const out = [];
+    root.traverse(o => { if (o.isMesh && o.visible && (o.userData.info || o.userData.room) && (o.userData.part?.style.fill ?? 1) > 0.5) out.push(o); });
+    if (section) section.group.traverse(o => { if (o.isMesh && o.userData.info) out.push(o); });
+    return out;
+  };
+  // what a picked mesh is: title, class, text, refs, and the room or line it belongs to
+  function describe(o) {
+    const part = o.userData.part, info = o.userData.info || part?.info || {};
+    const room = nav.byId.get(o.userData.room || part?.id);
+    const shell = spec.shells.find(s2 => s2.id === part?.id);
+    const line = spec.lines[room?.line || shell?.line];
+    const facts = [];
+    if (room && !room.ramp && room.kind !== 'street') facts.push(['Floor', `${-room.z} ft below street`]);
+    if (room?.ramp) facts.push(['Runs', `${-Math.max(room.ramp.z0, room.ramp.z1)} to ${-Math.min(room.ramp.z0, room.ramp.z1)} ft below street`]);
+    if (room) { const [a, b, c, d] = room.rect; facts.push(['Size', `${Math.round(Math.max(c - a, d - b))} × ${Math.round(Math.min(c - a, d - b))} ft (drawn)`]); }
+    if (line && line.routes?.length) { facts.push(['Lines', line.routes.join(' ')]); facts.push(['Layout', line.layout]); facts.push(['Opened', String(line.opened)]); if (line.car) facts.push(['Cars', line.car]); }
+    return { title: room && room.kind !== 'street' ? room.name : info.t, cls: info.cls || 'estimated', text: info.s, refs: info.refs || [], facts, room: room?.kind === 'street' ? null : room, line, part };
+  }
+  let selected = null;
+  function select(part) {
+    if (selected) { selected.ink.color.set(T.ink); selected.thin.color.set(T.ink); }
+    selected = part || null;
+    if (selected) { selected.ink.color.set(ACCENT); selected.thin.color.set(ACCENT); }
+  }
+  function boxOf(part) { return new THREE.Box3().setFromObject(part.group); }
+  function applyClip() {
+    const planes = [];
+    if (view === 'section' && section) planes.push(section.plane.clone().applyMatrix4(root.matrixWorld));
+    if (view !== 'section' && view !== 'walk' && cutZ !== null) planes.push(new THREE.Plane(new THREE.Vector3(0, -1, 0), cutZ));
+    renderer.clippingPlanes = planes;
+  }
+  function buildSec() {
+    if (section) { root.remove(section.group); section.labels.forEach(l => l.element.remove()); }
+    section = buildSection(spec, nav, sec.axis, sec.at);
+    root.add(section.group);
+  }
+  const worldDir = d => d.clone().applyQuaternion(root.quaternion).normalize();
+  const center = () => bounds.getCenter(new THREE.Vector3());
+  function setView(name, opt = {}) {
+    view = name;
+    const fitK = innerWidth < innerHeight ? 1.35 : 1; // portrait: the frustum's width is the span
+    rig.cc.maxPolarAngle = name === 'section' ? Math.PI / 2 : Math.PI / 2 - 0.05;
+    if (name !== 'walk') { follow = false; path = null; }
+    if (name === 'section') {
+      if (opt.axis) sec.axis = opt.axis;
+      if (opt.at !== undefined) sec.at = opt.at;
+      buildSec();
+      const mid = opt.focus ?? (sec.axis === 'v' ? 300 : 150);
+      const p = sec.axis === 'v' ? toWorldRaw(mid, sec.at, -40) : toWorldRaw(sec.at, mid, -40);
+      rig.view(p, worldDir(section.viewDir), opt.span || 230);
+    } else {
+      if (section) { root.remove(section.group); section.labels.forEach(l => l.element.remove()); section = null; }
+      if (name === 'plan') {
+        if (cutZ === null) cutZ = -22 + 6;
+        rig.view(opt.target || center(), worldDir(new THREE.Vector3(0, 1, 0.002)), opt.span || 1500 * fitK);
+      } else if (name === 'axon') {
+        rig.view(opt.target || center(), worldDir(new THREE.Vector3(1, 0.95, 1.15)), opt.span || 1150 * fitK);
+      } else if (name === 'walk') {
+        cutZ = null; follow = true; started = true;
+        rig.view(toWorld(me.state.u, me.state.v, me.state.z + 4), worldDir(new THREE.Vector3(1, 0.95, 1.15)), 130);
+      }
+    }
+    applyClip();
+  }
+  function setLevel(z) { cutZ = z === null ? null : z + 6; if (view === 'walk' || view === 'section') setView('axon'); else applyClip(); }
+  // label collision: keep the most important label where two overlap
+  const tmpV = new THREE.Vector3();
+  let panels = [], panelsAt = -1e9;
+  function declutter() {
+    const W = innerWidth, H = innerHeight, boxes = [];
+    // fixed UI panels count as occupied, so labels never hide under them
+    const now = performance.now();
+    if (now - panelsAt > 250) {
+      panelsAt = now;
+      panels = [...document.querySelectorAll('#top,#tools,#views,#secbar,#hud>*,#title,#maps,#compass,#detail')]
+        .map(el => el.getBoundingClientRect()).filter(b => b.width).map(b => [b.left, b.top, b.right, b.bottom]);
+    }
+    boxes.push(...panels);
+    const order = cx.labels.filter(o => o.visible).sort((a, b) => (b.userData.scale === 'complex') - (a.userData.scale === 'complex'));
+    for (const o of order) {
+      o.getWorldPosition(tmpV).project(camera);
+      const x = (tmpV.x + 1) / 2 * W, y = (1 - tmpV.y) / 2 * H;
+      const w = o.userData.w || (o.userData.w = o.element.offsetWidth || 120), h = o.userData.h || (o.userData.h = o.element.offsetHeight || 30);
+      const r = [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
+      if (boxes.some(b => r[0] < b[2] && b[0] < r[2] && r[1] < b[3] && b[1] < r[3])) { o.visible = false; continue; }
+      boxes.push(r);
+    }
+  }
 
   // toss trash: a little arc that lands on your floor
   const trash = [];
@@ -248,7 +362,12 @@ export async function createComplex(url, { scene, camera, controls, input, bubbl
   }
 
   return {
-    spec, nav, root, you: cx.you, fog,
+    spec, nav, root, you: cx.you, fog, bounds,
+    setView, setLevel, describe, select, boxOf, applyClip,
+    get view() { return view; }, get cutZ() { return cutZ; }, sec,
+    clearClip() { renderer.clippingPlanes = []; },
+    walkHere(room) { const r = nav.byId.get(room.id); const u = (r.rect[0] + r.rect[2]) / 2, v = (r.rect[1] + r.rect[3]) / 2; me.teleport(u, v, r.id); Object.assign(prev, { u, v, z: me.state.z }); fog.visit(r.id); lastRoom = r.id; setView('walk'); },
+    sectionAt(room, axis) { const r = room.rect; setView('section', { axis, at: axis === 'v' ? (r[1] + r[3]) / 2 : (r[0] + r[2]) / 2, focus: axis === 'v' ? (r[0] + r[2]) / 2 : (r[1] + r[3]) / 2 }); },
     overview: { target: toWorld(250, 80, -40), dir: new THREE.Vector3(1, 0.95, 1.15).applyQuaternion(root.quaternion).normalize(), span: 1150 },
     playerWorld: () => toWorld(me.state.u, me.state.v, me.state.z + 4),
     set onStart(fn) { onStart = fn; },

@@ -39,7 +39,8 @@ Every shell, room and entrance has `src: {class, refs[]}`.
 | `nav/` | Nav mesh, mover, path, fog | no |
 | `data/` | Load and validate specs | no |
 | `station/` | Spec → geometry | yes |
-| `city/`, `render/`, `ui/` | Map, ink, HUD | yes |
+| `city/`, `render/`, `ui/` | Map, ink, halftone, HUD, station panel | yes |
+| `styles/`, `theme.js` | Design tokens and components | no |
 | `net/` | Presence (mock for now) | no |
 
 ## Tests

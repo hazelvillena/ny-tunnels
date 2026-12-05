@@ -64,7 +64,7 @@ Level picker = the depth strip (click a level).
 - Accent red `#b4483c` (from the reference) for selection, section cuts and brand. Yellow `#e4b420` stays for the player and platform edges.
 - Uniform, heavier ink: 2 px object lines, silhouette 3 px.
 - Cut walls get a paper-white cap with ink, like the reference cutaway.
-- Paper grain on the background. Flat contact shadows under trains and people.
+- Neutral background with a faint dot screen, soft halftone on mid-tones (no paper grain). Flat contact shadows under trains and people.
 - Trains clipped to their station box.
 
 ## Libraries
@@ -85,6 +85,10 @@ Level picker = the depth strip (click a level).
 7. Onboarding.
 8. Graphics pass.
 9. Review loop: screenshot each persona's path on desktop and phone, fix, repeat until clean.
+
+## Status
+
+Done: 1–7, halftone, tokens, phone layout, first review pass. Next: cut-wall caps, contact shadows, second review pass.
 
 ## Later (not now)
 

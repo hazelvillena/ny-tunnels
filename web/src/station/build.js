@@ -2,6 +2,7 @@
 // Each room, shell and train is a Part: its own group and materials, so fog, truth mode and
 // level cutaways can restyle it independently.
 import * as THREE from 'three';
+import { T } from '../theme.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
@@ -19,7 +20,7 @@ export class Part {
   constructor(id, info) {
     this.id = id; this.info = info;
     this.group = new THREE.Group();
-    this.ink = lineMat(1.6); this.thin = lineMat(0.85);
+    this.ink = lineMat(2.0); this.thin = lineMat(1.0);
     this.geo = []; this.inkPts = []; this.thinPts = [];
     this.style = { fill: 1, line: 1, dashed: false };
   }
@@ -61,6 +62,7 @@ export class Part {
       l.computeLineDistances(); this.group.add(l);
     }
     this.inkPts = []; this.thinPts = [];
+    this.group.traverse(o => { o.userData.part = this; });
     // adopt stray line materials (e.g. from people) so styling reaches them
     this.group.traverse(o => { if (o.isLineSegments2 && o.material !== this.ink && o.material !== this.thin) o.material = o.material.linewidth > 1.2 ? this.ink : this.thin; });
     return this;
@@ -321,7 +323,7 @@ export function buildComplex(spec, nav) {
 
   // the player: yellow raincoat
   const youPart = new Part('you', { t: 'You', cls: 'artistic', s: 'Walk with WASD or click a floor.', refs: [] });
-  const you = person(youPart, 0, 0, 0, { shirt: '#f2c230', pants: '#2b2d42', hood: true }); youPart.finish(); root.add(youPart.group);
+  const you = person(youPart, 0, 0, 0, { shirt: T.yellow, pants: '#2b2d42', hood: true }); youPart.finish(); root.add(youPart.group);
 
   root.traverse(o => { if (o.isMesh) o.layers.enable(1); });
   return { root, parts, floors, walls: wallMeshes, labels, npcs, you, youPart, V };

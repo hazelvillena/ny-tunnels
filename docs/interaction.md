@@ -12,6 +12,21 @@ It should read like an infographic, move like a game and reward close study like
 
 Depth exaggeration eases from ×15 (city) to ×1 (room). A breadcrumb shows where you are.
 
+## Four drawings
+
+| Drawing | Shows | Use |
+|---|---|---|
+| Axon | The whole complex | Orient, click anything |
+| Section | A cut through the ground, with soil, rock and depth ruler | See how deep |
+| Plan | One level from above | Pick a level on the depth strip |
+| Walk | You, inside | WASD or tap |
+
+Click anything to open its card: facts, sources, and actions (walk here, cut a section, plan this level). A 4-step tour runs on first visit.
+
+## Panels per drawing
+
+Depth strip in Axon, Plan and Walk. Minimap in Walk only. Title block in Axon and Plan. Labels never sit under a panel. On phones the drawing bar moves to the bottom and side panels hide.
+
 ## Walking
 
 - WASD/arrows are screen-relative. Shift runs.
@@ -37,7 +52,8 @@ Hover for a label. Click for the source card. Truth mode dashes estimates and fa
 
 | Key | Action |
 |---|---|
-| WASD / arrows | Walk |
+| 1–4 | Axon, Section, Plan, Walk |
+| WASD / arrows | Walk (pan in other drawings) |
 | Shift | Run |
 | Q / R | Rotate 90° |
 | + / − | Zoom |

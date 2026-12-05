@@ -1,5 +1,5 @@
 // Kinematic walker on the nav mesh: acceleration, friction, wall sliding, stairs change height. No three.js.
-export const WALK = 6.5, RUN = 13, ACCEL = 60, FRICTION = 14;
+export const WALK = 10, RUN = 24, ACCEL = 60, FRICTION = 14;
 
 export function createMover(nav, start) {
   const room0 = nav.byId.get(start.room) || nav.locate(start.u, start.v, start.z ?? 0);

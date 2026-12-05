@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "camera-controls": "^3.1.2",
     "three": "^0.170.0"
   },
   "devDependencies": {

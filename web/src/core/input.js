@@ -1,6 +1,6 @@
 // Keyboard + pointer → intents. Screen-relative movement: W is "up the screen". No three.js.
 const MOVE = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
-export const ACTIONS = { KeyE: 'interact', Space: 'interact', KeyQ: 'rotL', KeyR: 'rotR', KeyM: 'map', KeyT: 'truth', KeyL: 'labels', KeyY: 'yell', KeyX: 'toss', KeyC: 'check', Escape: 'back', Slash: 'help', Equal: 'zoomIn', Minus: 'zoomOut', KeyF: 'reset' };
+export const ACTIONS = { KeyE: 'interact', Space: 'interact', KeyQ: 'rotL', KeyR: 'rotR', KeyM: 'map', KeyT: 'truth', KeyL: 'labels', KeyY: 'yell', KeyX: 'toss', KeyC: 'check', Escape: 'back', Slash: 'help', Equal: 'zoomIn', Minus: 'zoomOut', KeyF: 'reset', Digit1: 'v1', Digit2: 'v2', Digit3: 'v3', Digit4: 'v4' };
 
 export function createInput(target = window) {
   const down = new Set();

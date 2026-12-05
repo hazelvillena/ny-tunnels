@@ -1,0 +1,31 @@
+/* Design tokens: the single source for colour, type, spacing and lines. JS reads these too (src/theme.js). */
+:root{
+  /* surface */
+  --bg:#ededeb;
+  --bg-pattern:radial-gradient(rgba(24,24,26,.075) .7px,transparent 1.05px) 0 0/5px 5px;
+  --surface:#f7f7f5;
+  --surface-2:#ffffff;
+  --surface-a:rgba(247,247,245,.94);
+  --scrim:rgba(24,24,26,.5);
+  /* ink */
+  --ink:#18181a;
+  --quiet:#6c6c6e;
+  --rule:#d2d2cf;
+  /* colour */
+  --accent:#b4483c;
+  --accent-ink:#ffffff;
+  --yellow:#e4b420;
+  --teal:#2f6f68;
+  /* line */
+  --bw:1.5px;
+  --shadow-c:rgba(24,24,26,.14);
+  --shadow:6px 6px 0 var(--shadow-c);
+  /* type */
+  --font:Archivo,system-ui,sans-serif;
+  --font-n:"Archivo Narrow",Archivo,sans-serif;
+  --t-xs:11px;--t-s:12px;--t-m:13px;--t-l:15px;--t-xl:19px;--t-2xl:30px;
+  /* space */
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;
+  /* layers */
+  --z-hud:4;--z-panel:6;--z-tip:8;--z-modal:30;
+}

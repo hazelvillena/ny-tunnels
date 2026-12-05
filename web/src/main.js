@@ -1,9 +1,12 @@
 // NY Tunnels prototype: city map, walkable Fulton complex, ride mode, train library, sources.
 import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { T } from './theme.js';
+import { createRig } from './core/camera.js';
+import { createHalftone } from './render/halftone.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { P, L, lineMats, Kit, applyTruth } from './ink.js';
 import { createComplex } from './complex.js';
+import { createStationUI } from './ui/station.js';
 import { createInput } from './core/input.js';
 import { DT, MAX_STEPS } from './core/loop.js';
 import { buildCity, ROUTE_ALIAS, MAPPED, IN_PROGRESS } from './city.js';
@@ -19,24 +22,17 @@ const stage = $('stage');
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 stage.appendChild(renderer.domElement);
+const halftone = createHalftone(renderer);
 const labelRenderer = new CSS2DRenderer({ element: $('labels') });
 const scene = new THREE.Scene();
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const H0 = 150000;                     // frustum height (ft) at zoom 1
-let D = 300000;                        // camera distance from target; follows zoom to keep float precision (fixes jitter)
-const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 2 * D);
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true;
-controls.minZoom = 0.6; controls.maxZoom = H0 / 40;
-controls.maxPolarAngle = Math.PI / 2 + 0.05;
-controls.zoomSpeed = 1.6;
-const span = () => H0 / camera.zoom;
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -1e6, 1e6);
+const rig = createRig(camera, renderer.domElement, H0);
+const span = rig.span;
 
 const CITY_DIR = new THREE.Vector3(0.9, 1.25, 1.1).normalize();
-function setCamera(target, dir, sp) {
-  controls.target.copy(target);
-  camera.position.copy(target).add(dir.clone().normalize().multiplyScalar(D));
-  camera.zoom = H0 / sp; camera.updateProjectionMatrix();
-}
+function setCamera(target, dir, sp) { rig.view(target, dir, sp, false); }
 
 // ---------- data ----------
 const data = await fetch('./data/system.json').then(r => r.json());
@@ -51,9 +47,9 @@ const colorFor = name => {
 
 // ---------- Fulton complex, placed at its real spot ----------
 const input = createInput(window);
-const fx = await createComplex('./data/complexes/fulton.json', { scene, camera, controls, input, bubble: (...a) => bubble(...a) });
+const fx = await createComplex('./data/complexes/fulton.json', { scene, camera, rig, renderer, input, bubble: (...a) => bubble(...a) });
 const chunk = fx.root;
-if (import.meta.env.DEV || location.search.includes('debug')) window.__nyt = { fx, setSpan: sp => { camera.zoom = H0 / sp; camera.updateProjectionMatrix(); } };
+if (import.meta.env.DEV || location.search.includes('debug')) window.__nyt = { fx, rig, setSpan: sp => rig.cc.zoomTo(H0 / sp, false) };
 const st418 = data.stations.find(s => s.id === '418');
 
 // ---------- silhouette: bold ink only where the chunk meets the paper, recomputed every frame ----------
@@ -62,10 +58,10 @@ const maskMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
 const silScene = new THREE.Scene();
 const silCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 const silMat = new THREE.ShaderMaterial({
-  uniforms: { tMask: { value: maskRT.texture }, texel: { value: new THREE.Vector2() }, radius: { value: 2.2 } },
+  uniforms: { tMask: { value: maskRT.texture }, texel: { value: new THREE.Vector2() }, radius: { value: 2.2 }, ink: { value: new THREE.Color(T.ink).convertLinearToSRGB() } },
   transparent: true, depthTest: false, depthWrite: false,
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-  fragmentShader: `uniform sampler2D tMask; uniform vec2 texel; uniform float radius; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tMask; uniform vec2 texel; uniform float radius; uniform vec3 ink; varying vec2 vUv;
     void main(){
       float c = texture2D(tMask, vUv).a;
       if (c > 0.5) discard;
@@ -77,7 +73,7 @@ const silMat = new THREE.ShaderMaterial({
         m = max(m, texture2D(tMask, vUv + d * radius * 0.5).a);
       }
       if (m < 0.5) discard;
-      gl_FragColor = vec4(0.114, 0.106, 0.098, 1.0);
+      gl_FragColor = vec4(ink, 1.0);
     }`,
 });
 silScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), silMat));
@@ -121,14 +117,14 @@ window.addEventListener('resize', resize);
 
 const narrow = $('narrow'), sbar = $('scalebar'), stxt = $('scaletxt');
 function updateHud() {
-  const o = controls.target.clone().project(camera), n = controls.target.clone().add(new THREE.Vector3(0, 0, -100)).project(camera);
+  const tg = rig.target(), o = tg.clone().project(camera), n = tg.clone().add(new THREE.Vector3(0, 0, -100)).project(camera);
   narrow.setAttribute('transform', `rotate(${(Math.atan2(n.x - o.x, n.y - o.y) * 180 / Math.PI).toFixed(1)})`);
   const ftPerPx = (camera.right - camera.left) / camera.zoom / stage.clientWidth;
   const steps = [5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
   const ft = steps.find(f => f / ftPerPx >= 60) || 20000;
   const px = Math.round(ft / ftPerPx);
   sbar.setAttribute('width', px + 4);
-  sbar.innerHTML = `<rect x="1" y="6" width="${px / 2}" height="6" fill="#1d1b19"/><rect x="${1 + px / 2}" y="6" width="${px / 2}" height="6" fill="#f6f3ec" stroke="#1d1b19"/><rect x="1" y="6" width="${px}" height="6" fill="none" stroke="#1d1b19" stroke-width="1.2"/>`;
+  sbar.innerHTML = `<rect x="1" y="6" width="${px / 2}" height="6" fill="${T.ink}"/><rect x="${1 + px / 2}" y="6" width="${px / 2}" height="6" fill="#f6f3ec" stroke="${T.ink}"/><rect x="1" y="6" width="${px}" height="6" fill="none" stroke="${T.ink}" stroke-width="1.2"/>`;
   const ex = exagFor(span());
   stxt.textContent = `${ft >= 5280 ? (ft / 5280).toFixed(ft % 5280 ? 1 : 0) + ' mi' : ft + ' ft'}${ex > 1.05 ? ` · depth ×${ex.toFixed(0)}` : ' · true depth'}`;
 }
@@ -146,11 +142,10 @@ function titleBlock(name, sub, kv) {
 
 // ---------- modes ----------
 let mode = 'map';
-let fly = null;
+let fly = null; // kept for ride mode checks
 function flyTo(target, dir, sp, ms = 1600) {
-  fly = { t0: performance.now(), ms, fromT: controls.target.clone(), toT: target.clone(),
-    fromD: camera.position.clone().sub(controls.target).normalize(), toD: dir.clone().normalize(),
-    fromS: span(), toS: sp };
+  rig.cc.smoothTime = reduce ? 0 : Math.min(0.6, ms / 3000);
+  rig.view(target, dir, sp, !reduce);
 }
 const CITY_TARGET = new THREE.Vector3(6000, 0, -8000);
 
@@ -162,6 +157,7 @@ function go(m) {
   document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
   $('hud').hidden = m !== 'fulton'; $('emotes').hidden = m !== 'fulton'; $('ridebox').hidden = m !== 'ride';
   $('card').style.display = 'none';
+  if (m !== 'fulton') { fx.clearClip(); ui.close(); delete document.body.dataset.view; }
   if (m === 'map') {
     ride.on = false;
     flyTo(CITY_TARGET, CITY_DIR, 105000, 1800);
@@ -174,7 +170,7 @@ function go(m) {
     $('hint').textContent = 'Scroll to zoom: depth eases to true scale as you go down · click a station to see where its depth comes from';
   } else if (m === 'fulton') {
     ride.on = false;
-    flyTo(fx.overview.target, fx.overview.dir, fx.overview.span, 2600);
+    fx.setView('axon'); ui.showView('axon'); setTimeout(() => ui.onboard(), 2200);
     titleBlock('Fulton St complex', '4 5, 2 3, A C, J Z and R W, joined by Fulton Center and the Dey St passage', [
       ['Levels', 'Street to about 72 ft down (est.)'], ['Entrances', `${fx.spec.entrances.length} from MTA data`],
       ['Layouts', 'Wikipedia station articles'], ['Drawn', 'Dec 5, 2026'],
@@ -238,6 +234,29 @@ function infoCard(info) {
 
 // ---------- picking: stations (city), elements + walking (chunk) ----------
 const ray = new THREE.Raycaster();
+// first hit that isn't cut away by the section or level planes
+function pick(r) {
+  const planes = renderer.clippingPlanes;
+  return r.intersectObjects(fx.pickables(), false).find(h => planes.every(p => p.distanceToPoint(h.point) >= -0.5));
+}
+const ndcOf = e => { const b = renderer.domElement.getBoundingClientRect(); return new THREE.Vector2(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); };
+renderer.domElement.addEventListener('dblclick', e => {
+  if (mode !== 'fulton') return;
+  ray.setFromCamera(ndcOf(e), camera);
+  const h = pick(ray); if (!h) return;
+  const d = fx.describe(h.object);
+  if (d.part) rig.fit(fx.boxOf(d.part), true, 0.25);
+});
+let hoverT = 0;
+renderer.domElement.addEventListener('pointermove', e => {
+  if (mode !== 'fulton' || e.buttons || performance.now() - hoverT < 80) return;
+  hoverT = performance.now();
+  ray.setFromCamera(ndcOf(e), camera);
+  const h = pick(ray);
+  ui.hover(h ? fx.describe(h.object) : null, e.clientX, e.clientY);
+  renderer.domElement.style.cursor = h ? 'pointer' : '';
+});
+renderer.domElement.addEventListener('pointerleave', () => ui.hover(null));
 let down = null;
 renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
 renderer.domElement.addEventListener('pointerup', e => {
@@ -246,10 +265,9 @@ renderer.domElement.addEventListener('pointerup', e => {
   const ndc = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
   if (chunk.visible) {
-    const hit = ray.intersectObjects(fx.pickables(), false).find(h => h.object.material.opacity > 0.4)
-      || ray.intersectObjects(fx.pickables(), false)[0];
-    if (hit && (e.altKey || e.shiftKey || mode !== 'fulton')) { infoCard(hit.object.userData.info); return; }
-    if (mode === 'fulton' && fx.click(ray)) { $('card').style.display = 'none'; return; }
+    const hit = pick(ray);
+    if (mode === 'fulton' && fx.click(ray, e.shiftKey)) { ui.close(); return; }
+    if (mode === 'fulton') { const h = pick(ray); if (h) { const d = fx.describe(h.object); fx.select(d.part); ui.open(d); } else ui.close(); return; }
     if (hit) { infoCard(hit.object.userData.info); return; }
   }
   // stations: nearest marker within 10 px
@@ -281,25 +299,42 @@ function stepBubbles() {
 $('e-yell').addEventListener('click', () => fx.yell());
 $('e-toss').addEventListener('click', () => fx.toss());
 $('e-check').addEventListener('click', () => fx.shoulderCheck());
-fx.onStart = () => { $('hint').textContent = 'Shift to run · C shoulder-check · Y yell · X toss trash · drag to look around'; if (span() > 400) flyTo(fx.playerWorld(), camera.position.clone().sub(controls.target), 150, 1200); };
-controls.addEventListener('start', () => { if (mode === 'fulton') fx.stopFollow(); });
+const ui = createStationUI(fx, { refLinks: r => refLinks(r) });
+$('strip').addEventListener('click', e => {
+  const b = e.currentTarget.getBoundingClientRect(), y = e.clientY - b.top;
+  const z = -((y - 8) / (270 - 24)) * 80;
+  const lv = [0, ...[...new Set(fx.nav.rooms.filter(r => r.kind === 'platform').map(r => r.z))]];
+  const best = lv.reduce((a, c) => Math.abs(c - z) < Math.abs(a - z) ? c : a);
+  if (fx.view === 'walk' || fx.view === 'section') { fx.setView('axon'); ui.showView('axon'); }
+  fx.setLevel(best === 0 ? null : best);
+});
+onKey('v1', () => { if (mode === 'fulton') { fx.setView('axon'); ui.showView('axon'); } });
+onKey('v2', () => { if (mode === 'fulton') { fx.setView('section'); ui.showView('section'); } });
+onKey('v3', () => { if (mode === 'fulton') { fx.setView('plan'); ui.showView('plan'); } });
+onKey('v4', () => { if (mode === 'fulton') { fx.setView('walk'); ui.showView('walk'); } });
+// intro on the first visit
+if (!localStorage.getItem('nyt-intro')) {
+  $('intro').hidden = false;
+  $('intro-go').onclick = () => { localStorage.setItem('nyt-intro', '1'); $('intro').hidden = true; go('fulton'); };
+  $('intro-map').onclick = () => { localStorage.setItem('nyt-intro', '1'); $('intro').hidden = true; };
+}
+rig.cc.addEventListener('controlstart', () => { if (mode === 'fulton') fx.stopFollow(); });
 
 // keyboard
-const onKey = (a, fn) => input.on(a, fn);
+function onKey(a, fn) { input.on(a, fn); }
 onKey('yell', () => mode === 'fulton' && fx.yell());
 onKey('toss', () => mode === 'fulton' && fx.toss());
 onKey('check', () => mode === 'fulton' && fx.shoulderCheck());
 onKey('truth', () => $('t-truth').click());
 onKey('labels', () => $('t-labels').click());
 onKey('map', () => go('map'));
-onKey('help', () => { $('help').hidden = !$('help').hidden; });
-onKey('zoomIn', () => { camera.zoom *= 1.4; camera.updateProjectionMatrix(); });
-onKey('zoomOut', () => { camera.zoom /= 1.4; camera.updateProjectionMatrix(); });
-onKey('reset', () => { if (mode === 'fulton') { fx.follow(); flyTo(fx.playerWorld(), camera.position.clone().sub(controls.target), 150, 800); } });
+onKey('help', () => { if (mode === 'fulton') ui.onboard(true); else $('help').hidden = !$('help').hidden; });
+onKey('zoomIn', () => rig.zoomBy(1.4));
+onKey('zoomOut', () => rig.zoomBy(1 / 1.4));
+onKey('reset', () => { if (mode === 'fulton' && fx.view === 'walk') { fx.follow(); flyTo(fx.playerWorld(), rig.dir(), 130, 800); } });
 const rotate = sgn => {
   if (mode !== 'fulton') return;
-  const off = camera.position.clone().sub(controls.target).applyAxisAngle(new THREE.Vector3(0, 1, 0), sgn * Math.PI / 2);
-  flyTo(controls.target.clone(), off, span(), 700);
+  rig.rotate90(sgn);
 };
 onKey('rotL', () => rotate(-1));
 onKey('rotR', () => rotate(1));
@@ -373,16 +408,16 @@ function drawProfile() {
   const zmin = Math.min(-60, ...zs), zmax = Math.max(40, ...zs);
   const X = d => 8 + (d / total) * (W - 16), Y = z => 10 + (zmax - z) / (zmax - zmin) * (H - 24);
   const path = ride.pts.map((p, i) => `${i ? 'L' : 'M'}${X(ride.cum[i]).toFixed(1)} ${Y(p[2]).toFixed(1)}`).join('');
-  let s = `<rect x="0" y="${Y(0)}" width="${W}" height="${H - Y(0)}" fill="#e9dcc2"/><line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="#1d1b19" stroke-width="1.5"/>`;
-  s += `<text x="${W - 6}" y="${Y(0) - 4}" text-anchor="end" font-family="Archivo Narrow" font-size="11" fill="#6b655c">street</text>`;
-  for (const z of [-50, -100, -150]) if (z > zmin) s += `<line x1="0" x2="${W}" y1="${Y(z)}" y2="${Y(z)}" stroke="#d9d2c4"/><text x="4" y="${Y(z) - 3}" font-family="Archivo Narrow" font-size="10.5" fill="#6b655c">−${-z} ft</text>`;
-  s += `<path d="${path}" fill="none" stroke="#1d1b19" stroke-width="4.5" stroke-linejoin="round"/><path d="${path}" fill="none" stroke="${esc(ride.route.color)}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  let s = `<rect x="0" y="${Y(0)}" width="${W}" height="${H - Y(0)}" fill="#e9dcc2"/><line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="${T.ink}" stroke-width="1.5"/>`;
+  s += `<text x="${W - 6}" y="${Y(0) - 4}" text-anchor="end" font-family="Archivo Narrow" font-size="11" fill="${T.quiet}">street</text>`;
+  for (const z of [-50, -100, -150]) if (z > zmin) s += `<line x1="0" x2="${W}" y1="${Y(z)}" y2="${Y(z)}" stroke="${T.rule}"/><text x="4" y="${Y(z) - 3}" font-family="Archivo Narrow" font-size="10.5" fill="${T.quiet}">−${-z} ft</text>`;
+  s += `<path d="${path}" fill="none" stroke="${T.ink}" stroke-width="4.5" stroke-linejoin="round"/><path d="${path}" fill="none" stroke="${esc(ride.route.color)}" stroke-width="2.5" stroke-linejoin="round"/>`;
   for (const st of ride.stations) {
     const doc = st.s.depth_src === 'documented';
-    s += `<circle cx="${X(st.d)}" cy="${Y(st.s.z)}" r="${doc ? 4.5 : 2.6}" fill="${doc ? '#1d1b19' : '#fff'}" stroke="#1d1b19" stroke-width="1.2"${doc ? '' : ' stroke-dasharray="2 1.5"'}/>`;
-    if (doc) s += `<text x="${X(st.d) + 6}" y="${Y(st.s.z) + 4}" font-family="Archivo Narrow" font-weight="700" font-size="11" fill="#1d1b19">${esc(st.s.name)} ${st.s.z} ft (documented)</text>`;
+    s += `<circle cx="${X(st.d)}" cy="${Y(st.s.z)}" r="${doc ? 4.5 : 2.6}" fill="${doc ? T.ink : '#fff'}" stroke="${T.ink}" stroke-width="1.2"${doc ? '' : ' stroke-dasharray="2 1.5"'}/>`;
+    if (doc) s += `<text x="${X(st.d) + 6}" y="${Y(st.s.z) + 4}" font-family="Archivo Narrow" font-weight="700" font-size="11" fill="${T.ink}">${esc(st.s.name)} ${st.s.z} ft (documented)</text>`;
   }
-  s += `<line id="pcur" x1="0" x2="0" y1="4" y2="${H - 4}" stroke="#1d1b19" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  s += `<line id="pcur" x1="0" x2="0" y1="4" y2="${H - 4}" stroke="${T.ink}" stroke-width="1.5" stroke-dasharray="3 3"/>`;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = s;
   ride.X = X;
 }
@@ -394,7 +429,7 @@ function stepRide(dt) {
   rider.position.copy(p);
   rider.rotation.y = Math.atan2(-p.userData.dir.z, p.userData.dir.x);
   const sc = span() / 9000; rider.scale.setScalar(Math.max(0.6, sc * 1.6));
-  if (!fly) controls.target.lerp(p, 0.08);
+  { const t = rig.target(); rig.moveBy(p.clone().sub(t).multiplyScalar(0.08)); }
   const cur = $('pcur'); if (cur) { const x = ride.X(ride.s); cur.setAttribute('x1', x); cur.setAttribute('x2', x); }
   // nearest station ahead
   const next = ride.stations.find(st => st.d >= ride.s) || ride.stations.at(-1);
@@ -481,23 +516,14 @@ function buildLibrary(lib) {
     <p class="foot">Sources: ${srcLinks(TRAIN_SOURCES)}. Car bodies are drawn simplified from published dimensions, not traced from drawings.</p>`;
   lib.querySelector('.x').addEventListener('click', () => { lib.style.display = 'none'; });
 }
-onKey('back', () => { $('lib').style.display = 'none'; $('drawer').style.display = 'none'; $('card').style.display = 'none'; $('help').hidden = true; });
+onKey('back', () => { ui.close(); $('lib').style.display = 'none'; $('drawer').style.display = 'none'; $('card').style.display = 'none'; $('help').hidden = true; });
 
 // ---------- frame loop ----------
-const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let last = performance.now(), acc = 0;
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
-  if (fly) {
-    const t = Math.min(1, reduce ? 1 : (now - fly.t0) / fly.ms);
-    const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-    controls.target.lerpVectors(fly.fromT, fly.toT, e);
-    const dir = fly.fromD.clone().lerp(fly.toD, e).normalize();
-    camera.position.copy(controls.target).add(dir.multiplyScalar(D));
-    camera.zoom = H0 / Math.exp(Math.log(fly.fromS) + (Math.log(fly.toS) - Math.log(fly.fromS)) * e);
-    camera.updateProjectionMatrix();
-    if (t >= 1) fly = null;
-  }
+  if (mode === 'fulton' && fx.view !== 'walk') { const k = input.intent(); if (k.x || k.y) rig.cc.truck(k.x * span() * dt * (k.run ? 1.2 : 0.6), -k.y * span() * dt * (k.run ? 1.2 : 0.6), false); }
+  rig.update(dt);
   const sp = span();
   const ex = exagFor(sp);
   city.exag.scale.y = ex;
@@ -511,15 +537,6 @@ function frame(now) {
   city.exag.visible = fade > 0.01;
   for (const o of city.labels) o.visible = !close && !document.body.classList.contains('hide-labels');
   if (city.fultonLabel) city.fultonLabel.visible = !close;
-  // depth range of the camera follows the zoom so the chunk stays crisp
-  // keep the camera close to its target: large distances cost float32 precision and make the drawing vibrate
-  const want = THREE.MathUtils.clamp(sp * 2, 1500, 300000);
-  const off = camera.position.clone().sub(controls.target);
-  if (Math.abs(off.length() - want) / want > 0.05) camera.position.copy(controls.target).add(off.setLength(want));
-  D = want;
-  const R = Math.max(1200, sp * 2.5);
-  camera.near = D - R; camera.far = D + R; camera.updateProjectionMatrix();
-  controls.update();
   // fixed 60 Hz simulation for walking (ADR 0005), rendering interpolates
   acc += dt; let n = 0;
   while (acc >= DT && n < MAX_STEPS) { if (mode === 'fulton') fx.tick(DT); acc -= DT; n++; }
@@ -527,7 +544,7 @@ function frame(now) {
   if (chunk.visible) fx.frame(dt, acc / DT, sp, truth, labelsOn && !document.body.classList.contains('hide-labels'));
   stepBubbles(); stepRide(dt);
   updateHud();
-  renderer.render(scene, camera);
+  halftone.render(scene, camera);
   if (chunk.visible) renderSilhouette();
   labelRenderer.render(scene, camera);
   requestAnimationFrame(frame);
@@ -536,7 +553,7 @@ resize();
 setCamera(CITY_TARGET, CITY_DIR, 105000);
 const start = (location.hash || '#map').slice(1);
 go(['map', 'fulton', 'ride'].includes(start) ? start : 'map');
-if (start === 'fulton') { fly = null; setCamera(fx.overview.target, fx.overview.dir, fx.overview.span); }
+
 if (start === 'trains') openLibrary();
 if (start === 'sources') openSources();
 requestAnimationFrame(frame);
