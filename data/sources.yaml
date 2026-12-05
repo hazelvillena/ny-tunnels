@@ -1,0 +1,25 @@
+# One entry per source. Fill checksum/accessed on each fetch.
+- id: mta-gtfs-subway
+  name: MTA subway static GTFS
+  url: https://rrgtfsfeeds.s3.amazonaws.com/gtfs_subway.zip
+  publisher: MTA
+  license: MTA open data terms
+  used_for: route shapes, stop locations (sourced horizontal geometry)
+- id: mta-stations
+  name: MTA Subway Stations
+  url: https://catalog.data.gov/dataset/mta-subway-stations
+  publisher: MTA / data.ny.gov
+  license: NYS open data
+  used_for: structure type, division, routes, ADA
+- id: nyc-boroughs
+  name: NYC borough boundaries (shoreline clipped)
+  url: https://raw.githubusercontent.com/dwillis/nyc-maps/master/boroughs.geojson
+  publisher: NYC DCP via dwillis/nyc-maps
+  license: NYC open data
+  used_for: land/water test for river crossings; ground outlines
+- id: usgs-dr1176
+  name: Bedrock-surface elevation and overburden thickness, five boroughs
+  url: https://pubs.usgs.gov/publication/dr1176
+  publisher: USGS
+  license: public domain
+  used_for: rock line; cut-and-cover vs rock tunnel rules
