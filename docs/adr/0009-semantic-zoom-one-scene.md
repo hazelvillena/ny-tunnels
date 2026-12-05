@@ -1,12 +1,9 @@
-# 0009. Semantic zoom in one continuous scene
+# 0009 Semantic zoom in one scene
 
-Date: 2026-12-05 · Status: Accepted
+Accepted, 2026-12-05
 
-## Context
-The prototype had separate tabs for Map and Fulton, which hides how they relate.
+**Context.** Separate tabs hid how the map and stations relate.
 
-## Decision
-City, complex and room are zoom bands of one scene. Depth exaggeration, label density, street lid peel and detail level (LOD) are functions of the visible span. Tabs remain as shortcuts that fly the camera; the URL hash records the band and focus.
+**Decision.** Exaggeration, labels, street lid and detail are functions of zoom. Tabs just fly the camera.
 
-## Consequences
-"Where am I" is always answerable by zooming out. Complex chunks load lazily when the camera approaches them, which keeps the city view light.
+**Consequence.** Zoom out to know where you are. Complexes load as you approach.

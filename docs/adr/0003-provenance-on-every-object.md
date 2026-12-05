@@ -1,12 +1,9 @@
-# 0003. Provenance class on every object; dataset licensed ODbL
+# 0003 Provenance on every object, ODbL data
 
-Date: 2026-12-05 · Status: Accepted
+Accepted, 2026-12-05
 
-## Context
-The project's promise is "as real as public records allow, and honest about the rest". OSM is the best source for indoor station geometry and is ODbL.
+**Context.** The promise is real data, honest about gaps. OSM is ODbL.
 
-## Decision
-Every spec object carries `src: {id, class, note?, url?}` with class `sourced | derived | estimated | artistic`. CI rejects objects without it. The derived dataset is published under ODbL.
+**Decision.** Every spec object has `src: {class, refs}`. CI rejects missing ones. Derived data is ODbL.
 
-## Consequences
-Truth mode and cards are always correct by construction. Slightly heavier JSON. ODbL share-alike applies to our derived data, not the app code.
+**Consequence.** Truth mode and cards are correct by construction.

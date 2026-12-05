@@ -1,10 +1,24 @@
 # NY Tunnels
 
-A depth-true, isometric, inked-illustration model of what's under New York City, with every element marked as
-sourced, derived, estimated or artistic.
+An inked isometric map of everything under New York, at true depth. Walk through station complexes; every element says whether it is sourced, derived, estimated or artistic.
 
-- Plan and decisions: `.planning/` (GSD format)
-- Data pipeline (spike): `pipeline/build_system.py` builds `web/public/data/system.json` from MTA GTFS
-- Sources registry: `data/sources.yaml`
+## Run
 
-Data license: ODbL (includes OpenStreetMap data). See `data/sources.yaml` for attributions.
+```sh
+cd web && npm install
+npm run dev     # local app
+npm test        # unit tests
+```
+
+Rebuild data: `python3 pipeline/build_system.py <raw> web/public/data/system.json` and `python3 pipeline/build_complex.py fulton web/public/data/system.json web/public/data/complexes/fulton.json`.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `web/` | App (Three.js + Vite) |
+| `pipeline/` | Data builds (Python) |
+| `docs/` | Design docs and ADRs |
+| `.planning/` | Roadmap and status |
+
+Data: ODbL. Sources: `data/sources.yaml` and the in-app Sources panel.

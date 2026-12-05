@@ -8,7 +8,7 @@
 
 **Tech Stack:** Three.js r170, Vite 6, Vitest 2, Playwright (pre-installed), Python 3 + pytest for the pipeline.
 
-**Spec:** docs/architecture.md, docs/interaction.md, docs/visual-language.md, docs/data-and-provenance.md, docs/live-server.md
+**Spec:** docs/architecture.md, docs/interaction.md
 
 ## Global Constraints
 

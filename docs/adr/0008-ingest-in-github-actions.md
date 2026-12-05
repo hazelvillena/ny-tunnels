@@ -1,12 +1,9 @@
-# 0008. Data ingest runs in GitHub Actions with a pinned raw snapshot
+# 0008 Ingest in GitHub Actions
 
-Date: 2026-12-05 · Status: Accepted
+Accepted, 2026-12-05
 
-## Context
-The dev sandbox cannot reach data.ny.gov or Overpass directly, and builds must be reproducible.
+**Context.** The dev sandbox can't reach the data hosts. Builds must be reproducible.
 
-## Decision
-A weekly + manual `ingest.yml` workflow downloads every source, writes `data_raw/manifest.json` (URL, date, SHA-256) and uploads the snapshot as a release asset. The build scripts read only from a snapshot.
+**Decision.** A weekly workflow downloads all sources with a hashed manifest and stores the snapshot as a release asset.
 
-## Consequences
-Anyone can rebuild from a snapshot. A changed upstream file shows up as a diff in the manifest. Requires the repository to allow Actions and a token with workflow scope to push the workflow file.
+**Consequence.** Rebuildable from any snapshot. Needs a token with workflow scope.
