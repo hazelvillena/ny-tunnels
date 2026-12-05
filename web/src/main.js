@@ -20,7 +20,7 @@ stage.appendChild(renderer.domElement);
 const labelRenderer = new CSS2DRenderer({ element: $('labels') });
 const scene = new THREE.Scene();
 const H0 = 150000;                     // frustum height (ft) at zoom 1
-const D = 300000;                      // camera distance from target
+let D = 300000;                        // camera distance from target; follows zoom to keep float precision (fixes jitter)
 const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 2 * D);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
@@ -544,7 +544,12 @@ function frame(now) {
   for (const o of city.labels) o.visible = !close && !document.body.classList.contains('hide-labels');
   if (city.fultonLabel) city.fultonLabel.visible = !close;
   // depth range of the camera follows the zoom so the chunk stays crisp
-  const R = Math.max(4000, sp * 3);
+  // keep the camera close to its target: large distances cost float32 precision and make the drawing vibrate
+  const want = THREE.MathUtils.clamp(sp * 2, 1500, 300000);
+  const off = camera.position.clone().sub(controls.target);
+  if (Math.abs(off.length() - want) / want > 0.05) camera.position.copy(controls.target).add(off.setLength(want));
+  D = want;
+  const R = Math.max(1200, sp * 2.5);
   camera.near = D - R; camera.far = D + R; camera.updateProjectionMatrix();
   controls.update();
   stepWalk(dt); stepTrash(dt); stepRide(dt);
