@@ -191,17 +191,19 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     const far = sp > 450 || view !== 'walk';
     // opaque or ghost, never in between (detail rule 6): a ghost is its outline only, dashed
     const fogStyle = st => st === 'unknown' && !far ? 0 : 1;
+    // plan reads one level at a time: what lies well below the cut is a dashed ghost
+    const deep = lvl => view === 'plan' && cutZ !== null && lvl < cutZ - 20;
     for (const [id, part] of cx.parts.rooms) {
-      const r = nav.byId.get(id), st = fog.state(id), above = !far && levelOf(r) > z + 4;
+      const r = nav.byId.get(id), st = fog.state(id), above = (!far && levelOf(r) > z + 4) || deep(levelOf(r));
       const f = above ? 0 : fogStyle(st);
-      part.setStyle({ fill: f, line: above ? 0.35 : f ? (st === 'glimpsed' && !far ? 0.6 : 1) : 0.4, dashed: above || (!far && st === 'unknown') || (truth && part.info.cls === 'estimated'), truth });
+      part.setStyle({ fill: f, line: deep(levelOf(r)) ? 0.8 : above ? 0.35 : f ? (st === 'glimpsed' && !far ? 0.6 : 1) : 0.4, dashed: above || (!far && st === 'unknown') || (truth && part.info.cls === 'estimated'), truth });
     }
     for (const [, part] of cx.parts.shells) {
       const sts = part.rooms.map(fog.state);
       const st = sts.includes('known') ? 'known' : sts.includes('glimpsed') ? 'glimpsed' : 'unknown';
       const floor = Math.min(...part.rooms.map(id => levelOf(nav.byId.get(id))));
-      const above = !far && floor > z + 4, f = above ? 0 : fogStyle(st);
-      part.setStyle({ fill: f, line: above ? 0.3 : f ? 1 : 0.4, dashed: above || (!far && st === 'unknown') || (truth && part.info.cls === 'estimated'), truth });
+      const above = (!far && floor > z + 4) || deep(floor), f = above ? 0 : fogStyle(st);
+      part.setStyle({ fill: f, line: deep(floor) ? 0.8 : above ? 0.3 : f ? 1 : 0.4, dashed: above || (!far && st === 'unknown') || (truth && part.info.cls === 'estimated'), truth });
     }
     const under = view === 'walk' ? z < -3 : true; // one street state: a ghost over the station
     cx.parts.lid.setStyle({ fill: under ? 0 : 1, line: under ? 0.3 : 1, dashed: under, truth });
@@ -210,6 +212,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       const shell = [...cx.parts.shells.values()].find(p => p.id.startsWith(t.train.t.line) || p.rooms.some(id => nav.byId.get(id).line === t.train.t.line && Math.abs(levelOf(nav.byId.get(id)) - t.train.t.rail) < 8));
       t.setStyle({ fill: shell ? shell.style.fill : 1, line: shell ? shell.style.line : 1, dashed: false, truth });
     }
+    for (const t of cx.parts.tunnels) { const g = deep(t.z); t.setStyle({ fill: g ? 0 : 1, line: g ? 0.8 : 1, dashed: g || truth, truth }); }
     ghostPart.setStyle({ fill: 0.8, line: 0.8, truth });
     ghosts.forEach((g, i) => { g.visible = fog.state(presence.peers[i].mover.state.room) !== 'unknown'; });
   }

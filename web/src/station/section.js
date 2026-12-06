@@ -7,6 +7,7 @@ import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeome
 import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { P, lineMat } from '../ink.js';
 import { T } from '../theme.js';
+import { tunnelOf } from './tunnels.js';
 
 export const ACCENT = T.accent;
 const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -31,6 +32,19 @@ export function buildSection(spec, nav, axis, at) {
     if (r.kind === 'platform') { const sh = spec.shells.find(s => cuts(s.rect) && r.z > s.floor && r.z < s.ceil); solids.push([x0, sh ? sh.floor : r.z - 4.5, x1, r.z]); }
     if (r.ramp && r.ramp.axis !== axis) { const lo = Math.min(r.ramp.z0, r.ramp.z1), hi = Math.max(r.ramp.z0, r.ramp.z1); voids.push([x0, lo, x1, hi + 8]); }
   }
+  // running tunnels: one box per line and end, around all its tracks
+  const tun = new Map();
+  for (const t of spec.tracks) {
+    if (t.axis !== axis) { // runs along the cut (a cut at v = const runs along u)
+      const [lo, hi] = tunnelOf(spec, t);
+      for (const [k, x0, x1] of [['lo', t.range[0] - lo, t.range[0]], ['hi', t.range[1], t.range[1] + hi]]) {
+        if (x1 - x0 < 1) continue;
+        const key = t.line + k, b = tun.get(key) || { x0, x1, c0: Infinity, c1: -Infinity, z0: t.rail - 1.5, z1: t.rail + 15 };
+        b.c0 = Math.min(b.c0, t.at - 7.8); b.c1 = Math.max(b.c1, t.at + 7.8); tun.set(key, b);
+      }
+    }
+  }
+  for (const b of tun.values()) if (at > b.c0 && at < b.c1) { voids.push([b.x0, b.z0, b.x1, b.z1]); solids.push([b.x0, b.z0 - 1.5, b.x1, b.z1 + 1.2]); }
   // grid of all edges
   const xs = [...new Set([a0, a1, ...voids.flatMap(v => [v[0], v[2]])])].filter(x => x >= a0 && x <= a1).sort((p, q) => p - q);
   const zs = [...new Set([0, BOTTOM, ROCK_Z, ...voids.flatMap(v => [v[1], v[3]])])].filter(z => z <= 0 && z >= BOTTOM).sort((p, q) => p - q);
@@ -57,7 +71,7 @@ export function buildSection(spec, nav, axis, at) {
   const red = [];
   for (const s of solids) {
     const [x0, z0, x1, z1] = s;
-    const inner = voids.find(v => v[0] >= x0 - 0.01 && v[2] <= x1 + 0.01 && v[1] >= z0 - 0.01 && v[3] <= z1 + 0.01 && (v[2] - v[0]) < (x1 - x0));
+    const inner = voids.find(v => v[0] >= x0 - 0.01 && v[2] <= x1 + 0.01 && v[1] >= z0 - 0.01 && v[3] <= z1 + 0.01 && (v[2] - v[0]) * (v[3] - v[1]) < (x1 - x0) * (z1 - z0));
     if (!inner) { quad(red, x0, z0, x1, z1); continue; }
     quad(red, x0, z0, x1, inner[1]); quad(red, x0, inner[3], x1, z1); quad(red, x0, inner[1], inner[0], inner[3]); quad(red, inner[2], inner[1], x1, inner[3]);
   }
@@ -82,6 +96,11 @@ export function buildSection(spec, nav, axis, at) {
   for (const r of nav.rooms.filter(r => r.kind === 'platform' && cuts(r.rect))) {
     const l = spec.lines[r.line], [x0, x1] = span(r.rect);
     lab(`<b style="color:${esc(l.color)}">●</b> ${esc(l.name)} <small>${Math.round(-r.z)} ft</small>`, (x0 + x1) / 2, r.z + 13, 'lab sec', [0.5, 1]);
+  }
+  // the named spaces the cut passes through, in the middle of each
+  for (const r of nav.rooms.filter(r => ['concourse', 'mezzanine', 'passage'].includes(r.kind) && r.name && !/landing/i.test(r.name) && cuts(r.rect))) {
+    const [x0, x1] = span(r.rect);
+    if (x1 - x0 > 30) lab(`${esc(r.name)} <small>${Math.round(-r.z)} ft</small>`, (x0 + x1) / 2, r.z + (r.ceil || 10) / 2, 'lab sec room', [0.5, 0.5]);
   }
   for (const st of spec.streets) {
     const [, , c0, c1] = span(st.rect); const [x0, x1] = span(st.rect);

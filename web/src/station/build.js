@@ -126,10 +126,12 @@ export class Part {
     Object.assign(s, { fill, line, dashed, truth });
     for (const m of [this.ink, this.thin]) { m.opacity = line; if (m.dashed !== dashed) { m.dashed = dashed; m.needsUpdate = true; } }
     this.group.traverse(o => {
-      if (!o.isMesh) return;
+      if (!o.isMesh || o.isLineSegments2) return; // lines are Meshes too in three; they follow `line`, above
       const a = fill * (truth && o.userData.cls === 'artistic' ? 0.15 : 1) * (o.userData.alpha ?? 1);
-      for (const mt of [].concat(o.material)) { mt.opacity = a; mt.transparent = true; mt.depthWrite = a > 0.95; }
-      o.visible = a > 0.01 && lodOk(o);
+      // a ghost keeps its edge lines: the mesh stays in the scene but writes no colour
+      const ghost = a <= 0.01 && line > 0.01 && o.children.some(c => c.isLineSegments2);
+      for (const mt of [].concat(o.material)) { mt.opacity = a; mt.transparent = true; mt.depthWrite = a > 0.95; mt.colorWrite = !ghost; }
+      o.visible = (a > 0.01 || ghost) && lodOk(o);
       if (a > 0.6) o.layers.enable(1); else o.layers.disable(1);
     });
   }
@@ -293,7 +295,7 @@ const infoFrom = (t, s, src) => ({ t, s, cls: src?.class || 'estimated', refs: s
 
 export function buildComplex(spec, nav) {
   const root = new THREE.Group();
-  const parts = { rooms: new Map(), shells: new Map(), trains: [], lid: null, entrances: null };
+  const parts = { rooms: new Map(), shells: new Map(), trains: [], tunnels: [], lid: null, entrances: null };
   const floors = [], wallMeshes = [], labels = [], npcs = [], panels = [];
   const rooms = nav.rooms;
   const shellOf = r => spec.shells.find(s => r.rect[0] >= s.rect[0] - 0.1 && r.rect[2] <= s.rect[2] + 0.1 && r.rect[1] >= s.rect[1] - 0.1 && r.rect[3] <= s.rect[3] + 0.1 && (r.z ?? 0) > s.floor && (r.z ?? 0) < s.ceil);
@@ -331,7 +333,7 @@ export function buildComplex(spec, nav) {
         box(t.at + 7, t.at + 7.8, t.rail - 1.5, t.rail + 6, P.concreteDark, 'thin');
       }
     }
-    tun.finish(); root.add(tun.group);
+    tun.finish(); root.add(tun.group); tun.z = s.floor; parts.tunnels.push(tun);
     // side-platform stations: a row of steel columns between the two tracks, 5 ft apart (IRT standard; LPC LP-1096)
     const tk = spec.tracks.filter(t => t.line === s.line && t.rail > s.floor && t.rail < s.ceil);
     if (/side platforms/.test(line.layout || '') && tk.length === 2 && tk[0].axis === tk[1].axis && tk[0].rail === tk[1].rail) {
