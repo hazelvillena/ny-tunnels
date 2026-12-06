@@ -12,6 +12,7 @@ import { CARS, DIV } from '../trains.js';
 import { stairPlan } from './stairs.js';
 import { finishTexture } from './finishes.js';
 import { pixelPerson, lookFor, YOU } from '../people/sprites.js';
+import { hangingSign, fareArray, wallPanel, MARINE_GRILL } from '../kit/fittings.js';
 import { columns, track, invert, cars, platformEdge, bench, bin, stair as kitStair, escalator as kitEscalator, guard, threeSides } from '../kit/parts.js';
 
 // Three-tone faces, lit from above-left like the reference: tops keep their colour, sides lean toward a
@@ -298,7 +299,9 @@ export function buildComplex(spec, nav) {
       const cut = r.holes.filter(h => { const st = rooms.find(x => x.ramp && x.rect === h); return !st || Math.abs(Math.min(st.ramp.z0, st.ramp.z1) - r.z) > 1; });
       const f = part.mesh(slab(r.rect, cut, r.z, depth, TEX.floor, P.concrete), 'ink', 30);
       f.userData.room = r.id; floors.push(f);
-      if (r.kind === 'platform') platformDetails(part, r, line, npcs, shellOf(r));
+      if (r.kind === 'platform') platformDetails(part, r, line, npcs, shellOf(r), spec.lines);
+      if (FARE[r.id]) { const [ax, at, c0, c1] = FARE[r.id], m = (c0 + c1) / 2, hw = Math.min(18, (c1 - c0) / 2); part.mesh(fareArray(ax, at, m - hw, m + hw, r.z), null).userData.lod = 1.5; }
+      if (r.id === 'conc') part.mesh(wallPanel(MARINE_GRILL, 'v', r.rect[3], -1, 320, 331.6, r.z + 1.5, r.z + 9.7), null).userData.info = infoFrom('Marine Grill murals', 'Terracotta murals by Fred Dana Marsh (1913) from the Hotel McAlpin, reinstalled at Fulton St in 2017; 8 ft 2 in × 11 ft 7 in. Drawn as a simplified panel; placement estimated.', null);
       // guards where a stair opens through this floor: three sides, open at the stair's arrival end
       for (const h of r.holes) {
         const st = rooms.find(x => x.ramp && x.rect === h && Math.abs(Math.max(x.ramp.z0, x.ramp.z1) - r.z) < 1);
@@ -380,8 +383,12 @@ export function buildComplex(spec, nav) {
   return { root, parts, floors, walls: wallMeshes, labels, npcs, you, youPart, V };
 }
 
+// fare lines: [axis the line runs along, position across it, from, to]. Positions estimated from stairs and exits.
+const FARE = { '23-mn': ['u', 300, 853, 897], '23-ms': ['u', 110, 853, 897], 'hub-w': ['u', 45, -1130, -980], 'ind-mz': ['u', 1035, -505, -372] };
+// station names on platform signs (MTA)
+const SIGN = { lex: 'Fulton St', jz: 'Fulton St', '23': 'Fulton St', ac: 'Fulton St', wtc1: 'WTC Cortlandt', rw: 'Cortlandt St', e: 'World Trade Center', ac2: 'Chambers St', pp: 'Park Place' };
 const colColorOf = line => ({ 'lex-1905': P.teal, 'ind-1933': '#5a5f86', 'nassau-1931': '#7a4a33', 'irt-park-place': '#2a4f86', 'ind-chambers': '#5b4a8a' })[line.finish] || '#8d6f62';
-function platformDetails(part, r, line, npcs, shell) {
+function platformDetails(part, r, line, npcs, shell, lines) {
   const [u0, v0, u1, v1] = r.rect, along = v1 - v0 > u1 - u0, z = r.z, run = along ? 'v' : 'u';
   const top = shell ? shell.ceil : z + 12;
   const inHole = (u, v, m = 1) => r.holes.some(h => u > h[0] - m && u < h[2] + m && v > h[1] - m && v < h[3] + m);
@@ -395,6 +402,14 @@ function platformDetails(part, r, line, npcs, shell) {
     }
   }
   if (cols.length) part.mesh(columns(cols, z, top, line.finish === 'lex-1905' ? 'doric' : 'h', colColorOf(line), run), null).userData.lod = 1.6;
+  // station-name signs hung over the middle every 90 ft, between column lines, facing the tracks
+  const key = Object.keys(lines).find(k => lines[k] === line);
+  if (SIGN[key]) for (let s = (along ? v0 : u0) + 15 + 30; s < (along ? v1 : u1) - 20; s += 90) {
+    const mid0 = along ? (u0 + u1) / 2 : (v0 + v1) / 2, [su, sv] = along ? [mid0, s] : [s, mid0];
+    if (inHole(su, sv, 4)) continue;
+    const sg = hangingSign(su, sv, z + 8, along ? 'u' : 'v', SIGN[key], line.routes || [], 7, 1.25, Math.min(top, z + 12));
+    sg.traverse(o => { if (o.isMesh) o.userData.lod = 1.2; }); part.group.add(sg);
+  }
   // benches and cans down the middle (positions artistic; forms after the MTA wood bench and steel can)
   const L = along ? v1 - v0 : u1 - u0, mid = along ? (u0 + u1) / 2 : (v0 + v1) / 2;
   let seed = r.id.charCodeAt(0) + r.id.length;

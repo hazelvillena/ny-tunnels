@@ -2,6 +2,8 @@
 
 Goal: up close, Fulton should hold up like a measured drawing. Every detail is clean, sits on the grid, has a source, and follows one set of rules.
 
+Status: phases 0–4 and 6 done; people samples awaiting review before the full set (phase 5). Rules and kit: `docs/detail-system.md`.
+
 Evidence: 31 close-ups at walking zoom plus Hazel's two screenshots, in `docs/research/audit-2026-12-06/`.
 
 ## 1. What's wrong (audit)
