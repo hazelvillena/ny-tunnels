@@ -48,6 +48,8 @@ const EDGE_FRAG = `uniform sampler2D tId, tDepth; uniform vec2 texel; uniform fl
     #include <colorspace_fragment>
   }`;
 
+export const PEOPLE_LAYER = 5; // pixel people (people/sprites.js) join the id pass on this layer
+
 export function createOutline(renderer, { ink = '#18181a' } = {}) {
   const rt = new THREE.WebGLRenderTarget(2, 2, { depthTexture: new THREE.DepthTexture(2, 2, THREE.FloatType), magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter });
   const idMat = new THREE.ShaderMaterial({ uniforms: { uId: { value: 0 } }, vertexShader: ID_VERT, fragmentShader: ID_FRAG, clipping: true, side: THREE.DoubleSide });
@@ -57,7 +59,7 @@ export function createOutline(renderer, { ink = '#18181a' } = {}) {
     fragmentShader: EDGE_FRAG, transparent: true, depthTest: false, depthWrite: false,
   });
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), edgeMat), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const size = new THREE.Vector2(), hidden = [], hooks = [];
+  const size = new THREE.Vector2(), hidden = [], hooks = [], swapped = [], people = [];
   const setId = function () { idMat.uniforms.uId.value = this.userData.sid; idMat.uniformsNeedUpdate = true; };
   let next = 1;
 
@@ -75,12 +77,26 @@ export function createOutline(renderer, { ink = '#18181a' } = {}) {
       edgeMat.uniforms.step.value = 1.5 / (camera.far - camera.near);
       camera.layers.set(layer);
       scene.traverseVisible(o => {
+        if (o.isSprite && o.userData.occluder) { people.push(o); return; }
         if (o.isLineSegments2 || o.isLine2 || o.isPoints || o.isSprite || o.isLine) { if (o.layers.test(camera.layers)) { o.visible = false; hidden.push(o); } return; }
         if (o.isMesh) { o.userData.sid ??= next++ % 65535 + 1; hooks.push([o, o.onBeforeRender]); o.onBeforeRender = setId; }
       });
       const bg = scene.background; scene.background = null; scene.overrideMaterial = idMat;
       renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera);
-      renderer.setRenderTarget(null); scene.overrideMaterial = null; scene.background = bg; camera.layers.set(0);
+      scene.overrideMaterial = null;
+      // people: their white silhouettes in their own ids, depth-tested against the scene, so lines behind a
+      // person stop at their edge instead of crossing them
+      if (people.length) {
+        for (const o of people) {
+          o.userData.sid ??= next++ % 65535 + 1;
+          const m = o.userData.occluder; m.color.setRGB((o.userData.sid % 256) / 255, Math.floor(o.userData.sid / 256) / 255, 0.5, THREE.LinearSRGBColorSpace);
+          swapped.push([o, o.material]); o.material = m;
+        }
+        const auto0 = renderer.autoClear; renderer.autoClear = false; camera.layers.set(PEOPLE_LAYER);
+        renderer.render(scene, camera); renderer.autoClear = auto0;
+        for (const [o, m] of swapped) o.material = m; swapped.length = 0; people.length = 0;
+      }
+      renderer.setRenderTarget(null); scene.background = bg; camera.layers.set(0);
       for (const o of hidden) o.visible = true; hidden.length = 0;
       for (const [o, f] of hooks) o.onBeforeRender = f; hooks.length = 0;
       const auto = renderer.autoClear; renderer.autoClear = false; renderer.render(quad, cam); renderer.autoClear = auto;

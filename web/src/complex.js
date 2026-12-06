@@ -235,6 +235,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       const sc = o.userData.scale, part = o.userData.part;
       let vis = on && view !== 'section' && (sc === 'complex' ? sp > 220 && sp < 4000 : sc === 'room' ? sp < 220 && part.style.fill > 0.5 : sc === 'street' ? sp < 2000 && (view === 'walk' ? z > -3 : cutZ === null) : true);
       if (vis && cutZ !== null && o.position.y - 7 > cutZ) vis = false;
+      if (vis && sc === 'room' && started && part.id === me.state.room) vis = false; // the breadcrumb names it; the tag would cover you
       o.visible = vis;
     }
   }

@@ -115,7 +115,9 @@ def lint(lib, lay, station):
                 if c["cars"] * c["len"] > pl + 5:
                     out.append(f"train: {rt} {c['cars']} x {c['cls']} = {c['cars'] * c['len']:.0f} ft on a {pl:.0f} ft platform ({k})")
     # fare control: what is drawn never exceeds the MTA amenities record for that station (by MTA station id)
-    am = os.path.join(ROOT, station.get("amenities", "")) if station.get("amenities") else None
+    # the scraped all-stations table (pipeline/scrape_amenities.py) wins over the station's own snapshot
+    am = next((f for f in (os.path.join(ROOT, "data", "amenities.csv"), os.path.join(ROOT, station.get("amenities", "-")))
+               if os.path.exists(f)), None)
     if am and os.path.exists(am):
         import csv
         rec = {r["station_mrn"]: r for r in csv.DictReader(open(am))}

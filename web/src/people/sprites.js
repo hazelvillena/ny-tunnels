@@ -2,6 +2,7 @@
 // filtered, so every pixel stays crisp. Facing comes from heading against the camera; walking swaps stride frames.
 import * as THREE from 'three';
 import { sheet, W, H, FACINGS, FRAMES, SAMPLES } from './pixel.js';
+import { PEOPLE_LAYER } from '../render/outline.js';
 
 const TRUE_FT = 5.6;           // a person's height in feet; the sprite is drawn as close to it as whole pixels allow
 const MIN_PX = 24;             // below this true height on screen, people hide (min feature rule)
@@ -15,7 +16,12 @@ function texFor(look) {
   c.getContext('2d').putImageData(new ImageData(sh.data, sh.width, sh.height), 0, 0);
   const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace;
   t.repeat.set(1 / sh.cols, 1);
-  cache.set(key, t); return t;
+  // the same sheet as a white silhouette: the outline pass draws it in the person's id, so lines behind a person
+  // stop at their edge instead of crossing them
+  const m = document.createElement('canvas'); m.width = c.width; m.height = c.height;
+  const g = m.getContext('2d'); g.drawImage(c, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, m.width, m.height);
+  const sil = new THREE.CanvasTexture(m); sil.magFilter = sil.minFilter = THREE.NearestFilter; sil.generateMipmaps = false; sil.repeat.copy(t.repeat);
+  const out = { t, sil }; cache.set(key, out); return out;
 }
 
 // a palette swap of one of the authored characters, chosen by seed (positions and looks are artistic)
@@ -30,8 +36,11 @@ export function lookFor(seed) {
 export const YOU = SAMPLES[0];
 
 export function pixelPerson(look) {
-  const map = texFor(look).clone(); // shares the image; own frame offset
+  const { t, sil } = texFor(look), map = t.clone(); // shares the image; own frame offset
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, alphaTest: 0.5, transparent: false }));
+  // id-pass stand-in (render/outline.js): opacity carries the camera-facing normal the id shader would write
+  s.userData.occluder = new THREE.SpriteMaterial({ map: sil.clone(), alphaTest: 0.25, opacity: 0.502, transparent: false });
+  s.layers.enable(PEOPLE_LAYER);
   s.center.set(0.5, 1 / H); // feet on the floor (bottom row is the outline)
   s.userData.cls = 'artistic'; s.userData.pixel = { frame: 0, walked: 0, last: null };
   people.push(s);
@@ -58,6 +67,7 @@ export function updatePeople(camera, pxPerFt, dpr) {
     if (d > 0.005) { P.walked += d; P.idle = 0; } else P.idle = (P.idle || 0) + 1;
     const fr = P.idle > 6 ? 0 : 1 + Math.floor(P.walked / STRIDE) % 2;
     s.material.map.offset.set((FACINGS.indexOf(facing) * FRAMES.length + fr) / (FACINGS.length * FRAMES.length), 0);
+    s.userData.occluder.map.offset.copy(s.material.map.offset); s.userData.occluder.rotation = g.rotation.z;
     s.material.rotation = g.rotation.z; // bump wobble
   }
 }

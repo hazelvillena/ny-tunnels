@@ -323,7 +323,7 @@ renderer.domElement.addEventListener('pointerup', e => {
 });
 
 // ---------- speech bubbles + emotes ----------
-const bubbles = [];
+const bubbles = [], BUBBLE_Z = '1000000';
 function bubble(obj, text, ms = 1400) {
   const d = document.createElement('div'); d.className = 'bubble'; d.textContent = text;
   const o = new CSS2DObject(d); o.position.set(0, 7.2, 0); obj.add(o);
@@ -618,6 +618,7 @@ function frame(now) {
   halftone.render(scene, camera, mode === 'fulton' && chunk.visible); // in a station, dots only on earth
   if (chunk.visible) { if (SS_LINES) outline.render(scene, camera, 1, stage.clientHeight / sp); else renderSilhouette(); }
   labelRenderer.render(scene, camera);
+  for (const b of bubbles) b.o.element.style.zIndex = BUBBLE_Z; // the label renderer depth-sorts; speech always on top
   requestAnimationFrame(frame);
 }
 resize();
