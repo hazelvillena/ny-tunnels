@@ -24,8 +24,7 @@ describe('detail lint: stairs', () => {
   it('every stair fits true 7 in / 11 in steps in its run (no squeezed treads)', () => {
     const run = r => r.ramp.axis === 'u' ? r.rect[2] - r.rect[0] : r.rect[3] - r.rect[1];
     const squeezed = stairs.filter(r => stairPlan(r.ramp.z1 - r.ramp.z0, run(r)).fit < 0.98).map(r => `${r.id} ${stairPlan(r.ramp.z1 - r.ramp.z0, run(r)).fit.toFixed(2)}`);
-    // ratchet: 15 stairs are drawn shorter than true steps need; phase 2 lengthens them to 0. Never more.
-    expect(squeezed.length).toBeLessThanOrEqual(15);
+    expect(squeezed).toEqual([]);
   });
 });
 
