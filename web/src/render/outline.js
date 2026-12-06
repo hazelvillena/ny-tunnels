@@ -8,10 +8,12 @@ const ID_VERT = `#include <common>
   #include <clipping_planes_pars_vertex>
   varying vec3 vN;
   void main() {
+    #include <beginnormal_vertex>
+    #include <defaultnormal_vertex>
     #include <begin_vertex>
     #include <project_vertex>
     #include <clipping_planes_vertex>
-    vN = normalize(normalMatrix * normal);
+    vN = normalize(transformedNormal);
   }`;
 const ID_FRAG = `uniform float uId;
   varying vec3 vN;

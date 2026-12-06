@@ -1,0 +1,171 @@
+// Kit of parts (detail system): each part is built from its real dimensions and declares its source.
+// Units: feet. Spec frame (u, v, z); a run axis 'u' or 'v' says which way a linear part runs.
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { V, shaded, solid, solidMat, boxGeo, extrude, bar } from './geom.js';
+import { stairPlan } from '../station/stairs.js';
+
+export const K = {
+  castIron: '#4f5d57', steel: '#5d6670', railSteel: '#8f969c', railHead: '#c9ced2', tie: '#5b4636', invert: '#77716a',
+  cover: '#b39a6e', edge: '#e4b420', rub: '#2f2f31', wood: '#a8733f', binGrey: '#4b5056', stone: '#cfcac0',
+  handrail: '#9aa3a8', glassRail: '#cfe0e6', escalator: '#7f878d',
+};
+
+// ---------- columns ----------
+// IRT 1904–08: round cast-iron Doric columns, 15 ft apart (LPC LP-1096; Wikipedia). Proportions estimated.
+function doricGeo(h) {
+  const r0 = 0.42, r1 = 0.36, pts = [[0, 0], [0.62, 0], [0.62, 0.35], [0.5, 0.35], [0.48, 0.5], [r0, 0.6], [r1, h - 1.0], [0.4, h - 0.9], [0.55, h - 0.55], [0.58, h - 0.45], [0, h - 0.45]].map(([x, y]) => new THREE.Vector2(x, y));
+  const lathe = new THREE.LatheGeometry(pts, 16);
+  const abacus = new THREE.BoxGeometry(1.35, 0.45, 1.35); abacus.translate(0, h - 0.225, 0);
+  const plinth = new THREE.BoxGeometry(1.35, 0.3, 1.35); plinth.translate(0, 0.15, 0);
+  return mergeGeometries([lathe.toNonIndexed(), abacus.toNonIndexed(), plinth.toNonIndexed()]);
+}
+// steel H column, 10 in flanges (typical; estimated)
+function hBeamGeo(h, d = 0.85, bf = 0.85, tf = 0.07, tw = 0.05) {
+  const s = new THREE.Shape([[-bf / 2, -d / 2], [bf / 2, -d / 2], [bf / 2, -d / 2 + tf], [tw / 2, -d / 2 + tf], [tw / 2, d / 2 - tf], [bf / 2, d / 2 - tf], [bf / 2, d / 2], [-bf / 2, d / 2], [-bf / 2, d / 2 - tf], [-tw / 2, d / 2 - tf], [-tw / 2, -d / 2 + tf], [-bf / 2, -d / 2 + tf]].map(([x, y]) => new THREE.Vector2(x, y)));
+  const g = new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false });
+  g.rotateX(-Math.PI / 2);
+  return g;
+}
+// a row of columns as one instanced mesh; `type` 'doric' | 'h'; `run` axis the flanges face along
+export function columns(points, z0, z1, type, color, run = 'v') {
+  const h = z1 - z0, geo = shaded(type === 'doric' ? doricGeo(h) : hBeamGeo(h), color);
+  if (type === 'h' && run === 'u') geo.rotateY(Math.PI / 2);
+  const m = new THREE.InstancedMesh(geo, solidMat(), points.length), M = new THREE.Matrix4();
+  points.forEach(([u, v], i) => m.setMatrixAt(i, M.makeTranslation(u, z0, -v)));
+  m.userData.kit = true;
+  return m;
+}
+
+// ---------- track ----------
+// running rails at standard gauge (4 ft 8.5 in), 6 in tall; ties in a concrete invert, 2 ft apart;
+// top-contact third rail with a wooden cover board, on the side `dir` (estimated per track).
+const RAIL = [[-0.23, 0], [0.23, 0], [0.23, 0.07], [0.04, 0.12], [0.04, 0.36], [0.11, 0.4], [0.11, 0.5], [-0.11, 0.5], [-0.11, 0.4], [-0.04, 0.36], [-0.04, 0.12], [-0.23, 0.07]];
+export function track(t, floor) {
+  const [a, b] = t.range, len = b - a, gauge = 4.708 / 2 + 0.11, top = t.rail;
+  const at = (d) => t.axis === 'v' ? [t.at + d, a] : [a, t.at + d];
+  const pieces = [];
+  // invert slab between the platform walls, ties, rails
+  for (const d of [-gauge, gauge]) { const [u, v] = at(d); pieces.push([extrude(RAIL, len, t.axis, u, v, top - 0.5), K.railSteel]); }
+  const s3 = (t.dir > 0 ? 1 : -1) * (gauge + 2.2), [u3, v3] = at(s3);
+  pieces.push([extrude([[-0.15, 0], [0.15, 0], [0.15, 0.45], [-0.15, 0.45]], len, t.axis, u3, v3, top - 0.25), K.railSteel]);
+  const [uc, vc] = at(s3 + (t.dir > 0 ? 0.15 : -0.15));
+  pieces.push([extrude([[-0.45, 0], [0.45, 0], [0.45, 0.08], [-0.45, 0.08]], len, t.axis, uc, vc, top + 0.55), K.cover]);
+  const rails = solid(pieces);
+  const tieGeo = shaded(t.axis === 'v' ? boxGeo(-3.6, 3.6, -0.37, 0.37, 0, 0.45) : boxGeo(-0.37, 0.37, -3.6, 3.6, 0, 0.45), K.tie);
+  const n = Math.floor(len / 2), ties = new THREE.InstancedMesh(tieGeo, solidMat(), n), M = new THREE.Matrix4();
+  for (let i = 0; i < n; i++) { const s = a + 1 + i * 2; const [u, v] = t.axis === 'v' ? [t.at, s] : [s, t.at]; ties.setMatrixAt(i, M.makeTranslation(u, top - 0.95, -v)); }
+  return { rails, ties, refs: [{ id: 'gauge', note: 'Standard gauge 4 ft 8.5 in' }] };
+}
+
+// ---------- platform edge ----------
+// 24 in yellow detectable warning strip (ADA) and a dark rubbing board on the edge face
+export function platformEdge(rect, side, z) {
+  const [u0, v0, u1, v1] = rect, w = 2, rb = 0.35, p = [];
+  if (side === 'u0') p.push([boxGeo(u0, u0 + w, v0, v1, z, z + 0.05), K.edge], [boxGeo(u0 - 0.08, u0, v0, v1, z - rb, z), K.rub]);
+  if (side === 'u1') p.push([boxGeo(u1 - w, u1, v0, v1, z, z + 0.05), K.edge], [boxGeo(u1, u1 + 0.08, v0, v1, z - rb, z), K.rub]);
+  if (side === 'v0') p.push([boxGeo(u0, u1, v0, v0 + w, z, z + 0.05), K.edge], [boxGeo(u0, u1, v0 - 0.08, v0, z - rb, z), K.rub]);
+  if (side === 'v1') p.push([boxGeo(u0, u1, v1 - w, v1, z, z + 0.05), K.edge], [boxGeo(u0, u1, v1, v1 + 0.08, z - rb, z), K.rub]);
+  return solid(p);
+}
+
+// ---------- furniture (positions are artistic; forms follow the MTA wood bench and steel can) ----------
+export function bench(u, v, z, run) {
+  const L = 8, p = [], box = (s0, s1, c0, c1, z0, z1) => run === 'v' ? boxGeo(u + c0, u + c1, v + s0, v + s1, z + z0, z + z1) : boxGeo(u + s0, u + s1, v + c0, v + c1, z + z0, z + z1);
+  for (const s of [-L / 2 + 0.6, L / 2 - 0.6]) p.push([box(s - 0.08, s + 0.08, -0.6, 0.6, 0, 1.45), K.steel]);
+  for (let i = 0; i < 4; i++) p.push([box(-L / 2, L / 2, -0.62 + i * 0.32, -0.38 + i * 0.32, 1.45, 1.55), K.wood]);
+  for (let i = 0; i < 3; i++) p.push([box(-L / 2, L / 2, 0.62, 0.7, 1.85 + i * 0.4, 2.1 + i * 0.4), K.wood]);
+  for (let s = -L / 2 + 2; s < L / 2 - 1; s += 2) p.push([box(s - 0.06, s + 0.06, -0.55, 0.55, 1.55, 2.3), K.steel]);
+  return solid(p);
+}
+export function bin(u, v, z) {
+  const c = new THREE.CylinderGeometry(0.85, 0.8, 3.1, 14); c.translate(u, z + 1.55, -v);
+  const lid = new THREE.CylinderGeometry(0.9, 0.9, 0.15, 14); lid.translate(u, z + 3.15, -v);
+  return solid([[c, K.binGrey], [lid, K.steel]]);
+}
+
+// ---------- stairs ----------
+// one solid per stair: true 7 in risers and 11 in treads from stairPlan, a sloped soffit under it (no slats),
+// handrails 3 ft over the nosing line on both sides, extending 1 ft past the ends, posts at most 5 ft apart,
+// and a centre rail on stairs wider than 7 ft 4 in (88 in).
+export function stair(r, color) {
+  const { axis, z0, z1 } = r.ramp, [u0, v0, u1, v1] = r.rect;
+  const len = axis === 'u' ? u1 - u0 : v1 - v0, wid = axis === 'u' ? v1 - v0 : u1 - u0;
+  const plan = stairPlan(z1 - z0, len), H = Math.abs(z1 - z0), rise = H / plan.risers, zLow = Math.min(z0, z1), up = z1 > z0;
+  const S = s => up ? s : len - s; // run position measured from the low end
+  // profile from the low end: (s, z)
+  const top = [[0, zLow]];
+  for (const st of plan.steps) { const zt = zLow + st.k * rise; top.push([st.a, top.at(-1)[1]], [st.a, zt], [st.b, zt]); }
+  top.push([len, zLow + H]);
+  const T = 0.75, pts = [...top, [len, zLow + H - T], [plan.steps[0].a + 1, zLow - T + 0.2], [0, zLow - T]];
+  const shape = new THREE.Shape(pts.map(([s, z]) => new THREE.Vector2(S(s), z)));
+  const g = new THREE.ExtrudeGeometry(shape, { depth: wid, bevelEnabled: false });
+  if (axis === 'u') g.translate(u0, 0, -v1); else { g.rotateY(Math.PI / 2); g.translate(u0, 0, -v0); }
+  const pieces = [[g, color]];
+  // tread height at a run position (from the low end)
+  const zAt = s => { let z = zLow; for (const st of plan.steps) if (s >= st.a - 1e-6) z = zLow + st.k * rise; return s >= len - 0.01 ? zLow + H : z; };
+  // nosing line nodes per flight, landings flat, 1 ft extensions
+  const nodes = [], first = plan.steps[0], last = plan.steps.at(-1);
+  nodes.push([Math.max(0, first.a - 1), zLow + rise]);
+  for (let i = 0; i < plan.steps.length; i++) {
+    const st = plan.steps[i], zt = zLow + st.k * rise;
+    if (st.landing) { nodes.push([st.a, zt], [st.b, zt + rise]); continue; }
+    if (i === 0 || plan.steps[i - 1].landing) nodes.push([st.a, zt]);
+    if (i === plan.steps.length - 1 || plan.steps[i + 1].landing) nodes.push([st.a, zt]);
+  }
+  nodes.push([Math.min(len, last.b + 1), zLow + H]);
+  const rails = [0.3, wid - 0.3]; if (wid > 7.34) rails.push(wid / 2);
+  const RH = 3; // 36 in, within ADA's 34–38 in
+  for (const c of rails) {
+    const P = (s, z) => axis === 'u' ? [u0 + S(s), v1 - c, z] : [u0 + c, v0 + S(s), z];
+    for (let i = 0; i < nodes.length - 1; i++) {
+      const [sa, za] = nodes[i], [sb, zb] = nodes[i + 1];
+      if (sb - sa < 0.01) continue;
+      pieces.push([bar(P(sa, za + RH), P(sb, zb + RH), 0.07), K.handrail]);
+    }
+    // posts at most 5 ft apart, landing on the tread below
+    const s0 = nodes[0][0], s1 = nodes.at(-1)[0], n = Math.max(1, Math.ceil((s1 - s0) / 5));
+    for (let k = 0; k <= n; k++) {
+      const s = s0 + (s1 - s0) * k / n, zr = railZ(nodes, s) + RH;
+      pieces.push([bar(P(s, zAt(s + 0.3)), P(s, zr), 0.045), K.handrail]);
+    }
+  }
+  return { mesh: solid(pieces), body: g, plan };
+}
+function railZ(nodes, s) {
+  for (let i = 0; i < nodes.length - 1; i++) { const [a, za] = nodes[i], [b, zb] = nodes[i + 1]; if (s <= b + 1e-6) return b - a < 1e-6 ? zb : za + (zb - za) * (s - a) / (b - a); }
+  return nodes.at(-1)[1];
+}
+
+// escalator: a sloped truss with glass balustrades and black handrails (forms typical; units from MTA data)
+export function escalator(r) {
+  const { axis, z0, z1 } = r.ramp, [u0, v0, u1, v1] = r.rect;
+  const len = axis === 'u' ? u1 - u0 : v1 - v0, wid = axis === 'u' ? v1 - v0 : u1 - u0, up = z1 > z0;
+  const zl = Math.min(z0, z1), zh = Math.max(z0, z1), flat = Math.min(4, len * 0.15);
+  const S = s => up ? s : len - s;
+  const prof = [[0, zl], [flat, zl], [len - flat, zh], [len, zh], [len, zh - 3], [len - flat, zh - 3], [flat, zl - 3], [0, zl - 3]];
+  const g = new THREE.ExtrudeGeometry(new THREE.Shape(prof.map(([s, z]) => new THREE.Vector2(S(s), z))), { depth: wid, bevelEnabled: false });
+  if (axis === 'u') g.translate(u0, 0, -v1); else { g.rotateY(Math.PI / 2); g.translate(u0, 0, -v0); }
+  const pieces = [[g, K.escalator]];
+  for (const c of [0.25, wid - 0.25]) {
+    const P = (s, z) => axis === 'u' ? [u0 + S(s), v1 - c, z] : [u0 + c, v0 + S(s), z];
+    pieces.push([bar(P(0, zl + 3.1), P(flat, zl + 3.1), 0.09), K.rub], [bar(P(flat, zl + 3.1), P(len - flat, zh + 3.1), 0.09), K.rub], [bar(P(len - flat, zh + 3.1), P(len, zh + 3.1), 0.09), K.rub]);
+  }
+  return { mesh: solid(pieces), body: g };
+}
+
+// guard rail around an opening: 42 in top rail, mid rail, posts at most 4 ft apart. `sides` [[a, b], ...] in (u, v).
+export function guard(sides, z, color = K.handrail, H = 3.5) {
+  const p = [];
+  for (const [[a0, b0], [a1, b1]] of sides) {
+    p.push([bar([a0, b0, z + H], [a1, b1, z + H], 0.07), color], [bar([a0, b0, z + H / 2], [a1, b1, z + H / 2], 0.04), color]);
+    const n = Math.max(1, Math.ceil(Math.hypot(a1 - a0, b1 - b0) / 4));
+    for (let i = 0; i <= n; i++) { const t = i / n, a = a0 + (a1 - a0) * t, b = b0 + (b1 - b0) * t; p.push([bar([a, b, z], [a, b, z + H], 0.05), color]); }
+  }
+  return solid(p);
+}
+// the three closed sides of a stair or hole rect, leaving open the end at `open` ('u0' | 'u1' | 'v0' | 'v1')
+export function threeSides([u0, v0, u1, v1], open) {
+  const s = { u0: [[u0, v0], [u0, v1]], u1: [[u1, v0], [u1, v1]], v0: [[u0, v0], [u1, v0]], v1: [[u0, v1], [u1, v1]] };
+  return Object.entries(s).filter(([k]) => k !== open).map(([, e]) => e);
+}
