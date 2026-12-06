@@ -23,7 +23,7 @@ const FRAG = `uniform sampler2D tScene, tMask; uniform float useMask; uniform fl
 export function createHalftone(renderer, { cell = 4.5, strength = 0.22, paper = '#ededeb', grain = '#18181a' } = {}) {
   const rt = new THREE.WebGLRenderTarget(2, 2, { samples: 4, colorSpace: THREE.SRGBColorSpace });
   // mask: only objects on layer 3 (earth, poché) take the dots when `masked` is on
-  const maskRT = new THREE.WebGLRenderTarget(2, 2), white = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+  const maskRT = new THREE.WebGLRenderTarget(2, 2, { samples: 4 }), white = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
   const mat = new THREE.ShaderMaterial({
     uniforms: { tScene: { value: rt.texture }, tMask: { value: maskRT.texture }, useMask: { value: 0 }, cell: { value: cell }, strength: { value: strength }, dpr: { value: 1 }, H: { value: 1 }, paper: { value: new THREE.Color(paper).convertLinearToSRGB() }, grain: { value: new THREE.Color(grain).convertLinearToSRGB() } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
@@ -36,7 +36,7 @@ export function createHalftone(renderer, { cell = 4.5, strength = 0.22, paper = 
     mat,
     render(scene, camera, masked = false) {
       renderer.getDrawingBufferSize(size);
-      if (rt.width !== size.x || rt.height !== size.y) { rt.setSize(size.x, size.y); maskRT.setSize(size.x >> 1, size.y >> 1); }
+      if (rt.width !== size.x || rt.height !== size.y) { rt.setSize(size.x, size.y); maskRT.setSize(size.x, size.y); }
       mat.uniforms.useMask.value = masked ? 1 : 0;
       if (masked) {
         const bg = scene.background; scene.background = null; scene.overrideMaterial = white; camera.layers.set(3);

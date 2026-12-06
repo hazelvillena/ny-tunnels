@@ -46,15 +46,8 @@ def on_land(lat, lon):
     return land_p.contains(Point(lon, lat))
 
 
-land_lines = []
-for f in boro["features"]:
-    g = shape(f["geometry"]).simplify(0.0003)
-    polys = list(g.geoms) if g.geom_type == "MultiPolygon" else [g]
-    for p in polys:
-        if p.area < 2e-6:
-            continue
-        ring = [to_xy(lat, lon) for lon, lat in p.exterior.coords]
-        land_lines.append({"boro": f["properties"]["BoroName"], "pts": [[round(x), round(y)] for x, y in ring]})
+from build_land import land_lines as _land_lines  # one coast for every build
+land_lines = _land_lines(boro)
 
 # ---------- routes ----------
 routes = {}
