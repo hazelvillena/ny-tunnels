@@ -193,7 +193,7 @@ function go(m) {
       ['Levels', 'Street to about 72 ft down (est.)'], ['Entrances', `${fx.spec.entrances.length} from MTA data`],
       ['Layouts', 'Wikipedia station articles'], ['Drawn', 'Dec 5, 2026'],
     ]);
-    $('hint').textContent = 'WASD or arrows to walk · click a floor to go there · Q/R rotate · ? for keys';
+    // the hint is the current view's (ui.showView)
   } else if (m === 'ride') {
     startRide(ride.route ? ride.route.id : '1');
   }

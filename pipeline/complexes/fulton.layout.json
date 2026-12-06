@@ -118,7 +118,8 @@
    "layout": "2 tracks, 2 side platforms",
    "finish": "lex-1905",
    "car": "R142",
-   "color": "#00933C"
+   "color": "#00933C",
+   "station": "Fulton St"
   },
   "rw": {
    "name": "R W",
@@ -132,7 +133,8 @@
    "layout": "2 tracks, 2 side platforms",
    "finish": "bmt-plain",
    "car": "R160",
-   "color": "#FCCC0A"
+   "color": "#FCCC0A",
+   "station": "Cortlandt St"
   },
   "jz": {
    "name": "J Z",
@@ -146,7 +148,8 @@
    "layout": "split level: downtown upper, uptown lower",
    "finish": "nassau-1931",
    "car": "R160",
-   "color": "#996633"
+   "color": "#996633",
+   "station": "Fulton St"
   },
   "23": {
    "name": "2 3",
@@ -160,7 +163,8 @@
    "layout": "2 tracks, 1 island platform 525 x 13.5 ft",
    "finish": "irt-1918",
    "car": "R142",
-   "color": "#EE352E"
+   "color": "#EE352E",
+   "station": "Fulton St"
   },
   "ac": {
    "name": "A C",
@@ -174,14 +178,16 @@
    "layout": "2 tracks, 1 island platform about 22 ft wide, three levels down",
    "finish": "ind-1933",
    "car": "R211A",
-   "color": "#0039A6"
+   "color": "#0039A6",
+   "station": "Fulton St"
   },
   "fc": {
    "name": "Fulton Center",
    "routes": [],
    "opened": 2014,
    "finish": "fulton-center",
-   "color": "#8a8f94"
+   "color": "#8a8f94",
+   "station": "Fulton Center"
   },
   "wtc1": {
    "name": "1",
@@ -194,7 +200,8 @@
    "layout": "2 tracks, 2 side platforms, about 20 ft down",
    "finish": "wtc-chorus",
    "car": "R62A",
-   "color": "#EE352E"
+   "color": "#EE352E",
+   "station": "WTC Cortlandt"
   },
   "e": {
    "name": "E",
@@ -207,7 +214,8 @@
    "layout": "terminal island of Chambers St\u2013WTC (600 ft trains)",
    "finish": "ind-wtc-local",
    "car": "R160",
-   "color": "#0039A6"
+   "color": "#0039A6",
+   "station": "World Trade Center"
   },
   "path": {
    "name": "PATH",
@@ -217,7 +225,8 @@
    "layout": "5 tracks, 3 island and 1 side platform, four stories down",
    "finish": "fulton-center",
    "car": "PA5",
-   "color": "#5b6770"
+   "color": "#5b6770",
+   "station": "World Trade Center"
   },
   "hub": {
    "name": "WTC Transportation Hub",
@@ -238,7 +247,8 @@
    "layout": "through island of Chambers St\u2013WTC (600 ft trains)",
    "finish": "ind-chambers",
    "car": "R211A",
-   "color": "#0039A6"
+   "color": "#0039A6",
+   "station": "Chambers St"
   },
   "pp": {
    "name": "2 3",
@@ -252,7 +262,8 @@
    "layout": "2 tracks, 1 island platform, 525 ft",
    "finish": "irt-park-place",
    "car": "R142",
-   "color": "#EE352E"
+   "color": "#EE352E",
+   "station": "Park Place"
   }
  },
  "src": {

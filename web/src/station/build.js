@@ -156,8 +156,9 @@ function slab(rect, holes, z, depth, topTex, sideColor) {
 // walls around a rect, cut where a walkable room continues outside (doorways), finish on the inside
 // `bay` {axis, origin}: walls along that axis start their 15 ft finish bay on the column lines (origin + 15k), so
 // pilasters meet columns and tablets sit centred between them (LPC LP-1096)
-function buildWalls(part, rect, floor, top, finish, platH, rooms, self, cap = P.cap, bay = null) {
-  const [u0, v0, u1, v1] = rect, T = 1.2, H = top - floor, out = [];
+function buildWalls(part, rect, floor, top, finish, platH, rooms, self, cap = P.cap, bay = null, lift = 0) {
+  // `lift` raises a box's wall tops a hair so neighbouring boxes' coplanar caps never z-fight into specks
+  const [u0, v0, u1, v1] = rect, T = 1.2, H = top - floor + lift, out = [];
   const sides = [
     { key: 'u0', n: [-1, 0], a: v0, b: v1, at: s => [u0 - 0.6, s] },
     { key: 'u1', n: [1, 0], a: v0, b: v1, at: s => [u1 + 0.6, s] },
@@ -268,14 +269,15 @@ export function buildComplex(spec, nav) {
   const shellOf = r => spec.shells.find(s => r.rect[0] >= s.rect[0] - 0.1 && r.rect[2] <= s.rect[2] + 0.1 && r.rect[1] >= s.rect[1] - 0.1 && r.rect[3] <= s.rect[3] + 0.1 && (r.z ?? 0) > s.floor && (r.z ?? 0) < s.ceil);
 
   // ----- shells: track bed, walls, roof line, tracks -----
-  for (const s of spec.shells) {
+  for (const [si, s] of spec.shells.entries()) {
     const line = spec.lines[s.line];
     const part = new Part(s.id, infoFrom(`${line.name} station box`, `${line.layout}. Under ${line.street}, opened ${line.opened}.`, s.src));
     const [u0, v0, u1, v1] = s.rect;
     part.box(u0, u1, v0, v1, s.floor - 1.5, s.floor, P.trough, 'ink');
     const plat = rooms.find(r => r.kind === 'platform' && shellOf(r) === s);
     const bay = plat && (() => { const [pu0, pv0, pu1, pv1] = plat.rect, al = pv1 - pv0 > pu1 - pu0; return { axis: al ? 'v' : 'u', origin: (al ? pv0 : pu0) + 7.5 }; })();
-    wallMeshes.push(...buildWalls(part, s.rect, s.floor, s.ceil, s.finish, plat ? plat.z - s.floor : 0, rooms, null, P.cap, bay));
+    // wall caps carry the route colour, so a box reads as its line from far away (visual-language.md)
+    wallMeshes.push(...buildWalls(part, s.rect, s.floor, s.ceil, s.finish, plat ? plat.z - s.floor : 0, rooms, null, line.color || P.cap, bay, (si % 7) * 0.06));
     for (const [a, b] of [[V(u0, v0, s.ceil), V(u1, v0, s.ceil)], [V(u1, v0, s.ceil), V(u1, v1, s.ceil)], [V(u1, v1, s.ceil), V(u0, v1, s.ceil)], [V(u0, v1, s.ceil), V(u0, v0, s.ceil)]]) part.seg(a, b, 'thin');
     for (const t of spec.tracks.filter(t => t.line === s.line && t.rail > s.floor && t.rail < s.ceil)) {
       const k = track(t, s.floor); part.mesh(k.rails, null).userData.lod = 1.2; part.mesh(k.ties, null).userData.lod = 2;
@@ -291,7 +293,7 @@ export function buildComplex(spec, nav) {
     }
     part.finish(); root.add(part.group); parts.shells.set(s.id, part);
     part.rooms = rooms.filter(r => shellOf(r) === s).map(r => r.id);
-    const o = lab(`<b>${line.name}</b> ${line.street}<small>${line.layout} · opened ${line.opened}</small>`, 'line');
+    const o = lab(`<b>${line.name}</b> ${line.station || line.street}<small>${line.layout} · opened ${line.opened}</small>`, 'line');
     o.position.copy(V((u0 + u1) / 2, (v0 + v1) / 2, s.ceil + 6)); o.userData.scale = 'complex'; o.userData.part = part;
     root.add(o); labels.push(o);
   }
@@ -320,7 +322,7 @@ export function buildComplex(spec, nav) {
         const sides = threeSides(c, highEnd(st)).filter(e => !onWall(e));
         if (sides.length) part.mesh(guard(sides, r.z), null).userData.lod = RAIL_PX;
       }
-      if (r.shell) wallMeshes.push(...buildWalls(part, r.rect, r.z, r.z + (r.ceil || 10), line.finish || 'fulton-center', 0, rooms, r));
+      if (r.shell) wallMeshes.push(...buildWalls(part, r.rect, r.z, r.z + (r.ceil || 10), line.finish || 'fulton-center', 0, rooms, r, P.cap, null, 0.03 + (rooms.indexOf(r) % 7) * 0.06));
       if (r.kind !== 'platform' && r.rect[2] - r.rect[0] > 60) for (let i = 0; i < 2; i++) npcs.push(person(part, r.rect[0] + 20 + i * 45, (r.rect[1] + r.rect[3]) / 2 + (i ? 4 : -3), r.z, { seed: r.id.length + i, rot: i * 2 }));
     }
     part.finish(); root.add(part.group); parts.rooms.set(r.id, part);
@@ -347,11 +349,12 @@ export function buildComplex(spec, nav) {
     const lid = new Part('street', infoFrom('Street level', 'Streets drawn from the local grid; entrances from MTA data.', street.src));
     const f = lid.mesh(slab(street.rect, street.holes, STREET_Z, 2, P.sidewalk, P.concrete), 'ink', 30);
     f.userData.room = 'street'; floors.push(f);
-    for (const st of spec.streets) {
+    for (const [i, st] of spec.streets.entries()) {
       const [u0, v0, u1, v1] = st.rect;
       const m = new THREE.Mesh(new THREE.PlaneGeometry(u1 - u0, v1 - v0), flat('#b3ada2'));
-      m.rotation.x = -Math.PI / 2; m.position.copy(V((u0 + u1) / 2, (v0 + v1) / 2, STREET_Z + 0.03)); m.renderOrder = 1;
-      m.userData.alpha = 0.9; lid.mesh(m, null);
+      // opaque and a hair apart: crossing roadways overlap without double-blending or z-fighting
+      m.rotation.x = -Math.PI / 2; m.position.copy(V((u0 + u1) / 2, (v0 + v1) / 2, STREET_Z + 0.03 + i * 0.01)); m.renderOrder = 1;
+      lid.mesh(m, null);
       const o = lab(st.name, 'street'); const vert = v1 - v0 > u1 - u0;
       o.position.copy(V(vert ? (u0 + u1) / 2 : -150, vert ? 380 : (v0 + v1) / 2, 0.5)); o.userData.scale = 'street'; o.userData.part = lid;
       root.add(o); labels.push(o);
@@ -405,31 +408,30 @@ export function buildComplex(spec, nav) {
 
 // fare lines: [axis the line runs along, position across it, from, to]. Positions estimated from stairs and exits.
 const FARE = { '23-mn': ['u', 300, 853, 897], '23-ms': ['u', 110, 853, 897], 'hub-w': ['u', 45, -1130, -980], 'ind-mz': ['u', 1035, -505, -372] };
-// station names on platform signs (MTA)
-const SIGN = { lex: 'Fulton St', jz: 'Fulton St', '23': 'Fulton St', ac: 'Fulton St', wtc1: 'WTC Cortlandt', rw: 'Cortlandt St', e: 'World Trade Center', ac2: 'Chambers St', pp: 'Park Place' };
 const colColorOf = line => ({ 'lex-1905': P.teal, 'ind-1933': '#5a5f86', 'nassau-1931': '#7a4a33', 'irt-park-place': '#2a4f86', 'ind-chambers': '#5b4a8a' })[line.finish] || '#8d6f62';
 function platformDetails(part, r, line, npcs, shell, lines) {
   const [u0, v0, u1, v1] = r.rect, along = v1 - v0 > u1 - u0, z = r.z, run = along ? 'v' : 'u';
   const top = shell ? shell.ceil : z + 12;
   const inHole = (u, v, m = 1) => r.holes.some(h => u > h[0] - m && u < h[2] + m && v > h[1] - m && v < h[3] + m);
-  // edge strip and rubbing board; columns 15 ft apart, 3 ft back from the edge (Lex: cast-iron Doric, LPC LP-1096)
+  // edge strip and rubbing board; columns 15 ft apart, clear of the 2 ft edge strip (Lex: cast-iron Doric, LPC LP-1096)
+  const back = Math.min(4.5, ((along ? u1 - u0 : v1 - v0) / 2) - 0.5);
   const cols = [];
   for (const e of r.edge || []) {
     part.mesh(platformEdge(r.rect, e, z), null);
     for (let s = (along ? v0 : u0) + 7.5; s < (along ? v1 : u1); s += 15) {
-      const c = { u0: u0 + 3, u1: u1 - 3, v0: v0 + 3, v1: v1 - 3 }[e], [cu, cv] = along ? [c, s] : [s, c];
+      const c = { u0: u0 + back, u1: u1 - back, v0: v0 + back, v1: v1 - back }[e], [cu, cv] = along ? [c, s] : [s, c];
       if (!inHole(cu, cv)) cols.push([cu, cv]);
     }
   }
   if (cols.length) part.mesh(columns(cols, z, top, line.finish === 'lex-1905' ? 'doric' : 'h', colColorOf(line), run), null).userData.lod = 1.6;
   // station-name signs mounted on every sixth column, on the track side, at 7 ft (MTA standard sign; spacing estimated)
-  const key = Object.keys(lines).find(k => lines[k] === line);
-  if (SIGN[key]) for (const [i, [cu, cv]] of cols.entries()) {
+  const signName = line.station; // station name on platform signs (MTA), from the layout
+  if (signName) for (const [i, [cu, cv]] of cols.entries()) {
     if (i % 6 !== 2) continue;
-    const e = (r.edge || []).find(e => Math.abs((e[0] === 'u' ? cu : cv) - ({ u0, u1, v0, v1 })[e]) < 4); if (!e) continue;
+    const e = (r.edge || []).find(e => Math.abs((e[0] === 'u' ? cu : cv) - ({ u0, u1, v0, v1 })[e]) < back + 1); if (!e) continue;
     const off = e.endsWith('0') ? -0.6 : 0.6, [su, sv] = e[0] === 'u' ? [cu + off, cv] : [cu, cv + off];
-    const sg = columnSign(su, sv, z + 7, e[0], SIGN[key], line.routes || []);
-    sg.traverse(o => { if (o.isMesh) o.userData.lod = 3; }); // unreadable smaller part.group.add(sg);
+    const sg = columnSign(su, sv, z + 7, e[0], signName, line.routes || []);
+    part.mesh(sg.children[0], null).userData.lod = 3; // unreadable smaller
   }
   // benches and cans down the middle (positions artistic; forms after the MTA wood bench and steel can)
   const L = along ? v1 - v0 : u1 - u0, mid = along ? (u0 + u1) / 2 : (v0 + v1) / 2;

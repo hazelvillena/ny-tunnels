@@ -189,7 +189,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       const above = !far && floor > z + 4, f = above ? 0 : fogStyle(st);
       part.setStyle({ fill: f, line: above ? 0.3 : f ? 1 : 0.4, dashed: above || (!far && st === 'unknown') || (truth && part.info.cls === 'estimated'), truth });
     }
-    const under = view === 'walk' ? z < -3 : view === 'axon' ? !(manualCut && cutZ === null) : true;
+    const under = view === 'walk' ? z < -3 : true; // one street state: a ghost over the station
     cx.parts.lid.setStyle({ fill: under ? 0 : 1, line: under ? 0.3 : 1, dashed: under, truth });
     cx.parts.entrances.setStyle({ fill: under ? 0 : 1, line: under ? 0 : 1, truth }); // markers stand on the street: they go when it does
     for (const t of cx.parts.trains) {
@@ -265,11 +265,15 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   drawStrip();
   let whereKey = '';
   function hud(z) {
-    const r = nav.byId.get(me.state.room), found = fog.count();
-    const key = `${r.id}|${Math.round(z)}|${found}`;
+    // walking: where you are; otherwise: what the view is looking at
+    const walking = view === 'walk', found = fog.count();
+    const r = walking ? nav.byId.get(me.state.room) : nav.byId.get(focusId) || null;
+    const dz = walking ? z : r ? r.z ?? 0 : cutZ ?? 0;
+    const key = `${view}|${r?.id}|${Math.round(dz)}|${found}`;
     if (key !== whereKey) {
       whereKey = key;
-      $('where').innerHTML = `<span class="crumb">${esc(spec.name)} ›</span> <b>${esc(r.name)}</b> ${z > -0.5 ? '' : `<span class="depth">${Math.round(-z)} ft down</span>`} <span class="disc">${found} of ${nav.rooms.length} places found</span>`;
+      const name = r ? r.name : view === 'section' ? 'Section' : 'Whole complex';
+      $('where').innerHTML = `<span class="crumb">${esc(spec.name)} ›</span> <b>${esc(name)}</b> ${dz > -0.5 ? '' : `<span class="depth">${Math.round(-dz)} ft down</span>`} <span class="disc">${found} of ${nav.rooms.length} places found</span>`;
     }
     $('you-mark')?.setAttribute('transform', `translate(130 ${sy(z)})`);
     const cm = $('cut-mark');

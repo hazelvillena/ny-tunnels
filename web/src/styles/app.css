@@ -75,7 +75,7 @@ body:not(.mode-fulton) #views,body:not(.mode-fulton) #secbar{display:none!import
 #compass svg{display:block}
 #scaletxt{font:600 var(--t-xs) var(--font-n)}
 #maps{position:fixed;right:var(--s4);bottom:84px;display:flex}
-#strip{cursor:pointer}
+#strip{cursor:pointer;pointer-events:auto}
 #strip .t{font:600 10.5px var(--font-n);fill:var(--quiet)}#strip .b{font:800 9px var(--font);fill:var(--surface-2)}
 #minimap{border-left:1px solid var(--ink)}
 
