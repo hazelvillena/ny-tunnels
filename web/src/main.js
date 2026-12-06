@@ -23,7 +23,10 @@ const DARK_TEXT = new Set(['N', 'Q', 'R', 'W']);
 
 // ---------- renderer ----------
 const stage = $('stage');
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch');
+// every scene pass renders into its own MSAA target; the canvas only gets full-screen quads, so no canvas MSAA. Keep the
+// drawing buffer only for ?debug screenshots: both cost a lot of GPU memory on phones.
+const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, preserveDrawingBuffer: location.search.includes('debug') });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 stage.appendChild(renderer.domElement);
 const halftone = createHalftone(renderer, { paper: T.bg, grain: T.ink });
@@ -42,7 +45,8 @@ const CITY_DIR = new THREE.Vector3(0.9, 1.25, 1.1).normalize();
 function setCamera(target, dir, sp) { rig.view(target, dir, sp, false); }
 
 // ---------- data ----------
-const data = await fetch('./data/system.json').then(r => r.json());
+const [data, registry] = await Promise.all(['./data/system.json', './data/complexes/index.json'].map(u => fetch(u).then(r => r.json())));
+for (const c of registry.complexes) for (const st of c.stops) MAPPED[st] = c.id;
 $('loading').remove();
 const city = buildCity(data);
 scene.add(city.root);
@@ -54,10 +58,9 @@ const colorFor = name => {
 
 // ---------- Fulton complex, placed at its real spot ----------
 const input = createInput(window);
-const fx = await createComplex('./data/complexes/fulton.json', { scene, camera, rig, renderer, input, bubble: (...a) => bubble(...a) });
+const fx = await createComplex(`./data/complexes/${registry.complexes[0].file}`, { scene, camera, rig, renderer, input, bubble: (...a) => bubble(...a) });
 const chunk = fx.root;
 if (import.meta.env.DEV || location.search.includes('debug')) window.__nyt = { fx, rig, scene, camera, halftone, setSpan: sp => rig.cc.zoomTo(H0 / sp, false) };
-const st418 = data.stations.find(s => s.id === '418');
 
 // ---------- silhouette: bold ink only where the chunk meets the paper, recomputed every frame ----------
 const maskRT = new THREE.WebGLRenderTarget(2, 2);
@@ -107,12 +110,12 @@ const fultonPin = (() => {
   const seen = new Set(), routes = [];
   for (const l of Object.values(fx.spec.lines)) for (const r of l.routes) if (!seen.has(r)) { seen.add(r); routes.push({ name: r, color: l.color, dark: DARK_TEXT.has(r) }); }
   routes.sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
-  routes.push({ name: 'PATH', color: fx.spec.lines.path.color, wide: true });
+  for (const l of Object.values(fx.spec.lines)) if (!l.routes.length && /PATH/.test(l.name)) routes.push({ name: l.name, color: l.color, wide: true });
   const stops = Object.values(fx.spec.lines).filter(l => l.stop).length; // GTFS-stopped subway platforms
   const pin = createPin({
-    pos: new THREE.Vector3(st418.x, 0, -st418.y), name: fx.spec.name, short: 'Fulton St',
-    routes, img: './img/fulton-preview.webp',
-    facts: [['Stations', `${stops} subway, plus PATH`], ['Depth', `street to ${Math.round(Math.abs(fx.deepest))} ft down`], ['Walkable', `${fx.nav.rooms.length} rooms and passages`]],
+    pos: new THREE.Vector3(fx.spec.frame.origin[0], 0, -fx.spec.frame.origin[1]), name: fx.spec.name, short: fx.spec.view.short || fx.spec.name,
+    routes, img: fx.spec.view.preview,
+    facts: [['Stations', `${stops} subway${routes.some(r => r.wide) ? ', plus PATH' : ''}`], ['Depth', `street to ${Math.round(Math.abs(fx.deepest))} ft down`], ['Walkable', `${fx.nav.rooms.length} rooms and passages`]],
     onOpen: () => go('fulton'),
   });
   scene.add(pin.obj); city.fultonLabel = pin;
@@ -173,19 +176,20 @@ function go(m) {
   mode = m;
   document.body.className = document.body.className.replace(/mode-\w+/, '') + ' mode-' + m;
   document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
-  $('hud').hidden = m !== 'fulton'; $('cut').hidden = m !== 'fulton'; syncNav(); $('emotes').hidden = m !== 'fulton'; $('ridebox').hidden = m !== 'ride';
+  $('hud').hidden = m !== 'fulton'; $('cut').hidden = m !== 'fulton'; syncNav(); $('emotes').hidden = m !== 'fulton' || fx.view !== 'walk'; $('ridebox').hidden = m !== 'ride';
+  if (typeof rider !== 'undefined') rider.visible = m === 'ride';
   $('card').style.display = 'none';
   if (m !== 'fulton') { fx.clearClip(); ui.close(); delete document.body.dataset.view; }
   if (m === 'map') {
     ride.on = false;
     flyTo(CITY_TARGET, CITY_DIR, CITY_SPAN(), 1800);
     titleBlock('New York, underground', `${city.stats.routes} routes, ${city.stats.stations} stations, at estimated depth`, [
-      ['Drawn in detail', `Fulton St and WTC (${Object.keys(MAPPED).length} stations)`],
+      ['Drawn in detail', `${registry.complexes.map(c => c.short).join(', ')} (${Object.keys(MAPPED).length} stations)`],
       ['Depth', `${city.stats.doc} documented, the rest estimated`],
       ['Track and stations', 'MTA GTFS, MTA Stations'],
       ['Drawn', 'Dec 5, 2026'],
     ]);
-    $('hint').textContent = 'Hover the red ring to preview Fulton St · scroll to zoom · click any station for its depth source';
+    $('hint').textContent = document.body.classList.contains('touch') ? `Tap the red ring for ${registry.complexes[0].short} · pinch to zoom · tap any station for its depth` : `Hover the red ring to preview ${registry.complexes[0].short} · scroll to zoom · click any station for its depth source`;
   } else if (m === 'fulton') {
     ride.on = false;
     fx.setView('axon'); ui.showView('axon'); setTimeout(() => ui.onboard(), 2200);
@@ -236,7 +240,7 @@ function stationCard(s) {
     : s.depth_src === 'estimated' ? `${esc(s.depth_note)}. Informed guess; no published figure found yet.`
     : `Default rule for a ${esc(s.structure.toLowerCase())} station on the ${esc(s.division)} division.`;
   const docLink = s.depth_url ? ` <a href="${esc(s.depth_url)}" target="_blank" rel="noopener">source</a>` : '';
-  const status = MAPPED[s.id] ? 'Drawn in detail' : IN_PROGRESS.has(s.id) ? 'In progress (Fulton / WTC hero)' : 'Not mapped in detail yet';
+  const status = MAPPED[s.id] ? 'Drawn in detail' : IN_PROGRESS.has(s.id) ? 'In progress' : 'Not mapped in detail yet';
   showCard(`<b>${esc(s.name)}</b> ${chips}<br>
     <span>${esc(s.line)} · ${esc(s.structure)} · ${esc(status)}</span><br>
     Depth ${depthTxt}<span class="cls ${cls}">${CLS[cls]}</span><br><span>${why}${docLink}</span><br>
@@ -244,7 +248,7 @@ function stationCard(s) {
 }
 function refLinks(refs) {
   return refs.map(r => SRC[r.id] ? `<a href="${esc(SRC[r.id].url)}" target="_blank" rel="noopener">${esc(SRC[r.id].t)}</a>`
-    : r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.id)}</a>` : `<span>${esc(r.note || r.id)}</span>`).join(' · ');
+    : r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title || r.id)}</a>` : `<span>${esc(r.note || r.title || r.id)}</span>`).join(' · ');
 }
 function infoCard(info) {
   const refs = info.refs ? refLinks(info.refs) : info.src && info.src.length ? srcLinks(info.src) : '';
@@ -342,7 +346,7 @@ cutR.addEventListener('input', () => {
 $('strip').addEventListener('click', e => {
   const row = e.target.closest('g[data-z]');
   const b = e.currentTarget.getBoundingClientRect(), y = e.clientY - b.top;
-  const z = row ? Number(row.dataset.z) : -((y - 10) / (270 - 24)) * 80;
+  const z = row ? Number(row.dataset.z) : fx.stripZ(y);
   const lv = [0, ...[...new Set(fx.nav.rooms.filter(r => r.kind === 'platform').map(r => r.z))]];
   const best = lv.reduce((a, c) => Math.abs(c - z) < Math.abs(a - z) ? c : a);
   if (fx.view === 'walk' || fx.view === 'section') { fx.setView('axon'); ui.showView('axon'); }

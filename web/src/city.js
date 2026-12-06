@@ -6,7 +6,8 @@ import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { P, lineMat, segLines, L, canvasTex } from './ink.js';
 
 export const ROUTE_ALIAS = { GS: 'S', FS: 'S', H: 'S', SI: 'SIR', FX: 'F', '6X': '6', '7X': '7' };
-export const MAPPED = Object.fromEntries(['418', '229', 'A38', 'M22', 'R25', 'E01', '138', 'A36', '228'].map(id => [id, 'drawn'])); // stations drawn in a walkable complex
+// stations drawn in a walkable complex, keyed by stop id → complex id; filled from data/complexes/index.json
+export const MAPPED = {};
 export const IN_PROGRESS = new Set([]);
 
 function dotTex(fill, ring = P.ink, size = 64) {

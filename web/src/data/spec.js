@@ -15,3 +15,48 @@ export function validateSpec(spec) {
   for (const s of spec.shells || []) if (!s.src || !CLASSES.has(s.src.class)) errs.push(`shell ${s.id} has no provenance`);
   return errs;
 }
+
+// Fill what a sparse spec leaves out, so a station with only GTFS and entrances still loads, and derive the view
+// defaults (start, overview, section cuts, depth range) from the data. A layout's `view` block overrides any of them.
+export function normalizeSpec(spec) {
+  const s = { streets: [], entrances: [], equipment: [], tracks: [], shells: [], rooms: [], lines: {}, view: {}, ...spec };
+  const ext = [Infinity, Infinity, -Infinity, -Infinity], grow = ([a, b, c, d]) => { ext[0] = Math.min(ext[0], a); ext[1] = Math.min(ext[1], b); ext[2] = Math.max(ext[2], c); ext[3] = Math.max(ext[3], d); };
+  for (const r of s.rooms) if (r.kind !== 'street') grow(r.rect);
+  for (const sh of s.shells) grow(sh.rect);
+  for (const e of s.entrances) grow([e.u, e.v, e.u, e.v]);
+  if (!isFinite(ext[0])) ext.splice(0, 4, -100, -100, 100, 100);
+  const zs = [0];
+  for (const r of s.rooms) zs.push(...(r.ramp ? [r.ramp.z0, r.ramp.z1] : [r.z]));
+  for (const sh of s.shells) zs.push(sh.floor, sh.ceil);
+  const zRange = [Math.min(...zs), Math.max(...zs)];
+  if (!s.rooms.some(r => r.kind === 'street'))
+    s.rooms = [{ id: 'street', name: 'Street level', kind: 'street', rect: [ext[0] - 60, ext[1] - 60, ext[2] + 60, ext[3] + 60], z: 0, src: { class: 'derived', refs: [] } }, ...s.rooms];
+  const street = s.rooms.find(r => r.kind === 'street');
+  // start: on the pavement at the top of the first street stair, else the middle of the street room
+  const st = s.rooms.find(r => r.ramp && r.entrance !== undefined && Math.max(r.ramp.z0, r.ramp.z1) >= 0);
+  let start = { u: (street.rect[0] + street.rect[2]) / 2, v: (street.rect[1] + street.rect[3]) / 2, room: 'street' };
+  if (st) {
+    const hi = st.ramp.z1 > st.ramp.z0, [u0, v0, u1, v1] = st.rect;
+    start = st.ramp.axis === 'u' ? { u: hi ? u1 + 3 : u0 - 3, v: (v0 + v1) / 2, room: 'street' } : { u: (u0 + u1) / 2, v: hi ? v1 + 3 : v0 - 3, room: 'street' };
+  }
+  // section cuts: every street that crosses a station box, cut down its middle, longest first
+  const crosses = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+  let sections = s.streets.filter(t => s.shells.some(sh => crosses(t.rect, sh.rect))).map(t => {
+    const [u0, v0, u1, v1] = t.rect, along = u1 - u0 > v1 - v0;
+    return { name: t.name, axis: along ? 'v' : 'u', at: Math.round(along ? (v0 + v1) / 2 : (u0 + u1) / 2), len: Math.max(u1 - u0, v1 - v0) };
+  }).sort((a, b) => b.len - a.len).slice(0, 4).map(({ len, ...c }) => c);
+  if (!sections.length) {
+    const p = s.rooms.filter(r => r.kind === 'platform').sort((a, b) => Math.max(b.rect[2] - b.rect[0], b.rect[3] - b.rect[1]) - Math.max(a.rect[2] - a.rect[0], a.rect[3] - a.rect[1]))[0];
+    const r = p?.rect || ext, along = r[2] - r[0] > r[3] - r[1];
+    sections = [{ name: p?.name || 'Centre', axis: along ? 'v' : 'u', at: Math.round(along ? (r[1] + r[3]) / 2 : (r[0] + r[2]) / 2) }];
+  }
+  const span = Math.max(300, Math.max(ext[2] - ext[0], ext[3] - ext[1]) * 1.1);
+  const derived = {
+    start, sections, zRange,
+    overview: { u: (ext[0] + ext[2]) / 2, v: (ext[1] + ext[3]) / 2, z: zRange[0] / 2, span },
+    spans: { axon: span * 1.5, plan: span * 2, section: 230, walk: 130 },
+  };
+  s.view = { ...derived, ...s.view, spans: { ...derived.spans, ...s.view?.spans }, zRange };
+  s.bounds = ext;
+  return s;
+}

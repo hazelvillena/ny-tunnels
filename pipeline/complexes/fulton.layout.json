@@ -120,7 +120,8 @@
    "finish": "lex-1905",
    "car": "R142",
    "color": "#00933C",
-   "station": "Fulton St"
+   "station": "Fulton St",
+   "tablet": "FULTON STREET"
   },
   "rw": {
    "name": "R W",
@@ -150,7 +151,8 @@
    "finish": "nassau-1931",
    "car": "R160",
    "color": "#996633",
-   "station": "Fulton St"
+   "station": "Fulton St",
+   "tablet": "FULTON ST"
   },
   "23": {
    "name": "2 3",
@@ -165,7 +167,8 @@
    "finish": "irt-1918",
    "car": "R142",
    "color": "#EE352E",
-   "station": "Fulton St"
+   "station": "Fulton St",
+   "tablet": "FULTON ST"
   },
   "ac": {
    "name": "A C",
@@ -180,7 +183,8 @@
    "finish": "ind-1933",
    "car": "R211",
    "color": "#0039A6",
-   "station": "Fulton St"
+   "station": "Fulton St",
+   "tablet": "FULTON"
   },
   "fc": {
    "name": "Fulton Center",
@@ -248,7 +252,8 @@
    "finish": "ind-chambers",
    "car": "R211",
    "color": "#0039A6",
-   "station": "Chambers St"
+   "station": "Chambers St",
+   "tablet": "CHAMBERS"
   },
   "pp": {
    "name": "2 3",
@@ -263,7 +268,8 @@
    "finish": "irt-park-place",
    "car": "R142",
    "color": "#EE352E",
-   "station": "Park Place"
+   "station": "Park Place",
+   "tablet": "PARK PLACE"
   }
  },
  "src": {
@@ -2264,5 +2270,56 @@
    ],
    "why": "on the E island"
   }
- ]
+ ],
+ "view": {
+  "_note": "Art-directed overrides of the derived view defaults (web/src/data/spec.js normalizeSpec)",
+  "start": {
+   "u": -46,
+   "v": 268,
+   "room": "street"
+  },
+  "overview": {
+   "u": 250,
+   "v": 80,
+   "z": -40,
+   "span": 1150
+  },
+  "spans": {
+   "axon": 1750,
+   "plan": 2300
+  },
+  "sections": [
+   {
+    "name": "Fulton St",
+    "axis": "v",
+    "at": 200
+   },
+   {
+    "name": "Broadway",
+    "axis": "u",
+    "at": 0
+   },
+   {
+    "name": "Nassau St",
+    "axis": "u",
+    "at": 463
+   },
+   {
+    "name": "William St",
+    "axis": "u",
+    "at": 875
+   }
+  ],
+  "section_focus": {
+   "v": 300,
+   "u": 150,
+   "z": -40
+  },
+  "short": "Fulton St",
+  "preview": "./img/fulton-preview.webp",
+  "street_label": {
+   "u": -150,
+   "v": 380
+  }
+ }
 }

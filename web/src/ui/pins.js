@@ -14,7 +14,7 @@ export function createPin({ pos, name, short, routes, facts, img, onOpen }) {
 
   const card = document.createElement('div');
   card.className = 'pincard panel'; card.hidden = true; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', name);
-  card.innerHTML = `<div class="pc-img"><img src="${img}" alt="Axonometric drawing of ${esc(name)}"></div>
+  card.innerHTML = `${img ? `<div class="pc-img"><img src="${img}" alt="Axonometric drawing of ${esc(name)}"></div>` : ""}
     <div class="pc-body"><div class="pc-name">${esc(name)}</div>
     <div class="pc-routes">${routes.map(r => `<span class="chip${r.dark ? ' dark' : ''}${r.wide ? ' wide' : ''}" style="background:${r.color}">${esc(r.name)}</span>`).join('')}</div>
     <dl>${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>

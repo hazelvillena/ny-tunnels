@@ -9,13 +9,14 @@ import { P, lineMat } from '../ink.js';
 import { T } from '../theme.js';
 
 export const ACCENT = T.accent;
+const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const POCHE = '#2a292d'; // cut structure in near-black poché, the drafting convention; red stays for UI and selection
 export const ROCK_Z = -65; // placeholder until the USGS bedrock surface is ingested
-const BOTTOM = -100;
 const ink = lineMat(1.5), thin = lineMat(0.6);
 
 // axis 'v': plane v = at, viewer looks toward +v.  axis 'u': plane u = at, viewer looks toward -u.
 export function buildSection(spec, nav, axis, at) {
+  const BOTTOM = Math.min(-100, Math.floor((spec.view?.zRange?.[0] ?? -80) / 10) * 10 - 20); // ground drawn to below the deepest box
   const g = new THREE.Group();
   const street = nav.rooms.find(r => r.kind === 'street').rect;
   const [a0, a1] = axis === 'v' ? [street[0], street[2]] : [street[1], street[3]];
@@ -74,18 +75,18 @@ export function buildSection(spec, nav, axis, at) {
   const labels = [];
   const lab = (html, x, z, cls, center = [0, 0.5]) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; const o = new CSS2DObject(d); o.position.copy(place(x, z, -0.1)); o.center.set(...center); g.add(o); labels.push(o); };
   const ruler = [];
-  for (let z = 0; z >= -90; z -= 10) { lab(z === 0 ? 'street 0 ft' : `${-z} ft`, a0 - 6, z, 'tick', [0, 0.5]); ruler.push([labels.at(-1), z]); }
+  for (let z = 0; z > BOTTOM; z -= 10) { lab(z === 0 ? 'street 0 ft' : `${-z} ft`, a0 - 6, z, 'tick', [0, 0.5]); ruler.push([labels.at(-1), z]); }
   // the depth ruler rides along the left edge of the screen (caller passes the along-coordinate there)
   const setRuler = x => { for (const [o, z] of ruler) o.position.copy(place(x, z, -0.1)); };
   lab(`rock line, est.`, a0 + 8, ROCK_Z - 3, 'tick');
   for (const r of nav.rooms.filter(r => r.kind === 'platform' && cuts(r.rect))) {
     const l = spec.lines[r.line], [x0, x1] = span(r.rect);
-    lab(`<b style="color:${l.color}">●</b> ${l.name} <small>${-r.z} ft</small>`, (x0 + x1) / 2, r.z + 13, 'lab sec', [0.5, 1]);
+    lab(`<b style="color:${esc(l.color)}">●</b> ${esc(l.name)} <small>${Math.round(-r.z)} ft</small>`, (x0 + x1) / 2, r.z + 13, 'lab sec', [0.5, 1]);
   }
   for (const st of spec.streets) {
     const [, , c0, c1] = span(st.rect); const [x0, x1] = span(st.rect);
     if (at > c0 && at < c1) continue; // the street we stand in
-    if (x1 - x0 < 120) lab(st.name, (x0 + x1) / 2, 3, 'lab street', [0.5, 1]);
+    if (x1 - x0 < 120) lab(esc(st.name), (x0 + x1) / 2, 3, 'lab street', [0.5, 1]);
   }
   // plane that clips away everything in front of the cut (local coords; caller moves it to world)
   const plane = axis === 'v' ? new THREE.Plane(new THREE.Vector3(0, 0, -1), -at) : new THREE.Plane(new THREE.Vector3(-1, 0, 0), at);

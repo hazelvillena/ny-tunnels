@@ -1,0 +1,22 @@
+{
+ "complexes": [
+  {
+   "id": "fulton",
+   "name": "Fulton St and World Trade Center",
+   "short": "Fulton St",
+   "file": "fulton.json",
+   "anchor_stop": "418",
+   "stops": [
+    "418",
+    "R25",
+    "M22",
+    "229",
+    "A38",
+    "138",
+    "E01",
+    "A36",
+    "228"
+   ]
+  }
+ ]
+}

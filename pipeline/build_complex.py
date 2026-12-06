@@ -71,7 +71,7 @@ def build(cid, system_path, out_path):
     table = dict(lay["src"])
     table["ent"] = {**table["ent"], "url": ent["url"], "note": f"MTA Subway Entrances and Exits, retrieved {ent['retrieved']}"}
     spec = {
-        "id": lay["id"], "name": lay["name"], "blurb": lay.get("blurb", ""),
+        "id": lay["id"], "name": lay["name"], "blurb": lay.get("blurb", ""), "view": lay.get("view", {}),
         "built": datetime.date.today().strftime("%b %-d, %Y"),
         "frame": {"origin": [round(anchor["x"], 1), round(anchor["y"], 1)], "bearing_deg": lay["bearing_deg"],
                   "note": lay["frame_note"]},
@@ -125,6 +125,15 @@ def build(cid, system_path, out_path):
     print(f"wrote {out_path}: {len(spec['rooms'])} rooms, {len(spec['tracks'])} tracks, {len(spec['entrances'])} entrances")
     for k, s in spec["stops"].items():
         print("  stop", k, s)
+    # registry of drawn complexes: the app's map pins and "drawn in detail" stations come from here
+    ix_path = os.path.join(os.path.dirname(out_path), "index.json")
+    ix = json.load(open(ix_path)) if os.path.exists(ix_path) else {"complexes": []}
+    ix["complexes"] = [c for c in ix["complexes"] if c["id"] != spec["id"]] + [{
+        "id": spec["id"], "name": spec["name"], "short": lay.get("view", {}).get("short", spec["name"]),
+        "file": os.path.basename(out_path), "anchor_stop": lay["anchor_stop"],
+        "stops": [s["stop"] for s in spec["stops"].values()]}]
+    json.dump(ix, open(ix_path, "w"), indent=1)
+    print(f"wrote {ix_path}: {len(ix['complexes'])} complexes")
 
 
 if __name__ == "__main__":

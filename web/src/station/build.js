@@ -157,7 +157,7 @@ function slab(rect, holes, z, depth, topTex, sideColor) {
 // walls around a rect, cut where a walkable room continues outside (doorways), finish on the inside
 // `bay` {axis, origin}: walls along that axis start their 15 ft finish bay on the column lines (origin + 15k), so
 // pilasters meet columns and tablets sit centred between them (LPC LP-1096)
-function buildWalls(part, rect, floor, top, finish, platH, rooms, self, cap = P.cap, bay = null, lift = 0) {
+function buildWalls(part, rect, floor, top, finish, platH, rooms, self, cap = P.cap, bay = null, lift = 0, name = '') {
   // `lift` raises a box's wall tops a hair so neighbouring boxes' coplanar caps never z-fight into specks
   const [u0, v0, u1, v1] = rect, T = 1.2, H = top - floor + lift, out = [];
   const sides = [
@@ -185,7 +185,7 @@ function buildWalls(part, rect, floor, top, finish, platH, rooms, self, cap = P.
       // face uv runs from s0 in direction d (BoxGeometry winding): u0 and v1 faces from a upward, u1 and v0 from b downward
       const d = sd.key === 'u0' || sd.key === 'v1' ? 1 : -1, s0 = d > 0 ? a : b;
       const ou = bay && bay.axis === (horiz ? 'u' : 'v') ? (((-d * (bay.origin - s0) / 15) % 1) + 1) % 1 : 0;
-      const mats = [0, 1, 2, 3, 4, 5].map(i => i === inner ? texMat(finishTexture(finish, H, platH), len / 15, 1, SHADE[i], ou) : flat(P.concrete, SHADE[i]));
+      const mats = [0, 1, 2, 3, 4, 5].map(i => i === inner ? texMat(finishTexture(finish, H, platH, name), len / 15, 1, SHADE[i], ou) : flat(P.concrete, SHADE[i]));
       mats[2] = flat(cap);
       const m = new THREE.Mesh(g, mats);
       const cu = horiz ? (a + b) / 2 : sd.key === 'u0' ? u0 - T / 2 : u1 + T / 2;
@@ -279,6 +279,7 @@ export function stepTrain(part, dt) {
   if (t.axis === 'v') part.group.position.set(0, 0, -back); else part.group.position.set(back, 0, 0);
 }
 
+const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const lab = (html, cls = '') => { const d = document.createElement('div'); d.className = 'lab ' + cls; d.innerHTML = html; return new CSS2DObject(d); };
 const infoFrom = (t, s, src) => ({ t, s, cls: src?.class || 'estimated', refs: src?.refs || [] });
 
@@ -298,7 +299,7 @@ export function buildComplex(spec, nav) {
     const plat = rooms.find(r => r.kind === 'platform' && shellOf(r) === s);
     const bay = plat && (() => { const [pu0, pv0, pu1, pv1] = plat.rect, al = pv1 - pv0 > pu1 - pu0; return { axis: al ? 'v' : 'u', origin: (al ? pv0 : pu0) + 7.5 }; })();
     // wall caps carry the route colour, so a box reads as its line from far away (visual-language.md)
-    wallMeshes.push(...buildWalls(part, s.rect, s.floor, s.ceil, s.finish, plat ? plat.z - s.floor : 0, rooms, null, line.color || P.cap, bay, (si % 7) * 0.06));
+    wallMeshes.push(...buildWalls(part, s.rect, s.floor, s.ceil, s.finish, plat ? plat.z - s.floor : 0, rooms, null, line.color || P.cap, bay, (si % 7) * 0.06, line.tablet ?? (line.station || '').toUpperCase()));
     for (const [a, b] of [[V(u0, v0, s.ceil), V(u1, v0, s.ceil)], [V(u1, v0, s.ceil), V(u1, v1, s.ceil)], [V(u1, v1, s.ceil), V(u0, v1, s.ceil)], [V(u0, v1, s.ceil), V(u0, v0, s.ceil)]]) part.seg(a, b, 'thin');
     for (const t of spec.tracks.filter(t => t.line === s.line && t.rail > s.floor && t.rail < s.ceil)) {
       const k = track(t, s.floor); part.mesh(k.rails, null).userData.lod = 1.2; part.mesh(k.ties, null).userData.lod = 2;
@@ -314,7 +315,7 @@ export function buildComplex(spec, nav) {
     }
     part.finish(); root.add(part.group); parts.shells.set(s.id, part);
     part.rooms = rooms.filter(r => shellOf(r) === s).map(r => r.id);
-    const o = lab(`<b>${line.name}</b> ${line.station || line.street}<small>${line.layout} · opened ${line.opened}</small>`, 'line');
+    const o = lab(`<b>${esc(line.name)}</b> ${esc(line.station || line.street)}<small>${esc(line.layout)}${line.opened ? ` · opened ${esc(line.opened)}` : ''}</small>`, 'line');
     o.position.copy(V((u0 + u1) / 2, (v0 + v1) / 2, s.ceil + 6)); o.userData.scale = 'complex'; o.userData.part = part;
     root.add(o); labels.push(o);
   }
@@ -350,7 +351,7 @@ export function buildComplex(spec, nav) {
       if (r.kind !== 'platform' && r.rect[2] - r.rect[0] > 60) for (let i = 0; i < 2; i++) npcs.push(person(part, r.rect[0] + 20 + i * 45, (r.rect[1] + r.rect[3]) / 2 + (i ? 4 : -3), r.z, { seed: r.id.length + i, rot: i * 2 }));
     }
     part.finish(); root.add(part.group); parts.rooms.set(r.id, part);
-    const o = lab(`${r.name}<small>${r.ramp ? r.kind === 'escalator' ? 'escalators' : 'stairs' : `${Math.round(-r.z)} ft down`}</small>`, 'room');
+    const o = lab(`${esc(r.name)}<small>${r.ramp ? r.kind === 'escalator' ? 'escalators' : 'stairs' : `${Math.round(-r.z)} ft down`}</small>`, 'room');
     const cz = r.z ?? (r.ramp.z0 + r.ramp.z1) / 2;
     o.position.copy(V((r.rect[0] + r.rect[2]) / 2, (r.rect[1] + r.rect[3]) / 2, cz + 7)); o.userData.scale = 'room'; o.userData.part = part;
     if (r.kind !== 'stair' && r.kind !== 'escalator' || r.entrance !== undefined) { root.add(o); labels.push(o); }
@@ -373,14 +374,15 @@ export function buildComplex(spec, nav) {
     const lid = new Part('street', infoFrom('Street level', 'Streets drawn from the local grid; entrances from MTA data.', street.src));
     const f = lid.mesh(slab(street.rect, street.holes, STREET_Z, 2, P.sidewalk, P.concrete), 'ink', 30);
     f.userData.room = 'street'; floors.push(f);
+    const SL = spec.view?.street_label || { u: ((spec.bounds?.[0] ?? 0) + (spec.bounds?.[2] ?? 0)) / 2, v: ((spec.bounds?.[1] ?? 0) + (spec.bounds?.[3] ?? 0)) / 2 };
     for (const [i, st] of spec.streets.entries()) {
       const [u0, v0, u1, v1] = st.rect;
       const m = new THREE.Mesh(new THREE.PlaneGeometry(u1 - u0, v1 - v0), flat('#b3ada2'));
       // opaque and a hair apart: crossing roadways overlap without double-blending or z-fighting
       m.rotation.x = -Math.PI / 2; m.position.copy(V((u0 + u1) / 2, (v0 + v1) / 2, STREET_Z + 0.03 + i * 0.01)); m.renderOrder = 1;
       lid.mesh(m, null);
-      const o = lab(st.name, 'street'); const vert = v1 - v0 > u1 - u0;
-      o.position.copy(V(vert ? (u0 + u1) / 2 : -150, vert ? 380 : (v0 + v1) / 2, 0.5)); o.userData.scale = 'street'; o.userData.part = lid;
+      const o = lab(esc(st.name), 'street'); const vert = v1 - v0 > u1 - u0;
+      o.position.copy(V(vert ? (u0 + u1) / 2 : SL.u, vert ? SL.v : (v0 + v1) / 2, 0.5)); o.userData.scale = 'street'; o.userData.part = lid;
       root.add(o); labels.push(o);
     }
     // curbs, clipped at crossings

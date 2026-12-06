@@ -55,7 +55,7 @@ function nameTablet(g, x, y, w, h, t, field = '#2a4f86', ink = '#f6f3ea') {
 const FINISH = {
   // 4 5 (1905): pink marble wainscot with bronze vents, white glass tile, pink marble pilasters every 15 ft,
   // "F" plaques, Clermont faience under blue swags, white-on-blue "Fulton Street" tablets, faience cornice (Wikipedia).
-  'lex-1905': (g, W, H, p) => {
+  'lex-1905': (g, W, H, p, name) => {
     tile(g, W, H, '#f4f2ec', '#dcd7cc');
     const wain = H - p - 3.5 * PX;
     g.fillStyle = '#dcaea4'; g.fillRect(0, wain, W, H - wain);
@@ -67,31 +67,31 @@ const FINISH = {
     greekKey(g, 0, W, H - p - 11.5 * PX, 0.5 * PX, '#2f6f68');
     fPlaque(g, 2.5 * PX, H - p - 9.6 * PX, 1.6 * PX);
     clermont(g, 9.5 * PX, H - p - 10 * PX, 2.6 * PX);
-    nameTablet(g, 4.6 * PX, H - p - 6.4 * PX, 6 * PX, 1.3 * PX, 'FULTON STREET');
+    if (name) nameTablet(g, 4.6 * PX, H - p - 6.4 * PX, 6 * PX, 1.3 * PX, name);
   },
   // J Z (1931, redone 1990s): Greek key bands, "F" mosaics and full-name tablets below the trim line.
-  'nassau-1931': (g, W, H, p) => {
+  'nassau-1931': (g, W, H, p, name) => {
     tile(g, W, H);
     const y = H - p - 9 * PX;
     band(g, W, y, 1 * PX, '#b5562c'); greekKey(g, 0, W, y, 1 * PX, '#f3e3c3');
     fPlaque(g, 1.5 * PX, H - p - 7.4 * PX, 1.4 * PX);
-    nameTablet(g, 5 * PX, H - p - 7.2 * PX, 7 * PX, 1.2 * PX, 'FULTON ST', '#b5562c');
+    if (name) nameTablet(g, 5 * PX, H - p - 7.2 * PX, 7 * PX, 1.2 * PX, name, '#b5562c');
   },
   // 2 3: the wall finish isn't published; plain tile and a neutral trim, marked estimated.
-  'irt-1918': (g, W, H, p) => {
+  'irt-1918': (g, W, H, p, name) => {
     tile(g, W, H);
     band(g, W, H - p - 8.5 * PX, 0.6 * PX, '#8f3a2c');
-    nameTablet(g, 4.5 * PX, H - p - 7 * PX, 6 * PX, 1.2 * PX, 'FULTON ST', '#8f3a2c');
+    if (name) nameTablet(g, 4.5 * PX, H - p - 7 * PX, 6 * PX, 1.2 * PX, name, '#8f3a2c');
   },
   // A C (1933): purple band two tiles high with black border, "FULTON" in tile below.
-  'ind-1933': (g, W, H, p) => {
+  'ind-1933': (g, W, H, p, name) => {
     tile(g, W, H, '#f0ede4');
     const y = H - p - 9 * PX;
     band(g, W, y - 2, 2, '#1d1b1a'); band(g, W, y, 0.5 * PX, '#6b3f8c'); band(g, W, y + 0.5 * PX, 2, '#1d1b1a');
-    text(g, 'FULTON', W / 2, H - p - 7.6 * PX, 0.7 * PX, '#1d1b1a', 800);
+    if (name) text(g, name, W / 2, H - p - 7.6 * PX, 0.7 * PX, '#1d1b1a', 800);
   },
   // E local at WTC: dark blue-violet tiles in 3 x 2 ft sections bordered in black (Wikipedia).
-  'ind-wtc-local': (g, W, H, p) => {
+  'ind-wtc-local': (g, W, H, p, name) => {
     tile(g, W, H, '#ece9e1');
     const y = H - p - 9 * PX;
     for (let x = 0; x < W; x += 3 * PX) { g.fillStyle = '#1d1b1a'; g.fillRect(x, y, 3 * PX, 2 * PX); g.fillStyle = '#3d3a78'; g.fillRect(x + 2, y + 2, 3 * PX - 4, 2 * PX - 4); }
@@ -103,23 +103,23 @@ const FINISH = {
     for (let y = 1.2 * PX, r = 0; y < H - PX; y += 0.42 * PX, r++) for (let x = (r % 3) * 6 + 4; x < W - 10; x += 9 + ((x * 7 + r * 13) % 11)) g.fillRect(x, y, 5 + ((x + r) % 7), 2);
   },
   // A C at Chambers St: Concord Violet band bordered in black, "CHAMBERS" in white on black below (Wikipedia).
-  'ind-chambers': (g, W, H, p) => {
+  'ind-chambers': (g, W, H, p, name) => {
     tile(g, W, H, '#f0ede4');
     const y = H - p - 9 * PX;
     band(g, W, y - 2, 2, '#1d1b1a'); band(g, W, y, 0.5 * PX, '#5b4a8a'); band(g, W, y + 0.5 * PX, 2, '#1d1b1a');
     g.fillStyle = '#1d1b1a'; g.fillRect(4 * PX, H - p - 8.1 * PX, 7 * PX, 1 * PX);
-    text(g, 'CHAMBERS', W / 2, H - p - 7.6 * PX, 0.62 * PX, '#f6f3ea', 800);
+    if (name) text(g, name, W / 2, H - p - 7.6 * PX, 0.62 * PX, '#f6f3ea', 800);
   },
   // 2 3 at Park Place: blue I-beam columns with gold trim and "P" tablets (Wikipedia).
-  'irt-park-place': (g, W, H, p) => {
+  'irt-park-place': (g, W, H, p, name) => {
     tile(g, W, H);
     band(g, W, H - p - 8.5 * PX, 0.5 * PX, '#c9a227');
     g.fillStyle = '#c9a227'; g.fillRect(2.5 * PX, H - p - 7.6 * PX, 1.4 * PX, 1.4 * PX);
     g.fillStyle = '#2a4f86'; g.fillRect(2.5 * PX + 3, H - p - 7.6 * PX + 3, 1.4 * PX - 6, 1.4 * PX - 6);
     text(g, 'P', 3.2 * PX, H - p - 6.9 * PX + 1, 0.8 * PX, '#f3e3a6');
-    nameTablet(g, 6 * PX, H - p - 7.4 * PX, 6 * PX, 1.2 * PX, 'PARK PLACE', '#2a4f86');
+    if (name) nameTablet(g, 6 * PX, H - p - 7.4 * PX, 6 * PX, 1.2 * PX, name, '#2a4f86');
   },
-  'bmt-plain': (g, W, H, p) => { tile(g, W, H, '#ece8df', '#d2ccbf'); band(g, W, H - p - 8 * PX, 0.5 * PX, '#c9a227'); },
+  'bmt-plain': (g, W, H, p, name) => { tile(g, W, H, '#ece8df', '#d2ccbf'); band(g, W, H - p - 8 * PX, 0.5 * PX, '#c9a227'); },
   'fulton-center': (g, W, H) => {
     g.fillStyle = '#e8e7e2'; g.fillRect(0, 0, W, H);
     g.strokeStyle = '#c9c6bd'; g.lineWidth = 1.2;
@@ -130,11 +130,12 @@ const FINISH = {
 };
 
 const cache = new Map();
-export function finishTexture(id, heightFt, platFt = 0) {
-  const key = `${id}|${heightFt.toFixed(1)}|${platFt.toFixed(1)}`;
+// name: the station name the finish lettering shows (from the layout), never a constant of the finish
+export function finishTexture(id, heightFt, platFt = 0, name = '') {
+  const key = `${id}|${heightFt.toFixed(1)}|${platFt.toFixed(1)}|${name}`;
   if (!cache.has(key)) {
     const draw = FINISH[id] || FINISH.concrete;
-    cache.set(key, canvasTex(15 * PX, Math.max(8, Math.round(heightFt * PX)), (g, W, H) => draw(g, W, H, platFt * PX)));
+    cache.set(key, canvasTex(15 * PX, Math.max(8, Math.round(heightFt * PX)), (g, W, H) => draw(g, W, H, platFt * PX, name)));
   }
   return cache.get(key);
 }

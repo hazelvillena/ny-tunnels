@@ -20,6 +20,19 @@ const HELP = () => {
     fx.root.localToWorld(v); v.project(__nyt.camera);
     return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight];
   };
+  // what to look at, from the station's own data: one platform per line and the largest concourse up close;
+  // one of each kind of place to pick
+  window.__targets = () => {
+    const rooms = __nyt.fx.nav.rooms, size = r => (r.rect[2] - r.rect[0]) * (r.rect[3] - r.rect[1]);
+    const lines = new Set(), close = [];
+    for (const r of rooms) if (r.kind === 'platform' && !lines.has(r.line)) { lines.add(r.line); close.push([r.id, 60]); }
+    const big = rooms.filter(r => r.kind === 'concourse').sort((a, b) => size(b) - size(a))[0]; if (big) close.push([big.id, 150]);
+    const first = k => rooms.find(k);
+    const pick = [first(r => r.kind === 'platform'), first(r => r.entrance !== undefined && r.ramp), first(r => r.kind === 'escalator'),
+      first(r => r.kind === 'mezzanine'), first(r => r.kind === 'passage' && r.shell), first(r => r.kind === 'stair' && r.entrance === undefined), first(r => r.kind === 'street')]
+      .filter(Boolean).map(r => [r.id, r.kind === 'street' ? 900 : 160]);
+    return { close, pick };
+  };
   window.__centre = (id, span) => {
     const fx = __nyt.fx, r = fx.nav.byId.get(id), t = fx.overview.target.clone();
     t.set((r.rect[0] + r.rect[2]) / 2, (r.z ?? -20) + 3, -(r.rect[1] + r.rect[3]) / 2); fx.root.localToWorld(t);
@@ -77,7 +90,7 @@ await group('map', D, async (p, shot, w) => {
 await group('axon', D, async (p, shot, w) => {
   await shot('landed');
   for (const s of SPANS) { await span(p, s); await w(3000); await shot(`span-${s}`); }
-  for (const [id, s] of [['lex-sb', 60], ['jz-up', 60], ['23-p', 60], ['ac-p', 60], ['conc', 120], ['dey', 90], ['oculus', 200], ['path-b', 80], ['e-p', 80], ['pp-p', 80], ['wtc1-nb', 60], ['rw-nb', 60]]) {
+  for (const [id, s] of await p.evaluate(() => __targets().close)) {
     await p.evaluate(([id, s]) => __centre(id, s), [id, s]); await w(4500); await shot(`close-${id}`);
   }
 });
@@ -98,7 +111,9 @@ await group('section', D, async (p, shot, w) => {
   for (const s of [600, 230, 120, 60, 30]) { await span(p, s); await w(2500); await shot(`span-${s}`); }
   const bar = await p.locator('#secbar button').all();
   for (let k = 0; k < bar.length; k++) { const t = (await bar[k].innerText()).trim().replace(/\W+/g, '-').slice(0, 20); await bar[k].click(); await w(4000); await shot(`bar-${k}-${t}`); }
-  for (const [id, ax] of [['lex-sb', 'u'], ['jz-up', 'u'], ['ac-p', 'v'], ['23-p', 'u'], ['oculus', 'v']]) {
+  // a cross-section through each line's first platform, across its length
+  const across = await p.evaluate(() => __targets().close.map(([id]) => { const r = __nyt.fx.nav.byId.get(id); return [id, r.rect[2] - r.rect[0] > r.rect[3] - r.rect[1] ? 'u' : 'v']; }));
+  for (const [id, ax] of across) {
     await p.evaluate(([id, ax]) => __nyt.fx.sectionAt(__nyt.fx.nav.byId.get(id), ax), [id, ax]); await w(4500); await shot(`at-${id}-${ax}`);
   }
 });
@@ -119,7 +134,7 @@ await group('walk', D, async (p, shot, w) => {
 });
 
 await group('pick', D, async (p, shot, w) => {
-  for (const [id, s] of [['lex-sb', 200], ['e-fulton-nw', 120], ['ac-e1', 150], ['23-mn', 200], ['dey', 250], ['jz-ud', 120], ['street', 900]]) {
+  for (const [id, s] of await p.evaluate(() => __targets().pick)) {
     await p.evaluate(([id, s]) => __centre(id, s), [id, s]); await w(4000);
     const xy = await p.evaluate(id => __px(id), id);
     if (xy) { await p.mouse.move(xy[0], xy[1]); await w(700); await shot(`hover-${id}`); await p.mouse.click(xy[0], xy[1]); await w(1500); await shot(`detail-${id}`); }
@@ -151,7 +166,7 @@ const mobileSet = async (p, shot, w) => {
   await shot('arrived');
   for (const s of [1750, 600, 200, 70, 30]) { await span(p, s); await w(2500); await shot(`axon-${s}`); }
   await p.evaluate(() => __nyt.setSpan(400)); await w(1500);
-  const xy = await p.evaluate(() => __px('lex-sb')); if (xy) { await p.touchscreen.tap(xy[0], xy[1]); await w(1500); await shot('tap-detail'); }
+  const xy = await p.evaluate(() => __px(__targets().close[0][0])); if (xy) { await p.touchscreen.tap(xy[0], xy[1]); await w(1500); await shot('tap-detail'); }
   await p.keyboard.press('Escape'); await w(400);
   await cut(p, -41); await w(2000); await shot('cut41');
   for (const v of ['section', 'plan', 'walk', 'axon']) { await p.tap(`#views [data-view=${v}]`); await w(5000); await shot(v); }
