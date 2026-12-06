@@ -1,0 +1,17 @@
+{"topic": "tunnel", "note": "Heights are top of rail to underside of roof; widths are column centre to side-wall face.", "entries": [
+  {"id": "section.irt_1904", "v": {"h": 12.33, "w": 12.5}, "unit": "ft", "q": "Original subway: 12 ft 4 in / 12 ft 6 in", "applies": "IRT Contract 1 (Lexington 4/5 at Fulton)", "src": ["nycs-ch04"], "conf": "historic"},
+  {"id": "section.irt_dual", "v": {"h": 12.25, "w": [13.0, 13.5]}, "unit": "ft", "q": "New Interborough lines: 12 ft 3 in / 13 ft 6 in and 13 ft 0 in", "applies": "IRT Dual Contracts (Bway-7 Av 2/3)", "src": ["nycs-ch04"], "conf": "historic"},
+  {"id": "section.brt_dual", "v": {"h": 12.67, "w": [13.5, 14.25]}, "unit": "ft", "q": "New B.R.T. lines: 12 ft 8 in / 14 ft 3 in and 13 ft 6 in", "applies": "BMT Dual Contracts (Broadway R/W)", "src": ["nycs-ch04"], "conf": "historic"},
+  {"id": "section.centre_st", "v": {"h": 14.5, "w": 14.0}, "unit": "ft", "q": "Fourth Ave. (Brooklyn) and Centre St. loop: 14 ft 6 in / 14 ft 0 in", "applies": "BMT Centre St/Nassau loop", "src": ["nycs-ch04"], "conf": "historic", "note": "Nassau J/Z at Fulton (1931) is the loop's extension; size not confirmed."},
+  {"id": "column.width", "v": 0.67, "unit": "ft", "q": "columns about 8 in", "applies": "c.1918 sections", "src": ["nycs-ch04"], "conf": "historic"},
+  {"id": "bent_spacing.irt_1904", "v": 5, "unit": "ft", "q": "roof and side-wall steel I-beams spaced five feet apart", "applies": "IRT Contract 1 cut-and-cover", "src": ["nycs-scott", "ny-subway-1904"], "conf": "historic"},
+  {"id": "column_spacing.fulton_lex_platform", "v": 15, "unit": "ft", "q": "cast-iron Doric columns spaced every 15 ft", "applies": "Fulton St Lexington original platforms", "src": ["wp-fulton"], "conf": "source"},
+  {"id": "column_spacing.fulton_lex_track", "v": 5, "unit": "ft", "q": "columns between tracks spaced every 5 ft", "applies": "Fulton St Lexington", "src": ["wp-fulton"], "conf": "source"},
+  {"id": "roof_thickness.irt_1904", "v": [1.5, 2.5], "unit": "ft", "q": "roof concrete 18 to 30 in", "applies": "IRT reinforced sections", "src": ["ny-subway-1904"], "conf": "historic"},
+  {"id": "wall_thickness.irt_1904", "v": [1.25, 1.5], "unit": "ft", "q": "side-wall concrete 15 to 18 in", "applies": "IRT", "src": ["ny-subway-1904"], "conf": "historic"},
+  {"id": "floor_thickness.irt_1904", "v": 0.67, "unit": "ft min", "q": "minimum thickness of eight inches", "applies": "IRT", "src": ["nycs-scott"], "conf": "historic"},
+  {"id": "waterproofing", "v": "2-8 layers felt with hot asphalt", "applies": "IRT 1904", "src": ["ny-subway-1904", "nycs-scott"], "conf": "historic"},
+  {"id": "excavation_depth.typ", "v": 35, "unit": "ft", "q": "about 35 ft at 42nd Street", "applies": "IRT deep cut-and-cover", "src": ["ny-subway-1904"], "conf": "historic"},
+  {"id": "nassau_below_lex", "v": 20, "unit": "ft", "q": "built about 20 ft below the active Lexington line", "applies": "Fulton St complex", "src": ["wp-fulton"], "conf": "source"},
+  {"id": "underwater.cranberry", "v": 8487, "unit": "ft", "applies": "IND A/C Fulton→High St", "src": ["wp-ind"], "conf": "source"}
+]}

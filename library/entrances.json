@@ -1,0 +1,9 @@
+{"topic": "entrances", "entries": [
+  {"id": "types", "v": {"Stair": 1629, "Easement - Street": 164, "Station House": 112, "Elevator": 102, "Easement - Passage": 57, "Escalator": 18, "Stair/Escalator": 10, "Ramp": 10, "Underpass": 6, "Walkway": 5, "Stair/Ramp": 3, "Overpass": 3, "Stair/Ramp/Walkway": 1}, "unit": "count systemwide", "src": ["mta-entrances"], "conf": "record"},
+  {"id": "type.Stair", "v": "open sidewalk stair with railings/globes", "src": [], "conf": "inferred"},
+  {"id": "type.Easement - Street", "v": "entrance inside a private building or plot opening to the street", "src": [], "conf": "inferred", "note": "ZR 37-41 allows in-building entrances without doors."},
+  {"id": "type.Easement - Passage", "v": "entrance from a building/passage below grade (concourse, mall, other station)", "src": [], "conf": "inferred"},
+  {"id": "type.Station House", "v": "free-standing or dedicated transit building (e.g. Fulton Center, Dey St headhouse)", "src": [], "conf": "inferred"},
+  {"id": "fields", "v": ["entrance_type", "entry_allowed", "exit_allowed", "lat", "lon", "station_id (MRN)", "complex_id"], "src": ["mta-entrances"], "conf": "record", "note": "No width, depth, or which stair serves which platform. Use station_id to pick the constituent station."},
+  {"id": "envelope", "v": "2D polygons of publicly accessible station areas; no depth", "src": ["mta-envelopes"], "conf": "record", "note": "Best open source for mezzanine and passage footprints. Not yet ingested (fetch limit)."}
+]}

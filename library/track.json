@@ -1,0 +1,16 @@
+{"topic": "track", "entries": [
+  {"id": "gauge", "v": 4.708, "unit": "ft", "q": "4 ft 8 1/2 in standard gauge", "applies": "all", "src": ["wp-nycs"], "conf": "source"},
+  {"id": "power", "v": 625, "unit": "V DC", "q": "Third rail, 625 V DC", "applies": "all", "src": ["wp-nycs", "nycs-elec-1904"], "conf": "source"},
+  {"id": "third_rail.contact", "v": "top", "applies": "all", "src": ["nycs-elec-1904"], "conf": "historic", "note": "1904 text: protection plank mounted horizontally directly above the rail, so shoes run on top under the board."},
+  {"id": "third_rail.board", "v": [0.708, 0.125], "unit": "ft (w, t)", "q": "plank 8 1/2 in wide and 1 1/2 in thick", "applies": "IRT 1904; modern boards similar in role", "src": ["nycs-elec-1904"], "conf": "historic"},
+  {"id": "third_rail.weight", "v": 75, "unit": "lb/yd", "applies": "IRT 1904", "src": ["nycs-elec-1904"], "conf": "historic"},
+  {"id": "third_rail.offset", "v": 2.25, "unit": "ft from gauge line to rail centre", "applies": "all", "src": [], "conf": "inferred", "note": "No source found yet. Draw on the side away from the platform; value is visual only."},
+  {"id": "running_rail.weight", "v": 100, "unit": "lb/yd", "applies": "IRT 1904", "src": ["ny-subway-1904", "nycs-ch04"], "conf": "historic"},
+  {"id": "ties", "v": "yellow pine 6x8 in, on concrete with 0.5-1 in traprock cushion", "q": "yellow pine, 6x6x8 in, untreated; 0.5 to 1 in traprock cushion over the concrete floor", "applies": "c.1918 subway", "src": ["nycs-ch04"], "conf": "historic", "note": "Tie size as printed is ambiguous."},
+  {"id": "drain_depth", "v": 0.5, "unit": "ft", "q": "about 6 in drainage in the concrete floor", "applies": "c.1918 subway", "src": ["nycs-ch04"], "conf": "historic"},
+  {"id": "guard_rail_radius", "v": 2000, "unit": "ft", "q": "guard rails on curves under 2,000 ft radius", "applies": "c.1918", "src": ["nycs-ch04"], "conf": "historic"},
+  {"id": "min_radius.mainline_1904", "v": 147, "unit": "ft", "applies": "IRT 1904 main line", "src": ["ny-subway-1904"], "conf": "historic"},
+  {"id": "min_radius.design", "v": 100, "unit": "ft (track centreline, ±10)", "applies": "A Division, current", "src": ["mta-r262-rfi"], "conf": "source"},
+  {"id": "max_grade", "v": 3.0, "unit": "%", "applies": "IRT 1904 (3.1% Brooklyn ext.)", "src": ["ny-subway-1904"], "conf": "historic"},
+  {"id": "station_grade", "v": 2.1, "unit": "%", "q": "stations have a 2.1 percent down grade (approach)", "applies": "IRT 1904", "src": ["ny-subway-1904"], "conf": "historic", "note": "Platforms themselves must be ≤1:48 under ADA."}
+]}

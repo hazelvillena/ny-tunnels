@@ -1,0 +1,41 @@
+code,class,station_mrn,escalator_rise_ft,elevator_rise_ft,steps,step_width,capacity_lb,direction,order,mezz1,mezz2,platform,installed
+ES377X,Escalator,172,17.17,,72,1000 mm,,,,,,,
+EL722,Elevator Hydraulic,106,,,,,2000,Both,1,+,-,-,2013-12-27
+ES361X,Escalator,412,,,,,,,,,,,
+EL725X,Elevator Traction,172,,,,,,,,,,,
+EL732,Elevator Hydraulic,332,,,,,2000,Both,7,+,-,+,2007-09-19
+EL717X,Elevator Hydraulic,412,,,,,,Both,1,+,-,+,2014-11-10
+ES368,Escalator,172,17.17,,72,1000 mm,,,,,,,2013-11-12
+EL724X,Elevator Traction,172,,,,,,,,,,,
+EL715X,Elevator Traction,172,,,,,,,,,,,2014-11-10
+EL723,Elevator Hydraulic,172,,,,,2000,Both,2,+,-,-,2013-11-04
+ES365X,Escalator,412,,,,,,,,,,,
+EL716,Elevator Hydraulic,412,,,,,3000,Both,1,+,+,+,2014-11-10
+EL729X,Elevator Hydraulic,412,,,,,,Southbound,6,+,-,+,2014-11-10
+ES376X,Escalator,172,,,0,,,,,,,,
+ES364,Escalator,412,20.18,,80,1000 mm,,,,,,,2014-11-10
+ES366X,Escalator,412,,,,,,,,,,,
+EL721,Elevator Hydraulic,172,,,,,2000,Both,5,+,-,+,2013-11-20
+ES360X,Escalator,412,,,0,,,,,,,,
+ES363X,Escalator,172,,,,,,,,,,,
+ES383X,Escalator,412,,,,,,,,,,,
+EL719,Elevator Hydraulic,106,,,,,2000,Both,3,+,-,+,2013-12-09
+EL720,Elevator Hydraulic,172,,,,,2000,Both,4,-,+,+,2014-09-03
+EL734X,Elevator Hydraulic,412,,,,,,,,,,,
+EL733X,Elevator Hydraulic,412,,,,,,Northbound,3,-,+,-,2014-11-10
+EL714X,Elevator Traction,172,,,,,,,,,,,
+ES362X,Escalator,412,,,,,,,,,,,
+ES367,Escalator,172,17.17,,72,1000 mm,,,,,,,2013-11-12
+EL718X,Elevator Hydraulic,412,,,,,,Northbound,2,-,-,+,2014-11-10
+EL728X,Elevator Hydraulic,412,,,,,,Both,2,+,-,+,2014-11-10
+EL17X,Elevator Hydraulic,021,,,,,,Southbound,4,+,+,+,2018-09-11
+EL326,Elevator Hydraulic,171,,13.17,,,2100,Both,1,-,-,+,2018-08-27
+ES301,Escalator,331,30,,110,40 in,,,,,,,1966-06-01
+ES380X,Escalator,021,,,,,,,,,,,
+EL16X,Elevator Hydraulic,021,,,,,,Southbound,3,+,+,+,2018-09-11
+EL18X,Elevator Hydraulic,021,,,,,,Southbound,1,-,-,+,2018-09-12
+EL22X,Elevator Hydraulic,021,,,,,,Southbound,1,-,+,+,2018-09-11
+EL23X,Elevator Hydraulic,171,,,,,,Both,1,+,+,+,
+EL726X,Elevator Hydraulic,021,,,,,,Southbound,2,+,-,+,2014-11-10
+EL727X,Elevator Hydraulic,021,,,,,,Northbound,1,+,-,+,2014-11-10
+ES302,Escalator,331,30,,110,40 in,,,,,,,1967-01-01

@@ -1,0 +1,276 @@
+{
+ "topic": "cars",
+ "note": "Length over anchors/couplers as published. Doors are per side.",
+ "classes": {
+  "R62": {
+   "div": "A",
+   "len": 51.04,
+   "w": 8.6,
+   "h": 11.89,
+   "floor": 3.646,
+   "doors": 3,
+   "door_in": 50,
+   "set": 5,
+   "src": [
+    "wp-r62",
+    "wp-stock"
+   ]
+  },
+  "R142": {
+   "div": "A",
+   "len": 51.33,
+   "w": 8.79,
+   "h": 11.89,
+   "floor": 3.646,
+   "doors": 3,
+   "door_in": 54,
+   "set": 5,
+   "src": [
+    "wp-r142"
+   ]
+  },
+  "R160": {
+   "div": "B",
+   "len": 60.21,
+   "w": 9.77,
+   "h": 12.02,
+   "floor": 3.76,
+   "doors": 4,
+   "door_in": 50,
+   "set": [
+    4,
+    5
+   ],
+   "src": [
+    "wp-r160"
+   ]
+  },
+  "R179": {
+   "div": "B",
+   "len": 60,
+   "w": 10,
+   "set": [
+    4,
+    5
+   ],
+   "src": [
+    "wp-stock"
+   ]
+  },
+  "R211": {
+   "div": "B",
+   "len": 60.21,
+   "w": 10,
+   "h": 12,
+   "floor": 3.76,
+   "doors": 4,
+   "door_in": 58,
+   "set": 5,
+   "src": [
+    "wp-r211"
+   ]
+  },
+  "R46": {
+   "div": "B",
+   "len": 75,
+   "w": 10,
+   "set": 4,
+   "src": [
+    "wp-stock"
+   ],
+   "note": "Barred from J, L, M, Z."
+  },
+  "R68": {
+   "div": "B",
+   "len": 75,
+   "w": 10,
+   "set": 4,
+   "src": [
+    "wp-stock"
+   ]
+  },
+  "R188": {
+   "div": "A",
+   "len": 51,
+   "w": 8.75,
+   "set": [
+    5,
+    6
+   ],
+   "src": [
+    "wp-stock"
+   ]
+  },
+  "R262": {
+   "div": "A",
+   "len": 51.2,
+   "floor": 3.73,
+   "door_in": 56,
+   "src": [
+    "mta-r262-rfi"
+   ],
+   "note": "On order; open gangway."
+  },
+  "R62A": {
+   "div": "A",
+   "len": 51.04,
+   "w": 8.6,
+   "h": 11.89,
+   "floor": 3.646,
+   "doors": 3,
+   "door_in": 50,
+   "set": [
+    5,
+    6
+   ],
+   "src": [
+    "wp-stock",
+    "wp-r62"
+   ],
+   "note": "R62 sibling; dims assumed equal to R62 (inferred)."
+  }
+ },
+ "routes": {
+  "_note": "Assignments as of 2025-26 per sources; they change. conf=source.",
+  "2": {
+   "cls": "R142",
+   "cars": 10,
+   "src": [
+    "wp-r142"
+   ]
+  },
+  "3": {
+   "cls": "R62",
+   "cars": 10,
+   "src": [
+    "wp-r62"
+   ]
+  },
+  "4": {
+   "cls": "R142",
+   "cars": 10,
+   "src": [
+    "wp-r142"
+   ],
+   "note": "also R142A"
+  },
+  "5": {
+   "cls": "R142",
+   "cars": 10,
+   "src": [
+    "wp-r142"
+   ]
+  },
+  "A": {
+   "cls": "R211",
+   "cars": 10,
+   "src": [
+    "wp-r211",
+    "wp-stock"
+   ],
+   "note": "also R46 in 8-car trains"
+  },
+  "C": {
+   "cls": "R211",
+   "cars": 10,
+   "src": [
+    "wp-r211"
+   ]
+  },
+  "E": {
+   "cls": "R160",
+   "cars": 10,
+   "src": [
+    "wp-r160"
+   ]
+  },
+  "R": {
+   "cls": "R160",
+   "cars": 10,
+   "src": [
+    "wp-r160"
+   ]
+  },
+  "W": {
+   "cls": "R160",
+   "cars": 10,
+   "src": [
+    "wp-stock"
+   ],
+   "conf": "inferred"
+  },
+  "J": {
+   "cls": "R160",
+   "cars": 8,
+   "src": [
+    "wp-r160"
+   ],
+   "note": "4-car sets; also R179"
+  },
+  "Z": {
+   "cls": "R160",
+   "cars": 8,
+   "src": [
+    "wp-r160"
+   ]
+  },
+  "1": {
+   "cls": "R62A",
+   "cars": 10,
+   "src": [
+    "wp-stock"
+   ]
+  }
+ },
+ "entries": [
+  {
+   "id": "div.A",
+   "v": {
+    "len": 51.33,
+    "w": 8.75
+   },
+   "unit": "ft",
+   "src": [
+    "wp-nycs"
+   ],
+   "conf": "source"
+  },
+  {
+   "id": "div.B",
+   "v": {
+    "len": [
+     60.5,
+     75
+    ],
+    "w": 10
+   },
+   "unit": "ft",
+   "src": [
+    "wp-nycs"
+   ],
+   "conf": "source"
+  },
+  {
+   "id": "train_cars",
+   "v": [
+    8,
+    11
+   ],
+   "q": "A typical train consists of 8 to 11 cars",
+   "src": [
+    "wp-nycs"
+   ],
+   "conf": "source"
+  },
+  {
+   "id": "interior_h_min",
+   "v": 7.04,
+   "unit": "ft",
+   "applies": "R262",
+   "src": [
+    "mta-r262-rfi"
+   ],
+   "conf": "source"
+  }
+ ]
+}

@@ -1,0 +1,286 @@
+{
+ "complex": 628,
+ "name": "Fulton St",
+ "src_default": "wp-fulton",
+ "stations": {
+  "412": {
+   "line": "IRT Lexington",
+   "routes": [
+    "4",
+    "5"
+   ],
+   "street": "Broadway, Cortlandt-Fulton",
+   "platform": "2 side",
+   "tracks": 2,
+   "len": 525,
+   "width": [
+    7.5,
+    19.3
+   ],
+   "opened": "1905",
+   "facts": [
+    "Doric cast-iron columns @15 ft on original platforms; I-beam columns near edge on extensions",
+    "between-track columns @5 ft",
+    "platform slabs 3 in, walls 4 in brick",
+    "SB north end: 75 ft granite wall to 195 Broadway basement",
+    "fare control at platform level",
+    "cut-and-cover, shallowest platforms"
+   ]
+  },
+  "332": {
+   "line": "IRT Bway-7 Av",
+   "routes": [
+    "2",
+    "3"
+   ],
+   "street": "William St, John-Ann",
+   "platform": "1 island",
+   "tracks": 2,
+   "len": 525,
+   "width": 13.5,
+   "opened": "1918",
+   "facts": [
+    "two mezzanines split at Fulton St; north full-time, south part-time",
+    "tracks K2 (Brooklyn-bound), K3 (uptown)",
+    "fixed platform barriers"
+   ]
+  },
+  "106": {
+   "line": "BMT Nassau",
+   "routes": [
+    "J",
+    "Z"
+   ],
+   "street": "Nassau St, John-Ann",
+   "platform": "2 side, stacked",
+   "tracks": 2,
+   "len": 535,
+   "width": {
+    "nb": 14.5,
+    "sb": [
+     14,
+     17.7
+    ]
+   },
+   "opened": "1931",
+   "facts": [
+    "downtown (Broad St-bound) on upper level, uptown on lower level",
+    "first and second basement levels",
+    "built ~20 ft below the Lexington line",
+    "Nassau St 34-40 ft wide forces stacking",
+    "fixed platform barriers",
+    "NB reached from west side of Nassau, SB from east side"
+   ]
+  },
+  "172": {
+   "line": "IND 8 Av",
+   "routes": [
+    "A",
+    "C"
+   ],
+   "street": "Fulton St, Broadway-William",
+   "platform": "1 island",
+   "tracks": 2,
+   "width": 22,
+   "opened": "1933",
+   "facts": [
+    "lowest level, about three stories down, runs E-W under the other three",
+    "IND mezzanine split east/west by the Nassau platforms: transfer between halves via the A/C platform",
+    "express tracks continue east to Cranberry St tube",
+    "purple two-tile band (local pattern), FULTON tiles"
+   ]
+  }
+ },
+ "levels": [
+  {
+   "id": "street",
+   "z": 0
+  },
+  {
+   "id": "jz_upper",
+   "z": -17.17,
+   "conf": "record",
+   "why": "ES377X: Broad St-bound J/Z platform to Nassau St, rise 17'2\""
+  },
+  {
+   "id": "ind_mezz=C2",
+   "conf": "source",
+   "why": "Fulton Center level C2 is the same level as the IND mezzanine",
+   "src": [
+    "wp-fulton-center"
+   ]
+  },
+  {
+   "id": "lex_platform=C1M",
+   "conf": "source",
+   "why": "Fulton Center level C1M is the Lexington platform level",
+   "src": [
+    "wp-fulton-center"
+   ]
+  },
+  {
+   "id": "lex_sb_above_lower_concourse",
+   "dz": 20.18,
+   "conf": "record",
+   "why": "ES364: lower concourse to downtown 4/5 platform, rise 20'2\""
+  },
+  {
+   "id": "mezz_23_above_transfer",
+   "dz": 17.17,
+   "conf": "record",
+   "why": "ES367/ES368: 2/3 mezzanine \u2194 A/C-J/Z transfer mezzanine, rise 17'2\""
+  }
+ ],
+ "connections": [
+  {
+   "a": "412",
+   "b": "172",
+   "via": "Lex platforms \u2192 concourse \u2192 IND mezz",
+   "paid": true,
+   "since": "1948 (single fare control), direct 1950"
+  },
+  {
+   "a": "332",
+   "b": "172",
+   "via": "2/3 mezzanine \u2192 ES367/368 \u2192 transfer mezzanine \u2192 A/C",
+   "paid": true
+  },
+  {
+   "a": "106",
+   "b": "172",
+   "via": "J/Z platforms \u2192 IND mezz halves; EL719, EL720",
+   "paid": true
+  },
+  {
+   "a": "412",
+   "b": "fulton-center",
+   "via": "Transit Center escalators/elevators",
+   "paid": false
+  },
+  {
+   "a": "412",
+   "b": "corbin",
+   "via": "John St escalators to Lex platforms and Fulton Building",
+   "paid": false
+  },
+  {
+   "a": "412",
+   "b": "dey",
+   "via": "mid-platform exit of the Lex station",
+   "paid": false,
+   "src": [
+    "wp-dey"
+   ]
+  },
+  {
+   "a": "dey",
+   "b": "wtc-hub",
+   "via": "Dey St Passageway, 350 ft (or ~300 ft) \u00d7 29 ft, under Dey St Broadway\u2192Church",
+   "paid": false,
+   "since": "2014; hub 2016",
+   "src": [
+    "wp-dey",
+    "wp-fulton"
+   ]
+  },
+  {
+   "a": "dey",
+   "b": "cortlandt-rw",
+   "via": "underpass at Cortlandt platform level",
+   "paid": false,
+   "since": "2011",
+   "src": [
+    "wp-dey"
+   ]
+  },
+  {
+   "a": "wtc-hub",
+   "b": "chambers-wtc",
+   "via": "south end of E platform; Oculus passage (26 steps, 1987 ramp kept)",
+   "paid": "mixed",
+   "src": [
+    "wp-chambers-wtc"
+   ]
+  },
+  {
+   "a": "412",
+   "b": "wtc",
+   "via": "1977 passageway to the World Trade Center",
+   "paid": false,
+   "note": "historic; status today unclear"
+  }
+ ],
+ "entrances_by_station": "data/entrances.fulton-wtc.csv",
+ "equipment": "data/equipment-rise.fulton-wtc.csv",
+ "amenities": "data/amenities.fulton.csv",
+ "gaps": [
+  "No published depth in feet for any Fulton platform",
+  "No crossovers described",
+  "Fare control positions only described for Lex and complex-wide",
+  "Dey St length given as 300 ft and 350 ft",
+  "Many escalator rises missing in the inventory"
+ ],
+ "layout_ids_note": "checks and platforms use room ids from pipeline/complexes/fulton.layout.json",
+ "checks": [
+  {
+   "room": "jz-up",
+   "z": -17.17,
+   "why": "ES377X rise 17'2\" street to Broad St-bound J/Z platform"
+  },
+  {
+   "room": "lex-sb",
+   "rel": "conc",
+   "z": 20.18,
+   "why": "ES364 rise 20'2\" lower concourse to downtown 4/5 platform"
+  },
+  {
+   "room": "23-mn",
+   "rel": "xfer",
+   "z": 17.17,
+   "why": "ES367/ES368 rise 17'2\" 2/3 mezzanine to A/C-J/Z transfer mezzanine"
+  }
+ ],
+ "platforms": {
+  "lex-sb": {
+   "len": 525,
+   "w": [
+    7.5,
+    19.3
+   ]
+  },
+  "lex-nb": {
+   "len": 525,
+   "w": [
+    7.5,
+    19.3
+   ]
+  },
+  "23-p": {
+   "len": 525,
+   "w": 13.5
+  },
+  "jz-up": {
+   "len": 535,
+   "w": [
+    14,
+    17.7
+   ]
+  },
+  "jz-lo": {
+   "len": 535,
+   "w": 14.5
+  },
+  "ac-p": {
+   "w": 22
+  },
+  "rw-nb": {
+   "len": 535
+  },
+  "rw-sb": {
+   "len": 535
+  },
+  "pp-p": {
+   "len": 525
+  }
+ }
+}

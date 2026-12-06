@@ -4,6 +4,7 @@ MTA entrance rows and the city system.json. Usage:
 The layout file stores geometry in a local street-aligned frame (u, v in feet); this script anchors it to the
 GTFS stop position, converts entrances into that frame, resolves source tags and validates the result."""
 import csv, json, math, os, sys
+import library
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LAT0, LON0 = 40.7100, -74.0080
@@ -97,6 +98,10 @@ def build(cid, system_path, out_path):
     errs = validate(spec)
     if errs:
         raise SystemExit("\n".join(errs))
+    st = os.path.join(library.ROOT, "stations", f"{cid}.json")
+    spec["lint"] = library.lint(library.load(), lay, json.load(open(st))) if os.path.exists(st) else []
+    for w in spec["lint"]:
+        print("  lint", w)
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     json.dump(spec, open(out_path, "w"), separators=(",", ":"))
     print(f"wrote {out_path}: {len(spec['rooms'])} rooms, {len(spec['tracks'])} tracks, {len(spec['entrances'])} entrances")

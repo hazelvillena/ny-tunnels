@@ -1,0 +1,19 @@
+{"topic": "platform", "entries": [
+  {"id": "height.A", "v": 3.646, "unit": "ft above top of rail", "q": "platform height 3 ft 7 3/4 in (R142); 3.6458 ft (R62)", "applies": "A Division (IRT)", "src": ["wp-r142", "wp-r62"], "conf": "source"},
+  {"id": "height.B", "v": 3.76, "unit": "ft above top of rail", "q": "platform height 3 ft 9.12 in (R160); 3.76 ft (R211)", "applies": "B Division (BMT/IND)", "src": ["wp-r160", "wp-r211"], "conf": "source"},
+  {"id": "gap.horizontal_max", "v": 0.25, "unit": "ft", "q": "no greater than 3 inches (new vehicles, new or key stations)", "applies": "ADA rapid rail", "src": ["cfr-1192c"], "conf": "standard"},
+  {"id": "gap.vertical_max", "v": 0.052, "unit": "ft", "q": "±5/8 inch", "applies": "ADA rapid rail, new stations", "src": ["cfr-1192c"], "conf": "standard"},
+  {"id": "edge_warning.width", "v": 2.0, "unit": "ft", "q": "detectable warnings 24 inches wide, full length of public-use area", "applies": "all boarding edges without screens", "src": ["ada-dw", "ada-810"], "conf": "standard", "note": "Drawn as the yellow edge strip."},
+  {"id": "edge_warning.domes", "v": {"base_in": [0.9, 1.4], "h_in": 0.2, "pitch_in": [1.6, 2.4]}, "applies": "ADA 705", "src": ["ada-705"], "conf": "standard"},
+  {"id": "slope_max", "v": "1:48", "applies": "ADA 810.5.1", "src": ["ada-810"], "conf": "standard"},
+  {"id": "live_load", "v": 150, "unit": "lb/sq ft", "applies": "c.1918 design", "src": ["nycs-ch04"], "conf": "historic"},
+  {"id": "edge.adjustable", "v": "edge set for 9 ft (IRT) or 10 ft (BRT) cars", "applies": "c.1918", "src": ["nycs-ch04"], "conf": "historic"},
+  {"id": "length.irt_1904", "v": [200, 350], "unit": "ft", "q": "200 to 350 ft long and about 16 ft wide, narrowing at the ends", "applies": "IRT 1904 as built", "src": ["ny-subway-1904"], "conf": "historic"},
+  {"id": "length.A_10car", "v": [510, 525], "unit": "ft", "q": "525 ft, lengthened for ten-car trains of 51-foot cars", "applies": "A Division today", "src": ["wp-chambers-wtc", "wp-fulton", "wp-r62"], "conf": "source"},
+  {"id": "length.bmt", "v": 535, "unit": "ft", "applies": "BMT Broadway / Nassau (Cortlandt, Fulton J/Z)", "src": ["wp-chambers-wtc", "wp-fulton"], "conf": "source"},
+  {"id": "length.ind", "v": [600, 660], "unit": "ft", "q": "planned 660 ft; 8 Av stations 72-163 St exactly 600 ft", "applies": "IND", "src": ["wp-ind", "wp-chambers-wtc"], "conf": "source"},
+  {"id": "length.system", "v": [480, 600], "unit": "ft", "q": "A typical station has waiting platforms ranging from 480 to 600 feet", "applies": "all", "src": ["wp-nycs"], "conf": "source"},
+  {"id": "barrier", "v": {"segment_in": [24, 144], "h": "waist-high"}, "q": "waist-high guardrails in front of the yellow strip; segments 24-144 in; stainless, now grey", "applies": "158 stations by mid-2026, incl. Fulton 2/3 and J/Z", "src": ["mta-barriers", "wp-fulton"], "conf": "source"},
+  {"id": "type.express", "v": "two islands, one per direction", "applies": "typical 4-track express", "src": ["wp-nycs"], "conf": "source"},
+  {"id": "type.local", "v": "island or two side platforms", "applies": "typical 2-track", "src": ["wp-nycs"], "conf": "source"}
+]}

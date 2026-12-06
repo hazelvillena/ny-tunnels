@@ -1,0 +1,14 @@
+{"topic": "fittings", "entries": [
+  {"id": "amenity.types", "v": ["PUBLIC_RESTROOM", "ELEVATOR", "ESCALATOR", "PILOT_FARE_GATE", "TURNSTILE", "HIGH_ENTRY_EXIT_TURNSTILE", "ADA_FARE_ACCESS_SYSTEM_ENTRANCE", "ADA_FARE_ACCESS_SYSTEM_EXIT", "COUNTDOWN_CLOCK", "OMNY_VENDING_MACHINE", "HELP_POINT"], "src": ["mta-amenities"], "conf": "record", "note": "Counted per station by month; no positions. Benches and bins are NOT in any open dataset."},
+  {"id": "bench.material", "v": "laminated oak blocks on threaded rods, plugged", "src": ["twl-bench", "dwell-bench"], "conf": "source"},
+  {"id": "bench.seats", "v": [4, 6], "q": "1973 model seated four, later six", "src": ["dwell-bench"], "conf": "source", "note": "Implies ~8-10 ft length at ~20 in per seat (inferred)."},
+  {"id": "bench.placement", "v": "platform centreline", "src": ["dwell-bench"], "conf": "source"},
+  {"id": "bench.dividers", "v": "block spacers; newer black steel loops", "src": ["dwell-bench"], "conf": "source"},
+  {"id": "bench.removed_2021", "v": "many removed Feb 2021; leaning bars piloted", "src": ["dwell-bench"], "conf": "source"},
+  {"id": "bin.platform", "v": "standard; removed at 39 pilot stations 2011-2017 then restored", "src": ["osc-trash"], "conf": "source", "note": "No size or count published."},
+  {"id": "bin.storage", "v": "bagged trash in refuse rooms and platform housings", "src": ["osc-trash"], "conf": "source"},
+  {"id": "lighting", "v": "LED in all 472 stations", "src": ["mta-barriers"], "conf": "source"},
+  {"id": "fare.wide_aisle", "v": "wide-aisle gates at 34 St-Penn, Astoria Blvd, Atlantic-Barclays, Sutphin-Archer; paddle gates piloting at 20 stations from 2025", "src": ["mta-fare-gates"], "conf": "source"},
+  {"id": "fare.turnstile_pitch", "v": 2.5, "unit": "ft per aisle", "src": [], "conf": "inferred", "note": "No public dimension found. Visual only."},
+  {"id": "sign.headroom_min", "v": 7.5, "unit": "ft", "src": ["zr-37-41"], "conf": "standard", "note": "Clear height includes signs and fixtures."}
+]}
