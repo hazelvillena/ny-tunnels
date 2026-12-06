@@ -46,7 +46,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .bubble{font:800 var(--t-m) var(--font-n);background:var(--surface-2);border:var(--bw) solid var(--ink);border-radius:10px;padding:2px 8px;white-space:nowrap}
 
 /* ---- layout: four corners and two centres, 16px from the edge ---- */
-#top{position:fixed;left:var(--s4);top:var(--s4);display:flex;gap:var(--s2);align-items:stretch;flex-wrap:wrap;max-width:calc(50vw - 200px)}
+#top{position:fixed;left:var(--s4);top:var(--s4);display:flex;gap:var(--s2);align-items:stretch;flex-wrap:wrap;max-width:calc(50vw - 140px)}
 #brand{display:flex;align-items:center;padding:0 10px;font:800 var(--t-l) var(--font);letter-spacing:-.01em;background:var(--accent);color:var(--accent-ink)}
 #tools{position:fixed;right:var(--s4);top:var(--s4);display:flex;flex-direction:column;gap:var(--s2);align-items:flex-end;max-width:min(380px,calc(100vw - 32px))}
 #emotes{position:fixed;right:calc(var(--s4) + var(--hit) + var(--s3));top:calc(var(--s4) + var(--hit) + var(--s3))}
@@ -175,13 +175,13 @@ body:not([data-view=walk]) #minimap{display:none}
 #intro button{min-height:var(--hit);font-weight:700}
 
 /* ---- small screens ---- */
-@media(max-width:1100px){#top{max-width:calc(100vw - 32px)}#views,#secbar{top:auto;bottom:var(--s3)}#secbar{bottom:62px}#hint{display:none}#title{bottom:calc(var(--s3) * 2 + var(--hit))}
+@media(max-width:1200px){#top{max-width:calc(100vw - 32px)}#views,#secbar{top:auto;bottom:var(--s3)}#secbar{bottom:62px}#hint{display:none}#title{bottom:calc(var(--s3) * 2 + var(--hit))}
   body.touch #hint{display:block;bottom:calc(var(--s3) * 2 + var(--hit));max-width:70vw;background:var(--surface);border:1px solid var(--rule);padding:3px 8px}
   body.touch.mode-fulton #title{display:none}}
 @media(max-width:900px){#profile{width:calc(100vw - 32px);bottom:96px}}
 @media(max-width:700px){
   #maps,#title,#emotes,#compass,.lab.line small,.clab:not(.fulton) small{display:none!important}
-  #top{left:var(--s2);top:var(--s2);gap:6px;max-width:calc(100vw - 16px)}#top .row button{padding:0 8px}
+  #top{left:var(--s2);top:var(--s2);gap:6px;max-width:calc(100vw - 16px)}#top .row button{padding:0 7px}#brand{display:none}
   #hud{top:calc(var(--s2) + var(--hit) + var(--s2));left:var(--s2)}#where{max-width:calc(100vw - 180px)}
   #tools{top:calc(var(--s2) + var(--hit) + var(--s2));right:var(--s2)}
   #views,#secbar{left:var(--s2);right:var(--s2);transform:none;flex-wrap:nowrap}
