@@ -8,6 +8,7 @@ import { P, L, lineMats, Kit, applyTruth } from './ink.js';
 import { createComplex } from './complex.js';
 import { inkLOD, setHot, setScreenOutlines } from './station/build.js';
 import { createOutline } from './render/outline.js';
+import { updatePeople } from './people/sprites.js';
 import { createStationUI } from './ui/station.js';
 import { createPin } from './ui/pins.js';
 import { createInput } from './core/input.js';
@@ -589,7 +590,7 @@ function frame(now) {
   while (acc >= DT && n < MAX_STEPS) { if (mode === 'fulton') fx.tick(DT); acc -= DT; n++; }
   if (n === MAX_STEPS) acc = 0;
   if (chunk.visible) fx.frame(dt, acc / DT, sp, truth, labelsOn && !document.body.classList.contains('hide-labels'));
-  if (chunk.visible) inkLOD(stage.clientHeight / sp);
+  if (chunk.visible) { inkLOD(stage.clientHeight / sp); updatePeople(camera, stage.clientHeight / sp, renderer.getPixelRatio()); }
   stepBubbles(); stepRide(dt);
   updateHud();
   halftone.render(scene, camera, mode === 'fulton' && chunk.visible); // in a station, dots only on earth

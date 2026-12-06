@@ -11,6 +11,7 @@ import { P, lineMat, TEX } from '../ink.js';
 import { CARS, DIV } from '../trains.js';
 import { stairPlan } from './stairs.js';
 import { finishTexture } from './finishes.js';
+import { pixelPerson, lookFor, YOU } from '../people/sprites.js';
 import { columns, track, platformEdge, bench, bin, stair as kitStair, escalator as kitEscalator, guard, threeSides } from '../kit/parts.js';
 
 // Three-tone faces, lit from above-left like the reference: tops keep their colour, sides lean toward a
@@ -204,17 +205,11 @@ function stairs(part, r, color) {
   if (Math.max(r.ramp.z0, r.ramp.z1) >= 0 && r.kind === 'stair') part.mesh(guard(threeSides(r.rect, highEnd(r)), 0, P.tealDark), null).userData.lod = 0.8;
 }
 
+// people are pixel sprites (src/people); looks and positions are artistic
 export function person(part, u, v, z, opt = {}) {
   const g = new THREE.Group(); g.position.copy(V(u, v, z)); g.rotation.y = opt.rot ?? 0;
-  const P2 = new Part('p'); P2.info = part.info;
-  const shirt = opt.shirt || P.cloth[(opt.seed ?? 0) % P.cloth.length], pants = opt.pants || P.cloth[((opt.seed ?? 0) * 7 + 3) % P.cloth.length];
-  P2.box(-0.35, 0.35, -0.5, -0.05, 0, 2.7, pants, 'thin'); P2.box(-0.35, 0.35, 0.05, 0.5, 0, 2.7, pants, 'thin');
-  P2.box(-0.45, 0.45, -0.65, 0.65, 2.7, 4.9, shirt, 'thin');
-  if (opt.hood) P2.box(-0.5, 0.5, -0.5, 0.5, 4.9, 6.0, shirt, 'thin');
-  else P2.box(-0.4, 0.4, -0.4, 0.4, 4.9, 5.9, P.skin[(opt.seed ?? 0) % P.skin.length], 'thin');
-  P2.finish();
-  for (const c of [...P2.group.children]) g.add(c);
-  g.traverse(o => { if (o.isMesh) o.userData.cls = 'artistic'; });
+  const s = pixelPerson(opt.look || (opt.hood ? YOU : lookFor(opt.seed ?? 0)));
+  s.userData.info = part.info; g.add(s);
   part.group.add(g);
   return g;
 }

@@ -10,6 +10,7 @@ import { screenToFrame } from './core/input.js';
 import { validateSpec } from './data/spec.js';
 import { buildComplex, stepTrain, person, Part } from './station/build.js';
 import { buildSection, ACCENT } from './station/section.js';
+import { lookFor } from './people/sprites.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -53,7 +54,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   const presence = createPresence(nav);
   const ghostPart = new Part('ghosts', { t: 'Another explorer', cls: 'artistic', s: 'Anonymous presence (simulated in this prototype). Nobody is identifiable.', refs: [] });
   const ghosts = presence.peers.map((p, i) => {
-    const g = person(ghostPart, 0, 0, 0, { shirt: p.look, seed: i * 3 });
+    const g = person(ghostPart, 0, 0, 0, { look: { ...lookFor(i * 3), top: p.look } });
     const ring = new THREE.Mesh(new THREE.RingGeometry(1.3, 1.6, 24), new THREE.MeshBasicMaterial({ color: p.look, transparent: true, opacity: 0.8, side: THREE.DoubleSide }));
     ring.rotation.x = -Math.PI / 2; ring.position.y = 0.08; g.add(ring);
     return g;
