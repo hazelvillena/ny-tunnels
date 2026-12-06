@@ -34,5 +34,9 @@
   "apta-esc": {"title": "APTA RT-EE-RP-001-02 Rev 3, heavy-duty transportation escalators", "url": "https://www.apta.com/wp-content/uploads/APTA-RT-EE-RP-001-02_Rev_3.pdf", "kind": "standard"},
   "kone-tm180": {"title": "KONE TransitMaster 180 spec sheet", "url": "https://www.kone.us/Images/KONE-TransitMaster-180-Spec-Sheet_tcm25-88336.pdf", "kind": "vendor"},
   "dwell-bench": {"title": "The long, hazy history of the NYC subway bench (Dwell)", "url": "https://www.dwell.com/article/the-long-hazy-history-of-the-new-york-city-subway-bench-d8d81e99", "kind": "secondary"},
-  "twl-bench": {"title": "NYC Subway Benches Part 1 (Tools for Working Wood)", "url": "https://toolsforworkingwood.com/store/blog/260/nyc-subway-benches-part-1", "kind": "secondary"}
+  "twl-bench": {"title": "NYC Subway Benches Part 1 (Tools for Working Wood)", "url": "https://toolsforworkingwood.com/store/blog/260/nyc-subway-benches-part-1", "kind": "secondary"},
+  "wp-wtc-cortlandt": {"title": "WTC Cortlandt station, Wikipedia", "url": "https://en.wikipedia.org/wiki/WTC_Cortlandt_station", "kind": "secondary"},
+  "wp-path-wtc": {"title": "World Trade Center station (PATH), Wikipedia", "url": "https://en.wikipedia.org/wiki/World_Trade_Center_station_(PATH)", "kind": "secondary"},
+  "wp-park-place": {"title": "Park Place station, Wikipedia", "url": "https://en.wikipedia.org/wiki/Park_Place_station", "kind": "secondary"},
+  "mta-gtfs": {"title": "MTA subway GTFS static feed (stop positions)", "url": "https://new.mta.info/developers", "kind": "open data"}
 }

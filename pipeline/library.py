@@ -40,6 +40,15 @@ def division(lib, routes):
     return divs.pop() if len(divs) == 1 else None
 
 
+def consist(lib, route):
+    """R-train: the class and car count a route runs, with the body dimensions the drawing needs."""
+    r = lib["cars"]["routes"][route]
+    c = lib["cars"]["classes"][r["cls"]]
+    keys = ("div", "len", "w", "h", "floor", "doors", "door_in")
+    return {"cls": r["cls"], "cars": r["cars"], **{k: c[k] for k in keys if c.get(k) is not None},
+            "conf": r.get("conf", "source"), "src": r["src"]}
+
+
 def lint(lib, lay, station):
     """Return warnings for a layout (pipeline/complexes/<id>.layout.json) against the library and the station file."""
     out = []
@@ -72,12 +81,23 @@ def lint(lib, lay, station):
             continue
         u0, v0, u1, v1 = r["rect"]
         ln, w = max(u1 - u0, v1 - v0), min(u1 - u0, v1 - v0)
-        if "len" in s and abs(ln - s["len"]) > 15:
+        if "len" in s and abs(ln - s["len"]) > 5:
             out.append(f"length: {k} is {ln:.0f} ft, source says {s['len']}")
         if "w" in s:
             lo, hi = (s["w"], s["w"]) if isinstance(s["w"], (int, float)) else s["w"]
-            if not lo - 2 <= w <= hi + 2:
+            if not lo - 0.5 <= w <= hi + 0.5:
                 out.append(f"width: {k} is {w:.1f} ft, source says {s['w']}")
+    # R-train: the longest consist must fit its platform
+    for k, ln in lay["lines"].items():
+        plats = [r for r in lay["rooms"] if r.get("line") == k and r.get("kind") == "platform"]
+        if not plats:
+            continue
+        pl = max(max(r["rect"][2] - r["rect"][0], r["rect"][3] - r["rect"][1]) for r in plats)
+        for rt in ln.get("routes", []):
+            if rt in lib["cars"]["routes"]:
+                c = consist(lib, rt)
+                if c["cars"] * c["len"] > pl + 5:
+                    out.append(f"train: {rt} {c['cars']} x {c['cls']} = {c['cars'] * c['len']:.0f} ft on a {pl:.0f} ft platform ({k})")
     return out
 
 

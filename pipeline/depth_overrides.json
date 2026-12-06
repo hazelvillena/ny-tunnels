@@ -86,14 +86,14 @@
       "note": "5 Av/53 St (E/M)"
     },
     "418": {
-      "z": -25,
+      "z": -16,
       "src": "estimated",
-      "note": "Fulton St (4/5): 1905 cut-and-cover under Broadway"
+      "note": "Fulton St (4/5): shallowest platforms; 20 ft 2 in above the lower concourse (ES364)"
     },
     "229": {
-      "z": -40,
+      "z": -37,
       "src": "estimated",
-      "note": "Fulton St (2/3): under William St"
+      "note": "Fulton St (2/3): mezzanine 17 ft 2 in above the transfer mezzanine (ES367/ES368)"
     },
     "A38": {
       "z": -60,
@@ -101,9 +101,10 @@
       "note": "Fulton St (A/C): IND, passes beneath the older lines"
     },
     "M22": {
-      "z": -35,
-      "src": "estimated",
-      "note": "Fulton St (J/Z): under Nassau St"
+      "z": -17.17,
+      "src": "documented",
+      "note": "Fulton St (J/Z): Broad St-bound platform 17 ft 2 in below Nassau St (escalator ES377X rise, MTA equipment inventory); Brooklyn-bound platform below it at about 36 ft",
+      "url": "https://data.ny.gov/d/94fv-bak7"
     },
     "R25": {
       "z": -30,
@@ -111,9 +112,9 @@
       "note": "Cortlandt St (R/W)"
     },
     "E01": {
-      "z": -40,
+      "z": -61.2,
       "src": "estimated",
-      "note": "World Trade Center (E)"
+      "note": "World Trade Center (E): 26 steps below the hub passage"
     },
     "138": {
       "z": -30,
@@ -125,6 +126,16 @@
       "src": "documented",
       "note": "Smith-9 Sts (F/G): 88 ft above street, highest in the system",
       "url": "https://untappedcities.com/2013/06/26/deepest-highest-subway-stations-nyc/"
+    },
+    "228": {
+      "z": -40,
+      "src": "estimated",
+      "note": "Park Place (2/3): escalators ES301/ES302 rise 30 ft from the mezzanine"
+    },
+    "A36": {
+      "z": -61.2,
+      "src": "estimated",
+      "note": "Chambers St (A/C): under the Park Place 2/3"
     }
   },
   "defaults": {

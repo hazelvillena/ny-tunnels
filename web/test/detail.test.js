@@ -29,10 +29,11 @@ describe('detail lint: stairs', () => {
 });
 
 describe('detail lint: trains', () => {
-  // car floor ≈ platform: 3.76 ft above top of rail (R211 spec, level boarding)
-  it('every track has a platform of its line 3.75 ft above the rail', () => {
+  // level boarding: platform = car floor over the rail, by division (library platform.json height.A 3.646, height.B 3.76)
+  it('every track has a platform of its line at car-floor height above the rail', () => {
     const plats = spec.rooms.filter(r => r.kind === 'platform');
-    const bad = spec.tracks.filter(t => !plats.some(p => p.line === t.line && Math.abs(p.z - t.rail - 3.75) < 0.01));
+    const floor = t => spec.lines[t.line].consist?.[0]?.floor ?? 3.76;
+    const bad = spec.tracks.filter(t => !plats.some(p => p.line === t.line && Math.abs(p.z - t.rail - floor(t)) < 0.02));
     expect(bad.map(t => t.id)).toEqual([]);
   });
 });

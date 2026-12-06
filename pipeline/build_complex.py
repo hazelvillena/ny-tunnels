@@ -3,7 +3,7 @@ MTA entrance rows and the city system.json. Usage:
     python3 pipeline/build_complex.py fulton web/public/data/system.json web/public/data/complexes/fulton.json
 The layout file stores geometry in a local street-aligned frame (u, v in feet); this script anchors it to the
 GTFS stop position, converts entrances into that frame, resolves source tags and validates the result."""
-import csv, json, math, os, sys
+import csv, datetime, json, math, os, sys
 import library
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -25,9 +25,14 @@ def frame(origin, bearing_deg):
     return to_uv
 
 
-def resolve_src(keys, table):
+def resolve_src(keys, table, lib):
     out = [dict(table[k]) for k in keys]
     for s in out:
+        if s["id"] != "estimate":
+            ref = lib["sources"].get(s["id"])
+            if not ref:
+                raise SystemExit(f"unknown source {s['id']}: add it to library/sources.json")
+            s.setdefault("url", ref["url"]); s.setdefault("title", ref["title"])
         if s["id"] == "estimate":
             s["note"] = s.get("note", "Depth and exact footprint are estimates; no published drawing found yet")
     cls = max((s["class"] for s in out), key=CLASS_RANK.get)
@@ -62,10 +67,12 @@ def build(cid, system_path, out_path):
     anchor = stops[lay["anchor_stop"]]
     to_uv = frame((anchor["x"], anchor["y"]), lay["bearing_deg"])
 
+    lib = library.load()
     table = dict(lay["src"])
     table["ent"] = {**table["ent"], "url": ent["url"], "note": f"MTA Subway Entrances and Exits, retrieved {ent['retrieved']}"}
     spec = {
-        "id": lay["id"], "name": lay["name"],
+        "id": lay["id"], "name": lay["name"], "blurb": lay.get("blurb", ""),
+        "built": datetime.date.today().strftime("%b %-d, %Y"),
         "frame": {"origin": [round(anchor["x"], 1), round(anchor["y"], 1)], "bearing_deg": lay["bearing_deg"],
                   "note": lay["frame_note"]},
         "lines": lay["lines"], "streets": lay["streets"], "shells": [], "rooms": [], "tracks": lay["tracks"],
@@ -76,30 +83,41 @@ def build(cid, system_path, out_path):
             s = stops[ln["stop"]]
             u, v = to_uv(s["x"], s["y"])
             spec["stops"][k] = {"stop": ln["stop"], "u": round(u), "v": round(v), "z_est": s["z"]}
+    # trains per route from the library (R-train): class, car count, body
+    for k, ln in lay["lines"].items():
+        ln["consist"] = [{"route": rt, **library.consist(lib, rt)} for rt in ln.get("routes", []) if rt in lib["cars"]["routes"]]
     for sh in lay["shells"]:
-        spec["shells"].append({**sh, "src": resolve_src(sh["src"], table)})
+        spec["shells"].append({**sh, "src": resolve_src(sh["src"], table, lib)})
+    rows = {r["code"]: r for r in csv.DictReader(open(os.path.join(HERE, "complexes", f"{cid}.equipment.csv")))}
+    rise = {r["code"]: r for r in csv.DictReader(open(os.path.join(library.ROOT, "data", f"equipment-rise.{cid}-wtc.csv")))} \
+        if os.path.exists(os.path.join(library.ROOT, "data", f"equipment-rise.{cid}-wtc.csv")) else {}
+    def record(code):
+        r, q = rows[code], rise.get(code, {})
+        return {k: v for k, v in {"code": code, "note": r["notes"], "rise": float(q["escalator_rise_ft"] or q["elevator_rise_ft"] or 0) or None,
+                                  "steps": q.get("steps") or None, "width": q.get("step_width") or None}.items() if v}
     for r in lay["rooms"]:
-        spec["rooms"].append({**r, "src": resolve_src(r["src"], table)})
+        spec["rooms"].append({**r, "src": resolve_src(r["src"], table, lib), **({"record": record(r["code"])} if r.get("code") else {})})
     for i, (kind, lat, lon) in enumerate(ent["rows"]):
         u, v = to_uv(*to_xy(lat, lon))
         room = next((r["id"] for r in lay["rooms"] if r.get("entrance") == i), None)
         spec["entrances"].append({"id": f"e{i}", "type": kind, "u": round(u, 1), "v": round(v, 1),
                                   "lat": lat, "lon": lon, "room": room,
                                   "src": {"class": "sourced", "refs": [table["ent"]]}})
-    # elevators: MTA asset inventory rows, placed by their data point unless the layout moves them (with a reason)
-    rows = {r["code"]: r for r in csv.DictReader(open(os.path.join(HERE, "complexes", f"{cid}.equipment.csv")))}
+    # elevators: MTA asset inventory rows, placed by their data point unless the layout moves them (with a reason);
+    # z lists every landing the record's note names
     spec["equipment"] = []
     for e in lay.get("equipment", []):
         r = rows[e["code"]]
         u, v = e.get("at") or to_uv(*to_xy(float(r["lat"]), float(r["lon"])))
-        spec["equipment"].append({"code": e["code"], "kind": r["type"].lower(), "u": round(u, 1), "v": round(v, 1),
-                                  "z0": e["z"][0], "z1": e["z"][1], "note": r["notes"], "moved": e.get("why"),
+        stops = sorted(e["z"])
+        spec["equipment"].append({**record(e["code"]), "kind": r["type"].lower(), "u": round(u, 1), "v": round(v, 1),
+                                  "z0": stops[0], "z1": stops[-1], "stops": stops, "moved": e.get("why"),
                                   "src": {"class": "derived" if e.get("at") else "sourced", "refs": [table["ene"]]}})
     errs = validate(spec)
     if errs:
         raise SystemExit("\n".join(errs))
     st = os.path.join(library.ROOT, "stations", f"{cid}.json")
-    spec["lint"] = library.lint(library.load(), lay, json.load(open(st))) if os.path.exists(st) else []
+    spec["lint"] = library.lint(lib, lay, json.load(open(st))) if os.path.exists(st) else []
     for w in spec["lint"]:
         print("  lint", w)
     os.makedirs(os.path.dirname(out_path), exist_ok=True)

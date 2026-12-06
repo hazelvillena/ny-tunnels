@@ -251,7 +251,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     for (const lv of levels) {
       if (lv === 0) continue;
       const y = Math.max(sy(lv), last + 15); last = y;
-      out += `<g data-z="${lv}"><line x1="24" x2="128" y1="${sy(lv)}" y2="${sy(lv)}" stroke="${T.rule}"/><path d="M26 ${sy(lv)} L32 ${y}" stroke="${T.rule}" fill="none"/><text x="4" y="${y + 3.5}" class="t">${-lv}</text>`;
+      out += `<g data-z="${lv}"><line x1="24" x2="128" y1="${sy(lv)}" y2="${sy(lv)}" stroke="${T.rule}"/><path d="M26 ${sy(lv)} L32 ${y}" stroke="${T.rule}" fill="none"/><text x="4" y="${y + 3.5}" class="t">${Math.round(-lv)}</text>`;
       let x = 40;
       for (const l of lineAt(lv)) {
         if (l.pill) { const w = 8 + l.n.length * 5.6; out += `<rect x="${x - 6.5}" y="${y - 6.5}" width="${w}" height="13" rx="6.5" fill="${l.color}" stroke="${T.ink}" stroke-width="1"/><text x="${x - 6.5 + w / 2}" y="${y + 3}" text-anchor="middle" class="b">${esc(l.n)}</text>`; x += w + 4; continue; }

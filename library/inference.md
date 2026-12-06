@@ -3,7 +3,7 @@
 Map from records first. Fill in only when a part is needed and no record exists, and tag it `inferred` with the rule's id.
 
 ## Never assume
-- **Benches, bins** — no dataset lists them. Draw only where a photo or source shows them; else none.
+- **Benches** — no dataset lists them, and many were removed in 2021. Draw only where a photo or source shows them (`benches: true` on the room); else none.
 - **Ramps** — only where a source names one (e.g. Chambers St 1987 ramp). Slope ≤ 1:12 if new, ≤ 11% if pre-ADA.
 - **Connections** — a passage exists only if a source names both ends.
 - **Elevator/escalator positions** — inventory coordinates are approximate; place by the `notes` text (from → to), not lat/lon.
@@ -21,6 +21,7 @@ Map from records first. Fill in only when a part is needed and no record exists,
 - **R-elev**: car ≥ 68 × 51 in; shaft ≈ 7 ft square; serves the landings the record's mezz/platform flags say.
 - **R-train**: route's car class and car count from `cars.json`; stop aligned to the platform's far end.
 - **R-fare**: turnstile banks where a source puts fare control; count from amenities when per-station.
+- **R-bins**: platform bins are standard (`fittings.json` bin.platform); positions inferred, about one per 120 ft.
 - **R-signs**: hanging and column signs at ≥ 7.5 ft clear.
 
 ## Order of trust when sources disagree

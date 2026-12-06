@@ -189,9 +189,10 @@ function go(m) {
   } else if (m === 'fulton') {
     ride.on = false;
     fx.setView('axon'); ui.showView('axon'); setTimeout(() => ui.onboard(), 2200);
-    titleBlock(fx.spec.name, '12 subway lines and PATH, joined by Fulton Center, the Dey St passage and the Oculus', [
-      ['Levels', 'Street to about 72 ft down (est.)'], ['Entrances', `${fx.spec.entrances.length} from MTA data`],
-      ['Layouts', 'Wikipedia station articles'], ['Drawn', 'Dec 5, 2026'],
+    const plats = fx.spec.rooms.filter(r => r.kind === 'platform'), deep = plats.reduce((a, r) => r.z < a.z ? r : a, plats[0]);
+    titleBlock(fx.spec.name, fx.spec.blurb || '', [
+      ['Levels', `Street to ${Math.round(-deep.z)} ft down${deep.src?.class === 'estimated' ? ' (est.)' : ''}`], ['Entrances', `${fx.spec.entrances.length} from MTA data`],
+      ['Depths', 'MTA escalator and elevator records; gaps estimated'], ['Drawn', fx.spec.built || ''],
     ]);
     // the hint is the current view's (ui.showView)
   } else if (m === 'ride') {

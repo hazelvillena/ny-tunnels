@@ -53,13 +53,13 @@ describe('movement', () => {
     expect(m.state.room).toBe('lex-nb');
     expect(m.state.u).toBeGreaterThanOrEqual(13);
     expect(m.state.v).toBeGreaterThan(5);
-    expect(m.state.z).toBe(-22);
+    expect(m.state.z).toBe(-16);
   });
   it('a stair takes you down a level', () => {
     const m = createMover(nav, { u: 875, v: 300, room: '23-mn' });
     run(m, { u: 0, v: -1 }, 12);
     expect(m.state.room).toBe('23-p');
-    expect(m.state.z).toBe(-40);
+    expect(m.state.z).toBe(-37);
   });
   it('cannot step off a stair sideways mid-flight', () => {
     const m = createMover(nav, { u: 875, v: 258, room: '23-sn' });
@@ -105,7 +105,7 @@ describe('path + fog', () => {
     const f = createFog(nav, store);
     f.visit('conc');
     expect(f.state('conc')).toBe('known');
-    expect(f.state('ac-e1')).toBe('glimpsed');
+    expect(f.state('ac-st-w')).toBe('glimpsed');
     expect(f.state('ac-p')).toBe('unknown');
     expect(createFog(nav, store).state('conc')).toBe('known');
   });

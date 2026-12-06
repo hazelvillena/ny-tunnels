@@ -128,27 +128,27 @@
    "id": "mezz_23_above_transfer",
    "dz": 17.17,
    "conf": "record",
-   "why": "ES367/ES368: 2/3 mezzanine \u2194 A/C-J/Z transfer mezzanine, rise 17'2\""
+   "why": "ES367/ES368: 2/3 mezzanine ↔ A/C-J/Z transfer mezzanine, rise 17'2\""
   }
  ],
  "connections": [
   {
    "a": "412",
    "b": "172",
-   "via": "Lex platforms \u2192 concourse \u2192 IND mezz",
+   "via": "Lex platforms → concourse → IND mezz",
    "paid": true,
    "since": "1948 (single fare control), direct 1950"
   },
   {
    "a": "332",
    "b": "172",
-   "via": "2/3 mezzanine \u2192 ES367/368 \u2192 transfer mezzanine \u2192 A/C",
+   "via": "2/3 mezzanine → ES367/368 → transfer mezzanine → A/C",
    "paid": true
   },
   {
    "a": "106",
    "b": "172",
-   "via": "J/Z platforms \u2192 IND mezz halves; EL719, EL720",
+   "via": "J/Z platforms → IND mezz halves; EL719, EL720",
    "paid": true
   },
   {
@@ -175,7 +175,7 @@
   {
    "a": "dey",
    "b": "wtc-hub",
-   "via": "Dey St Passageway, 350 ft (or ~300 ft) \u00d7 29 ft, under Dey St Broadway\u2192Church",
+   "via": "Dey St Passageway, 350 ft (or ~300 ft) × 29 ft, under Dey St Broadway→Church",
    "paid": false,
    "since": "2014; hub 2016",
    "src": [
@@ -218,7 +218,12 @@
   "No crossovers described",
   "Fare control positions only described for Lex and complex-wide",
   "Dey St length given as 300 ft and 350 ft",
-  "Many escalator rises missing in the inventory"
+  "Many escalator rises missing in the inventory",
+  "Wikipedia's 'Nassau built ~20 ft below the Lexington line' contradicts ES377X (17 ft 2 in from Nassau St to the Broad St-bound platform); the record wins",
+  "ES367 calls the transfer mezzanine 'for A/C & Broad St-bound J/Z', but EL716/EL720 put the concourse at the Brooklyn-bound level; drawn at the Brooklyn-bound level",
+  "R/W platforms are 535 ft on record but 10 R160 cars are 602 ft; BMT platforms were lengthened for 10-car trains, no source yet",
+  "EL326 rise 13.17 ft reaches the E mezzanine, not the platform; the E and Chambers St A/C platform depth is inferred (below Park Place)",
+  "Chambers St 1987 ramp beside the 26-step E passage is named but not drawn"
  ],
  "layout_ids_note": "checks and platforms use room ids from pipeline/complexes/fulton.layout.json",
  "checks": [
@@ -238,6 +243,12 @@
    "rel": "xfer",
    "z": 17.17,
    "why": "ES367/ES368 rise 17'2\" 2/3 mezzanine to A/C-J/Z transfer mezzanine"
+  },
+  {
+   "room": "pp-mz",
+   "rel": "pp-p",
+   "z": 30,
+   "why": "ES301/ES302 rise 30 ft, 2/3 platform to the Park Pl & Broadway mezzanine"
   }
  ],
  "platforms": {

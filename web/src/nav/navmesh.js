@@ -28,7 +28,8 @@ export function buildNav(spec) {
       if (r.z >= lo - 0.01 && r.z <= hi + 0.01 && overlaps(r.rect, s.rect)) r.holes.push(s.rect);
     }
   }
-  const contains = (r, u, v) => inside(r.rect, u, v) && !r.holes.some(h => u > h[0] && u < h[2] && v > h[1] && v < h[3]);
+  // hole edges belong to the stair, so nobody walks a hole's rim at the upper floor's height
+  const contains = (r, u, v) => inside(r.rect, u, v) && !r.holes.some(h => u >= h[0] && u <= h[2] && v >= h[1] && v <= h[3]);
 
   // Room that you are in at (u, v) if you were standing at height z (prefers `prefer` on ties).
   function locate(u, v, z, prefer) {
