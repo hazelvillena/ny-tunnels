@@ -1,0 +1,6 @@
+// Cloudflare Workers static assets: serves the built app. Build first: cd web && npm ci && npm run build
+{
+  "name": "ny-tunnels",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./web/dist", "not_found_handling": "single-page-application" }
+}
