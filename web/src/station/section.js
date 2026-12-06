@@ -7,10 +7,10 @@ import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeome
 import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { P, lineMat } from '../ink.js';
 import { T } from '../theme.js';
+import { esc } from '../core/html.js';
 import { tunnelOf } from './tunnels.js';
 
 export const ACCENT = T.accent;
-const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const POCHE = '#2a292d'; // cut structure in near-black poché, the drafting convention; red stays for UI and selection
 export const ROCK_Z = -65; // placeholder until the USGS bedrock surface is ingested
 const ink = lineMat(1.5), thin = lineMat(0.6);

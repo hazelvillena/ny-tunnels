@@ -18,6 +18,15 @@ def load():
     return lib
 
 
+def save_typology(doc):
+    """Write typology.json in its house form: one family header per line, one type per line."""
+    j = lambda o: json.dumps(o, ensure_ascii=False)
+    fams = ",\n".join(f'  {j(f)}: {{{", ".join(f"{j(k)}: {j(v)}" for k, v in fam.items() if k != "types")}{", " if len(fam) > 1 else ""}"types": [\n'
+                       + ",\n".join(f"   {j(t)}" for t in fam["types"]) + "]}" for f, fam in doc["families"].items())
+    head = "".join(f" {j(k)}: {j(v)},\n" for k, v in doc.items() if k != "families")
+    open(os.path.join(ROOT, "typology.json"), "w").write("{" + head[1:] + ' "families": {\n' + fams + "\n }\n}\n")
+
+
 def check(lib):
     errs = []
     for t in TOPICS:
@@ -31,12 +40,29 @@ def check(lib):
         for t in fam["types"]:
             if t.get("conf") not in CONF:
                 errs.append(f"typology.{f}.{t['id']}: bad conf {t.get('conf')}")
-            if t.get("conf") != "inferred" and not t.get("src") and not fam.get("ref") and not fam.get("record"):
+            src = type_src(lib, f, t)
+            if t.get("conf") != "inferred" and not src:
                 errs.append(f"typology.{f}.{t['id']}: {t['conf']} type needs a source")
-            errs += [f"typology.{f}.{t['id']}: unknown source {s}" for s in t.get("src", []) if s not in lib["sources"]]
+            errs += [f"typology.{f}.{t['id']}: unknown source {s}" for s in src if s not in lib["sources"]]
+        errs += [f"typology.{f}: unknown ref {r}" for r in fam.get("ref", []) if not _entry(lib, r)]
+    tiles = {t["id"] for t in lib["typology"]["families"]["wall_tile"]["types"]}
+    errs += [f"typology.wall.{t['id']}: unknown tile {t['tile']}" for t in lib["typology"]["families"]["wall"]["types"] if t.get("tile") and t["tile"] not in tiles]
     for k, c in lib["cars"]["classes"].items():
         errs += [f"cars.{k}: unknown source {s}" for s in c["src"] if s not in lib["sources"]]
     return errs
+
+
+def _entry(lib, key):
+    topic, k = key.split(".", 1)
+    return lib.get(topic, {}).get("by_id", {}).get(k)
+
+
+def type_src(lib, family, t):
+    """Source ids for a type: its own, then the standards its family cites, then the family's record."""
+    fam = lib["typology"]["families"][family]
+    ids = [*t.get("src", []), *(s for r in fam.get("ref", []) for s in (_entry(lib, r) or {}).get("src", [])),
+           *([fam["record"]] if fam.get("record") else [])]
+    return list(dict.fromkeys(ids))
 
 
 def typ(lib, family, tid):

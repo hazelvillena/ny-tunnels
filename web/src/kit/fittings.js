@@ -2,24 +2,24 @@
 // standards they come from; where a position isn't published it is placed by reason and marked estimated.
 import * as THREE from 'three';
 import { canvasTex } from '../ink.js';
+import { DARK_TEXT } from '../theme.js';
 import { V, solid, boxGeo, bar } from './geom.js';
 
 const PX = 48; // texture pixels per foot
-const BULLET = { '1': '#EE352E', '2': '#EE352E', '3': '#EE352E', '4': '#00933C', '5': '#00933C', A: '#0039A6', C: '#0039A6', E: '#0039A6', J: '#996633', Z: '#996633', R: '#FCCC0A', W: '#FCCC0A' };
-const DARK_TEXT = new Set(['R', 'W']);
 const flatTex = t => new THREE.MeshBasicMaterial({ map: t, transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
 
-// MTA sign (Graphics Standards Manual, 1970): white Helvetica on black, route bullets in their trunk colours
+// MTA sign (Graphics Standards Manual, 1970): white Helvetica on black, route bullets in their trunk colour
+const SIGN_BLACK = '#141414';
 const signCache = new Map();
-function signTex(text, routes, w, h) {
-  const key = `${text}|${routes.join('')}|${w}|${h}`;
+function signTex(text, routes, color, w, h) {
+  const key = `${text}|${routes.join('')}|${color}|${w}|${h}`;
   if (!signCache.has(key)) signCache.set(key, canvasTex(Math.round(w * PX), Math.round(h * PX), (g, W, H) => {
-    g.fillStyle = '#141414'; g.fillRect(0, 0, W, H);
+    g.fillStyle = SIGN_BLACK; g.fillRect(0, 0, W, H);
     g.fillStyle = '#f4f4f2'; g.fillRect(0, H * 0.1, W, H * 0.04); // the white rule along the top
     const r = H * 0.27; let x = H * 0.35;
     for (const n of routes) {
-      g.fillStyle = BULLET[n] || '#808183'; g.beginPath(); g.arc(x + r, H * 0.58, r, 0, 7); g.fill();
-      g.fillStyle = DARK_TEXT.has(n) ? '#141414' : '#ffffff'; g.font = `700 ${r * 1.3}px Helvetica, Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = color; g.beginPath(); g.arc(x + r, H * 0.58, r, 0, 7); g.fill();
+      g.fillStyle = DARK_TEXT.has(n) ? SIGN_BLACK : '#ffffff'; g.font = `700 ${r * 1.3}px Helvetica, Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillText(n, x + r, H * 0.6); x += r * 2.3;
     }
     g.fillStyle = '#ffffff'; g.font = `600 ${H * 0.36}px Helvetica, Arial, sans-serif`; g.textAlign = 'left'; g.textBaseline = 'middle';
@@ -27,10 +27,11 @@ function signTex(text, routes, w, h) {
   }));
   return signCache.get(key);
 }
-// a sign fixed to a column face: `face` 'u' | 'v' is the axis it faces along; two brackets tie it to the column
-export function columnSign(u, v, z, face, text, routes = [], w = 6, h = 1.1) {
+// a sign fixed to a column face: `face` 'u' | 'v' is the axis it faces along. `routes` share the line's trunk `color`;
+// w and h come from the sign type (library/typology.json)
+export function columnSign(u, v, z, face, text, routes, color, { w, h }) {
   const g = face === 'u' ? new THREE.BoxGeometry(0.12, h, w) : new THREE.BoxGeometry(w, h, 0.12);
-  const t = signTex(text, routes, w, h), side = new THREE.MeshBasicMaterial({ color: '#141414', transparent: true });
+  const t = signTex(text, routes, color, w, h), side = new THREE.MeshBasicMaterial({ color: SIGN_BLACK, transparent: true });
   const mats = face === 'u' ? [flatTex(t), flatTex(t), side, side, side, side] : [side, side, side, side, flatTex(t), flatTex(t)];
   const m = new THREE.Mesh(g, mats); m.position.copy(V(u, v, z + h / 2));
   const group = new THREE.Group(); group.add(m);

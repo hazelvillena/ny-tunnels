@@ -1,7 +1,6 @@
 // Station UI: drawing modes, section controls, detail panel, hover tooltip, onboarding.
+import { esc, classLabel } from '../core/html.js';
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const CLS = { sourced: 'Sourced', derived: 'Derived', estimated: 'Estimated', artistic: 'Artistic', planned: 'Planned' };
 const HINT = {
   axon: 'Drag to move · scroll to zoom · click anything to read it · double-click to zoom to it',
   section: 'A cut through the ground. Drag sideways to travel along it · switch the cut line above',
@@ -48,7 +47,7 @@ export function createStationUI(fx, { refLinks, onView }) {
     const acts = tp || d.room ? `<div class="acts">${tp}${d.room ? `<button data-act="secv">Section across</button><button data-act="secu">Section along</button>${d.room.ramp ? '' : '<button data-act="plan">Plan of this level</button>'}` : ''}</div>` : '';
     panel.innerHTML = `<button class="x" aria-label="Close">×</button>
       ${d.line?.routes?.length ? `<div class="bul">${d.line.routes.map(r => `<span class="chip" style="background:${esc(d.line.color)}">${esc(r)}</span>`).join('')}</div>` : ''}
-      <h3>${esc(d.title)}</h3><span class="cls ${esc(d.cls)}">${CLS[d.cls] || esc(d.cls)}</span>${acts}
+      <h3>${esc(d.title)}</h3><span class="cls ${esc(d.cls)}">${classLabel(d.cls)}</span>${acts}
       ${d.text ? `<p>${esc(d.text)}</p>` : ''}${facts ? `<dl>${facts}</dl>` : ''}${refs}`;
     panel.hidden = false;
     panel.querySelector('.x').onclick = close;

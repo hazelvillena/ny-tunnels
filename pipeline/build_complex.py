@@ -97,19 +97,28 @@ def build(cid, system_path, out_path):
                                   "steps": q.get("steps") or None, "width": q.get("step_width") or None}.items() if v}
     # typed elements: each room's floor and fare devices come from library/typology.json; the spec carries the
     # types it uses, with their sources resolved
-    types = {"floor": {}, "fare_control": {}}
-    def use(family, tid):
-        t = library.typ(lib, family, tid)
-        types[family][tid] = {**t, "src": [{"id": s, "title": lib["sources"][s]["title"], "url": lib["sources"][s]["url"]} for s in t.get("src", [])]}
+    ref = lambda s: {"id": s, "title": lib["sources"][s]["title"], "url": lib["sources"][s]["url"]}
+    types = {f: {t["id"]: {**t, "src": [ref(s) for s in library.type_src(lib, f, t)]} for t in fam["types"]}
+             for f, fam in lib["typology"]["families"].items()}
+    use = library.typ  # validates an id against the typology
+    for ln in lay["lines"].values():
+        use(lib, "wall", ln.get("finish", "concrete"))
+        use(lib, "column", ln.get("column", "steel_h"))
     floors = lay.get("floors", {})
     for r in lay["rooms"]:
         room = {**r, "src": resolve_src(r["src"], table, lib), **({"record": record(r["code"])} if r.get("code") else {})}
         if not r.get("ramp") and r["kind"] != "street":
             room["floor"] = r.get("floor") or floors.get(r["kind"]) or floors.get("default", "concrete")
-            use("floor", room["floor"])
+            use(lib, "floor", room["floor"])
+        if r.get("ramp"):
+            # a stair reaching the street gets the street railing; escalators are one type
+            fam = "escalator" if r["kind"] == "escalator" else "stair"
+            room["type"] = [fam, r.get("type") or ("escalator" if fam == "escalator" else
+                            "street_stair" if max(r["ramp"]["z0"], r["ramp"]["z1"]) >= 0 else "internal_stair")]
+            use(lib, *room["type"])
         for fc in r.get("fare", []):
             for tid, _ in fc["devices"]:
-                use("fare_control", tid)
+                use(lib, "fare_control", tid)
         spec["rooms"].append(room)
     spec["types"] = types
     for i, (kind, lat, lon) in enumerate(ent["rows"]):

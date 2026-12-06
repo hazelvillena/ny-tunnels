@@ -1,77 +1,68 @@
 {"topic": "typology",
  "about": "Every element we draw, as named types. A station layout picks a type by id; the renderer draws the type, never a generic part. dims in ft. conf is for the type existing in NYC; dims_conf for the numbers.",
  "families": {
-  "fare_control": {"record": "mta-amenities counts turnstile, heet, ada_gate_entry/exit and pilot_fare_gate per station; positions are never published", "types": [
-   {"id": "turnstile", "name": "Waist-high turnstile", "era": "1994-", "look": "turnstile", "record_key": "turnstile",
-    "dims": {"len": 3.0, "w": 0.9, "h": 3.1, "pitch": 2.9}, "dims_conf": "inferred",
-    "note": "Three-arm rotor on a steel cabinet; MetroCard slot and OMNY reader on top. Replaced the 1950s three-arm units with the 1994 AFC turnstile.",
-    "src": ["nycsubway-fare", "mta-amenities"], "conf": "source"},
-   {"id": "heet", "name": "High entry/exit turnstile (HEET)", "era": "c. 2000-", "look": "heet", "record_key": "heet",
-    "dims": {"len": 4.6, "w": 7.4, "h": 7.55, "aisle": 2.4}, "dims_conf": "vendor",
-    "note": "Full-height rotating bars, both directions; used at unstaffed entrances.",
-    "src": ["sas-heet", "nycsubway-fare", "dims-fullheight", "mta-amenities"], "conf": "source"},
-   {"id": "het_exit", "name": "High exit turnstile", "era": "c. 1950s-, steel since", "look": "heet",
-    "dims": {"len": 4.6, "w": 7.4, "h": 7.55, "aisle": 2.4}, "dims_conf": "vendor",
-    "note": "Exit only; stainless steel with curved round arms (earlier painted wood).",
-    "src": ["nycsubway-fare", "dims-fullheight"], "conf": "source"},
-   {"id": "autogate", "name": "AutoGate (ADA fare access gate)", "era": "2000s-", "look": "autogate", "record_key": ["ada_gate_entry", "ada_gate_exit"],
-    "dims": {"len": 3.0, "w": 0.9, "h": 3.4, "clear": 3.0}, "dims_conf": "inferred",
-    "note": "Wide swing gate for wheelchairs, strollers and luggage; being replaced by wide-aisle gates.",
-    "src": ["mta-widegate", "mta-amenities"], "conf": "source"},
-   {"id": "emergency_gate", "name": "Emergency exit gate", "era": "all", "look": "egate",
-    "dims": {"w": 4.0, "h": 3.4}, "dims_conf": "inferred",
-    "note": "Alarmed push gate at the end of an array; the largest single path of fare evasion (2023 panel).",
-    "src": ["untapped-gates"], "conf": "source"},
-   {"id": "wide_aisle_gate", "name": "Wide-aisle gate", "era": "2023-", "look": "paddle",
-    "dims": {"len": 4.0, "w": 0.8, "h": 4.5, "clear": 3.0}, "dims_conf": "inferred",
-    "note": "Replaced AutoGates at 34 St-Penn, Astoria Blvd, Atlantic Av-Barclays and Sutphin Blvd in 2023.",
-    "src": ["mta-fare-gates"], "conf": "source"},
-   {"id": "paddle_gate", "name": "Modern paddle fare gate", "era": "2025- pilot", "look": "paddle", "record_key": "pilot_fare_gate",
-    "dims": {"len": 4.0, "w": 0.8, "h": 5.5, "clear": 2.0}, "dims_conf": "inferred",
-    "note": "Glass paddle doors too high to jump and too low to duck. 20 pilot stations, 20 more from late 2026 (Cubic, STraffic or Conduent). Not at Fulton St.",
-    "src": ["mta-fare-gates", "ny-gates-2026"], "conf": "source"},
-   {"id": "path_turnstile", "name": "PATH turnstile", "era": "2016- (WTC)", "look": "turnstile",
-    "dims": {"len": 3.0, "w": 0.9, "h": 3.1, "pitch": 2.9}, "dims_conf": "inferred",
-    "note": "Waist-high turnstiles at the WTC PATH fare line; drawn like the subway's until a source is found.", "src": [], "conf": "inferred"}
-  ]},
+  "fare_control": {"record": "mta-amenities", "note": "The record counts turnstile, heet, ada_gate_entry/exit and pilot_fare_gate per station; positions are never published.", "types": [
+   {"id": "turnstile", "name": "Waist-high turnstile", "era": "1993-", "look": "turnstile", "record_key": "turnstile", "dims": {"len": 3.0, "w": 0.9, "h": 3.1, "pitch": 2.9}, "dims_conf": "inferred", "note": "Waist-high three-arm turnstile, made by Cubic; MetroCard slot and OMNY reader on top. Installed from 1993.", "src": ["wp-stations", "nycsubway-fare", "mta-amenities"], "conf": "source"},
+   {"id": "heet", "name": "High entry/exit turnstile (HEET)", "era": "c. 2000-", "look": "heet", "record_key": "heet", "dims": {"len": 4.6, "w": 7.4, "h": 7.55, "aisle": 2.4}, "dims_conf": "vendor", "note": "Full-height, stainless steel, both directions; used at unstaffed entrances.", "src": ["wp-stations", "sas-heet", "dims-fullheight", "mta-amenities"], "conf": "source"},
+   {"id": "het_exit", "name": "High exit turnstile", "era": "c. 1950s-, steel since", "look": "heet", "dims": {"len": 4.6, "w": 7.4, "h": 7.55, "aisle": 2.4}, "dims_conf": "vendor", "note": "Older full-height exit-only turnstile, black.", "src": ["wp-stations", "nycsubway-fare", "dims-fullheight"], "conf": "source"},
+   {"id": "autogate", "name": "AutoGate (ADA fare access gate)", "era": "2000s-", "look": "autogate", "record_key": ["ada_gate_entry", "ada_gate_exit"], "dims": {"len": 3.0, "w": 0.9, "h": 3.4, "clear": 3.0}, "dims_conf": "inferred", "note": "Service Entry gate for wheelchairs, strollers and luggage; being replaced by wide-aisle gates.", "src": ["wp-stations", "mta-widegate", "mta-amenities"], "conf": "source"},
+   {"id": "emergency_gate", "name": "Emergency exit gate", "era": "all", "look": "egate", "dims": {"w": 4.0, "h": 3.4}, "dims_conf": "inferred", "note": "Alarmed push gate at the end of an array; the largest single path of fare evasion (2023 panel).", "src": ["untapped-gates"], "conf": "source"},
+   {"id": "wide_aisle_gate", "name": "Wide-aisle gate", "era": "2023-", "look": "paddle", "dims": {"len": 4.0, "w": 0.8, "h": 4.5, "clear": 3.0}, "dims_conf": "inferred", "note": "First installed at Sutphin Blvd-Archer Av-JFK on Dec 4, 2023; then 34 St-Penn, Astoria Blvd, Atlantic Av-Barclays.", "src": ["wp-stations", "mta-fare-gates"], "conf": "source"},
+   {"id": "paddle_gate", "name": "Modern paddle fare gate", "era": "2025- pilot", "look": "paddle", "record_key": "pilot_fare_gate", "dims": {"len": 4.0, "w": 0.8, "h": 5.5, "clear": 2.0}, "dims_conf": "inferred", "note": "Glass paddle doors too high to jump and too low to duck. 20 pilot stations, 20 more from late 2026 (Cubic, STraffic or Conduent). Not at Fulton St.", "src": ["mta-fare-gates", "ny-gates-2026"], "conf": "source"},
+   {"id": "path_turnstile", "name": "PATH turnstile", "era": "2016- (WTC)", "look": "turnstile", "dims": {"len": 3.0, "w": 0.9, "h": 3.1, "pitch": 2.9}, "dims_conf": "inferred", "note": "Waist-high turnstiles at the WTC PATH fare line; drawn like the subway's until a source is found.", "src": [], "conf": "inferred"},
+   {"id": "evasion_fins", "name": "Anti-evasion fins and spiked panels", "era": "Dec 2025-", "look": null, "note": "Low fins and high spiked panels announced for almost every station; not drawn until a station source shows them.", "src": ["wp-stations"], "conf": "source"}]},
   "floor": {"types": [
-   {"id": "concrete", "name": "Sealed concrete", "era": "all; the low-cost standard after 2008", "look": "concrete",
-    "note": "About $421,000 per standard station against $1.7 million for granite (NYCT, 2008).", "src": ["sas-floors"], "conf": "source"},
-   {"id": "granite", "name": "Granite pavers", "era": "rehabs to 2008", "look": "granite",
-    "note": "The standard rehab floor until NYCT moved to concrete in 2008.", "src": ["sas-floors"], "conf": "source"},
-   {"id": "porcelain", "name": "Porcelain tile", "era": "c. 2000-2008, about 22 stations", "look": "porcelain",
-    "note": "Dropped after cracking and chipping.", "src": ["sas-floors"], "conf": "source"},
-   {"id": "terrazzo", "name": "Epoxy terrazzo", "era": "1990s- in new hubs", "look": "terrazzo",
-    "note": "Seamless stone-chip floor with abrasive strips at stairs; the MBTA standard since 2020. NYC use per station needs a source.", "src": ["mbta-floor-2020"], "conf": "inferred"},
-   {"id": "marble", "name": "White marble", "era": "2016 (WTC hub)", "look": "marble",
-    "note": "About 290,000 sq ft of white Italian marble across the Oculus concourse and retail floors.", "src": ["cnbc-oculus"], "conf": "source"}
-  ]},
-  "wall": {"note": "Finish ids in web/src/station/finishes.js; each layout line names one with its source", "types": [
-   {"id": "lex-1905", "name": "IRT 1904-05 faience and mosaic", "conf": "source", "src": ["lpc-1096"]},
-   {"id": "irt-1918", "name": "IRT 1918 extension tile", "conf": "inferred", "src": []},
-   {"id": "nassau-1931", "name": "BMT Nassau St tile", "conf": "inferred", "src": []},
-   {"id": "ind-1933", "name": "IND 1933 colour-band tile", "conf": "inferred", "src": []},
-   {"id": "fulton-center", "name": "Fulton Center (2014) panels", "conf": "inferred", "src": []},
-   {"id": "concrete", "name": "Bare concrete", "conf": "inferred", "src": []}
-  ]},
+   {"id": "concrete", "name": "Sealed concrete", "era": "all; the low-cost standard after 2008", "look": "concrete", "note": "About $421,000 per standard station against $1.7 million for granite (NYCT, 2008).", "src": ["sas-floors"], "conf": "source"},
+   {"id": "granite", "name": "Granite pavers", "era": "rehabs to 2008", "look": "granite", "note": "The standard rehab floor until NYCT moved to concrete in 2008.", "src": ["sas-floors"], "conf": "source"},
+   {"id": "porcelain", "name": "Porcelain tile", "era": "c. 2000-2008, about 22 stations", "look": "porcelain", "note": "Dropped after cracking and chipping.", "src": ["sas-floors"], "conf": "source"},
+   {"id": "terrazzo", "name": "Epoxy terrazzo", "era": "1990s- in new hubs", "look": "terrazzo", "note": "Seamless stone-chip floor with abrasive strips at stairs; the MBTA standard since 2020. NYC use per station needs a source.", "src": ["mbta-floor-2020"], "conf": "inferred"},
+   {"id": "marble", "name": "White marble", "era": "2016 (WTC hub)", "look": "marble", "note": "About 290,000 sq ft of white Italian marble across the Oculus concourse and retail floors.", "src": ["cnbc-oculus"], "conf": "source"}]},
+  "wall": {"note": "Drawn by id in web/src/station/finishes.js. column: the paint of that line's platform columns; tile: its wall_tile type.", "types": [
+   {"id": "lex-1905", "name": "IRT 1904-05 faience and mosaic", "era": "1905", "column": "#2f6f68", "note": "Pink marble wainscot, white glass tile, pink marble pilasters every 15 ft, Clermont faience plaques, faience cornice.", "src": ["lpc-1096", "wp-fulton"], "conf": "source", "tile": "field_3x6"},
+   {"id": "irt-1918", "name": "IRT 1918 extension tile", "era": "1918", "column": "#8d6f62", "note": "The wall finish at Fulton St is not published; plain tile with a neutral trim.", "src": [], "conf": "inferred", "tile": "field_3x6"},
+   {"id": "nassau-1931", "name": "BMT Nassau St tile", "era": "1931, redone 1990s", "column": "#7a4a33", "note": "Greek key bands, F mosaics and full-name tablets below the trim line.", "src": ["wp-fulton"], "conf": "source", "tile": "field_3x6"},
+   {"id": "ind-1933", "name": "IND 1933 colour-band tile", "era": "1933", "column": "#5a5f86", "note": "Purple band two tiles high with a black border; the station name in tile below.", "src": ["wp-fulton", "wp-tiles"], "conf": "source", "tile": "field_3x6"},
+   {"id": "ind-wtc-local", "name": "IND WTC local panels", "era": "1932", "column": "#8d6f62", "note": "Dark blue-violet tile in 3 x 2 ft sections bordered in black.", "src": ["wp-chambers-wtc"], "conf": "source", "tile": "field_3x6"},
+   {"id": "ind-chambers", "name": "IND Chambers St band", "era": "1932", "column": "#5b4a8a", "note": "Concord Violet band bordered in black; CHAMBERS in white on black below.", "src": ["wp-chambers-wtc"], "conf": "source", "tile": "field_3x6"},
+   {"id": "irt-park-place", "name": "IRT Park Place", "era": "1918", "column": "#2a4f86", "note": "Blue I-beam columns with gold trim and P tablets.", "src": ["wp-park-place"], "conf": "source", "tile": "field_3x6"},
+   {"id": "wtc-chorus", "name": "CHORUS marble (Ann Hamilton)", "era": "2018", "column": "#8d6f62", "note": "White marble with embossed text, the artwork CHORUS.", "src": ["wp-wtc-cortlandt"], "conf": "source"},
+   {"id": "bmt-plain", "name": "Plain tile with a gold band", "era": "unknown", "column": "#8d6f62", "note": "The wall finish of this platform is not published; plain tile with a thin gold band.", "src": [], "conf": "inferred", "tile": "field_3x6"},
+   {"id": "fulton-center", "name": "Fulton Center (2014) panels", "era": "2014", "column": "#8d6f62", "note": "Light grey panels on a 5 x 2.5 ft grid.", "src": ["wp-fulton-center"], "conf": "source"},
+   {"id": "concrete", "name": "Bare concrete", "era": "all", "column": "#8d6f62", "note": "Unfinished structure.", "src": [], "conf": "inferred"}]},
   "stair": {"ref": ["circulation.stair.riser", "circulation.stair.tread_min", "circulation.stair.width_min_twoway", "circulation.handrail.height"], "types": [
-   {"id": "street_stair", "name": "Street stair with railing enclosure", "conf": "source", "src": ["mta-entrances"]},
-   {"id": "internal_stair", "name": "Internal stair", "conf": "standard", "src": []}
-  ]},
+   {"id": "street_stair", "name": "Street stair with railing enclosure", "dims": {"riser_in": 7, "tread_in": 11, "rail_h": 3.0, "post_max": 5, "guard_h": 3.5, "centre_rail_over": 7.34}, "dims_conf": "standard", "note": "7 in risers, 11 in treads; handrails 34-38 in over the nosing, a centre rail on stairs wider than 88 in; an open-work railing on three sides at the street.", "src": ["mta-entrances"], "conf": "source"},
+   {"id": "internal_stair", "name": "Internal stair", "dims": {"riser_in": 7, "tread_in": 11, "rail_h": 3.0, "post_max": 5, "guard_h": 3.5, "centre_rail_over": 7.34}, "dims_conf": "standard", "note": "Same rules as street stairs; guards where a stair opens through a floor.", "src": [], "conf": "standard"}]},
   "escalator": {"ref": ["circulation.escalator.step_width", "circulation.escalator.angle"], "record": "mta-equipment", "types": [
    {"id": "escalator", "name": "Escalator, 30 degrees", "conf": "record", "src": ["mta-equipment"]}]},
   "elevator": {"record": "mta-equipment", "types": [
    {"id": "elevator", "name": "Elevator shaft and cab", "conf": "record", "src": ["mta-equipment"]}]},
   "column": {"ref": ["tunnel.column.width", "tunnel.bent_spacing.irt_1904"], "types": [
-   {"id": "steel_h", "name": "Steel H column, 5 ft bents", "conf": "historic", "src": []}]},
+   {"id": "doric_cast_iron", "name": "Cast-iron Doric column", "era": "IRT 1904", "dims": {"spacing": 15}, "dims_conf": "source", "note": "The 1904 IRT's round cast-iron columns with Doric capitals.", "src": ["lpc-1096"], "conf": "source", "look": "doric"},
+   {"id": "steel_h", "name": "Steel H column", "conf": "historic", "src": [], "dims": {"spacing": 15}, "dims_conf": "source", "note": "Riveted steel H columns on 15 ft centres along the platform, where a line has no cast-iron columns.", "look": "h", "era": "1904-"},
+   {"id": "steel_bent", "name": "Track-level steel column", "era": "1904-", "look": "h", "dims": {"spacing": 5}, "dims_conf": "historic", "note": "H columns between the two tracks of a side-platform station, one per roof bent.", "src": [], "conf": "historic"}]},
   "platform_edge": {"ref": ["platform.edge_warning.width", "platform.edge_warning.domes"], "types": [
-   {"id": "tactile_24", "name": "24 in yellow detectable warning strip", "conf": "standard", "src": []}]},
+   {"id": "tactile_24", "name": "24 in yellow detectable warning strip", "conf": "standard", "src": [], "dims": {"w": 2.0, "rub": 0.35}, "dims_conf": "standard"}]},
   "track": {"ref": ["track.gauge", "track.third_rail.contact", "track.ties"], "types": [
-   {"id": "ballastless_ties", "name": "Ties in a concrete invert, top-contact third rail", "conf": "source", "src": []}]},
+   {"id": "ballastless_ties", "name": "Ties in a concrete invert, top-contact third rail", "conf": "source", "src": [], "dims": {"gauge": 4.708, "third_rail_off": 2.25, "tie_pitch": 2, "tie_len": 7.2, "tie_w": 0.67, "tie_h": 0.5}, "dims_conf": "historic"}]},
   "tunnel_box": {"ref": ["tunnel.section.irt_1904", "tunnel.section.irt_dual", "tunnel.section.brt_dual"], "types": [
-   {"id": "cut_and_cover", "name": "Cut-and-cover box", "conf": "historic", "src": []}]},
+   {"id": "cut_and_cover", "name": "Cut-and-cover box", "conf": "historic", "src": [], "dims": {"w": 13.5, "wall_t": 1.25, "floor_t": 0.67, "wall_h": 6}, "dims_conf": "historic", "note": "Walls drawn to 6 ft above the rail so the train stays visible."}]},
   "bench": {"ref": ["fittings.bench.material", "fittings.bench.seats"], "types": [
-   {"id": "oak_1973", "name": "Laminated oak bench", "conf": "source", "src": ["twl-bench", "dwell-bench"]}]},
+   {"id": "oak_1973", "name": "Laminated oak bench", "conf": "source", "src": ["twl-bench", "dwell-bench"], "dims": {"len": 8, "seat_h": 1.5, "depth": 1.25, "back_h": 2.9}, "dims_conf": "inferred", "note": "Laminated oak on steel legs; seated four (1973), later six. Drawn only where a source shows one."}]},
   "bin": {"ref": ["fittings.bin.platform"], "types": [
-   {"id": "platform_bin", "name": "Platform trash can", "conf": "source", "src": ["osc-trash"]}]}
- }}
+   {"id": "platform_bin", "name": "Platform trash can", "conf": "source", "src": ["osc-trash"], "dims": {"r": 0.85, "h": 3.1, "pitch": 120, "first": 40}, "dims_conf": "inferred", "note": "Standard on platforms (removed at 39 pilot stations 2011-17, then restored). No published size."}]},
+  "wall_tile": {"types": [
+   {"id": "field_3x6", "name": "White glazed field tile, 3 x 6 in", "era": "1904-", "dims": {"w": 0.5, "h": 0.25}, "dims_conf": "vendor", "note": "The classic subway tile: white, glossy, three by six inches (Heins & LaFarge, IRT 1904).", "src": ["tilebar-subway", "wp-tiles"], "conf": "vendor"},
+   {"id": "ind_band", "name": "IND colour band", "era": "1932-40", "dims": {"rows_local": 2, "rows_express": 3}, "note": "Each IND station has its own band colour with a border; 2 tiles high at locals, 3 at express and transfer stations.", "src": ["wp-tiles"], "conf": "source"}]},
+  "entrance_globe": {"types": [
+   {"id": "green", "name": "Green globe", "era": "1982-", "look": "globe", "dims": {"r": 0.9, "h": 8.6, "post_r": 0.18, "post_h": 8, "gap": 3.2}, "dims_conf": "inferred", "note": "A full-time entrance with a 24-hour booth.", "src": ["wp-stations"], "conf": "source", "color": "#4fae5c"},
+   {"id": "red", "name": "Red globe", "era": "1982-", "look": "globe", "dims": {"r": 0.9, "h": 8.6, "post_r": 0.18, "post_h": 8, "gap": 3.2}, "dims_conf": "inferred", "note": "A part-time or exit-only entrance, or one without a booth.", "src": ["wp-stations"], "conf": "source", "color": "#cf4a3c"},
+   {"id": "half_moon", "name": "Half-moon globe", "era": "2000s-", "look": "globe", "dims": {"r": 0.9, "h": 8.6, "post_r": 0.18, "post_h": 8, "gap": 3.2}, "dims_conf": "inferred", "note": "Coloured top, milky white bottom half for more light.", "src": ["wp-stations"], "conf": "source", "color": "#4fae5c"},
+   {"id": "door_globe", "name": "Globe at a building door", "era": "1982-", "look": "globe", "dims": {"r": 0.7, "h": 7.4, "post_r": 0.15, "post_h": 7}, "dims_conf": "inferred", "note": "One globe on a post where the entrance is inside a building.", "src": ["wp-stations"], "conf": "source", "color": "#4fae5c"}]},
+  "kiosk": {"types": [
+   {"id": "newsstand", "name": "Newsstand", "era": "all", "note": "111 newsstands in 2017 (20 vacant); 54 of 195 storefronts let in 2024. Drawn only where a station source places one.", "src": ["wp-stations"], "conf": "source"}]},
+  "sign": {"ref": ["fittings.sign.headroom_min"], "types": [
+   {"id": "column_name", "name": "Station-name sign on a column", "dims": {"w": 6, "h": 1.1, "bottom": 7.5, "every": 6}, "dims_conf": "standard", "note": "Black band with the station name and route bullets; bottom edge at the 7 ft 6 in clear height.", "src": [], "conf": "standard"}]},
+  "station_house": {"types": [
+   {"id": "glass_pavilion", "name": "Station house", "look": "pavilion", "dims": {"w": 7, "h": 8, "roof_w": 8.4, "roof_t": 0.5}, "dims_conf": "inferred", "note": "Drawn as a small glass pavilion; the real building is not modelled yet.", "src": [], "conf": "inferred"}]}
+ }
+}

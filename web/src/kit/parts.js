@@ -38,30 +38,31 @@ export function columns(points, z0, z1, type, color, run = 'v') {
 }
 
 // ---------- track ----------
-// running rails at standard gauge (4 ft 8.5 in), 6 in tall; ties in a concrete invert, 2 ft apart;
-// top-contact third rail with a wooden cover board, on the side `dir` (estimated per track).
+// running rails at `gauge`, ties `tie_pitch` apart in a concrete invert, a top-contact third rail `third_rail_off`
+// outside the gauge with a wooden cover board, on the side `dir` (estimated per track). Dims: typology track type.
 const RAIL = [[-0.23, 0], [0.23, 0], [0.23, 0.07], [0.04, 0.12], [0.04, 0.36], [0.11, 0.4], [0.11, 0.5], [-0.11, 0.5], [-0.11, 0.4], [-0.04, 0.36], [-0.04, 0.12], [-0.23, 0.07]];
-export function track(t, floor) {
-  const [a, b] = t.range, len = b - a, gauge = 4.708 / 2 + 0.11, top = t.rail;
+export function track(t, { gauge: G, third_rail_off, tie_pitch, tie_len, tie_w, tie_h }) {
+  const [a, b] = t.range, len = b - a, gauge = G / 2 + 0.11, top = t.rail; // rail centre: half gauge + half head
   const at = (d) => t.axis === 'v' ? [t.at + d, a] : [a, t.at + d];
   const pieces = [];
   // invert slab between the platform walls, ties, rails
   for (const d of [-gauge, gauge]) { const [u, v] = at(d); pieces.push([extrude(RAIL, len, t.axis, u, v, top - 0.5), K.railSteel]); }
-  const s3 = (t.dir > 0 ? 1 : -1) * (gauge + 2.2), [u3, v3] = at(s3);
+  const s3 = (t.dir > 0 ? 1 : -1) * (gauge + third_rail_off), [u3, v3] = at(s3);
   pieces.push([extrude([[-0.15, 0], [0.15, 0], [0.15, 0.45], [-0.15, 0.45]], len, t.axis, u3, v3, top - 0.25), K.railSteel]);
   const [uc, vc] = at(s3 + (t.dir > 0 ? 0.15 : -0.15));
   pieces.push([extrude([[-0.45, 0], [0.45, 0], [0.45, 0.08], [-0.45, 0.08]], len, t.axis, uc, vc, top + 0.55), K.cover]);
   const rails = solid(pieces);
-  const tieGeo = shaded(t.axis === 'v' ? boxGeo(-3.6, 3.6, -0.37, 0.37, 0, 0.45) : boxGeo(-0.37, 0.37, -3.6, 3.6, 0, 0.45), K.tie);
-  const n = Math.floor(len / 2), ties = new THREE.InstancedMesh(tieGeo, solidMat(), n), M = new THREE.Matrix4();
-  for (let i = 0; i < n; i++) { const s = a + 1 + i * 2; const [u, v] = t.axis === 'v' ? [t.at, s] : [s, t.at]; ties.setMatrixAt(i, M.makeTranslation(u, top - 0.95, -v)); }
-  return { rails, ties, refs: [{ id: 'gauge', note: 'Standard gauge 4 ft 8.5 in' }] };
+  const L = tie_len / 2, W = tie_w / 2;
+  const tieGeo = shaded(t.axis === 'v' ? boxGeo(-L, L, -W, W, 0, tie_h) : boxGeo(-W, W, -L, L, 0, tie_h), K.tie);
+  const n = Math.floor(len / tie_pitch), ties = new THREE.InstancedMesh(tieGeo, solidMat(), n), M = new THREE.Matrix4();
+  for (let i = 0; i < n; i++) { const s = a + tie_pitch / 2 + i * tie_pitch; const [u, v] = t.axis === 'v' ? [t.at, s] : [s, t.at]; ties.setMatrixAt(i, M.makeTranslation(u, top - 0.5 - tie_h, -v)); }
+  return { rails, ties };
 }
 
 // ---------- platform edge ----------
 // 24 in yellow detectable warning strip (ADA) and a dark rubbing board on the edge face
-export function platformEdge(rect, side, z) {
-  const [u0, v0, u1, v1] = rect, w = 2, rb = 0.35, p = [];
+export function platformEdge(rect, side, z, { w, rub: rb }) {
+  const [u0, v0, u1, v1] = rect, p = [];
   if (side === 'u0') p.push([boxGeo(u0, u0 + w, v0, v1, z, z + 0.05), K.edge], [boxGeo(u0 - 0.08, u0, v0, v1, z - rb, z), K.rub]);
   if (side === 'u1') p.push([boxGeo(u1 - w, u1, v0, v1, z, z + 0.05), K.edge], [boxGeo(u1, u1 + 0.08, v0, v1, z - rb, z), K.rub]);
   if (side === 'v0') p.push([boxGeo(u0, u1, v0, v0 + w, z, z + 0.05), K.edge], [boxGeo(u0, u1, v0 - 0.08, v0, z - rb, z), K.rub]);
@@ -70,17 +71,18 @@ export function platformEdge(rect, side, z) {
 }
 
 // ---------- furniture (positions are artistic; forms follow the MTA wood bench and steel can) ----------
-export function bench(u, v, z, run) {
-  const L = 8, p = [], box = (s0, s1, c0, c1, z0, z1) => run === 'v' ? boxGeo(u + c0, u + c1, v + s0, v + s1, z + z0, z + z1) : boxGeo(u + s0, u + s1, v + c0, v + c1, z + z0, z + z1);
-  for (const s of [-L / 2 + 0.6, L / 2 - 0.6]) p.push([box(s - 0.08, s + 0.08, -0.6, 0.6, 0, 1.45), K.steel]);
-  for (let i = 0; i < 4; i++) p.push([box(-L / 2, L / 2, -0.62 + i * 0.32, -0.38 + i * 0.32, 1.45, 1.55), K.wood]);
-  for (let i = 0; i < 3; i++) p.push([box(-L / 2, L / 2, 0.62, 0.7, 1.85 + i * 0.4, 2.1 + i * 0.4), K.wood]);
-  for (let s = -L / 2 + 2; s < L / 2 - 1; s += 2) p.push([box(s - 0.06, s + 0.06, -0.55, 0.55, 1.55, 2.3), K.steel]);
+export function bench(u, v, z, run, { len: L, seat_h: sh, back_h: bh }) {
+  const p = [], box = (s0, s1, c0, c1, z0, z1) => run === 'v' ? boxGeo(u + c0, u + c1, v + s0, v + s1, z + z0, z + z1) : boxGeo(u + s0, u + s1, v + c0, v + c1, z + z0, z + z1);
+  for (const s of [-L / 2 + 0.6, L / 2 - 0.6]) p.push([box(s - 0.08, s + 0.08, -0.6, 0.6, 0, sh - 0.05), K.steel]);
+  for (let i = 0; i < 4; i++) p.push([box(-L / 2, L / 2, -0.62 + i * 0.32, -0.38 + i * 0.32, sh - 0.05, sh + 0.05), K.wood]);
+  const slat = (bh - sh - 0.35) / 3;
+  for (let i = 0; i < 3; i++) p.push([box(-L / 2, L / 2, 0.62, 0.7, sh + 0.35 + i * slat, sh + 0.6 + i * slat), K.wood]);
+  for (let s = -L / 2 + 2; s < L / 2 - 1; s += 2) p.push([box(s - 0.06, s + 0.06, -0.55, 0.55, sh + 0.05, sh + 0.8), K.steel]); // seat dividers
   return solid(p);
 }
-export function bin(u, v, z) {
-  const c = new THREE.CylinderGeometry(0.85, 0.8, 3.1, 14); c.translate(u, z + 1.55, -v);
-  const lid = new THREE.CylinderGeometry(0.9, 0.9, 0.15, 14); lid.translate(u, z + 3.15, -v);
+export function bin(u, v, z, { r, h }) {
+  const c = new THREE.CylinderGeometry(r, r - 0.05, h, 14); c.translate(u, z + h / 2, -v);
+  const lid = new THREE.CylinderGeometry(r + 0.05, r + 0.05, 0.15, 14); lid.translate(u, z + h + 0.05, -v);
   return solid([[c, K.binGrey], [lid, K.steel]]);
 }
 
@@ -88,7 +90,7 @@ export function bin(u, v, z) {
 // one solid per stair: true 7 in risers and 11 in treads from stairPlan, a sloped soffit under it (no slats),
 // handrails 3 ft over the nosing line on both sides, extending 1 ft past the ends, posts at most 5 ft apart,
 // and a centre rail on stairs wider than 7 ft 4 in (88 in).
-export function stair(r, color) {
+export function stair(r, color, { rail_h: RH, post_max, centre_rail_over }) {
   const { axis, z0, z1 } = r.ramp, [u0, v0, u1, v1] = r.rect;
   const len = axis === 'u' ? u1 - u0 : v1 - v0, wid = axis === 'u' ? v1 - v0 : u1 - u0;
   const plan = stairPlan(z1 - z0, len), H = Math.abs(z1 - z0), rise = H / plan.risers, zLow = Math.min(z0, z1), up = z1 > z0;
@@ -114,8 +116,7 @@ export function stair(r, color) {
     if (i === plan.steps.length - 1 || plan.steps[i + 1].landing) nodes.push([st.a, zt]);
   }
   nodes.push([Math.min(len, last.b + 1), zLow + H]);
-  const rails = [0.3, wid - 0.3]; if (wid > 7.34) rails.push(wid / 2);
-  const RH = 3; // 36 in, within ADA's 34–38 in
+  const rails = [0.3, wid - 0.3]; if (wid > centre_rail_over) rails.push(wid / 2);
   for (const c of rails) {
     const P = (s, z) => axis === 'u' ? [u0 + S(s), v1 - c, z] : [u0 + c, v0 + S(s), z];
     for (let i = 0; i < nodes.length - 1; i++) {
@@ -124,7 +125,7 @@ export function stair(r, color) {
       pieces.push([bar(P(sa, za + RH), P(sb, zb + RH), 0.07), K.handrail]);
     }
     // posts at most 5 ft apart, landing on the tread below
-    const s0 = nodes[0][0], s1 = nodes.at(-1)[0], n = Math.max(1, Math.ceil((s1 - s0) / 5));
+    const s0 = nodes[0][0], s1 = nodes.at(-1)[0], n = Math.max(1, Math.ceil((s1 - s0) / post_max));
     for (let k = 0; k <= n; k++) {
       const s = s0 + (s1 - s0) * k / n, zr = railZ(nodes, s) + RH;
       pieces.push([bar(P(s, zAt(s + 0.3)), P(s, zr), 0.045), K.handrail]);
@@ -164,8 +165,9 @@ export function escalator(r) {
   return { mesh: solid(pieces), body };
 }
 
-// guard rail around an opening: 42 in top rail, mid rail, posts at most 4 ft apart. `sides` [[a, b], ...] in (u, v).
-export function guard(sides, z, color = K.handrail, H = 3.5) {
+// guard rail around an opening at height H (from the stair type), mid rail, posts at most 4 ft apart.
+// `sides` [[a, b], ...] in (u, v).
+export function guard(sides, z, H, color = K.handrail) {
   const p = [];
   for (const [[a0, b0], [a1, b1]] of sides) {
     p.push([bar([a0, b0, z + H], [a1, b1, z + H], 0.07), color], [bar([a0, b0, z + H / 2], [a1, b1, z + H / 2], 0.04), color]);

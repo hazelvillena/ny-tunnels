@@ -48,5 +48,8 @@
   "sas-floors": {"title": "Second Ave. Sagas: granite and porcelain subway floors (2008)", "url": "https://secondavenuesagas.com/2008/01/30/maybe-granite-and-porcelain-arent-the-best-choices-for-a-subway-station-floor", "kind": "press"},
   "mbta-floor-2020": {"title": "MBTA design directive: epoxy terrazzo flooring (2020)", "url": "https://d2pf1bds5l9ll.cloudfront.net/sites/default/files/2020-09/2020-09-18-flooring-surface-design-directive.pdf", "kind": "standard"},
   "cnbc-oculus": {"title": "CNBC: million-dollar marble at Ground Zero (2016)", "url": "https://www.cnbc.com/2016/09/02/million-dollar-marble-at-ground-zero-an-oculus-is-born.html", "kind": "press"},
-  "lpc-1096": {"title": "NYC Landmarks Preservation Commission: IRT subway interiors (LP-1096)", "url": "https://s-media.nyc.gov/agencies/lpc/lp/1096.pdf", "kind": "history"}
+  "lpc-1096": {"title": "NYC Landmarks Preservation Commission: IRT subway interiors (LP-1096)", "url": "https://s-media.nyc.gov/agencies/lpc/lp/1096.pdf", "kind": "history"},
+  "wp-stations": {"title": "Wikipedia: New York City Subway stations", "url": "https://en.wikipedia.org/wiki/New_York_City_Subway_stations", "kind": "encyclopedia"},
+  "wp-tiles": {"title": "Wikipedia: New York City Subway tiles", "url": "https://en.wikipedia.org/wiki/New_York_City_Subway_tiles", "kind": "encyclopedia"},
+  "tilebar-subway": {"title": "TileBar: what is subway tile, a brief history", "url": "https://www.tilebar.com/learn/what-is-subway-tile-a-brief-history/", "kind": "vendor"}
 }

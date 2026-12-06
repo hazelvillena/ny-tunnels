@@ -1,9 +1,9 @@
 // Landing pins for drawn complexes: an outlined ring on the map that opens a preview card on hover,
 // focus or first tap (hovercard pattern: short open delay, the card stays open while you're on it).
 import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
+import { esc } from '../core/html.js';
 
 const OPEN_MS = 120, CLOSE_MS = 260;
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 export function createPin({ pos, name, short, routes, facts, img, onOpen }) {
   const pin = document.createElement('button');

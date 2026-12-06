@@ -1,6 +1,7 @@
 // Walkable station complex: spec → drawing + nav, player, camera follow, cutaways, fog, HUD, mock presence.
 import * as THREE from 'three';
 import { T } from './theme.js';
+import { esc } from './core/html.js';
 import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { buildNav } from './nav/navmesh.js';
 import { createMover } from './nav/move.js';
@@ -13,7 +14,6 @@ import { buildSection, ACCENT } from './station/section.js';
 import { lookFor } from './people/sprites.js';
 
 const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const OUCH = ['oof!', 'watch it!', 'hey!', 'excuse YOU', 'ow', 'rude.'];
 
 export async function createComplex(url, { scene, camera, rig, renderer, input, bubble }) {
@@ -372,12 +372,21 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     const room = nav.byId.get(o.userData.room || part?.id);
     const shell = spec.shells.find(s2 => s2.id === part?.id);
     const line = spec.lines[room?.line || shell?.line];
-    const facts = [];
+    // a typed fitting (bin, sign, gate...) answers as itself, then says where it is
+    if (info !== part?.info && info.facts) {
+      const where = room && room.kind !== 'street' ? room.name : line?.name;
+      return { title: info.t, cls: info.cls || 'estimated', text: info.s, refs: info.refs || [], facts: [...info.facts, ...(where ? [['In', where]] : [])], room: room?.kind === 'street' ? null : room, line, part };
+    }
+    const facts = [...(info.facts || [])];
+    // the room's own types (floor finish, stair or escalator) add a fact and their sources
+    const types = [room?.floor && ['Floor finish', spec.types.floor[room.floor]], room?.type && ['Type', spec.types[room.type[0]][room.type[1]]]].filter(Boolean);
     if (room && !room.ramp && room.kind !== 'street') facts.push(['Floor', `${-room.z} ft below street`]);
+    for (const [k, t] of types) facts.push([k, t.name]);
     if (room?.ramp) facts.push(['Runs', `${-Math.max(room.ramp.z0, room.ramp.z1)} to ${-Math.min(room.ramp.z0, room.ramp.z1)} ft below street`]);
     if (room) { const [a, b, c, d] = room.rect; facts.push(['Size', `${Math.round(Math.max(c - a, d - b))} × ${Math.round(Math.min(c - a, d - b))} ft (drawn)`]); }
     if (line && line.routes?.length) { facts.push(['Lines', line.routes.join(' ')]); facts.push(['Layout', line.layout]); facts.push(['Opened', String(line.opened)]); if (line.car) facts.push(['Cars', line.car]); }
-    return { title: room && room.kind !== 'street' ? room.name : info.t, cls: info.cls || 'estimated', text: info.s, refs: info.refs || [], facts, room: room?.kind === 'street' ? null : room, line, part };
+    const refs = [...new Map([...(info.refs || []), ...types.flatMap(([, t]) => t.src)].map(r => [r.id || r.url || r.note, r])).values()];
+    return { title: room && room.kind !== 'street' ? room.name : info.t, cls: info.cls || 'estimated', text: info.s, refs, facts, room: room?.kind === 'street' ? null : room, line, part };
   }
   let selected = null;
   function select(part) {

@@ -1,9 +1,11 @@
-// Wall finishes as repeating canvas textures, one 15 ft bay wide. `plat` is the platform height above the wall foot.
+// Wall finishes as repeating canvas textures, one bay wide. `plat` is the platform height above the wall foot.
 import { canvasTex, P } from '../ink.js';
 
 const PX = 32; // pixels per foot (crisp tablets at close zoom)
-// 3 x 6 in glazed subway tile, running bond, thin grout
-const tile = (g, W, H, color = '#f1eee6', line = '#d9d3c4', h = 0.25 * PX, w = 0.5 * PX) => {
+export const BAY = 15; // ft: one texture repeat, pilaster to pilaster (LPC LP-1096)
+// glazed field tile in running bond, thin grout; `grid` {w, h} ft is the wall_tile type of the texture being drawn
+let grid = null;
+const tile = (g, W, H, color = '#f1eee6', line = '#d9d3c4', h = grid.h * PX, w = grid.w * PX) => {
   g.fillStyle = color; g.fillRect(0, 0, W, H);
   g.strokeStyle = line; g.lineWidth = 0.8;
   for (let y = H, r = 0; y > 0; y -= h, r++) {
@@ -131,11 +133,14 @@ const FINISH = {
 
 const cache = new Map();
 // name: the station name the finish lettering shows (from the layout), never a constant of the finish
-export function finishTexture(id, heightFt, platFt = 0, name = '') {
-  const key = `${id}|${heightFt.toFixed(1)}|${platFt.toFixed(1)}|${name}`;
+// tileDims: the finish's field tile {w, h} ft, or null for finishes without tile
+export function finishTexture(id, tileDims, heightFt, platFt = 0, name = '') {
+  const key = `${id}|${tileDims ? `${tileDims.w}x${tileDims.h}` : '-'}|${heightFt.toFixed(1)}|${platFt.toFixed(1)}|${name}`;
   if (!cache.has(key)) {
-    const draw = FINISH[id] || FINISH.concrete;
-    cache.set(key, canvasTex(15 * PX, Math.max(8, Math.round(heightFt * PX)), (g, W, H) => draw(g, W, H, platFt * PX, name)));
+    const draw = FINISH[id];
+    if (!draw) throw new Error(`no drawing for wall finish "${id}" in finishes.js`);
+    grid = tileDims;
+    cache.set(key, canvasTex(BAY * PX, Math.max(8, Math.round(heightFt * PX)), (g, W, H) => draw(g, W, H, platFt * PX, name)));
   }
   return cache.get(key);
 }

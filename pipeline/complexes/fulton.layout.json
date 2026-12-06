@@ -118,6 +118,7 @@
    "street": "Broadway",
    "layout": "2 tracks, 2 side platforms",
    "finish": "lex-1905",
+   "column": "doric_cast_iron",
    "car": "R142",
    "color": "#00933C",
    "station": "Fulton St",

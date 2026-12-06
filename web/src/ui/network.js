@@ -1,7 +1,7 @@
 // The network skeleton: every route and stop in plain 2D, with what's drawn in detail marked.
+import { esc } from '../core/html.js';
 // x east, y north, ft (system.json). Drag to pan, wheel or pinch to zoom, tap a stop for its status.
 const NS = 'http://www.w3.org/2000/svg';
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 export function buildNetwork(el, data, { mapped, complexes, colorFor, onOpen }) {
   const st = data.stations, drawn = st.filter(s => mapped[s.id]);

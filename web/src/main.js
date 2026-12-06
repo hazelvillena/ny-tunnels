@@ -1,6 +1,7 @@
 // NY Tunnels prototype: city map, walkable Fulton complex, ride mode, train library, sources.
 import * as THREE from 'three';
-import { T } from './theme.js';
+import { T, DARK_TEXT } from './theme.js';
+import { esc, classLabel } from './core/html.js';
 import { createRig } from './core/camera.js';
 import { createHalftone } from './render/halftone.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
@@ -19,8 +20,6 @@ import { CARS, DIV, TRAIN_SOURCES } from './trains.js';
 import { buildNetwork } from './ui/network.js';
 
 const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const DARK_TEXT = new Set(['N', 'Q', 'R', 'W']);
 
 // ---------- renderer ----------
 const stage = $('stage');
@@ -226,7 +225,6 @@ $('t-truth').addEventListener('click', e => {
 let labelsOn = true;
 
 // ---------- info cards ----------
-const CLS = { sourced: 'Sourced', derived: 'Derived', estimated: 'Estimated', artistic: 'Artistic', documented: 'Sourced', default: 'Estimated' };
 function srcLinks(ids) {
   return ids.filter(id => SRC[id]).map(id => `<a href="${esc(SRC[id].url)}" target="_blank" rel="noopener">${esc(SRC[id].t)}</a>`).join(' · ');
 }
@@ -247,7 +245,7 @@ function stationCard(s) {
   const status = MAPPED[s.id] ? 'Drawn in detail' : IN_PROGRESS.has(s.id) ? 'In progress' : 'Not mapped in detail yet';
   showCard(`<b>${esc(s.name)}</b> ${chips}<br>
     <span>${esc(s.line)} · ${esc(s.structure)} · ${esc(status)}</span><br>
-    Depth ${depthTxt}<span class="cls ${cls}">${CLS[cls]}</span><br><span>${why}${docLink}</span><br>
+    Depth ${depthTxt}<span class="cls ${cls}">${classLabel(cls)}</span><br><span>${why}${docLink}</span><br>
     <span style="color:var(--quiet)">Position: MTA GTFS stop ${esc(s.id)} · structure: MTA Stations.</span><br>${srcLinks(['mta-gtfs', 'mta-stations'])}`);
 }
 function refLinks(refs) {
@@ -256,7 +254,7 @@ function refLinks(refs) {
 }
 function infoCard(info) {
   const refs = info.refs ? refLinks(info.refs) : info.src && info.src.length ? srcLinks(info.src) : '';
-  showCard(`<b>${esc(info.t)}</b><span class="cls ${info.cls}">${CLS[info.cls]}</span><div>${esc(info.s)}</div>${refs ? '<div>' + refs + '</div>' : ''}`);
+  showCard(`<b>${esc(info.t)}</b><span class="cls ${info.cls}">${classLabel(info.cls)}</span><div>${esc(info.s)}</div>${refs ? '<div>' + refs + '</div>' : ''}`);
 }
 
 // ---------- picking: stations (city), elements + walking (chunk) ----------
