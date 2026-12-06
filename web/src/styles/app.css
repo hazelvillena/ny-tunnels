@@ -135,6 +135,28 @@ body:not([data-view=walk]) #minimap{display:none}
 #lib .car h3{font:800 20px var(--font);margin:0 0 4px}
 #lib .car dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:6px 0}
 #lib .car dt{color:var(--quiet)}#lib .car dd{margin:0;font-weight:600}
+#net{position:fixed;inset:0;display:none;grid-template-rows:auto 1fr;background:var(--bg-pattern),var(--bg);z-index:20;padding:var(--s4) max(3vw,12px) 12px}
+#net h2{font:800 clamp(24px,3.4vw,34px)/1.05 var(--font);margin:0 56px 4px 0}
+#net .sub{color:var(--quiet);max-width:80ch;margin:0 0 6px;font:var(--t-m)/1.4 var(--font-n)}
+#net .key{display:flex;flex-wrap:wrap;gap:4px 16px;list-style:none;padding:0;margin:0 0 8px;font:600 var(--t-s) var(--font-n)}
+#net .key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1.5px solid var(--ink)}
+#net .k-drawn{background:var(--accent);border-color:var(--ink)}#net .k-doc{background:var(--ink)}#net .k-est{background:var(--surface-2)}
+#net .x{right:10px;top:10px;min-width:44px;min-height:44px;border:var(--bw) solid var(--ink);background:var(--surface);font-size:18px}
+#net svg{width:100%;height:100%;border:var(--bw) solid var(--ink);background:var(--surface-2);touch-action:none;cursor:grab;user-select:none}
+#net .land path{fill:var(--surface);stroke:var(--quiet);stroke-width:calc(var(--k)*1px);opacity:.8}
+#net .routes path{fill:none;stroke-width:calc(var(--k)*2.5px);stroke-linejoin:round;stroke-linecap:round}
+#net .stops circle{r:calc(var(--k)*3px);fill:var(--surface-2);stroke:var(--ink);stroke-width:calc(var(--k)*1.2px);cursor:pointer}
+#net .stops .doc{fill:var(--ink)}
+#net .stops .drawn{r:calc(var(--k)*6px);fill:var(--accent);stroke-width:calc(var(--k)*2px)}
+#net svg[data-near="2"] .stops circle{r:calc(var(--k)*5px)}
+#net .names text{font:600 calc(var(--k)*9px) var(--font-n);fill:var(--ink);transform:translate(calc(var(--k)*7px),calc(var(--k)*3px));paint-order:stroke;stroke:var(--surface-2);stroke-width:calc(var(--k)*3px);pointer-events:none}
+#net svg[data-near="2"] .names text{font-size:calc(var(--k)*11px)}
+#net .names .drawn{font-weight:800}
+#net .names .cx{font:800 calc(var(--k)*14px) var(--font)}
+#net .zoom{position:absolute;right:calc(max(3vw,12px) + 10px);bottom:22px;flex-direction:column}
+#net .zoom button{border-right:0;border-bottom:1px solid var(--ink)}#net .zoom button:last-child{border-bottom:0}
+#net .pop{position:absolute;left:calc(max(3vw,12px) + 10px);bottom:22px;padding:10px 44px 10px 12px;max-width:300px;font:var(--t-m)/1.45 var(--font-n);display:grid;gap:4px}
+#net .pop .btn{justify-self:start;margin-top:4px}
 #lib .foot{margin-top:20px;font:var(--t-m) var(--font-n);color:var(--quiet)}
 
 /* ---- overlays ---- */

@@ -16,6 +16,7 @@ import { DT, MAX_STEPS } from './core/loop.js';
 import { buildCity, ROUTE_ALIAS, MAPPED, IN_PROGRESS } from './city.js';
 import { SRC } from './sources.js';
 import { CARS, DIV, TRAIN_SOURCES } from './trains.js';
+import { buildNetwork } from './ui/network.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -55,6 +56,8 @@ const colorFor = name => {
   const r = data.routes.find(r => (ROUTE_ALIAS[r.id] || r.id) === name || r.name === name);
   return name === 'SIR' ? '#08179C' : name === 'S' ? '#808183' : r ? r.color : '#808183';
 };
+
+const net = buildNetwork(document.getElementById('net'), data, { mapped: MAPPED, complexes: registry.complexes, colorFor, onOpen: () => { net.close(); go('fulton'); } });
 
 // ---------- Fulton complex, placed at its real spot ----------
 const input = createInput(window);
@@ -171,6 +174,7 @@ const CITY_TARGET = new THREE.Vector3(12000, 0, -1000); // centres the five boro
 const CITY_SPAN = () => 100000 * (innerWidth < innerHeight ? 1.5 : 1);
 
 function go(m) {
+  if (m === 'network') { net.open(); return; }
   if (m === 'trains') { openLibrary(); return; }
   if (m === 'sources') { openSources(); return; }
   mode = m;
@@ -573,7 +577,7 @@ function buildLibrary(lib) {
     <p class="foot">Sources: ${srcLinks(TRAIN_SOURCES)}. Car bodies are drawn simplified from published dimensions, not traced from drawings.</p>`;
   lib.querySelector('.x').addEventListener('click', () => { lib.style.display = 'none'; });
 }
-onKey('back', () => { ui.close(); $('lib').style.display = 'none'; $('drawer').style.display = 'none'; $('card').style.display = 'none'; $('help').hidden = true; });
+onKey('back', () => { ui.close(); net.close(); $('lib').style.display = 'none'; $('drawer').style.display = 'none'; $('card').style.display = 'none'; $('help').hidden = true; });
 
 // ---------- frame loop ----------
 let last = performance.now(), acc = 0;
@@ -617,6 +621,7 @@ setCamera(CITY_TARGET, CITY_DIR, CITY_SPAN());
 const start = (location.hash || '#map').slice(1);
 go(['map', 'fulton', 'ride'].includes(start) ? start : 'map');
 
+if (start === 'network') net.open();
 if (start === 'trains') openLibrary();
 if (start === 'sources') openSources();
 requestAnimationFrame(frame);
