@@ -1,24 +1,47 @@
 # NY Tunnels
 
-An inked isometric map of everything under New York, at true depth. Walk through station complexes; every element says whether it is sourced, derived, estimated or artistic.
+**What's under New York, drawn at true depth.**
+An inked, isometric atlas of the subway, built from public data. You can cut through it, read it, and walk it.
+
+![The Fulton St and World Trade Center complex in axonometric](docs/img/hero.webp)
+
+> **In progress.** One complex is drawn in full: Fulton St and the World Trade Center (7 subway stations and PATH). The rest of the city is mapped at estimated depth.
+
+## What you can do
+
+- **See it four ways.** Axon, Section, Plan and Walk are four drawings of the same model.
+- **Cut through the ground.** Drag the cut from the street down to the deepest tunnel.
+- **Walk it.** Use WASD or tap a floor to walk from the 4/5 through the Dey St passage and the Oculus to PATH.
+- **Check every line.** Each object is marked *sourced*, *derived*, *estimated* or *artistic*. Truth mode shows which is which.
+
+![A section cut along Fulton St, from the street down past the rock line](docs/img/section.webp)
 
 ## Run
 
 ```sh
 cd web && npm install
-npm run dev     # local app
-npm test        # unit tests
+npm run dev      # app at localhost:5173
+npm test         # nav, input and data tests
+npm run build    # static site in web/dist
 ```
 
-Rebuild data: `python3 pipeline/build_system.py <raw> web/public/data/system.json` and `python3 pipeline/build_complex.py fulton web/public/data/system.json web/public/data/complexes/fulton.json`.
+Rebuild the complex after you edit its layout:
 
-## Layout
+```sh
+python3 pipeline/build_complex.py fulton web/public/data/system.json web/public/data/complexes/fulton.json
+```
+
+## How it's built
 
 | Path | What |
 |---|---|
-| `web/` | App (Three.js + Vite) |
-| `pipeline/` | Data builds (Python) |
-| `docs/` | Design docs and ADRs |
-| `.planning/` | Roadmap and status |
+| `web/` | Three.js + Vite app, static |
+| `pipeline/` | Python builds from MTA, Wikipedia and OSM data |
+| `docs/` | Architecture, interaction, visual language, [ADRs](docs/adr/) |
 
-Data: ODbL. Sources: `data/sources.yaml` and the in-app Sources panel.
+## Data
+
+- **Sources:** MTA GTFS, MTA Stations and Entrances (NY Open Data), Wikipedia station articles (cited per object), OpenStreetMap.
+- **Licence:** ODbL.
+- **Where to look:** sources are listed in the in-app Sources panel and in [data and provenance](docs/data-and-provenance.md).
+- **Estimates:** depths are estimates unless a record says otherwise.

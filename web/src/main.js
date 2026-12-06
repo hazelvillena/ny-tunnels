@@ -156,7 +156,7 @@ function go(m) {
   mode = m;
   document.body.className = document.body.className.replace(/mode-\w+/, '') + ' mode-' + m;
   document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
-  $('hud').hidden = m !== 'fulton'; $('emotes').hidden = m !== 'fulton'; $('ridebox').hidden = m !== 'ride';
+  $('hud').hidden = m !== 'fulton'; $('cut').hidden = m !== 'fulton'; $('emotes').hidden = m !== 'fulton'; $('ridebox').hidden = m !== 'ride';
   $('card').style.display = 'none';
   if (m !== 'fulton') { fx.clearClip(); ui.close(); delete document.body.dataset.view; }
   if (m === 'map') {
@@ -300,7 +300,20 @@ function stepBubbles() {
 $('e-yell').addEventListener('click', () => fx.yell());
 $('e-toss').addEventListener('click', () => fx.toss());
 $('e-check').addEventListener('click', () => fx.shoulderCheck());
-const ui = createStationUI(fx, { refLinks: r => refLinks(r) });
+const ui = createStationUI(fx, { refLinks: r => refLinks(r), onView: () => showCut() });
+// height cut slider
+const cutR = $('cut-r'), cutV = $('cut-v');
+cutR.max = -fx.deepest; // slider value is depth in ft
+const snaps = [0, ...fx.levels.map(z => z + 6)];
+function showCut() { const z = fx.cutZ; cutR.value = z === null ? 0 : -z; cutV.textContent = z === null ? 'street' : `${Math.round(-z)} ft`; }
+cutR.addEventListener('input', () => {
+  let z = -Number(cutR.value);
+  const near = snaps.find(s => Math.abs(s - z) <= 1.5); // settle on platform cuts
+  if (near !== undefined) z = near;
+  if (fx.nav.rooms.some(r => r.z !== undefined && Math.abs(r.z - z) < 0.6)) z += 1; // never cut exactly through a floor
+  if (fx.view === 'walk' || fx.view === 'section') ui.showView('axon');
+  fx.setCut(z); showCut();
+});
 $('strip').addEventListener('click', e => {
   const row = e.target.closest('g[data-z]');
   const b = e.currentTarget.getBoundingClientRect(), y = e.clientY - b.top;
@@ -308,7 +321,7 @@ $('strip').addEventListener('click', e => {
   const lv = [0, ...[...new Set(fx.nav.rooms.filter(r => r.kind === 'platform').map(r => r.z))]];
   const best = lv.reduce((a, c) => Math.abs(c - z) < Math.abs(a - z) ? c : a);
   if (fx.view === 'walk' || fx.view === 'section') { fx.setView('axon'); ui.showView('axon'); }
-  fx.setLevel(best === 0 ? null : best);
+  fx.setLevel(best === 0 ? null : best); showCut();
 });
 onKey('v1', () => { if (mode === 'fulton') { fx.setView('axon'); ui.showView('axon'); } });
 onKey('v2', () => { if (mode === 'fulton') { fx.setView('section'); ui.showView('section'); } });

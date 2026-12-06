@@ -53,6 +53,11 @@
 <div id="tip" hidden></div>
 <div id="coach" hidden role="dialog" aria-label="Quick tour"></div>
 <div id="intro" class="panel" hidden role="dialog" aria-label="Welcome"><h1>The subway, at true depth</h1><p>An inked, isometric drawing of what's under New York, built from public records. Every line says whether it's sourced or estimated.</p><div class="acts"><button class="pri" id="intro-go">Open the Fulton St complex</button><button id="intro-map">Look at the whole map</button></div></div>
+<div id="cut" class="panel" hidden>
+  <label for="cut-r">Cut</label>
+  <input id="cut-r" type="range" min="0" max="80" step="1" value="0" aria-label="Cut the drawing at a height below the street">
+  <output id="cut-v" for="cut-r">street</output>
+</div>
 <div id="hud" hidden>
   <div id="where" class="panel"></div>
   <div id="maps" class="panel"><svg id="strip" width="142" height="270" role="img" aria-label="Depth of every platform level and where you are"></svg><canvas id="minimap" width="220" height="150" aria-label="Plan of the complex"></canvas></div>

@@ -212,7 +212,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       }
       out += '</g>';
     }
-    out += `<path id="you-mark" d="M0 0 l8 -5 v10 z" fill="${T.yellow}" stroke="${T.ink}" stroke-width="1"/>`;
+    out += `<line id="cut-mark" x1="20" x2="138" stroke="${T.accent}" stroke-width="1.5" stroke-dasharray="4 2" visibility="hidden"/><path id="you-mark" d="M0 0 l8 -5 v10 z" fill="${T.yellow}" stroke="${T.ink}" stroke-width="1"/>`;
     $('strip').innerHTML = out;
   }
   drawStrip();
@@ -225,6 +225,8 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       $('where').innerHTML = `<span class="crumb">${esc(spec.name)} ›</span> <b>${esc(r.name)}</b> ${z > -0.5 ? '' : `<span class="depth">${Math.round(-z)} ft down</span>`} <span class="disc">${found} of ${nav.rooms.length} places found</span>`;
     }
     $('you-mark')?.setAttribute('transform', `translate(130 ${sy(z)})`);
+    const cm = $('cut-mark');
+    if (cm) { const on = cutZ !== null && view !== 'walk' && view !== 'section'; cm.setAttribute('visibility', on ? 'visible' : 'hidden'); if (on) { cm.setAttribute('y1', sy(cutZ)); cm.setAttribute('y2', sy(cutZ)); } }
     if (view === 'walk') minimap(z);
   }
   const mm = $('minimap'), g2 = mm.getContext('2d');
@@ -334,6 +336,9 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     applyClip();
   }
   function setLevel(z) { cutZ = z === null ? null : z + 6; if (view === 'walk' || view === 'section') setView('axon'); else applyClip(); }
+  // cut at any height (ft, negative = below street); at street level nothing is cut
+  function setCut(z) { cutZ = z > -1 ? null : z; if (view === 'walk' || view === 'section') setView('axon'); else applyClip(); }
+  const deepest = Math.floor(Math.min(...spec.shells.map(s => s.floor), ...nav.rooms.map(r => r.z ?? 0)) - 2);
   // label collision: keep the most important label where two overlap
   const tmpV = new THREE.Vector3();
   let panels = [], panelsAt = -1e9;
@@ -380,7 +385,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   return {
     spec, nav, root, you: cx.you, fog, bounds,
     setView, setLevel, describe, select, boxOf, applyClip,
-    get view() { return view; }, get cutZ() { return cutZ; }, sec,
+    get view() { return view; }, get cutZ() { return cutZ; }, sec, setCut, deepest, levels,
     clearClip() { renderer.clippingPlanes = []; },
     walkHere(room) { const r = nav.byId.get(room.id); const u = (r.rect[0] + r.rect[2]) / 2, v = (r.rect[1] + r.rect[3]) / 2; me.teleport(u, v, r.id); Object.assign(prev, { u, v, z: me.state.z }); fog.visit(r.id); lastRoom = r.id; setView('walk'); },
     sectionAt(room, axis) { const r = room.rect; setView('section', { axis, at: axis === 'v' ? (r[1] + r[3]) / 2 : (r[0] + r[2]) / 2, focus: axis === 'v' ? (r[0] + r[2]) / 2 : (r[1] + r[3]) / 2 }); },

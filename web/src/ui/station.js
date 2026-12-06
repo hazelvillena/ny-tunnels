@@ -62,19 +62,19 @@ export function createStationUI(fx, { refLinks, onView }) {
     tip.style.left = `${x + 14}px`; tip.style.top = `${y + 14}px`; tip.hidden = false;
   }
 
-  // onboarding: four short steps, once
+  // onboarding: four short steps, once (v2: the cut slider)
   const STEPS = [
     ['views', 'Four drawings of one place', 'Axon to see it all, Section to cut through the ground, Plan for one level, Walk to go inside.'],
-    ['strip', 'Every level, at true depth', 'Click a level to cut the drawing there. The marker shows where you are.'],
+    ['cut', 'Cut through the ground', 'Drag down from the street to the deepest tunnel. It settles on each platform level.'],
     ['stage', 'Click anything', 'You’ll see what it is, how deep it is and where the data comes from. Double-click to zoom to it.'],
     ['t-truth', 'What’s real?', 'Truth mode dashes everything we estimated and fades what we added for atmosphere.'],
   ];
   function onboard(force = false) {
-    if (!force && localStorage.getItem('nyt-onboarded')) return;
+    if (!force && localStorage.getItem('nyt-onboarded-2')) return;
     let i = 0;
     const box = $('coach');
     const show = () => {
-      if (i >= STEPS.length) { box.hidden = true; document.querySelectorAll('.spot').forEach(e => e.classList.remove('spot')); localStorage.setItem('nyt-onboarded', '1'); return; }
+      if (i >= STEPS.length) { box.hidden = true; document.querySelectorAll('.spot').forEach(e => e.classList.remove('spot')); localStorage.setItem('nyt-onboarded-2', '1'); return; }
       const [id, h, t] = STEPS[i];
       document.querySelectorAll('.spot').forEach(e => e.classList.remove('spot'));
       const el = $(id); if (id !== 'stage') el?.classList.add('spot');
