@@ -12,6 +12,12 @@ It should read like an infographic, move like a game and reward close study like
 
 Depth exaggeration eases from ×15 (city) to ×1 (room). A breadcrumb shows where you are.
 
+## Landing
+
+The map stays quiet: borough names, full-colour lines and a red ring on each drawn complex. Hover (or focus, or a first tap on phones) opens a preview card after 120 ms: a drawing, the route bullets, stations, depth and a Go down button. The card stays while the pointer is on it and closes 260 ms after you leave. Clicking the ring or the button flies you down.
+
+Long moves fly like a map (van Wijk and Nuij's zoom-pan path, as in d3.interpolateZoom): out a little, across, then in, so you never lose your place. The land veil fades as you sink toward the complex.
+
 ## Four drawings
 
 | Drawing | Shows | Use |
@@ -48,7 +54,11 @@ Rooms you visit are known. Rooms next to them are glimpsed. The rest stay faint.
 
 ## Reading
 
-Hover for a label. Click for the source card. Truth mode dashes estimates and fades artistic elements. The depth strip shows every platform level and where you are.
+Hover shows a tooltip and re-inks the part under the pointer in red, so you know what a click will pick. Click for the source card. Truth mode dashes estimates and fades artistic elements. The depth strip shows every platform level and where you are.
+
+## Turning and zooming
+
+Buttons on the right: zoom in, zoom out, turn left, turn right, fit. Axon, Plan and Walk turn in 90° steps. Section can't turn because it looks square-on at the cut; the turn buttons grey out and say so, and you change the view by picking another cut line.
 
 ## Controls
 
@@ -59,10 +69,11 @@ Hover for a label. Click for the source card. Truth mode dashes estimates and fa
 | Shift | Run |
 | Q / R | Rotate 90° |
 | + / − | Zoom |
+| F | Fit the drawing |
 | C | Shoulder-check |
 | Y / X | Yell / toss trash |
 | T / L | Truth mode / labels |
 | M | City map |
 | ? | Help |
 
-Phone: tap to walk, pinch to zoom. Reduced motion turns off camera flights.
+Phone: tap to walk, pinch to zoom, three fingers to turn. Reduced motion turns off camera flights and the pin pulse.

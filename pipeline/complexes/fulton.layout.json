@@ -11,7 +11,7 @@
     -40,
     -420,
     40,
-    580
+    1600
    ]
   },
   {
@@ -65,7 +65,7 @@
     -460,
     -420,
     -376,
-    1000
+    1600
    ]
   },
   {
@@ -92,7 +92,16 @@
     -940,
     -420,
     -874,
-    1000
+    1600
+   ]
+  },
+  {
+   "name": "Park Pl",
+   "rect": [
+    -600,
+    925,
+    -40,
+    960
    ]
   }
  ],
@@ -183,7 +192,7 @@
    "opened": 2018,
    "street": "Greenwich St",
    "layout": "2 tracks, 2 side platforms, about 20 ft down",
-   "finish": "fulton-center",
+   "finish": "wtc-chorus",
    "car": "R62A",
    "color": "#EE352E"
   },
@@ -195,8 +204,8 @@
    "stop": "E01",
    "opened": 1932,
    "street": "Church St",
-   "layout": "terminal: 2 tracks, 1 island platform (600 ft trains)",
-   "finish": "ind-1933",
+   "layout": "terminal island of Chambers St\u2013WTC (600 ft trains)",
+   "finish": "ind-wtc-local",
    "car": "R160",
    "color": "#0039A6"
   },
@@ -216,6 +225,34 @@
    "opened": 2016,
    "finish": "fulton-center",
    "color": "#8a8f94"
+  },
+  "ac2": {
+   "name": "A C",
+   "routes": [
+    "A",
+    "C"
+   ],
+   "stop": "A36",
+   "opened": 1932,
+   "street": "Church St",
+   "layout": "through island of Chambers St\u2013WTC (600 ft trains)",
+   "finish": "ind-chambers",
+   "car": "R211A",
+   "color": "#0039A6"
+  },
+  "pp": {
+   "name": "2 3",
+   "routes": [
+    "2",
+    "3"
+   ],
+   "stop": "228",
+   "opened": 1918,
+   "street": "Park Pl",
+   "layout": "2 tracks, 1 island platform, 525 ft",
+   "finish": "irt-park-place",
+   "car": "R142",
+   "color": "#EE352E"
   }
  },
  "src": {
@@ -254,6 +291,11 @@
   },
   "wiki-e": {
    "id": "wiki-e",
+   "class": "sourced",
+   "url": "https://en.wikipedia.org/wiki/World_Trade_Center_station_(IND_Eighth_Avenue_Line)"
+  },
+  "wiki-pp": {
+   "id": "wiki-pp",
    "class": "sourced",
    "url": "https://en.wikipedia.org/wiki/World_Trade_Center_station_(IND_Eighth_Avenue_Line)"
   }
@@ -377,7 +419,7 @@
    ],
    "floor": -25.5,
    "ceil": -8,
-   "finish": "fulton-center",
+   "finish": "wtc-chorus",
    "src": [
     "wiki-wtc1",
     "gtfs",
@@ -405,16 +447,52 @@
    "id": "e-box",
    "line": "e",
    "rect": [
-    -490,
-    360,
-    -440,
-    960
+    -500,
+    450,
+    -452,
+    1050
    ],
    "floor": -45.5,
    "ceil": -28,
-   "finish": "ind-1933",
+   "finish": "ind-wtc-local",
    "src": [
     "wiki-e",
+    "gtfs",
+    "est"
+   ]
+  },
+  {
+   "id": "ac2-box",
+   "line": "ac2",
+   "rect": [
+    -452,
+    900,
+    -404,
+    1500
+   ],
+   "floor": -45.5,
+   "ceil": -28,
+   "finish": "ind-chambers",
+   "src": [
+    "wiki-e",
+    "gtfs",
+    "est"
+   ]
+  },
+  {
+   "id": "pp-box",
+   "line": "pp",
+   "rect": [
+    -584,
+    915,
+    -59,
+    969
+   ],
+   "floor": -25.5,
+   "ceil": -8,
+   "finish": "irt-park-place",
+   "src": [
+    "wiki-pp",
     "gtfs",
     "est"
    ]
@@ -429,7 +507,7 @@
     -1180,
     -420,
     1000,
-    1000
+    1600
    ],
    "z": 0,
    "src": [
@@ -1378,10 +1456,10 @@
    "line": "e",
    "kind": "platform",
    "rect": [
-    -475,
-    360,
-    -455,
-    960
+    -486,
+    450,
+    -466,
+    1050
    ],
    "z": -40,
    "edge": [
@@ -1404,7 +1482,7 @@
     -520,
     176,
     -500,
-    330
+    445
    ],
    "z": -46,
    "ceil": 9,
@@ -1422,9 +1500,9 @@
    "kind": "passage",
    "rect": [
     -520,
-    330,
-    -455,
-    345
+    430,
+    -470,
+    445
    ],
    "z": -46,
    "ceil": 9,
@@ -1440,15 +1518,179 @@
    "line": "e",
    "kind": "stair",
    "rect": [
-    -470,
-    345,
-    -460,
-    375
+    -480,
+    445,
+    -474,
+    475
    ],
    "ramp": {
     "axis": "v",
     "z0": -46,
     "z1": -40
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "ac2-p",
+   "name": "A C island platform (Chambers St)",
+   "line": "ac2",
+   "kind": "platform",
+   "rect": [
+    -438,
+    900,
+    -418,
+    1500
+   ],
+   "z": -40,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "note": "Through platform of Chambers St\u2013WTC; express band in Concord Violet, CHAMBERS in white on black",
+   "src": [
+    "wiki-e",
+    "gtfs",
+    "est"
+   ]
+  },
+  {
+   "id": "ind-mz",
+   "name": "Chambers St\u2013WTC mezzanine",
+   "line": "hub",
+   "kind": "mezzanine",
+   "rect": [
+    -505,
+    1000,
+    -372,
+    1050
+   ],
+   "z": -24,
+   "ceil": 9,
+   "shell": true,
+   "note": "Links the E, the A C and Park Place",
+   "src": [
+    "wiki-e",
+    "est"
+   ]
+  },
+  {
+   "id": "ind-mz-e",
+   "name": "Stair to the E",
+   "line": "e",
+   "kind": "stair",
+   "rect": [
+    -480,
+    985,
+    -474,
+    1020
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -40,
+    "z1": -24
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "ind-mz-ac",
+   "name": "Stair to the A C",
+   "line": "ac2",
+   "kind": "stair",
+   "rect": [
+    -431,
+    985,
+    -425,
+    1020
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -40,
+    "z1": -24
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "pp-p",
+   "name": "2 3 island platform (Park Place)",
+   "line": "pp",
+   "kind": "platform",
+   "rect": [
+    -584,
+    933,
+    -59,
+    951
+   ],
+   "z": -20,
+   "edge": [
+    "v0",
+    "v1"
+   ],
+   "note": "525 ft island; blue I-beam columns, gold trim line, \"P\" tablets",
+   "src": [
+    "wiki-pp",
+    "gtfs",
+    "est"
+   ]
+  },
+  {
+   "id": "pp-st",
+   "name": "Stair down to the Park Place crossunder",
+   "line": "pp",
+   "kind": "stair",
+   "rect": [
+    -410,
+    939,
+    -380,
+    945
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -20,
+    "z1": -32
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "pp-x",
+   "name": "Park Place crossunder",
+   "line": "pp",
+   "kind": "passage",
+   "rect": [
+    -400,
+    935,
+    -372,
+    1000
+   ],
+   "z": -32,
+   "ceil": 6,
+   "shell": true,
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "pp-up",
+   "name": "Stair up to the mezzanine",
+   "line": "hub",
+   "kind": "stair",
+   "rect": [
+    -393,
+    1000,
+    -387,
+    1015
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -32,
+    "z1": -24
    },
    "src": [
     "est"
@@ -1664,10 +1906,10 @@
    "id": "e-1",
    "line": "e",
    "axis": "v",
-   "at": -482,
+   "at": -493,
    "range": [
-    360,
-    960
+    450,
+    1050
    ],
    "rail": -44.5,
    "dir": -1
@@ -1676,13 +1918,61 @@
    "id": "e-2",
    "line": "e",
    "axis": "v",
-   "at": -448,
+   "at": -459,
    "range": [
-    360,
-    960
+    450,
+    1050
    ],
    "rail": -44.5,
    "dir": 1
+  },
+  {
+   "id": "ac2-1",
+   "line": "ac2",
+   "axis": "v",
+   "at": -445,
+   "range": [
+    900,
+    1500
+   ],
+   "rail": -44.5,
+   "dir": -1
+  },
+  {
+   "id": "ac2-2",
+   "line": "ac2",
+   "axis": "v",
+   "at": -411,
+   "range": [
+    900,
+    1500
+   ],
+   "rail": -44.5,
+   "dir": 1
+  },
+  {
+   "id": "pp-1",
+   "line": "pp",
+   "axis": "u",
+   "at": 924,
+   "range": [
+    -584,
+    -59
+   ],
+   "rail": -24.5,
+   "dir": 1
+  },
+  {
+   "id": "pp-2",
+   "line": "pp",
+   "axis": "u",
+   "at": 960,
+   "range": [
+    -584,
+    -59
+   ],
+   "rail": -24.5,
+   "dir": -1
   }
  ]
 }

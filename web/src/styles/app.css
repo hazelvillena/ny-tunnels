@@ -166,3 +166,36 @@ body:not([data-view=walk]) #minimap{display:none}
   #routes{grid-template-columns:repeat(8,32px)}
   #cut{left:var(--s2);top:auto;bottom:calc(var(--s2) + var(--hit) + 12px);transform:none;width:48px}#cut input{height:30vh}
 }
+
+/* ---------- landing pins + preview card (ui/pins.js) ---------- */
+.pin{position:relative;display:block;background:none;border:0;padding:6px;cursor:pointer;pointer-events:auto}
+.pin .ring{display:block;width:18px;height:18px;border-radius:50%;background:var(--surface-2);border:2.5px solid var(--accent);box-shadow:0 0 0 1.5px var(--ink);position:relative;transition:transform .18s ease}
+.pin .ring::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:1.5px solid var(--accent);opacity:0;animation:pin-pulse 2.4s ease-out infinite}
+.pin-name{position:absolute;left:100%;top:50%;transform:translateY(-50%);font:700 var(--t-s) var(--font-n);background:var(--surface-a);padding:1px 5px;border:var(--bw) solid var(--ink);white-space:nowrap}
+.pin:hover .ring,.pin.on .ring,.pin:focus-visible .ring{transform:scale(1.25)}
+.pin:focus-visible{outline:none}.pin:focus-visible .pin-name{outline:2px solid var(--accent);outline-offset:1px}
+@keyframes pin-pulse{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+.pincard{position:fixed;z-index:var(--z-tip);width:300px;box-shadow:var(--shadow);border-top:4px solid var(--accent);opacity:0;transform:translateY(4px);transition:opacity .16s ease,transform .16s ease}
+.pincard.on{opacity:1;transform:none}
+.pc-img{background:var(--surface-2);border-bottom:var(--bw) solid var(--ink);aspect-ratio:16/10;overflow:hidden}
+.pc-img img{width:100%;height:100%;object-fit:cover;display:block}
+.pc-body{padding:var(--s3) 14px 14px}
+.pc-name{font:800 var(--t-l)/1.2 var(--font);margin-bottom:var(--s2)}
+.pc-routes{display:flex;flex-wrap:wrap;margin-bottom:var(--s2)}
+.chip.wide{width:auto;padding:0 6px;border-radius:11px}
+.pincard dl{margin:0 0 var(--s3);display:grid;gap:3px;font:var(--t-s)/1.35 var(--font-n)}
+.pincard dl div{display:flex;justify-content:space-between;border-top:1px solid var(--rule);padding-top:3px}
+.pincard dt{color:var(--quiet)}.pincard dd{margin:0;font-weight:600}
+.pc-go{width:100%;min-height:var(--hit)}
+@media (prefers-reduced-motion:reduce){.pin .ring::after{animation:none}.pincard{transition:none}}
+
+/* ---------- view controls ---------- */
+#navc{position:fixed;right:var(--s4);top:calc(var(--s4) + var(--hit) + var(--s3));display:flex;flex-direction:column;z-index:var(--z-hud);box-shadow:var(--shadow)}
+#navc button{width:var(--hit);height:var(--hit);border:var(--bw) solid var(--ink);background:var(--surface);font:600 17px/1 var(--font);cursor:pointer;display:grid;place-items:center;padding:0}
+#navc button+button{border-top:0}
+#navc button:hover{background:var(--surface-2)}
+#navc button[aria-disabled=true]{color:var(--rule);cursor:help}
+#navc #n-rl{border-top:var(--bw) solid var(--ink);margin-top:6px}#navc #n-fit{margin-top:6px;border-top:var(--bw) solid var(--ink)}
+.mode-ride #navc{display:none}
+#hint.flash{color:var(--ink);font-weight:600}
+@media(max-width:760px){#navc{top:50%;transform:translateY(-50%);right:var(--s2)}#navc #n-in,#navc #n-out{display:none}}

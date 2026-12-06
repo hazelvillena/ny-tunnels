@@ -11,16 +11,18 @@ Tokens live in `web/src/styles/tokens.css` (ADR 0012).
 | `--bg` | #ededeb | Neutral ground, with a faint dot screen |
 | `--surface` | #f7f7f5 | Panels |
 | `--ink` | #18181a | Lines, text |
-| `--accent` | #e0362c | Signal red: active state, cut structure, selection |
+| `--accent` | #e0362c | Signal red: active state, hover, selection, the landing pin |
 | `--yellow` | #e4b420 | Platform edges, focus ring |
 
-Line colours are the MTA's own.
+Line colours are the MTA's own, at full strength: on the map they draw above the land veil, and in a station each box's wall caps carry its route colour with the track bed tinted toward it.
 
-Type runs 10.5–14 px on desktop. Controls are 34 px high, 44 px on touch screens (`--hit`).
+Section cuts are black poché, the drafting convention. Side faces lean toward a soft lavender shade, a step darker than tops.
+
+Type runs 11.5–15 px on desktop. Controls are 36 px high, 44 px on touch screens (`--hit`).
 
 ## Halftone
 
-A soft 45° dot screen darkens mid-tones only (`render/halftone.js`). Paper and ink stay clean.
+A soft 45° dot screen darkens mid-tones only (`render/halftone.js`). Paper and ink stay clean. The same pass lays the drawing on opaque paper with the page's dot grid, so stacked translucent layers never show the page through.
 
 ## Lines
 
@@ -29,12 +31,14 @@ A soft 45° dot screen darkens mid-tones only (`render/halftone.js`). Paper and 
 | Silhouette (~1.3 px) | Outer outline of the drawing only |
 | Ink 1.1–1.3 | Object edges |
 | Thin 0.55–0.6 | Detail: tiles, rails, steps, people |
-| Dash | Estimated geometry, levels above you |
+| Dash | Estimated geometry, levels above you. Always 5 px on, 4 px off |
 | Faint | Unknown rooms |
+
+Weights scale with zoom (`inkLOD` in `station/build.js`): zoomed out, edges thin to 0.8 px and detail lines and people fade away, so the axon stays light. They return as you close in.
 
 ## Fill
 
-Flat colour, three fixed face shades, no lighting.
+Flat colour, three fixed face shades (tops full, sides darker and slightly lavender), no lighting.
 
 ## True details
 

@@ -9,11 +9,39 @@ import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeome
 import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { P, lineMat, TEX } from '../ink.js';
 import { CARS, DIV } from '../trains.js';
+import { stairPlan } from './stairs.js';
 import { finishTexture, TIES } from './finishes.js';
 
-const SHADE = [0.8, 0.8, 1.0, 0.66, 0.91, 0.91]; // +x -x +y -y +z -z
+// Three-tone faces, lit from above-left like the reference: tops keep their colour, sides lean toward a
+// lavender shade (reference 2) and darken a step. [brightness, lavender mix] for +x -x +y -y +z -z.
+const SHADE = [[0.86, 0.3], [0.86, 0.3], [1.0, 0], [0.7, 0.4], [0.94, 0.16], [0.94, 0.16]];
+const LAV = new THREE.Color('#8f87b5');
 const V = (u, v, z) => new THREE.Vector3(u, z, -v);
 const shadeOf = n => n.x > 0.5 ? SHADE[0] : n.x < -0.5 ? SHADE[1] : n.y > 0.5 ? SHADE[2] : n.y < -0.5 ? SHADE[3] : n.z > 0.5 ? SHADE[4] : SHADE[5];
+const tmpC = new THREE.Color();
+
+// Level of detail for ink: as you zoom out, detail lines fade and edges thin, so the axon stays light
+// instead of piling into black. Dashes stay 5 px on screen at any zoom.
+export const PARTS = [];
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+// hover: the part under the pointer re-inks in the accent so you can see what a click will pick
+const HOT = new THREE.Color(T.accent), INK = new THREE.Color(P.ink);
+let hot = null;
+export function setHot(part) {
+  if (hot === part) return;
+  if (hot) hot.ink.color.copy(hot.selected ? HOT : INK);
+  hot = part; if (hot) hot.ink.color.copy(HOT);
+}
+export function inkLOD(pxPerFt) {
+  const kInk = 0.6 + 0.4 * smooth(0.4, 3, pxPerFt), thinA = smooth(0.7, 2.6, pxPerFt), people = pxPerFt > 0.9;
+  const ftPerPx = 1 / pxPerFt;
+  for (const p of PARTS) {
+    p.ink.linewidth = (p === hot ? 2 : 1.3) * kInk; p.thin.linewidth = 0.6 * (0.7 + 0.3 * thinA);
+    p.thin.opacity = p.style.line * thinA; p.thin.visible = thinA > 0.02;
+    for (const m of [p.ink, p.thin]) if (m.dashed) { m.dashSize = 5 * ftPerPx; m.gapSize = 4 * ftPerPx; }
+    for (const o of p.detail) o.visible = people;
+  }
+}
 const STREET_Z = 0;
 
 export class Part {
@@ -23,13 +51,15 @@ export class Part {
     this.ink = lineMat(1.3); this.thin = lineMat(0.6);
     this.geo = []; this.inkPts = []; this.thinPts = [];
     this.style = { fill: 1, line: 1, dashed: false };
+    this.detail = [];
+    PARTS.push(this);
   }
   // axis-aligned box in spec coordinates, merged into one mesh at finish()
   box(u0, u1, v0, v1, z0, z1, color, line = 'ink') {
     const g = new THREE.BoxGeometry(u1 - u0, z1 - z0, v1 - v0);
     g.translate((u0 + u1) / 2, (z0 + z1) / 2, -(v0 + v1) / 2);
     const c = new THREE.Color(color), n = g.attributes.normal, col = new Float32Array(n.count * 3), t = new THREE.Vector3();
-    for (let i = 0; i < n.count; i++) { const k = shadeOf(t.fromBufferAttribute(n, i)); col.set([c.r * k, c.g * k, c.b * k], i * 3); }
+    for (let i = 0; i < n.count; i++) { const [k, l] = shadeOf(t.fromBufferAttribute(n, i)); tmpC.copy(c).lerp(LAV, l).multiplyScalar(k); col.set([tmpC.r, tmpC.g, tmpC.b], i * 3); }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     g.deleteAttribute('uv');
     this.geo.push(g);
@@ -63,6 +93,8 @@ export class Part {
     }
     this.inkPts = []; this.thinPts = [];
     this.group.traverse(o => { o.userData.part = this; });
+    this.group.traverse(o => { if (o.isMesh && o.userData.cls === 'artistic' && o.parent !== this.group) this.detail.push(o.parent); });
+    this.detail = [...new Set(this.detail)];
     // adopt stray line materials (e.g. from people) so styling reaches them
     this.group.traverse(o => { if (o.isLineSegments2 && o.material !== this.ink && o.material !== this.thin) o.material = o.material.linewidth > 0.9 ? this.ink : this.thin; });
     return this;
@@ -83,11 +115,14 @@ export class Part {
   }
 }
 
+// shade is a brightness or a SHADE entry [brightness, lavender mix]
+const tone = (color, shade) => { const [k, l] = Array.isArray(shade) ? shade : [shade, 0]; return new THREE.Color(color).lerp(LAV, l).multiplyScalar(k); };
 const texMat = (tex, ru, rv, shade = 1) => {
   const t = tex.clone(); t.needsUpdate = true; t.repeat.set(ru, rv);
-  return new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(shade, shade, shade), transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+  // finishes keep their own colours: only brightness, a light lavender cast
+  return new THREE.MeshBasicMaterial({ map: t, color: tone('#ffffff', Array.isArray(shade) ? [shade[0], shade[1] * 0.35] : shade), transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
 };
-const flat = (color, shade = 1) => new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(shade), transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+const flat = (color, shade = 1) => new THREE.MeshBasicMaterial({ color: tone(color, shade), transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
 
 // floor slab with holes, top at z, `depth` thick, textured top
 function slab(rect, holes, z, depth, topTex, sideColor) {
@@ -101,7 +136,7 @@ function slab(rect, holes, z, depth, topTex, sideColor) {
 }
 
 // walls around a rect, cut where a walkable room continues outside (doorways), finish on the inside
-function buildWalls(part, rect, floor, top, finish, platH, rooms, self) {
+function buildWalls(part, rect, floor, top, finish, platH, rooms, self, cap = P.cap) {
   const [u0, v0, u1, v1] = rect, T = 1.2, H = top - floor, out = [];
   const sides = [
     { key: 'u0', n: [-1, 0], a: v0, b: v1, at: s => [u0 - 0.6, s] },
@@ -126,7 +161,7 @@ function buildWalls(part, rect, floor, top, finish, platH, rooms, self) {
       g.translate(0, H / 2, 0);
       const inner = { u0: 0, u1: 1, v0: 5, v1: 4 }[sd.key];
       const mats = [0, 1, 2, 3, 4, 5].map(i => i === inner ? texMat(finishTexture(finish, H, platH), len / 15, 1, SHADE[i]) : flat(P.concrete, SHADE[i]));
-      mats[2] = flat(P.cap);
+      mats[2] = flat(cap);
       const m = new THREE.Mesh(g, mats);
       const cu = horiz ? (a + b) / 2 : sd.key === 'u0' ? u0 - T / 2 : u1 + T / 2;
       const cv = horiz ? (sd.key === 'v0' ? v0 - T / 2 : v1 + T / 2) : (a + b) / 2;
@@ -139,19 +174,44 @@ function buildWalls(part, rect, floor, top, finish, platH, rooms, self) {
   return out;
 }
 
+function stairText(r) {
+  if (r.kind !== 'stair' || !r.ramp) return '';
+  const [u0, v0, u1, v1] = r.rect, plan = stairPlan(r.ramp.z1 - r.ramp.z0, r.ramp.axis === 'u' ? u1 - u0 : v1 - v0);
+  return `${plan.risers} risers of 7 in and 11 in treads in ${plan.flights} flight${plan.flights > 1 ? 's' : ''}, the NYC subway standard${plan.fit < 0.97 ? ' (squeezed to fit the drawn run)' : ''}`;
+}
 function stairs(part, r, color) {
   const { axis, z0, z1 } = r.ramp, [u0, v0, u1, v1] = r.rect;
-  const len = axis === 'u' ? u1 - u0 : v1 - v0, n = Math.max(2, Math.round(Math.abs(z1 - z0) / 0.62)), lo = Math.min(z0, z1) - 0.8;
-  for (let i = 0; i < n; i++) {
-    const a = len * i / n, b = len * (i + 1) / n, z = z0 + (z1 - z0) * (z1 > z0 ? (i + 1) / n : i / n);
-    if (axis === 'u') part.box(u0 + a, u0 + b, v0, v1, lo, z, color, 'thin');
-    else part.box(u0, u1, v0 + a, v0 + b, lo, z, color, 'thin');
+  const len = axis === 'u' ? u1 - u0 : v1 - v0, lo = Math.min(z0, z1) - 0.8, up = z1 > z0;
+  const span = (a, b, zTop) => axis === 'u' ? part.box(u0 + a, u0 + b, v0, v1, lo, zTop, color, 'thin') : part.box(u0, u1, v0 + a, v0 + b, lo, zTop, color, 'thin');
+  if (r.kind === 'escalator') {
+    const n = Math.max(2, Math.round(Math.abs(z1 - z0) / 0.62));
+    for (let i = 0; i < n; i++) span(len * i / n, len * (i + 1) / n, z0 + (z1 - z0) * (up ? (i + 1) / n : i / n));
+  } else {
+    const plan = stairPlan(z1 - z0, len), H = Math.abs(z1 - z0), rise = H / plan.risers, zLow = Math.min(z0, z1);
+    // steps climb from the low end; if the ramp rises toward its far end, mirror along the run
+    for (const st of plan.steps) {
+      const zTop = zLow + st.k * rise, [a, b] = up ? [st.a, st.b] : [len - st.b, len - st.a];
+      span(a, b, zTop);
+    }
+    // flat run at the bottom and top where the drawn rect is longer than the stair
+    const pad = (len - plan.length * plan.fit) / 2;
+    if (pad > 0.05) { span(up ? 0 : len - pad, up ? pad : len, zLow); span(up ? len - pad : 0, up ? len : pad, zLow + H); }
   }
-  // handrails
+  // handrails both sides, 3 ft above the nosing line (2 rails on escalators)
   for (const side of axis === 'u' ? [v0 + 0.2, v1 - 0.2] : [u0 + 0.2, u1 - 0.2]) {
     const A = axis === 'u' ? V(u0, side, z0 + 3) : V(side, v0, z0 + 3), B = axis === 'u' ? V(u1, side, z1 + 3) : V(side, v1, z1 + 3);
     part.seg(A, B, r.kind === 'escalator' ? 'ink' : 'thin');
     if (r.kind === 'escalator') part.seg(A.clone().setY(A.y - 3), B.clone().setY(B.y - 3), 'thin');
+  }
+  // street stair: the classic NYC entrance railing around three sides of the opening, posts every 4 ft
+  if (Math.max(z0, z1) >= 0 && r.kind === 'stair') {
+    const H = 3.5, low = up ? 0 : len; // the far (deep) end is closed
+    const sides = axis === 'u' ? [[[u0, v0], [u1, v0]], [[u0, v1], [u1, v1]], [[u0 + low, v0], [u0 + low, v1]]] : [[[u0, v0], [u0, v1]], [[u1, v0], [u1, v1]], [[u0, v0 + low], [u1, v0 + low]]];
+    for (const [[a0, b0], [a1, b1]] of sides) {
+      part.seg(V(a0, b0, H), V(a1, b1, H), 'ink');
+      const L2 = Math.hypot(a1 - a0, b1 - b0), n = Math.max(1, Math.round(L2 / 4));
+      for (let i = 0; i <= n; i++) { const t = i / n, a = a0 + (a1 - a0) * t, b = b0 + (b1 - b0) * t; part.seg(V(a, b, 0), V(a, b, H), 'thin'); }
+    }
   }
 }
 
@@ -228,9 +288,11 @@ export function buildComplex(spec, nav) {
     const line = spec.lines[s.line];
     const part = new Part(s.id, infoFrom(`${line.name} station box`, `${line.layout}. Under ${line.street}, opened ${line.opened}.`, s.src));
     const [u0, v0, u1, v1] = s.rect;
-    part.box(u0, u1, v0, v1, s.floor - 1.5, s.floor, P.trough, 'ink');
+    // each line keeps its colour: wall caps in the route colour, track bed tinted toward it
+    const lc = line.routes.length ? line.color : null;
+    part.box(u0, u1, v0, v1, s.floor - 1.5, s.floor, lc ? '#' + new THREE.Color(P.trough).lerp(new THREE.Color(lc), 0.4).getHexString() : P.trough, 'ink');
     const plat = rooms.find(r => r.kind === 'platform' && shellOf(r) === s);
-    wallMeshes.push(...buildWalls(part, s.rect, s.floor, s.ceil, s.finish, plat ? plat.z - s.floor : 0, rooms, null));
+    wallMeshes.push(...buildWalls(part, s.rect, s.floor, s.ceil, s.finish, plat ? plat.z - s.floor : 0, rooms, null, lc || P.cap));
     for (const [a, b] of [[V(u0, v0, s.ceil), V(u1, v0, s.ceil)], [V(u1, v0, s.ceil), V(u1, v1, s.ceil)], [V(u1, v1, s.ceil), V(u0, v1, s.ceil)], [V(u0, v1, s.ceil), V(u0, v0, s.ceil)]]) part.seg(a, b, 'thin');
     for (const t of spec.tracks.filter(t => t.line === s.line && t.rail > s.floor && t.rail < s.ceil)) {
       const [a, b] = t.range, along = t.axis === 'v';
@@ -255,7 +317,7 @@ export function buildComplex(spec, nav) {
     if (r.kind === 'street') continue;
     const line = spec.lines[r.line] || {};
     const z = r.z ?? Math.max(r.ramp.z0, r.ramp.z1);
-    const part = new Part(r.id, infoFrom(r.name, [r.note, r.kind === 'street' ? '' : r.ramp ? `From ${-Math.max(r.ramp.z0, r.ramp.z1)} to ${-Math.min(r.ramp.z0, r.ramp.z1)} ft below street` : `Floor ${-r.z} ft below street`].filter(Boolean).join('. ') + '.', r.src));
+    const part = new Part(r.id, infoFrom(r.name, [r.note, stairText(r), r.kind === 'street' ? '' : r.ramp ? `From ${-Math.max(r.ramp.z0, r.ramp.z1)} to ${-Math.min(r.ramp.z0, r.ramp.z1)} ft below street` : `Floor ${-r.z} ft below street`].filter(Boolean).join('. ') + '.', r.src));
     if (r.ramp) stairs(part, r, r.kind === 'escalator' ? P.steelDark : P.concrete);
     else {
       const depth = r.kind === 'platform' ? (r.z - ((shellOf(r)?.floor ?? r.z - 4.5))) : 1.5;
@@ -337,7 +399,7 @@ export function buildComplex(spec, nav) {
 function platformDetails(part, r, line, npcs, shell) {
   const [u0, v0, u1, v1] = r.rect, along = v1 - v0 > u1 - u0, z = r.z;
   const top = shell ? shell.ceil : z + 12;
-  const colColor = line.finish === 'lex-1905' ? P.teal : line.finish === 'ind-1933' ? '#5a5f86' : line.finish === 'nassau-1931' ? '#7a4a33' : '#8d6f62';
+  const colColor = line.finish === 'lex-1905' ? P.teal : line.finish === 'ind-1933' ? '#5a5f86' : line.finish === 'nassau-1931' ? '#7a4a33' : line.finish === 'irt-park-place' ? '#2a4f86' : line.finish === 'ind-chambers' ? '#5b4a8a' : '#8d6f62';
   const inHole = (u, v) => r.holes.some(h => u > h[0] - 1 && u < h[2] + 1 && v > h[1] - 1 && v < h[3] + 1);
   for (const e of r.edge || []) {
     const yellow = (a0, a1, b0, b1) => part.box(a0, a1, b0, b1, z, z + 0.06, P.edge, null);

@@ -1,5 +1,5 @@
 // Section drawing: a vertical cut through the complex. Earth is solid poché (soil over rock), voids are
-// the station boxes and passages the cut passes through, cut structure is red. Built on a grid of the
+// the station boxes and passages the cut passes through, cut structure is black poché. Built on a grid of the
 // void edges so overlapping rooms never break the fill.
 import * as THREE from 'three';
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
@@ -9,6 +9,7 @@ import { P, lineMat } from '../ink.js';
 import { T } from '../theme.js';
 
 export const ACCENT = T.accent;
+const POCHE = '#2a292d'; // cut structure in near-black poché, the drafting convention; red stays for UI and selection
 export const ROCK_Z = -65; // placeholder until the USGS bedrock surface is ingested
 const BOTTOM = -100;
 const ink = lineMat(1.5), thin = lineMat(0.6);
@@ -59,7 +60,7 @@ export function buildSection(spec, nav, axis, at) {
     quad(red, x0, z0, x1, inner[1]); quad(red, x0, inner[3], x1, z1); quad(red, x0, inner[1], inner[0], inner[3]); quad(red, inner[2], inner[1], x1, inner[3]);
   }
   quad(red, a0, -2, a1, 0);
-  mesh(red, ACCENT, -0.2).userData.info = { t: 'Cut structure', cls: 'estimated', s: 'Walls, slabs and platforms where the section plane cuts them. Thicknesses are typical, not measured.', refs: [] };
+  mesh(red, POCHE, -0.2).userData.info = { t: 'Cut structure', cls: 'estimated', s: 'Walls, slabs and platforms where the section plane cuts them. Thicknesses are typical, not measured.', refs: [] };
   // ink: void outlines, ground, rock line, frame
   const segs = [], fine = [];
   const L2 = (arr, x0, z0, x1, z1) => { const a = place(x0, z0, -0.1), b = place(x1, z1, -0.1); arr.push(a.x, a.y, a.z, b.x, b.y, b.z); };

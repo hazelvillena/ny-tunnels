@@ -1,70 +1,128 @@
 // Wall finishes as repeating canvas textures, one 15 ft bay wide. `plat` is the platform height above the wall foot.
 import { canvasTex, P } from '../ink.js';
 
-const PX = 12; // pixels per foot
-const tile = (g, W, H, color = P.tile, line = P.tileLine, s = 0.5 * PX) => {
+const PX = 20; // pixels per foot (crisper tile at close zoom)
+// 3 x 6 in glazed subway tile, running bond, thin grout
+const tile = (g, W, H, color = '#f1eee6', line = '#d9d3c4', h = 0.25 * PX, w = 0.5 * PX) => {
   g.fillStyle = color; g.fillRect(0, 0, W, H);
-  g.strokeStyle = line; g.lineWidth = 1;
-  for (let y = H; y > 0; y -= s) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
-  for (let y = H, r = 0; y > 0; y -= s, r++) for (let x = (r % 2) * s; x < W; x += s * 2) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - s); g.stroke(); }
-};
-const tablet = (g, x, y, w, h, text, frame, fill = P.cap, ink = frame) => {
-  g.fillStyle = frame; g.fillRect(x, y, w, h);
-  g.fillStyle = fill; g.fillRect(x + 4, y + 4, w - 8, h - 8);
-  g.fillStyle = ink; g.font = `800 ${h * 0.5}px Archivo, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText(text, x + w / 2, y + h / 2 + 1);
+  g.strokeStyle = line; g.lineWidth = 0.8;
+  for (let y = H, r = 0; y > 0; y -= h, r++) {
+    g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke();
+    for (let x = (r % 2) * w / 2; x < W; x += w) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - h); g.stroke(); }
+  }
 };
 const band = (g, W, y, h, color) => { g.fillStyle = color; g.fillRect(0, y, W, h); };
-
-// Robert Fulton's steamboat Clermont, simplified from the 1905 faience plaques.
+const text = (g, t, x, y, size, color, weight = 800, font = 'Archivo') => {
+  g.fillStyle = color; g.font = `${weight} ${size}px ${font}, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y);
+};
+// Greek key (meander) running along a band
+function greekKey(g, x0, x1, y, h, fg) {
+  g.strokeStyle = fg; g.lineWidth = Math.max(1.5, h * 0.12);
+  const s = h * 0.8;
+  for (let x = x0; x < x1 - s; x += s) {
+    g.beginPath(); g.moveTo(x, y + h * 0.85); g.lineTo(x, y + h * 0.15); g.lineTo(x + s * 0.8, y + h * 0.15); g.lineTo(x + s * 0.8, y + h * 0.65);
+    g.lineTo(x + s * 0.35, y + h * 0.65); g.lineTo(x + s * 0.35, y + h * 0.4); g.stroke();
+  }
+}
+// Robert Fulton's steamboat Clermont under blue faience swags (Lexington Av platforms, 1905)
 function clermont(g, x, y, s) {
-  g.fillStyle = '#c96f3b'; g.fillRect(x, y, s, s);
-  g.fillStyle = '#e8d9b5'; g.fillRect(x + 3, y + 3, s - 6, s - 6);
-  g.strokeStyle = P.ink; g.lineWidth = 1.5; g.fillStyle = '#3d5a80';
-  g.beginPath(); g.moveTo(x + s * 0.18, y + s * 0.62); g.lineTo(x + s * 0.82, y + s * 0.62); g.lineTo(x + s * 0.72, y + s * 0.74); g.lineTo(x + s * 0.28, y + s * 0.74); g.closePath(); g.fill(); g.stroke();
-  g.fillStyle = '#7a3b2e'; g.fillRect(x + s * 0.46, y + s * 0.3, s * 0.08, s * 0.32);
-  g.beginPath(); g.arc(x + s * 0.66, y + s * 0.6, s * 0.09, Math.PI, 0); g.stroke();
+  g.fillStyle = '#c98a4b'; g.fillRect(x, y, s, s * 0.8);
+  g.fillStyle = '#efe3c6'; g.fillRect(x + s * 0.05, y + s * 0.05, s * 0.9, s * 0.7);
+  g.fillStyle = '#9cc3d5'; g.fillRect(x + s * 0.05, y + s * 0.5, s * 0.9, s * 0.25);
+  g.strokeStyle = '#2b2b2b'; g.lineWidth = 1.2; g.fillStyle = '#3e4a5c';
+  g.beginPath(); g.moveTo(x + s * 0.15, y + s * 0.5); g.lineTo(x + s * 0.85, y + s * 0.5); g.lineTo(x + s * 0.75, y + s * 0.6); g.lineTo(x + s * 0.25, y + s * 0.6); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = '#6b3a2a'; g.fillRect(x + s * 0.47, y + s * 0.2, s * 0.06, s * 0.3);
+  g.beginPath(); g.arc(x + s * 0.65, y + s * 0.5, s * 0.09, Math.PI, 0); g.stroke();
+  g.fillStyle = '#2f5d8a'; // swags
+  for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(x + s * (0.2 + i * 0.3), y - s * 0.02, s * 0.15, 0, Math.PI); g.fill(); }
+}
+// "F" plaque: blue-green field, buff-yellow and blue-green Greek key frame
+function fPlaque(g, x, y, s) {
+  g.fillStyle = '#d8c17a'; g.fillRect(x, y, s, s);
+  greekKey(g, x + 2, x + s, y + 1, s * 0.16, '#2f6f68');
+  greekKey(g, x + 2, x + s, y + s * 0.83, s * 0.16, '#2f6f68');
+  g.fillStyle = '#2f6f68'; g.fillRect(x + s * 0.18, y + s * 0.2, s * 0.64, s * 0.6);
+  text(g, 'F', x + s / 2, y + s / 2 + 1, s * 0.48, '#bfe0d2');
+}
+// name tablet: white letters on blue, small floral corners
+function nameTablet(g, x, y, w, h, t, field = '#2a4f86', ink = '#f6f3ea') {
+  g.fillStyle = '#c9b98d'; g.fillRect(x - 3, y - 3, w + 6, h + 6);
+  g.fillStyle = field; g.fillRect(x, y, w, h);
+  g.fillStyle = '#d97b4a'; for (const [cx, cy] of [[x + 6, y + 6], [x + w - 6, y + 6], [x + 6, y + h - 6], [x + w - 6, y + h - 6]]) { g.beginPath(); g.arc(cx, cy, 3, 0, 7); g.fill(); }
+  text(g, t, x + w / 2, y + h / 2 + 1, h * 0.46, ink, 700);
 }
 
 const FINISH = {
-  // Pink marble wainscot, white glass tile, blue-green "F" plaques, Clermont faience (Wikipedia).
+  // 4 5 (1905): pink marble wainscot with bronze vents, white glass tile, pink marble pilasters every 15 ft,
+  // "F" plaques, Clermont faience under blue swags, white-on-blue "Fulton Street" tablets, faience cornice (Wikipedia).
   'lex-1905': (g, W, H, p) => {
-    tile(g, W, H);
-    g.fillStyle = '#d8aaa1'; g.fillRect(0, H - p - 3.5 * PX, W, 3.5 * PX + p);
-    g.strokeStyle = '#b98a80'; g.lineWidth = 1; for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(i * W / 5, H - p - 3.5 * PX); g.lineTo(i * W / 5 + 20, H); g.stroke(); }
-    g.fillStyle = '#e7c6bd'; g.fillRect(0, 0, 1.2 * PX, H - p);
-    band(g, W, H - p - 3.6 * PX, 3, '#9c6b63');
-    g.fillStyle = '#2f6f68'; g.fillRect(-0.1 * PX, H - p - 9.5 * PX, 1.4 * PX, 1.4 * PX);
-    g.fillStyle = '#7fb7a4'; g.font = `800 ${PX}px Archivo`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('F', 0.6 * PX, H - p - 8.8 * PX);
-    clermont(g, 6 * PX, H - p - 11 * PX, 3 * PX);
-    tablet(g, 4.5 * PX, H - p - 6.5 * PX, 6 * PX, 1.4 * PX, 'FULTON ST', '#24564f', P.cap, '#24564f');
+    tile(g, W, H, '#f4f2ec', '#dcd7cc');
+    const wain = H - p - 3.5 * PX;
+    g.fillStyle = '#dcaea4'; g.fillRect(0, wain, W, H - wain);
+    g.strokeStyle = 'rgba(150,95,88,.45)'; g.lineWidth = 1; for (let i = 0; i < 9; i++) { g.beginPath(); g.moveTo(i * W / 9, wain); g.bezierCurveTo(i * W / 9 + 14, wain + 20, i * W / 9 - 6, H - 20, i * W / 9 + 10, H); g.stroke(); }
+    band(g, W, wain - 3, 3, '#9c6b63');
+    g.fillStyle = '#8a6a3a'; for (let x = 2 * PX; x < W; x += 4 * PX) g.fillRect(x, wain + 1.2 * PX, 1.2 * PX, 0.5 * PX); // bronze vents
+    g.fillStyle = '#e6bfb6'; g.fillRect(0, 0, 1.3 * PX, wain); g.fillStyle = '#c99a91'; g.fillRect(1.3 * PX, 0, 2, wain); // pilaster
+    band(g, W, H - p - 11.5 * PX, 0.5 * PX, '#cdb98a'); // faience cornice
+    greekKey(g, 0, W, H - p - 11.5 * PX, 0.5 * PX, '#2f6f68');
+    fPlaque(g, 2.5 * PX, H - p - 9.6 * PX, 1.6 * PX);
+    clermont(g, 9.5 * PX, H - p - 10 * PX, 2.6 * PX);
+    nameTablet(g, 4.6 * PX, H - p - 6.4 * PX, 6 * PX, 1.3 * PX, 'FULTON STREET');
   },
-  // Nassau St (1931): tile bands with Greek key, "F" mosaics.
+  // J Z (1931, redone 1990s): Greek key bands, "F" mosaics and full-name tablets below the trim line.
   'nassau-1931': (g, W, H, p) => {
     tile(g, W, H);
-    band(g, W, H - p - 9 * PX, 1.2 * PX, '#b5562c');
-    g.strokeStyle = P.cap; g.lineWidth = 2;
-    for (let x = 0; x < W; x += PX) { const y = H - p - 9 * PX + 3; g.strokeRect(x + 2, y, PX - 6, PX * 1.2 - 8); }
-    tablet(g, 5 * PX, H - p - 7 * PX, 5 * PX, 1.6 * PX, 'F', '#b5562c', '#f3e3c3');
+    const y = H - p - 9 * PX;
+    band(g, W, y, 1 * PX, '#b5562c'); greekKey(g, 0, W, y, 1 * PX, '#f3e3c3');
+    fPlaque(g, 1.5 * PX, H - p - 7.4 * PX, 1.4 * PX);
+    nameTablet(g, 5 * PX, H - p - 7.2 * PX, 7 * PX, 1.2 * PX, 'FULTON ST', '#b5562c');
   },
-  // 2 3 at William St: details not published; plain tile with red band, marked estimated.
+  // 2 3: the wall finish isn't published; plain tile and a neutral trim, marked estimated.
   'irt-1918': (g, W, H, p) => {
     tile(g, W, H);
-    band(g, W, H - p - 8.5 * PX, 0.8 * PX, '#a63a2c');
-    tablet(g, 4.5 * PX, H - p - 7 * PX, 6 * PX, 1.4 * PX, 'FULTON ST', '#a63a2c');
+    band(g, W, H - p - 8.5 * PX, 0.6 * PX, '#8f3a2c');
+    nameTablet(g, 4.5 * PX, H - p - 7 * PX, 6 * PX, 1.2 * PX, 'FULTON ST', '#8f3a2c');
   },
-  // IND (1933): purple band two tiles high, "FULTON" in tile below it.
+  // A C (1933): purple band two tiles high with black border, "FULTON" in tile below.
   'ind-1933': (g, W, H, p) => {
-    tile(g, W, H);
-    band(g, W, H - p - 9 * PX, PX, '#6b3f8c');
-    band(g, W, H - p - 9 * PX - 2, 2, P.ink); band(g, W, H - p - 8 * PX, 2, P.ink);
-    g.fillStyle = P.ink; g.font = `800 ${0.9 * PX}px Archivo`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText('FULTON', W / 2, H - p - 7.2 * PX);
+    tile(g, W, H, '#f0ede4');
+    const y = H - p - 9 * PX;
+    band(g, W, y - 2, 2, '#1d1b1a'); band(g, W, y, 0.5 * PX, '#6b3f8c'); band(g, W, y + 0.5 * PX, 2, '#1d1b1a');
+    text(g, 'FULTON', W / 2, H - p - 7.6 * PX, 0.7 * PX, '#1d1b1a', 800);
   },
-  'bmt-plain': (g, W, H, p) => { tile(g, W, H, '#e9e6de', '#cfcabe', PX); band(g, W, H - p - 8 * PX, 0.6 * PX, '#c9a227'); },
+  // E local at WTC: dark blue-violet tiles in 3 x 2 ft sections bordered in black (Wikipedia).
+  'ind-wtc-local': (g, W, H, p) => {
+    tile(g, W, H, '#ece9e1');
+    const y = H - p - 9 * PX;
+    for (let x = 0; x < W; x += 3 * PX) { g.fillStyle = '#1d1b1a'; g.fillRect(x, y, 3 * PX, 2 * PX); g.fillStyle = '#3d3a78'; g.fillRect(x + 2, y + 2, 3 * PX - 4, 2 * PX - 4); }
+  },
+  // 1 at WTC Cortlandt: white marble with embossed text, CHORUS by Ann Hamilton (2018).
+  'wtc-chorus': (g, W, H) => {
+    g.fillStyle = '#f2f1ed'; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(120,118,110,.22)';
+    for (let y = 1.2 * PX, r = 0; y < H - PX; y += 0.42 * PX, r++) for (let x = (r % 3) * 6 + 4; x < W - 10; x += 9 + ((x * 7 + r * 13) % 11)) g.fillRect(x, y, 5 + ((x + r) % 7), 2);
+  },
+  // A C at Chambers St: Concord Violet band bordered in black, "CHAMBERS" in white on black below (Wikipedia).
+  'ind-chambers': (g, W, H, p) => {
+    tile(g, W, H, '#f0ede4');
+    const y = H - p - 9 * PX;
+    band(g, W, y - 2, 2, '#1d1b1a'); band(g, W, y, 0.5 * PX, '#5b4a8a'); band(g, W, y + 0.5 * PX, 2, '#1d1b1a');
+    g.fillStyle = '#1d1b1a'; g.fillRect(4 * PX, H - p - 8.1 * PX, 7 * PX, 1 * PX);
+    text(g, 'CHAMBERS', W / 2, H - p - 7.6 * PX, 0.62 * PX, '#f6f3ea', 800);
+  },
+  // 2 3 at Park Place: blue I-beam columns with gold trim and "P" tablets (Wikipedia).
+  'irt-park-place': (g, W, H, p) => {
+    tile(g, W, H);
+    band(g, W, H - p - 8.5 * PX, 0.5 * PX, '#c9a227');
+    g.fillStyle = '#c9a227'; g.fillRect(2.5 * PX, H - p - 7.6 * PX, 1.4 * PX, 1.4 * PX);
+    g.fillStyle = '#2a4f86'; g.fillRect(2.5 * PX + 3, H - p - 7.6 * PX + 3, 1.4 * PX - 6, 1.4 * PX - 6);
+    text(g, 'P', 3.2 * PX, H - p - 6.9 * PX + 1, 0.8 * PX, '#f3e3a6');
+    nameTablet(g, 6 * PX, H - p - 7.4 * PX, 6 * PX, 1.2 * PX, 'PARK PLACE', '#2a4f86');
+  },
+  'bmt-plain': (g, W, H, p) => { tile(g, W, H, '#ece8df', '#d2ccbf'); band(g, W, H - p - 8 * PX, 0.5 * PX, '#c9a227'); },
   'fulton-center': (g, W, H) => {
-    g.fillStyle = '#e4e2dc'; g.fillRect(0, 0, W, H);
-    g.strokeStyle = '#c4c0b6'; g.lineWidth = 1.5;
+    g.fillStyle = '#e8e7e2'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#c9c6bd'; g.lineWidth = 1.2;
     for (let x = 0; x <= W; x += 5 * PX) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
     for (let y = H; y > 0; y -= 2.5 * PX) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
   },

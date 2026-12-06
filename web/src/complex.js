@@ -291,9 +291,9 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   }
   let selected = null;
   function select(part) {
-    if (selected) { selected.ink.color.set(T.ink); selected.thin.color.set(T.ink); }
+    if (selected) { selected.selected = false; selected.ink.color.set(T.ink); selected.thin.color.set(T.ink); }
     selected = part || null;
-    if (selected) { selected.ink.color.set(ACCENT); selected.thin.color.set(ACCENT); }
+    if (selected) { selected.selected = true; selected.ink.color.set(ACCENT); selected.thin.color.set(ACCENT); }
   }
   function boxOf(part) { return new THREE.Box3().setFromObject(part.group); }
   function applyClip() {
@@ -348,7 +348,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     const now = performance.now();
     if (now - panelsAt > 250) {
       panelsAt = now;
-      panels = [...document.querySelectorAll('#top,#tools,#views,#secbar,#hud>*,#title,#maps,#compass,#detail')]
+      panels = [...document.querySelectorAll('#top,#tools,#views,#secbar,#hud>*,#title,#maps,#compass,#detail,#navc,#cut,#hint')]
         .map(el => el.getBoundingClientRect()).filter(b => b.width).map(b => [b.left, b.top, b.right, b.bottom]);
     }
     boxes.push(...panels);

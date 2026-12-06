@@ -38,6 +38,8 @@ Goal: beautiful, calm, true. Every screen readable at first glance, every line e
 
 ## Order
 
+Status: done, plus a landing pass (full-colour lines, preview pins, zoom-pan flights). Journeys: `docs/research/journeys/`.
+
 1. LOD for lines, fixed-size dashes, line weight by zoom.
 2. Face shading and colour.
 3. Type and HUD sizes.

@@ -6,8 +6,8 @@ import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { P, lineMat, segLines, L, canvasTex } from './ink.js';
 
 export const ROUTE_ALIAS = { GS: 'S', FS: 'S', H: 'S', SI: 'SIR', FX: 'F', '6X': '6', '7X': '7' };
-export const MAPPED = { '418': 'drawn' };           // stations with a finished chunk
-export const IN_PROGRESS = new Set(['229', 'A38', 'M22', 'R25', 'E01', '138']); // rest of the Fulton / WTC hero
+export const MAPPED = Object.fromEntries(['418', '229', 'A38', 'M22', 'R25', 'E01', '138', 'A36', '228'].map(id => [id, 'drawn'])); // stations drawn in a walkable complex
+export const IN_PROGRESS = new Set([]);
 
 function dotTex(fill, ring = P.ink, size = 64) {
   return canvasTex(size, size, (g, w) => {
@@ -27,6 +27,7 @@ export function buildCity(data) {
   // ---- land: fill (x-ray veil over the underground) + inked coast ----
   const land = new THREE.Group();
   root.add(land);
+  const coastMat = L.INK.clone(); coastMat.transparent = true;
   const fillMat = new THREE.MeshBasicMaterial({ color: P.land, transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide });
   for (const ring of data.land) {
     const shape = new THREE.Shape(ring.pts.map(([x, y]) => new THREE.Vector2(x, y)));
@@ -40,7 +41,7 @@ export function buildCity(data) {
       const [ax, ay] = ring.pts[i], [bx, by] = ring.pts[i + 1];
       pts.push(new THREE.Vector3(ax, 0, -ay), new THREE.Vector3(bx, 0, -by));
     }
-    const coast = segLines(pts, L.INK);
+    const coast = segLines(pts, coastMat);
     coast.renderOrder = 6;
     land.add(coast);
   }
@@ -54,14 +55,16 @@ export function buildCity(data) {
   const routeById = {};
   for (const r of data.routes) {
     routeById[r.id] = r;
-    const under = lineMat(3.6, { color: P.ink });
-    const col = lineMat(2.2, { color: r.color });
+    // the ink underlay never writes depth, so the colour line drawn over it can't z-fight (landing jitter).
+    // Both draw after the land veil, so routes keep their full MTA colour instead of fading under the ground.
+    const under = lineMat(3.8, { color: P.ink, depthWrite: false });
+    const col = lineMat(2.6, { color: r.color });
     trackMats.push(under, col);
     for (const ln of r.lines) {
       const pos = ln.flatMap(([x, y, z]) => [x, z, -y]);
       const g = new LineGeometry(); g.setPositions(pos);
-      const a = new Line2(g, under); a.renderOrder = 1; exag.add(a);
-      const b = new Line2(g, col); b.renderOrder = 2; exag.add(b);
+      const a = new Line2(g, under); a.renderOrder = 7; exag.add(a);
+      const b = new Line2(g, col); b.renderOrder = 8; exag.add(b);
     }
   }
 
@@ -75,7 +78,7 @@ export function buildCity(data) {
     sets[k].push(s);
     if (s.depth_src === 'documented') sets.doc.push(s);
   }
-  const dropMat = lineMat(0.7, { color: '#8d877c', opacity: 0.8 });
+  const dropMat = lineMat(0.7, { color: '#8d877c', opacity: 0.6 });
   trackMats.push(dropMat);
   exag.add(segLines(drops, dropMat));
   const ptsFor = (list, tex, size) => {
@@ -91,14 +94,15 @@ export function buildCity(data) {
     ptsFor(sets.progress, dotTex('#f6d36b'), 10),
     ptsFor(sets.drawn, dotTex(P.edge), 15),
   ];
+  markers[2].visible = false; // drawn stations are shown by their complex pin (ui/pins.js)
 
   // documented depths get permanent labels: the few hard facts in the system
   for (const s of sets.doc) {
     const d = document.createElement('div'); d.className = 'clab doc';
     d.innerHTML = `${s.name}<small>${s.z > 0 ? '+' : '−'}${Math.abs(s.z)} ft, documented</small>`;
-    const o = new CSS2DObject(d); o.position.set(s.x, s.z, -s.y); o.center.set(-0.08, 0.5); exag.add(o); labels.push(o);
+    const o = new CSS2DObject(d); o.position.set(s.x, s.z, -s.y); o.center.set(-0.08, 0.5); o.userData.detail = true; exag.add(o); labels.push(o);
   }
 
   const complexes = new Set(data.stations.map(s => s.complex)).size;
-  return { root, exag, land, fillMat, labels, trackMats, markers, routeById, stats: { complexes, stations: data.stations.length, routes: data.routes.length, doc: sets.doc.length } };
+  return { root, exag, land, fillMat, coastMat, labels, trackMats, markers, routeById, stats: { complexes, stations: data.stations.length, routes: data.routes.length, doc: sets.doc.length } };
 }

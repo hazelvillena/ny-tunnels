@@ -6,7 +6,9 @@ import { createHalftone } from './render/halftone.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { P, L, lineMats, Kit, applyTruth } from './ink.js';
 import { createComplex } from './complex.js';
+import { inkLOD, setHot } from './station/build.js';
 import { createStationUI } from './ui/station.js';
+import { createPin } from './ui/pins.js';
 import { createInput } from './core/input.js';
 import { DT, MAX_STEPS } from './core/loop.js';
 import { buildCity, ROUTE_ALIAS, MAPPED, IN_PROGRESS } from './city.js';
@@ -22,7 +24,7 @@ const stage = $('stage');
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 stage.appendChild(renderer.domElement);
-const halftone = createHalftone(renderer);
+const halftone = createHalftone(renderer, { paper: T.bg, grain: T.ink });
 const labelRenderer = new CSS2DRenderer({ element: $('labels') });
 const scene = new THREE.Scene();
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -95,13 +97,22 @@ function renderSilhouette() {
   renderer.render(silScene, silCam);
   renderer.autoClear = true;
 }
-{
-  const d = document.createElement('div'); d.className = 'clab fulton';
-  d.innerHTML = 'Fulton St and WTC<small>7 subway stations and PATH, drawn and walkable. Click to go down.</small>';
-  d.addEventListener('click', () => go('fulton'));
-  const o = new CSS2DObject(d); o.position.set(st418.x, 0, -st418.y); o.center.set(-0.05, 1.2);
-  scene.add(o); city.labels.push(o); city.fultonLabel = o;
-}
+// the drawn complex: a ring on the map that previews on hover and flies you down on click
+const fultonPin = (() => {
+  const seen = new Set(), routes = [];
+  for (const l of Object.values(fx.spec.lines)) for (const r of l.routes) if (!seen.has(r)) { seen.add(r); routes.push({ name: r, color: l.color, dark: DARK_TEXT.has(r) }); }
+  routes.sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
+  routes.push({ name: 'PATH', color: fx.spec.lines.path.color, wide: true });
+  const stops = Object.values(fx.spec.lines).filter(l => l.stop).length; // GTFS-stopped subway platforms
+  const pin = createPin({
+    pos: new THREE.Vector3(st418.x, 0, -st418.y), name: fx.spec.name, short: 'Fulton St',
+    routes, img: './img/fulton-preview.webp',
+    facts: [['Stations', `${stops} subway, plus PATH`], ['Depth', `street to ${Math.round(Math.abs(fx.deepest))} ft down`], ['Walkable', `${fx.nav.rooms.length} rooms and passages`]],
+    onOpen: () => go('fulton'),
+  });
+  scene.add(pin.obj); city.fultonLabel = pin;
+  return pin;
+})();
 
 // ---------- layout + HUD ----------
 function resize() {
@@ -148,7 +159,8 @@ function flyTo(target, dir, sp, ms = 1600) {
   rig.view(target, dir, sp, !reduce);
   setTimeout(() => { rig.cc.smoothTime = 0.35; }, ms);
 }
-const CITY_TARGET = new THREE.Vector3(6000, 0, -8000);
+const CITY_TARGET = new THREE.Vector3(12000, 0, -1000); // centres the five boroughs on screen
+const CITY_SPAN = () => 100000 * (innerWidth < innerHeight ? 1.5 : 1);
 
 function go(m) {
   if (m === 'trains') { openLibrary(); return; }
@@ -156,19 +168,19 @@ function go(m) {
   mode = m;
   document.body.className = document.body.className.replace(/mode-\w+/, '') + ' mode-' + m;
   document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
-  $('hud').hidden = m !== 'fulton'; $('cut').hidden = m !== 'fulton'; $('emotes').hidden = m !== 'fulton'; $('ridebox').hidden = m !== 'ride';
+  $('hud').hidden = m !== 'fulton'; $('cut').hidden = m !== 'fulton'; syncNav(); $('emotes').hidden = m !== 'fulton'; $('ridebox').hidden = m !== 'ride';
   $('card').style.display = 'none';
   if (m !== 'fulton') { fx.clearClip(); ui.close(); delete document.body.dataset.view; }
   if (m === 'map') {
     ride.on = false;
-    flyTo(CITY_TARGET, CITY_DIR, 105000 * (innerWidth < innerHeight ? 1.5 : 1), 1800);
+    flyTo(CITY_TARGET, CITY_DIR, CITY_SPAN(), 1800);
     titleBlock('New York, underground', `${city.stats.routes} routes, ${city.stats.stations} stations, at estimated depth`, [
-      ['Mapped in detail', `1 of ${city.stats.complexes} station complexes`],
+      ['Drawn in detail', `Fulton St and WTC (${Object.keys(MAPPED).length} stations)`],
       ['Depth', `${city.stats.doc} documented, the rest estimated`],
       ['Track and stations', 'MTA GTFS, MTA Stations'],
       ['Drawn', 'Dec 5, 2026'],
     ]);
-    $('hint').textContent = 'Scroll to zoom: depth eases to true scale as you go down · click a station to see where its depth comes from';
+    $('hint').textContent = 'Hover the red ring to preview Fulton St · scroll to zoom · click any station for its depth source';
   } else if (m === 'fulton') {
     ride.on = false;
     fx.setView('axon'); ui.showView('axon'); setTimeout(() => ui.onboard(), 2200);
@@ -254,10 +266,11 @@ renderer.domElement.addEventListener('pointermove', e => {
   hoverT = performance.now();
   ray.setFromCamera(ndcOf(e), camera);
   const h = pick(ray);
-  ui.hover(h ? fx.describe(h.object) : null, e.clientX, e.clientY);
+  const d = h ? fx.describe(h.object) : null;
+  ui.hover(d, e.clientX, e.clientY); setHot(d && d.part || null);
   renderer.domElement.style.cursor = h ? 'pointer' : '';
 });
-renderer.domElement.addEventListener('pointerleave', () => ui.hover(null));
+renderer.domElement.addEventListener('pointerleave', () => { ui.hover(null); setHot(null); });
 let down = null;
 renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
 renderer.domElement.addEventListener('pointerup', e => {
@@ -300,7 +313,7 @@ function stepBubbles() {
 $('e-yell').addEventListener('click', () => fx.yell());
 $('e-toss').addEventListener('click', () => fx.toss());
 $('e-check').addEventListener('click', () => fx.shoulderCheck());
-const ui = createStationUI(fx, { refLinks: r => refLinks(r), onView: () => showCut() });
+const ui = createStationUI(fx, { refLinks: r => refLinks(r), onView: () => { showCut(); syncNav(); } });
 // height cut slider
 const cutR = $('cut-r'), cutV = $('cut-v');
 cutR.max = -fx.deepest; // slider value is depth in ft
@@ -346,11 +359,22 @@ onKey('map', () => go('map'));
 onKey('help', () => { if (mode === 'fulton') ui.onboard(true); else $('help').hidden = !$('help').hidden; });
 onKey('zoomIn', () => rig.zoomBy(1.4));
 onKey('zoomOut', () => rig.zoomBy(1 / 1.4));
-onKey('reset', () => { if (mode === 'fulton' && fx.view === 'walk') { fx.follow(); flyTo(fx.playerWorld(), rig.dir(), 130, 800); } });
-const rotate = sgn => {
-  if (mode !== 'fulton') return;
-  rig.rotate90(sgn);
+const fit = () => {
+  if (mode === 'map') flyTo(CITY_TARGET, CITY_DIR, CITY_SPAN(), 1200);
+  else if (mode === 'fulton' && fx.view === 'walk') { fx.follow(); flyTo(fx.playerWorld(), rig.dir(), 130, 800); }
+  else if (mode === 'fulton') fx.setView(fx.view);
 };
+onKey('reset', fit);
+// Section looks square-on at the cut, so it can't turn; every other drawing turns in 90° steps
+const canRotate = () => mode === 'fulton' && fx.view !== 'section';
+const rotate = sgn => {
+  if (canRotate()) rig.rotate90(sgn);
+  else if (mode === 'fulton') bubbleHint('Section looks straight at the cut. Pick another cut line to see it from a new side.');
+};
+function bubbleHint(t) { const h = $('hint'), old = h.dataset.base || h.textContent; h.dataset.base = old; h.textContent = t; h.classList.add('flash'); clearTimeout(bubbleHint.t); bubbleHint.t = setTimeout(() => { h.textContent = old; h.classList.remove('flash'); delete h.dataset.base; }, 3200); }
+$('n-in').onclick = () => rig.zoomBy(1.4); $('n-out').onclick = () => rig.zoomBy(1 / 1.4);
+$('n-rl').onclick = () => rotate(-1); $('n-rr').onclick = () => rotate(1); $('n-fit').onclick = fit;
+const syncNav = () => { for (const b of document.querySelectorAll('#navc .rot')) { b.dataset.t ??= b.title; b.setAttribute('aria-disabled', String(!canRotate())); b.title = canRotate() ? b.dataset.t : mode === 'fulton' ? 'Section can’t turn: it looks straight at the cut' : 'Turning works inside a station'; } };
 onKey('rotL', () => rotate(-1));
 onKey('rotR', () => rotate(1));
 $('help-x').addEventListener('click', () => { $('help').hidden = true; });
@@ -543,20 +567,25 @@ function frame(now) {
   const ex = exagFor(sp);
   city.exag.scale.y = ex;
   // what's visible at this scale
-  const close = sp < 2600;
+  // the station drawing stays up until you're well zoomed out (it used to vanish at 2,600 ft)
+  const NEAR = mode === 'fulton' ? 9000 : 2600, close = sp < NEAR;
   chunk.visible = close;
-  city.land.visible = !close;
-  city.fillMat.opacity = mode === 'ride' ? 0.3 : 0.5;
-  const fade = THREE.MathUtils.clamp((sp - (mode === 'fulton' ? 2600 : 500)) / 900, 0, 1);
+  // the land veil fades out as you sink toward the complex instead of popping
+  const landK = mode === 'fulton' ? THREE.MathUtils.clamp((sp - 0.7 * NEAR) / NEAR, 0, 1) : close ? 0 : 1;
+  city.land.visible = landK > 0.01;
+  city.fillMat.opacity = (mode === 'ride' ? 0.5 : 0.9) * landK; city.coastMat.opacity = landK;
+  const fade = THREE.MathUtils.clamp((sp - (mode === 'fulton' ? NEAR : 500)) / 900, 0, 1);
   for (const m of city.trackMats) m.opacity = fade;
   city.exag.visible = fade > 0.01;
-  for (const o of city.labels) o.visible = !close && !document.body.classList.contains('hide-labels');
-  if (city.fultonLabel) city.fultonLabel.visible = !close;
+  // landing stays quiet: borough names and the pin; documented-depth labels join once you zoom in
+  for (const o of city.labels) o.visible = !close && (!o.userData.detail || sp < 45000) && !document.body.classList.contains('hide-labels');
+  fultonPin.visible = !close && mode !== 'ride'; fultonPin.follow();
   // fixed 60 Hz simulation for walking (ADR 0005), rendering interpolates
   acc += dt; let n = 0;
   while (acc >= DT && n < MAX_STEPS) { if (mode === 'fulton') fx.tick(DT); acc -= DT; n++; }
   if (n === MAX_STEPS) acc = 0;
   if (chunk.visible) fx.frame(dt, acc / DT, sp, truth, labelsOn && !document.body.classList.contains('hide-labels'));
+  if (chunk.visible) inkLOD(stage.clientHeight / sp);
   stepBubbles(); stepRide(dt);
   updateHud();
   halftone.render(scene, camera);
@@ -565,7 +594,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 resize();
-setCamera(CITY_TARGET, CITY_DIR, 105000 * (innerWidth < innerHeight ? 1.5 : 1));
+setCamera(CITY_TARGET, CITY_DIR, CITY_SPAN());
 const start = (location.hash || '#map').slice(1);
 go(['map', 'fulton', 'ride'].includes(start) ? start : 'map');
 

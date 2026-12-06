@@ -41,4 +41,7 @@ When sources disagree: cited override > MTA > OSM > Wikipedia > estimate.
 | PATH: 5 tracks, 3 island + 1 side platform, four stories down, mezzanine under the memorial plaza | Wikipedia | sourced |
 | E: terminal on Church St, 600 ft platforms, passage from its south end to the hub | Wikipedia | sourced |
 | Oculus block: Fulton, Church, Dey, Greenwich | Wikipedia | sourced |
+| A/C at Chambers St: through island, Concord Violet band bordered black, CHAMBERS in white on black | Wikipedia | sourced |
+| 2/3 at Park Place: blue I-beam columns, gold trim, "P" tablets | Wikipedia | sourced |
+| Stairs: 7 in risers, 11 in treads, at most 14 risers a flight, 5 ft landings | NYC subway design standard (1920), NYC Zoning Resolution 37-41 | sourced |
 | All depths except the 1, exact footprints, PATH platform order | — | estimated |

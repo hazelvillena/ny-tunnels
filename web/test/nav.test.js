@@ -77,7 +77,7 @@ describe('path + fog', () => {
     for (let i = 0; i < 60 * 120 && p.length; i++) m.tick(steer(p, m.state), DT);
     expect(m.state.room).toBe('ac-p');
   });
-  for (const [to, u, v] of [['path-c', -1050, 300], ['wtc1-nb', -888, 0], ['e-p', -465, 700]]) {
+  for (const [to, u, v] of [['path-c', -1050, 300], ['wtc1-nb', -888, 0], ['e-p', -476, 700], ['ac2-p', -428, 1200], ['pp-p', -200, 942]]) {
     it(`walks from the 4 5 through the Dey St passage to ${to}`, () => {
       const from = { u: 20, v: 100, room: 'lex-nb' };
       const p = findPath(nav, from, { u, v, room: to });
@@ -118,4 +118,16 @@ describe('input', () => {
     const diag = screenToFrame({ x: 1, y: 1 }, [1, 0], [0, 1]);
     expect(Math.hypot(diag.u, diag.v)).toBeCloseTo(1);
   });
+});
+
+import { stairPlan } from '../src/station/stairs.js';
+describe('NYC stairs', () => {
+  it('a 22 ft street stair is 38 risers in 3 flights', () => {
+    const p = stairPlan(-22, 60);
+    expect(p.risers).toBe(38);
+    expect(p.flights).toBe(3);
+    expect(p.length).toBeCloseTo(38 * 11 / 12 + 2 * 5, 5);
+    expect(p.fit).toBe(1);
+  });
+  it('squeezes to fit a short run and says so', () => expect(stairPlan(-22, 30).fit).toBeLessThan(1));
 });
