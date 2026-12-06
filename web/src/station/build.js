@@ -257,7 +257,9 @@ function train(spec, t, i) {
     m.mesh.userData.car = m.far.userData.car = m;
   }
   part.finish();
-  part.train = { t, L: k.L, s: -1e9, phase: 'gone', timer: 3 + Math.random() * 25, car: c.cls, n, cars: k.cars };
+  // half the trains start berthed, so a station is never empty on arrival; the rest arrive within a few seconds
+  const berthed = Math.random() < 0.5, stop0 = t.dir > 0 ? t.range[1] - 6 : t.range[0] + 6;
+  part.train = { t, L: k.L, s: berthed ? stop0 : -1e9, phase: berthed ? 'dwell' : 'gone', timer: berthed ? 5 + Math.random() * 25 : 1 + Math.random() * 8, car: c.cls, n, cars: k.cars };
   part.group.userData.axis = t.axis;
   return part;
 }
@@ -265,12 +267,12 @@ function train(spec, t, i) {
 const TRAIN_PX = 2.4, RAIL_PX = 3.5; // rails and guards are thin bars: below this they break into specks
 export function stepTrain(part, dt) {
   const tr = part.train, { t, L } = tr, [r0, r1] = t.range, stop = t.dir > 0 ? r1 - 6 : r0 + 6;
-  const span = 260, ease = x => 1 - (1 - x) * (1 - x);
+  const span = 260, ease = x => 1 - (1 - x) * (1 - x); // gaps between trains: real headways, compressed
   tr.timer -= dt;
   if (tr.phase === 'gone' && tr.timer <= 0) { tr.phase = 'in'; tr.t0 = 0; }
-  if (tr.phase === 'in') { tr.t0 += dt / 9; const k = ease(Math.min(1, tr.t0)); tr.s = stop - t.dir * span * (1 - k); if (tr.t0 >= 1) { tr.phase = 'dwell'; tr.timer = 14 + Math.random() * 10; } }
+  if (tr.phase === 'in') { tr.t0 += dt / 9; const k = ease(Math.min(1, tr.t0)); tr.s = stop - t.dir * span * (1 - k); if (tr.t0 >= 1) { tr.phase = 'dwell'; tr.timer = 18 + Math.random() * 17; } }
   else if (tr.phase === 'dwell' && tr.timer <= 0) { tr.phase = 'out'; tr.t0 = 0; }
-  else if (tr.phase === 'out') { tr.t0 += dt / 9; tr.s = stop + t.dir * (L + 40) * tr.t0 * tr.t0 * 1.2; if (tr.t0 >= 1.2) { tr.phase = 'gone'; tr.timer = 15 + Math.random() * 35; } }
+  else if (tr.phase === 'out') { tr.t0 += dt / 9; tr.s = stop + t.dir * (L + 40) * tr.t0 * tr.t0 * 1.2; if (tr.t0 >= 1.2) { tr.phase = 'gone'; tr.timer = 4 + Math.random() * 14; } }
   // front of train at s; cars extend backwards
   const back = t.dir > 0 ? tr.s - L : tr.s;
   part.group.visible = tr.phase !== 'gone';
@@ -295,7 +297,11 @@ export function buildComplex(spec, nav) {
     const line = spec.lines[s.line];
     const part = new Part(s.id, infoFrom(`${line.name} station box`, `${line.layout}. Under ${line.street}, opened ${line.opened}.`, s.src));
     const [u0, v0, u1, v1] = s.rect;
-    part.box(u0, u1, v0, v1, s.floor - 1.5, s.floor, P.trough, 'ink');
+    // trackbed slab, opened wherever a stair or escalator passes down through it (else a solid box)
+    const through = rooms.filter(r => r.ramp && Math.min(r.ramp.z0, r.ramp.z1) < s.floor - 0.5 && Math.max(r.ramp.z0, r.ramp.z1) > s.floor - 1.5 &&
+      r.rect[0] < u1 && r.rect[2] > u0 && r.rect[1] < v1 && r.rect[3] > v0).map(r => [Math.max(r.rect[0], u0 + 0.1), Math.max(r.rect[1], v0 + 0.1), Math.min(r.rect[2], u1 - 0.1), Math.min(r.rect[3], v1 - 0.1)]);
+    if (through.length) part.mesh(slab(s.rect, through, s.floor, 1.5, P.trough, P.trough), 'ink', 30);
+    else part.box(u0, u1, v0, v1, s.floor - 1.5, s.floor, P.trough, 'ink');
     const plat = rooms.find(r => r.kind === 'platform' && shellOf(r) === s);
     const bay = plat && (() => { const [pu0, pv0, pu1, pv1] = plat.rect, al = pv1 - pv0 > pu1 - pu0; return { axis: al ? 'v' : 'u', origin: (al ? pv0 : pu0) + 7.5 }; })();
     // wall caps carry the route colour, so a box reads as its line from far away (visual-language.md)

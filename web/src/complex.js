@@ -296,25 +296,30 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     if (cm) { const on = cutZ !== null && view !== 'walk' && view !== 'section'; cm.setAttribute('visibility', on ? 'visible' : 'hidden'); if (on) { cm.setAttribute('y1', sy(cutZ)); cm.setAttribute('y2', sy(cutZ)); } }
     if (view === 'walk') minimap(z);
   }
-  const mm = $('minimap'), g2 = mm.getContext('2d');
-  const B = nav.rooms.find(r => r.kind === 'street').rect;
+  // minimap: a crisp plan around you (device-pixel canvas), 700 ft across, rooms outlined, platforms in line colour
+  const mm = $('minimap'), g2 = mm.getContext('2d'), MW = 220, MH = 150, WIN = 700;
+  mm.style.width = MW + 'px'; mm.style.height = MH + 'px';
   function minimap(z) {
-    const W = mm.width, H = mm.height, sx = W / (B[2] - B[0]), sy = H / (B[3] - B[1]), s = Math.min(sx, sy);
-    const X = u => (u - B[0]) * s, Y = v => H - (v - B[1]) * s;
-    g2.clearRect(0, 0, W, H);
-    g2.fillStyle = '#e6e0d3'; for (const st of spec.streets) g2.fillRect(X(st.rect[0]), Y(st.rect[3]), (st.rect[2] - st.rect[0]) * s, (st.rect[3] - st.rect[1]) * s);
-    const order = [...nav.rooms].filter(r => r.kind !== 'street').sort((a, b) => levelOf(b) - levelOf(a));
+    const dpr = Math.min(3, window.devicePixelRatio || 1);
+    if (mm.width !== MW * dpr) { mm.width = MW * dpr; mm.height = MH * dpr; }
+    g2.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const s = MW / WIN, cu = me.state.u, cv = me.state.v;
+    const X = u => MW / 2 + (u - cu) * s, Y = v => MH / 2 - (v - cv) * s;
+    const box = (r, fn) => fn(X(r[0]), Y(r[3]), (r[2] - r[0]) * s, (r[3] - r[1]) * s);
+    g2.clearRect(0, 0, MW, MH);
+    g2.fillStyle = '#ebe6da'; for (const st of spec.streets) box(st.rect, (x, y, w, h) => g2.fillRect(x, y, w, h));
+    const order = [...nav.rooms].filter(r => r.kind !== 'street').sort((a, b) => levelOf(a) - levelOf(b));
+    g2.lineWidth = 1;
     for (const r of order) {
-      const st = fog.state(r.id), l = spec.lines[r.line];
-      g2.globalAlpha = st === 'known' ? 1 : st === 'glimpsed' ? 0.5 : 0.18;
-      g2.fillStyle = r.kind === 'platform' ? l?.color || '#888' : '#cfc8b8';
-      g2.fillRect(X(r.rect[0]), Y(r.rect[3]), Math.max(1.5, (r.rect[2] - r.rect[0]) * s), Math.max(1.5, (r.rect[3] - r.rect[1]) * s));
-      if (r.id === me.state.room) { g2.globalAlpha = 1; g2.strokeStyle = T.ink; g2.lineWidth = 1.5; g2.strokeRect(X(r.rect[0]), Y(r.rect[3]), (r.rect[2] - r.rect[0]) * s, (r.rect[3] - r.rect[1]) * s); }
+      const st = fog.state(r.id), l = spec.lines[r.line], near = Math.abs(levelOf(r) - z) < 6;
+      g2.globalAlpha = st === 'unknown' ? 0.15 : near ? 1 : 0.4;
+      g2.fillStyle = r.kind === 'platform' ? l?.color || '#888' : r.ramp ? '#9a948a' : '#d6cfc0';
+      box(r.rect, (x, y, w, h) => { g2.fillRect(x, y, Math.max(1, w), Math.max(1, h)); if (near && st !== 'unknown') { g2.strokeStyle = T.ink; g2.strokeRect(Math.round(x) + 0.5, Math.round(y) + 0.5, Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); } });
     }
     g2.globalAlpha = 1;
     for (const p of presence.peers) { g2.fillStyle = p.look; g2.beginPath(); g2.arc(X(p.mover.state.u), Y(p.mover.state.v), 2.2, 0, 7); g2.fill(); }
     g2.fillStyle = T.yellow; g2.strokeStyle = T.ink; g2.lineWidth = 1.5;
-    g2.beginPath(); g2.arc(X(me.state.u), Y(me.state.v), 4.5, 0, 7); g2.fill(); g2.stroke();
+    g2.beginPath(); g2.arc(X(cu), Y(cv), 4.5, 0, 7); g2.fill(); g2.stroke();
   }
 
   let toastT = 0;
