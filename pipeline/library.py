@@ -9,7 +9,8 @@ TOPICS = ("track", "tunnel", "platform", "cars", "circulation", "fittings", "ent
 
 
 def load():
-    lib = {"sources": json.load(open(os.path.join(ROOT, "sources.json")))}
+    lib = {"sources": json.load(open(os.path.join(ROOT, "sources.json"))),
+           "typology": json.load(open(os.path.join(ROOT, "typology.json")))}
     for t in TOPICS:
         doc = json.load(open(os.path.join(ROOT, f"{t}.json")))
         lib[t] = doc
@@ -26,9 +27,24 @@ def check(lib):
             if e["conf"] != "inferred" and not e.get("src"):
                 errs.append(f"{t}.{e['id']}: {e['conf']} entry needs a source")
             errs += [f"{t}.{e['id']}: unknown source {s}" for s in e.get("src", []) if s not in lib["sources"]]
+    for f, fam in lib["typology"]["families"].items():
+        for t in fam["types"]:
+            if t.get("conf") not in CONF:
+                errs.append(f"typology.{f}.{t['id']}: bad conf {t.get('conf')}")
+            if t.get("conf") != "inferred" and not t.get("src") and not fam.get("ref") and not fam.get("record"):
+                errs.append(f"typology.{f}.{t['id']}: {t['conf']} type needs a source")
+            errs += [f"typology.{f}.{t['id']}: unknown source {s}" for s in t.get("src", []) if s not in lib["sources"]]
     for k, c in lib["cars"]["classes"].items():
         errs += [f"cars.{k}: unknown source {s}" for s in c["src"] if s not in lib["sources"]]
     return errs
+
+
+def typ(lib, family, tid):
+    """A typology entry by family and id; unknown ids stop the build."""
+    for t in lib["typology"]["families"][family]["types"]:
+        if t["id"] == tid:
+            return t
+    raise SystemExit(f"unknown {family} type {tid}: add it to library/typology.json")
 
 
 def v(lib, topic, key):
@@ -98,6 +114,28 @@ def lint(lib, lay, station):
                 c = consist(lib, rt)
                 if c["cars"] * c["len"] > pl + 5:
                     out.append(f"train: {rt} {c['cars']} x {c['cls']} = {c['cars'] * c['len']:.0f} ft on a {pl:.0f} ft platform ({k})")
+    # fare control: what is drawn never exceeds the MTA amenities record for that station (by MTA station id)
+    am = os.path.join(ROOT, station.get("amenities", "")) if station.get("amenities") else None
+    if am and os.path.exists(am):
+        import csv
+        rec = {r["station_mrn"]: r for r in csv.DictReader(open(am))}
+        for k, ln in lay["lines"].items():
+            r = rec.get(ln.get("mrn"))
+            if not r:
+                continue
+            drawn = {}
+            for room in lay["rooms"]:
+                if room.get("line") == k:
+                    for fc in room.get("fare", []):
+                        for tid, n in fc["devices"]:
+                            key = typ(lib, "fare_control", tid).get("record_key")
+                            for kk in ([key] if isinstance(key, str) else key or [])[:1]:
+                                drawn[kk] = drawn.get(kk, 0) + n
+            for kk, n in drawn.items():
+                if n > int(r.get(kk) or 0):
+                    out.append(f"R-fare: {k} draws {n} {kk} but the MTA record counts {r.get(kk) or 0}")
+            if not any(room.get("fare") for room in lay["rooms"] if room.get("line") == k) and int(r.get("turnstile") or 0):
+                out.append(f"R-fare: {k} has {r['turnstile']} turnstiles on record and no fare array drawn yet")
     return out
 
 

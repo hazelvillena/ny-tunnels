@@ -57,6 +57,7 @@ export function inkLOD(pxPerFt) {
   }
 }
 const STREET_Z = 0;
+const FLOOR_TEX = { concrete: 'floor', granite: 'granite', porcelain: 'porcelain', terrazzo: 'terrazzo', marble: 'marble' };
 
 export class Part {
   constructor(id, info) {
@@ -358,12 +359,15 @@ export function buildComplex(spec, nav) {
     else {
       const depth = r.kind === 'platform' ? (r.z - ((shellOf(r)?.floor ?? r.z - 4.5))) : 1.5;
       const cut = r.holes.filter(h => { const st = rooms.find(x => x.ramp && x.rect === h); return !st || Math.abs(Math.min(st.ramp.z0, st.ramp.z1) - r.z) > 1; });
-      const f = part.mesh(slab(r.rect, cut, r.z, depth, TEX.floor, P.concrete), 'ink', 30);
+      const f = part.mesh(slab(r.rect, cut, r.z, depth, TEX[FLOOR_TEX[spec.types?.floor?.[r.floor]?.look]] || TEX.floor, P.concrete), 'ink', 30);
       f.userData.room = r.id; floors.push(f);
       if (r.kind === 'platform') platformDetails(part, r, line, npcs, shellOf(r), spec.lines);
       for (const fc of r.fare || []) {
-        const len = (fc.n || 4) * 2.9 + 7, m = part.mesh(fareArray(fc.axis, fc.at, fc.from, fc.from + len, r.z), null); m.userData.lod = 1.5;
-        m.userData.info = { t: 'Fare control', s: `${fc.n ? `${fc.n} turnstiles and a wide gate` : 'Turnstiles and a wide gate'}. ${fc.why}`, cls: fc.cls || 'estimated', refs: [] };
+        // the array from its typed devices (library/typology.json), never a generic one
+        const devs = fc.devices.flatMap(([id, n]) => Array(n).fill(spec.types.fare_control[id]));
+        const m = part.mesh(fareArray(fc.axis, fc.at, fc.from, devs, r.z), null); m.userData.lod = 1.5;
+        const what = fc.devices.map(([id, n]) => `${n} × ${spec.types.fare_control[id].name}`).join(', ');
+        m.userData.info = { t: 'Fare control', s: `${what}. ${fc.why}`, cls: fc.cls || 'estimated', refs: fc.src || [] };
       }
       for (const a of r.art || []) { const pm = part.mesh(wallPanel(ART[a.id], a.axis, r.rect[{ u0: 0, v0: 1, u1: 2, v1: 3 }[a.wall]], a.wall.endsWith('1') ? -1 : 1, a.at, a.at + a.w, r.z + 1.5, r.z + 1.5 + a.h), null); pm.userData.wallN = a.axis === 'v' ? [0, a.wall.endsWith('1') ? 1 : -1] : [a.wall.endsWith('1') ? 1 : -1, 0]; panels.push(pm); pm.userData.info = infoFrom(a.name, a.note, r.src); }
       // guards where a stair opens through this floor: three sides, open at the stair's arrival end

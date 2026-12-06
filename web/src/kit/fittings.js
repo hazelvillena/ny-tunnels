@@ -37,20 +37,49 @@ export function columnSign(u, v, z, face, text, routes = [], w = 6, h = 1.1) {
   return group;
 }
 
-// fare array: turnstiles across a passage at `at` on axis `axis` (the line runs across the flow), from c0 to c1,
-// cabinets 3 ft long, lanes about 2 ft wide, one wide gate at the end (estimated layout; forms typical)
-export function fareArray(axis, at, c0, c1, z) {
-  const p = [], b = (s0, s1, a0, a1, z0, z1, col) => p.push([axis === 'u' ? boxGeo(a0, a1, s0, s1, z + z0, z + z1) : boxGeo(s0, s1, a0, a1, z + z0, z + z1), col]);
-  // axis 'u': the line runs along u at v = at; flow is along v
-  const S = (x0, x1) => [x0, x1];
-  let x = c0 + 1;
-  for (; x + 3.6 < c1 - 6; x += 2.9) {
-    const [s0, s1] = S(at - 1.5, at + 1.5);
-    b(s0, s1, x, x + 0.9, 0, 3.1, '#c2c7cb'); b(s0, s1, x - 0.02, x + 0.92, 3.1, 3.25, '#26282c');
-    b(at - 0.25, at + 0.25, x + 0.9, x + 2.0, 2.6, 2.75, '#8f969c'); // arm
+// fare array across a passage: a line along one axis at `at` (people cross it), starting at c0, made of typed
+// devices from library/typology.json, each drawn by its `look` at its own dims. `axis` 'u': the line runs along u.
+const STEEL = '#c2c7cb', TOP = '#26282c', ARM = '#8f969c', GLASS = '#a9bfcb', ALARM = '#c8322b';
+export function fareArray(axis, at, c0, devices, z) {
+  const p = [], b = (a0, a1, s0, s1, z0, z1, col) => p.push([axis === 'u' ? boxGeo(a0, a1, at + s0, at + s1, z + z0, z + z1) : boxGeo(at + s0, at + s1, a0, a1, z + z0, z + z1), col]);
+  const cabinet = (x, d, top = true) => { const L = d.len / 2; b(x, x + d.w, -L, L, 0, d.h, STEEL); if (top) b(x - 0.02, x + d.w + 0.02, -L, L, d.h, d.h + 0.15, TOP); };
+  let x = c0, open = false; // open: the last device left an aisle that needs a closing cabinet
+  for (const [i, d] of devices.entries()) {
+    const D = d.dims, look = d.look;
+    if (look === 'turnstile') {
+      cabinet(x, D); const ax = x + D.w, aisle = D.pitch - D.w;
+      b(ax, ax + 0.25, -0.2, 0.2, D.h - 0.75, D.h - 0.35, ARM);               // rotor hub
+      b(ax + 0.25, ax + aisle * 0.8, -0.06, 0.06, D.h - 0.6, D.h - 0.5, ARM);  // arm across the aisle
+      b(ax + 0.1, ax + 0.18, -0.06, 0.06, D.h - 1.5, D.h - 0.75, ARM);         // arm swung down
+      x += D.pitch; open = true;
+      if (devices[i + 1]?.look !== 'turnstile') { cabinet(x, D); x += D.w; open = false; }
+    } else if (look === 'autogate') {
+      if (!open) { cabinet(x, D); x += D.w; }
+      b(x + 0.1, x + D.clear - 0.1, -0.05, 0.05, 0.4, D.h - 0.2, STEEL);     // gate leaf
+      b(x + 0.4, x + D.clear - 0.4, -0.07, 0.07, 1.6, D.h - 0.6, GLASS);
+      cabinet(x + D.clear, D); b(x + D.clear, x + D.clear + D.w, -0.2, 0.2, D.h - 1.1, D.h - 0.5, '#2a4f86'); // access sign
+      x += D.clear + D.w; open = false;
+    } else if (look === 'heet') {
+      // full-height cage: end posts, top beam, centre rotor with barred wings
+      const L = D.len / 2, W = D.w;
+      for (const px of [x, x + W - 0.3]) b(px, px + 0.3, -L, L, 0, D.h, STEEL);
+      b(x, x + W, -L, L, D.h - 0.3, D.h, STEEL);
+      const c = x + W / 2; b(c - 0.15, c + 0.15, -0.15, 0.15, 0, D.h - 0.3, ARM);
+      for (let k = 0; k < 9; k++) { const h = 0.6 + k * 0.7; b(c + 0.15, c + D.aisle, -0.04, 0.04, h, h + 0.08, ARM); b(c - D.aisle, c - 0.15, -0.04, 0.04, h + 0.35, h + 0.43, ARM); }
+      x += W; open = false;
+    } else if (look === 'egate') {
+      const W = D.w;
+      if (!open) { b(x, x + 0.3, -0.3, 0.3, 0, D.h, STEEL); x += 0.3; }
+      b(x + 0.1, x + W - 0.1, -0.05, 0.05, 0.6, 0.72, STEEL); b(x + 0.1, x + W - 0.1, -0.05, 0.05, D.h - 0.3, D.h - 0.18, STEEL);
+      for (let k = 0.4; k < W - 0.3; k += 0.5) b(x + k, x + k + 0.06, -0.04, 0.04, 0.6, D.h - 0.18, STEEL);
+      b(x + W, x + W + 0.3, -0.3, 0.3, 0, D.h + 0.4, STEEL); b(x + W - 0.6, x + W + 0.3, -0.32, 0.32, D.h + 0.4, D.h + 0.9, ALARM); // post and alarm sign
+      x += W + 0.3; open = false;
+    } else if (look === 'paddle') {
+      if (!open) { cabinet(x, { ...D, h: 3.3 }); x += D.w; }
+      b(x + 0.05, x + D.clear / 2 - 0.05, -0.04, 0.04, 1.0, D.h, GLASS); b(x + D.clear / 2 + 0.05, x + D.clear - 0.05, -0.04, 0.04, 1.0, D.h, GLASS);
+      cabinet(x + D.clear, { ...D, h: 3.3 }); x += D.clear + D.w; open = false;
+    }
   }
-  b(at - 1.5, at + 1.5, x, x + 0.9, 0, 3.1, '#c2c7cb');
-  b(at - 0.1, at + 0.1, x + 1.2, x + 4.8, 0, 3.6, '#2a4f86'); // wide gate
   return solid(p);
 }
 

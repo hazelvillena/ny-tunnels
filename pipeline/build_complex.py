@@ -95,8 +95,23 @@ def build(cid, system_path, out_path):
         r, q = rows[code], rise.get(code, {})
         return {k: v for k, v in {"code": code, "note": r["notes"], "rise": float(q["escalator_rise_ft"] or q["elevator_rise_ft"] or 0) or None,
                                   "steps": q.get("steps") or None, "width": q.get("step_width") or None}.items() if v}
+    # typed elements: each room's floor and fare devices come from library/typology.json; the spec carries the
+    # types it uses, with their sources resolved
+    types = {"floor": {}, "fare_control": {}}
+    def use(family, tid):
+        t = library.typ(lib, family, tid)
+        types[family][tid] = {**t, "src": [{"id": s, "title": lib["sources"][s]["title"], "url": lib["sources"][s]["url"]} for s in t.get("src", [])]}
+    floors = lay.get("floors", {})
     for r in lay["rooms"]:
-        spec["rooms"].append({**r, "src": resolve_src(r["src"], table, lib), **({"record": record(r["code"])} if r.get("code") else {})})
+        room = {**r, "src": resolve_src(r["src"], table, lib), **({"record": record(r["code"])} if r.get("code") else {})}
+        if not r.get("ramp") and r["kind"] != "street":
+            room["floor"] = r.get("floor") or floors.get(r["kind"]) or floors.get("default", "concrete")
+            use("floor", room["floor"])
+        for fc in r.get("fare", []):
+            for tid, _ in fc["devices"]:
+                use("fare_control", tid)
+        spec["rooms"].append(room)
+    spec["types"] = types
     for i, (kind, lat, lon) in enumerate(ent["rows"]):
         u, v = to_uv(*to_xy(lat, lon))
         room = next((r["id"] for r in lay["rooms"] if r.get("entrance") == i), None)

@@ -38,5 +38,15 @@
   "wp-wtc-cortlandt": {"title": "WTC Cortlandt station, Wikipedia", "url": "https://en.wikipedia.org/wiki/WTC_Cortlandt_station", "kind": "secondary"},
   "wp-path-wtc": {"title": "World Trade Center station (PATH), Wikipedia", "url": "https://en.wikipedia.org/wiki/World_Trade_Center_station_(PATH)", "kind": "secondary"},
   "wp-park-place": {"title": "Park Place station, Wikipedia", "url": "https://en.wikipedia.org/wiki/Park_Place_station", "kind": "secondary"},
-  "mta-gtfs": {"title": "MTA subway GTFS static feed (stop positions)", "url": "https://new.mta.info/developers", "kind": "open data"}
+  "mta-gtfs": {"title": "MTA subway GTFS static feed (stop positions)", "url": "https://new.mta.info/developers", "kind": "open data"},
+  "nycsubway-fare": {"title": "nycsubway.org: Fare Collection in the Subway", "url": "https://nycsubway.org/wiki/Fare_Collection_in_the_Subway", "kind": "history"},
+  "sas-heet": {"title": "Second Ave. Sagas: If you can't stand the HEET (2010)", "url": "https://secondavenuesagas.com/2010/12/15/if-you-cant-stand-the-heet", "kind": "press"},
+  "mta-widegate": {"title": "MTA StationLab: wide fare gate (Jay St-MetroTech)", "url": "https://www.mta.info/accessibility/stationlab/widefaregate", "kind": "agency"},
+  "ny-gates-2026": {"title": "Governor Hochul: subway gate pilot results and next 20 stations (Oct 2026)", "url": "https://governor.ny.gov/news/governor-hochul-announces-new-subway-gate-pilot-reduced-fare-evasion-35-unveils-next-20", "kind": "agency"},
+  "untapped-gates": {"title": "Untapped New York: NYC subway turnstiles (2023)", "url": "https://untappedcities.com/2023/05/18/nyc-subway-turnstiles/", "kind": "press"},
+  "dims-fullheight": {"title": "Dimensions.com: full-height turnstile, two-way", "url": "https://www.dimensions.com/element/turnstile-full-height-two-way", "kind": "vendor"},
+  "sas-floors": {"title": "Second Ave. Sagas: granite and porcelain subway floors (2008)", "url": "https://secondavenuesagas.com/2008/01/30/maybe-granite-and-porcelain-arent-the-best-choices-for-a-subway-station-floor", "kind": "press"},
+  "mbta-floor-2020": {"title": "MBTA design directive: epoxy terrazzo flooring (2020)", "url": "https://d2pf1bds5l9ll.cloudfront.net/sites/default/files/2020-09/2020-09-18-flooring-surface-design-directive.pdf", "kind": "standard"},
+  "cnbc-oculus": {"title": "CNBC: million-dollar marble at Ground Zero (2016)", "url": "https://www.cnbc.com/2016/09/02/million-dollar-marble-at-ground-zero-an-oculus-is-born.html", "kind": "press"},
+  "lpc-1096": {"title": "NYC Landmarks Preservation Commission: IRT subway interiors (LP-1096)", "url": "https://s-media.nyc.gov/agencies/lpc/lp/1096.pdf", "kind": "history"}
 }

@@ -62,6 +62,30 @@ export const TEX = {
     g.strokeStyle = P.floorLine; g.lineWidth = 2;
     for (let k = 0; k <= 2; k++) { g.beginPath(); g.moveTo(k * 64, 0); g.lineTo(k * 64, h); g.stroke(); g.beginPath(); g.moveTo(0, k * 64); g.lineTo(w, k * 64); g.stroke(); }
   }) },
+  // floor types (library/typology.json floor family): one texture per look
+  granite: { cell: 4, tex: canvasTex(128, 128, (g, w, h) => {
+    g.fillStyle = '#b9b8b3'; g.fillRect(0, 0, w, h);
+    const rnd = lcg(11); for (let i = 0; i < 500; i++) { g.fillStyle = rnd() < 0.5 ? '#9d9c97' : '#d3d2cc'; g.fillRect(rnd() * w, rnd() * h, 1.5, 1.5); }
+    g.strokeStyle = '#8f8e89'; g.lineWidth = 2;
+    for (let k = 0; k <= 2; k++) { g.beginPath(); g.moveTo(k * 64, 0); g.lineTo(k * 64, h); g.stroke(); g.beginPath(); g.moveTo(0, k * 64); g.lineTo(w, k * 64); g.stroke(); }
+  }) },
+  porcelain: { cell: 2, tex: canvasTex(128, 128, (g, w, h) => {
+    g.fillStyle = '#d9d6ce'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#bdb8ad'; g.lineWidth = 2;
+    for (let k = 0; k <= 4; k++) { g.beginPath(); g.moveTo(k * 32, 0); g.lineTo(k * 32, h); g.stroke(); g.beginPath(); g.moveTo(0, k * 32); g.lineTo(w, k * 32); g.stroke(); }
+  }) },
+  terrazzo: { cell: 6, tex: canvasTex(128, 128, (g, w, h) => {
+    g.fillStyle = '#cfcac0'; g.fillRect(0, 0, w, h);
+    const rnd = lcg(5), chips = ['#8e877b', '#f1eee8', '#a89e8c', '#6f6a62'];
+    for (let i = 0; i < 260; i++) { g.fillStyle = chips[i % 4]; g.beginPath(); g.arc(rnd() * w, rnd() * h, 0.8 + rnd() * 1.4, 0, 7); g.fill(); }
+    g.strokeStyle = '#b3ada1'; g.lineWidth = 1; g.strokeRect(0.5, 0.5, w - 1, h - 1); // divider strips
+  }) },
+  marble: { cell: 6, tex: canvasTex(128, 128, (g, w, h) => {
+    g.fillStyle = '#f3f1ec'; g.fillRect(0, 0, w, h);
+    const rnd = lcg(3); g.strokeStyle = '#d9d5cc'; g.lineWidth = 1.2;
+    for (let i = 0; i < 5; i++) { let x = rnd() * w, y = 0; g.beginPath(); g.moveTo(x, y); while (y < h) { x += (rnd() - 0.5) * 18; y += 10; g.lineTo(x, y); } g.stroke(); }
+    g.strokeStyle = '#e2ded6'; g.lineWidth = 1.5; g.strokeRect(0.5, 0.5, w - 1, h - 1);
+  }) },
   soil: { cell: 6, tex: canvasTex(128, 128, (g, w, h) => {
     g.fillStyle = P.soil; g.fillRect(0, 0, w, h);
     const rnd = lcg(7); g.fillStyle = P.soilDot;

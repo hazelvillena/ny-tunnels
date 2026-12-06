@@ -121,7 +121,8 @@
    "car": "R142",
    "color": "#00933C",
    "station": "Fulton St",
-   "tablet": "FULTON STREET"
+   "tablet": "FULTON STREET",
+   "mrn": "412"
   },
   "rw": {
    "name": "R W",
@@ -152,7 +153,8 @@
    "car": "R160",
    "color": "#996633",
    "station": "Fulton St",
-   "tablet": "FULTON ST"
+   "tablet": "FULTON ST",
+   "mrn": "106"
   },
   "23": {
    "name": "2 3",
@@ -168,7 +170,8 @@
    "car": "R142",
    "color": "#EE352E",
    "station": "Fulton St",
-   "tablet": "FULTON ST"
+   "tablet": "FULTON ST",
+   "mrn": "332"
   },
   "ac": {
    "name": "A C",
@@ -184,7 +187,8 @@
    "car": "R211",
    "color": "#0039A6",
    "station": "Fulton St",
-   "tablet": "FULTON"
+   "tablet": "FULTON",
+   "mrn": "172"
   },
   "fc": {
    "name": "Fulton Center",
@@ -522,6 +526,10 @@
    ]
   }
  ],
+ "floors": {
+  "default": "concrete",
+  "note": "Sealed concrete unless a source names another floor (typology floor family)"
+ },
  "rooms": [
   {
    "id": "street",
@@ -562,8 +570,21 @@
      "axis": "u",
      "at": 200,
      "from": -24,
-     "n": 1,
-     "why": "Fare control is at platform level on the 4 5 (Wikipedia, Fulton St); position and count estimated"
+     "why": "4 5: the MTA amenities record counts 20 turnstiles, 2 HEETs and 3 AutoGates; this platform-level array is drawn with 2 turnstiles and an AutoGate (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "autogate",
+       1
+      ]
+     ],
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ]
     }
    ]
   },
@@ -591,8 +612,21 @@
      "axis": "u",
      "at": 200,
      "from": 13,
-     "n": 1,
-     "why": "Fare control is at platform level on the 4 5 (Wikipedia, Fulton St); position and count estimated"
+     "why": "4 5: the MTA amenities record counts 20 turnstiles, 2 HEETs and 3 AutoGates; this platform-level array is drawn with 2 turnstiles and an AutoGate (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "autogate",
+       1
+      ]
+     ],
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ]
     }
    ]
   },
@@ -814,9 +848,21 @@
      "axis": "u",
      "at": 300,
      "from": 853,
-     "n": 4,
      "cls": "derived",
-     "why": "The MTA amenities data counts 8 turnstiles at Fulton St 2 3; drawn 4 per mezzanine (split and position estimated)"
+     "why": "2 3: the MTA amenities record counts 8 turnstiles and no HEETs or AutoGates; drawn 4 per mezzanine (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       4
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ],
+     "src": [
+      "mta-amenities"
+     ]
     }
    ]
   },
@@ -844,9 +890,21 @@
      "axis": "u",
      "at": 110,
      "from": 853,
-     "n": 4,
      "cls": "derived",
-     "why": "The MTA amenities data counts 8 turnstiles at Fulton St 2 3; drawn 4 per mezzanine (split and position estimated)"
+     "why": "2 3: the MTA amenities record counts 8 turnstiles and no HEETs or AutoGates; drawn 4 per mezzanine (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       4
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ],
+     "src": [
+      "mta-amenities"
+     ]
     }
    ]
   },
@@ -1117,7 +1175,8 @@
    "src": [
     "wiki-dey",
     "est"
-   ]
+   ],
+   "floor": "marble"
   },
   {
    "id": "oculus",
@@ -1137,7 +1196,8 @@
    "src": [
     "wiki-path",
     "est"
-   ]
+   ],
+   "floor": "marble"
   },
   {
    "id": "hub-w",
@@ -1163,10 +1223,20 @@
      "axis": "u",
      "at": 45,
      "from": -1130,
-     "n": 10,
-     "why": "PATH fare control; count and position estimated"
+     "why": "PATH fare line; count and position estimated",
+     "devices": [
+      [
+       "path_turnstile",
+       10
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
     }
-   ]
+   ],
+   "floor": "marble"
   },
   {
    "id": "wtc1-sb",
@@ -1545,8 +1615,21 @@
      "axis": "u",
      "at": 1075,
      "from": -505,
-     "n": 10,
-     "why": "Count and position estimated"
+     "why": "Chambers St A C; count and position estimated (not in the Fulton St amenities record)",
+     "devices": [
+      [
+       "turnstile",
+       8
+      ],
+      [
+       "autogate",
+       1
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
     }
    ]
   },
