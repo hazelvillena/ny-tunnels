@@ -12,6 +12,7 @@ const HINT = {
 export function createStationUI(fx, { refLinks, onView }) {
   const views = $('views');
   function showView(name) {
+    hover(null);
     views.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === name)));
     $('secbar').hidden = name !== 'section';
     $('emotes').hidden = name !== 'walk';

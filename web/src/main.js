@@ -259,22 +259,27 @@ function pick(r) {
 }
 const ndcOf = e => { const b = renderer.domElement.getBoundingClientRect(); return new THREE.Vector2(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); };
 renderer.domElement.addEventListener('dblclick', e => {
-  if (mode !== 'fulton') return;
+  if (mode !== 'fulton' || fx.view === 'walk') return;
   ray.setFromCamera(ndcOf(e), camera);
   const h = pick(ray); if (!h) return;
   const d = fx.describe(h.object);
-  if (d.part) rig.fit(fx.boxOf(d.part), true, 0.25);
+  if (d.part && d.room !== null) { fx.select(d.part); rig.fit(fx.boxOf(d.part), true, 0.25); }
 });
-let hoverT = 0;
-renderer.domElement.addEventListener('pointermove', e => {
-  if (mode !== 'fulton' || e.buttons || performance.now() - hoverT < 80) return;
-  hoverT = performance.now();
+// hover: picked once per frame from the latest pointer position, so the tip always names what's under it
+let hoverE = null, hoverQueued = false;
+function hoverPick() {
+  hoverQueued = false; const e = hoverE; if (!e || mode !== 'fulton') return;
   ray.setFromCamera(ndcOf(e), camera);
   const h = pick(ray);
   const d = h ? fx.describe(h.object) : null;
   ui.hover(d, e.clientX, e.clientY); setHot(d && d.part || null);
   renderer.domElement.style.cursor = h ? 'pointer' : '';
+}
+renderer.domElement.addEventListener('pointermove', e => {
+  if (mode !== 'fulton' || e.buttons || e.pointerType === 'touch') return;
+  hoverE = e; if (!hoverQueued) { hoverQueued = true; requestAnimationFrame(hoverPick); }
 });
+rig.cc.addEventListener('controlstart', () => { hoverE = null; ui.hover(null); setHot(null); });
 renderer.domElement.addEventListener('pointerleave', () => { ui.hover(null); setHot(null); });
 let down = null;
 renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
@@ -363,12 +368,14 @@ onKey('truth', () => $('t-truth').click());
 onKey('labels', () => $('t-labels').click());
 onKey('map', () => go('map'));
 onKey('help', () => { if (mode === 'fulton') ui.onboard(true); else $('help').hidden = !$('help').hidden; });
-onKey('zoomIn', () => rig.zoomBy(1.4));
-onKey('zoomOut', () => rig.zoomBy(1 / 1.4));
+// zoom buttons and keys: in a station, zoom about the nearest drawn place so you never zoom into blank paper
+const zoomStep = f => { const c = mode === 'fulton' && f > 1 ? fx.contentNear() : null; if (c) rig.zoomAt(f, c.x, c.y); else rig.zoomBy(f); };
+onKey('zoomIn', () => zoomStep(1.4));
+onKey('zoomOut', () => zoomStep(1 / 1.4));
 const fit = () => {
   if (mode === 'map') flyTo(CITY_TARGET, CITY_DIR, CITY_SPAN(), 1200);
   else if (mode === 'fulton' && fx.view === 'walk') { fx.follow(); flyTo(fx.playerWorld(), rig.dir(), 130, 800); }
-  else if (mode === 'fulton') fx.setView(fx.view);
+  else if (mode === 'fulton') { if (fx.view !== 'section') fx.resetCut(); fx.setView(fx.view, { reset: true }); showCut(); }
 };
 onKey('reset', fit);
 // Section looks square-on at the cut, so it can't turn; every other drawing turns in 90° steps
@@ -378,7 +385,7 @@ const rotate = sgn => {
   else if (mode === 'fulton') bubbleHint('Section looks straight at the cut. Pick another cut line to see it from a new side.');
 };
 function bubbleHint(t) { const h = $('hint'), old = h.dataset.base || h.textContent; h.dataset.base = old; h.textContent = t; h.classList.add('flash'); clearTimeout(bubbleHint.t); bubbleHint.t = setTimeout(() => { h.textContent = old; h.classList.remove('flash'); delete h.dataset.base; }, 3200); }
-$('n-in').onclick = () => rig.zoomBy(1.4); $('n-out').onclick = () => rig.zoomBy(1 / 1.4);
+$('n-in').onclick = () => zoomStep(1.4); $('n-out').onclick = () => zoomStep(1 / 1.4);
 $('n-rl').onclick = () => rotate(-1); $('n-rr').onclick = () => rotate(1); $('n-fit').onclick = fit;
 const syncNav = () => { for (const b of document.querySelectorAll('#navc .rot')) { b.dataset.t ??= b.title; b.setAttribute('aria-disabled', String(!canRotate())); b.title = canRotate() ? b.dataset.t : mode === 'fulton' ? 'Section can’t turn: it looks straight at the cut' : 'Turning works inside a station'; } };
 onKey('rotL', () => rotate(-1));

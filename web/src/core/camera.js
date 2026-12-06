@@ -9,17 +9,42 @@ const A = CameraControls.ACTION;
 export function createRig(camera, dom, H0) {
   const cc = new CameraControls(camera, dom);
   cc.dollyToCursor = true;
+  cc.truckSpeed = 1; // what you grab stays under the pointer (the default, 2, slid the drawing at twice the drag)
+  // zoom steps build on the zoom being headed to, not the one on screen mid-animation, so quick wheel ticks,
+  // pinches and button taps all count (camera-controls used the animated value and dropped most of a pinch)
+  cc._zoomInternal = (delta, x, y, instant = false) => {
+    const last = cc._zoomEnd, zoom = THREE.MathUtils.clamp(last * Math.pow(0.95, delta * cc.dollySpeed), cc.minZoom, cc.maxZoom);
+    flight = null;
+    cc.zoomTo(zoom, !instant);
+    if (cc.dollyToCursor) { cc._changedZoom += zoom - last; cc._dollyControlCoord.set(x, y); }
+  };
   cc.smoothTime = 0.35; cc.draggingSmoothTime = 0.06;
   cc.minZoom = 0.6; cc.maxZoom = H0 / 30;
   cc.minPolarAngle = 0; cc.maxPolarAngle = Math.PI / 2 - 0.05;
   cc.mouseButtons.left = A.TRUCK; cc.mouseButtons.right = A.ROTATE; cc.mouseButtons.middle = A.ZOOM; cc.mouseButtons.wheel = A.ZOOM;
-  cc.touches.one = A.TOUCH_TRUCK; cc.touches.two = A.TOUCH_ZOOM_TRUCK; cc.touches.three = A.TOUCH_ROTATE;
+  cc.touches.one = A.TOUCH_TRUCK; cc.touches.two = A.TOUCH_TRUCK; cc.touches.three = A.TOUCH_ROTATE;
+  // pinch: scale follows the finger spread exactly (camera-controls' pinch gave 1.2x for a 2.5x spread),
+  // about the midpoint of the fingers
+  const touches = new Map(); let pinchD = 0;
+  const spread = () => { const [a, b] = [...touches.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+  dom.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; touches.set(e.pointerId, { x: e.clientX, y: e.clientY }); pinchD = touches.size === 2 ? spread().d : 0; });
+  dom.addEventListener('pointermove', e => {
+    if (!touches.has(e.pointerId)) return; touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (touches.size !== 2 || !pinchD) return;
+    const s = spread(), r = dom.getBoundingClientRect();
+    if (s.d > 0 && Math.abs(s.d / pinchD - 1) > 0.002) { rigRef.zoomAt(s.d / pinchD, (s.x - r.left) / r.width * 2 - 1, -((s.y - r.top) / r.height) * 2 + 1, true); pinchD = s.d; }
+  });
+  const lift = e => { touches.delete(e.pointerId); pinchD = touches.size === 2 ? spread().d : 0; };
+  dom.addEventListener('pointerup', lift); dom.addEventListener('pointercancel', lift);
+  let rigRef = null;
   const T = new THREE.Vector3(), P = new THREE.Vector3();
   const dist = sp => THREE.MathUtils.clamp(sp * 2, 1500, 300000);
   // Long moves fly like a map: zoom out, pan, zoom in along van Wijk and Nuij's optimal path
   // ("Smooth and efficient zooming and panning", 2003; same as d3.interpolateZoom), so you never lose your place.
   let flight = null;
+  // any input ends a flight and carries on from where the camera is
   cc.addEventListener('controlstart', () => { flight = null; });
+  dom.addEventListener('wheel', () => { flight = null; }, { passive: true });
   const RHO = 1.4;
   function zoomPath(x0, y0, w0, x1, y1, w1) {
     const dx = x1 - x0, dy = y1 - y0, d2 = dx * dx + dy * dy, R2 = RHO * RHO;
@@ -30,8 +55,11 @@ export function createRig(camera, dom, H0) {
     return { S, at: t => { const s = t * S, u = w0 / (R2 * d1) * (c0 * Math.tanh(RHO * s + r0) - Math.sinh(r0)); return [x0 + u * dx, y0 + u * dy, w0 * c0 / Math.cosh(RHO * s + r0)]; } };
   }
   const ease = t => t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+  // Turns always take the short way round: azimuths are compared modulo a full turn.
+  const wrap = a => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
+  const sph = d => ({ th: Math.atan2(d.x, d.z), ph: Math.acos(THREE.MathUtils.clamp(d.y / d.length(), -1, 1)) });
 
-  return {
+  return rigRef = {
     cc,
     target: () => cc.getTarget(T, true).clone(),
     span: () => H0 / camera.zoom,
@@ -42,31 +70,44 @@ export function createRig(camera, dom, H0) {
       const far = Math.hypot(target.x - t0.x, target.z - t0.z) > 1.5 * Math.max(span, sp0) || Math.abs(Math.log(span / sp0)) > 1.2;
       if (smooth && far) return this.fly(target, dir, span);
       flight = null;
+      cc.normalizeRotations();
       const d = dir.clone().normalize().multiplyScalar(dist(span));
-      cc.setLookAt(target.x + d.x, target.y + d.y, target.z + d.z, target.x, target.y, target.z, smooth);
-      return cc.zoomTo(H0 / span, smooth);
+      const done = cc.setLookAt(target.x + d.x, target.y + d.y, target.z + d.z, target.x, target.y, target.z, smooth);
+      cc._sphericalEnd.theta = cc._spherical.theta + wrap(cc._sphericalEnd.theta - cc._spherical.theta);
+      if (!smooth) cc._spherical.theta = cc._sphericalEnd.theta;
+      cc.zoomTo(H0 / span, smooth);
+      return done;
     },
     fly(target, dir, span) {
       const t0 = cc.getTarget(new THREE.Vector3(), true), sp0 = H0 / camera.zoom;
       const path = zoomPath(t0.x, t0.z, sp0, target.x, target.z, span);
       const ms = THREE.MathUtils.clamp(Math.abs(path.S) * 520, 900, 2600);
-      flight = { path, ms, t: 0, y0: t0.y, y1: target.y, d0: this.dir(), d1: dir.clone().normalize() };
+      const a = sph(this.dir()), b = sph(dir);
+      flight = { path, ms, t: 0, y0: t0.y, y1: target.y, th0: a.th, th1: a.th + wrap(b.th - a.th), ph0: a.ph, ph1: b.ph };
       return new Promise(res => { flight.done = res; });
     },
     get flying() { return !!flight; },
+    // frame a box from the current direction (camera-controls' fitToBox snaps the view to 90° steps, which spun it)
     fit(box, smooth = true, pad = 0.15) {
-      const s = box.getSize(new THREE.Vector3());
-      const p = Math.max(s.x, s.y, s.z) * pad;
-      return cc.fitToBox(box, smooth, { paddingTop: p, paddingBottom: p, paddingLeft: p, paddingRight: p });
+      const c = box.getCenter(new THREE.Vector3()), d = this.dir(), up = new THREE.Vector3(0, 1, 0);
+      const right = new THREE.Vector3().crossVectors(up, d).normalize(), top = new THREE.Vector3().crossVectors(d, right);
+      let w = 0, h = 0;
+      for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
+        const q = new THREE.Vector3(x, y, z).sub(c); w = Math.max(w, Math.abs(q.dot(right))); h = Math.max(h, Math.abs(q.dot(top)));
+      }
+      const aspect = camera.right !== undefined ? (camera.right - camera.left) / (camera.top - camera.bottom) : 1;
+      return this.view(c, d, Math.max(2 * h, 2 * w / aspect) * (1 + 2 * pad), smooth);
     },
     moveBy(v) { const t = cc.getTarget(T, false); cc.moveTo(t.x + v.x, t.y + v.y, t.z + v.z, false); },
-    rotate90(sgn) { return cc.rotate(sgn * Math.PI / 2, 0, true); },
-    zoomBy(f) { return cc.zoomTo(camera.zoom * f, true); },
+    rotate90(sgn) { flight = null; return cc.rotate(sgn * Math.PI / 2, 0, true); },
+    zoomBy(f) { flight = null; return cc.zoomTo(THREE.MathUtils.clamp(cc._zoomEnd * f, cc.minZoom, cc.maxZoom), true); },
+    // zoom by f keeping the point at screen ndc (x, y) still
+    zoomAt(f, x, y, instant = false) { cc._zoomInternal(Math.log(f) / (Math.log(0.95) * cc.dollySpeed), x, y, instant); },
     update(dt) {
       if (flight) {
         const f = flight; f.t = Math.min(1, f.t + dt * 1000 / f.ms);
         const k = ease(f.t), [x, z, w] = f.path.at(k), y = f.y0 + (f.y1 - f.y0) * k;
-        const d = f.d0.clone().lerp(f.d1, k).normalize().multiplyScalar(dist(w));
+        const d = new THREE.Vector3().setFromSphericalCoords(dist(w), f.ph0 + (f.ph1 - f.ph0) * k, f.th0 + (f.th1 - f.th0) * k);
         cc.setLookAt(x + d.x, y + d.y, z + d.z, x, y, z, false); cc.zoomTo(H0 / w, false);
         if (f.t >= 1) { flight = null; f.done(); }
       }

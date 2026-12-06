@@ -75,7 +75,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   }
   function autoCutStep(sp, dt) {
     if (view !== 'axon' || manualCut) return;
-    const r = pinned || (sp < AUTO_IN ? focusRoom() : null);
+    const r = sp < AUTO_IN ? pinned || focusRoom() : null; // a click at the overview selects; it doesn't strip the drawing
     if (r) { focusId = r.id; cutGoal = Math.min(-1, r.z + 11); autoCut = true; }
     else if (autoCut && sp > AUTO_OUT) cutGoal = null;
     if (!autoCut) return;
@@ -147,7 +147,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     presence.peers.forEach((p, i) => { const g = ghosts[i]; g.position.copy(V(p.mover.state.u, p.mover.state.v, p.mover.state.z)); g.rotation.y = p.mover.state.heading; });
     for (const t of cx.parts.trains) stepTrain(t, dt);
     // camera follow (dt-independent smoothing)
-    if (follow) {
+    if (follow && !rig.flying) {
       root.localToWorld(target.copy(V(u, v, z + 4)));
       tmp.copy(target).sub(rig.target()).multiplyScalar(1 - Math.exp(-dt * 5));
       rig.moveBy(tmp);
@@ -355,13 +355,32 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     section = buildSection(spec, nav, sec.axis, sec.at);
     root.add(section.group);
   }
+  const ISO = new THREE.Vector3(1, 1, 1); // true isometric: 35.26° down, 45° to the station grid
   const worldDir = d => d.clone().applyQuaternion(root.quaternion).normalize();
   const center = () => bounds.getCenter(new THREE.Vector3());
+  // the nearest of the four isometric headings to where the camera looks now, so a switch never spins
+  function isoDir() {
+    const d = rig.dir(); let best = null;
+    for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const w = worldDir(new THREE.Vector3(x, 1, z)), k = w.x * d.x + w.z * d.z; if (!best || k > best.k) best = { w, k }; }
+    return best.w;
+  }
+  // straight down, keeping the current heading
+  function planDir() { const d = rig.dir(), h = Math.hypot(d.x, d.z) || 1; return new THREE.Vector3(d.x / h * 0.002, 1, d.z / h * 0.002); }
+  const planZ = Math.max(...nav.rooms.filter(r => r.z !== undefined && r.z < -1 && r.kind !== 'street').map(r => r.z)) + 6;
+  let planCut = false; // Plan's own cut, cleared when you leave Plan
+  const ACT = rig.cc.constructor.ACTION;
   function setView(name, opt = {}) {
+    const from = view;
     view = name;
     const fitK = innerWidth < innerHeight ? 1.35 : 1; // portrait: the frustum's width is the span
+    // keep your place between Axon, Plan and Walk when zoomed in; Fit (opt.reset) frames the whole complex
+    const here = !opt.reset && from !== 'section' && from !== 'walk' && rig.span() < 1200 ? { target: rig.target(), span: rig.span() } : null;
     rig.cc.maxPolarAngle = name === 'section' ? Math.PI / 2 : Math.PI / 2 - 0.05;
+    // Section looks square-on at the cut: no turning or tilting by any input
+    rig.cc.mouseButtons.right = name === 'section' ? ACT.NONE : ACT.ROTATE;
+    rig.cc.touches.three = name === 'section' ? ACT.NONE : ACT.TOUCH_ROTATE;
     if (name !== 'walk') { follow = false; path = null; }
+    if (name !== 'plan' && planCut) { planCut = false; if (!manualCut) cutZ = null; }
     if (name === 'section') {
       if (opt.axis) sec.axis = opt.axis;
       if (opt.at !== undefined) sec.at = opt.at;
@@ -372,20 +391,20 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     } else {
       if (section) { root.remove(section.group); section.labels.forEach(l => l.element.remove()); section = null; }
       if (name === 'plan') {
-        if (cutZ === null) cutZ = -22 + 6;
-        rig.view(opt.target || center(), worldDir(new THREE.Vector3(0, 1, 0.002)), opt.span || 2300 * fitK);
+        if (cutZ === null) { cutZ = planZ; planCut = true; }
+        rig.view(opt.target || here?.target || center(), from === 'section' ? worldDir(new THREE.Vector3(0, 1, 0.002)) : planDir(), opt.span || here?.span || 2300 * fitK);
       } else if (name === 'axon') {
-        rig.view(opt.target || center(), worldDir(new THREE.Vector3(1, 0.95, 1.15)), opt.span || 1750 * fitK);
+        rig.view(opt.target || here?.target || center(), from === 'plan' || from === 'axon' || from === 'walk' ? isoDir() : opt.dir || isoDir(), opt.span || here?.span || 1750 * fitK);
       } else if (name === 'walk') {
         cutZ = null; follow = true; started = true;
-        rig.view(toWorld(me.state.u, me.state.v, me.state.z + 4), worldDir(new THREE.Vector3(1, 0.95, 1.15)), 130);
+        rig.view(toWorld(me.state.u, me.state.v, me.state.z + 4), isoDir(), 130);
       }
     }
     applyClip();
   }
-  function setLevel(z) { manualCut = true; autoCut = false; focusId = null; pinned = null; cutZ = z === null ? null : z + 6; if (view === 'walk' || view === 'section') setView('axon'); else applyClip(); }
+  function setLevel(z) { manualCut = true; planCut = false; autoCut = false; focusId = null; pinned = null; cutZ = z === null ? null : z + 6; if (view === 'walk' || view === 'section') setView('axon'); else applyClip(); }
   // cut at any height (ft, negative = below street); at street level nothing is cut
-  function setCut(z) { manualCut = true; autoCut = false; focusId = null; pinned = null; cutZ = z > -1 ? null : z; if (view === 'walk' || view === 'section') setView('axon'); else applyClip(); }
+  function setCut(z) { manualCut = true; planCut = false; autoCut = false; focusId = null; pinned = null; cutZ = z > -1 ? null : z; if (view === 'walk' || view === 'section') setView('axon'); else applyClip(); }
   const deepest = Math.floor(Math.min(...spec.shells.map(s => s.floor), ...nav.rooms.map(r => r.z ?? 0)) - 2);
   // label collision: keep the most important label where two overlap
   const tmpV = new THREE.Vector3();
@@ -435,9 +454,22 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     setView, setLevel, describe, select, boxOf, applyClip,
     get view() { return view; }, get cutZ() { return cutZ; }, sec, setCut, deepest, levels,
     clearClip() { renderer.clippingPlanes = []; },
+    // back to the landing drawing: no cut of yours, auto cut free to follow zoom
+    resetCut() { manualCut = false; autoCut = false; planCut = false; pinned = null; focusId = null; cutZ = null; applyClip(); },
+    // ndc of the drawn place nearest the screen centre (platforms first), for zoom buttons
+    contentNear() {
+      camera.updateMatrixWorld(); let best = null;
+      for (const r of walkable) {
+        const p = toWorldRaw((r.rect[0] + r.rect[2]) / 2, (r.rect[1] + r.rect[3]) / 2, r.z ?? 0).project(camera);
+        if (Math.abs(p.x) > 0.9 || Math.abs(p.y) > 0.9) continue;
+        const d = Math.hypot(p.x, p.y) * (r.kind === 'platform' ? 1 : 1.3);
+        if (!best || d < best.d) best = { d, x: p.x, y: p.y };
+      }
+      return best && best.d > 0.12 ? best : null;
+    },
     walkHere(room) { const r = nav.byId.get(room.id); const u = (r.rect[0] + r.rect[2]) / 2, v = (r.rect[1] + r.rect[3]) / 2; me.teleport(u, v, r.id); Object.assign(prev, { u, v, z: me.state.z }); fog.visit(r.id); lastRoom = r.id; setView('walk'); },
     sectionAt(room, axis) { const r = room.rect; setView('section', { axis, at: axis === 'v' ? (r[1] + r[3]) / 2 : (r[0] + r[2]) / 2, focus: axis === 'v' ? (r[0] + r[2]) / 2 : (r[1] + r[3]) / 2 }); },
-    overview: { target: toWorld(250, 80, -40), dir: new THREE.Vector3(1, 0.95, 1.15).applyQuaternion(root.quaternion).normalize(), span: 1150 },
+    overview: { target: toWorld(250, 80, -40), dir: ISO.clone().applyQuaternion(root.quaternion).normalize(), span: 1150 },
     playerWorld: () => toWorld(me.state.u, me.state.v, me.state.z + 4),
     set onStart(fn) { onStart = fn; },
     get started() { return started; },
