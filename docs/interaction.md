@@ -27,7 +27,7 @@ Long moves fly like a map (van Wijk and Nuij's zoom-pan path, as in d3.interpola
 | Plan | One level from above | Pick a level on the depth strip |
 | Walk | You, inside | WASD or tap |
 
-A vertical cut slider (Axon and Plan) clips the model at any height from the street to the deepest tunnel, settling on platform levels. The depth strip shows the cut as a red dashed line.
+A vertical cut slider (Axon and Plan) clips the model at any height from the street to the deepest tunnel, settling on platform levels. The depth strip shows the cut as a red dashed line. Zoom in on the Axon without setting a cut and it cuts for you, just above the station at the centre of the screen; zoom back out and the cut lifts. Moving the slider yourself turns this off until you zoom far out. In the Axon the street is drawn as dashed lines, so it never hides the stations.
 
 Click anything to open its card: facts, sources, and actions (walk here, cut a section, plan this level). A 4-step tour runs on first visit.
 

@@ -44,6 +44,33 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   fog.visit('street');
   let path = null, follow = false, started = false;
   let view = 'axon', cutZ = null, section = null;
+  // auto cut: zoomed in on the axon with no cut of your own, the drawing cuts just above the level at the centre
+  // of the screen, so you look into the station instead of at the street or the roof of the level above
+  let manualCut = false, autoCut = false, focusId = null;
+  const AUTO_IN = 320, AUTO_OUT = 420, ray = new THREE.Raycaster(), invRoot = new THREE.Matrix4();
+  const walkable = nav.rooms.filter(r => !r.ramp && r.kind !== 'street');
+  const boxOfPlat = r => (spec.shells.find(s => s.line === r.line && r.z > s.floor && r.z < s.ceil && r.rect[0] >= s.rect[0] - 0.1 && r.rect[2] <= s.rect[2] + 0.1) || r).rect;
+  function focusRoom() {
+    camera.updateMatrixWorld(); ray.setFromCamera({ x: 0, y: 0 }, camera);
+    ray.ray.applyMatrix4(invRoot.copy(root.matrixWorld).invert());
+    const o = ray.ray.origin, d = ray.ray.direction; let best = null;
+    for (const r of walkable) {
+      const t = (r.z - o.y) / d.y; if (!(t > 0)) continue;
+      // a platform counts across its whole station box (platform and tracks)
+      const u = o.x + d.x * t, v = -(o.z + d.z * t), m = 8, R = r.kind === 'platform' ? boxOfPlat(r) : r.rect;
+      if (u < R[0] - m || u > R[2] + m || v < R[1] - m || v > R[3] + m) continue;
+      const score = (r.kind === 'platform' ? 100 : 0) + r.z; // stations first, then the level you meet first
+      if (!best || score > best.score) best = { r, score };
+    }
+    return best?.r || null;
+  }
+  function autoCutStep(sp) {
+    if (view !== 'axon' || manualCut) return;
+    if (sp < AUTO_IN) {
+      const r = focusRoom();
+      if (r && r.id !== focusId) { focusId = r.id; cutZ = Math.min(-1, r.z + 11); autoCut = true; applyClip(); }
+    } else if (autoCut && sp > AUTO_OUT) { autoCut = false; focusId = null; cutZ = null; applyClip(); }
+  }
   const sec = { axis: 'v', at: 200 };
   const bounds = new THREE.Box3();
   for (const s2 of spec.shells) { bounds.expandByPoint(toWorldRaw(s2.rect[0], s2.rect[1], s2.floor - 2)); bounds.expandByPoint(toWorldRaw(s2.rect[2], s2.rect[3], 0)); }
@@ -111,6 +138,8 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       tmp.copy(target).sub(rig.target()).multiplyScalar(1 - Math.exp(-dt * 5));
       rig.moveBy(tmp);
     }
+    if (sp > 900) manualCut = false;
+    autoCutStep(sp);
     style(sp, truth, z);
     walls();
     labels(sp, labelsOn, z);
@@ -146,7 +175,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       const above = !far && floor > z + 4, f = above ? 0 : fogStyle(st);
       part.setStyle({ fill: f, line: above ? 0.3 : f ? 1 : 0.4, dashed: above || (!far && st === 'unknown') || (truth && part.info.cls === 'estimated'), truth });
     }
-    const under = view === 'walk' ? z < -3 : view === 'axon' ? cutZ === null && sp > 400 || cutZ !== null : true;
+    const under = view === 'walk' ? z < -3 : view === 'axon' ? !(manualCut && cutZ === null) : true;
     cx.parts.lid.setStyle({ fill: under ? 0 : 1, line: under ? 0.3 : 1, dashed: under, truth });
     cx.parts.entrances.setStyle({ fill: view === 'walk' && under ? 0 : 1, line: view === 'walk' && under ? 0.3 : 1, truth });
     for (const t of cx.parts.trains) {
@@ -337,9 +366,9 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     }
     applyClip();
   }
-  function setLevel(z) { cutZ = z === null ? null : z + 6; if (view === 'walk' || view === 'section') setView('axon'); else applyClip(); }
+  function setLevel(z) { manualCut = true; autoCut = false; focusId = null; cutZ = z === null ? null : z + 6; if (view === 'walk' || view === 'section') setView('axon'); else applyClip(); }
   // cut at any height (ft, negative = below street); at street level nothing is cut
-  function setCut(z) { cutZ = z > -1 ? null : z; if (view === 'walk' || view === 'section') setView('axon'); else applyClip(); }
+  function setCut(z) { manualCut = true; autoCut = false; focusId = null; cutZ = z > -1 ? null : z; if (view === 'walk' || view === 'section') setView('axon'); else applyClip(); }
   const deepest = Math.floor(Math.min(...spec.shells.map(s => s.floor), ...nav.rooms.map(r => r.z ?? 0)) - 2);
   // label collision: keep the most important label where two overlap
   const tmpV = new THREE.Vector3();

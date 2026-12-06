@@ -56,7 +56,7 @@ const colorFor = name => {
 const input = createInput(window);
 const fx = await createComplex('./data/complexes/fulton.json', { scene, camera, rig, renderer, input, bubble: (...a) => bubble(...a) });
 const chunk = fx.root;
-if (import.meta.env.DEV || location.search.includes('debug')) window.__nyt = { fx, rig, scene, halftone, setSpan: sp => rig.cc.zoomTo(H0 / sp, false) };
+if (import.meta.env.DEV || location.search.includes('debug')) window.__nyt = { fx, rig, scene, camera, halftone, setSpan: sp => rig.cc.zoomTo(H0 / sp, false) };
 const st418 = data.stations.find(s => s.id === '418');
 
 // ---------- silhouette: bold ink only where the chunk meets the paper, recomputed every frame ----------
@@ -323,7 +323,8 @@ const ui = createStationUI(fx, { refLinks: r => refLinks(r), onView: () => { sho
 const cutR = $('cut-r'), cutV = $('cut-v');
 cutR.max = -fx.deepest; // slider value is depth in ft
 const snaps = [0, ...fx.levels.map(z => z + 6)];
-function showCut() { const z = fx.cutZ; cutR.value = z === null ? 0 : -z; cutV.textContent = z === null ? 'street' : `${Math.round(-z)} ft`; }
+let shownCut;
+function showCut() { const z = fx.cutZ; shownCut = z; cutR.value = z === null ? 0 : -z; cutV.textContent = z === null ? 'street' : `${Math.round(-z)} ft`; }
 cutR.addEventListener('input', () => {
   let z = -Number(cutR.value);
   const near = snaps.find(s => Math.abs(s - z) <= 1.5); // settle on platform cuts
@@ -590,6 +591,7 @@ function frame(now) {
   while (acc >= DT && n < MAX_STEPS) { if (mode === 'fulton') fx.tick(DT); acc -= DT; n++; }
   if (n === MAX_STEPS) acc = 0;
   if (chunk.visible) fx.frame(dt, acc / DT, sp, truth, labelsOn && !document.body.classList.contains('hide-labels'));
+  if (chunk.visible && fx.cutZ !== shownCut) showCut();
   if (chunk.visible) { inkLOD(stage.clientHeight / sp); updatePeople(camera, stage.clientHeight / sp, renderer.getPixelRatio()); }
   stepBubbles(); stepRide(dt);
   updateHud();
