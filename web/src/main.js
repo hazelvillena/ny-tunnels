@@ -6,7 +6,8 @@ import { createHalftone } from './render/halftone.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { P, L, lineMats, Kit, applyTruth } from './ink.js';
 import { createComplex } from './complex.js';
-import { inkLOD, setHot } from './station/build.js';
+import { inkLOD, setHot, setScreenOutlines } from './station/build.js';
+import { createOutline } from './render/outline.js';
 import { createStationUI } from './ui/station.js';
 import { createPin } from './ui/pins.js';
 import { createInput } from './core/input.js';
@@ -25,6 +26,9 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserv
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 stage.appendChild(renderer.domElement);
 const halftone = createHalftone(renderer, { paper: T.bg, grain: T.ink });
+// screen-space outlines (detail system); ?lines=mesh switches back to per-mesh edges for comparison
+const outline = createOutline(renderer, { ink: T.ink }), SS_LINES = !location.search.includes('lines=mesh');
+setScreenOutlines(SS_LINES);
 const labelRenderer = new CSS2DRenderer({ element: $('labels') });
 const scene = new THREE.Scene();
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -588,8 +592,8 @@ function frame(now) {
   if (chunk.visible) inkLOD(stage.clientHeight / sp);
   stepBubbles(); stepRide(dt);
   updateHud();
-  halftone.render(scene, camera);
-  if (chunk.visible) renderSilhouette();
+  halftone.render(scene, camera, mode === 'fulton' && chunk.visible); // in a station, dots only on earth
+  if (chunk.visible) { if (SS_LINES) outline.render(scene, camera, 1, stage.clientHeight / sp); else renderSilhouette(); }
   labelRenderer.render(scene, camera);
   requestAnimationFrame(frame);
 }

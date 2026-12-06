@@ -131,25 +131,26 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   const levelOf = r => r.z ?? Math.min(r.ramp.z0, r.ramp.z1);
   function style(sp, truth, z) {
     const far = sp > 450 || view !== 'walk';
-    const fogStyle = st => st === 'known' || far ? 1 : st === 'glimpsed' ? 0.55 : 0.28;
+    // opaque or ghost, never in between (detail rule 6): a ghost is its outline only, dashed
+    const fogStyle = st => st === 'unknown' && !far ? 0 : 1;
     for (const [id, part] of cx.parts.rooms) {
       const r = nav.byId.get(id), st = fog.state(id), above = !far && levelOf(r) > z + 4;
-      const f = above ? 0.12 : fogStyle(st);
-      part.setStyle({ fill: f, line: above ? 0.35 : Math.max(0.35, f), dashed: above || (!far && st === 'unknown') || (truth && part.info.cls === 'estimated'), truth });
+      const f = above ? 0 : fogStyle(st);
+      part.setStyle({ fill: f, line: above ? 0.35 : f ? (st === 'glimpsed' && !far ? 0.6 : 1) : 0.4, dashed: above || (!far && st === 'unknown') || (truth && part.info.cls === 'estimated'), truth });
     }
     for (const [, part] of cx.parts.shells) {
       const sts = part.rooms.map(fog.state);
       const st = sts.includes('known') ? 'known' : sts.includes('glimpsed') ? 'glimpsed' : 'unknown';
       const floor = Math.min(...part.rooms.map(id => levelOf(nav.byId.get(id))));
-      const above = !far && floor > z + 4, f = above ? 0.1 : fogStyle(st);
-      part.setStyle({ fill: f, line: above ? 0.3 : Math.max(0.35, f), dashed: above || (!far && st === 'unknown') || (truth && part.info.cls === 'estimated'), truth });
+      const above = !far && floor > z + 4, f = above ? 0 : fogStyle(st);
+      part.setStyle({ fill: f, line: above ? 0.3 : f ? 1 : 0.4, dashed: above || (!far && st === 'unknown') || (truth && part.info.cls === 'estimated'), truth });
     }
     const under = view === 'walk' ? z < -3 : view === 'axon' ? cutZ === null && sp > 400 || cutZ !== null : true;
-    cx.parts.lid.setStyle({ fill: under ? 0.1 : 0.92, line: under ? 0.3 : 1, dashed: under, truth });
-    cx.parts.entrances.setStyle({ fill: view === 'walk' && under ? 0.15 : 1, line: view === 'walk' && under ? 0.3 : 1, truth });
+    cx.parts.lid.setStyle({ fill: under ? 0 : 1, line: under ? 0.3 : 1, dashed: under, truth });
+    cx.parts.entrances.setStyle({ fill: view === 'walk' && under ? 0 : 1, line: view === 'walk' && under ? 0.3 : 1, truth });
     for (const t of cx.parts.trains) {
       const shell = [...cx.parts.shells.values()].find(p => p.id.startsWith(t.train.t.line) || p.rooms.some(id => nav.byId.get(id).line === t.train.t.line && Math.abs(levelOf(nav.byId.get(id)) - t.train.t.rail) < 8));
-      t.setStyle({ fill: shell ? Math.max(0.12, shell.style.fill) : 1, line: shell ? shell.style.line : 1, dashed: false, truth });
+      t.setStyle({ fill: shell ? shell.style.fill : 1, line: shell ? shell.style.line : 1, dashed: false, truth });
     }
     ghostPart.setStyle({ fill: 0.8, line: 0.8, truth });
     ghosts.forEach((g, i) => { g.visible = fog.state(presence.peers[i].mover.state.room) !== 'unknown'; });

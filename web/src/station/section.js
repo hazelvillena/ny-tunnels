@@ -49,8 +49,9 @@ export function buildSection(spec, nav, axis, at) {
     const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, transparent: opacity < 1, opacity, polygonOffset: true, polygonOffsetFactor: -1 }));
     m.renderOrder = 5; g.add(m); return m;
   };
-  mesh(soil, '#c9a26a', -0.3).userData.info = { t: 'Soil and fill', cls: 'estimated', s: `Fill and glacial soil above bedrock. Thickness is a placeholder until the USGS bedrock map is ingested.`, refs: [{ id: 'usgs-dr1176', class: 'planned' }] };
-  mesh(rock, '#7d8d7e', -0.3).userData.info = { t: 'Manhattan schist', cls: 'estimated', s: `Rock line drawn at ${-ROCK_Z} ft as a placeholder; USGS DR1176 will replace it.`, refs: [{ id: 'usgs-dr1176', class: 'planned' }] };
+  // earth takes the halftone screen (layer 3); modelled surfaces stay flat (detail system)
+  const soilM = mesh(soil, '#c9a26a', -0.3); soilM.layers.enable(3); soilM.userData.info = { t: 'Soil and fill', cls: 'estimated', s: `Fill and glacial soil above bedrock. Thickness is a placeholder until the USGS bedrock map is ingested.`, refs: [{ id: 'usgs-dr1176', class: 'planned' }] };
+  const rockM = mesh(rock, '#7d8d7e', -0.3); rockM.layers.enable(3); rockM.userData.info = { t: 'Manhattan schist', cls: 'estimated', s: `Rock line drawn at ${-ROCK_Z} ft as a placeholder; USGS DR1176 will replace it.`, refs: [{ id: 'usgs-dr1176', class: 'planned' }] };
   // cut structure: solids minus voids, as bands
   const red = [];
   for (const s of solids) {

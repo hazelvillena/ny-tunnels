@@ -27,6 +27,9 @@ const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a
 // hover: the part under the pointer re-inks in the accent so you can see what a click will pick
 const HOT = new THREE.Color(T.accent), INK = new THREE.Color(P.ink);
 let hot = null;
+// with screen-space outlines on, a part's mesh edges only draw when it's a ghost (no fill) or dashed
+let SS = false;
+export function setScreenOutlines(on) { SS = on; }
 export function setHot(part) {
   if (hot === part) return;
   if (hot) hot.ink.color.copy(hot.selected ? HOT : INK);
@@ -36,7 +39,8 @@ export function inkLOD(pxPerFt) {
   const kInk = 0.6 + 0.4 * smooth(0.4, 3, pxPerFt), thinA = smooth(0.7, 2.6, pxPerFt), people = pxPerFt > 0.9;
   const ftPerPx = 1 / pxPerFt;
   for (const p of PARTS) {
-    p.ink.linewidth = (p === hot ? 2 : 1.3) * kInk; p.thin.linewidth = 0.6 * (0.7 + 0.3 * thinA);
+    p.ink.linewidth = (p === hot ? 2 : 1.3) * kInk;
+    p.ink.visible = !SS || p === hot || p.selected || p.style.fill < 0.5 || p.style.dashed; p.thin.linewidth = 0.6 * (0.7 + 0.3 * thinA);
     p.thin.opacity = p.style.line * thinA; p.thin.visible = thinA > 0.02;
     for (const m of [p.ink, p.thin]) if (m.dashed) { m.dashSize = 5 * ftPerPx; m.gapSize = 4 * ftPerPx; }
     for (const o of p.detail) o.visible = people;
@@ -288,11 +292,9 @@ export function buildComplex(spec, nav) {
     const line = spec.lines[s.line];
     const part = new Part(s.id, infoFrom(`${line.name} station box`, `${line.layout}. Under ${line.street}, opened ${line.opened}.`, s.src));
     const [u0, v0, u1, v1] = s.rect;
-    // each line keeps its colour: wall caps in the route colour, track bed tinted toward it
-    const lc = line.routes.length ? line.color : null;
-    part.box(u0, u1, v0, v1, s.floor - 1.5, s.floor, lc ? '#' + new THREE.Color(P.trough).lerp(new THREE.Color(lc), 0.4).getHexString() : P.trough, 'ink');
+    part.box(u0, u1, v0, v1, s.floor - 1.5, s.floor, P.trough, 'ink');
     const plat = rooms.find(r => r.kind === 'platform' && shellOf(r) === s);
-    wallMeshes.push(...buildWalls(part, s.rect, s.floor, s.ceil, s.finish, plat ? plat.z - s.floor : 0, rooms, null, lc || P.cap));
+    wallMeshes.push(...buildWalls(part, s.rect, s.floor, s.ceil, s.finish, plat ? plat.z - s.floor : 0, rooms, null));
     for (const [a, b] of [[V(u0, v0, s.ceil), V(u1, v0, s.ceil)], [V(u1, v0, s.ceil), V(u1, v1, s.ceil)], [V(u1, v1, s.ceil), V(u0, v1, s.ceil)], [V(u0, v1, s.ceil), V(u0, v0, s.ceil)]]) part.seg(a, b, 'thin');
     for (const t of spec.tracks.filter(t => t.line === s.line && t.rail > s.floor && t.rail < s.ceil)) {
       const [a, b] = t.range, along = t.axis === 'v';
