@@ -220,7 +220,11 @@
    "finish": "ind-wtc-local",
    "car": "R160",
    "color": "#0039A6",
-   "station": "World Trade Center"
+   "station": "World Trade Center",
+   "tunnel": [
+    0,
+    300
+   ]
   },
   "path": {
    "name": "PATH",
@@ -230,7 +234,11 @@
    "layout": "5 tracks, 3 island and 1 side platform",
    "finish": "fulton-center",
    "color": "#5b6770",
-   "station": "World Trade Center"
+   "station": "World Trade Center",
+   "tunnel": [
+    0,
+    300
+   ]
   },
   "hub": {
    "name": "WTC Transportation Hub",

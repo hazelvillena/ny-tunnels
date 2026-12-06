@@ -9,6 +9,7 @@ import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeome
 import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { P, lineMat, TEX } from '../ink.js';
 import { CARS, DIV } from '../trains.js';
+import { tunnelOf, TUNNEL } from './tunnels.js';
 import { stairPlan } from './stairs.js';
 import { finishTexture } from './finishes.js';
 import { pixelPerson, lookFor, YOU } from '../people/sprites.js';
@@ -257,28 +258,33 @@ function train(spec, t, i) {
     m.mesh.userData.car = m.far.userData.car = m;
   }
   part.finish();
+  // where trains come from and go: through open tunnel ends; at a terminal they pull in and reverse out
+  const T = tunnelOf(spec, t), open = d => (d > 0 ? T[1] : T[0]) > 0;
+  const din = !open(-t.dir) && open(t.dir) ? -t.dir : t.dir, dout = open(din) ? din : -din;
+  const stop = din > 0 ? t.range[1] - 6 - k.L : t.range[0] + 6; // low end of the train when berthed
   // half the trains start berthed, so a station is never empty on arrival; the rest arrive within a few seconds
-  const berthed = Math.random() < 0.5, stop0 = t.dir > 0 ? t.range[1] - 6 : t.range[0] + 6;
-  part.train = { t, L: k.L, s: berthed ? stop0 : -1e9, phase: berthed ? 'dwell' : 'gone', timer: berthed ? 5 + Math.random() * 25 : 1 + Math.random() * 8, car: c.cls, n, cars: k.cars };
+  const berthed = Math.random() < 0.5;
+  part.train = { t, L: k.L, T, din, dout, stop, low: berthed ? stop : -1e9, phase: berthed ? 'dwell' : 'gone', timer: berthed ? 5 + Math.random() * 25 : 1 + Math.random() * 8, car: c.cls, n, cars: k.cars };
   part.group.userData.axis = t.axis;
   return part;
 }
 
 const TRAIN_PX = 2.4, RAIL_PX = 3.5; // rails and guards are thin bars: below this they break into specks
 export function stepTrain(part, dt) {
-  const tr = part.train, { t, L } = tr, [r0, r1] = t.range, stop = t.dir > 0 ? r1 - 6 : r0 + 6;
-  const span = 260, ease = x => 1 - (1 - x) * (1 - x); // gaps between trains: real headways, compressed
+  const tr = part.train, { t, L, T, din, dout, stop } = tr, [r0, r1] = t.range, a = r0 - T[0], b = r1 + T[1];
+  // run from beyond the far tunnel mouth (or 260 ft off when the box has no tunnel) to the stop, and back out
+  const from = din > 0 ? Math.min(a, r0 - 260) - L - 10 : Math.max(b, r1 + 260) + 10, inD = Math.abs(stop - from);
+  const outD = dout > 0 ? Math.max(b, r1 + 260) + 10 - stop : stop + L - Math.min(a, r0 - 260) + 10;
+  const ease = x => 1 - (1 - x) * (1 - x), secs = d => Math.min(18, 9 * Math.sqrt(d / 260));
   tr.timer -= dt;
   if (tr.phase === 'gone' && tr.timer <= 0) { tr.phase = 'in'; tr.t0 = 0; }
-  if (tr.phase === 'in') { tr.t0 += dt / 9; const k = ease(Math.min(1, tr.t0)); tr.s = stop - t.dir * span * (1 - k); if (tr.t0 >= 1) { tr.phase = 'dwell'; tr.timer = 18 + Math.random() * 17; } }
+  if (tr.phase === 'in') { tr.t0 += dt / secs(inD); tr.low = stop - din * inD * (1 - ease(Math.min(1, tr.t0))); if (tr.t0 >= 1) { tr.phase = 'dwell'; tr.timer = 18 + Math.random() * 17; } }
   else if (tr.phase === 'dwell' && tr.timer <= 0) { tr.phase = 'out'; tr.t0 = 0; }
-  else if (tr.phase === 'out') { tr.t0 += dt / 9; tr.s = stop + t.dir * (L + 40) * tr.t0 * tr.t0 * 1.2; if (tr.t0 >= 1.2) { tr.phase = 'gone'; tr.timer = 4 + Math.random() * 14; } }
-  // front of train at s; cars extend backwards
-  const back = t.dir > 0 ? tr.s - L : tr.s;
+  else if (tr.phase === 'out') { tr.t0 += dt / secs(outD); tr.low = stop + dout * outD * tr.t0 * tr.t0; if (tr.t0 >= 1) { tr.phase = 'gone'; tr.timer = 4 + Math.random() * 14; } }
   part.group.visible = tr.phase !== 'gone';
-  // a car shows only while it is inside the station: no trains running out over the street (rule 1)
-  for (const c of tr.cars) c.mesh.userData.out = c.far.userData.out = back + c.a < r0 - 1 || back + c.b > r1 + 1;
-  if (t.axis === 'v') part.group.position.set(0, 0, -back); else part.group.position.set(back, 0, 0);
+  // a car shows only inside the box or its tunnel: never running out over the street (rule 1)
+  for (const c of tr.cars) c.mesh.userData.out = c.far.userData.out = tr.low + c.a < a - 1 || tr.low + c.b > b + 1;
+  if (t.axis === 'v') part.group.position.set(0, 0, -tr.low); else part.group.position.set(tr.low, 0, 0);
 }
 
 const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -312,6 +318,20 @@ export function buildComplex(spec, nav) {
       const inv = invert(t, s.floor); if (inv) part.mesh(inv, null);
       const tr = train(spec, t, spec.tracks.filter(x => x.line === t.line).indexOf(t)); root.add(tr.group); parts.trains.push(tr);
     }
+    // running tunnels past each end: trackbed, rails and two low walls, open on top so trains read inside
+    const tun = new Part(`${s.id}-tunnel`, infoFrom(`${line.name} running tunnel`, `Drawn straight for up to ${TUNNEL} ft past the station; the real alignment beyond is not mapped yet.`, { class: 'estimated' }));
+    for (const t of spec.tracks.filter(t => t.line === s.line && t.rail > s.floor && t.rail < s.ceil)) {
+      const T = tunnelOf(spec, t);
+      for (const [x0, x1] of [[t.range[0] - T[0], t.range[0]], [t.range[1], t.range[1] + T[1]]]) {
+        if (x1 - x0 < 1) continue;
+        const k = track({ ...t, range: [x0, x1] }, s.floor); tun.mesh(k.rails, null).userData.lod = 1.2; tun.mesh(k.ties, null).userData.lod = 2;
+        const box = (c0, c1, z0, z1, col, ln) => t.axis === 'v' ? tun.box(c0, c1, x0, x1, z0, z1, col, ln) : tun.box(x0, x1, c0, c1, z0, z1, col, ln);
+        box(t.at - 7, t.at + 7, t.rail - 1.5, t.rail - 0.9, P.trough, 'thin');
+        box(t.at - 7.8, t.at - 7, t.rail - 1.5, t.rail + 6, P.concreteDark, 'thin');
+        box(t.at + 7, t.at + 7.8, t.rail - 1.5, t.rail + 6, P.concreteDark, 'thin');
+      }
+    }
+    tun.finish(); root.add(tun.group);
     // side-platform stations: a row of steel columns between the two tracks, 5 ft apart (IRT standard; LPC LP-1096)
     const tk = spec.tracks.filter(t => t.line === s.line && t.rail > s.floor && t.rail < s.ceil);
     if (/side platforms/.test(line.layout || '') && tk.length === 2 && tk[0].axis === tk[1].axis && tk[0].rail === tk[1].rail) {

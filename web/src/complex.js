@@ -30,7 +30,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
 
   const V = cx.V;
   for (const t of cx.parts.trains) {
-    const { axis, range: [r0, r1] } = t.train.t;
+    const { axis } = t.train.t, r0 = t.train.t.range[0] - t.train.T[0], r1 = t.train.t.range[1] + t.train.T[1]; // the box and its tunnels
     const planes = (axis === 'v' ? [new THREE.Plane(new THREE.Vector3(0, 0, -1), -r0), new THREE.Plane(new THREE.Vector3(0, 0, 1), r1)]
       : [new THREE.Plane(new THREE.Vector3(1, 0, 0), -r0), new THREE.Plane(new THREE.Vector3(-1, 0, 0), r1)]).map(pl => pl.applyMatrix4(root.matrixWorld));
     t.group.traverse(o => { if (o.material) for (const m of [].concat(o.material)) m.clippingPlanes = planes; });
