@@ -169,3 +169,52 @@ export function threeSides([u0, v0, u1, v1], open) {
   const s = { u0: [[u0, v0], [u0, v1]], u1: [[u1, v0], [u1, v1]], v0: [[u0, v0], [u1, v0]], v1: [[u0, v1], [u1, v1]] };
   return Object.entries(s).filter(([k]) => k !== open).map(([, e]) => e);
 }
+
+// ---------- track bed ----------
+// concrete invert between the trough floor and the ties
+export function invert(t, floor) {
+  const [a, b] = t.range, z1 = t.rail - 0.95;
+  if (z1 - floor < 0.05) return null;
+  return solid([[t.axis === 'v' ? boxGeo(t.at - 4, t.at + 4, a, b, floor, z1) : boxGeo(a, b, t.at - 4, t.at + 4, floor, z1), K.invert]]);
+}
+
+// ---------- subway cars ----------
+// Body from its class: length, width and height (Wikipedia rolling stock; R211 spec sheet), floor 3.76 ft over the
+// rail (level boarding), door pairs evenly spaced, two trucks, roof air units seated on the roof. Liveries are the
+// real ones: plain stainless with a black window band, except the R211's blue stripe with gold (MTA).
+export const LIVERY = {
+  steel: '#c5cace', band: '#2c3036', door: '#b4babf', glass: '#3a4250', truck: '#2a2b2e', roof: '#aab0b6', cab: '#2c3036',
+  R211: { stripe: '#2a5aa8', trim: '#d7a52a' },
+};
+export function cars({ n, len, w, h, doors, doorW = 50 / 12, id }, t) {
+  const gap = 1.5, p = [], liv = LIVERY[id?.slice(0, 4)] || null;
+  const at = (s, c) => t.axis === 'v' ? [t.at + c, s] : [s, t.at + c];
+  const box = (s0, s1, c0, c1, z0, z1, col) => { const [u0, v0] = at(s0, c0), [u1, v1] = at(s1, c1); p.push([boxGeo(Math.min(u0, u1), Math.max(u0, u1), Math.min(v0, v1), Math.max(v0, v1), t.rail + z0, t.rail + z1), col]); };
+  const k = w / 10, sec = [[-5, 3.0], [5, 3.0], [5, h - 1.5], [4.6, h - 0.6], [3.8, h], [-3.8, h], [-4.6, h - 0.6], [-5, h - 1.5]].map(([x, y]) => [x * k, y]);
+  for (let i = 0; i < n; i++) {
+    const a = i * (len + gap), b = a + len;
+    const [u, v] = at(a, 0); p.push([extrude(sec, len, t.axis, u, v, t.rail), LIVERY.steel]);
+    // trucks and under-car boxes
+    for (const c of [a + 8.75, b - 8.75]) box(c - 4, c + 4, -3.2, 3.2, 0.2, 2.8, LIVERY.truck);
+    box(a + 14, b - 14, -3.6, 3.6, 2.4, 3.0, LIVERY.truck);
+    // roof air units
+    for (const c of [a + len * 0.22, b - len * 0.22]) box(c - 3, c + 3, -w * 0.22, w * 0.22, h - 0.05, h + 0.8, LIVERY.roof);
+    // both sides: window band, doors with windows, the R211 stripe
+    for (const side of [-1, 1]) {
+      const c0 = side * w / 2, c1 = c0 + side * 0.05, [lo, hi] = side > 0 ? [c0, c1] : [c1, c0];
+      box(a + 1, b - 1, lo, hi, 6.6, 9.4, LIVERY.band);
+      if (liv) { box(a + 0.5, b - 0.5, lo, hi, 5.4, 6.0, liv.stripe); box(a + 0.5, b - 0.5, lo, hi, 6.0, 6.15, liv.trim); }
+      const c2 = c1 + side * 0.03, [lo2, hi2] = side > 0 ? [c1, c2] : [c2, c1];
+      for (let d = 0; d < doors; d++) {
+        const dx = a + len * (d + 0.5) / doors;
+        box(dx - doorW, dx + doorW, lo2, hi2, 3.76, 10.1, LIVERY.door);
+        for (const e of [-1, 1]) box(dx + e * doorW / 2 - 0.8, dx + e * doorW / 2 + 0.8, side > 0 ? hi2 : lo2 - 0.02, side > 0 ? hi2 + 0.02 : lo2, 6.9, 9.3, LIVERY.glass);
+        box(dx - 0.03, dx + 0.03, side > 0 ? hi2 : lo2 - 0.03, side > 0 ? hi2 + 0.03 : lo2, 3.76, 10.1, LIVERY.band);
+      }
+    }
+  }
+  // cab windows at both ends of the train
+  const L = n * (len + gap) - gap;
+  for (const [s0, s1] of [[-0.05, 0], [L, L + 0.05]]) box(s0, s1, -w * 0.38, w * 0.38, 6.8, 9.4, LIVERY.cab);
+  return { mesh: solid(p), L };
+}

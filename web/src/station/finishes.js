@@ -1,7 +1,7 @@
 // Wall finishes as repeating canvas textures, one 15 ft bay wide. `plat` is the platform height above the wall foot.
 import { canvasTex, P } from '../ink.js';
 
-const PX = 20; // pixels per foot (crisper tile at close zoom)
+const PX = 32; // pixels per foot (crisp tablets at close zoom)
 // 3 x 6 in glazed subway tile, running bond, thin grout
 const tile = (g, W, H, color = '#f1eee6', line = '#d9d3c4', h = 0.25 * PX, w = 0.5 * PX) => {
   g.fillStyle = color; g.fillRect(0, 0, W, H);

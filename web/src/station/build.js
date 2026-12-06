@@ -12,7 +12,7 @@ import { CARS, DIV } from '../trains.js';
 import { stairPlan } from './stairs.js';
 import { finishTexture } from './finishes.js';
 import { pixelPerson, lookFor, YOU } from '../people/sprites.js';
-import { columns, track, platformEdge, bench, bin, stair as kitStair, escalator as kitEscalator, guard, threeSides } from '../kit/parts.js';
+import { columns, track, invert, cars, platformEdge, bench, bin, stair as kitStair, escalator as kitEscalator, guard, threeSides } from '../kit/parts.js';
 
 // Three-tone faces, lit from above-left like the reference: tops keep their colour, sides lean toward a
 // lavender shade (reference 2) and darken a step. [brightness, lavender mix] for +x -x +y -y +z -z.
@@ -134,8 +134,8 @@ export class Part {
 
 // shade is a brightness or a SHADE entry [brightness, lavender mix]
 const tone = (color, shade) => { const [k, l] = Array.isArray(shade) ? shade : [shade, 0]; return new THREE.Color(color).lerp(LAV, l).multiplyScalar(k); };
-const texMat = (tex, ru, rv, shade = 1) => {
-  const t = tex.clone(); t.needsUpdate = true; t.repeat.set(ru, rv);
+const texMat = (tex, ru, rv, shade = 1, ou = 0) => {
+  const t = tex.clone(); t.needsUpdate = true; t.repeat.set(ru, rv); t.offset.x = ou;
   // finishes keep their own colours: only brightness, a light lavender cast
   return new THREE.MeshBasicMaterial({ map: t, color: tone('#ffffff', Array.isArray(shade) ? [shade[0], shade[1] * 0.35] : shade), transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
 };
@@ -153,7 +153,9 @@ function slab(rect, holes, z, depth, topTex, sideColor) {
 }
 
 // walls around a rect, cut where a walkable room continues outside (doorways), finish on the inside
-function buildWalls(part, rect, floor, top, finish, platH, rooms, self, cap = P.cap) {
+// `bay` {axis, origin}: walls along that axis start their 15 ft finish bay on the column lines (origin + 15k), so
+// pilasters meet columns and tablets sit centred between them (LPC LP-1096)
+function buildWalls(part, rect, floor, top, finish, platH, rooms, self, cap = P.cap, bay = null) {
   const [u0, v0, u1, v1] = rect, T = 1.2, H = top - floor, out = [];
   const sides = [
     { key: 'u0', n: [-1, 0], a: v0, b: v1, at: s => [u0 - 0.6, s] },
@@ -177,7 +179,10 @@ function buildWalls(part, rect, floor, top, finish, platH, rooms, self, cap = P.
       const g = new THREE.BoxGeometry(horiz ? len : T, H, horiz ? T : len);
       g.translate(0, H / 2, 0);
       const inner = { u0: 0, u1: 1, v0: 5, v1: 4 }[sd.key];
-      const mats = [0, 1, 2, 3, 4, 5].map(i => i === inner ? texMat(finishTexture(finish, H, platH), len / 15, 1, SHADE[i]) : flat(P.concrete, SHADE[i]));
+      // face uv runs from s0 in direction d (BoxGeometry winding): u0 and v1 faces from a upward, u1 and v0 from b downward
+      const d = sd.key === 'u0' || sd.key === 'v1' ? 1 : -1, s0 = d > 0 ? a : b;
+      const ou = bay && bay.axis === (horiz ? 'u' : 'v') ? (((-d * (bay.origin - s0) / 15) % 1) + 1) % 1 : 0;
+      const mats = [0, 1, 2, 3, 4, 5].map(i => i === inner ? texMat(finishTexture(finish, H, platH), len / 15, 1, SHADE[i], ou) : flat(P.concrete, SHADE[i]));
       mats[2] = flat(cap);
       const m = new THREE.Mesh(g, mats);
       const cu = horiz ? (a + b) / 2 : sd.key === 'u0' ? u0 - T / 2 : u1 + T / 2;
@@ -219,26 +224,11 @@ function carClass(id) { return CARS.find(c => c.id === id) || CARS[0]; }
 function train(spec, t) {
   const line = spec.lines[t.line], car = carClass(line.car), { w, h } = DIV[car.div];
   const range = t.range[1] - t.range[0], n = Math.max(1, Math.floor((range - 10) / (car.len + 1.5)));
-  const part = new Part(`train-${t.id}`, { t: `${line.name} train, ${car.id} cars`, cls: 'derived', s: `${n} × ${car.id} (${car.len} ft, ${car.div === 'A' ? '8 ft 9 in' : '10 ft'} wide). Car class from the MTA rolling stock list; drawn simplified.`, refs: [{ id: 'mta-rolling-stock', class: 'sourced' }] });
-  const L = n * (car.len + 1.5), y0 = t.rail + 1, y1 = y0 + h - 1.4;
-  for (let i = 0; i < n; i++) {
-    const a = i * (car.len + 1.5), b = a + car.len;
-    const box = (s0, s1, c0, c1, z0, z1, col, ln) => t.axis === 'v' ? part.box(t.at + c0, t.at + c1, s0, s1, z0, z1, col, ln) : part.box(s0, s1, t.at + c0, t.at + c1, z0, z1, col, ln);
-    box(a + 3, b - 3, -w / 2 + 1, w / 2 - 1, t.rail, y0, '#3c3c3c', 'thin');
-    box(a, b, -w / 2, w / 2, y0, y1, P.steel, 'ink');
-    box(a + 8, b - 8, -w / 2 + 1.4, w / 2 - 1.4, y1, y1 + 0.7, P.steelDark, 'thin');
-    for (const s of [-1, 1]) {
-      const c0 = s > 0 ? w / 2 : -w / 2 - 0.06, c1 = c0 + 0.06;
-      box(a + 0.5, b - 0.5, c0, c1, y0 + 8.1, y0 + 8.6, line.color, null);
-      for (let d = 0; d < car.doors; d++) {
-        const dx = a + car.len * (d + 0.5) / car.doors;
-        box(dx - 2.1, dx + 2.1, c0, c1, y0 + 0.5, y0 + 6.6, '#c4c9cc', 'thin');
-        if (d < car.doors - 1) { const wx = a + car.len * (d + 1) / car.doors; box(wx - 3.4, wx + 3.4, c0, c1, y0 + 4, y0 + 7, P.glass, null); }
-      }
-    }
-  }
+  const part = new Part(`train-${t.id}`, { t: `${line.name} train, ${car.id} cars`, cls: 'derived', s: `${n} × ${car.id}: ${car.len} ft long, ${car.div === 'A' ? '8 ft 9 in' : '10 ft'} wide, floor level with the platform (3 ft 9 in over the rail). Car class from the MTA rolling stock list; body, doors and trucks from the class dimensions.`, refs: [{ id: 'mta-rolling-stock', class: 'sourced' }] });
+  const k = cars({ n, len: car.len, w, h, doors: car.doors, doorW: car.wide ? 58 / 24 : 50 / 24, id: car.id }, t);
+  part.mesh(k.mesh, null); part.outline(k.mesh.geometry, 40);
   part.finish();
-  part.train = { t, L, s: -1e9, phase: 'gone', timer: 3 + Math.random() * 25, car: car.id, n };
+  part.train = { t, L: k.L, s: -1e9, phase: 'gone', timer: 3 + Math.random() * 25, car: car.id, n };
   part.group.userData.axis = t.axis;
   return part;
 }
@@ -274,10 +264,12 @@ export function buildComplex(spec, nav) {
     const [u0, v0, u1, v1] = s.rect;
     part.box(u0, u1, v0, v1, s.floor - 1.5, s.floor, P.trough, 'ink');
     const plat = rooms.find(r => r.kind === 'platform' && shellOf(r) === s);
-    wallMeshes.push(...buildWalls(part, s.rect, s.floor, s.ceil, s.finish, plat ? plat.z - s.floor : 0, rooms, null));
+    const bay = plat && (() => { const [pu0, pv0, pu1, pv1] = plat.rect, al = pv1 - pv0 > pu1 - pu0; return { axis: al ? 'v' : 'u', origin: (al ? pv0 : pu0) + 7.5 }; })();
+    wallMeshes.push(...buildWalls(part, s.rect, s.floor, s.ceil, s.finish, plat ? plat.z - s.floor : 0, rooms, null, P.cap, bay));
     for (const [a, b] of [[V(u0, v0, s.ceil), V(u1, v0, s.ceil)], [V(u1, v0, s.ceil), V(u1, v1, s.ceil)], [V(u1, v1, s.ceil), V(u0, v1, s.ceil)], [V(u0, v1, s.ceil), V(u0, v0, s.ceil)]]) part.seg(a, b, 'thin');
     for (const t of spec.tracks.filter(t => t.line === s.line && t.rail > s.floor && t.rail < s.ceil)) {
       const k = track(t, s.floor); part.mesh(k.rails, null).userData.lod = 1.2; part.mesh(k.ties, null).userData.lod = 2;
+      const inv = invert(t, s.floor); if (inv) part.mesh(inv, null);
       const tr = train(spec, t); root.add(tr.group); parts.trains.push(tr);
     }
     // side-platform stations: a row of steel columns between the two tracks, 5 ft apart (IRT standard; LPC LP-1096)
