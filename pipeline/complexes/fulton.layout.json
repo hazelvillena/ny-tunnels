@@ -298,6 +298,12 @@
    "id": "wiki-pp",
    "class": "sourced",
    "url": "https://en.wikipedia.org/wiki/World_Trade_Center_station_(IND_Eighth_Avenue_Line)"
+  },
+  "ene": {
+   "id": "mta-ene-assets",
+   "class": "sourced",
+   "url": "https://data.ny.gov/d/94fv-bak7",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory (data.ny.gov 94fv-bak7), retrieved 2026-12-06: equipment code, what it links, approximate position"
   }
  },
  "shells": [
@@ -1973,6 +1979,93 @@
    ],
    "rail": -23.75,
    "dir": -1
+  }
+ ],
+ "equipment": [
+  {
+   "code": "EL732",
+   "z": [
+    -40,
+    -22
+   ],
+   "at": [
+    875,
+    0
+   ],
+   "why": "data point is on the east track; moved onto the island"
+  },
+  {
+   "code": "EL723",
+   "z": [
+    -22,
+    0
+   ]
+  },
+  {
+   "code": "EL721",
+   "z": [
+    -40,
+    -22
+   ],
+   "at": [
+    875,
+    122
+   ],
+   "why": "links the 2 3 mezzanine with the A C; moved clear of the stair and drawn to the 2 3 platform level it passes"
+  },
+  {
+   "code": "EL722",
+   "z": [
+    -22,
+    0
+   ]
+  },
+  {
+   "code": "EL719",
+   "z": [
+    -72,
+    -22
+   ],
+   "at": [
+    430,
+    200
+   ],
+   "why": "moved onto the A C island"
+  },
+  {
+   "code": "EL720",
+   "z": [
+    -72,
+    -22
+   ],
+   "at": [
+    180,
+    200
+   ],
+   "why": "moved onto the A C island, clear of the escalators"
+  },
+  {
+   "code": "EL716",
+   "z": [
+    -22,
+    0
+   ],
+   "at": [
+    30,
+    127
+   ],
+   "why": "behind the uptown 4 5 platform wall, toward the Transit Center"
+  },
+  {
+   "code": "EL23X",
+   "z": [
+    -40,
+    0
+   ],
+   "at": [
+    -476,
+    660
+   ]
   }
  ]
 }

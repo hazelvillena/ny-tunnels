@@ -64,12 +64,26 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     }
     return best?.r || null;
   }
-  function autoCutStep(sp) {
+  // a picked station pins the cut to its level until you pick nothing; the cut glides rather than jumps
+  let pinned = null, cutGoal = null;
+  function levelRoomOf(part) {
+    if (!part) return null;
+    const r = nav.byId.get(part.id);
+    if (r) return r.ramp ? null : r.kind === 'street' ? null : r;
+    const ids = part.rooms || (part.train && [...cx.parts.shells.values()].find(s => s.id.startsWith(part.train.t.line))?.rooms) || [];
+    return ids.map(id => nav.byId.get(id)).find(x => x.kind === 'platform') || null;
+  }
+  function autoCutStep(sp, dt) {
     if (view !== 'axon' || manualCut) return;
-    if (sp < AUTO_IN) {
-      const r = focusRoom();
-      if (r && r.id !== focusId) { focusId = r.id; cutZ = Math.min(-1, r.z + 11); autoCut = true; applyClip(); }
-    } else if (autoCut && sp > AUTO_OUT) { autoCut = false; focusId = null; cutZ = null; applyClip(); }
+    const r = pinned || (sp < AUTO_IN ? focusRoom() : null);
+    if (r) { focusId = r.id; cutGoal = Math.min(-1, r.z + 11); autoCut = true; }
+    else if (autoCut && sp > AUTO_OUT) cutGoal = null;
+    if (!autoCut) return;
+    const goal = cutGoal ?? 0, cur = cutZ ?? 0;
+    let next = cur + (goal - cur) * (1 - Math.exp(-dt * 7));
+    if (Math.abs(goal - next) < 0.05) next = goal;
+    if (cutGoal === null && next > -0.5) { cutZ = null; autoCut = false; focusId = null; applyClip(); return; }
+    if (next !== cutZ) { cutZ = Math.min(-0.01, next); applyClip(); }
   }
   const sec = { axis: 'v', at: 200 };
   const bounds = new THREE.Box3();
@@ -139,7 +153,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       rig.moveBy(tmp);
     }
     if (sp > 900) manualCut = false;
-    autoCutStep(sp);
+    autoCutStep(sp, dt);
     style(sp, truth, z);
     walls();
     labels(sp, labelsOn, z);
@@ -177,7 +191,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     }
     const under = view === 'walk' ? z < -3 : view === 'axon' ? !(manualCut && cutZ === null) : true;
     cx.parts.lid.setStyle({ fill: under ? 0 : 1, line: under ? 0.3 : 1, dashed: under, truth });
-    cx.parts.entrances.setStyle({ fill: view === 'walk' && under ? 0 : 1, line: view === 'walk' && under ? 0.3 : 1, truth });
+    cx.parts.entrances.setStyle({ fill: under ? 0 : 1, line: under ? 0 : 1, truth }); // markers stand on the street: they go when it does
     for (const t of cx.parts.trains) {
       const shell = [...cx.parts.shells.values()].find(p => p.id.startsWith(t.train.t.line) || p.rooms.some(id => nav.byId.get(id).line === t.train.t.line && Math.abs(levelOf(nav.byId.get(id)) - t.train.t.rail) < 8));
       t.setStyle({ fill: shell ? shell.style.fill : 1, line: shell ? shell.style.line : 1, dashed: false, truth });
@@ -195,6 +209,8 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       const { n, H } = w.userData.wall;
       w.scale.y = n[0] * du + n[1] * dv > 0 ? Math.min(1, 3.5 / H) : 1;
     }
+    // art on a wall that's cut low hides with it, instead of floating
+    for (const p of cx.panels) { const n = p.userData.wallN; p.visible = !(n[0] * du + n[1] * dv > 0) && p.material.opacity > 0.01; }
   }
 
   function labels(sp, on, z) {
@@ -324,6 +340,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   function select(part) {
     if (selected) { selected.selected = false; selected.ink.color.set(T.ink); selected.thin.color.set(T.ink); }
     selected = part || null;
+    pinned = levelRoomOf(selected);
     if (selected) { selected.selected = true; selected.ink.color.set(ACCENT); selected.thin.color.set(ACCENT); }
   }
   function boxOf(part) { return new THREE.Box3().setFromObject(part.group); }
@@ -366,9 +383,9 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     }
     applyClip();
   }
-  function setLevel(z) { manualCut = true; autoCut = false; focusId = null; cutZ = z === null ? null : z + 6; if (view === 'walk' || view === 'section') setView('axon'); else applyClip(); }
+  function setLevel(z) { manualCut = true; autoCut = false; focusId = null; pinned = null; cutZ = z === null ? null : z + 6; if (view === 'walk' || view === 'section') setView('axon'); else applyClip(); }
   // cut at any height (ft, negative = below street); at street level nothing is cut
-  function setCut(z) { manualCut = true; autoCut = false; focusId = null; cutZ = z > -1 ? null : z; if (view === 'walk' || view === 'section') setView('axon'); else applyClip(); }
+  function setCut(z) { manualCut = true; autoCut = false; focusId = null; pinned = null; cutZ = z > -1 ? null : z; if (view === 'walk' || view === 'section') setView('axon'); else applyClip(); }
   const deepest = Math.floor(Math.min(...spec.shells.map(s => s.floor), ...nav.rooms.map(r => r.z ?? 0)) - 2);
   // label collision: keep the most important label where two overlap
   const tmpV = new THREE.Vector3();

@@ -24,9 +24,19 @@ How Fulton is drawn up close. Plan and audit: `docs/plans/2026-12-06-detail-syst
 | Guards: 42 in rail, mid rail, posts ≤ 4 ft at every floor opening and street stair | `kit/parts.js` | NYC Building Code |
 | Platform edge: 24 in yellow strip, rubbing board | `kit/parts.js` | ADA |
 | Cars: body from class size, floor 3 ft 9 in over the rail, doors, trucks, roof units, real liveries | `kit/parts.js` | MTA rolling stock, R211 spec |
-| Signs, fare arrays, art panels | `kit/fittings.js` | MTA Graphics Standards Manual (1970) |
+| Signs on columns, fare arrays, art panels | `kit/fittings.js` | MTA Graphics Standards Manual (1970) |
+| Elevators: glazed shaft from lowest to highest landing | `kit/fittings.js` | MTA asset inventory (`pipeline/complexes/fulton.equipment.csv`) |
+| Escalators: truss, step band, glass balustrades, handrails | `kit/parts.js` | Forms typical |
 | Wall finishes, registered to the column bay | `station/finishes.js` | LPC, Wikipedia station articles |
 | People: 16 × 32 pixel paper dolls, whole-pixel scales, 4 facings, idle and 2-frame walk | `people/` | Original art |
+
+## Elevators and escalators
+
+`pipeline/complexes/fulton.equipment.csv` is the MTA Subway Elevator and Escalator Asset Inventory (data.ny.gov 94fv-bak7) for the Fulton St and Chambers St–WTC complexes. Eight elevators are drawn (EL716, EL719–EL723, EL732, EL23X). The layout's `equipment` list says which levels each links and, with a reason, moves any whose data point lands on a track or column. Still to draw: the Transit Center and Cortlandt units, whose data points sit on building centroids or are clearly wrong, and the escalators beyond the three in the layout, which need the levels they link added first.
+
+## Trains
+
+Close up (2.4 px per ft and more), the real car with its route lit in the side and end signs. Further out, a map symbol in the route colour. A car hides once it is past the end of its station.
 
 ## Checks
 

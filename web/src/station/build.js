@@ -12,7 +12,7 @@ import { CARS, DIV } from '../trains.js';
 import { stairPlan } from './stairs.js';
 import { finishTexture } from './finishes.js';
 import { pixelPerson, lookFor, YOU } from '../people/sprites.js';
-import { hangingSign, fareArray, wallPanel, MARINE_GRILL } from '../kit/fittings.js';
+import { columnSign, elevator, fareArray, wallPanel, MARINE_GRILL } from '../kit/fittings.js';
 import { columns, track, invert, cars, platformEdge, bench, bin, stair as kitStair, escalator as kitEscalator, guard, threeSides } from '../kit/parts.js';
 
 // Three-tone faces, lit from above-left like the reference: tops keep their colour, sides lean toward a
@@ -40,7 +40,7 @@ export function setHot(part) {
 }
 // kit meshes carry userData.lod: the px-per-ft below which they hide (small parts never shrink to specks)
 let PX = 2;
-const lodOk = o => !(o.userData.lod > PX);
+const lodOk = o => !(o.userData.lod > PX) && !(o.userData.lodMax < PX) && !o.userData.out;
 export function inkLOD(pxPerFt) {
   PX = pxPerFt;
   const kInk = 0.6 + 0.4 * smooth(0.4, 3, pxPerFt), thinA = smooth(0.7, 2.6, pxPerFt), people = pxPerFt > 0.9;
@@ -112,7 +112,7 @@ export class Part {
     this.group.traverse(o => { o.userData.part = this; });
     this.group.traverse(o => { if (o.isMesh && o.userData.cls === 'artistic' && o.parent !== this.group) this.detail.push(o.parent); });
     this.detail = [...new Set(this.detail)];
-    this.group.traverse(o => { if (o.isMesh && o.userData.lod) this.lod.push(o); });
+    this.group.traverse(o => { if (o.isMesh && (o.userData.lod || o.userData.lodMax)) this.lod.push(o); });
     // adopt stray line materials (e.g. from people) so styling reaches them
     this.group.traverse(o => { if (o.isLineSegments2 && o.material !== this.ink && o.material !== this.thin) o.material = o.material.linewidth > 0.9 ? this.ink : this.thin; });
     return this;
@@ -207,8 +207,9 @@ const highEnd = r => r.ramp.axis + (r.ramp.z1 > r.ramp.z0 ? '1' : '0');
 function stairs(part, r, color) {
   const k = r.kind === 'escalator' ? kitEscalator(r) : kitStair(r, color);
   part.mesh(k.mesh, null).userData.lod = 0.5; part.outline(k.body);
+  if (k.rails) part.mesh(k.rails, null).userData.lod = RAIL_PX;
   // street stair: the NYC entrance railing on the three closed sides of the opening
-  if (Math.max(r.ramp.z0, r.ramp.z1) >= 0 && r.kind === 'stair') part.mesh(guard(threeSides(r.rect, highEnd(r)), 0, P.tealDark), null).userData.lod = 0.8;
+  if (Math.max(r.ramp.z0, r.ramp.z1) >= 0 && r.kind === 'stair') part.mesh(guard(threeSides(r.rect, highEnd(r)), 0, P.tealDark), null).userData.lod = RAIL_PX;
 }
 
 // people are pixel sprites (src/people); looks and positions are artistic
@@ -226,14 +227,20 @@ function train(spec, t) {
   const line = spec.lines[t.line], car = carClass(line.car), { w, h } = DIV[car.div];
   const range = t.range[1] - t.range[0], n = Math.max(1, Math.floor((range - 10) / (car.len + 1.5)));
   const part = new Part(`train-${t.id}`, { t: `${line.name} train, ${car.id} cars`, cls: 'derived', s: `${n} × ${car.id}: ${car.len} ft long, ${car.div === 'A' ? '8 ft 9 in' : '10 ft'} wide, floor level with the platform (3 ft 9 in over the rail). Car class from the MTA rolling stock list; body, doors and trucks from the class dimensions.`, refs: [{ id: 'mta-rolling-stock', class: 'sourced' }] });
-  const k = cars({ n, len: car.len, w, h, doors: car.doors, doorW: car.wide ? 58 / 24 : 50 / 24, id: car.id }, t);
-  part.mesh(k.mesh, null); part.outline(k.mesh.geometry, 40);
+  // close up: the real car, with the route shown where the MTA shows it (side signs); far out, a map symbol in the
+  // route colour, since the side signs are too small to read (LOD, detail rule 3)
+  const k = cars({ n, len: car.len, w, h, doors: car.doors, doorW: car.wide ? 58 / 24 : 50 / 24, id: car.id, route: line.color }, t);
+  for (const c of k.cars) {
+    part.mesh(c.mesh, null).userData.lod = TRAIN_PX; part.mesh(c.far, null).userData.lodMax = TRAIN_PX;
+    c.mesh.userData.car = c.far.userData.car = c;
+  }
   part.finish();
-  part.train = { t, L: k.L, s: -1e9, phase: 'gone', timer: 3 + Math.random() * 25, car: car.id, n };
+  part.train = { t, L: k.L, s: -1e9, phase: 'gone', timer: 3 + Math.random() * 25, car: car.id, n, cars: k.cars };
   part.group.userData.axis = t.axis;
   return part;
 }
 
+const TRAIN_PX = 2.4, RAIL_PX = 3.5; // rails and guards are thin bars: below this they break into specks
 export function stepTrain(part, dt) {
   const tr = part.train, { t, L } = tr, [r0, r1] = t.range, stop = t.dir > 0 ? r1 - 6 : r0 + 6;
   const span = 260, ease = x => 1 - (1 - x) * (1 - x);
@@ -245,6 +252,8 @@ export function stepTrain(part, dt) {
   // front of train at s; cars extend backwards
   const back = t.dir > 0 ? tr.s - L : tr.s;
   part.group.visible = tr.phase !== 'gone';
+  // a car shows only while it is inside the station: no trains running out over the street (rule 1)
+  for (const c of tr.cars) c.mesh.userData.out = c.far.userData.out = back + c.a < r0 - 1 || back + c.b > r1 + 1;
   if (t.axis === 'v') part.group.position.set(0, 0, -back); else part.group.position.set(back, 0, 0);
 }
 
@@ -254,7 +263,7 @@ const infoFrom = (t, s, src) => ({ t, s, cls: src?.class || 'estimated', refs: s
 export function buildComplex(spec, nav) {
   const root = new THREE.Group();
   const parts = { rooms: new Map(), shells: new Map(), trains: [], lid: null, entrances: null };
-  const floors = [], wallMeshes = [], labels = [], npcs = [];
+  const floors = [], wallMeshes = [], labels = [], npcs = [], panels = [];
   const rooms = nav.rooms;
   const shellOf = r => spec.shells.find(s => r.rect[0] >= s.rect[0] - 0.1 && r.rect[2] <= s.rect[2] + 0.1 && r.rect[1] >= s.rect[1] - 0.1 && r.rect[3] <= s.rect[3] + 0.1 && (r.z ?? 0) > s.floor && (r.z ?? 0) < s.ceil);
 
@@ -301,7 +310,7 @@ export function buildComplex(spec, nav) {
       f.userData.room = r.id; floors.push(f);
       if (r.kind === 'platform') platformDetails(part, r, line, npcs, shellOf(r), spec.lines);
       if (FARE[r.id]) { const [ax, at, c0, c1] = FARE[r.id], m = (c0 + c1) / 2, hw = Math.min(18, (c1 - c0) / 2); part.mesh(fareArray(ax, at, m - hw, m + hw, r.z), null).userData.lod = 1.5; }
-      if (r.id === 'conc') part.mesh(wallPanel(MARINE_GRILL, 'v', r.rect[3], -1, 320, 331.6, r.z + 1.5, r.z + 9.7), null).userData.info = infoFrom('Marine Grill murals', 'Terracotta murals by Fred Dana Marsh (1913) from the Hotel McAlpin, reinstalled at Fulton St in 2017; 8 ft 2 in × 11 ft 7 in. Drawn as a simplified panel; placement estimated.', null);
+      if (r.id === 'conc') { const pm = part.mesh(wallPanel(MARINE_GRILL, 'v', r.rect[3], -1, 320, 331.6, r.z + 1.5, r.z + 9.7), null); pm.userData.wallN = [0, 1]; panels.push(pm); pm.userData.info = infoFrom('Marine Grill murals', 'Terracotta murals by Fred Dana Marsh (1913) from the Hotel McAlpin, reinstalled at Fulton St in 2017; 8 ft 2 in × 11 ft 7 in. Drawn as a simplified panel; placement estimated.', null); }
       // guards where a stair opens through this floor: three sides, open at the stair's arrival end
       for (const h of r.holes) {
         const st = rooms.find(x => x.ramp && x.rect === h && Math.abs(Math.max(x.ramp.z0, x.ramp.z1) - r.z) < 1);
@@ -309,7 +318,7 @@ export function buildComplex(spec, nav) {
         const c = [Math.max(h[0], r.rect[0]), Math.max(h[1], r.rect[1]), Math.min(h[2], r.rect[2]), Math.min(h[3], r.rect[3])];
         const onWall = ([[a0, b0], [a1, b1]]) => (a0 === a1 && (a0 === r.rect[0] || a0 === r.rect[2])) || (b0 === b1 && (b0 === r.rect[1] || b0 === r.rect[3]));
         const sides = threeSides(c, highEnd(st)).filter(e => !onWall(e));
-        if (sides.length) part.mesh(guard(sides, r.z), null).userData.lod = 1.2;
+        if (sides.length) part.mesh(guard(sides, r.z), null).userData.lod = RAIL_PX;
       }
       if (r.shell) wallMeshes.push(...buildWalls(part, r.rect, r.z, r.z + (r.ceil || 10), line.finish || 'fulton-center', 0, rooms, r));
       if (r.kind !== 'platform' && r.rect[2] - r.rect[0] > 60) for (let i = 0; i < 2; i++) npcs.push(person(part, r.rect[0] + 20 + i * 45, (r.rect[1] + r.rect[3]) / 2 + (i ? 4 : -3), r.z, { seed: r.id.length + i, rot: i * 2 }));
@@ -319,6 +328,17 @@ export function buildComplex(spec, nav) {
     const cz = r.z ?? (r.ramp.z0 + r.ramp.z1) / 2;
     o.position.copy(V((r.rect[0] + r.rect[2]) / 2, (r.rect[1] + r.rect[3]) / 2, cz + 7)); o.userData.scale = 'room'; o.userData.part = part;
     if (r.kind !== 'stair' && r.kind !== 'escalator' || r.entrance !== undefined) { root.add(o); labels.push(o); }
+  }
+
+  // ----- elevators (MTA asset inventory), drawn in the room of their lowest landing -----
+  for (const e of spec.equipment || []) {
+    if (e.kind !== 'elevator') continue;
+    const host = rooms.filter(r => !r.ramp && r.kind !== 'street' && e.u >= r.rect[0] - 10 && e.u <= r.rect[2] + 10 && e.v >= r.rect[1] - 10 && e.v <= r.rect[3] + 10)
+      .sort((a, b) => Math.abs(a.z - e.z0) - Math.abs(b.z - e.z0))[0];
+    const part = host && parts.rooms.get(host.id); if (!part) continue;
+    const m = elevator(e.u, e.v, e.z0, e.z1); m.userData.lod = 0.8;
+    m.userData.info = infoFrom(`Elevator ${e.code}`, `${e.note}. From ${-e.z0} to ${e.z1 ? -e.z1 + ' ft below' : 'the'} street.${e.moved ? ` Position ${e.moved}.` : ' Position from MTA data (approximate).'}`, e.src);
+    part.group.add(m); part.lod.push(m); m.userData.part = part;
   }
 
   // ----- street lid with entrance openings -----
@@ -380,7 +400,7 @@ export function buildComplex(spec, nav) {
   const you = person(youPart, 0, 0, 0, { shirt: T.yellow, pants: '#2b2d42', hood: true }); youPart.finish(); root.add(youPart.group);
 
   root.traverse(o => { if (o.isMesh) o.layers.enable(1); });
-  return { root, parts, floors, walls: wallMeshes, labels, npcs, you, youPart, V };
+  return { root, parts, floors, walls: wallMeshes, panels, labels, npcs, you, youPart, V };
 }
 
 // fare lines: [axis the line runs along, position across it, from, to]. Positions estimated from stairs and exits.
@@ -402,13 +422,14 @@ function platformDetails(part, r, line, npcs, shell, lines) {
     }
   }
   if (cols.length) part.mesh(columns(cols, z, top, line.finish === 'lex-1905' ? 'doric' : 'h', colColorOf(line), run), null).userData.lod = 1.6;
-  // station-name signs hung over the middle every 90 ft, between column lines, facing the tracks
+  // station-name signs mounted on every sixth column, on the track side, at 7 ft (MTA standard sign; spacing estimated)
   const key = Object.keys(lines).find(k => lines[k] === line);
-  if (SIGN[key]) for (let s = (along ? v0 : u0) + 15 + 30; s < (along ? v1 : u1) - 20; s += 90) {
-    const mid0 = along ? (u0 + u1) / 2 : (v0 + v1) / 2, [su, sv] = along ? [mid0, s] : [s, mid0];
-    if (inHole(su, sv, 4)) continue;
-    const sg = hangingSign(su, sv, z + 8, along ? 'u' : 'v', SIGN[key], line.routes || [], 7, 1.25, Math.min(top, z + 12));
-    sg.traverse(o => { if (o.isMesh) o.userData.lod = 1.2; }); part.group.add(sg);
+  if (SIGN[key]) for (const [i, [cu, cv]] of cols.entries()) {
+    if (i % 6 !== 2) continue;
+    const e = (r.edge || []).find(e => Math.abs((e[0] === 'u' ? cu : cv) - ({ u0, u1, v0, v1 })[e]) < 4); if (!e) continue;
+    const off = e.endsWith('0') ? -0.6 : 0.6, [su, sv] = e[0] === 'u' ? [cu + off, cv] : [cu, cv + off];
+    const sg = columnSign(su, sv, z + 7, e[0], SIGN[key], line.routes || []);
+    sg.traverse(o => { if (o.isMesh) o.userData.lod = 3; }); // unreadable smaller part.group.add(sg);
   }
   // benches and cans down the middle (positions artistic; forms after the MTA wood bench and steel can)
   const L = along ? v1 - v0 : u1 - u0, mid = along ? (u0 + u1) / 2 : (v0 + v1) / 2;
@@ -419,7 +440,7 @@ function platformDetails(part, r, line, npcs, shell, lines) {
     if (inHole(bu, bv, 6)) continue;
     const bm = part.mesh(bench(bu, bv, z, run), null), [cu, cv] = along ? [bu, bv + 7] : [bu + 7, bv];
     const cm = part.mesh(bin(cu, cv, z), null);
-    bm.userData.cls = cm.userData.cls = 'artistic'; bm.userData.lod = cm.userData.lod = 1.5;
+    bm.userData.cls = cm.userData.cls = 'artistic'; bm.userData.lod = cm.userData.lod = 2.5;
   }
   for (let k = 0; k < Math.max(2, Math.floor(L / 90)); k++) {
     const s = (along ? v0 : u0) + 20 + rnd() * (L - 40);

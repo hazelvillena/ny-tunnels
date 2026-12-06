@@ -27,15 +27,13 @@ function signTex(text, routes, w, h) {
   }));
   return signCache.get(key);
 }
-// a sign hung from two rods; `face` 'u' | 'v' is the axis the sign faces along
-export function hangingSign(u, v, z, face, text, routes = [], w = 7, h = 1.25, ceil = z + 3) {
-  const along = face === 'u' ? 'v' : 'u', g = face === 'u' ? new THREE.BoxGeometry(0.12, h, w) : new THREE.BoxGeometry(w, h, 0.12);
+// a sign fixed to a column face: `face` 'u' | 'v' is the axis it faces along; two brackets tie it to the column
+export function columnSign(u, v, z, face, text, routes = [], w = 6, h = 1.1) {
+  const g = face === 'u' ? new THREE.BoxGeometry(0.12, h, w) : new THREE.BoxGeometry(w, h, 0.12);
   const t = signTex(text, routes, w, h), side = new THREE.MeshBasicMaterial({ color: '#141414', transparent: true });
   const mats = face === 'u' ? [flatTex(t), flatTex(t), side, side, side, side] : [side, side, side, side, flatTex(t), flatTex(t)];
   const m = new THREE.Mesh(g, mats); m.position.copy(V(u, v, z + h / 2));
-  const rods = [];
-  for (const e of [-w / 2 + 0.6, w / 2 - 0.6]) { const [a, b] = along === 'v' ? [u, v + e] : [u + e, v]; rods.push([bar([a, b, z + h], [a, b, ceil], 0.04), '#3a3d42']); }
-  const group = new THREE.Group(); group.add(m, solid(rods));
+  const group = new THREE.Group(); group.add(m);
   return group;
 }
 
@@ -77,3 +75,15 @@ export const MARINE_GRILL = canvasTex(Math.round(11.6 * 32), Math.round(8.2 * 32
   g.fillStyle = '#efe6d2'; g.beginPath(); g.moveTo(W * 0.45, H * 0.2); g.lineTo(W * 0.45, H * 0.53); g.lineTo(W * 0.62, H * 0.53); g.closePath(); g.fill();
   g.strokeStyle = '#c98a5a'; g.lineWidth = 6; g.strokeRect(10, 10, W - 20, H - 20);
 });
+
+// elevator: a glazed shaft on a steel frame from its lowest to its highest landing, the cab parked at the bottom
+// (MTA asset inventory gives which levels it links; size typical, 7 × 7 ft)
+export function elevator(u, v, z0, z1, s = 7) {
+  const h = s / 2, p = [], top = z1 < 0 ? z1 + 9 : z1 + 0.5; // a street landing's kiosk is not drawn while the street is
+  p.push([boxGeo(u - h, u + h, v - h, v + h, z0 - 0.4, z0), '#5b6168']); // pit cap
+  for (const [a, b] of [[-h, -h], [h, -h], [h, h], [-h, h]]) p.push([boxGeo(u + a - 0.2, u + a + 0.2, v + b - 0.2, v + b + 0.2, z0, top), '#4d5560']);
+  for (const [a0, a1, b0, b1] of [[-h, h, -h, -h + 0.1], [-h, h, h - 0.1, h], [-h, -h + 0.1, -h, h], [h - 0.1, h, -h, h]]) p.push([boxGeo(u + a0, u + a1, v + b0, v + b1, z0, top), '#cddbe2']);
+  p.push([boxGeo(u - h - 0.1, u + h + 0.1, v - h - 0.1, v + h + 0.1, top, top + 0.6), '#4d5560']); // machine cap
+  p.push([boxGeo(u - h + 0.4, u + h - 0.4, v - h + 0.4, v + h - 0.4, z0, z0 + 7.5), '#8f969c']); // cab
+  return solid(p);
+}

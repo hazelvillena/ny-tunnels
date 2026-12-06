@@ -3,7 +3,7 @@ MTA entrance rows and the city system.json. Usage:
     python3 pipeline/build_complex.py fulton web/public/data/system.json web/public/data/complexes/fulton.json
 The layout file stores geometry in a local street-aligned frame (u, v in feet); this script anchors it to the
 GTFS stop position, converts entrances into that frame, resolves source tags and validates the result."""
-import json, math, os, sys
+import csv, json, math, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LAT0, LON0 = 40.7100, -74.0080
@@ -85,6 +85,15 @@ def build(cid, system_path, out_path):
         spec["entrances"].append({"id": f"e{i}", "type": kind, "u": round(u, 1), "v": round(v, 1),
                                   "lat": lat, "lon": lon, "room": room,
                                   "src": {"class": "sourced", "refs": [table["ent"]]}})
+    # elevators: MTA asset inventory rows, placed by their data point unless the layout moves them (with a reason)
+    rows = {r["code"]: r for r in csv.DictReader(open(os.path.join(HERE, "complexes", f"{cid}.equipment.csv")))}
+    spec["equipment"] = []
+    for e in lay.get("equipment", []):
+        r = rows[e["code"]]
+        u, v = e.get("at") or to_uv(*to_xy(float(r["lat"]), float(r["lon"])))
+        spec["equipment"].append({"code": e["code"], "kind": r["type"].lower(), "u": round(u, 1), "v": round(v, 1),
+                                  "z0": e["z"][0], "z1": e["z"][1], "note": r["notes"], "moved": e.get("why"),
+                                  "src": {"class": "derived" if e.get("at") else "sourced", "refs": [table["ene"]]}})
     errs = validate(spec)
     if errs:
         raise SystemExit("\n".join(errs))

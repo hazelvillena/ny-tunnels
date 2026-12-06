@@ -130,28 +130,38 @@ export function stair(r, color) {
       pieces.push([bar(P(s, zAt(s + 0.3)), P(s, zr), 0.045), K.handrail]);
     }
   }
-  return { mesh: solid(pieces), body: g, plan };
+  return { mesh: solid(pieces.slice(0, 1)), rails: solid(pieces.slice(1)), body: g, plan };
 }
 function railZ(nodes, s) {
   for (let i = 0; i < nodes.length - 1; i++) { const [a, za] = nodes[i], [b, zb] = nodes[i + 1]; if (s <= b + 1e-6) return b - a < 1e-6 ? zb : za + (zb - za) * (s - a) / (b - a); }
   return nodes.at(-1)[1];
 }
 
-// escalator: a sloped truss with glass balustrades and black handrails (forms typical; units from MTA data)
+// escalator: a 30° truss with flat landings at both ends, a dark step band, glass balustrades rising from the
+// steps and black handrails on top, with rounded newel ends (forms typical; units from the MTA asset inventory)
 export function escalator(r) {
   const { axis, z0, z1 } = r.ramp, [u0, v0, u1, v1] = r.rect;
   const len = axis === 'u' ? u1 - u0 : v1 - v0, wid = axis === 'u' ? v1 - v0 : u1 - u0, up = z1 > z0;
-  const zl = Math.min(z0, z1), zh = Math.max(z0, z1), flat = Math.min(4, len * 0.15);
+  const zl = Math.min(z0, z1), zh = Math.max(z0, z1), flat = Math.min(6, len * 0.15);
   const S = s => up ? s : len - s;
-  const prof = [[0, zl], [flat, zl], [len - flat, zh], [len, zh], [len, zh - 3], [len - flat, zh - 3], [flat, zl - 3], [0, zl - 3]];
-  const g = new THREE.ExtrudeGeometry(new THREE.Shape(prof.map(([s, z]) => new THREE.Vector2(S(s), z))), { depth: wid, bevelEnabled: false });
-  if (axis === 'u') g.translate(u0, 0, -v1); else { g.rotateY(Math.PI / 2); g.translate(u0, 0, -v0); }
-  const pieces = [[g, K.escalator]];
-  for (const c of [0.25, wid - 0.25]) {
-    const P = (s, z) => axis === 'u' ? [u0 + S(s), v1 - c, z] : [u0 + c, v0 + S(s), z];
-    pieces.push([bar(P(0, zl + 3.1), P(flat, zl + 3.1), 0.09), K.rub], [bar(P(flat, zl + 3.1), P(len - flat, zh + 3.1), 0.09), K.rub], [bar(P(len - flat, zh + 3.1), P(len, zh + 3.1), 0.09), K.rub]);
+  const ext = (prof, c0, c1, color) => {
+    const g = new THREE.ExtrudeGeometry(new THREE.Shape(prof.map(([s, z]) => new THREE.Vector2(S(s), z))), { depth: c1 - c0, bevelEnabled: false });
+    if (axis === 'u') g.translate(u0, 0, -v1 + c0); else { g.rotateY(Math.PI / 2); g.translate(u0 + c0, 0, -v0); }
+    return [g, color];
+  };
+  const line = (o, d = 0) => [[0, zl + o], [flat, zl + o], [len - flat, zh + o], [len, zh + o]].map(([s, z], i) => [s + (i === 0 ? d : i === 3 ? -d : 0), z]);
+  const band = (top, bot) => [...line(top), ...line(bot).reverse()];
+  const B = 0.6, rail = 3.1;
+  const pieces = [
+    ext(band(-0.05, -3), 0, wid, K.escalator),             // truss
+    ext(band(0.02, -0.05), B, wid - B, '#3b3f45'),          // step band
+  ];
+  for (const [c0, c1] of [[0.15, 0.3], [wid - 0.3, wid - 0.15]]) {
+    pieces.push(ext(band(rail - 0.15, 0.05), c0, c1, K.glassRail));   // balustrade
+    pieces.push(ext(band(rail, rail - 0.15), c0 - 0.06, c1 + 0.06, K.rub)); // handrail
   }
-  return { mesh: solid(pieces), body: g };
+  const body = pieces[0][0];
+  return { mesh: solid(pieces), body };
 }
 
 // guard rail around an opening: 42 in top rail, mid rail, posts at most 4 ft apart. `sides` [[a, b], ...] in (u, v).
@@ -186,13 +196,15 @@ export const LIVERY = {
   steel: '#c5cace', band: '#2c3036', door: '#b4babf', glass: '#3a4250', truck: '#2a2b2e', roof: '#aab0b6', cab: '#2c3036',
   R211: { stripe: '#2a5aa8', trim: '#d7a52a' },
 };
-export function cars({ n, len, w, h, doors, doorW = 50 / 12, id }, t) {
-  const gap = 1.5, p = [], liv = LIVERY[id?.slice(0, 4)] || null;
+export function cars({ n, len, w, h, doors, doorW = 50 / 12, id, route = '#808183' }, t) {
+  const gap = 1.5, liv = LIVERY[id?.slice(0, 4)] || null; let p = [];
+  const out = [];
   const at = (s, c) => t.axis === 'v' ? [t.at + c, s] : [s, t.at + c];
   const box = (s0, s1, c0, c1, z0, z1, col) => { const [u0, v0] = at(s0, c0), [u1, v1] = at(s1, c1); p.push([boxGeo(Math.min(u0, u1), Math.max(u0, u1), Math.min(v0, v1), Math.max(v0, v1), t.rail + z0, t.rail + z1), col]); };
   const k = w / 10, sec = [[-5, 3.0], [5, 3.0], [5, h - 1.5], [4.6, h - 0.6], [3.8, h], [-3.8, h], [-4.6, h - 0.6], [-5, h - 1.5]].map(([x, y]) => [x * k, y]);
+  const L = n * (len + gap) - gap;
   for (let i = 0; i < n; i++) {
-    const a = i * (len + gap), b = a + len;
+    const a = i * (len + gap), b = a + len; p = [];
     const [u, v] = at(a, 0); p.push([extrude(sec, len, t.axis, u, v, t.rail), LIVERY.steel]);
     // trucks and under-car boxes
     for (const c of [a + 8.75, b - 8.75]) box(c - 4, c + 4, -3.2, 3.2, 0.2, 2.8, LIVERY.truck);
@@ -201,20 +213,24 @@ export function cars({ n, len, w, h, doors, doorW = 50 / 12, id }, t) {
     for (const c of [a + len * 0.22, b - len * 0.22]) box(c - 3, c + 3, -w * 0.22, w * 0.22, h - 0.05, h + 0.8, LIVERY.roof);
     // both sides: window band, doors with windows, the R211 stripe
     for (const side of [-1, 1]) {
-      const c0 = side * w / 2, c1 = c0 + side * 0.05, [lo, hi] = side > 0 ? [c0, c1] : [c1, c0];
+      const c0 = side * w / 2, c1 = c0 + side * 0.08, [lo, hi] = side > 0 ? [c0, c1] : [c1, c0];
       box(a + 1, b - 1, lo, hi, 6.6, 9.4, LIVERY.band);
       if (liv) { box(a + 0.5, b - 0.5, lo, hi, 5.4, 6.0, liv.stripe); box(a + 0.5, b - 0.5, lo, hi, 6.0, 6.15, liv.trim); }
-      const c2 = c1 + side * 0.03, [lo2, hi2] = side > 0 ? [c1, c2] : [c2, c1];
+      const c2 = c1 + side * 0.08, [lo2, hi2] = side > 0 ? [c1, c2] : [c2, c1];
+      // side route signs near each end, lit in the route colour (MTA)
+      for (const s of [a + 3, b - 4]) box(s, s + 1, lo2, hi2, 8.2, 9.2, route);
       for (let d = 0; d < doors; d++) {
         const dx = a + len * (d + 0.5) / doors;
         box(dx - doorW, dx + doorW, lo2, hi2, 3.76, 10.1, LIVERY.door);
-        for (const e of [-1, 1]) box(dx + e * doorW / 2 - 0.8, dx + e * doorW / 2 + 0.8, side > 0 ? hi2 : lo2 - 0.02, side > 0 ? hi2 + 0.02 : lo2, 6.9, 9.3, LIVERY.glass);
-        box(dx - 0.03, dx + 0.03, side > 0 ? hi2 : lo2 - 0.03, side > 0 ? hi2 + 0.03 : lo2, 3.76, 10.1, LIVERY.band);
+        for (const e of [-1, 1]) box(dx + e * doorW / 2 - 0.8, dx + e * doorW / 2 + 0.8, side > 0 ? hi2 : lo2 - 0.08, side > 0 ? hi2 + 0.08 : lo2, 6.9, 9.3, LIVERY.glass);
+        box(dx - 0.03, dx + 0.03, side > 0 ? hi2 : lo2 - 0.08, side > 0 ? hi2 + 0.08 : lo2, 3.76, 10.1, LIVERY.band);
       }
     }
+    // cab window and route sign on the train's two ends
+    if (i === 0) { box(-0.08, 0, -w * 0.38, w * 0.38, 6.8, 9.4, LIVERY.cab); box(-0.12, 0.04, w * 0.1, w * 0.3, 9.6, 10.6, route); }
+    if (i === n - 1) { box(L, L + 0.08, -w * 0.38, w * 0.38, 6.8, 9.4, LIVERY.cab); box(L - 0.04, L + 0.12, w * 0.1, w * 0.3, 9.6, 10.6, route); }
+    // far: the body alone in the route colour (a map symbol)
+    out.push({ a, b, mesh: solid(p), far: solid([[extrude(sec, len, t.axis, u, v, t.rail), route]]) });
   }
-  // cab windows at both ends of the train
-  const L = n * (len + gap) - gap;
-  for (const [s0, s1] of [[-0.05, 0], [L, L + 0.05]]) box(s0, s1, -w * 0.38, w * 0.38, 6.8, 9.4, LIVERY.cab);
-  return { mesh: solid(p), L };
+  return { cars: out, L };
 }
