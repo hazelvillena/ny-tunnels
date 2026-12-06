@@ -345,6 +345,20 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     if (!started) { started = true; onStart(); }
     return true;
   }
+  // the floor under a ray, in any view: where "Teleport here" lands
+  function floorAt(ray) {
+    const hit = ray.intersectObjects(cx.floors.filter(f => f.visible && f.userData.room && f.userData.part.style.fill > 0.5), false)[0];
+    if (!hit) return null;
+    const p = root.worldToLocal(hit.point.clone()), r = nav.byId.get(hit.object.userData.room);
+    if (!r) return null;
+    // keep a step inside the room's edge so you land on the floor, not in a wall
+    const u = THREE.MathUtils.clamp(p.x, r.rect[0] + 1, r.rect[2] - 1), v = THREE.MathUtils.clamp(-p.z, r.rect[1] + 1, r.rect[3] - 1);
+    return { u, v, room: r.id };
+  }
+  function teleportTo(to) {
+    me.teleport(to.u, to.v, to.room); Object.assign(prev, { u: to.u, v: to.v, z: me.state.z });
+    fog.visit(to.room); lastRoom = to.room; started = true; follow = true; setView('walk');
+  }
   const pickables = () => {
     const out = [];
     root.traverse(o => { if (o.isMesh && o.visible && (o.userData.info || o.userData.room) && (o.userData.part?.style.fill ?? 1) > 0.5) out.push(o); });
@@ -498,6 +512,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       }
       return best && best.d > 0.12 ? best : null;
     },
+    floorAt, teleportTo,
     walkHere(room) { const r = nav.byId.get(room.id); const u = (r.rect[0] + r.rect[2]) / 2, v = (r.rect[1] + r.rect[3]) / 2; me.teleport(u, v, r.id); Object.assign(prev, { u, v, z: me.state.z }); fog.visit(r.id); lastRoom = r.id; setView('walk'); },
     sectionAt(room, axis) { const r = room.rect; setView('section', { axis, at: axis === 'v' ? (r[1] + r[3]) / 2 : (r[0] + r[2]) / 2, focus: axis === 'v' ? (r[0] + r[2]) / 2 : (r[1] + r[3]) / 2 }); },
     overview: { target: toWorld(VIEW.overview.u, VIEW.overview.v, VIEW.overview.z), dir: ISO.clone().applyQuaternion(root.quaternion).normalize(), span: VIEW.overview.span },

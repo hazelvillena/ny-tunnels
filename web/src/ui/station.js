@@ -42,16 +42,19 @@ export function createStationUI(fx, { refLinks, onView }) {
   function open(d) {
     const facts = d.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
     const refs = d.refs.length ? `<div class="refs"><span>Sources</span> ${refLinks(d.refs)}</div>` : '';
-    const acts = d.room ? `<div class="acts"><button data-act="walk">Walk here</button><button data-act="secv">Section across</button><button data-act="secu">Section along</button>${d.room.ramp ? '' : '<button data-act="plan">Plan of this level</button>'}</div>` : '';
+    // where "Teleport here" lands: the clicked floor, else the room, else a station box's platform
+    const land = d.room || (d.part?.rooms || []).map(id => fx.nav.byId.get(id)).find(r => r?.kind === 'platform');
+    const tp = d.spot || land ? '<button data-act="walk">Teleport here</button>' : '';
+    const acts = tp || d.room ? `<div class="acts">${tp}${d.room ? `<button data-act="secv">Section across</button><button data-act="secu">Section along</button>${d.room.ramp ? '' : '<button data-act="plan">Plan of this level</button>'}` : ''}</div>` : '';
     panel.innerHTML = `<button class="x" aria-label="Close">×</button>
       ${d.line?.routes?.length ? `<div class="bul">${d.line.routes.map(r => `<span class="chip" style="background:${esc(d.line.color)}">${esc(r)}</span>`).join('')}</div>` : ''}
-      <h3>${esc(d.title)}</h3><span class="cls ${esc(d.cls)}">${CLS[d.cls] || esc(d.cls)}</span>
-      ${d.text ? `<p>${esc(d.text)}</p>` : ''}${facts ? `<dl>${facts}</dl>` : ''}${refs}${acts}`;
+      <h3>${esc(d.title)}</h3><span class="cls ${esc(d.cls)}">${CLS[d.cls] || esc(d.cls)}</span>${acts}
+      ${d.text ? `<p>${esc(d.text)}</p>` : ''}${facts ? `<dl>${facts}</dl>` : ''}${refs}`;
     panel.hidden = false;
     panel.querySelector('.x').onclick = close;
     panel.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
       const a = b.dataset.act;
-      if (a === 'walk') { fx.walkHere(d.room); showView('walk'); }
+      if (a === 'walk') { if (d.spot) fx.teleportTo(d.spot); else fx.walkHere(land); showView('walk'); close(); }
       if (a === 'secv' || a === 'secu') {
         // "across" cuts perpendicular to the room's long side
         const r = d.room.rect, longU = r[2] - r[0] > r[3] - r[1];

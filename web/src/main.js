@@ -300,7 +300,11 @@ renderer.domElement.addEventListener('pointerup', e => {
   if (chunk.visible) {
     const hit = pick(ray);
     if (mode === 'fulton' && fx.click(ray, e.shiftKey)) { ui.close(); return; }
-    if (mode === 'fulton') { const h = pick(ray); if (h) { const d = fx.describe(h.object); fx.select(d.part); ui.open(d); } else ui.close(); return; }
+    if (mode === 'fulton') {
+      const h = pick(ray), spot = fx.floorAt(ray);
+      if (h || spot) { const d = h ? fx.describe(h.object) : fx.describe({ userData: { room: spot.room } }); d.spot = spot; fx.select(d.part); ui.open(d); } else ui.close();
+      return;
+    }
     if (hit) { infoCard(hit.object.userData.info); return; }
   }
   // stations: nearest marker within 10 px
