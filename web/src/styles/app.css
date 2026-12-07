@@ -93,7 +93,7 @@ body:not(.mode-station) #views,body:not(.mode-station) #secbar{display:none!impo
 #minimap{border-left:1px solid var(--ink)}
 
 /* height cut: a vertical slider, street at the top, deepest tunnel at the bottom; the filled part is what's cut away */
-#cut{position:fixed;left:var(--s4);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px;width:56px;font:600 var(--t-xs) var(--font-n);z-index:var(--z-hud)}
+#cut{position:fixed;left:var(--s4);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px;width:var(--cut-w);font:600 var(--t-xs) var(--font-n);z-index:var(--z-hud)}
 #cut label{color:var(--quiet);text-transform:uppercase;letter-spacing:.08em}
 #cut input{writing-mode:vertical-lr;direction:ltr;height:min(260px,40vh);width:28px;margin:0;accent-color:var(--accent);cursor:ns-resize}
 #cut output{text-align:center;line-height:1.2;min-height:2.4em}
@@ -108,6 +108,7 @@ body:not([data-view=walk]) #minimap{display:none}
 /* ---- panels ---- */
 /* the right rail belongs to the nav buttons: the detail panel and emotes dock just left of it */
 #detail{position:fixed;right:calc(var(--s4) + var(--hit) + var(--s3));top:calc(var(--s4) + var(--hit) + var(--s3));width:min(300px,calc(100vw - 32px));max-height:calc(100vh - 240px);overflow:auto;padding:var(--s3) 14px;z-index:var(--z-panel);font:var(--t-s)/1.45 var(--font-n);border-top:4px solid var(--accent)}
+#detail.flip{right:auto;left:calc(var(--s4) + var(--cut-w) + var(--s3));top:calc(var(--s4) + 3 * var(--hit) + var(--s5))} /* moved off the picked place */
 #detail h3{font:800 var(--t-l)/1.2 var(--font);margin:4px 30px 6px 0}
 #detail .bul{display:flex;gap:2px}
 #detail dl{display:grid;grid-template-columns:auto 1fr;gap:3px var(--s3);margin:10px 0}
@@ -201,6 +202,7 @@ body:not([data-view=walk]) #minimap{display:none}
   #secbar{bottom:calc(var(--s2) + var(--hit) + 6px);overflow-x:auto}#secbar button,#secbar span{flex:none}
   #detail{left:var(--s2);right:var(--s2);top:auto;bottom:calc(var(--s2) + var(--hit) + 6px);width:auto;max-height:45vh}
   body[data-view=section] #detail{bottom:calc(var(--s2) + 2 * var(--hit) + 12px)}
+  #detail.flip{left:var(--s2);right:var(--s2);top:calc(var(--s2) + 2 * var(--hit) + 2 * var(--s2));bottom:auto}
   #routes{grid-template-columns:repeat(8,32px)}
   #cut{left:var(--s2);top:auto;bottom:calc(var(--s2) + var(--hit) + 12px);transform:none;width:44px;padding:6px 4px;gap:4px}#cut input{height:20vh}
   body.touch #hint{left:calc(var(--s2) + 56px);right:var(--s2);transform:none;max-width:none;bottom:calc(var(--s2) + var(--hit) + 6px)}

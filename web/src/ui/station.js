@@ -38,7 +38,8 @@ export function createStationUI(fx, { refLinks, onView }) {
 
   // detail panel
   const panel = $('detail');
-  function open(d) {
+  // `at` {x, y}: where the pick was on screen; the panel moves to the other side rather than cover it
+  function open(d, at = null) {
     const facts = d.facts.filter(([, v]) => v !== d.title).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join(''); // the title already names it
     const refs = d.refs.length ? `<div class="refs"><span>Sources</span> ${refLinks(d.refs)}</div>` : '';
     // where "Teleport here" lands: the clicked floor, else the room, else a station box's platform
@@ -49,7 +50,9 @@ export function createStationUI(fx, { refLinks, onView }) {
       ${d.line?.routes?.length ? `<div class="bul">${d.line.routes.map(r => `<span class="chip" style="background:${esc(d.line.color)}">${esc(r)}</span>`).join('')}</div>` : ''}
       <h3>${esc(d.title)}</h3><span class="cls ${esc(d.cls)}">${classLabel(d.cls)}</span>
       ${d.text ? `<p>${esc(d.text)}</p>` : ''}${facts ? `<dl>${facts}</dl>` : ''}${refs}${acts}`;
-    panel.hidden = false;
+    panel.hidden = false; panel.classList.remove('flip');
+    const r = panel.getBoundingClientRect(), M = 24;
+    if (at && at.x > r.left - M && at.x < r.right + M && at.y > r.top - M && at.y < r.bottom + M) panel.classList.add('flip');
     panel.querySelector('.x').onclick = close;
     panel.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
       const a = b.dataset.act;
@@ -84,6 +87,21 @@ export function createStationUI(fx, { refLinks, onView }) {
       : ['stage', 'Click anything', 'You’ll see what it is, how deep it is and where the data comes from. Double-click to zoom to it.'],
     ['t-truth', 'What’s real?', 'Truth mode dashes everything we estimated and fades what we added for atmosphere.'],
   ];
+  // a step sits beside its control, never over it or the drawing it explains: a tall control (the cut slider) gets it
+  // to one side, a bar above or below; the first side that fits on screen wins. No control: the middle of the screen
+  function beside(r, { width: w, height: h }) {
+    const G = 12, clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+    if (!r) return { left: (innerWidth - w) / 2, top: (innerHeight - h) / 2 };
+    const sides = {
+      right: { left: r.right + G, top: clamp(r.top + r.height / 2 - h / 2, G, innerHeight - h - G) },
+      left: { left: r.left - G - w, top: clamp(r.top + r.height / 2 - h / 2, G, innerHeight - h - G) },
+      below: { left: clamp(r.left + r.width / 2 - w / 2, G, innerWidth - w - G), top: r.bottom + G },
+      above: { left: clamp(r.left + r.width / 2 - w / 2, G, innerWidth - w - G), top: r.top - G - h },
+    };
+    const order = r.height > r.width ? ['right', 'left', 'below', 'above'] : ['below', 'above', 'right', 'left'];
+    const fits = ({ left, top }) => left >= G && top >= G && left + w <= innerWidth - G && top + h <= innerHeight - G;
+    return sides[order.find(k => fits(sides[k])) || order[0]];
+  }
   let onEsc = null;
   addEventListener('keydown', e => { if (e.key === 'Escape' && !$('coach').hidden && onEsc) onEsc(); });
   function onboard(force = false) {
@@ -95,12 +113,11 @@ export function createStationUI(fx, { refLinks, onView }) {
       const [id, h, t] = STEPS[i];
       document.querySelectorAll('.spot').forEach(e => e.classList.remove('spot'));
       const el = $(id); if (id !== 'stage') el?.classList.add('spot');
-      const r = id === 'stage' ? { left: innerWidth / 2 - 160, bottom: innerHeight / 2, top: innerHeight / 2 } : el.getBoundingClientRect();
+      const r = id === 'stage' ? null : el.getBoundingClientRect();
       box.innerHTML = `<div class="n">${i + 1} of ${STEPS.length}</div><b>${h}</b><p>${t}</p><div class="acts"><button data-k="skip">Skip</button><button data-k="next" class="pri">${i === STEPS.length - 1 ? 'Start exploring' : 'Next'}</button></div>`;
       box.hidden = false;
-      const top = r.bottom + 12 + 200 > innerHeight ? Math.max(12, r.top - 190) : r.bottom + 12;
-      box.style.left = `${Math.min(innerWidth - 300 - 64, Math.max(12, r.left))}px`; // clear of the nav rail
-      box.style.top = `${top}px`;
+      const { left, top } = beside(r, box.getBoundingClientRect());
+      box.style.left = `${left}px`; box.style.top = `${top}px`;
       box.querySelector('[data-k=next]').onclick = () => { i++; show(); };
       box.querySelector('[data-k=skip]').onclick = () => { i = STEPS.length; show(); };
       onEsc = () => { i = STEPS.length; show(); };

@@ -229,7 +229,7 @@ renderer.domElement.addEventListener('pointerup', e => {
     if (mode === 'station' && fx.click(ray, e.shiftKey)) { ui.close(); return; }
     if (mode === 'station') {
       const spot = fx.floorAt(ray);
-      if (h || spot) { const d = h ? fx.describe(h.object) : fx.describe({ userData: { room: spot.room } }); d.spot = spot; fx.select(d.part, h && { object: h.object, instance: h.instanceId }); ui.open(d); } else ui.close();
+      if (h || spot) { const d = h ? fx.describe(h.object) : fx.describe({ userData: { room: spot.room } }); d.spot = spot; fx.select(d.part, h && { object: h.object, instance: h.instanceId }); ui.open(d, { x: e.clientX, y: e.clientY }); } else ui.close();
       return;
     }
     if (h) { cards.infoCard(h.object.userData.info); return; }

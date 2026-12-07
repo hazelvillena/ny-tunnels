@@ -26,6 +26,7 @@
   --font-n:"Archivo Narrow",Archivo,sans-serif;
   --t-xs:11.5px;--t-s:12.5px;--t-m:13.5px;--t-l:15px;--t-xl:18px;--t-2xl:28px;
   --hit:36px; /* control height; 44px on touch screens */
+  --cut-w:56px; /* the cut slider beside the drawing */
   /* space */
   --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;
   /* layers */
