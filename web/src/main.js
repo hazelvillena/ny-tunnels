@@ -33,7 +33,7 @@ renderer.localClippingEnabled = true; // the level cut and train ends clip per m
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 stage.appendChild(renderer.domElement);
 const halftone = createHalftone(renderer, { paper: T.bg, grain: T.ink });
-// screen-space outlines (detail system); ?lines=mesh switches back to per-mesh edges for comparison
+// screen-space outlines (detail system, render/outline.js)
 const outline = createOutline(renderer, { ink: T.ink, accent: T.accent });
 const labelRenderer = new CSS2DRenderer({ element: $('labels') });
 const scene = new THREE.Scene();
