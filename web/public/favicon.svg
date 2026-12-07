@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- NY Tunnels: a tunnel mouth in ink on the brand red, rails running in -->
+  <rect width="64" height="64" rx="12" fill="#e0362c"/>
+  <path d="M12 54V30a20 20 0 0 1 40 0v24z" fill="#f7f7f5"/>
+  <path d="M19 54V31a13 13 0 0 1 26 0v23z" fill="#18181a"/>
+  <path d="M27 54l3.2-17M37 54l-3.2-17" stroke="#e4b420" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

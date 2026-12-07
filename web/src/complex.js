@@ -12,7 +12,7 @@ import { validateSpec, normalizeSpec } from './data/spec.js';
 import { buildComplex, stepTrain, person, Part } from './station/build.js';
 import { buildSection, ACCENT } from './station/section.js';
 import { lookFor } from './people/sprites.js';
-import { ISO } from './kit/geom.js';
+import { ISO, SEAT } from './kit/geom.js';
 
 const $ = id => document.getElementById(id);
 const OUCH = ['oof!', 'watch it!', 'hey!', 'excuse YOU', 'ow', 'rude.'];
@@ -424,7 +424,8 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     const planes = [];
     if (view === 'section' && section) planes.push(section.plane.clone().applyMatrix4(root.matrixWorld));
     const on = view !== 'section' && view !== 'walk' && cutZ !== null;
-    for (const [lift, pl] of cuts) pl.constant = on ? cutZ + lift : 1e6;
+    // the cut passes SEAT above where it rests: a cut that settles on a level never lies in that floor's plane
+    for (const [lift, pl] of cuts) pl.constant = on ? cutZ + lift + SEAT : 1e6;
     renderer.clippingPlanes = planes;
   }
   function buildSec() {
