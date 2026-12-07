@@ -99,7 +99,9 @@
    ],
    "src": [
     "wp-stock"
-   ]
+   ],
+   "floor": 3.646,
+   "note": "Built on the R142A: floor height as the R142A, 3 ft 7 3/4 in (inferred)."
   },
   "R262": {
    "div": "A",
@@ -128,6 +130,15 @@
     "wp-r62"
    ],
    "note": "R62 sibling; dims assumed equal to R62 (inferred)."
+  },
+  "R143": {
+   "div": "B",
+   "len": 60.21,
+   "w": 9.77,
+   "set": 4,
+   "src": [
+    "wp-r143"
+   ]
   }
  },
  "routes": {
@@ -220,6 +231,92 @@
    "src": [
     "wp-stock"
    ]
+  },
+  "6": {
+   "cls": "R62A",
+   "cars": 10,
+   "src": [
+    "wp-r62a"
+   ],
+   "note": "five-car sets"
+  },
+  "7": {
+   "cls": "R188",
+   "cars": 11,
+   "src": [
+    "wp-stock"
+   ]
+  },
+  "B": {
+   "cls": "R211",
+   "cars": 10,
+   "src": [
+    "wp-r211"
+   ],
+   "note": "R211A; also R68"
+  },
+  "D": {
+   "cls": "R211",
+   "cars": 10,
+   "src": [
+    "wp-r211"
+   ],
+   "note": "R211A since July 2026; also R68"
+  },
+  "G": {
+   "cls": "R211",
+   "cars": 5,
+   "src": [
+    "wp-r211"
+   ],
+   "note": "R211T, open gangway"
+  },
+  "F": {
+   "cls": "R160",
+   "cars": 10,
+   "src": [
+    "wp-r160"
+   ]
+  },
+  "M": {
+   "cls": "R160",
+   "cars": 8,
+   "src": [
+    "wp-r160"
+   ],
+   "note": "4-car sets"
+  },
+  "L": {
+   "cls": "R143",
+   "cars": 8,
+   "src": [
+    "wp-r143"
+   ],
+   "note": "also R160"
+  },
+  "N": {
+   "cls": "R68",
+   "cars": 8,
+   "src": [
+    "wp-r68"
+   ],
+   "note": "Coney Island R68s; R211A expected"
+  },
+  "Q": {
+   "cls": "R68",
+   "cars": 8,
+   "src": [
+    "wp-r68"
+   ],
+   "note": "Coney Island R68s; one R160 train in the morning rush"
+  },
+  "SIR": {
+   "cls": "R211",
+   "cars": 5,
+   "src": [
+    "wp-r211"
+   ],
+   "note": "R211S"
   }
  },
  "entries": [

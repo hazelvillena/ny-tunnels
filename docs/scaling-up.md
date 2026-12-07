@@ -1,0 +1,56 @@
+# Scaling up: adding stations
+
+How to take the drawing from one complex to all 472 stations without hand work per station.
+Decision: [ADR 0014](adr/0014-station-templates.md).
+
+## Which path
+
+| The station | Path |
+|---|---|
+| One stop, one or two OpenStreetMap platform outlines | Template: draft, check, build |
+| A transfer complex, more than two outlines, or a template draft that is wrong | Hand layout, like `pipeline/complexes/fulton.layout.json` |
+
+`python3 pipeline/template.py <open id> <layout id>` says which: it stops with the reason when a station needs a hand layout.
+The open id is the MTA complex id (`web/public/data/open/index.json`).
+
+## Draft, check, build
+
+1. **Draft.** `python3 pipeline/template.py 344 kingston-av-3` writes `pipeline/complexes/kingston-av-3.layout.json`.
+   The families are island, side, stacked and elevated; the module docstring has the rules.
+2. **Check against a description.** Read the station's Wikipedia article (Station layout section). Add a case to
+   `pipeline/test_template.py` that pins what it says and the draft can show: track count, which level holds the fare
+   control, where the entrances land. A wrong draft means a template rule is wrong: fix the rule for every station, not
+   the one layout.
+3. **Build.** `python3 pipeline/build_complex.py <id> web/public/data/system.json web/public/data/complexes/<id>.json`.
+   This adds the station to `complexes/index.json`, the registry the app and the tests read.
+4. **Lint.** `cd web && npm test` runs every drawing lint on every registered complex: boxes, stair openings, true steps,
+   level boarding, closed rooms, reach from the street, no fitting through another.
+5. **Look.** `node web/tools/golden.mjs --only overview,section` and open `web/golden-out/<id>/`. Approve with
+   `--approve` once it reads right; commit the images with the change.
+
+## All at once
+
+`python3 pipeline/draft_all.py /tmp/drafts` drafts and builds every complex a template takes into a scratch registry
+(nothing in the repo changes) and prints why the rest need a hand layout. Then
+`cd web && NYT_COMPLEXES=/tmp/drafts npx vitest run test/detail.test.js test/geometry.test.js` runs every lint on all of
+them. On Dec 7, 2026: 370 of 445 complexes draft, and all 370 pass every lint. The rest: 42 transfer complexes, 15 with
+three or more platform outlines, 10 deeper than 60 ft (escalators and elevators), 8 with no stair entrance in the data,
+7 whose OSM outline crosses the GTFS bearing, 1 shuttle, 1 with a platform no entrance reaches.
+
+## Practices
+
+- **Fix the rule, not the station.** A number that is right for one station belongs in `library/` (typology dims,
+  standards) or in a rule in `pipeline/rules.py` with its source; never in the builder or a layout.
+- **Say how it is known.** Everything a template places is `estimated` unless a record gives it; entrances are `sourced`,
+  stop positions and OSM outlines `derived`. The drawing shows the difference (Truth mode).
+- **Prefer records to rules, rules to guesses.** Depths: documented, then summed escalator and elevator rises, then the
+  estimate. Lengths: OSM outlines; a disagreement with Wikipedia is printed as `lint`, not hidden.
+- **One check per lesson.** When a bug is found by eye, add the lint that would have caught it, so it holds for every
+  station after.
+- **Keep it fresh.** The weekly refresh ([data refresh](data-refresh.md)) re-runs the pipeline tests, so a changed OSM
+  outline that breaks a pinned description stops the commit.
+
+## Not yet templated
+
+Transfer complexes; stations with elevator-only or easement entrances; three-outline stations; embankments and open cuts
+(drawn as subways for now); express stations with island platforms between local tracks.

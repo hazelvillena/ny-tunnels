@@ -183,7 +183,7 @@ def build(cid, system_path, out_path):
     if errs:
         raise SystemExit("\n".join(errs))
     st = os.path.join(library.ROOT, "stations", f"{cid}.json")
-    spec["lint"] = (library.lint(lib, lay, json.load(open(st))) if os.path.exists(st) else []) + \
+    spec["lint"] = lay.get("lint", []) + (library.lint(lib, lay, json.load(open(st))) if os.path.exists(st) else []) + \
         rules.length_lint(lay["rooms"], lay["lines"], rules.osm_platforms([ln["stop"] for ln in lay["lines"].values() if ln.get("stop")]), to_uv)
     for w in spec["lint"]:
         print("  lint", w)

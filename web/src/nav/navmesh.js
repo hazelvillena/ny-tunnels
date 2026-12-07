@@ -68,12 +68,13 @@ export function buildNav(spec) {
       }
     }
   }
-  // collapse each link to its middle sample
-  const portals = new Map();
-  for (const [a, m] of links) {
-    const out = new Map();
-    for (const [b, list] of m) out.set(b, list[Math.floor(list.length / 2)]);
-    portals.set(a, out);
+  // collapse each link to its middle sample; a link found from one side only (a room inside another's floor, as a
+  // fare room at street level is inside the street) holds both ways
+  const portals = new Map(rooms.map(r => [r.id, new Map()]));
+  for (const [a, m] of links) for (const [b, list] of m) {
+    const p = list[Math.floor(list.length / 2)];
+    portals.get(a).set(b, p);
+    if (!links.get(b).has(a)) portals.get(b).set(a, p);
   }
   return { rooms, byId, locate, contains, z: (room, u, v) => roomZ(room, u, v), portals };
 }

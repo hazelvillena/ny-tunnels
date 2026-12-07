@@ -3,46 +3,64 @@
 ## Principles
 
 1. **One scene, all scales.** City, complex and room are zoom levels of one 3D scene.
-2. **Data in, drawing out.** Each complex is a JSON spec. A kit of parts draws any spec.
+2. **Data in, drawing out.** Each complex is a JSON spec. A kit of parts draws any spec; nothing in the app names a station.
 3. **Provenance on everything.** Each object carries its source and truth class.
 4. **Simulation apart from rendering.** Movement runs at a fixed 60 Hz, has no three.js, and is unit tested.
 
 ## Data flow
 
 ```
-GitHub Actions ─► data_raw/ ─► pipeline/*.py ─► web/public/data/ ─► web/src/
- (MTA, OSM,                    build_system     system.json          city/
-  Wikipedia)                   build_complex    complexes/<id>.json  station/, nav/
-                               build_trains     trains.json          ui/
+GitHub Action ─► data_raw/ ─► pipeline/fetch/normalize ─► web/public/data/open/   (one record per MTA complex)
+ (MTA, OSM,                   pipeline/build_system    ─► system.json             (every route and stop, depth)
+  NYC, Wikipedia)             pipeline/template        ─► complexes/<id>.layout.json  (a draft, from open/)
+                              pipeline/build_complex   ─► complexes/<id>.json + index.json (the registry)
+library/ (typology, sources, standards) ──────────────┘
 ```
+
+`pipeline/rules.py` holds the rules that derive geometry from open data (depth from escalator and elevator rises, which
+track a train runs on, platform length, express tracks). `pipeline/template.py` drafts a layout by station family; a
+transfer complex is laid out by hand (`pipeline/complexes/fulton.layout.json`). [Scaling up](scaling-up.md) has the steps.
 
 ## Station spec
 
-`complexes/<id>.json`, in a street-aligned local frame (u, v, z in feet; origin at a GTFS stop):
+`complexes/<id>.json`, in a local frame (u across the track, v along it, z up; feet; origin at a GTFS stop):
 
 | Key | Holds |
 |---|---|
-| `lines` | Routes, layout, opening year, finish, car class |
-| `shells` | Station boxes: rect, floor, ceiling, finish |
-| `rooms` | Walkable rects with `z`, or `ramp` for stairs and escalators |
-| `tracks` | Axis, offset, range, rail height |
-| `entrances` | MTA entrance points and their type |
-| `streets` | Street rects for the lid |
+| `lines` | Routes, layout, structure (`subway`, `elevated`), finish, column, sign and el types, car consist |
+| `shells` | Station boxes (or decks): rect, floor, ceiling |
+| `rooms` | Walkable rects with `z`, or `ramp` for stairs and escalators; `fare` arrays, `shell` for rooms with their own walls |
+| `tracks` | Axis, offset, range, rail height, `through` for express tracks, `src` (GTFS-derived or placed) |
+| `entrances`, `equipment` | MTA entrance points; elevators and escalators with their landings |
+| `stops` | The GTFS stop of each line, placed in the frame |
+| `streets`, `street_plan` | Street rects; roadway and curbs from the NYC planimetrics |
+| `types` | Every typology family the spec uses, sources resolved |
+| `lint` | Where the drawing and a source disagree (printed by the build, shown nowhere else yet) |
 
-Every shell, room and entrance has `src: {class, refs[]}`.
+Every shell, room, track and entrance has `src: {class, refs[]}`. `web/src/data/spec.js` fills defaults (start, sections,
+depth range) so a sparse spec still draws.
 
 ## Modules (`web/src/`)
 
 | Folder | Role | three.js? |
 |---|---|---|
-| `core/` | Loop, input, camera | loop and input: no |
+| `core/` | Loop, input, camera rig, html escaping | loop and input: no |
 | `nav/` | Nav mesh, mover, path, fog | no |
-| `data/` | Load and validate specs | no |
-| `station/` | Spec → geometry | yes |
-| `city/`, `render/`, `ui/` | Map, ink, halftone, HUD, station panel | yes |
+| `data/` | Spec defaults; heights in words (`level.js`); depth provenance (`depth.js`) | no |
+| `station/` | Spec → geometry: builder, placement, stairs, finishes, section, types, specimens | yes |
+| `kit/` | Parts drawn from typology dims: columns, track, stairs, fittings | yes |
+| `render/` | Outline pass, halftone, ordered-dither fades | yes |
+| `people/`, `live/`, `modes/` | Pixel people; GTFS-realtime trains; Ride mode | partly |
+| `ui/` | Cards, modal, network, sources, library, pins, station panel and tour | no |
+| `city.js`, `complex.js`, `main.js` | The map, one complex's views and HUD, the app shell | yes |
 | `styles/`, `theme.js` | Design tokens and components | no |
 | `net/` | Presence (mock for now) | no |
 
 ## Tests
 
-pytest for the pipeline, Vitest for `nav/`, `core/` and `data/`, Playwright smoke screenshots per route.
+| Run | Checks |
+|---|---|
+| `python3 -m unittest discover -s pipeline` (and `-s pipeline/fetch`) | rules, templates against real stations; open-data normalising |
+| `python3 pipeline/library.py` | every type sourced, every source exists |
+| `cd web && npm test` | nav, data, placement; every lint on every registered complex (`test/complexes.js`) |
+| `node web/tools/golden.mjs` | the standard views of every complex, against `docs/golden/` |

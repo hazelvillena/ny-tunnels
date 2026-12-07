@@ -48,6 +48,15 @@ describe.each(complexes)('%s', (id, spec) => {
   describe('detail lint: stairs', () => {
     const stairs = spec.rooms.filter(r => r.kind === 'stair' && r.ramp);
     it('every stair changes level', () => expect(stairs.filter(r => r.ramp.z0 === r.ramp.z1).map(r => r.id)).toEqual([]));
+    it('no two stairs or escalators share floor space at the same height', () => {
+      const span = r => [Math.min(r.ramp.z0, r.ramp.z1), Math.max(r.ramp.z0, r.ramp.z1)];
+      const ramps = spec.rooms.filter(r => r.ramp), hit = [];
+      ramps.forEach((a, i) => { for (const b of ramps.slice(i + 1)) {
+        const [a0, a1] = span(a), [b0, b1] = span(b);
+        if (a.rect[0] < b.rect[2] - 0.1 && b.rect[0] < a.rect[2] - 0.1 && a.rect[1] < b.rect[3] - 0.1 && b.rect[1] < a.rect[3] - 0.1 && a0 < b1 - 0.5 && b0 < a1 - 0.5) hit.push(`${a.id} × ${b.id}`);
+      } });
+      expect(hit).toEqual([]);
+    });
     it('every stair fits true 7 in / 11 in steps in its run (no squeezed treads)', () => {
       const run = r => r.ramp.axis === 'u' ? r.rect[2] - r.rect[0] : r.rect[3] - r.rect[1];
       const squeezed = stairs.filter(r => stairPlan(r.ramp.z1 - r.ramp.z0, run(r)).fit < 0.98).map(r => `${r.id} ${stairPlan(r.ramp.z1 - r.ramp.z0, run(r)).fit.toFixed(2)}`);
