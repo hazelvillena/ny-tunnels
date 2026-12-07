@@ -125,7 +125,7 @@
   used_for: "platform outlines and lengths per station"
   refresh_every_days: 30
   accessed: 2026-12-07
-  checksum: sha256:cd401124b5e11a9d6b00e6bd4aa7960a637d455d51e396e036c6c0a90dbbb23b
+  checksum: sha256:6243bd4e49ea786b208f63d8d6c48607083d78cc36acfcd6c5a69b28ded77115
 - id: nyc-boroughs
   name: "NYC borough boundaries (shoreline clipped)"
   url: "https://raw.githubusercontent.com/dwillis/nyc-maps/master/boroughs.geojson"
@@ -143,7 +143,7 @@
   used_for: "curb lines around each drawn complex (Walk street)"
   refresh_every_days: 180
   accessed: 2026-12-07
-  checksum: sha256:5284c98bd29a3bf215a3cb5ee8f4c59bb14261ad87c82f3c4f8e3adba92075ed
+  checksum: sha256:51be75a0870878bfd21fe1817a9128117afba453af41356b5720ae9e0f36c181
 - id: nyc-planimetric-sidewalks
   name: "NYC Planimetric Database: Sidewalk"
   url: "https://data.cityofnewyork.us/resource/52n9-sdep.json"
@@ -152,7 +152,7 @@
   used_for: "sidewalk polygons around each drawn complex (Walk street)"
   refresh_every_days: 180
   accessed: 2026-12-07
-  checksum: sha256:57f6616b98711439b5cb0c95de691ddc6eb94b90b0c0917ad1446a358c7343c0
+  checksum: sha256:bc6845681d11d594bfee7c8b05ee748d79a74e062fa21252a0bafb74682f0748
 - id: usgs-dr1176
   name: "Bedrock-surface elevation and overburden thickness, five boroughs"
   url: "https://pubs.usgs.gov/publication/dr1176"
