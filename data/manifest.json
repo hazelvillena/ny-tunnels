@@ -119,22 +119,22 @@
  "nyc-planimetric-curbs": {
   "url": "https://data.cityofnewyork.us/resource/5xvt-8cbk.json",
   "retrieved": "2026-12-07",
-  "sha256": "51be75a0870878bfd21fe1817a9128117afba453af41356b5720ae9e0f36c181",
+  "sha256": "2333c5177b07f4466c677d4e9b855330f40bd4a814ea2393bc0c2e4d953ed155",
   "bytes": 64,
   "changed": true,
   "status": "ok",
-  "rows": 203,
-  "complexes": 1
+  "rows": 2714,
+  "complexes": 25
  },
  "nyc-planimetric-sidewalks": {
   "url": "https://data.cityofnewyork.us/resource/52n9-sdep.json",
   "retrieved": "2026-12-07",
-  "sha256": "bc6845681d11d594bfee7c8b05ee748d79a74e062fa21252a0bafb74682f0748",
+  "sha256": "5c148bf98c9c8a967dbadd68a0d1c4fdf8d44703b526e98d045aed203d1111fe",
   "bytes": 64,
   "changed": true,
   "status": "ok",
-  "rows": 26,
-  "complexes": 1
+  "rows": 612,
+  "complexes": 25
  },
  "osm-subway-platforms": {
   "url": "https://overpass-api.de/api/interpreter",
@@ -144,6 +144,16 @@
   "changed": true,
   "status": "ok",
   "rows": 978,
+  "endpoint": "https://overpass-api.de/api/interpreter"
+ },
+ "osm-subway-tracks": {
+  "url": "https://overpass-api.de/api/interpreter",
+  "retrieved": "2026-12-07",
+  "sha256": "4ca42dbee3675750be7f5ca9801dc990685106ff3a2a498ca4a53f3fba5c1dd3",
+  "bytes": 4766207,
+  "changed": true,
+  "status": "ok",
+  "rows": 5211,
   "endpoint": "https://overpass-api.de/api/interpreter"
  },
  "path-gtfs": {
