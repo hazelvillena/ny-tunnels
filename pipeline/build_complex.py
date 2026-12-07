@@ -59,6 +59,34 @@ def validate(spec):
     return errs
 
 
+def street_plan(cid, to_uv, rooms):
+    """Roadways and curb lines from the NYC planimetric sidewalks and curbs (web/public/data/open/streets/<cid>.json,
+    fetched by pipeline/fetch), in the complex frame: the roadway is what lies between the curbs and outside every
+    sidewalk and block, clipped to the street and opened at every street stair. None until the data is fetched."""
+    path = os.path.join(HERE, "..", "web", "public", "data", "open", "streets", f"{cid}.json")
+    if not os.path.exists(path):
+        return None
+    from shapely.geometry import LineString, MultiPolygon, Polygon, box
+    from shapely.ops import unary_union
+    d = json.load(open(path))
+    uv = lambda pts: [to_uv(x, y) for x, y in pts]
+    street = next(r for r in rooms if r["kind"] == "street")
+    stairs = unary_union([box(*r["rect"]) for r in rooms if r.get("ramp") and max(r["ramp"]["z0"], r["ramp"]["z1"]) >= 0])
+    walks = unary_union([Polygon(uv(w["rings"][0])).buffer(0) for w in d["sidewalks"]])  # outer rings: sidewalk and block
+    curbs = [LineString(uv(ln)) for c in d["curbs"] for ln in c["lines"] if len(ln) > 1]
+    reach = unary_union(curbs + [walks]).convex_hull.intersection(box(*street["rect"]))
+    road = reach.difference(walks).difference(stairs).simplify(0.5)
+    rnd = lambda cs: [[round(u, 1), round(v, 1)] for u, v in cs]
+    polys = [road] if isinstance(road, Polygon) else [g for g in getattr(road, "geoms", []) if isinstance(g, Polygon)]
+    lines = [g for c in curbs for g in [c.intersection(reach).simplify(0.5)] if not g.is_empty]
+    lines = [p for g in lines for p in (getattr(g, "geoms", None) or [g]) if isinstance(p, LineString)]
+    return {"road": [[rnd(p.exterior.coords), *[rnd(h.coords) for h in p.interiors]] for p in polys if p.area > 4],
+            "curbs": [rnd(l.coords) for l in lines], "reach": rnd(reach.exterior.coords) if isinstance(reach, Polygon) else [],
+            "src": {"class": "sourced", "refs": [{"id": k, "class": "sourced", "title": t, "url": u} for k, t, u in (
+                ("nyc-planimetric-sidewalks", "NYC Planimetric Database: Sidewalk", "https://data.cityofnewyork.us/d/52n9-sdep"),
+                ("nyc-planimetric-curbs", "NYC Planimetric Database: Curbs", "https://data.cityofnewyork.us/d/5xvt-8cbk"))]}}
+
+
 def build(cid, system_path, out_path):
     lay = json.load(open(os.path.join(HERE, "complexes", f"{cid}.layout.json")))
     ent = json.load(open(os.path.join(HERE, "complexes", f"{cid}.entrances.json")))
@@ -139,6 +167,7 @@ def build(cid, system_path, out_path):
         spec["equipment"].append({**record(e["code"]), "kind": r["type"].lower(), "u": round(u, 1), "v": round(v, 1),
                                   "z0": stops[0], "z1": stops[-1], "stops": stops, "moved": e.get("why"),
                                   "src": {"class": "derived" if e.get("at") else "sourced", "refs": [table["ene"]]}})
+    spec["street_plan"] = street_plan(cid, to_uv, spec["rooms"])
     errs = validate(spec)
     if errs:
         raise SystemExit("\n".join(errs))

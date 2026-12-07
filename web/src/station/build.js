@@ -450,18 +450,30 @@ export function buildComplex(spec, nav) {
     const f = lid.mesh(slab(street.rect, street.holes, STREET_Z, 2, P.sidewalk, P.concrete), 'ink', 30);
     f.userData.room = 'street'; floors.push(f);
     const SL = spec.view?.street_label || { u: ((spec.bounds?.[0] ?? 0) + (spec.bounds?.[2] ?? 0)) / 2, v: ((spec.bounds?.[1] ?? 0) + (spec.bounds?.[3] ?? 0)) / 2 };
+    const plan = spec.street_plan;
     for (const [i, st] of spec.streets.entries()) {
       const [u0, v0, u1, v1] = st.rect;
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(u1 - u0, v1 - v0), flat('#b3ada2'));
-      // opaque and a hair apart: crossing roadways overlap without double-blending or z-fighting
-      m.rotation.x = -Math.PI / 2; m.position.copy(V((u0 + u1) / 2, (v0 + v1) / 2, STREET_Z + 0.03 + i * 0.01)); m.renderOrder = 1;
-      lid.mesh(m, null);
+      if (!plan) {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(u1 - u0, v1 - v0), flat(P.road));
+        // opaque and a hair apart: crossing roadways overlap without double-blending or z-fighting
+        m.rotation.x = -Math.PI / 2; m.position.copy(V((u0 + u1) / 2, (v0 + v1) / 2, STREET_Z + 0.03 + i * 0.01)); m.renderOrder = 1;
+        lid.mesh(m, null);
+      }
       const o = lab(esc(st.name), 'street'); const vert = v1 - v0 > u1 - u0;
       o.position.copy(V(vert ? (u0 + u1) / 2 : SL.u, vert ? SL.v : (v0 + v1) / 2, 0.5)); o.userData.scale = 'street'; o.userData.part = lid;
       root.add(o); labels.push(o);
     }
+    // the city's own roadway and curb lines where they are fetched (pipeline street_plan), else the layout's street rects
+    if (plan) {
+      const shape = ([outer, ...holes]) => Object.assign(new THREE.Shape(outer.map(([u, v]) => new THREE.Vector2(u, v))), { holes: holes.map(h => new THREE.Path(h.map(([u, v]) => new THREE.Vector2(u, v)))) });
+      const g = new THREE.ShapeGeometry(plan.road.map(shape)); g.rotateX(-Math.PI / 2); g.translate(0, STREET_Z + 0.03, 0);
+      const road = new THREE.Mesh(g, flat(P.road)); road.renderOrder = 1;
+      road.userData.info = infoFrom('Roadway', 'Curb to curb, from the NYC Planimetric Database.', plan.src);
+      lid.mesh(road, null);
+      for (const c of plan.curbs) for (let k = 1; k < c.length; k++) lid.seg(V(c[k - 1][0], c[k - 1][1], STREET_Z + 0.06), V(c[k][0], c[k][1], STREET_Z + 0.06), 'thin');
+    }
     // curbs, clipped at crossings
-    for (const st of spec.streets) {
+    if (!plan) for (const st of spec.streets) {
       const [u0, v0, u1, v1] = st.rect, vert = v1 - v0 > u1 - u0;
       for (const c of vert ? [u0, u1] : [v0, v1]) {
         let cuts = spec.streets.filter(o => o !== st).map(o => vert ? (c > o.rect[0] && c < o.rect[2] ? [o.rect[1], o.rect[3]] : null) : (c > o.rect[1] && c < o.rect[3] ? [o.rect[0], o.rect[2]] : null)).filter(Boolean).sort((a, b) => a[0] - b[0]);
