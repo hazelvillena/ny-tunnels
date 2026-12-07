@@ -451,8 +451,11 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     const planes = [];
     if (view === 'section' && section) planes.push(section.plane.clone().applyMatrix4(root.matrixWorld));
     const on = view !== 'section' && view !== 'walk' && cutZ !== null;
-    // the cut passes SEAT above where it rests: a cut that settles on a level never lies in that floor's plane
-    for (const [lift, pl] of cuts) pl.constant = on ? cutZ + lift + SEAT : 1e6;
+    // the cut passes SEAT above where it rests: a cut that settles on a level never lies in that floor's plane; and
+    // it never slices a slab in plan (a whole track bed would read as one black band): inside one, it rises to its top
+    let z = cutZ;
+    for (let moved = on; moved;) { moved = false; for (const [a, b] of cx.slabs) if (z > a - SEAT && z < b + SEAT) { z = b + SEAT; moved = true; } }
+    for (const [lift, pl] of cuts) pl.constant = on ? z + lift + SEAT : 1e6;
     renderer.clippingPlanes = planes;
   }
   function buildSec() {

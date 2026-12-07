@@ -295,11 +295,13 @@ const infoFrom = (t, s, src) => ({ t, s, cls: src?.class || 'estimated', refs: s
 export function buildComplex(spec, nav) {
   const root = new THREE.Group();
   const parts = { rooms: new Map(), shells: new Map(), trains: [], tunnels: [], lid: null, entrances: null };
-  const floors = [], wallMeshes = [], labels = [], npcs = [], panels = [], keeps = new Map(); // room id -> placed footprints
+  const floors = [], slabs = [], wallMeshes = [], labels = [], npcs = [], panels = [], keeps = new Map(); // room id -> placed footprints
   const rooms = nav.rooms;
   const shellOf = r => spec.shells.find(s => r.rect[0] >= s.rect[0] - 0.1 && r.rect[2] <= s.rect[2] + 0.1 && r.rect[1] >= s.rect[1] - 0.1 && r.rect[3] <= s.rect[3] + 0.1 && (r.z ?? 0) > s.floor && (r.z ?? 0) < s.ceil);
 
   const trackT = typeOf(spec, 'track', 'ballastless_ties'), boxT = typeOf(spec, 'tunnel_box', 'cut_and_cover');
+  // bands the level cut must not slice in plan (complex.js lifts it to their top): every track, invert to third-rail cover
+  for (const t of spec.tracks) slabs.push([t.rail - 1, t.rail + 0.7]);
   const wallOf = line => typeOf(spec, 'wall', line.finish);
   // a wall finish: its id, its field tile's size for the texture, and the card every wall mesh of it carries
   const finishOf = (id, where) => {
@@ -316,6 +318,7 @@ export function buildComplex(spec, nav) {
       r.rect[0] < u1 && r.rect[2] > u0 && r.rect[1] < v1 && r.rect[3] > v0).map(r => [Math.max(r.rect[0], u0 + 0.1), Math.max(r.rect[1], v0 + 0.1), Math.min(r.rect[2], u1 - 0.1), Math.min(r.rect[3], v1 - 0.1)]);
     if (through.length) part.mesh(slab(s.rect, through, s.floor, 1.5, P.trough, P.trough), 'ink', 30);
     else part.box(u0, u1, v0, v1, s.floor - 1.5, s.floor, P.trough, 'ink');
+    slabs.push([s.floor - 1.5, s.floor]);
     const plat = rooms.find(r => r.kind === 'platform' && shellOf(r) === s);
     const bay = plat && (() => { const [pu0, pv0, pu1, pv1] = plat.rect, al = pv1 - pv0 > pu1 - pu0; return { axis: al ? 'v' : 'u', origin: (al ? pv0 : pu0) + 7.5 }; })();
     // wall caps carry the route colour, so a box reads as its line from far away (visual-language.md)
@@ -337,6 +340,7 @@ export function buildComplex(spec, nav) {
         if (x1 - x0 < 1) continue;
         const k = track({ ...t, range: [x0, x1] }, trackT.dims); typed(tun.mesh(k.rails, null), trackT).userData.lod = 1.2; typed(tun.mesh(k.ties, null), trackT).userData.lod = 2;
         typed(tun.mesh(tunnelBox({ ...t, range: [x0, x1] }, boxT.dims), null), boxT);
+        slabs.push([t.rail - 0.9 - boxT.dims.floor_t, t.rail - 0.9]);
       }
     }
     tun.finish(); root.add(tun.group); tun.z = s.floor; parts.tunnels.push(tun);
@@ -367,7 +371,7 @@ export function buildComplex(spec, nav) {
       const depth = r.kind === 'platform' ? (r.z - ((shellOf(r)?.floor ?? r.z - 4.5)) - SEAT) : 1.5;
       const cut = r.holes.filter(h => { const st = rooms.find(x => x.ramp && x.rect === h); return !st || Math.abs(Math.min(st.ramp.z0, st.ramp.z1) - r.z) > 1; });
       const f = part.mesh(slab(r.rect, cut, r.z, depth, TEX[typeOf(spec, 'floor', r.floor).look], P.concrete), 'ink', 30);
-      f.userData.room = r.id; floors.push(f);
+      f.userData.room = r.id; floors.push(f); slabs.push([r.z - depth, r.z]);
       // structure first (the column grid), then the estimated fittings in its bays; `keep` collects what's placed
       const colT = typeOf(spec, 'column', line.column), grid = r.kind === 'platform' && columnGrid(r, colT.dims.spacing), keep = [...r.holes];
       for (const fc0 of r.fare || []) {
@@ -472,7 +476,7 @@ export function buildComplex(spec, nav) {
   const you = person(youPart, 0, 0, 0, { shirt: T.yellow, pants: '#2b2d42', hood: true }); youPart.finish(); root.add(youPart.group);
 
   root.traverse(o => { if (o.isMesh) o.layers.enable(1); });
-  return { root, parts, floors, walls: wallMeshes, panels, labels, npcs, you, youPart, V };
+  return { root, parts, floors, slabs, walls: wallMeshes, panels, labels, npcs, you, youPart, V };
 }
 
 // a mesh's plan footprint [u0, v0, u1, v1] (spec u, v from three x, -z)

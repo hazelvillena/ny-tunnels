@@ -347,7 +347,6 @@ cutR.addEventListener('input', () => {
   let z = -Number(cutR.value);
   const near = snaps.find(s => Math.abs(s - z) <= 1.5); // settle on platform cuts
   if (near !== undefined) z = near;
-  if (fx.nav.rooms.some(r => r.z !== undefined && Math.abs(r.z - z) < 0.6)) z += 1; // never cut exactly through a floor
   if (fx.view === 'walk' || fx.view === 'section') ui.showView('axon');
   fx.setCut(z); showCut();
 });
