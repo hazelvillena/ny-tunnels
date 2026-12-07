@@ -159,7 +159,7 @@ await group('motion', D, async (p, shot, w) => {
   await film('rotate-right', () => p.click('#n-rr'));
   await film('fit', () => p.click('#n-fit'));
   await film('to-map', () => p.click('[data-mode=map]'));
-  await film('to-station', () => p.click(`[data-mode=${CX}]`));
+  await film('to-station', () => p.click("[data-mode=station]"));
 });
 
 const mobileSet = async (p, shot, w) => {

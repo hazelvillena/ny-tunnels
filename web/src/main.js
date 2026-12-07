@@ -58,11 +58,16 @@ const colorFor = name => {
   return name === 'SIR' ? '#08179C' : name === 'S' ? '#808183' : r ? r.color : '#808183';
 };
 
-const net = buildNetwork(document.getElementById('net'), data, { mapped: MAPPED, complexes: registry.complexes, colorFor, onOpen: () => { net.close(); go('fulton'); } });
+// the complex drawn in this page: the one the hash names (#fulton), else the first in the registry
+const here = registry.complexes.find(c => c.id === location.hash.slice(1)) || registry.complexes[0];
+document.querySelector('[data-mode=station]').textContent = here.short;
+// one complex is drawn per page; another opens by its hash
+const openComplex = id => { if (id === here.id) go('station'); else { location.hash = id; location.reload(); } };
+const net = buildNetwork(document.getElementById('net'), data, { mapped: MAPPED, complexes: registry.complexes, colorFor, onOpen: id => { net.close(); openComplex(id); } });
 
 // ---------- Fulton complex, placed at its real spot ----------
 const input = createInput(window);
-const fx = await createComplex(`./data/complexes/${registry.complexes[0].file}`, { scene, camera, rig, renderer, input, bubble: (...a) => bubble(...a), highlight: it => outline.select(it?.object, it?.instance) });
+const fx = await createComplex(`./data/complexes/${here.file}`, { scene, camera, rig, renderer, input, bubble: (...a) => bubble(...a), highlight: it => outline.select(it?.object, it?.instance) });
 const chunk = fx.root;
 if (import.meta.env.DEV || location.search.includes('debug')) window.__nyt = { fx, rig, scene, camera, halftone, setSpan: sp => rig.cc.zoomTo(H0 / sp, false) };
 
@@ -110,7 +115,7 @@ function renderSilhouette() {
   renderer.autoClear = true;
 }
 // the drawn complex: a ring on the map that previews on hover and flies you down on click
-const fultonPin = (() => {
+const stationPin = (() => {
   const seen = new Set(), routes = [];
   for (const l of Object.values(fx.spec.lines)) for (const r of l.routes) if (!seen.has(r)) { seen.add(r); routes.push({ name: r, color: l.color, dark: DARK_TEXT.has(r) }); }
   routes.sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
@@ -120,9 +125,9 @@ const fultonPin = (() => {
     pos: new THREE.Vector3(fx.spec.frame.origin[0], 0, -fx.spec.frame.origin[1]), name: fx.spec.name, short: fx.spec.view.short || fx.spec.name,
     routes, img: fx.spec.view.preview,
     facts: [['Stations', `${stops} subway${routes.some(r => r.wide) ? ', plus PATH' : ''}`], ['Depth', `street to ${Math.round(Math.abs(fx.deepest))} ft down`], ['Walkable', `${fx.nav.rooms.length} rooms and passages`]],
-    onOpen: () => go('fulton'),
+    onOpen: () => go('station'),
   });
-  scene.add(pin.obj); city.fultonLabel = pin;
+  scene.add(pin.obj);
   return pin;
 })();
 
@@ -181,10 +186,10 @@ function go(m) {
   mode = m;
   document.body.className = document.body.className.replace(/mode-\w+/, '') + ' mode-' + m;
   document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
-  $('hud').hidden = m !== 'fulton'; $('cut').hidden = m !== 'fulton'; syncNav(); $('emotes').hidden = m !== 'fulton' || fx.view !== 'walk'; $('ridebox').hidden = m !== 'ride';
+  $('hud').hidden = m !== 'station'; $('cut').hidden = m !== 'station'; syncNav(); $('emotes').hidden = m !== 'station' || fx.view !== 'walk'; $('ridebox').hidden = m !== 'ride';
   if (typeof rider !== 'undefined') rider.visible = m === 'ride';
   $('card').style.display = 'none';
-  if (m !== 'fulton') { fx.clearClip(); ui.close(); delete document.body.dataset.view; }
+  if (m !== 'station') { fx.clearClip(); ui.close(); delete document.body.dataset.view; }
   if (m === 'map') {
     ride.on = false;
     flyTo(CITY_TARGET, CITY_DIR, CITY_SPAN(), 1800);
@@ -194,8 +199,8 @@ function go(m) {
       ['Track and stations', 'MTA GTFS, MTA Stations'],
       ['Drawn', 'Dec 5, 2026'],
     ]);
-    $('hint').textContent = document.body.classList.contains('touch') ? `Tap the red ring for ${registry.complexes[0].short} · pinch to zoom · tap any station for its depth` : `Hover the red ring to preview ${registry.complexes[0].short} · scroll to zoom · click any station for its depth source`;
-  } else if (m === 'fulton') {
+    $('hint').textContent = document.body.classList.contains('touch') ? `Tap the red ring for ${here.short} · pinch to zoom · tap any station for its depth` : `Hover the red ring to preview ${here.short} · scroll to zoom · click any station for its depth source`;
+  } else if (m === 'station') {
     ride.on = false;
     fx.setView('axon'); ui.showView('axon'); setTimeout(() => { if ($('intro').hidden) ui.onboard(); }, 2200); // never over the intro
     const plats = fx.spec.rooms.filter(r => r.kind === 'platform'), deep = plats.reduce((a, r) => r.z < a.z ? r : a, plats[0]);
@@ -268,7 +273,7 @@ function pick(r) {
 }
 const ndcOf = e => { const b = renderer.domElement.getBoundingClientRect(); return new THREE.Vector2(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); };
 renderer.domElement.addEventListener('dblclick', e => {
-  if (mode !== 'fulton' || fx.view === 'walk') return;
+  if (mode !== 'station' || fx.view === 'walk') return;
   ray.setFromCamera(ndcOf(e), camera);
   const h = pick(ray); if (!h) return;
   const d = fx.describe(h.object);
@@ -277,7 +282,7 @@ renderer.domElement.addEventListener('dblclick', e => {
 // hover: picked once per frame from the latest pointer position, so the tip always names what's under it
 let hoverE = null, hoverQueued = false;
 function hoverPick() {
-  hoverQueued = false; const e = hoverE; if (!e || mode !== 'fulton') return;
+  hoverQueued = false; const e = hoverE; if (!e || mode !== 'station') return;
   ray.setFromCamera(ndcOf(e), camera);
   const h = pick(ray);
   const d = h ? fx.describe(h.object) : null;
@@ -285,7 +290,7 @@ function hoverPick() {
   renderer.domElement.style.cursor = h ? 'pointer' : '';
 }
 renderer.domElement.addEventListener('pointermove', e => {
-  if (mode !== 'fulton' || e.buttons || e.pointerType === 'touch') return;
+  if (mode !== 'station' || e.buttons || e.pointerType === 'touch') return;
   hoverE = e; if (!hoverQueued) { hoverQueued = true; requestAnimationFrame(hoverPick); }
 });
 rig.cc.addEventListener('controlstart', () => { hoverE = null; ui.hover(null); setHot(null); });
@@ -299,8 +304,8 @@ renderer.domElement.addEventListener('pointerup', e => {
   ray.setFromCamera(ndc, camera);
   if (chunk.visible) {
     const hit = pick(ray);
-    if (mode === 'fulton' && fx.click(ray, e.shiftKey)) { ui.close(); return; }
-    if (mode === 'fulton') {
+    if (mode === 'station' && fx.click(ray, e.shiftKey)) { ui.close(); return; }
+    if (mode === 'station') {
       const h = pick(ray), spot = fx.floorAt(ray);
       if (h || spot) { const d = h ? fx.describe(h.object) : fx.describe({ userData: { room: spot.room } }); d.spot = spot; fx.select(d.part, h && { object: h.object, instance: h.instanceId }); ui.open(d); } else ui.close();
       return;
@@ -359,48 +364,48 @@ $('strip').addEventListener('click', e => {
   if (fx.view === 'walk' || fx.view === 'section') { fx.setView('axon'); ui.showView('axon'); }
   fx.setLevel(best === 0 ? null : best); showCut();
 });
-onKey('v1', () => { if (mode === 'fulton') { fx.setView('axon'); ui.showView('axon'); } });
-onKey('v2', () => { if (mode === 'fulton') { fx.setView('section'); ui.showView('section'); } });
-onKey('v3', () => { if (mode === 'fulton') { fx.setView('plan'); ui.showView('plan'); } });
-onKey('v4', () => { if (mode === 'fulton') { fx.setView('walk'); ui.showView('walk'); } });
+onKey('v1', () => { if (mode === 'station') { fx.setView('axon'); ui.showView('axon'); } });
+onKey('v2', () => { if (mode === 'station') { fx.setView('section'); ui.showView('section'); } });
+onKey('v3', () => { if (mode === 'station') { fx.setView('plan'); ui.showView('plan'); } });
+onKey('v4', () => { if (mode === 'station') { fx.setView('walk'); ui.showView('walk'); } });
 // intro on the first visit
 if (!localStorage.getItem('nyt-intro')) {
   $('intro').hidden = false;
-  $('intro-go').onclick = () => { localStorage.setItem('nyt-intro', '1'); $('intro').hidden = true; go('fulton'); };
+  $('intro-go').onclick = () => { localStorage.setItem('nyt-intro', '1'); $('intro').hidden = true; go('station'); };
   $('intro-map').onclick = () => { localStorage.setItem('nyt-intro', '1'); $('intro').hidden = true; };
 }
-rig.cc.addEventListener('controlstart', () => { if (mode === 'fulton') fx.stopFollow(); });
+rig.cc.addEventListener('controlstart', () => { if (mode === 'station') fx.stopFollow(); });
 
 // keyboard
 function onKey(a, fn) { input.on(a, fn); }
-onKey('yell', () => mode === 'fulton' && fx.yell());
-onKey('toss', () => mode === 'fulton' && fx.toss());
-onKey('check', () => mode === 'fulton' && fx.shoulderCheck());
+onKey('yell', () => mode === 'station' && fx.yell());
+onKey('toss', () => mode === 'station' && fx.toss());
+onKey('check', () => mode === 'station' && fx.shoulderCheck());
 onKey('truth', () => $('t-truth').click());
 onKey('labels', () => $('t-labels').click());
 onKey('map', () => go('map'));
-onKey('help', () => { if (mode === 'fulton') ui.onboard(true); else $('help').hidden = !$('help').hidden; });
+onKey('help', () => { if (mode === 'station') ui.onboard(true); else $('help').hidden = !$('help').hidden; });
 // zoom buttons and keys: in a station, zoom about the nearest drawn place so you never zoom into blank paper
-const zoomStep = f => { const c = mode === 'fulton' && f > 1 ? fx.contentNear() : null; if (c) rig.zoomAt(f, c.x, c.y); else rig.zoomBy(f); };
+const zoomStep = f => { const c = mode === 'station' && f > 1 ? fx.contentNear() : null; if (c) rig.zoomAt(f, c.x, c.y); else rig.zoomBy(f); };
 onKey('zoomIn', () => zoomStep(1.4));
 onKey('zoomOut', () => zoomStep(1 / 1.4));
 const fit = () => {
   if (mode === 'map') flyTo(CITY_TARGET, CITY_DIR, CITY_SPAN(), 1200);
-  else if (mode === 'fulton' && fx.view === 'walk') { fx.follow(); flyTo(fx.playerWorld(), rig.dir(), 130, 800); }
-  else if (mode === 'fulton') { if (fx.view !== 'section') fx.resetCut(); fx.setView(fx.view, { reset: true }); showCut(); }
+  else if (mode === 'station' && fx.view === 'walk') { fx.follow(); flyTo(fx.playerWorld(), rig.dir(), 130, 800); }
+  else if (mode === 'station') { if (fx.view !== 'section') fx.resetCut(); fx.setView(fx.view, { reset: true }); showCut(); }
 };
 onKey('reset', fit);
 // Section looks square-on at the cut, so it can't turn; every other drawing turns in 90° steps
-const canRotate = () => mode === 'fulton' && fx.view !== 'section';
+const canRotate = () => mode === 'station' && fx.view !== 'section';
 const rotate = sgn => {
   if (canRotate()) rig.rotate90(sgn);
-  else if (mode === 'fulton') bubbleHint('Section looks straight at the cut. Pick another cut line to see it from a new side.');
+  else if (mode === 'station') bubbleHint('Section looks straight at the cut. Pick another cut line to see it from a new side.');
 };
 function bubbleHint(t) { const h = $('hint'), old = h.dataset.base || h.textContent; h.dataset.base = old; h.textContent = t; h.classList.add('flash'); clearTimeout(bubbleHint.t); bubbleHint.t = setTimeout(() => { h.textContent = old; h.classList.remove('flash'); delete h.dataset.base; }, 3200); }
 $('n-in').onclick = () => zoomStep(1.4); $('n-out').onclick = () => zoomStep(1 / 1.4);
 $('lost').onclick = () => { $('lost').hidden = true; fit(); };
 $('n-rl').onclick = () => rotate(-1); $('n-rr').onclick = () => rotate(1); $('n-fit').onclick = fit;
-const syncNav = () => { for (const b of document.querySelectorAll('#navc .rot')) { b.dataset.t ??= b.title; b.setAttribute('aria-disabled', String(!canRotate())); b.title = canRotate() ? b.dataset.t : mode === 'fulton' ? 'Section can’t turn: it looks straight at the cut' : 'Turning works inside a station'; } };
+const syncNav = () => { for (const b of document.querySelectorAll('#navc .rot')) { b.dataset.t ??= b.title; b.setAttribute('aria-disabled', String(!canRotate())); b.title = canRotate() ? b.dataset.t : mode === 'station' ? 'Section can’t turn: it looks straight at the cut' : 'Turning works inside a station'; } };
 onKey('rotL', () => rotate(-1));
 onKey('rotR', () => rotate(1));
 $('help-x').addEventListener('click', () => { $('help').hidden = true; });
@@ -587,36 +592,36 @@ onKey('back', () => { ui.close(); $('card').style.display = 'none'; $('help').hi
 let last = performance.now(), acc = 0, lostAt = 0;
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
-  if (mode === 'fulton' && fx.view !== 'walk') { const k = input.intent(); if (k.x || k.y) rig.cc.truck(k.x * span() * dt * (k.run ? 1.2 : 0.6), -k.y * span() * dt * (k.run ? 1.2 : 0.6), false); }
+  if (mode === 'station' && fx.view !== 'walk') { const k = input.intent(); if (k.x || k.y) rig.cc.truck(k.x * span() * dt * (k.run ? 1.2 : 0.6), -k.y * span() * dt * (k.run ? 1.2 : 0.6), false); }
   rig.update(dt);
   const sp = span();
   const ex = exagFor(sp);
   city.exag.scale.y = ex;
   // what's visible at this scale
   // the station drawing stays up until you're well zoomed out (it used to vanish at 2,600 ft)
-  const NEAR = mode === 'fulton' ? 9000 : 2600, close = sp < NEAR;
+  const NEAR = mode === 'station' ? 9000 : 2600, close = sp < NEAR;
   chunk.visible = close;
   // the land veil fades out as you sink toward the complex instead of popping
-  const landK = mode === 'fulton' ? THREE.MathUtils.clamp((sp - 0.7 * NEAR) / NEAR, 0, 1) : close ? 0 : 1;
+  const landK = mode === 'station' ? THREE.MathUtils.clamp((sp - 0.7 * NEAR) / NEAR, 0, 1) : close ? 0 : 1;
   city.land.visible = landK > 0.01;
   city.fillMat.opacity = (mode === 'ride' ? 0.5 : 0.9) * landK; city.coastMat.opacity = landK;
-  const fade = THREE.MathUtils.clamp((sp - (mode === 'fulton' ? NEAR : 500)) / 900, 0, 1);
+  const fade = THREE.MathUtils.clamp((sp - (mode === 'station' ? NEAR : 500)) / 900, 0, 1);
   for (const m of city.trackMats) m.opacity = fade;
   city.exag.visible = fade > 0.01;
   // landing stays quiet: borough names and the pin; documented-depth labels join once you zoom in
   for (const o of city.labels) o.visible = !close && (!o.userData.detail || sp < 45000) && !document.body.classList.contains('hide-labels');
-  fultonPin.visible = !close && mode !== 'ride'; fultonPin.follow();
+  stationPin.visible = !close && mode !== 'ride'; stationPin.follow();
   // fixed 60 Hz simulation for walking (ADR 0005), rendering interpolates
   acc += dt; let n = 0;
-  while (acc >= DT && n < MAX_STEPS) { if (mode === 'fulton') fx.tick(DT); acc -= DT; n++; }
+  while (acc >= DT && n < MAX_STEPS) { if (mode === 'station') fx.tick(DT); acc -= DT; n++; }
   if (n === MAX_STEPS) acc = 0;
   if (chunk.visible) fx.frame(dt, acc / DT, sp, truth, labelsOn && !document.body.classList.contains('hide-labels'));
   if (chunk.visible && fx.cutZ !== shownCut) showCut();
-  if (now - lostAt > 250) { lostAt = now; $('lost').hidden = !(mode === 'fulton' && chunk.visible && fx.view !== 'walk' && !rig.flying && !fx.anyOnScreen()); }
+  if (now - lostAt > 250) { lostAt = now; $('lost').hidden = !(mode === 'station' && chunk.visible && fx.view !== 'walk' && !rig.flying && !fx.anyOnScreen()); }
   if (chunk.visible) { inkLOD(stage.clientHeight / sp); updatePeople(camera, stage.clientHeight / sp, renderer.getPixelRatio()); }
   stepBubbles(); stepRide(dt);
   updateHud();
-  halftone.render(scene, camera, mode === 'fulton' && chunk.visible); // in a station, dots only on earth
+  halftone.render(scene, camera, mode === 'station' && chunk.visible); // in a station, dots only on earth
   if (chunk.visible) { if (SS_LINES) outline.render(scene, camera, 1, stage.clientHeight / sp); else renderSilhouette(); }
   labelRenderer.render(scene, camera);
   for (const b of bubbles) b.o.element.style.zIndex = BUBBLE_Z; // the label renderer depth-sorts; speech always on top
@@ -625,7 +630,7 @@ function frame(now) {
 resize();
 setCamera(CITY_TARGET, CITY_DIR, CITY_SPAN());
 const start = (location.hash || '#map').slice(1);
-go(['map', 'fulton', 'ride'].includes(start) ? start : 'map');
+go(start === here.id || start === 'station' ? 'station' : ['map', 'ride'].includes(start) ? start : 'map');
 
 if (start === 'network') net.open();
 if (start === 'trains') openLibrary();
