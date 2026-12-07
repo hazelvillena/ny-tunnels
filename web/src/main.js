@@ -398,6 +398,7 @@ const rotate = sgn => {
 };
 function bubbleHint(t) { const h = $('hint'), old = h.dataset.base || h.textContent; h.dataset.base = old; h.textContent = t; h.classList.add('flash'); clearTimeout(bubbleHint.t); bubbleHint.t = setTimeout(() => { h.textContent = old; h.classList.remove('flash'); delete h.dataset.base; }, 3200); }
 $('n-in').onclick = () => zoomStep(1.4); $('n-out').onclick = () => zoomStep(1 / 1.4);
+$('lost').onclick = () => { $('lost').hidden = true; fit(); };
 $('n-rl').onclick = () => rotate(-1); $('n-rr').onclick = () => rotate(1); $('n-fit').onclick = fit;
 const syncNav = () => { for (const b of document.querySelectorAll('#navc .rot')) { b.dataset.t ??= b.title; b.setAttribute('aria-disabled', String(!canRotate())); b.title = canRotate() ? b.dataset.t : mode === 'fulton' ? 'Section can’t turn: it looks straight at the cut' : 'Turning works inside a station'; } };
 onKey('rotL', () => rotate(-1));
@@ -583,7 +584,7 @@ function buildLibrary(lib) {
 onKey('back', () => { ui.close(); $('card').style.display = 'none'; $('help').hidden = true; }); // open modals close themselves on Esc
 
 // ---------- frame loop ----------
-let last = performance.now(), acc = 0;
+let last = performance.now(), acc = 0, lostAt = 0;
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (mode === 'fulton' && fx.view !== 'walk') { const k = input.intent(); if (k.x || k.y) rig.cc.truck(k.x * span() * dt * (k.run ? 1.2 : 0.6), -k.y * span() * dt * (k.run ? 1.2 : 0.6), false); }
@@ -611,6 +612,7 @@ function frame(now) {
   if (n === MAX_STEPS) acc = 0;
   if (chunk.visible) fx.frame(dt, acc / DT, sp, truth, labelsOn && !document.body.classList.contains('hide-labels'));
   if (chunk.visible && fx.cutZ !== shownCut) showCut();
+  if (now - lostAt > 250) { lostAt = now; $('lost').hidden = !(mode === 'fulton' && chunk.visible && fx.view !== 'walk' && !rig.flying && !fx.anyOnScreen()); }
   if (chunk.visible) { inkLOD(stage.clientHeight / sp); updatePeople(camera, stage.clientHeight / sp, renderer.getPixelRatio()); }
   stepBubbles(); stepRide(dt);
   updateHud();

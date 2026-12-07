@@ -569,6 +569,14 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     // back to the landing drawing: no cut of yours, auto cut free to follow zoom
     resetCut() { manualCut = false; autoCut = false; planCut = false; pinned = null; focusId = null; cutZ = null; applyClip(); },
     // ndc of the drawn place nearest the screen centre (platforms first), for zoom buttons
+    // is any walkable place on screen? (zoomed into the paper between stations, the drawing offers a way back)
+    anyOnScreen() {
+      camera.updateMatrixWorld();
+      return walkable.some(r => {
+        const ps = [[0, 1], [2, 1], [0, 3], [2, 3]].map(([a, b]) => toWorldRaw(r.rect[a], r.rect[b], r.z ?? 0).project(camera));
+        return Math.max(...ps.map(p => p.x)) > -1 && Math.min(...ps.map(p => p.x)) < 1 && Math.max(...ps.map(p => p.y)) > -1 && Math.min(...ps.map(p => p.y)) < 1;
+      });
+    },
     contentNear() {
       camera.updateMatrixWorld(); let best = null;
       for (const r of walkable) {

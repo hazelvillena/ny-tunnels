@@ -237,5 +237,6 @@ body:not([data-view=walk]) #minimap{display:none}
 #navc button[aria-disabled=true]{color:var(--rule);cursor:help}
 #navc #n-rl{border-top:var(--bw) solid var(--ink);margin-top:6px}#navc #n-fit{margin-top:6px;border-top:var(--bw) solid var(--ink)}
 .mode-ride #navc{display:none}
+#lost{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:var(--z-panel);min-height:var(--hit);box-shadow:var(--shadow)}
 #hint.flash{color:var(--ink);font-weight:600}
 @media(max-width:760px){#navc{top:50%;transform:translateY(-50%);right:var(--s2)}#navc #n-in,#navc #n-out{display:none}}
