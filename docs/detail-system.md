@@ -28,7 +28,7 @@ How Fulton is drawn up close. Plan and audit: `docs/plans/2026-12-06-detail-syst
 | Elevators: glazed shaft from lowest to highest landing | `kit/fittings.js` | MTA asset inventory (`pipeline/complexes/fulton.equipment.csv`) |
 | Escalators: truss, step band, glass balustrades, handrails | `kit/parts.js` | Forms typical |
 | Wall finishes, registered to the column bay | `station/finishes.js` | LPC, Wikipedia station articles |
-| People: 16 × 32 pixel paper dolls, whole-pixel scales, 4 facings, idle and 2-frame walk | `people/` | Original art |
+| People: 16 × 32 pixel paper dolls, true size with crisp texels and a dither fade, 4 facings, idle and 2-frame walk | `people/` | Original art |
 
 ## Elevators and escalators
 
