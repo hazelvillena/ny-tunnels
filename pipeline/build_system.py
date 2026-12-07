@@ -52,7 +52,7 @@ land_lines = _land_lines(boro)
 # ---------- routes ----------
 routes = {}
 for r in csv.DictReader(open(os.path.join(RAW, "gtfs/routes.txt"))):
-    routes[r["route_id"]] = {"name": r["route_short_name"], "color": "#" + (r["route_color"] or "808183")}
+    routes[r["route_id"]] = {"name": r["route_short_name"], "long": r["route_long_name"], "color": "#" + (r["route_color"] or "808183")}
 
 shapes = defaultdict(list)
 for r in csv.DictReader(open(os.path.join(RAW, "gtfs/shapes.txt"))):
@@ -243,7 +243,7 @@ for rid, meta in routes.items():
     for k in chosen:
         prof = simplify3d(profile(key, shapes[k]))
         lines.append([[round(x), round(y), round(z, 1)] for x, y, z in prof])
-    out_routes.append({"id": rid, "name": meta["name"], "color": meta["color"], "lines": lines})
+    out_routes.append({"id": rid, "name": meta["name"], "long": meta["long"], "color": meta["color"], "lines": lines})
 
 # bearing of each station's track (degrees clockwise from north), for platform orientation
 for s in stations:

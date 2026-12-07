@@ -363,7 +363,6 @@ export function buildComplex(spec, nav) {
   for (const r of rooms) {
     if (r.kind === 'street') continue;
     const line = spec.lines[r.line] || {};
-    const z = r.z ?? Math.max(r.ramp.z0, r.ramp.z1);
     const part = new Part(r.id, infoFrom(r.name, [r.note, recordText(r.record), r.kind === 'street' ? '' : r.ramp ? `From ${Math.max(r.ramp.z0, r.ramp.z1) ? ftIn(-Math.max(r.ramp.z0, r.ramp.z1)) : 'the street'} to ${ftIn(-Math.min(r.ramp.z0, r.ramp.z1))} below street` : `Floor ${ftIn(-r.z)} below street`].filter(Boolean).join('. ') + '.', r.src));
     if (r.ramp) stairs(spec, part, r, r.kind === 'escalator' ? P.steelDark : P.concrete);
     else {

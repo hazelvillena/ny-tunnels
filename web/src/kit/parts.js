@@ -2,7 +2,7 @@
 // Units: feet. Spec frame (u, v, z); a run axis 'u' or 'v' says which way a linear part runs.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { V, shaded, solid, solidMat, boxGeo, extrude, bar, SEAT } from './geom.js';
+import { shaded, solid, solidMat, boxGeo, extrude, bar, SEAT } from './geom.js';
 import { stairPlan } from '../station/stairs.js';
 import { P } from '../ink.js';
 

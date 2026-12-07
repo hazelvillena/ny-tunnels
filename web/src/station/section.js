@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
-import { P, lineMat } from '../ink.js';
+import { lineMat } from '../ink.js';
 import { T } from '../theme.js';
 import { esc } from '../core/html.js';
 import { tunnelOf } from './tunnels.js';

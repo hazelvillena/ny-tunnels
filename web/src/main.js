@@ -1,24 +1,25 @@
 // NY Tunnels prototype: city map, walkable Fulton complex, ride mode, train library, sources.
 import * as THREE from 'three';
 import { T, DARK_TEXT } from './theme.js';
-import { esc, classLabel } from './core/html.js';
+import { esc } from './core/html.js';
 import { createRig } from './core/camera.js';
 import { createHalftone } from './render/halftone.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
-import { P, L, lineMats, Kit, applyTruth } from './ink.js';
+import { lineMats } from './ink.js';
 import { createComplex } from './complex.js';
-import { inkLOD, setHot, setScreenOutlines } from './station/build.js';
+import { inkLOD, setHot } from './station/build.js';
 import { createOutline } from './render/outline.js';
 import { updatePeople } from './people/sprites.js';
 import { createStationUI } from './ui/station.js';
 import { createPin } from './ui/pins.js';
 import { createInput } from './core/input.js';
 import { DT, MAX_STEPS } from './core/loop.js';
-import { buildCity, ROUTE_ALIAS, MAPPED, IN_PROGRESS } from './city.js';
-import { SRC } from './sources.js';
-import { CARS, DIV, TRAIN_SOURCES } from './trains.js';
+import { buildCity, MAPPED, ROUTE_ALIAS } from './city.js';
 import { buildNetwork } from './ui/network.js';
-import { modal } from './ui/modal.js';
+import { createCards } from './ui/cards.js';
+import { createSources } from './ui/sources.js';
+import { createLibrary } from './ui/library.js';
+import { createRide } from './modes/ride.js';
 
 const $ = id => document.getElementById(id);
 
@@ -33,8 +34,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 stage.appendChild(renderer.domElement);
 const halftone = createHalftone(renderer, { paper: T.bg, grain: T.ink });
 // screen-space outlines (detail system); ?lines=mesh switches back to per-mesh edges for comparison
-const outline = createOutline(renderer, { ink: T.ink, accent: T.accent }), SS_LINES = !location.search.includes('lines=mesh');
-setScreenOutlines(SS_LINES);
+const outline = createOutline(renderer, { ink: T.ink, accent: T.accent });
 const labelRenderer = new CSS2DRenderer({ element: $('labels') });
 const scene = new THREE.Scene();
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -52,11 +52,8 @@ for (const c of registry.complexes) for (const st of c.stops) MAPPED[st] = c.id;
 $('loading').remove();
 const city = buildCity(data);
 scene.add(city.root);
-const routeColor = id => (data.routes.find(r => r.id === id) || {}).color || '#808183';
-const colorFor = name => {
-  const r = data.routes.find(r => (ROUTE_ALIAS[r.id] || r.id) === name || r.name === name);
-  return name === 'SIR' ? '#08179C' : name === 'S' ? '#808183' : r ? r.color : '#808183';
-};
+// a route bullet's colour, by GTFS id, alias or bullet name (SIR, S) as system.json records them
+const colorFor = name => (data.routes.find(r => (ROUTE_ALIAS[r.id] || r.id) === name || r.name === name) || data.routes.find(r => r.name === 'S')).color;
 
 // the complex drawn in this page: the one the hash names (#fulton), else the first in the registry
 const here = registry.complexes.find(c => c.id === location.hash.slice(1)) || registry.complexes[0];
@@ -64,6 +61,10 @@ document.querySelector('[data-mode=station]').textContent = here.short;
 // one complex is drawn per page; another opens by its hash
 const openComplex = id => { if (id === here.id) go('station'); else { location.hash = id; location.reload(); } };
 const net = buildNetwork(document.getElementById('net'), data, { mapped: MAPPED, complexes: registry.complexes, colorFor, onOpen: id => { net.close(); openComplex(id); } });
+const cards = createCards($('card'), { colorFor });
+const sources = createSources($('drawer'));
+const library = createLibrary($('lib'), { colorFor, srcLinks: cards.srcLinks });
+const ride = createRide({ scene, city, data, rig, flyTo, cityDir: CITY_DIR, enter: id => (mode === 'ride' ? ride.start(id) : go('ride', id)) });
 
 // ---------- Fulton complex, placed at its real spot ----------
 const input = createInput(window);
@@ -71,49 +72,6 @@ const fx = await createComplex(`./data/complexes/${here.file}`, { scene, camera,
 const chunk = fx.root;
 if (import.meta.env.DEV || location.search.includes('debug')) window.__nyt = { fx, rig, scene, camera, halftone, setSpan: sp => rig.cc.zoomTo(H0 / sp, false) };
 
-// ---------- silhouette: bold ink only where the chunk meets the paper, recomputed every frame ----------
-const maskRT = new THREE.WebGLRenderTarget(2, 2);
-const maskMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-const silScene = new THREE.Scene();
-const silCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-const silMat = new THREE.ShaderMaterial({
-  uniforms: { tMask: { value: maskRT.texture }, texel: { value: new THREE.Vector2() }, radius: { value: 2.2 }, ink: { value: new THREE.Color(T.ink).convertLinearToSRGB() } },
-  transparent: true, depthTest: false, depthWrite: false,
-  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-  fragmentShader: `uniform sampler2D tMask; uniform vec2 texel; uniform float radius; uniform vec3 ink; varying vec2 vUv;
-    void main(){
-      float c = texture2D(tMask, vUv).a;
-      if (c > 0.5) discard;
-      float m = 0.0;
-      for (int i = 0; i < 16; i++) {
-        float a = float(i) * 0.3927;
-        vec2 d = vec2(cos(a), sin(a)) * texel;
-        m = max(m, texture2D(tMask, vUv + d * radius).a);
-        m = max(m, texture2D(tMask, vUv + d * radius * 0.5).a);
-      }
-      if (m < 0.5) discard;
-      gl_FragColor = vec4(ink, 1.0);
-    }`,
-});
-silScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), silMat));
-function renderSilhouette() {
-  const size = renderer.getDrawingBufferSize(new THREE.Vector2());
-  if (maskRT.width !== size.x || maskRT.height !== size.y) maskRT.setSize(size.x, size.y);
-  silMat.uniforms.texel.value.set(1 / size.x, 1 / size.y);
-  silMat.uniforms.radius.value = 1.3 * renderer.getPixelRatio();
-  const bg = scene.background;
-  scene.overrideMaterial = maskMat;
-  camera.layers.set(1);
-  renderer.setRenderTarget(maskRT);
-  renderer.setClearColor(0x000000, 0); renderer.clear();
-  renderer.render(scene, camera);
-  renderer.setRenderTarget(null);
-  camera.layers.set(0);
-  scene.overrideMaterial = null; scene.background = bg;
-  renderer.autoClear = false;
-  renderer.render(silScene, silCam);
-  renderer.autoClear = true;
-}
 // the drawn complex: a ring on the map that previews on hover and flies you down on click
 const stationPin = (() => {
   const seen = new Set(), routes = [];
@@ -139,7 +97,7 @@ function resize() {
   camera.left = -s * a / 2; camera.right = s * a / 2; camera.top = s / 2; camera.bottom = -s / 2;
   camera.updateProjectionMatrix();
   for (const m of lineMats) m.resolution.set(w, h);
-  if (ride.route) drawProfile();
+  ride.drawProfile();
 }
 window.addEventListener('resize', resize);
 
@@ -170,7 +128,6 @@ function titleBlock(name, sub, kv) {
 
 // ---------- modes ----------
 let mode = 'map';
-let fly = null; // kept for ride mode checks
 function flyTo(target, dir, sp, ms = 1600) {
   rig.cc.smoothTime = reduce ? 0 : Math.min(0.6, ms / 3000);
   rig.view(target, dir, sp, !reduce);
@@ -179,19 +136,18 @@ function flyTo(target, dir, sp, ms = 1600) {
 const CITY_TARGET = new THREE.Vector3(12000, 0, -1000); // centres the five boroughs on screen
 const CITY_SPAN = () => 100000 * (innerWidth < innerHeight ? 1.5 : 1);
 
-function go(m) {
+function go(m, route) {
   if (m === 'network') { net.open(); return; }
-  if (m === 'trains') { openLibrary(); return; }
-  if (m === 'sources') { openSources(); return; }
+  if (m === 'trains') { library.open(); return; }
+  if (m === 'sources') { sources.open(); return; }
   mode = m;
   document.body.className = document.body.className.replace(/mode-\w+/, '') + ' mode-' + m;
   document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
   $('hud').hidden = m !== 'station'; $('cut').hidden = m !== 'station'; syncNav(); $('emotes').hidden = m !== 'station' || fx.view !== 'walk'; $('ridebox').hidden = m !== 'ride';
-  if (typeof rider !== 'undefined') rider.visible = m === 'ride';
-  $('card').style.display = 'none';
+  if (m !== 'ride') ride.stop();
+  cards.hide();
   if (m !== 'station') { fx.clearClip(); ui.close(); delete document.body.dataset.view; }
   if (m === 'map') {
-    ride.on = false;
     flyTo(CITY_TARGET, CITY_DIR, CITY_SPAN(), 1800);
     titleBlock('New York, underground', `${city.stats.routes} routes, ${city.stats.stations} stations, at estimated depth`, [
       ['Drawn in detail', `${registry.complexes.map(c => c.short).join(', ')} (${Object.keys(MAPPED).length} stations)`],
@@ -201,7 +157,6 @@ function go(m) {
     ]);
     $('hint').textContent = document.body.classList.contains('touch') ? `Tap the red ring for ${here.short} · pinch to zoom · tap any station for its depth` : `Hover the red ring to preview ${here.short} · scroll to zoom · click any station for its depth source`;
   } else if (m === 'station') {
-    ride.on = false;
     fx.setView('axon'); ui.showView('axon'); setTimeout(() => { if ($('intro').hidden) ui.onboard(); }, 2200); // never over the intro
     const plats = fx.spec.rooms.filter(r => r.kind === 'platform'), deep = plats.reduce((a, r) => r.z < a.z ? r : a, plats[0]);
     titleBlock(fx.spec.name, fx.spec.blurb || '', [
@@ -210,7 +165,7 @@ function go(m) {
     ]);
     // the hint is the current view's (ui.showView)
   } else if (m === 'ride') {
-    startRide(ride.route ? ride.route.id : '1');
+    ride.start(route ?? ride.route?.id ?? data.routes[0].id);
   }
 }
 document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => go(b.dataset.mode)));
@@ -230,39 +185,6 @@ $('t-truth').addEventListener('click', e => {
   city.markers[0].material.opacity = truth ? 0.35 : 1;
 });
 let labelsOn = true;
-
-// ---------- info cards ----------
-function srcLinks(ids) {
-  return ids.filter(id => SRC[id]).map(id => `<a href="${esc(SRC[id].url)}" target="_blank" rel="noopener">${esc(SRC[id].t)}</a>`).join(' · ');
-}
-function showCard(html) {
-  const c = $('card');
-  c.innerHTML = `<button class="x" aria-label="Close">×</button>${html}`;
-  c.querySelector('.x').addEventListener('click', () => { c.style.display = 'none'; });
-  c.style.display = 'block';
-}
-function stationCard(s) {
-  const chips = s.routes.map(r => `<span class="chip${DARK_TEXT.has(r) ? ' dark' : ''}" style="background:${esc(colorFor(r))}">${esc(r)}</span>`).join('');
-  const depthTxt = `${s.z > 0 ? '+' : s.z < 0 ? '−' : ''}${Math.abs(s.z)} ft`;
-  const cls = s.depth_src === 'documented' ? 'sourced' : 'estimated';
-  const why = s.depth_src === 'documented' ? esc(s.depth_note)
-    : s.depth_src === 'estimated' ? `${esc(s.depth_note)}. Informed guess; no published figure found yet.`
-    : `Default rule for a ${esc(s.structure.toLowerCase())} station on the ${esc(s.division)} division.`;
-  const docLink = s.depth_url ? ` <a href="${esc(s.depth_url)}" target="_blank" rel="noopener">source</a>` : '';
-  const status = MAPPED[s.id] ? 'Drawn in detail' : IN_PROGRESS.has(s.id) ? 'In progress' : 'Not mapped in detail yet';
-  showCard(`<b>${esc(s.name)}</b> ${chips}<br>
-    <span>${esc(s.line)} · ${esc(s.structure)} · ${esc(status)}</span><br>
-    Depth ${depthTxt}<span class="cls ${cls}">${classLabel(cls)}</span><br><span>${why}${docLink}</span><br>
-    <span style="color:var(--quiet)">Position: MTA GTFS stop ${esc(s.id)} · structure: MTA Stations.</span><br>${srcLinks(['mta-gtfs', 'mta-stations'])}`);
-}
-function refLinks(refs) {
-  return refs.map(r => SRC[r.id] ? `<a href="${esc(SRC[r.id].url)}" target="_blank" rel="noopener">${esc(SRC[r.id].t)}</a>`
-    : r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title || r.id)}</a>` : `<span>${esc(r.note || r.title || r.id)}</span>`).join(' · ');
-}
-function infoCard(info) {
-  const refs = info.refs ? refLinks(info.refs) : info.src && info.src.length ? srcLinks(info.src) : '';
-  showCard(`<b>${esc(info.t)}</b><span class="cls ${info.cls}">${classLabel(info.cls)}</span><div>${esc(info.s)}</div>${refs ? '<div>' + refs + '</div>' : ''}`);
-}
 
 // ---------- picking: stations (city), elements + walking (chunk) ----------
 const ray = new THREE.Raycaster();
@@ -303,17 +225,16 @@ renderer.domElement.addEventListener('pointerup', e => {
   const ndc = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
   if (chunk.visible) {
-    const hit = pick(ray);
+    const h = pick(ray);
     if (mode === 'station' && fx.click(ray, e.shiftKey)) { ui.close(); return; }
     if (mode === 'station') {
-      const h = pick(ray), spot = fx.floorAt(ray);
+      const spot = fx.floorAt(ray);
       if (h || spot) { const d = h ? fx.describe(h.object) : fx.describe({ userData: { room: spot.room } }); d.spot = spot; fx.select(d.part, h && { object: h.object, instance: h.instanceId }); ui.open(d); } else ui.close();
       return;
     }
-    if (hit) { infoCard(hit.object.userData.info); return; }
+    if (h) { cards.infoCard(h.object.userData.info); return; }
   }
-  // stations: nearest marker within 10 px
-  const ftPerPx = (camera.right - camera.left) / camera.zoom / r.width;
+  // stations: nearest marker within 12 px
   let best = null;
   for (const pts of city.markers) {
     const ex = city.exag.scale.y;
@@ -323,8 +244,7 @@ renderer.domElement.addEventListener('pointerup', e => {
       if (d < 12 && (!best || d < best.d)) best = { d, s };
     }
   }
-  if (best) stationCard(best.s); else $('card').style.display = 'none';
-  void ftPerPx;
+  if (best) cards.stationCard(best.s); else cards.hide();
 });
 
 // ---------- speech bubbles + emotes ----------
@@ -341,7 +261,7 @@ function stepBubbles() {
 $('e-yell').addEventListener('click', () => fx.yell());
 $('e-toss').addEventListener('click', () => fx.toss());
 $('e-check').addEventListener('click', () => fx.shoulderCheck());
-const ui = createStationUI(fx, { refLinks: r => refLinks(r), onView: () => { showCut(); syncNav(); } });
+const ui = createStationUI(fx, { refLinks: r => cards.refLinks(r), onView: () => { showCut(); syncNav(); } });
 // height cut slider
 const cutR = $('cut-r'), cutV = $('cut-v');
 cutR.max = -fx.deepest; // slider value is depth in ft
@@ -410,183 +330,7 @@ onKey('rotL', () => rotate(-1));
 onKey('rotR', () => rotate(1));
 $('help-x').addEventListener('click', () => { $('help').hidden = true; });
 
-// ---------- ride mode ----------
-const ride = { on: false, route: null, pts: [], cum: [], s: 0, stations: [], speed: 1, playing: true };
-const rider = new THREE.Group();
-{
-  const k = new Kit(rider);
-  for (let i = 0; i < 3; i++) k.B(-130 + i * 90, -50 + i * 90, 0, 60, -25, 25, P.steel, { line: L.BOLD, faces: { py: P.steelDark } });
-  rider.userData.kit = k;
-  rider.traverse(o => { o.renderOrder = 30; if (o.material) for (const m of [].concat(o.material)) { m.depthTest = false; } });
-}
-rider.visible = false;
-scene.add(rider);
-
-const routesBox = $('routes');
-for (const r of data.routes) {
-  const b = document.createElement('button');
-  b.className = 'bullet' + (DARK_TEXT.has(r.name) ? ' dark' : '');
-  b.style.background = r.color; b.textContent = r.id === 'SI' ? 'SIR' : r.id === 'H' ? 'S' : r.name;
-  if (r.id === 'SI') b.style.fontSize = '11px';
-  b.title = r.id === 'GS' ? '42 St Shuttle' : r.id === 'FS' ? 'Franklin Av Shuttle' : r.id === 'H' ? 'Rockaway Park Shuttle' : `${r.name} line`;
-  b.setAttribute('aria-label', b.title);
-  b.dataset.route = r.id;
-  b.addEventListener('click', () => startRide(r.id));
-  routesBox.appendChild(b);
-}
-$('r-play').addEventListener('click', e => { ride.playing = !ride.playing; e.currentTarget.textContent = ride.playing ? 'Pause' : 'Play'; });
-$('r-speed').addEventListener('input', e => { ride.speed = Number(e.target.value); });
-
-function startRide(id) {
-  mode = 'ride';
-  document.body.className = document.body.className.replace(/mode-\w+/, '') + ' mode-ride';
-  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === 'ride')));
-  $('hud').hidden = true; $('emotes').hidden = true; $('ridebox').hidden = false;
-  const r = city.routeById[id];
-  const line = r.lines.reduce((a, b) => (b.length > a.length ? b : a));
-  ride.route = r; ride.pts = line; ride.cum = [0];
-  for (let i = 1; i < line.length; i++) ride.cum.push(ride.cum[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]));
-  const key = ROUTE_ALIAS[r.id] || r.id;
-  ride.stations = data.stations.filter(s => s.routes.includes(key)).map(s => {
-    let bi = 0, bd = Infinity;
-    for (let i = 0; i < line.length; i++) { const d = (line[i][0] - s.x) ** 2 + (line[i][1] - s.y) ** 2; if (d < bd) { bd = d; bi = i; } }
-    return { s, d: ride.cum[bi], ok: bd < 1500 ** 2 };
-  }).filter(x => x.ok).sort((a, b) => a.d - b.d);
-  ride.s = 0; ride.on = true; ride.playing = true; $('r-play').textContent = 'Pause';
-  rider.visible = true;
-  routesBox.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.route === id)));
-  for (const m of rider.userData.kit.registry) for (const mt of m.material) { mt.color.set(r.color).multiplyScalar(0.92); mt.userData.base = mt.color.clone(); }
-  const p = pointAt(0);
-  flyTo(p, CITY_DIR, 9000, 1500);
-  drawProfile();
-  $('card').style.display = 'none';
-}
-function pointAt(s) {
-  const { pts, cum } = ride;
-  let i = 1; while (i < cum.length - 1 && cum[i] < s) i++;
-  const t = THREE.MathUtils.clamp((s - cum[i - 1]) / Math.max(1e-6, cum[i] - cum[i - 1]), 0, 1);
-  const a = pts[i - 1], b = pts[i];
-  const ex = city.exag.scale.y;
-  const v = new THREE.Vector3(a[0] + (b[0] - a[0]) * t, (a[2] + (b[2] - a[2]) * t) * ex, -(a[1] + (b[1] - a[1]) * t));
-  v.userData = { z: a[2] + (b[2] - a[2]) * t, dir: new THREE.Vector3(b[0] - a[0], 0, -(b[1] - a[1])).normalize() };
-  return v;
-}
-function drawProfile() {
-  const svg = $('psvg'); const W = svg.clientWidth || 600, H = 120;
-  const total = ride.cum.at(-1);
-  const zs = ride.pts.map(p => p[2]);
-  const zmin = Math.min(-60, ...zs), zmax = Math.max(40, ...zs);
-  const X = d => 8 + (d / total) * (W - 16), Y = z => 10 + (zmax - z) / (zmax - zmin) * (H - 24);
-  const path = ride.pts.map((p, i) => `${i ? 'L' : 'M'}${X(ride.cum[i]).toFixed(1)} ${Y(p[2]).toFixed(1)}`).join('');
-  let s = `<rect x="0" y="${Y(0)}" width="${W}" height="${H - Y(0)}" fill="#e9dcc2"/><line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="${T.ink}" stroke-width="1.5"/>`;
-  s += `<text x="${W - 6}" y="${Y(0) - 4}" text-anchor="end" font-family="Archivo Narrow" font-size="11" fill="${T.quiet}">street</text>`;
-  for (const z of [-50, -100, -150]) if (z > zmin) s += `<line x1="0" x2="${W}" y1="${Y(z)}" y2="${Y(z)}" stroke="${T.rule}"/><text x="4" y="${Y(z) - 3}" font-family="Archivo Narrow" font-size="10.5" fill="${T.quiet}">−${-z} ft</text>`;
-  s += `<path d="${path}" fill="none" stroke="${T.ink}" stroke-width="4.5" stroke-linejoin="round"/><path d="${path}" fill="none" stroke="${esc(ride.route.color)}" stroke-width="2.5" stroke-linejoin="round"/>`;
-  for (const st of ride.stations) {
-    const doc = st.s.depth_src === 'documented';
-    s += `<circle cx="${X(st.d)}" cy="${Y(st.s.z)}" r="${doc ? 4.5 : 2.6}" fill="${doc ? T.ink : '#fff'}" stroke="${T.ink}" stroke-width="1.2"${doc ? '' : ' stroke-dasharray="2 1.5"'}/>`;
-    if (doc) s += `<text x="${X(st.d) + 6}" y="${Y(st.s.z) + 4}" font-family="Archivo Narrow" font-weight="700" font-size="11" fill="${T.ink}">${esc(st.s.name)} ${st.s.z} ft (documented)</text>`;
-  }
-  s += `<line id="pcur" x1="0" x2="0" y1="4" y2="${H - 4}" stroke="${T.ink}" stroke-width="1.5" stroke-dasharray="3 3"/>`;
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = s;
-  ride.X = X;
-}
-function stepRide(dt) {
-  if (!ride.on) return;
-  const total = ride.cum.at(-1);
-  if (ride.playing) ride.s = (ride.s + dt * 2200 * ride.speed) % total;
-  const p = pointAt(ride.s);
-  rider.position.copy(p);
-  rider.rotation.y = Math.atan2(-p.userData.dir.z, p.userData.dir.x);
-  const sc = span() / 9000; rider.scale.setScalar(Math.max(0.6, sc * 1.6));
-  { const t = rig.target(); rig.moveBy(p.clone().sub(t).multiplyScalar(0.08)); }
-  const cur = $('pcur'); if (cur) { const x = ride.X(ride.s); cur.setAttribute('x1', x); cur.setAttribute('x2', x); }
-  // nearest station ahead
-  const next = ride.stations.find(st => st.d >= ride.s) || ride.stations.at(-1);
-  const prev = [...ride.stations].reverse().find(st => st.d <= ride.s) || ride.stations[0];
-  const near = Math.abs(prev.d - ride.s) < Math.abs(next.d - ride.s) ? prev : next;
-  const z = p.userData.z;
-  const cls = near.s.depth_src === 'documented' && Math.abs(near.d - ride.s) < 600 ? 'documented' : 'estimated';
-  const where = z < -80 && !near.s.routes ? '' : '';
-  const label = ride.route.id === 'SI' ? 'SIR' : ride.route.name;
-  $('readout').innerHTML = `<span><b>${esc(label)}</b> · ${(ride.s / 5280).toFixed(1)} of ${(total / 5280).toFixed(1)} mi</span>
-    <span>Depth <b>${z >= 0 ? '+' : '−'}${Math.abs(Math.round(z))} ft</b> (${cls === 'documented' ? 'documented' : 'estimated'})</span>
-    <span>Next: <b>${esc(next.s.name)}</b> ${next.s.z} ft${next.s.depth_src === 'documented' ? ' (documented)' : ''}</span>${where}`;
-}
-
-// ---------- sources drawer ----------
-function openSources() {
-  const dr = $('drawer');
-  const groups = [['in use', 'In use in this prototype'], ['planned', 'Planned (Phase 1 and 2)'], ['reference', 'Visual reference only']];
-  dr.innerHTML = `<button class="x" aria-label="Close sources">×</button><h2>Sources</h2>
-    <p style="color:var(--quiet);margin:0">Every line in the drawing is either sourced, derived by a rule, estimated, or artistic. These are the records behind it.</p>
-    <p><a class="btn sheet" href="./specimens.html">Reference sheet: every part beside its photo →</a></p>` +
-    groups.map(([k, h]) => `<h3>${h}</h3>` + Object.values(SRC).filter(s => s.status === k).map(s =>
-      `<div class="src"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.t)}</a><div>${esc(s.pub)} · ${esc(s.lic)}</div><div>${esc(s.use)}</div></div>`).join('')).join('');
-  dr.querySelector('.x').addEventListener('click', sources.close);
-  sources.open();
-}
-const sources = modal($('drawer')), library = modal($('lib'));
-
-// ---------- train library ----------
-let libBuilt = false;
-function openLibrary() {
-  const lib = $('lib');
-  if (!libBuilt) { buildLibrary(lib); libBuilt = true; }
-  library.open();
-}
-function carModel(spec, color) {
-  const g = new THREE.Group(); const k = new Kit(g);
-  const { w, h } = DIV[spec.div]; const len = spec.len;
-  const x0 = -len / 2, x1 = len / 2, z0 = -w / 2, z1 = w / 2, y0 = 1.2, y1 = y0 + h - 1.4;
-  k.B(x0 + 3, x1 - 3, 0, y0, z0 + 1, z1 - 1, '#3c3c3c', { line: L.THIN });
-  k.B(x0, x1, y0, y1, z0, z1, P.steel, { faces: { py: P.steelDark }, line: L.INK });
-  if (spec.gangway) k.B(x1, x1 + 1.6, y0 + 0.6, y1 - 0.6, z0 + 0.6, z1 - 0.6, '#2b2d42', { line: L.THIN });
-  const dw = spec.wide ? 4.8 : 4.2;
-  for (let i = 0; i < spec.doors; i++) {
-    const dx = x0 + len * (i + 0.5) / spec.doors;
-    k.B(dx - dw / 2, dx + dw / 2, y0 + 0.5, y0 + 6.6, z1, z1 + 0.06, '#c4c9cc', { line: L.THIN, flat: true });
-    k.B(dx - dw / 2 + 0.4, dx + dw / 2 - 0.4, y0 + 3.9, y0 + 6.0, z1 + 0.06, z1 + 0.1, P.glass, { outline: false, flat: true });
-    if (i < spec.doors - 1) { const wx = x0 + len * (i + 1) / spec.doors; k.B(wx - 3.4, wx + 3.4, y0 + 4, y0 + 7, z1, z1 + 0.08, P.glass, { line: L.THIN, flat: true }); }
-  }
-  k.B(x0, x1, y0 + 8.1, y0 + 8.6, z1, z1 + 0.06, color, { outline: false, flat: true });
-  k.B(x1 - 0.06, x1, y0 + 3.6, y0 + 6.8, z0 + 0.8, z1 - 0.8, P.glass, { line: L.THIN, flat: true });
-  for (const x of [x0 + 8, x1 - 16]) k.B(x, x + 8, y1, y1 + 0.8, z0 + 1.6, z1 - 1.6, P.steelDark, { line: L.THIN });
-  return g;
-}
-function buildLibrary(lib) {
-  const r2 = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-  const W = 680, H = 300; r2.setSize(W, H); r2.setPixelRatio(1);
-  const sc = new THREE.Scene();
-  const cam = new THREE.OrthographicCamera(-48, 48, 48 * H / W, -48 * H / W, -500, 500);
-  cam.position.set(1, 0.7, 1.15).normalize().multiplyScalar(100); cam.lookAt(0, 6, 0);
-  const saved = lineMats.map(m => m.resolution.clone());
-  for (const m of lineMats) m.resolution.set(W, H);
-  const cards = CARS.map(spec => {
-    const lines = [...(spec.lines.verified || []), ...(spec.lines.typical || [])];
-    const g = carModel(spec, colorFor(lines[0] || 'S'));
-    sc.add(g); r2.render(sc, cam); const url = r2.domElement.toDataURL('image/png'); sc.remove(g);
-    const chip = (n, v) => `<span class="chip${v ? '' : ' todo'}${DARK_TEXT.has(n) ? ' dark' : ''}" style="background:${esc(colorFor(n))}" title="${v ? 'verified on a cited page' : 'typical assignment, to verify'}">${esc(n === 'SIR' ? 'SI' : n)}</span>`;
-    const { w } = DIV[spec.div];
-    return `<article class="car"><img src="${url}" alt="${esc(spec.id)} car drawn to scale"><div class="bd">
-      <h3>${esc(spec.id)}</h3>
-      <div>${(spec.lines.verified || []).map(n => chip(n, true)).join('')}${(spec.lines.typical || []).map(n => chip(n, false)).join('')}</div>
-      <dl><dt>Division</dt><dd>${spec.div === 'A' ? 'A (numbered lines, narrower cars)' : 'B (lettered lines, wider cars)'}</dd>
-      <dt>Size</dt><dd>${spec.len} ft long, ${w === 10 ? '10 ft' : '8 ft 9 in'} wide</dd>
-      <dt>Builder</dt><dd>${esc(spec.builder)}</dd><dt>Built</dt><dd>${esc(spec.years)}</dd>
-      <dt>In service</dt><dd>${spec.count.toLocaleString()} cars</dd></dl>
-      ${spec.note ? `<div>${esc(spec.note)}</div>` : ''}</div></article>`;
-  });
-  lineMats.forEach((m, i) => m.resolution.copy(saved[i]));
-  r2.dispose();
-  lib.innerHTML = `<button class="x" aria-label="Close library">×</button>
-    <h2>Every train running under New York</h2>
-    <p class="sub">The ${CARS.length} car classes in active service, all drawn at the same scale so you can compare them. Solid bullets are line assignments confirmed on a cited page. Dashed bullets are typical assignments still to verify, since they change often.</p>
-    <div class="grid">${cards.join('')}</div>
-    <p class="foot">Sources: ${srcLinks(TRAIN_SOURCES)}. Car bodies are drawn simplified from published dimensions, not traced from drawings.</p>`;
-  lib.querySelector('.x').addEventListener('click', library.close);
-}
-onKey('back', () => { ui.close(); $('card').style.display = 'none'; $('help').hidden = true; }); // open modals close themselves on Esc
+onKey('back', () => { ui.close(); cards.hide(); $('help').hidden = true; }); // open modals close themselves on Esc
 
 // ---------- frame loop ----------
 let last = performance.now(), acc = 0, lostAt = 0;
@@ -619,10 +363,10 @@ function frame(now) {
   if (chunk.visible && fx.cutZ !== shownCut) showCut();
   if (now - lostAt > 250) { lostAt = now; $('lost').hidden = !(mode === 'station' && chunk.visible && fx.view !== 'walk' && !rig.flying && !fx.anyOnScreen()); }
   if (chunk.visible) { inkLOD(stage.clientHeight / sp); updatePeople(camera, stage.clientHeight / sp, renderer.getPixelRatio()); }
-  stepBubbles(); stepRide(dt);
+  stepBubbles(); ride.step(dt);
   updateHud();
   halftone.render(scene, camera, mode === 'station' && chunk.visible); // in a station, dots only on earth
-  if (chunk.visible) { if (SS_LINES) outline.render(scene, camera, 1, stage.clientHeight / sp); else renderSilhouette(); }
+  if (chunk.visible) outline.render(scene, camera, 1, stage.clientHeight / sp);
   labelRenderer.render(scene, camera);
   for (const b of bubbles) b.o.element.style.zIndex = BUBBLE_Z; // the label renderer depth-sorts; speech always on top
   requestAnimationFrame(frame);
@@ -633,6 +377,6 @@ const start = (location.hash || '#map').slice(1);
 go(start === here.id || start === 'station' ? 'station' : ['map', 'ride'].includes(start) ? start : 'map');
 
 if (start === 'network') net.open();
-if (start === 'trains') openLibrary();
-if (start === 'sources') openSources();
+if (start === 'trains') library.open();
+if (start === 'sources') sources.open();
 requestAnimationFrame(frame);
