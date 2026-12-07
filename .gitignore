@@ -2,3 +2,4 @@ node_modules/
 dist/
 data_raw/
 __pycache__/
+golden-out/

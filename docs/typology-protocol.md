@@ -46,5 +46,5 @@ A family may name a `default` type. A layout line that names no `finish`, `colum
 | Every id a layout names exists | the pipeline build |
 | Every family has a specimen; every named photo is fetched with its licence | `web/test/specimens.test.js` |
 | Every type has a card | `web/test/types.test.js` |
-| No two fittings overlap unless mounted; none stands in an opening | `node web/tools/overlaps.mjs` |
+| No two fittings overlap unless mounted; none stands in an opening | `npm test` (web/test/geometry.test.js) |
 | Types without photo or review are counted | the reference sheet header |

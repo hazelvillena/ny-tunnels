@@ -62,3 +62,27 @@ describe('detail lint: trains', () => {
     expect(bad.map(t => t.id)).toEqual([]);
   });
 });
+
+describe('detail lint: closed rooms', () => {
+  // every side of a walkable room is a wall (its own, or its box's) or opens into a room at its level
+  it('no room side opens onto nothing', () => {
+    const inR = (r, u, v, m = 0) => u >= r[0] - m && u <= r[2] + m && v >= r[1] - m && v <= r[3] + m;
+    const span = r => (r.ramp ? [Math.min(r.ramp.z0, r.ramp.z1), Math.max(r.ramp.z0, r.ramp.z1)] : [r.z, r.z]);
+    const open = [];
+    for (const r of spec.rooms.filter(r => !r.ramp && r.kind !== 'street')) {
+      const [u0, v0, u1, v1] = r.rect, top = r.z + (r.ceil || 10);
+      const sides = { u0: [v0, v1, s => [u0 - 0.6, s]], u1: [v0, v1, s => [u1 + 0.6, s]], v0: [u0, u1, s => [s, v0 - 0.6]], v1: [u0, u1, s => [s, v1 + 0.6]] };
+      for (const [k, [a, b, at]] of Object.entries(sides)) {
+        let ft = 0;
+        for (let s = a + 0.5; s < b; s++) {
+          const [u, v] = at(s);
+          const door = spec.rooms.some(o => o !== r && inR(o.rect, u, v) && span(o)[1] >= r.z - 2 && span(o)[0] <= top - 2);
+          const wall = r.shell || spec.shells.some(sh => r.z > sh.floor && r.z < sh.ceil && inR(sh.rect, u, v, 1.2));
+          if (!door && !wall) ft++;
+        }
+        if (ft) open.push(`${r.id} ${k}: ${ft} ft`);
+      }
+    }
+    expect(open).toEqual([]);
+  });
+});

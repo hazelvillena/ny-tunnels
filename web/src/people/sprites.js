@@ -3,6 +3,7 @@
 // edge), and people dissolve pixel by pixel (ordered dither) as they get too small to read, instead of popping.
 // Facing comes from heading against the camera; walking swaps stride frames.
 import * as THREE from 'three';
+import { BAYER } from '../render/dither.js';
 import { sheet, W, H, FACINGS, FRAMES, SAMPLES } from './pixel.js';
 import { PEOPLE_LAYER } from '../render/outline.js';
 
@@ -40,15 +41,13 @@ export const YOU = SAMPLES[0];
 // sharp-bilinear sampling plus an ordered-dither fade
 const SHARP = /* glsl */`
   vec2 ts = vec2(textureSize(map, 0)), px = vMapUv * ts, seam = floor(px + 0.5);
-  vec2 b = floor(gl_FragCoord.xy), h = floor(b * 0.5); // 4x4 Bayer threshold per screen pixel (fading people are small)
-  float bayer = fract(dot(h, vec2(0.5, h.y * 0.75))) * 0.25 + fract(dot(b, vec2(0.5, b.y * 0.75)));
-  if (bayer >= uFade) discard;
+  if (bayer4(gl_FragCoord.xy) >= uFade) discard;
   diffuseColor *= texture2D(map, (seam + clamp((px - seam) / fwidth(px), -0.5, 0.5)) / ts);`;
 function pixelMaterial(opts, fade) {
   const m = new THREE.SpriteMaterial({ ...opts, transparent: false });
   m.onBeforeCompile = sh => {
     sh.uniforms.uFade = fade;
-    sh.fragmentShader = 'uniform float uFade;\n' + sh.fragmentShader.replace('#include <map_fragment>', SHARP);
+    sh.fragmentShader = `uniform float uFade;\n${BAYER}\n` + sh.fragmentShader.replace('#include <map_fragment>', SHARP);
   };
   m.customProgramCacheKey = () => 'pixel-person';
   return m;

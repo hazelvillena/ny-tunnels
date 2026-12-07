@@ -23,6 +23,7 @@ import { columns, columnDepth, track, invert, cars, platformEdge, tunnelBox, ben
 
 // three-tone faces and the spec frame from the kit (kit/geom.js)
 import { LAV, SEAT, SHADE, V } from '../kit/geom.js';
+import { ditherFade } from '../render/dither.js';
 const shadeOf = n => n.x > 0.5 ? SHADE[0] : n.x < -0.5 ? SHADE[1] : n.y > 0.5 ? SHADE[2] : n.y < -0.5 ? SHADE[3] : n.z > 0.5 ? SHADE[4] : SHADE[5];
 const tmpC = new THREE.Color();
 
@@ -40,20 +41,36 @@ export function setHot(part) {
   if (hot) hot.ink.color.copy(hot.selected ? HOT : INK);
   hot = part; if (hot) hot.ink.color.copy(HOT);
 }
-// kit meshes carry userData.lod: the px-per-ft below which they hide (small parts never shrink to specks)
+// kit meshes carry userData.lod: the px-per-ft at which they are fully drawn (small parts never shrink to specks);
+// below it they dither out over LOD_BAND. A train swaps whole for its map symbol (`lodMax`) at one zoom: two drawings
+// of one thing never dissolve into each other
 let PX = 2;
-const lodOk = o => !(o.userData.lod > PX) && !(o.userData.lodMax < PX) && !o.userData.out;
+const LOD_BAND = 0.7;
+const lodFade = ({ userData: { lod, lodMax, out, car } }) => {
+  if (out) return 0;
+  if (car) return lod ? +(PX >= lod) : +(PX <= lodMax);
+  return lod ? smooth(lod * LOD_BAND, lod, PX) : 1;
+};
+// its fade uniform, its own and its poché twin's materials dithered by it (complex.js); outlines join once fully drawn
+function fadeOf(o) {
+  if (!o.userData.fade) { o.userData.fade = { value: 1 }; o.traverse(m => { if (m.isMesh && !m.isLineSegments2) for (const mt of [].concat(m.material)) ditherFade(mt, o.userData.fade); }); }
+  return o.userData.fade;
+}
 export function inkLOD(pxPerFt) {
   PX = pxPerFt;
-  const kInk = 0.6 + 0.4 * smooth(0.4, 3, pxPerFt), thinA = smooth(0.7, 2.6, pxPerFt), people = pxPerFt > 0.9;
+  const kInk = 0.6 + 0.4 * smooth(0.4, 3, pxPerFt), thinA = smooth(0.7, 2.6, pxPerFt);
   const ftPerPx = 1 / pxPerFt;
   for (const p of PARTS) {
     p.ink.linewidth = (p === hot ? 2 : 1.3) * kInk;
     p.ink.visible = p === hot || p.selected || p.style.fill < 0.5 || p.style.dashed; p.thin.linewidth = 0.6 * (0.7 + 0.3 * thinA);
     p.thin.opacity = p.style.line * thinA; p.thin.visible = thinA > 0.02;
     for (const m of [p.ink, p.thin]) if (m.dashed) { m.dashSize = 5 * ftPerPx; m.gapSize = 4 * ftPerPx; }
-    for (const o of p.detail) o.visible = people;
-    for (const o of p.lod) o.visible = lodOk(o) && [].concat(o.material)[0].opacity > 0.01;
+    for (const o of p.lod) {
+      const f = lodFade(o);
+      fadeOf(o).value = f;
+      o.visible = f > 0.01 && o.userData.styled !== false;
+      o.traverse(m => { if (m.isMesh && !m.isLineSegments2) m.layers[f >= 1 && m.userData.inked ? 'enable' : 'disable'](1); });
+    }
   }
 }
 const STREET_Z = 0;
@@ -65,7 +82,7 @@ export class Part {
     this.ink = lineMat(1.3); this.thin = lineMat(0.6);
     this.geo = []; this.inkPts = []; this.thinPts = [];
     this.style = { fill: 1, line: 1, dashed: false };
-    this.detail = []; this.lod = [];
+    this.lod = [];
     PARTS.push(this);
   }
   // axis-aligned box in spec coordinates, merged into one mesh at finish()
@@ -112,8 +129,6 @@ export class Part {
     }
     this.inkPts = []; this.thinPts = [];
     this.group.traverse(o => { o.userData.part = this; });
-    this.group.traverse(o => { if (o.isMesh && o.userData.cls === 'artistic' && o.parent !== this.group) this.detail.push(o.parent); });
-    this.detail = [...new Set(this.detail)];
     this.group.traverse(o => { if (o.isMesh && (o.userData.lod || o.userData.lodMax)) this.lod.push(o); });
     // adopt stray line materials (e.g. from people) so styling reaches them
     this.group.traverse(o => { if (o.isLineSegments2 && o.material !== this.ink && o.material !== this.thin) o.material = o.material.linewidth > 0.9 ? this.ink : this.thin; });
@@ -131,8 +146,10 @@ export class Part {
       // a ghost keeps its edge lines: the mesh stays in the scene but writes no colour
       const ghost = a <= 0.01 && line > 0.01 && o.children.some(c => c.isLineSegments2);
       for (const mt of [].concat(o.material)) { mt.opacity = a; mt.transparent = true; mt.depthWrite = a > 0.95; mt.colorWrite = !ghost; }
-      o.visible = (a > 0.01 || ghost) && lodOk(o);
-      if (a > 0.6 && !o.userData.poche) o.layers.enable(1); else o.layers.disable(1); // poché stays out of the outline pass
+      o.userData.styled = a > 0.01 || ghost; o.userData.inked = a > 0.6 && !o.userData.poche; // poché stays out of the outline pass
+      const f = o.userData.lod || o.userData.lodMax ? lodFade(o) : 1;
+      o.visible = o.userData.styled && f > 0.01;
+      o.layers[o.userData.inked && f >= 1 ? 'enable' : 'disable'](1);
     });
   }
 }
@@ -496,7 +513,8 @@ function platformDetails(spec, part, r, line, npcs, shell, wallT, colT, grid, ke
     if (i % every !== every >> 1) continue;
     const e = (r.edge || []).find(e => Math.abs((e[0] === 'u' ? cu : cv) - ({ u0, u1, v0, v1 })[e]) < back + 1); if (!e) continue;
     const sg = columnSign(cu, cv, z + signT.dims.bottom, e[0], signName, signT.dims, columnDepth(colT.look, colT.dims.w));
-    const sm = whole(typed(part.mesh(sg.children[0], null), signT, `Reads "${signName}".`), signT.dims.bottom + signT.dims.h); sm.userData.lod = 3; sm.userData.mounted = true; // unreadable smaller
+    // a plate is cut with its column, never left floating over a cut shaft
+    const sm = typed(part.mesh(sg.children[0], null), signT, `Reads "${signName}".`); sm.userData.lod = 3; sm.userData.mounted = true; // unreadable smaller
     keep.push(footprint(sm));
   }
   // bins: standard on every platform (fittings.json bin.platform, R-bins), at bay centres, positions estimated; benches

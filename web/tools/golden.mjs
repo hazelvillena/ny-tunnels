@@ -1,46 +1,101 @@
-// Golden views: fixed cameras captured the same way every time, to compare detail work before and after.
-// Usage: npm run build && npx vite preview --port 4173 & node tools/golden.mjs <outDir> [name,name]
+// Golden views: the standard captures of every station, compared with the approved set in docs/golden/.
+// Per complex: overview, a platform close-up per line, cut, section, plan, walk start; then phone and tablet.
+// App-wide: map and network. Trains are berthed and the live feed is off, so two runs draw the same picture.
+// Usage: npm run build && npx vite preview --port 4173 &
+//   node tools/golden.mjs            capture to golden-out/ and compare; exits 1 if a view moved
+//   node tools/golden.mjs --approve  capture straight into docs/golden/ (commit it with the change that moved it)
+//   --only overview,section          limit to these views
 import { createRequire } from 'module';
 import fs from 'fs';
-const require = createRequire(import.meta.url);
-const { chromium } = require('playwright'); // the preinstalled one; not a project dependency
+const { chromium } = createRequire(import.meta.url)('playwright'); // the preinstalled one; not a project dependency
 
-const out = process.argv[2] || 'golden', only = process.argv[3]?.split(',');
-fs.mkdirSync(out, { recursive: true });
-const URL = process.env.URL || 'http://localhost:4173/?debug';
+const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
+const APPROVE = process.argv.includes('--approve'), ONLY = arg('--only')?.split(',');
+const GOLD = new URL('../../docs/golden/', import.meta.url).pathname, OUT = APPROVE ? GOLD : 'golden-out/';
+const BASE = process.env.URL || 'http://localhost:4173/?debug';
+const DESK = { width: 1280, height: 860 }, PHONE = { width: 390, height: 844 }, TABLET = { width: 820, height: 1180 };
+const MOVED = 0.01; // a view fails when more than 1% of its pixels change visibly
 
-// room-centred close-ups: cut just above head height, walking zoom
-const close = (room, span = 70) => `(() => { const fx = __nyt.fx, r = fx.nav.byId.get('${room}'), t = fx.overview.target.clone();
+// page-side steps, run after the complex has settled
+const click = sel => `document.querySelector('${sel}').click()`;
+const close = id => `(() => { const fx = __nyt.fx, r = fx.nav.byId.get('${id}'), t = fx.overview.target.clone();
   t.set((r.rect[0] + r.rect[2]) / 2, r.z + 3, -(r.rect[1] + r.rect[3]) / 2); fx.root.localToWorld(t);
-  fx.setCut(r.z + 11); fx.setView('axon', { target: t, span: ${span} }); })()`;
-const VIEWS = [
-  ['map', '#map', null],
-  ['axon', '#fulton', null],
-  ['axon-mid', '#fulton', '__nyt.setSpan(500)'],
-  ['lex-close', '#fulton', close('lex-sb')],
-  ['jz-close', '#fulton', close('jz-up')],
-  ['stairs-close', '#fulton', close('wtc1-nb')],
-  ['23-close', '#fulton', close('23-p')],
-  ['ac-close', '#fulton', close('ac-p')],
-  ['section', '#fulton', "document.querySelector('[data-view=section]').click()"],
-  ['section-jz-close', '#fulton', "__nyt.fx.setView('section', { axis: 'u', at: 463, focus: 150, span: 45 })"],
-  ['plan', '#fulton', "document.querySelector('[data-view=plan]').click()"],
-  ['network', '#network', null],
-  ['phone-axon', '#fulton', null, { width: 390, height: 844 }],
-  ['phone-section', '#fulton', "document.querySelector('[data-view=section]').click()", { width: 390, height: 844 }],
-  ['phone-network', '#network', null, { width: 390, height: 844 }],
-  ['tablet-axon', '#fulton', null, { width: 820, height: 1180 }],
-];
+  fx.setCut(r.z + 11); fx.setView('axon', { target: t, span: 70 }); })()`;
+const BERTH = `for (const p of __nyt.fx.parts.trains) Object.assign(p.train, { phase: 'dwell', low: p.train.stop, timer: 1e9 })`;
+
+function stationViews(cx, spec) {
+  const plats = Object.keys(spec.lines).map(l => spec.rooms.filter(r => r.kind === 'platform' && r.line === l)
+    .sort((a, b) => (b.rect[2] - b.rect[0]) * (b.rect[3] - b.rect[1]) - (a.rect[2] - a.rect[0]) * (a.rect[3] - a.rect[1]))[0]).filter(Boolean);
+  const mid = plats.map(p => p.z).sort((a, b) => a - b)[plats.length >> 1];
+  return [
+    ['overview', null],
+    ...plats.map(p => [`close-${p.line}`, close(p.id)]),
+    ['cut', `__nyt.fx.setCut(${mid + 11})`],
+    ['section', click('[data-view=section]')],
+    ['plan', click('[data-view=plan]')],
+    ['walk', click('[data-view=walk]')],
+    ['phone-overview', null, PHONE],
+    ['phone-section', click('[data-view=section]'), PHONE],
+    ['tablet-overview', null, TABLET],
+  ].map(([name, js, vp]) => ({ file: `${cx.id}/${name}`, name, hash: `#${cx.id}`, js, vp }));
+}
 
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-for (const [name, hash, js, vp = { width: 1280, height: 860 }] of VIEWS) {
-  if (only && !only.includes(name)) continue;
+const open = async (hash, vp = DESK) => {
   const p = await b.newPage({ viewport: vp });
-  p.on('pageerror', e => console.log(name, 'ERR', e.message));
+  p.on('pageerror', e => console.log(hash, 'ERR', e.message));
+  await p.route('**', r => (r.request().url().startsWith(new URL(BASE).origin) ? r.continue() : r.abort()));
   await p.addInitScript(() => { localStorage.setItem('nyt-onboarded-2', '1'); localStorage.setItem('nyt-intro', '1'); });
-  await p.goto(URL + hash); await p.waitForTimeout(hash === '#map' || hash === '#network' ? 3500 : 10000);
-  if (js) { await p.evaluate(js); await p.waitForTimeout(6000); }
-  await p.screenshot({ path: `${out}/${name}.png` });
-  await p.close(); console.log(name);
+  await p.goto(BASE + hash);
+  return p;
+};
+
+// the view list: app pages, then each complex in the registry
+const reg = await (await fetch(new URL('data/complexes/index.json', BASE))).json();
+const views = [
+  { file: 'map', name: 'map', hash: '#map' },
+  { file: 'network', name: 'network', hash: '#network' },
+  { file: 'phone-network', name: 'phone-network', hash: '#network', vp: PHONE },
+];
+for (const cx of reg.complexes) views.push(...stationViews(cx, await (await fetch(new URL(`data/complexes/${cx.file}`, BASE))).json()));
+
+// fraction of pixels whose colour moved visibly between two images (lossy webp noise stays under the threshold)
+async function moved(page, a, b) {
+  return page.evaluate(async ([a, b]) => {
+    const px = async src => { const i = new Image(); i.src = src; await i.decode(); const c = new OffscreenCanvas(i.width, i.height), g = c.getContext('2d'); g.drawImage(i, 0, 0); return g.getImageData(0, 0, i.width, i.height); };
+    const [x, y] = await Promise.all([px(a), px(b)]);
+    if (x.width !== y.width || x.height !== y.height) return 1;
+    let n = 0;
+    for (let i = 0; i < x.data.length; i += 4) if (Math.max(Math.abs(x.data[i] - y.data[i]), Math.abs(x.data[i + 1] - y.data[i + 1]), Math.abs(x.data[i + 2] - y.data[i + 2])) > 40) n++;
+    return n / (x.width * x.height);
+  }, [a, b]);
+}
+const webp = (page, png) => page.evaluate(async src => {
+  const i = new Image(); i.src = src; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height;
+  c.getContext('2d').drawImage(i, 0, 0); return c.toDataURL('image/webp', 0.85);
+}, png);
+const dataUrl = (buf, type) => `data:${type};base64,${buf.toString('base64')}`;
+
+const report = [];
+for (const v of views) {
+  if (ONLY && !ONLY.includes(v.name)) continue;
+  const p = await open(v.hash, v.vp);
+  const station = !['#map', '#network'].includes(v.hash);
+  await p.waitForTimeout(station ? 10000 : 3500);
+  if (station) await p.evaluate(BERTH);
+  if (v.js) { await p.evaluate(v.js); await p.waitForTimeout(6000); }
+  const shot = await webp(p, dataUrl(await p.screenshot(), 'image/png'));
+  const path = `${OUT}${v.file}.webp`, gold = `${GOLD}${v.file}.webp`;
+  fs.mkdirSync(path.slice(0, path.lastIndexOf('/')), { recursive: true });
+  fs.writeFileSync(path, Buffer.from(shot.split(',')[1], 'base64'));
+  if (!APPROVE) {
+    const d = fs.existsSync(gold) ? await moved(p, shot, dataUrl(fs.readFileSync(gold), 'image/webp')) : 1;
+    report.push([v.file, d]);
+    console.log(`${v.file.padEnd(28)} ${fs.existsSync(gold) ? `${(d * 100).toFixed(2)}% moved` : 'new'}${d > MOVED ? '  <-' : ''}`);
+  } else console.log(v.file);
+  await p.close();
 }
 await b.close();
+const bad = report.filter(([, d]) => d > MOVED);
+if (bad.length) console.log(`\n${bad.length} view(s) moved: look at ${OUT}, then --approve if intended`);
+process.exit(bad.length ? 1 : 0);

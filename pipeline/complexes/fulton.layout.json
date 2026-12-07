@@ -1904,7 +1904,8 @@
    "ceil": 9,
    "src": [
     "est"
-   ]
+   ],
+   "shell": true
   },
   {
    "id": "e-fulton-nw-l",
@@ -1921,7 +1922,8 @@
    "ceil": 9,
    "src": [
     "est"
-   ]
+   ],
+   "shell": true
   },
   {
    "id": "e-fulton-nw-2",
@@ -2059,7 +2061,8 @@
    "z": -17.17,
    "src": [
     "est"
-   ]
+   ],
+   "shell": true
   }
  ],
  "tracks": [
