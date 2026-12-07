@@ -52,7 +52,7 @@ jobs:
           path: data_raw
           key: data-raw-${{ github.run_id }}
 
-      - name: Join open data per complex (first: build_system reads open/ for depths from rises)
+      - name: Join open data per complex, before build_system (it reads open/ for depths)
         run: python3 pipeline/fetch/normalize.py
 
       - name: Rebuild system.json (tracks, stations, coast)
