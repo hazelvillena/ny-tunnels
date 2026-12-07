@@ -48,12 +48,14 @@ export function normalizeSpec(spec) {
   if (!sections.length) {
     const p = s.rooms.filter(r => r.kind === 'platform').sort((a, b) => Math.max(b.rect[2] - b.rect[0], b.rect[3] - b.rect[1]) - Math.max(a.rect[2] - a.rect[0], a.rect[3] - a.rect[1]))[0];
     const r = p?.rect || ext, along = r[2] - r[0] > r[3] - r[1];
-    sections = [{ name: p?.name || 'Centre', axis: along ? 'v' : 'u', at: Math.round(along ? (r[1] + r[3]) / 2 : (r[0] + r[2]) / 2) }];
+    // with no street to cut down: along the longest platform, and across the line at its middle
+    sections = [{ name: p?.name || 'Centre', axis: along ? 'v' : 'u', at: Math.round(along ? (r[1] + r[3]) / 2 : (r[0] + r[2]) / 2) },
+      { name: 'Across the line', axis: along ? 'u' : 'v', at: Math.round(along ? (r[0] + r[2]) / 2 : (r[1] + r[3]) / 2) }];
   }
   const span = Math.max(300, Math.max(ext[2] - ext[0], ext[3] - ext[1]) * 1.1);
   const derived = {
     start, sections, zRange,
-    overview: { u: (ext[0] + ext[2]) / 2, v: (ext[1] + ext[3]) / 2, z: zRange[0] / 2, span },
+    overview: { u: (ext[0] + ext[2]) / 2, v: (ext[1] + ext[3]) / 2, z: (zRange[0] + zRange[1]) / 2, span }, // halfway from the street to the far level
     // section: the street-to-deepest range fills about two thirds of the screen height
     spans: { axon: span * 1.5, plan: span * 2, section: Math.round((zRange[1] - zRange[0]) * 1.5), walk: 130 },
   };

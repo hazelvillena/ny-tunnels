@@ -307,6 +307,31 @@ export function stepTrain(part, dt, live = null, names = null) {
 const lab = (html, cls = '') => { const d = document.createElement('div'); d.className = 'lab ' + cls; d.innerHTML = html; return new CSS2DObject(d); };
 const infoFrom = (t, s, src) => ({ t, s, cls: src?.class || 'estimated', refs: src?.refs || [] });
 
+// ----- elevated structure (library typology: elevated) -----
+// a canopy over the middle of each platform, at the deck's roof line
+function canopies(part, plats, top, el, slabs) {
+  const { canopy_t: t, canopy_cover: c } = el.dims;
+  for (const p of plats) {
+    const [u0, v0, u1, v1] = p.rect, al = v1 - v0 >= u1 - u0, inset = ((al ? v1 - v0 : u1 - u0) * (1 - c)) / 2;
+    if (al) part.box(u0, u1, v0 + inset, v1 - inset, top - t, top, P.steelDark, 'ink'); else part.box(u0 + inset, u1 - inset, v0, v1, top - t, top, P.steelDark, 'ink');
+  }
+  slabs.push([top - t, top]);
+}
+// the steel under the deck: two stringers along the line, and a bent (two columns and a cross girder) every bent_spacing,
+// from the street up; a column that would stand in a room (a station house under the tracks) is left out
+function bents(tun, part, s, ranges, el, rooms) {
+  const { bent_spacing: step, transverse: w, column_w: cw, girder_d: gd } = el.dims, base = s.floor - 1.5, a = Math.min(...ranges.map(r => r[0])), b = Math.max(...ranges.map(r => r[1]));
+  const mid = (s.rect[0] + s.rect[2]) / 2, us = [mid - w / 2, mid + w / 2];
+  for (const u of us) tun.box(u - cw / 2, u + cw / 2, a, b, base - gd, base, P.steelDark, 'ink');
+  const pts = [];
+  for (let v = a + step / 2; v < b; v += step) {
+    const free = us.filter(u => !rooms.some(r => r.kind !== 'street' && !r.ramp && u > r.rect[0] - cw && u < r.rect[2] + cw && v > r.rect[1] - cw && v < r.rect[3] + cw && r.z < base));
+    if (free.length) tun.box(us[0] - cw / 2, us[1] + cw / 2, v - cw / 2, v + cw / 2, base - gd, base, P.steelDark, 'ink');
+    pts.push(...free.map(u => [u, v]));
+  }
+  typed(tun.mesh(columns(pts, STREET_Z, base - gd, el.look, cw, P.steelDark, 'v'), null), el).userData.lod = 1.5;
+}
+
 export function buildComplex(spec, nav) {
   const root = new THREE.Group();
   const parts = { rooms: new Map(), shells: new Map(), trains: [], tunnels: [], lid: null, entrances: null };
@@ -326,7 +351,8 @@ export function buildComplex(spec, nav) {
   // ----- shells: track bed, walls, roof line, tracks -----
   for (const [si, s] of spec.shells.entries()) {
     const line = spec.lines[s.line];
-    const part = new Part(s.id, infoFrom(`${line.name} station box`, `${line.layout}. Under ${line.street}, opened ${line.opened}.`, s.src));
+    const el = line.el && typeOf(spec, 'elevated', line.el);
+    const part = new Part(s.id, infoFrom(`${line.name} station ${el ? 'deck' : 'box'}`, `${line.layout}. ${el ? 'Over' : 'Under'} ${line.street}${line.opened ? `, opened ${line.opened}` : ''}.`, s.src));
     const [u0, v0, u1, v1] = s.rect;
     // trackbed slab, opened wherever a stair or escalator passes down through it (else a solid box)
     const through = rooms.filter(r => r.ramp && Math.min(r.ramp.z0, r.ramp.z1) < s.floor - 0.5 && Math.max(r.ramp.z0, r.ramp.z1) > s.floor - 1.5 &&
@@ -338,28 +364,33 @@ export function buildComplex(spec, nav) {
     const bay = plat && (() => { const [pu0, pv0, pu1, pv1] = plat.rect, al = pv1 - pv0 > pu1 - pu0; return { axis: al ? 'v' : 'u', origin: (al ? pv0 : pu0) + 7.5 }; })();
     // wall caps carry the route colour, so a box reads as its line from far away (visual-language.md)
     const fin = finishOf(s.finish || line.finish);
-    const walls = buildWalls(part, s.rect, s.floor, s.ceil, fin, plat ? plat.z - s.floor : 0, rooms, null, line.color || P.cap, bay, (si % 7) * 0.06, line.tablet ?? (line.station || '').toUpperCase());
+    // an elevated platform is open above its windscreens, under a canopy; a subway box is walled to its roof
+    const walls = buildWalls(part, s.rect, s.floor, el && plat ? plat.z + el.dims.windscreen_h : s.ceil, fin, plat ? plat.z - s.floor : 0, rooms, null, line.color || P.cap, bay, (si % 7) * 0.06, line.tablet ?? (line.station || '').toUpperCase());
     for (const m of walls) typed(m, fin.type, fin.extra);
     wallMeshes.push(...walls);
-    for (const [a, b] of [[V(u0, v0, s.ceil), V(u1, v0, s.ceil)], [V(u1, v0, s.ceil), V(u1, v1, s.ceil)], [V(u1, v1, s.ceil), V(u0, v1, s.ceil)], [V(u0, v1, s.ceil), V(u0, v0, s.ceil)]]) part.seg(a, b, 'thin');
+    if (el) canopies(part, rooms.filter(r => r.kind === 'platform' && shellOf(r) === s), s.ceil, el, slabs);
+    else for (const [a, b] of [[V(u0, v0, s.ceil), V(u1, v0, s.ceil)], [V(u1, v0, s.ceil), V(u1, v1, s.ceil)], [V(u1, v1, s.ceil), V(u0, v1, s.ceil)], [V(u0, v1, s.ceil), V(u0, v0, s.ceil)]]) part.seg(a, b, 'thin');
     for (const t of spec.tracks.filter(t => t.line === s.line && t.rail > s.floor && t.rail < s.ceil)) {
       // where the track runs is its own claim (pipeline/rules.py track_src): derived from GTFS or placed by hand
       const k = track(t, trackT.dims), where = t.src && { cls: t.src.class, refs: t.src.refs };
       typed(part.mesh(k.rails, null), trackT, t.src?.refs[0]?.note, where).userData.lod = 1.2; typed(part.mesh(k.ties, null), trackT, '', where).userData.lod = 2;
       const inv = invert(t, s.floor); if (inv) typed(part.mesh(inv, null), trackT);
+      if (t.through) continue; // an express track: trains pass without stopping, so none is berthed here
       const tr = train(spec, t, spec.tracks.filter(x => x.line === t.line).indexOf(t)); root.add(tr.group); parts.trains.push(tr);
     }
     // running tunnels past each end: trackbed, rails and two low walls, open on top so trains read inside
-    const tun = new Part(`${s.id}-tunnel`, { ...typeInfo(boxT, `Drawn straight for up to ${TUNNEL} ft past the station; the real alignment beyond is not mapped yet.`), t: `${line.name} running tunnel`, cls: 'estimated' });
+    // (an elevated line: the deck runs on as a viaduct, open at the sides)
+    const tun = new Part(`${s.id}-tunnel`, { ...typeInfo(el || boxT, `Drawn straight for up to ${TUNNEL} ft past the station; the real alignment beyond is not mapped yet.`), t: `${line.name} ${el ? 'viaduct' : 'running tunnel'}`, cls: 'estimated' });
     for (const t of spec.tracks.filter(t => t.line === s.line && t.rail > s.floor && t.rail < s.ceil)) {
       const T = tunnelOf(spec, t);
       for (const [x0, x1] of [[t.range[0] - T[0], t.range[0]], [t.range[1], t.range[1] + T[1]]]) {
         if (x1 - x0 < 1) continue;
         const k = track({ ...t, range: [x0, x1] }, trackT.dims); typed(tun.mesh(k.rails, null), trackT).userData.lod = 1.2; typed(tun.mesh(k.ties, null), trackT).userData.lod = 2;
-        typed(tun.mesh(tunnelBox({ ...t, range: [x0, x1] }, boxT.dims), null), boxT);
+        typed(tun.mesh(tunnelBox({ ...t, range: [x0, x1] }, el ? { ...boxT.dims, wall_h: 0 } : boxT.dims), null), el || boxT);
         slabs.push([t.rail - 0.9 - boxT.dims.floor_t, t.rail - 0.9]);
       }
     }
+    if (el) bents(tun, part, s, spec.tracks.filter(t => t.line === s.line && t.rail > s.floor && t.rail < s.ceil).map(t => [t.range[0] - tunnelOf(spec, t)[0], t.range[1] + tunnelOf(spec, t)[1]]), el, rooms);
     tun.finish(); root.add(tun.group); tun.z = s.floor; parts.tunnels.push(tun);
     // side-platform stations: a row of steel columns between the two tracks, one per roof bent
     const tk = spec.tracks.filter(t => t.line === s.line && t.rail > s.floor && t.rail < s.ceil);

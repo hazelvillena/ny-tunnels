@@ -7,6 +7,7 @@
   "ny-subway-1904": {"title": "The New York Subway, Its Construction and Equipment (IRT, 1904)", "url": "https://gutenberg.org/files/17569/17569-h/17569-h.htm", "kind": "historic"},
   "nycs-elec-1904": {"title": "The New York Subway, Ch. 05: System of Electrical Supply (1904)", "url": "https://nycsubway.org/wiki/The_New_York_Subway:_Chapter_05,_System_of_Electrical_Supply", "kind": "historic"},
   "nycs-ch04": {"title": "Chapter 04. Design of Structure and Track (c. 1918)", "url": "https://nycsubway.org/wiki/Chapter_04._Design_of_Structure_and_Track", "kind": "historic"},
+  "nycs-ch13": {"title": "Chapter 13. Design of Steel Elevated Railways (c. 1918)", "url": "https://nycsubway.org/wiki/Chapter_13._Design_of_Steel_Elevated_Railways", "kind": "historic"},
   "nycs-scott": {"title": "Design and Construction of the IRT: Civil Engineering (Scott, HAER)", "url": "https://nycsubway.org/wiki/Design_and_Construction_of_the_IRT:_Civil_Engineering_(Scott)", "kind": "historic"},
   "nycs-1920": {"title": "Rapid Transit Station Design (1920)", "url": "https://nycsubway.org/wiki/Rapid_Transit_Station_Design_(1920)", "kind": "historic"},
   "wp-fulton": {"title": "Fulton Street station (New York City Subway), Wikipedia", "url": "https://en.wikipedia.org/wiki/Fulton_Street_station_(New_York_City_Subway)", "kind": "secondary"},

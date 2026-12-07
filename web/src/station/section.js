@@ -9,6 +9,7 @@ import { lineMat } from '../ink.js';
 import { T } from '../theme.js';
 import { esc } from '../core/html.js';
 import { tunnelOf } from './tunnels.js';
+import { levelTick } from '../data/level.js';
 
 export const ACCENT = T.accent;
 const POCHE = '#2a292d'; // cut structure in near-black poché, the drafting convention; red stays for UI and selection
@@ -66,7 +67,7 @@ export function buildSection(spec, nav, axis, at) {
   };
   // earth takes the halftone screen (layer 3); modelled surfaces stay flat (detail system)
   const soilM = mesh(soil, '#c9a26a', -0.3); soilM.layers.enable(3); soilM.userData.info = { t: 'Soil and fill', cls: 'estimated', s: `Fill and glacial soil above bedrock. Thickness is a placeholder until the USGS bedrock map is ingested.`, refs: [{ id: 'usgs-dr1176', class: 'planned' }] };
-  const rockM = mesh(rock, '#7d8d7e', -0.3); rockM.layers.enable(3); rockM.userData.info = { t: 'Manhattan schist', cls: 'estimated', s: `Rock line drawn at ${-ROCK_Z} ft as a placeholder; USGS DR1176 will replace it.`, refs: [{ id: 'usgs-dr1176', class: 'planned' }] };
+  const rockM = mesh(rock, '#7d8d7e', -0.3); rockM.layers.enable(3); rockM.userData.info = { t: 'Bedrock', cls: 'estimated', s: `Rock line drawn at ${-ROCK_Z} ft as a placeholder; USGS DR1176 will replace it.`, refs: [{ id: 'usgs-dr1176', class: 'planned' }] };
   // cut structure: solids minus voids, as bands
   const red = [];
   for (const s of solids) {
@@ -89,18 +90,18 @@ export function buildSection(spec, nav, axis, at) {
   const labels = [];
   const lab = (html, x, z, cls, center = [0, 0.5]) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; const o = new CSS2DObject(d); o.position.copy(place(x, z, -0.1)); o.center.set(...center); g.add(o); labels.push(o); };
   const ruler = [];
-  for (let z = 0; z > BOTTOM; z -= 10) { lab(z === 0 ? 'street 0 ft' : `${-z} ft`, a0 - 6, z, 'tick', [0, 0.5]); ruler.push([labels.at(-1), z]); }
+  for (let z = Math.floor(Math.max(0, spec.view?.zRange?.[1] ?? 0) / 10) * 10; z > BOTTOM; z -= 10) { lab(z === 0 ? 'street 0 ft' : `${levelTick(z)} ft`, a0 - 6, z, 'tick', [0, 0.5]); ruler.push([labels.at(-1), z]); }
   // the depth ruler rides along the left edge of the screen (caller passes the along-coordinate there)
   const setRuler = x => { for (const [o, z] of ruler) o.position.copy(place(x, z, -0.1)); };
   lab(`rock line, est.`, a0 + 8, ROCK_Z - 3, 'tick');
   for (const r of nav.rooms.filter(r => r.kind === 'platform' && cuts(r.rect))) {
     const l = spec.lines[r.line], [x0, x1] = span(r.rect);
-    lab(`<b style="color:${esc(l.color)}">●</b> ${esc(l.name)} <small>${Math.round(-r.z)} ft</small>`, (x0 + x1) / 2, r.z + 13, 'lab sec', [0.5, 1]);
+    lab(`<b style="color:${esc(l.color)}">●</b> ${esc(l.name)} <small>${levelTick(r.z)} ft</small>`, (x0 + x1) / 2, r.z + 13, 'lab sec', [0.5, 1]);
   }
   // the named spaces the cut passes through, in the middle of each
   for (const r of nav.rooms.filter(r => ['concourse', 'mezzanine', 'passage'].includes(r.kind) && r.name && !/landing/i.test(r.name) && cuts(r.rect))) {
     const [x0, x1] = span(r.rect);
-    if (x1 - x0 > 30) lab(`${esc(r.name)} <small>${Math.round(-r.z)} ft</small>`, (x0 + x1) / 2, r.z + (r.ceil || 10) / 2, 'lab sec room', [0.5, 0.5]);
+    if (x1 - x0 > 30) lab(`${esc(r.name)} <small>${levelTick(r.z)} ft</small>`, (x0 + x1) / 2, r.z + (r.ceil || 10) / 2, 'lab sec room', [0.5, 0.5]);
   }
   for (const st of spec.streets) {
     const [, , c0, c1] = span(st.rect); const [x0, x1] = span(st.rect);

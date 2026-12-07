@@ -14,7 +14,7 @@ import { createLive } from './live/feed.js';
 import { buildSection, ACCENT } from './station/section.js';
 import { lookFor } from './people/sprites.js';
 import { ISO, SEAT } from './kit/geom.js';
-import { levelShort, levelLong, levelSpan } from './data/level.js';
+import { levelShort, levelLong, levelSpan, levelTick } from './data/level.js';
 
 const $ = id => document.getElementById(id);
 const INK = new THREE.Color(T.ink);
@@ -306,12 +306,12 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   const SH = 270, STOP = 10, ZTOP = Math.max(0, VIEW.zRange[1]), ZMIN = Math.min(-40, VIEW.zRange[0] - 4), sy = zz => STOP + ((ZTOP - zz) / (ZTOP - ZMIN)) * (SH - 24);
   const yToZ = y => ZTOP - ((y - STOP) / (SH - 24)) * (ZTOP - ZMIN);
   function drawStrip() {
-    let out = `<text x="4" y="${STOP + 4}" class="t">0</text><line x1="26" x2="128" y1="${sy(0)}" y2="${sy(0)}" stroke="${T.ink}" stroke-width="1.2"/>`;
+    let out = `<text x="4" y="${sy(0) + 3.5}" class="t">0</text><line x1="26" x2="128" y1="${sy(0)}" y2="${sy(0)}" stroke="${T.ink}" stroke-width="1.2"/>`;
     let last = -1e9;
     for (const lv of levels) {
       if (lv === 0) continue;
       const y = Math.max(sy(lv), last + 15); last = y;
-      out += `<g data-z="${lv}"><line x1="24" x2="128" y1="${sy(lv)}" y2="${sy(lv)}" stroke="${T.rule}"/><path d="M26 ${sy(lv)} L32 ${y}" stroke="${T.rule}" fill="none"/><text x="4" y="${y + 3.5}" class="t">${Math.round(-lv)}</text>`;
+      out += `<g data-z="${lv}"><line x1="24" x2="128" y1="${sy(lv)}" y2="${sy(lv)}" stroke="${T.rule}"/><path d="M26 ${sy(lv)} L32 ${y}" stroke="${T.rule}" fill="none"/><text x="4" y="${y + 3.5}" class="t">${levelTick(lv)}</text>`;
       let x = 40;
       for (const l of lineAt(lv)) {
         if (l.pill) { const w = 8 + l.n.length * 5.6; out += `<rect x="${x - 6.5}" y="${y - 6.5}" width="${w}" height="13" rx="6.5" fill="${l.color}" stroke="${T.ink}" stroke-width="1"/><text x="${x - 6.5 + w / 2}" y="${y + 3}" text-anchor="middle" class="b">${esc(l.n)}</text>`; x += w + 4; continue; }
@@ -496,7 +496,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       if (opt.axis) sec.axis = opt.axis;
       if (opt.at !== undefined) sec.at = opt.at;
       buildSec();
-      const F = VIEW.section_focus || {}, mid = opt.focus ?? F[sec.axis] ?? (sec.axis === 'v' ? (bu0 + bu1) / 2 : (bv0 + bv1) / 2), fz = F.z ?? VIEW.zRange[0] / 2;
+      const F = VIEW.section_focus || {}, mid = opt.focus ?? F[sec.axis] ?? (sec.axis === 'v' ? (bu0 + bu1) / 2 : (bv0 + bv1) / 2), fz = F.z ?? VIEW.overview.z;
       const p = sec.axis === 'v' ? toWorldRaw(mid, sec.at, fz) : toWorldRaw(sec.at, mid, fz);
       rig.view(p, worldDir(section.viewDir), opt.span || VIEW.spans.section);
     } else {

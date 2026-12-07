@@ -89,7 +89,9 @@ def street_plan(cid, to_uv, rooms):
 
 def build(cid, system_path, out_path):
     lay = json.load(open(os.path.join(HERE, "complexes", f"{cid}.layout.json")))
-    ent = json.load(open(os.path.join(HERE, "complexes", f"{cid}.entrances.json")))
+    # entrances: a hand-kept file, else the rows a template drafted inline (pipeline/template.py)
+    ent_path = os.path.join(HERE, "complexes", f"{cid}.entrances.json")
+    ent = json.load(open(ent_path)) if os.path.exists(ent_path) else lay["entrances"]
     system = json.load(open(system_path))
     stops = {s["id"]: s for s in system["stations"]}
     anchor = stops[lay["anchor_stop"]]
@@ -121,7 +123,8 @@ def build(cid, system_path, out_path):
         t["src"] = {"class": got["class"], "refs": [{**table["gtfs"], "note": got["note"]}]}
     for sh in lay["shells"]:
         spec["shells"].append({**sh, "src": resolve_src(sh["src"], table, lib)})
-    rows = {r["code"]: r for r in csv.DictReader(open(os.path.join(HERE, "complexes", f"{cid}.equipment.csv")))}
+    eq_path = os.path.join(HERE, "complexes", f"{cid}.equipment.csv")
+    rows = {r["code"]: r for r in csv.DictReader(open(eq_path))} if os.path.exists(eq_path) else {}
     rise = {r["code"]: r for r in csv.DictReader(open(os.path.join(library.ROOT, "data", f"equipment-rise.{cid}-wtc.csv")))} \
         if os.path.exists(os.path.join(library.ROOT, "data", f"equipment-rise.{cid}-wtc.csv")) else {}
     def record(code):
@@ -139,6 +142,9 @@ def build(cid, system_path, out_path):
         for key, fam in (("finish", "wall"), ("column", "column"), ("sign", "sign")):
             ln[key] = ln.get(key) or lib["typology"]["families"][fam]["default"]
             use(lib, fam, ln[key])
+        if ln.get("structure") == "elevated":  # the steel el it stands on
+            ln["el"] = ln.get("el") or lib["typology"]["families"]["elevated"]["default"]
+            use(lib, "elevated", ln["el"])
     floors = lay.get("floors", {})
     for r in lay["rooms"]:
         room = {**r, "src": resolve_src(r["src"], table, lib), **({"record": record(r["code"])} if r.get("code") else {})}

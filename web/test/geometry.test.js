@@ -1,14 +1,12 @@
 // Geometry lint on the built station no fitting is drawn through another.
 import './canvas-stub.js';
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { buildNav } from '../src/nav/navmesh.js';
 import { buildComplex } from '../src/station/build.js';
 import { overlap } from '../src/station/place.js';
 
-const spec = JSON.parse(readFileSync(new URL('../public/data/complexes/fulton.json', import.meta.url)));
-const nav = buildNav(spec), fx = buildComplex(spec, nav);
+import { complexes } from './complexes.js';
 
 // plan footprints [u0, v0, u1, v1] of every typed fitting in a room, one per instance; walls, mounted parts and stairs excluded
 function footprints(group) {
@@ -23,10 +21,11 @@ function footprints(group) {
   return out;
 }
 
-describe('geometry lint', () => {
+describe.each(complexes)('geometry lint: %s', (id, spec) => {
   it('no two fittings in a room overlap in plan, and none stands in a stair opening', () => {
+    const nav = buildNav(spec), fx = buildComplex(spec, nav);
     const found = [], n = [...fx.parts.rooms.values()].reduce((k, p) => k + footprints(p.group).length, 0);
-    expect(n).toBeGreaterThan(100);
+    expect(n).toBeGreaterThan(spec.rooms.length);
     for (const r of nav.rooms) {
       const part = fx.parts.rooms.get(r.id); if (!part) continue;
       const items = footprints(part.group);

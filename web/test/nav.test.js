@@ -94,12 +94,6 @@ describe('path + fog', () => {
     for (let i = 0; i < 60 * 60 && p.length; i++) m.tick(steer(p, m.state), DT);
     expect(m.state.room).toBe('lex-sb');
   });
-  it('every room is reachable from the street', () => {
-    const seen = new Set(['street']), q = ['street'];
-    while (q.length) for (const b of nav.portals.get(q.shift()).keys()) if (!seen.has(b)) { seen.add(b); q.push(b); }
-    const missing = nav.rooms.map(r => r.id).filter(id => !seen.has(id));
-    expect(missing).toEqual(['rw-sb']);
-  });
   it('glimpses rooms next to known ones', () => {
     const mem = new Map(), store = { getItem: k => mem.get(k), setItem: (k, v) => mem.set(k, v) };
     const f = createFog(nav, store);

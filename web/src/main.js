@@ -20,7 +20,8 @@ import { createCards } from './ui/cards.js';
 import { createSources } from './ui/sources.js';
 import { createLibrary } from './ui/library.js';
 import { createRide } from './modes/ride.js';
-import { levelShort } from './data/level.js';
+import { levelShort, levelTick } from './data/level.js';
+import { depthOf } from './data/depth.js';
 // the platform farthest from the street, up or down: what a station's level range runs to
 function farPlatform(spec) { return spec.rooms.filter(r => r.kind === 'platform').reduce((a, r) => (Math.abs(r.z) > Math.abs(a.z) ? r : a)); }
 const farLevel = spec => farPlatform(spec).z;
@@ -146,7 +147,13 @@ function go(m, route) {
   if (m === 'sources') { sources.open(); return; }
   mode = m;
   document.body.className = document.body.className.replace(/mode-\w+/, '') + ' mode-' + m;
-  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
+  // how the drawn platforms' depths are known, from each stop's depth source ("documented, from MTA records; the rest estimated")
+function depthsOf(spec) {
+  const byId = new Map(data.stations.map(s => [s.id, s]));
+  const known = [...new Set(Object.values(spec.stops || {}).map(st => byId.get(st.stop)).filter(Boolean).map(depthOf).filter(d => d.cls !== 'estimated').map(d => d.word))];
+  return known.length ? `${known.join(', ')}; the rest estimated` : 'Estimated';
+}
+document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
   $('hud').hidden = m !== 'station'; $('cut').hidden = m !== 'station'; syncNav(); $('emotes').hidden = m !== 'station' || fx.view !== 'walk'; $('ridebox').hidden = m !== 'ride';
   if (m !== 'ride') ride.stop();
   cards.hide();
@@ -165,7 +172,7 @@ function go(m, route) {
     const far = farPlatform(fx.spec);
     titleBlock(fx.spec.name, fx.spec.blurb || '', [
       ['Levels', `Street to ${levelShort(far.z)}${far.src?.class === 'estimated' ? ' (est.)' : ''}`], ['Entrances', `${fx.spec.entrances.length} from MTA data`],
-      ['Depths', 'MTA escalator and elevator records; gaps estimated'], ['Drawn', fx.spec.built || ''],
+      ['Depths', depthsOf(fx.spec)], ['Drawn', fx.spec.built || ''],
     ]);
     // the hint is the current view's (ui.showView)
   } else if (m === 'ride') {
@@ -271,7 +278,7 @@ const cutR = $('cut-r'), cutV = $('cut-v');
 cutR.max = fx.top - fx.deepest; // slider value is ft below the top of the drawing
 const snaps = [fx.top, ...fx.levels.map(z => z + 6)];
 let shownCut;
-function showCut() { const z = fx.cutZ; shownCut = z; cutR.value = z === null ? 0 : fx.top - z; cutV.textContent = z === null ? (fx.top ? 'top' : 'street') : `${z > 0 ? '+' : ''}${Math.round(Math.abs(z))} ft`; } // depth, or + above the street
+function showCut() { const z = fx.cutZ; shownCut = z; cutR.value = z === null ? 0 : fx.top - z; cutV.textContent = z === null ? (fx.top ? 'top' : 'street') : `${levelTick(z)} ft`; } // depth, or + above the street
 cutR.addEventListener('input', () => {
   let z = fx.top - Number(cutR.value);
   const near = snaps.find(s => Math.abs(s - z) <= 1.5); // settle on platform cuts

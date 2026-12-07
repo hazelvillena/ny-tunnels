@@ -71,6 +71,14 @@ def depth_from_rises(cx):
     return out
 
 
+def passing_routes(stop, system, near):
+    """Routes whose GTFS shapes pass within near ft of a stop without serving it: express tracks run here."""
+    from shapely.geometry import LineString, Point
+    at = Point(stop["x"], stop["y"])
+    close = lambda ln: len(ln) > 1 and LineString([a[:2] for a in ln]).distance(at) < near
+    return sorted(r["name"] for r in system["routes"] if r["name"] not in stop["routes"] and any(close(ln) for ln in r["lines"]))
+
+
 def rises_by_stop():
     """depth_from_rises for every fetched complex, keyed by GTFS stop id."""
     out = {}

@@ -4,6 +4,8 @@ const num = f => +Math.abs(f).toFixed(2);
 const side = z => (z < 0 ? 'below' : 'above');
 // "16 ft down", "30 ft up", "street level"
 export const levelShort = z => (Math.abs(z) < 0.5 ? 'street level' : `${Math.round(Math.abs(z))} ft ${z < 0 ? 'down' : 'up'}`);
+// a ruler tick: depth below the street as a plain number, height above it with a plus ("30", "+30")
+export const levelTick = z => (z > 0.5 ? `+${Math.round(z)}` : `${Math.round(-z)}`);
 // "17 ft 2 in below street"
 export const levelLong = (z, fmt = ftIn) => (Math.abs(z) < 0.05 ? 'street level' : `${fmt(Math.abs(z))} ${side(z)} street`);
 // several heights as one phrase: "the street and 17.2, 36.2 ft below street"

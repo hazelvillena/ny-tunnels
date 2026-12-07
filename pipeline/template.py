@@ -1,0 +1,288 @@
+"""Draft a station layout from open data by template, for stations that need no hand drawing.
+
+    python3 pipeline/template.py <open complex id> <layout id>
+        writes pipeline/complexes/<layout id>.layout.json; build it like any layout:
+        python3 pipeline/build_complex.py <layout id> web/public/data/system.json web/public/data/complexes/<layout id>.json
+
+Inputs (all refreshed by pipeline/fetch): the stop in web/public/data/system.json (position, track bearing, depth),
+the complex in web/public/data/open/complexes/<id>.json (OpenStreetMap platform outlines and levels, MTA entrances,
+fare counts) and the car library. The template follows from the outlines:
+
+    one outline                     island platform, a track each side
+    two outlines on one level       side platforms, the tracks between them (as many as the gap holds)
+    two outlines on two levels      stacked: one level per direction, a track beside each platform
+    structure Elevated / Viaduct    the same, on a deck over the street with a station house below it
+
+Entrances (MTA points) closer than GROUP along the line share one landing and fare array, centred on them:
+a street-level station house where the entrance is one; else a mezzanine over the platforms (under the deck of an
+elevated line) where there is cover for one; else a fare room beside the top platform. Stacked levels are joined
+by stairs either side of the landing. Routes that pass within NEAR without stopping get an express track (no train).
+Stair runs follow the builder's steps (library/circulation.json). Everything the data does not give is estimated
+and says so; pipeline/test_template.py checks each template against what Wikipedia says of a real station.
+A station with more than one stop, or more than two outlines, needs a hand layout (pipeline/complexes/fulton.*).
+"""
+import json, math, os, sys
+import library, rules
+from build_complex import frame
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OPEN = os.path.join(HERE, "..", "web", "public", "data", "open")
+
+# estimated dimensions, ft: what a template assumes where no record gives a number
+SPACING = 13.0        # track centre to track centre (as drawn at Cortlandt St, R W)
+EDGE = 1.6            # platform edge to car side
+LEVEL_DROP = 18.0     # stacked levels: platform to platform (Nassau St J Z: 19)
+BOX_HEAD = 12.5       # platform to roof of a subway box
+MEZZ_OVER = 13.0      # subway: platform to mezzanine floor
+MEZZ_UNDER = 16.0     # elevated: station house floor to platform
+MEZZ_MIN = 14.0       # cover a mezzanine needs (9 ft headroom, roof, 3 ft of ground), or the street clearance under it (elevated)
+MEZZ_DEPTH = 36.0     # mezzanine length along the tracks
+STAIR_W = 6.0
+ENTRY = ("Stair", "Station House")  # MTA entrance types a template draws; elevators and easements need a hand layout
+GROUP = 160.0         # entrances closer than this along the line share one landing and fare array
+HOUSE = 30.0          # a street-level station house: width round its entrance
+HOUSE_HEAD = 12.0
+FARE_W = 16.0         # a fare room beside a shallow platform
+LANDING = 4.0         # clear floor between a landing and the next stair
+NEAR = 60.0           # a route passing this close without stopping runs on an express track here
+ROUND = 0.5
+
+
+def q(x):
+    return round(x / ROUND) * ROUND
+
+
+def overlap(a, b):
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+def bbox(pts):
+    us, vs = [p[0] for p in pts], [p[1] for p in pts]
+    return [q(min(us)), q(min(vs)), q(max(us)), q(max(vs))]
+
+
+def draft(open_id, lid):
+    cx = json.load(open(os.path.join(OPEN, "complexes", f"{open_id}.json")))
+    system = json.load(open(os.path.join(HERE, "..", "web", "public", "data", "system.json")))
+    stations = {s["id"]: s for s in system["stations"]}
+    stops = [stations[s["gtfs_stop_id"]] for s in cx["stops"] if s["gtfs_stop_id"] in stations]
+    if len(stops) != 1:
+        raise SystemExit(f"{cx['name']}: {len(stops)} stops; a transfer complex needs a hand layout")
+    st, mrn = stops[0], cx["stops"][0]["station_mrn"]
+    lib = library.load()
+    routes = [r for r in st["routes"] if r in lib["cars"]["routes"]]
+    if not routes:
+        raise SystemExit(f"{cx['name']}: no route of {st['routes']} in library/cars.json")
+    car = max((library.consist(lib, r) for r in routes), key=lambda c: c["len"] * c["cars"])
+    up = st["structure"].split(";")[0].strip() in rules.UP
+    to_uv = frame((st["x"], st["y"]), st["bearing"])
+    height = library.v(lib, "platform", f"height.{car['div']}")
+    canopy = library.typ(lib, "elevated", "steel_el")["dims"]["canopy_h"]
+    # stair runs as the builder steps them (web/src/station/stairs.js): 7 in risers, 11 in treads, a 5 ft landing
+    # every 14 risers (library/circulation.json)
+    rule = library.v(lib, "circulation", "stair.rule_1920")
+    rise, tread = rule["riser_in"] / 12, rule["tread_in"] / 12
+    per, landing = library.v(lib, "circulation", "stair.risers_per_run_max"), library.v(lib, "circulation", "stair.landing_min")
+    def stair_run(drop):
+        n = max(1, round(drop / rise))
+        return math.ceil(n * tread + (math.ceil(n / per) - 1) * landing + 0.49)
+    off = car["w"] / 2 + EDGE
+
+    # platforms from the OpenStreetMap outlines, levels from their level tags (higher first)
+    outlines = [p for p in cx.get("osm_platforms", []) if len(p.get("pts", [])) > 2]
+    if not outlines or len(outlines) > 2:
+        raise SystemExit(f"{cx['name']}: {len(outlines)} platform outlines; the templates take one or two")
+    levels = sorted({p.get("level", "0") for p in outlines}, key=lambda l: -float(l))
+    stacked = len(levels) == 2
+    shape = [[to_uv(x, y) for x, y, _ in ln] for r in system["routes"] if r["name"] in routes for ln in r["lines"]]
+    centre = min((p for ln in shape for p in ln), key=lambda p: abs(p[1]))[0] if shape else 0.0  # the line's u here
+    plats = []
+    for i, p in enumerate(sorted(outlines, key=lambda p: bbox([to_uv(x, y) for x, y in p["pts"]])[0])):
+        r = bbox([to_uv(x, y) for x, y in p["pts"]])
+        z = st["z"] - (LEVEL_DROP * levels.index(p.get("level", "0")) if stacked else 0) * (-1 if up else 1)
+        plats.append({"rect": r, "z": round(z, 2), "len": p["length_ft"]})
+    kind = "island" if len(plats) == 1 else "stacked" if stacked else "side"
+
+    # tracks: beside each platform on the side(s) facing the line; side platforms hold as many as the gap allows
+    tracks = []
+    def track(u, p, d):
+        tracks.append({"at": q(u), "range": [p["rect"][1], p["rect"][3]], "rail": round(p["z"] - height, 2), "dir": d})
+    if kind == "island":
+        p = plats[0]
+        track(p["rect"][0] - off, p, -1)
+        track(p["rect"][2] + off, p, 1)
+    elif kind == "side":
+        a, b = plats
+        n = max(2, round((b["rect"][0] - a["rect"][2] - 2 * off) / SPACING) + 1)
+        step = (b["rect"][0] - a["rect"][2] - 2 * off) / (n - 1)
+        for k in range(n):
+            track(a["rect"][2] + off + k * step, a, 1 if k == 0 else -1 if k == n - 1 else 0)
+    else:
+        # stacked: one direction per level; routes that pass without stopping get an express track beyond the local
+        express = rules.passing_routes(st, system, NEAR)
+        for k, p in enumerate(plats):
+            facing = 1 if (p["rect"][0] + p["rect"][2]) / 2 < centre else -1
+            u = p["rect"][2] + off if facing > 0 else p["rect"][0] - off
+            track(u, p, 1 - 2 * k)
+            if express:
+                track(u + facing * SPACING, p, 1 - 2 * k)
+                tracks[-1]["express"] = express
+    served = {0, len(tracks) - 1} if kind == "side" else {i for i, t in enumerate(tracks) if "express" not in t}
+
+    key = "".join(routes).lower()
+    color = next((r["color"] for r in system["routes"] if r["name"] == routes[0]), "#808183")
+    name = cx["stops"][0]["name"]
+    layout = {"island": "island platform", "side": "side platforms", "stacked": "stacked levels, one platform each"}[kind]
+    line = {"name": " ".join(st["routes"]), "routes": routes, "stop": st["id"], "street": name, "station": name,
+            "layout": f"{len(tracks)} tracks, {layout}{', elevated' if up else ''}", "color": color, "mrn": mrn,
+            "structure": "elevated" if up else "subway"}
+    src = {
+        "gtfs": {"id": "mta-gtfs", "class": "derived", "note": "Placed on the GTFS stop, aligned to its track"},
+        "osm": {"id": "osm-platforms", "class": "derived", "note": "Platform outline and level from OpenStreetMap"},
+        "est": {"id": "estimate", "class": "estimated", "note": "Drafted by template (pipeline/template.py); not checked against a drawing"},
+        "ent": {"id": "mta-entrances", "class": "sourced"},
+        "amen": {"id": "mta-amenities", "class": "derived"},
+    }
+
+    # boxes: one per level, round the platforms and tracks of that level
+    shells, rooms = [], []
+    for zi, z in enumerate(sorted({p["z"] for p in plats}, reverse=True)):
+        on = [p for p in plats if p["z"] == z]
+        ts = [t for t in tracks if t["rail"] == round(z - height, 2)]
+        us = [c for p in on for c in (p["rect"][0], p["rect"][2])] + [t["at"] + s * (car["w"] / 2 + 1.5) for t in ts for s in (-1, 1)]
+        vs = [c for p in on for c in (p["rect"][1], p["rect"][3])]
+        shells.append({"id": f"{key}-box{zi or ''}", "line": key, "rect": [q(min(us)), q(min(vs)), q(max(us)), q(max(vs))],
+                       "floor": round(z - height - 1.75, 2), "ceil": round(z + (canopy if up else BOX_HEAD), 2), "src": ["gtfs", "osm", "est"]})
+    for i, p in enumerate(plats):
+        edges = ["u0"] * any(t["at"] < p["rect"][0] and abs(t["rail"] - (p["z"] - height)) < 0.01 for t in tracks) + \
+                ["u1"] * any(t["at"] > p["rect"][2] and abs(t["rail"] - (p["z"] - height)) < 0.01 for t in tracks)
+        rooms.append({"id": f"{key}-p{i}", "name": f"{line['name']} platform" + (f" {i + 1}" if len(plats) > 1 else ""), "line": key,
+                      "kind": "platform", "rect": p["rect"], "z": p["z"], "edge": edges, "src": ["gtfs", "osm", "est"]})
+
+    # entrances, grouped by where they meet the line; each group lands in one place with its own fare array:
+    #   a station house entrance    a building at street level over the platforms (subway)
+    #   room over (or under) them   a mezzanine across the box, centred on the group
+    #   no room                     a fare room beside the top platform, at platform level
+    ents = [(i, e, *to_uv(*e["xy"])) for i, e in enumerate(e for e in cx.get("entrances", []) if e.get("xy") and e["type"] in ENTRY)]
+    rows = [[e["type"], e["lat"], e["lon"]] for _, e, _, _ in ents]
+    groups = []
+    for x in sorted(ents, key=lambda x: x[3]):
+        if groups and x[3] - groups[-1][-1][3] <= GROUP:
+            groups[-1].append(x)
+        else:
+            groups.append([x])
+    top_z = (max if not up else min)(p["z"] for p in plats)
+    tops = [r for r in rooms if r["kind"] == "platform" and r["z"] == top_z]
+    lows = [r for r in rooms if r["kind"] == "platform" and r["z"] != top_z]
+    mz_z = round(top_z + (MEZZ_UNDER * -1 if up else MEZZ_OVER), 2)
+    has_mz = mz_z >= MEZZ_MIN if up else mz_z <= -MEZZ_MIN
+    box = [min(s["rect"][0] for s in shells), min(s["rect"][1] for s in shells), max(s["rect"][2] for s in shells), max(s["rect"][3] for s in shells)]
+    fare = cx.get("fare", {}).get("by_station", {}).get(mrn, {})
+    landings = []   # (room, paid side: +1/-1 along v or along u, axis of the fare line)
+
+    def stair(id_, name, axis, at, d, across, z_at, z_end, src):
+        """A stair leaving the line axis = at (at height z_at) and running d (+1/-1) along axis until it reaches z_end."""
+        run = stair_run(abs(z_end - z_at))
+        lo, hi = sorted((at, at + d * run))
+        a, b = across - STAIR_W / 2, across + STAIR_W / 2
+        rect = [q(lo), q(a), q(hi), q(b)] if axis == "u" else [q(a), q(lo), q(b), q(hi)]
+        z0, z1 = (z_at, z_end) if d > 0 else (z_end, z_at)
+        return {"id": id_, "name": name, "line": key, "kind": "stair", "rect": rect, "ramp": {"axis": axis, "z0": z0, "z1": z1}, "src": src}
+
+    def street_stairs(land, es, unpaid):
+        """Each entrance's stair from the street to land: along u when the entrance is beside it, else along v,
+        its foot on the unpaid part of land's edge nearest the entrance."""
+        r = land["rect"]
+        for i, e, u, v in es:
+            if e["type"] == "Station House" and land["z"] == 0:
+                land["entrance"] = i
+                continue
+            name = f"Street stair {i + 1}"
+            if u < r[0] or u > r[2]:
+                s = 1 if u > r[2] else -1
+                lo, hi = (r[1], (r[1] + r[3]) / 2) if unpaid < 0 else ((r[1] + r[3]) / 2, r[3])
+                across = min(max(v, lo + STAIR_W / 2), hi - STAIR_W / 2)
+                rooms.append({**stair(f"e{i}", name, "u", r[2] if s > 0 else r[0], s, across, land["z"], 0, ["ent", "est"]), "entrance": i})
+            else:
+                across = min(max(u, r[0] + STAIR_W / 2), r[2] - STAIR_W / 2)
+                rooms.append({**stair(f"e{i}", name, "v", r[3] if unpaid > 0 else r[1], unpaid, across, land["z"], 0, ["ent", "est"]), "entrance": i})
+
+    for g, es in enumerate(groups):
+        tag = ("s", "n")[g] if len(groups) == 2 else str(g + 1) if len(groups) > 2 else ""
+        side = {"s": "South", "n": "North"}.get(tag, f"Entrance {tag}" if tag else "")
+        v_mid = sum(v for *_, v in es) / len(es)
+        v_c = min(max(v_mid, box[1] + MEZZ_DEPTH / 2), box[3] - MEZZ_DEPTH / 2)
+        # the paid side faces the platforms' longer run from here, unless the entrances sit off that end
+        d = 1 if v_mid < v_c - 1 else -1 if v_mid > v_c + 1 else (1 if v_c < (box[1] + box[3]) / 2 else -1)
+        house = not up and any(e["type"] == "Station House" for _, e, *_ in es)
+        if house or has_mz:
+            z = 0 if house else mz_z
+            us = [u for _, _, u, _ in es] if house else []
+            rect = [q(min([box[0]] + [u - HOUSE / 2 for u in us])), q(v_c - MEZZ_DEPTH / 2), q(max([box[2]] + [u + HOUSE / 2 for u in us])), q(v_c + MEZZ_DEPTH / 2)]
+            land = {"id": f"{key}-{'house' if house else 'mz'}{tag}", "name": " ".join(filter(None, (side, "station house" if house else "mezzanine"))).capitalize(),
+                    "line": key, "kind": "mezzanine", "rect": rect, "z": z, "ceil": HOUSE_HEAD if house else 9, "shell": True, "src": ["est"]}
+            rooms.append(land)
+            landings.append((land, d, "u", es))
+            for j, p in enumerate(tops):
+                cu = (p["rect"][0] + p["rect"][2]) / 2
+                rooms.append(stair(f"{land['id']}-st{j}", f"Stair {'up' if up else 'down'} to {p['name']}", "v",
+                                   rect[3] if d > 0 else rect[1], d, cu, z, p["z"], ["est"]))
+            street_stairs(land, es, -d)
+        else:
+            # a fare room beside each top platform, on its side away from the tracks (or past its end for an island)
+            for j, p in enumerate(tops):
+                pr = p["rect"]
+                tracks_lo = "u0" in p["edge"]
+                if p["edge"] == ["u0", "u1"] or not p["edge"]:
+                    lo_v = v_c < (pr[1] + pr[3]) / 2
+                    rect = [pr[0], q(pr[1] - MEZZ_DEPTH) if lo_v else pr[3], pr[2], pr[1] if lo_v else q(pr[3] + MEZZ_DEPTH)]
+                    fl = ("u", 1 if lo_v else -1)
+                else:
+                    rect = [pr[2], q(v_c - MEZZ_DEPTH / 2), q(pr[2] + FARE_W), q(v_c + MEZZ_DEPTH / 2)] if tracks_lo else \
+                           [q(pr[0] - FARE_W), q(v_c - MEZZ_DEPTH / 2), pr[0], q(v_c + MEZZ_DEPTH / 2)]
+                    fl = ("v", -1 if tracks_lo else 1)
+                mine = [x for x in es if len(tops) == 1 or (x[2] > (pr[0] + pr[2]) / 2) == tracks_lo]
+                land = {"id": f"{key}-fare{tag}{j if len(tops) > 1 else ''}", "name": " ".join(filter(None, (side, "fare control"))).capitalize(),
+                        "line": key, "kind": "mezzanine", "rect": rect, "z": p["z"], "ceil": 9, "shell": True, "src": ["est"]}
+                rooms.append(land)
+                landings.append((land, fl[1], fl[0], mine))
+                street_stairs(land, mine, -fl[1] if fl[0] == "u" else 1 if v_mid >= v_c else -1)
+        # stacked: stairs from the top level to each level below, either side of the landing (and clear of its own stairs)
+        clear = MEZZ_DEPTH / 2 + LANDING + (stair_run(abs((0 if house else mz_z) - top_z)) if has_mz or house else 0)
+        for j, p in enumerate(lows):
+            t = next(t for t in tops if overlap(t["rect"], p["rect"]))
+            lo, hi = max(t["rect"][0], p["rect"][0]), min(t["rect"][2], p["rect"][2])
+            for k, dd in enumerate((-1, 1)):
+                rooms.append(stair(f"{key}-lv{tag}{j}{k}", f"Stair to {p['name']}", "v", v_c + dd * clear, dd, (lo + hi) / 2, top_z, p["z"], ["est"]))
+    # fare arrays: turnstiles shared out over the landings; the line runs across each landing at its middle
+    n_turn = fare.get("turnstile") or 2 * len(landings)
+    for k, (land, paid, axis, es) in enumerate(landings):
+        r = land["rect"]
+        turn = max(1, n_turn // len(landings) + (k < n_turn % len(landings)))
+        at, frm = (q((r[1] + r[3]) / 2), r[0] + 1) if axis == "u" else (r[0] + 1 if paid < 0 else r[2] - 1, r[1] + 1)
+        land["fare"] = [{"axis": axis, "at": at, "from": q(frm), "cls": "derived", "src": ["mta-amenities"],
+                         "why": f"The MTA amenities record counts {fare.get('turnstile', 'no')} turnstiles at this station; drawn {turn} here "
+                                "(split and position estimated)", "devices": [["turnstile", turn], ["emergency_gate", 1]]}]
+    street = [box[0] - 200, box[1] - 200, box[2] + 200, box[3] + 200]
+    rooms.insert(0, {"id": "street", "name": "Street level", "kind": "street", "rect": [q(c) for c in street], "z": 0, "src": ["gtfs"]})
+    return {
+        "_note": f"Drafted by pipeline/template.py from open complex {open_id} ({kind}{', elevated' if up else ''}); edit by hand only to art-direct",
+        "id": lid, "name": name, "blurb": f"{' '.join(st['routes'])} · {st['line']} line, {st['structure'].lower()}. Drafted from open data: "
+        "OpenStreetMap platforms, MTA entrances and fare counts.",
+        "anchor_stop": st["id"], "bearing_deg": st["bearing"],
+        "frame_note": f"v runs along the track (bearing {st['bearing']}). Origin: GTFS stop {st['id']}. Feet.",
+        "streets": [], "lines": {key: line}, "src": src, "shells": shells,
+        "floors": {"default": "concrete"}, "rooms": rooms,
+        "tracks": [{"id": f"{key}-t{i}", "line": key, "axis": "v", **t, **({} if i in served else {"through": True})} for i, t in enumerate(tracks)],
+        "equipment": [], "entrances": {"url": "https://data.ny.gov/d/i9wp-a4ja", "retrieved": cx.get("_fetched", ""), "rows": rows},
+        "view": {"short": name},
+    }
+
+
+if __name__ == "__main__":
+    oid, lid = sys.argv[1:3]
+    lay = draft(oid, lid)
+    out = os.path.join(HERE, "complexes", f"{lid}.layout.json")
+    json.dump(lay, open(out, "w"), indent=1, ensure_ascii=False)
+    open(out, "a").write("\n")
+    print(f"wrote {out}: {len(lay['rooms'])} rooms, {len(lay['tracks'])} tracks, {len(lay['shells'])} boxes")

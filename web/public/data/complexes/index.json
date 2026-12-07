@@ -1,6 +1,46 @@
 {
  "complexes": [
   {
+   "id": "77-st-r",
+   "name": "77 St",
+   "short": "77 St",
+   "file": "77-st-r.json",
+   "anchor_stop": "R43",
+   "stops": [
+    "R43"
+   ]
+  },
+  {
+   "id": "grant-av-a",
+   "name": "Grant Av",
+   "short": "Grant Av",
+   "file": "grant-av-a.json",
+   "anchor_stop": "A57",
+   "stops": [
+    "A57"
+   ]
+  },
+  {
+   "id": "kingston-av-3",
+   "name": "Kingston Av",
+   "short": "Kingston Av",
+   "file": "kingston-av-3.json",
+   "anchor_stop": "249",
+   "stops": [
+    "249"
+   ]
+  },
+  {
+   "id": "gates-av-jz",
+   "name": "Gates Av",
+   "short": "Gates Av",
+   "file": "gates-av-jz.json",
+   "anchor_stop": "J30",
+   "stops": [
+    "J30"
+   ]
+  },
+  {
    "id": "fulton",
    "name": "Fulton St and World Trade Center",
    "short": "Fulton St",
