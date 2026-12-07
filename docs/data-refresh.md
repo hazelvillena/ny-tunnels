@@ -115,7 +115,7 @@ What was checked, and what it means for drawing every station.
 
 **Builds are fast.** `build_system.py` rebuilds all 496 stops and 24 routes in under 2 s. `normalize.py` joins all 445 complexes in 2 s. Its loops are per stop and per point, with a grid lookup where it matters, so neither is near a limit.
 
-**The build reproduces what is live.** Re-running `build_system.py` on fresh data gives the same routes, land and stations as the committed `system.json`, apart from real MTA changes since it was built (new ADA stations, route changes at a few stops, a moved Rockaway stop). `build_complex.py fulton` reproduces `fulton.json` byte for byte. The app's 58 tests pass on the refreshed `system.json`.
+**The build reproduces what is live.** Re-running `build_system.py` on fresh data gives the same routes, land and stations as the committed `system.json`, apart from real MTA changes since it was built (new ADA stations, route changes at a few stops, a moved Rockaway stop). `build_complex.py fulton` reproduces `fulton.json` byte for byte. The app's tests pass on the refreshed `system.json`.
 
 **The app loads per complex.** The city needs `system.json` (390 KB) and at most `open/index.json` (120 KB). A complex's detail is one 2–45 KB file, fetched when you open it. Nothing loads all 445.
 

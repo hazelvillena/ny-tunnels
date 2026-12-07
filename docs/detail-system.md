@@ -43,7 +43,8 @@ Close up (2.4 px per ft and more), the real car with its route lit in the side a
 
 Every lint runs on every complex in the registry (`web/test/complexes.js`), and on a batch of drafts with `NYT_COMPLEXES`.
 
-- `test/detail.test.js`: platforms and tracks in their boxes; every stair and escalator opens what it passes; every stair changes level in true 7 in / 11 in steps; no two stairs share floor space; level boarding by car class; no room side opens onto nothing; every room reachable from the street.
+- `test/detail.test.js`: platforms and tracks in their boxes; every stair and escalator opens what it passes; every stair changes level in true 7 in / 11 in steps; no two stairs share floor space; level boarding by car class; no room side opens onto nothing; every room reachable from the street; a section along a platform looks toward its trains.
 - `test/geometry.test.js`: builds the station and checks no fitting overlaps another or stands in a stair opening.
-- `tools/golden.mjs`: per complex, overview, a close-up per line, cut, section, plan, walk, phone and tablet; plus map and network. Trains are berthed and the feed is off, so runs repeat; a view fails when over 1% of its pixels move. `--approve` writes `docs/golden/`.
+- `pipeline/test_template.py`: each template against a real station, and every layout against its station file's platforms and tracks.
+- `tools/golden.mjs`: per complex, overview, a close-up per line, cut, section, plan, walk, and (hand-drawn complexes only) phone and tablet; plus map and network. Trains are berthed and the feed is off, so runs repeat; a view fails when over 1% of its pixels move. `--complex` limits it to a batch; `--approve` writes `docs/golden/<complex>/`.
 - `tools/people-sheet.mjs`: preview sheet of the people.

@@ -12,14 +12,14 @@
 ```
 GitHub Action ─► data_raw/ ─► pipeline/fetch/normalize ─► web/public/data/open/   (one record per MTA complex)
  (MTA, OSM,                   pipeline/build_system    ─► system.json             (every route and stop, depth)
-  NYC, Wikipedia)             pipeline/template        ─► complexes/<id>.layout.json  (a draft, from open/)
+  NYC, Wikipedia)             pipeline/template, batch ─► complexes/<id>.layout.json  (a draft, from open/)
                               pipeline/build_complex   ─► complexes/<id>.json + index.json (the registry)
-library/ (typology, sources, standards) ──────────────┘
+library/ (typology, sources, standards, stations/) ───┘
 ```
 
 `pipeline/rules.py` holds the rules that derive geometry from open data (depth from escalator and elevator rises, which
-track a train runs on, platform length, express tracks). `pipeline/template.py` drafts a layout by station family; a
-transfer complex is laid out by hand (`pipeline/complexes/fulton.layout.json`). [Scaling up](scaling-up.md) has the steps.
+track a train runs on, platform length, express tracks). `pipeline/template.py` drafts a layout by station family, following
+the station's sourced facts in `library/stations/<id>.json` where there are any; a transfer complex is laid out by hand (`pipeline/complexes/fulton.layout.json`). [Scaling up](scaling-up.md) has the steps.
 
 ## Station spec
 
@@ -60,7 +60,7 @@ depth range) so a sparse spec still draws.
 
 | Run | Checks |
 |---|---|
-| `python3 -m unittest discover -s pipeline` (and `-s pipeline/fetch`) | rules, templates against real stations; open-data normalising |
+| `python3 -m unittest discover -s pipeline` (and `-s pipeline/fetch`) | rules, templates against real stations and station files, the registry; open-data normalising |
 | `python3 pipeline/library.py` | every type sourced, every source exists |
 | `cd web && npm test` | nav, data, placement; every lint on every registered complex (`test/complexes.js`) |
 | `node web/tools/golden.mjs` | the standard views of every complex, against `docs/golden/` |

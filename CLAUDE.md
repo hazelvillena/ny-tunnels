@@ -8,6 +8,8 @@ Standing rules for anyone (person or agent) changing this repo. The why is in `d
   cars, standards, sources) or come from a rule in `pipeline/rules.py` with its note. Code draws; data decides.
 - **Every object says how it is known**: sourced, derived, estimated or artistic, with its refs.
 - **Fix the rule, not the station.** A wrong draft means a template or rule is wrong for every station like it.
+- **Sourced facts beat rules.** A drafted station joins the app with its station file (`library/stations/<id>.json`:
+  platforms and tracks from its Wikipedia infobox), in reviewed batches, busiest first (`docs/scaling-up.md`).
 - **One check per lesson.** A bug found by eye gets the lint that would have caught it, run on every complex.
 - **Succinct and DRY.** Short docs, short code, one source of truth per fact. No filler.
 - **Original art only.** No copied sprites, logos or station art; reference photos are linked, never traced.

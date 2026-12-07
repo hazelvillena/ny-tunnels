@@ -14,7 +14,7 @@ Depth exaggeration eases from ×15 (city) to ×1 (room). A breadcrumb shows wher
 
 ## Landing
 
-The map stays quiet: borough names, full-colour lines and a red ring on each drawn complex. Hover (or focus, or a first tap on phones) opens a preview card after 120 ms: a drawing, the route bullets, stations, depth and a Go down button. The card stays while the pointer is on it and closes 260 ms after you leave. Clicking the ring or the button flies you down.
+The map stays quiet: borough names, full-colour lines and a red ring on the complex the page draws (Fulton St unless the address names another). Any other drawn station's card, on the map or in Network, has Open the drawing. Hover (or focus, or a first tap on phones) opens a preview card after 120 ms: a drawing, the route bullets, stations, depth and a Go down button. The card stays while the pointer is on it and closes 260 ms after you leave. Clicking the ring or the button flies you down.
 
 Long moves fly like a map (van Wijk and Nuij's zoom-pan path, as in d3.interpolateZoom): out a little, across, then in, so you never lose your place. The land veil fades as you sink toward the complex.
 
