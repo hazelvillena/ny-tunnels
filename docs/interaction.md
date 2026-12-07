@@ -31,7 +31,7 @@ A vertical cut slider (Axon and Plan) clips the model at any height from the top
 
 Zoom into the paper between stations and a button offers the way back to the station.
 
-Click anything to open its card: facts, sources, and actions (walk here, cut a section, plan this level). The card moves to the other side of the screen when it would cover what you clicked. A short tour runs on first visit; each step sits beside the control it explains.
+Click anything (a person too) to outline it in red and open its card: facts, sources, and actions (walk here, cut a section, plan this level). The card is a callout beside what you clicked, its pointer on it, and follows it as the view or the person moves; on a phone it is a sheet at the bottom that moves to the top when it would cover it. A short tour runs on first visit; each step sits beside the control it explains.
 
 Section offers the streets that cross the station; a station with none (most drafts) gets a cut along its longest platform and one across the line.
 

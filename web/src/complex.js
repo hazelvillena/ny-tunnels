@@ -394,7 +394,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     if (!r) return null;
     // keep a step inside the room's edge so you land on the floor, not in a wall
     const u = THREE.MathUtils.clamp(p.x, r.rect[0] + 1, r.rect[2] - 1), v = THREE.MathUtils.clamp(-p.z, r.rect[1] + 1, r.rect[3] - 1);
-    return { u, v, room: r.id };
+    return { u, v, room: r.id, at: p };
   }
   function teleportTo(to) {
     me.teleport(to.u, to.v, to.room); Object.assign(prev, { u: to.u, v: to.v, z: me.state.z });
@@ -463,7 +463,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     pinned = levelRoomOf(selected);
     if (!item && part?.id && cx.parts.rooms.has(part.id)) item = { object: cx.floors.find(f => f.userData.room === part.id) };
     if (selected && !item?.object) { selected.selected = true; selected.ink.color.set(ACCENT); selected.thin.color.set(ACCENT); }
-    highlight?.(selected ? item : null);
+    highlight?.(selected || item?.object ? item : null);
   }
   function boxOf(part) { return new THREE.Box3().setFromObject(part.group); }
   function applyClip() {

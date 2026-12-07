@@ -38,7 +38,10 @@ export function createStationUI(fx, { refLinks, onView }) {
 
   // detail panel
   const panel = $('detail');
-  // `at` {x, y}: where the pick was on screen; the panel moves to the other side rather than cover it
+  // `at` () => {x, y} | null: the picked spot on screen. The card is a callout beside it, its pointer on it, following
+  // it while open; on a phone it is a sheet at the bottom that moves to the top when it would cover the spot
+  const PHONE = matchMedia('(max-width:700px)');
+  let anchor = null;
   function open(d, at = null) {
     const facts = d.facts.filter(([, v]) => v !== d.title).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join(''); // the title already names it
     const refs = d.refs.length ? `<div class="refs"><span>Sources</span> ${refLinks(d.refs)}</div>` : '';
@@ -46,13 +49,15 @@ export function createStationUI(fx, { refLinks, onView }) {
     const land = d.room || (d.part?.rooms || []).map(id => fx.nav.byId.get(id)).find(r => r?.kind === 'platform');
     const tp = d.spot || land ? '<button data-act="walk">Teleport here</button>' : '';
     const acts = tp || d.room ? `<div class="acts">${tp}${d.room ? `<button data-act="secv">Section across</button><button data-act="secu">Section along</button>${d.room.ramp ? '' : '<button data-act="plan">Plan of this level</button>'}` : ''}</div>` : '';
-    panel.innerHTML = `<button class="x" aria-label="Close">×</button>
+    panel.innerHTML = `<div class="in"><button class="x" aria-label="Close">×</button>
       ${d.line?.routes?.length ? `<div class="bul">${d.line.routes.map(r => `<span class="chip" style="background:${esc(d.line.color)}">${esc(r)}</span>`).join('')}</div>` : ''}
       <h3>${esc(d.title)}</h3><span class="cls ${esc(d.cls)}">${classLabel(d.cls)}</span>
-      ${d.text ? `<p>${esc(d.text)}</p>` : ''}${facts ? `<dl>${facts}</dl>` : ''}${refs}${acts}`;
-    panel.hidden = false; panel.classList.remove('flip');
-    const r = panel.getBoundingClientRect(), M = 24;
-    if (at && at.x > r.left - M && at.x < r.right + M && at.y > r.top - M && at.y < r.bottom + M) panel.classList.add('flip');
+      ${d.text ? `<p>${esc(d.text)}</p>` : ''}${facts ? `<dl>${facts}</dl>` : ''}${refs}${acts}</div>`;
+    panel.hidden = false; panel.classList.remove('flip', 'callout'); panel.style.left = panel.style.top = '';
+    anchor = at;
+    const p = at?.();
+    if (PHONE.matches) { const r = panel.getBoundingClientRect(); if (p && p.y > r.top - 24) panel.classList.add('flip'); }
+    else follow();
     panel.querySelector('.x').onclick = close;
     panel.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
       const a = b.dataset.act;
@@ -68,7 +73,17 @@ export function createStationUI(fx, { refLinks, onView }) {
       close();
     });
   }
-  function close() { panel.hidden = true; fx.select(null); }
+  function follow() {
+    if (panel.hidden || !anchor || PHONE.matches) return;
+    const p = anchor(), G = 18, M = 12, clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+    panel.classList.add('callout'); panel.classList.toggle('off', !p);
+    if (!p) return;
+    const { width: w, height: h } = panel.getBoundingClientRect(), right = p.x + G + w <= innerWidth - M;
+    const top = clamp(p.y - 36, M, innerHeight - h - M);
+    panel.style.left = `${clamp(right ? p.x + G : p.x - G - w, M, innerWidth - w - M)}px`; panel.style.top = `${top}px`;
+    panel.classList.toggle('tail-r', !right); panel.style.setProperty('--ty', `${clamp(p.y - top, 14, h - 14)}px`);
+  }
+  function close() { panel.hidden = true; anchor = null; fx.select(null); }
 
   // hover tooltip
   const tip = $('tip');
@@ -124,5 +139,5 @@ export function createStationUI(fx, { refLinks, onView }) {
     };
     show();
   }
-  return { showView, open, close, hover, onboard };
+  return { showView, open, close, follow, hover, onboard };
 }

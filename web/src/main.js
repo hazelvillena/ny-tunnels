@@ -200,6 +200,15 @@ let labelsOn = true;
 // ---------- picking: stations (city), elements + walking (chunk) ----------
 const ray = new THREE.Raycaster();
 // first hit that isn't cut away by the section or level planes
+// where the card points: the picked spot on screen, followed as the view or a person moves; null when off screen
+function anchorOf(h, spot) {
+  const o = h?.object, local = !o ? null : o.userData.person ? new THREE.Vector3(0, 0.7, 0) : o.worldToLocal(h.point.clone());
+  return () => {
+    if (o) for (let q = o; q; q = q.parent) if (!q.visible) return null;
+    const s = (o ? o.localToWorld(local.clone()) : fx.root.localToWorld(spot.at.clone())).project(camera), b = renderer.domElement.getBoundingClientRect();
+    return Math.abs(s.x) > 1 || Math.abs(s.y) > 1 ? null : { x: b.left + (s.x + 1) / 2 * b.width, y: b.top + (1 - s.y) / 2 * b.height };
+  };
+}
 function pick(r) {
   const kept = h => [...renderer.clippingPlanes, ...([].concat(h.object.material)[0].clippingPlanes || [])].every(p => p.distanceToPoint(h.point) >= -0.5);
   return r.intersectObjects(fx.pickables(), false).find(kept);
@@ -240,7 +249,7 @@ renderer.domElement.addEventListener('pointerup', e => {
     if (mode === 'station' && !h?.object.userData.person && fx.click(ray, e.shiftKey)) { ui.close(); return; }
     if (mode === 'station') {
       const spot = fx.floorAt(ray);
-      if (h || spot) { const d = h ? fx.describe(h.object) : fx.describe({ userData: { room: spot.room } }); d.spot = spot; fx.select(d.part, h && { object: h.object, instance: h.instanceId }); ui.open(d, { x: e.clientX, y: e.clientY }); } else ui.close();
+      if (h || spot) { const d = h ? fx.describe(h.object) : fx.describe({ userData: { room: spot.room } }); d.spot = spot; fx.select(d.part, h && { object: h.object, instance: h.instanceId }); ui.open(d, anchorOf(h, spot)); } else ui.close();
       return;
     }
     if (h) { cards.infoCard(h.object.userData.info); return; }
@@ -379,6 +388,7 @@ function frame(now) {
   halftone.render(scene, camera, mode === 'station' && chunk.visible); // in a station, dots only on earth
   if (chunk.visible) outline.render(scene, camera, 1, stage.clientHeight / sp);
   labelRenderer.render(scene, camera);
+  if (mode === 'station') ui.follow();
   for (const b of bubbles) b.o.element.style.zIndex = BUBBLE_Z; // the label renderer depth-sorts; speech always on top
   requestAnimationFrame(frame);
 }

@@ -95,6 +95,14 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c' } 
     renderer.setRenderTarget(selRT); renderer.setClearColor(0x000000, 0); renderer.clear();
     edgeMat.uniforms.selW.value = vis ? 3 * renderer.getPixelRatio() : 0;
     if (!vis) return;
+    // a pixel person: its own white silhouette (people/sprites.js), still facing the camera
+    if (o.isSprite && o.userData.occluder) {
+      const m = o.material, occ = o.userData.occluder, c = occ.color.clone(), solid = o.userData.solid.value;
+      o.material = occ; occ.color.set('#ffffff'); o.userData.solid.value = 1;
+      const layers = camera.layers.mask; camera.layers.enableAll(); renderer.render(o, camera); camera.layers.mask = layers;
+      o.material = m; occ.color.copy(c); o.userData.solid.value = solid;
+      return;
+    }
     proxy.geometry = o.geometry; proxy.matrixAutoUpdate = false; proxy.matrix.copy(o.matrixWorld);
     if (o.isInstancedMesh && sel.instance != null) { o.getMatrixAt(sel.instance, IM); proxy.matrix.multiply(IM); }
     proxy.matrixWorld.copy(proxy.matrix);
