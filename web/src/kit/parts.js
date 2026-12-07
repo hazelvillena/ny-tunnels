@@ -2,7 +2,7 @@
 // Units: feet. Spec frame (u, v, z); a run axis 'u' or 'v' says which way a linear part runs.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { V, shaded, solid, solidMat, boxGeo, extrude, bar } from './geom.js';
+import { V, shaded, solid, solidMat, boxGeo, extrude, bar, SEAT } from './geom.js';
 import { stairPlan } from '../station/stairs.js';
 import { P } from '../ink.js';
 
@@ -114,7 +114,7 @@ export function stair(r, color, { rail_h: RH, post_max, centre_rail_over }) {
   const S = s => up ? s : len - s; // run position measured from the low end
   // profile from the low end: (s, z). The flat ends sit SEAT under the floors they meet: the floor owns the walking
   // surface, so no two faces share a plane (coplanar faces z-fight into a scratchy hatch in the outline pass)
-  const SEAT = 0.05, top = [[0, zLow - SEAT]];
+  const top = [[0, zLow - SEAT]];
   for (const st of plan.steps) { const zt = zLow + st.k * rise; top.push([st.a, top.at(-1)[1]], [st.a, zt], [st.b, zt]); }
   top.push([len, zLow + H]);
   const T = 0.75, pts = [...top, [len, zLow + H - T], [plan.steps[0].a + 1, zLow - T + 0.2], [0, zLow - T]];

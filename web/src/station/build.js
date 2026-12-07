@@ -20,11 +20,8 @@ import { columnSign, elevator, entranceMarker, fareArray, wallPanel, MARINE_GRIL
 const ART = { 'marine-grill': MARINE_GRILL };
 import { columns, columnDepth, track, invert, cars, platformEdge, tunnelBox, bench, bin, stair as kitStair, escalator as kitEscalator, guard, threeSides } from '../kit/parts.js';
 
-// Three-tone faces, lit from above-left like the reference: tops keep their colour, sides lean toward a
-// lavender shade (reference 2) and darken a step. [brightness, lavender mix] for +x -x +y -y +z -z.
-const SHADE = [[0.86, 0.3], [0.86, 0.3], [1.0, 0], [0.7, 0.4], [0.94, 0.16], [0.94, 0.16]];
-const LAV = new THREE.Color('#8f87b5');
-const V = (u, v, z) => new THREE.Vector3(u, z, -v);
+// three-tone faces and the spec frame from the kit (kit/geom.js)
+import { LAV, SEAT, SHADE, V } from '../kit/geom.js';
 const shadeOf = n => n.x > 0.5 ? SHADE[0] : n.x < -0.5 ? SHADE[1] : n.y > 0.5 ? SHADE[2] : n.y < -0.5 ? SHADE[3] : n.z > 0.5 ? SHADE[4] : SHADE[5];
 const tmpC = new THREE.Color();
 
@@ -135,7 +132,7 @@ export class Part {
       const ghost = a <= 0.01 && line > 0.01 && o.children.some(c => c.isLineSegments2);
       for (const mt of [].concat(o.material)) { mt.opacity = a; mt.transparent = true; mt.depthWrite = a > 0.95; mt.colorWrite = !ghost; }
       o.visible = (a > 0.01 || ghost) && lodOk(o);
-      if (a > 0.6) o.layers.enable(1); else o.layers.disable(1);
+      if (a > 0.6 && !o.userData.poche) o.layers.enable(1); else o.layers.disable(1); // poché stays out of the outline pass
     });
   }
 }
@@ -372,7 +369,8 @@ export function buildComplex(spec, nav) {
     const part = new Part(r.id, infoFrom(r.name, [r.note, recordText(r.record), r.kind === 'street' ? '' : r.ramp ? `From ${Math.max(r.ramp.z0, r.ramp.z1) ? ftIn(-Math.max(r.ramp.z0, r.ramp.z1)) : 'the street'} to ${ftIn(-Math.min(r.ramp.z0, r.ramp.z1))} below street` : `Floor ${ftIn(-r.z)} below street`].filter(Boolean).join('. ') + '.', r.src));
     if (r.ramp) stairs(spec, part, r, r.kind === 'escalator' ? P.steelDark : P.concrete);
     else {
-      const depth = r.kind === 'platform' ? (r.z - ((shellOf(r)?.floor ?? r.z - 4.5))) : 1.5;
+      // a platform is solid down to the trackbed and sits SEAT above it
+      const depth = r.kind === 'platform' ? (r.z - ((shellOf(r)?.floor ?? r.z - 4.5)) - SEAT) : 1.5;
       const cut = r.holes.filter(h => { const st = rooms.find(x => x.ramp && x.rect === h); return !st || Math.abs(Math.min(st.ramp.z0, st.ramp.z1) - r.z) > 1; });
       const f = part.mesh(slab(r.rect, cut, r.z, depth, TEX[typeOf(spec, 'floor', r.floor).look], P.concrete), 'ink', 30);
       f.userData.room = r.id; floors.push(f);

@@ -46,6 +46,16 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     if (!sets.has(key)) sets.set(key, [...own, cutAt(lift)]);
     for (const m of [o.material, o.userData.occluder].flat()) if (m) m.clippingPlanes = sets.get(key);
   });
+  // poché: wherever a cut opens a solid, you look at its inside faces; each solid carries a twin that draws only those,
+  // flat ink, clipped like it and offset like its faces, so everything cut reads as one even black fill
+  const solids = [];
+  root.traverse(o => { if (o.isMesh && !o.isLineSegments2 && !o.isSprite && !o.userData.poche) solids.push(o); });
+  for (const o of solids) {
+    const mat = new THREE.MeshBasicMaterial({ color: T.ink, side: THREE.BackSide, transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, clippingPlanes: [].concat(o.material)[0].clippingPlanes });
+    const twin = o.isInstancedMesh ? Object.assign(new THREE.InstancedMesh(o.geometry, mat, o.count), { instanceMatrix: o.instanceMatrix }) : new THREE.Mesh(o.geometry, mat);
+    Object.assign(twin.userData, { poche: true, cls: o.userData.cls, alpha: o.userData.alpha }); twin.raycast = () => {}; twin.frustumCulled = o.frustumCulled;
+    o.add(twin);
+  }
   const toWorld = (u, v, z) => root.localToWorld(V(u, v, z));
   const VIEW = spec.view, START = VIEW.start;
   const me = createMover(nav, START);

@@ -16,7 +16,7 @@ Tokens live in `web/src/styles/tokens.css` (ADR 0012).
 
 Line colours are the MTA's own, at full strength: on the map they draw above the land veil, and in a station each box's wall caps carry its route colour with the track bed tinted toward it.
 
-Section cuts are black poché, the drafting convention. Side faces lean toward a soft lavender shade, a step darker than tops.
+Every cut is black poché, the drafting convention: the level cut and the section alike fill whatever they slice with one even ink, because each solid draws its own inside faces in ink (complex.js). Side faces lean toward a soft lavender shade, a step darker than tops.
 
 Type runs 11.5–15 px on desktop. Controls are 36 px high, 44 px on touch screens (`--hit`).
 

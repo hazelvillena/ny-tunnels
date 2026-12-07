@@ -8,6 +8,8 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 export const SHADE = [[0.86, 0.3], [0.86, 0.3], [1.0, 0], [0.7, 0.4], [0.94, 0.16], [0.94, 0.16]];
 export const LAV = new THREE.Color('#8f87b5');
 export const V = (u, v, z) => new THREE.Vector3(u, z, -v);
+// ft: how far a solid sits off the one it rests on, so no two faces share a plane (coplanar faces fight in every pass)
+export const SEAT = 0.05;
 export const ISO = new THREE.Vector3(1, 1, 1); // true isometric: 35.26° down, 45° to the station grid
 const tmp = new THREE.Color(), n = new THREE.Vector3();
 export function toneFor(nx, ny, nz) {
