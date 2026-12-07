@@ -25,10 +25,22 @@ const ID_FRAG = `uniform float uId;
     if (n.z < 0.0) o = (1.0 - abs(o.yx)) * vec2(o.x >= 0.0 ? 1.0 : -1.0, o.y >= 0.0 ? 1.0 : -1.0);
     gl_FragColor = vec4(mod(uId, 256.0) / 255.0, floor(uId / 256.0) / 255.0, o * 0.5 + 0.5);
   }`;
-const EDGE_FRAG = `uniform sampler2D tId, tDepth; uniform vec2 texel; uniform float w, step, detail; uniform vec3 ink; varying vec2 vUv;
+const EDGE_FRAG = `uniform sampler2D tId, tDepth, tSel; uniform vec2 texel; uniform float w, step, detail, selW; uniform vec3 ink, accent; varying vec2 vUv;
   vec2 idOf(vec4 c) { return c.rg; }
   vec3 nOf(vec4 c) { vec2 o = c.ba * 2.0 - 1.0; vec3 n = vec3(o, 1.0 - abs(o.x) - abs(o.y)); if (n.z < 0.0) n.xy = (1.0 - abs(n.yx)) * sign(n.xy); return normalize(n); }
+  // selection: a bold accent stroke just outside the selected item's silhouette (tSel), drawn over everything
+  float selRing() {
+    if (selW <= 0.0 || texture2D(tSel, vUv).r > 0.5) return 0.0;
+    for (int i = 0; i < 16; i++) {
+      float a = float(i) * 0.3927;
+      for (int k = 1; k <= 2; k++) if (texture2D(tSel, vUv + vec2(cos(a), sin(a)) * texel * selW * float(k) * 0.5).r > 0.5) return 1.0;
+    }
+    return 0.0;
+  }
   void main() {
+    if (selRing() > 0.0) { gl_FragColor = vec4(accent, 1.0);
+    #include <colorspace_fragment>
+    return; }
     vec4 c = texture2D(tId, vUv); float d = texture2D(tDepth, vUv).r;
     float outline = 0.0, crease = 0.0, fold = 0.0;
     for (int i = 0; i < 4; i++) {
@@ -50,21 +62,49 @@ const EDGE_FRAG = `uniform sampler2D tId, tDepth; uniform vec2 texel; uniform fl
 
 export const PEOPLE_LAYER = 5; // pixel people (people/sprites.js) join the id pass on this layer
 
-export function createOutline(renderer, { ink = '#18181a' } = {}) {
+export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c' } = {}) {
+  const selRT = new THREE.WebGLRenderTarget(2, 2), selMat = new THREE.MeshBasicMaterial({ color: '#ffffff', depthTest: false, side: THREE.DoubleSide });
+  let sel = null; // { object, instance } the item a click picked
   const rt = new THREE.WebGLRenderTarget(2, 2, { depthTexture: new THREE.DepthTexture(2, 2, THREE.FloatType), magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter });
   const idMat = new THREE.ShaderMaterial({ uniforms: { uId: { value: 0 } }, vertexShader: ID_VERT, fragmentShader: ID_FRAG, clipping: true, side: THREE.DoubleSide });
   const edgeMat = new THREE.ShaderMaterial({
-    uniforms: { tId: { value: rt.texture }, tDepth: { value: rt.depthTexture }, texel: { value: new THREE.Vector2() }, w: { value: 1 }, step: { value: 1e-5 }, detail: { value: 1 }, ink: { value: new THREE.Color(ink) } },
+    uniforms: { tId: { value: rt.texture }, tDepth: { value: rt.depthTexture }, tSel: { value: selRT.texture }, texel: { value: new THREE.Vector2() }, w: { value: 1 }, step: { value: 1e-5 }, detail: { value: 1 }, selW: { value: 0 }, ink: { value: new THREE.Color(ink) }, accent: { value: new THREE.Color(accent) } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: EDGE_FRAG, transparent: true, depthTest: false, depthWrite: false,
   });
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), edgeMat), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const size = new THREE.Vector2(), hidden = [], hooks = [], swapped = [], people = [];
-  const setId = function () { idMat.uniforms.uId.value = this.userData.sid; idMat.uniformsNeedUpdate = true; };
+  // each mesh draws its id through an id material with its own clip planes and depth offset, so the id pass sees
+  // exactly what the colour pass shows: no ids from cut-away parts, no z-fighting where one surface sits on another.
+  // (one override material would not do: three caches clip planes per material between draws)
+  const idMats = new Map();
+  const idMatFor = m => {
+    const key = m.clippingPlanes || idMat, off = !!m.polygonOffset;
+    if (!idMats.has(key)) idMats.set(key, new Map());
+    const byOff = idMats.get(key);
+    if (!byOff.has(off)) { const x = idMat.clone(); x.uniforms = idMat.uniforms; x.clippingPlanes = m.clippingPlanes || null; Object.assign(x, { polygonOffset: off, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }); byOff.set(off, x); }
+    return byOff.get(off);
+  };
+  const setId = function () { idMat.uniforms.uId.value = this.userData.sid; for (const x of idMats.values()) for (const y of x.values()) y.uniformsNeedUpdate = true; };
   let next = 1;
+
+  // the selected item alone, as a white mask (one instance of an instanced row), clipped like it is on screen
+  const proxy = new THREE.Mesh(undefined, selMat), IM = new THREE.Matrix4();
+  function renderSel(camera) {
+    const o = sel?.object; let vis = !!o; for (let q = o; q && vis; q = q.parent) vis = q.visible;
+    renderer.setRenderTarget(selRT); renderer.setClearColor(0x000000, 0); renderer.clear();
+    edgeMat.uniforms.selW.value = vis ? 3 * renderer.getPixelRatio() : 0;
+    if (!vis) return;
+    proxy.geometry = o.geometry; proxy.matrixAutoUpdate = false; proxy.matrix.copy(o.matrixWorld);
+    if (o.isInstancedMesh && sel.instance != null) { o.getMatrixAt(sel.instance, IM); proxy.matrix.multiply(IM); }
+    proxy.matrixWorld.copy(proxy.matrix);
+    selMat.clippingPlanes = [].concat(o.material)[0].clippingPlanes;
+    const layers = camera.layers.mask; camera.layers.enableAll(); renderer.render(proxy, camera); camera.layers.mask = layers;
+  }
 
   return {
     edgeMat,
+    select(object, instance = null) { sel = object ? { object, instance } : null; },
     // draws edges for everything on `layer` straight onto the canvas
     render(scene, camera, layer = 1, pxPerFt = 2) {
       edgeMat.uniforms.detail.value = THREE.MathUtils.smoothstep(pxPerFt, 0.7, 1.6);
@@ -79,11 +119,13 @@ export function createOutline(renderer, { ink = '#18181a' } = {}) {
       scene.traverseVisible(o => {
         if (o.isSprite && o.userData.occluder) { people.push(o); return; }
         if (o.isLineSegments2 || o.isLine2 || o.isPoints || o.isSprite || o.isLine) { if (o.layers.test(camera.layers)) { o.visible = false; hidden.push(o); } return; }
-        if (o.isMesh) { o.userData.sid ??= next++ % 65535 + 1; hooks.push([o, o.onBeforeRender]); o.onBeforeRender = setId; }
+        if (o.isMesh) { o.userData.sid ??= next++ % 65535 + 1; hooks.push([o, o.onBeforeRender]); o.onBeforeRender = setId; swapped.push([o, o.material]); o.material = idMatFor([].concat(o.material)[0]); }
       });
-      const bg = scene.background; scene.background = null; scene.overrideMaterial = idMat;
+      const bg = scene.background; scene.background = null;
+      if (rt.width !== selRT.width || rt.height !== selRT.height) selRT.setSize(rt.width, rt.height);
+      renderSel(camera);
       renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera);
-      scene.overrideMaterial = null;
+      for (const [o, m] of swapped) o.material = m; swapped.length = 0;
       // people: their white silhouettes in their own ids, depth-tested against the scene, so lines behind a
       // person stop at their edge instead of crossing them
       if (people.length) {

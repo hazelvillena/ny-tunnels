@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { sheet, W, H, FACINGS, FRAMES, SAMPLES } from './pixel.js';
 import { PEOPLE_LAYER } from '../render/outline.js';
 
-const TRUE_FT = 5.6;           // a person's height in feet; the sprite is drawn as close to it as whole pixels allow
+export const TRUE_FT = 5.6;           // a person's height in feet; the sprite is drawn as close to it as whole pixels allow
 const MIN_PX = 24;             // below this true height on screen, people hide (min feature rule)
 const STRIDE = 1.1;            // ft walked per walk frame
 const people = [], cache = new Map();

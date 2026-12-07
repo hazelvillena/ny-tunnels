@@ -13,7 +13,11 @@ Status is for Fulton St, Dec 6, 2026.
 | No script errors, no console errors | pass |
 | Header, view bar, detail panel and nav buttons never overlap | pass |
 | Every label inside the screen, none stacked on another | fail: section and plan labels can collide |
-| Ink only on real edges: no scraps where the cut slices a part | fail: debris at some cuts |
+| Ink only on real edges: no scraps where the cut slices a part | pass for fittings and stair feet; walls still to check |
+| The level cut slices structure only: rails, gates, signs, bins and people show whole or not at all | pass |
+| No two surfaces share a plane (they z-fight into hatching) | pass where checked: stair feet sit under floors |
+| Nothing is drawn through anything else: estimated fittings sit in the bays of the column grid | pass (`web/tools/overlaps.mjs`) |
+| A click strokes the exact item in the accent | pass |
 | Every stair and escalator opens every floor and trackbed it passes | pass (test) |
 | Every room reachable on foot from the street | pass (test) |
 

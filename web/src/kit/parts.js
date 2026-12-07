@@ -13,11 +13,11 @@ export const K = {
 
 // ---------- columns ----------
 // IRT 1904–08: round cast-iron Doric columns, 15 ft apart (LPC LP-1096; Wikipedia). Proportions estimated.
-function doricGeo(h) {
+function doricGeo(h, w) {
   const r0 = 0.42, r1 = 0.36, pts = [[0, 0], [0.62, 0], [0.62, 0.35], [0.5, 0.35], [0.48, 0.5], [r0, 0.6], [r1, h - 1.0], [0.4, h - 0.9], [0.55, h - 0.55], [0.58, h - 0.45], [0, h - 0.45]].map(([x, y]) => new THREE.Vector2(x, y));
   const lathe = new THREE.LatheGeometry(pts, 16);
-  const abacus = new THREE.BoxGeometry(1.35, 0.45, 1.35); abacus.translate(0, h - 0.225, 0);
-  const plinth = new THREE.BoxGeometry(1.35, 0.3, 1.35); plinth.translate(0, 0.15, 0);
+  const abacus = new THREE.BoxGeometry(w, 0.45, w); abacus.translate(0, h - 0.225, 0);
+  const plinth = new THREE.BoxGeometry(w, 0.3, w); plinth.translate(0, 0.15, 0);
   return mergeGeometries([lathe.toNonIndexed(), abacus.toNonIndexed(), plinth.toNonIndexed()]);
 }
 // steel H column, 10 in flanges (typical; estimated)
@@ -27,9 +27,9 @@ function hBeamGeo(h, d = 0.85, bf = 0.85, tf = 0.07, tw = 0.05) {
   g.rotateX(-Math.PI / 2);
   return g;
 }
-// a row of columns as one instanced mesh; `type` 'doric' | 'h'; `run` axis the flanges face along
-export function columns(points, z0, z1, type, color, run = 'v') {
-  const h = z1 - z0, geo = shaded(type === 'doric' ? doricGeo(h) : hBeamGeo(h), color);
+// a row of columns as one instanced mesh; `type` 'doric' | 'h', `w` its plinth or flange width; `run` axis the flanges face along
+export function columns(points, z0, z1, type, w, color, run = 'v') {
+  const h = z1 - z0, geo = shaded(type === 'doric' ? doricGeo(h, w) : hBeamGeo(h, w, w), color);
   if (type === 'h' && run === 'u') geo.rotateY(Math.PI / 2);
   const m = new THREE.InstancedMesh(geo, solidMat(), points.length), M = new THREE.Matrix4();
   points.forEach(([u, v], i) => m.setMatrixAt(i, M.makeTranslation(u, z0, -v)));
@@ -95,8 +95,9 @@ export function stair(r, color, { rail_h: RH, post_max, centre_rail_over }) {
   const len = axis === 'u' ? u1 - u0 : v1 - v0, wid = axis === 'u' ? v1 - v0 : u1 - u0;
   const plan = stairPlan(z1 - z0, len), H = Math.abs(z1 - z0), rise = H / plan.risers, zLow = Math.min(z0, z1), up = z1 > z0;
   const S = s => up ? s : len - s; // run position measured from the low end
-  // profile from the low end: (s, z)
-  const top = [[0, zLow]];
+  // profile from the low end: (s, z). The flat ends sit SEAT under the floors they meet: the floor owns the walking
+  // surface, so no two faces share a plane (coplanar faces z-fight into a scratchy hatch in the outline pass)
+  const SEAT = 0.05, top = [[0, zLow - SEAT]];
   for (const st of plan.steps) { const zt = zLow + st.k * rise; top.push([st.a, top.at(-1)[1]], [st.a, zt], [st.b, zt]); }
   top.push([len, zLow + H]);
   const T = 0.75, pts = [...top, [len, zLow + H - T], [plan.steps[0].a + 1, zLow - T + 0.2], [0, zLow - T]];

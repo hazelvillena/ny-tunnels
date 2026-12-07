@@ -35,11 +35,11 @@
   "escalator": {"ref": ["circulation.escalator.step_width", "circulation.escalator.angle"], "record": "mta-equipment", "types": [
    {"id": "escalator", "name": "Escalator, 30 degrees", "conf": "record", "src": ["mta-equipment"]}]},
   "elevator": {"record": "mta-equipment", "types": [
-   {"id": "elevator", "name": "Elevator shaft and cab", "conf": "record", "src": ["mta-equipment"]}]},
+   {"id": "elevator", "name": "Elevator shaft and cab", "conf": "record", "src": ["mta-equipment"], "dims": {"w": 7, "cab_h": 7.5}, "dims_conf": "inferred"}]},
   "column": {"ref": ["tunnel.column.width", "tunnel.bent_spacing.irt_1904"], "types": [
-   {"id": "doric_cast_iron", "name": "Cast-iron Doric column", "era": "IRT 1904", "dims": {"spacing": 15}, "dims_conf": "source", "note": "The 1904 IRT's round cast-iron columns with Doric capitals.", "src": ["lpc-1096"], "conf": "source", "look": "doric"},
-   {"id": "steel_h", "name": "Steel H column", "conf": "historic", "src": [], "dims": {"spacing": 15}, "dims_conf": "source", "note": "Riveted steel H columns on 15 ft centres along the platform, where a line has no cast-iron columns.", "look": "h", "era": "1904-"},
-   {"id": "steel_bent", "name": "Track-level steel column", "era": "1904-", "look": "h", "dims": {"spacing": 5}, "dims_conf": "historic", "note": "H columns between the two tracks of a side-platform station, one per roof bent.", "src": [], "conf": "historic"}]},
+   {"id": "doric_cast_iron", "name": "Cast-iron Doric column", "era": "IRT 1904", "dims": {"spacing": 15, "w": 1.35}, "dims_conf": "source", "note": "The 1904 IRT's round cast-iron columns with Doric capitals.", "src": ["lpc-1096"], "conf": "source", "look": "doric"},
+   {"id": "steel_h", "name": "Steel H column", "conf": "historic", "src": [], "dims": {"spacing": 15, "w": 0.85}, "dims_conf": "source", "note": "Riveted steel H columns on 15 ft centres along the platform, where a line has no cast-iron columns.", "look": "h", "era": "1904-"},
+   {"id": "steel_bent", "name": "Track-level steel column", "era": "1904-", "look": "h", "dims": {"spacing": 5, "w": 0.85}, "dims_conf": "historic", "note": "H columns between the two tracks of a side-platform station, one per roof bent.", "src": [], "conf": "historic"}]},
   "platform_edge": {"ref": ["platform.edge_warning.width", "platform.edge_warning.domes"], "types": [
    {"id": "tactile_24", "name": "24 in yellow detectable warning strip", "conf": "standard", "src": [], "dims": {"w": 2.0, "rub": 0.35}, "dims_conf": "standard"}]},
   "track": {"ref": ["track.gauge", "track.third_rail.contact", "track.ties"], "types": [

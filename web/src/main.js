@@ -27,11 +27,12 @@ if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch')
 // every scene pass renders into its own MSAA target; the canvas only gets full-screen quads, so no canvas MSAA. Keep the
 // drawing buffer only for ?debug screenshots: both cost a lot of GPU memory on phones.
 const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, preserveDrawingBuffer: location.search.includes('debug') });
+renderer.localClippingEnabled = true; // the level cut and train ends clip per material (complex.js)
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 stage.appendChild(renderer.domElement);
 const halftone = createHalftone(renderer, { paper: T.bg, grain: T.ink });
 // screen-space outlines (detail system); ?lines=mesh switches back to per-mesh edges for comparison
-const outline = createOutline(renderer, { ink: T.ink }), SS_LINES = !location.search.includes('lines=mesh');
+const outline = createOutline(renderer, { ink: T.ink, accent: T.accent }), SS_LINES = !location.search.includes('lines=mesh');
 setScreenOutlines(SS_LINES);
 const labelRenderer = new CSS2DRenderer({ element: $('labels') });
 const scene = new THREE.Scene();
@@ -60,7 +61,7 @@ const net = buildNetwork(document.getElementById('net'), data, { mapped: MAPPED,
 
 // ---------- Fulton complex, placed at its real spot ----------
 const input = createInput(window);
-const fx = await createComplex(`./data/complexes/${registry.complexes[0].file}`, { scene, camera, rig, renderer, input, bubble: (...a) => bubble(...a) });
+const fx = await createComplex(`./data/complexes/${registry.complexes[0].file}`, { scene, camera, rig, renderer, input, bubble: (...a) => bubble(...a), highlight: it => outline.select(it?.object, it?.instance) });
 const chunk = fx.root;
 if (import.meta.env.DEV || location.search.includes('debug')) window.__nyt = { fx, rig, scene, camera, halftone, setSpan: sp => rig.cc.zoomTo(H0 / sp, false) };
 
@@ -261,8 +262,8 @@ function infoCard(info) {
 const ray = new THREE.Raycaster();
 // first hit that isn't cut away by the section or level planes
 function pick(r) {
-  const planes = renderer.clippingPlanes;
-  return r.intersectObjects(fx.pickables(), false).find(h => planes.every(p => p.distanceToPoint(h.point) >= -0.5));
+  const kept = h => [...renderer.clippingPlanes, ...([].concat(h.object.material)[0].clippingPlanes || [])].every(p => p.distanceToPoint(h.point) >= -0.5);
+  return r.intersectObjects(fx.pickables(), false).find(kept);
 }
 const ndcOf = e => { const b = renderer.domElement.getBoundingClientRect(); return new THREE.Vector2(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); };
 renderer.domElement.addEventListener('dblclick', e => {
@@ -300,7 +301,7 @@ renderer.domElement.addEventListener('pointerup', e => {
     if (mode === 'fulton' && fx.click(ray, e.shiftKey)) { ui.close(); return; }
     if (mode === 'fulton') {
       const h = pick(ray), spot = fx.floorAt(ray);
-      if (h || spot) { const d = h ? fx.describe(h.object) : fx.describe({ userData: { room: spot.room } }); d.spot = spot; fx.select(d.part); ui.open(d); } else ui.close();
+      if (h || spot) { const d = h ? fx.describe(h.object) : fx.describe({ userData: { room: spot.room } }); d.spot = spot; fx.select(d.part, h && { object: h.object, instance: h.instanceId }); ui.open(d); } else ui.close();
       return;
     }
     if (hit) { infoCard(hit.object.userData.info); return; }

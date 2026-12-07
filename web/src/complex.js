@@ -16,7 +16,7 @@ import { lookFor } from './people/sprites.js';
 const $ = id => document.getElementById(id);
 const OUCH = ['oof!', 'watch it!', 'hey!', 'excuse YOU', 'ow', 'rude.'];
 
-export async function createComplex(url, { scene, camera, rig, renderer, input, bubble }) {
+export async function createComplex(url, { scene, camera, rig, renderer, input, bubble, highlight }) {
   const spec = normalizeSpec(await fetch(url).then(r => r.json()));
   const errs = validateSpec(spec);
   if (errs.length) console.warn('spec problems', errs);
@@ -33,9 +33,18 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     const { axis } = t.train.t, r0 = t.train.t.range[0] - t.train.T[0], r1 = t.train.t.range[1] + t.train.T[1]; // the box and its tunnels
     const planes = (axis === 'v' ? [new THREE.Plane(new THREE.Vector3(0, 0, -1), -r0), new THREE.Plane(new THREE.Vector3(0, 0, 1), r1)]
       : [new THREE.Plane(new THREE.Vector3(1, 0, 0), -r0), new THREE.Plane(new THREE.Vector3(-1, 0, 0), r1)]).map(pl => pl.applyMatrix4(root.matrixWorld));
-    t.group.traverse(o => { if (o.material) for (const m of [].concat(o.material)) m.clippingPlanes = planes; });
-    t.ink.clippingPlanes = planes; t.thin.clippingPlanes = planes;
+    t.group.traverse(o => { o.userData.planes = planes; });
   }
+  // the level cut, per material: structure is sliced at the cut; a fitting `clipLift` ft tall is sliced at cut + clipLift,
+  // so a railing, gate or person on a floor below the cut shows whole and one above it is gone (no floating stubs)
+  const cuts = new Map();
+  const cutAt = lift => { if (!cuts.has(lift)) cuts.set(lift, new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e6)); return cuts.get(lift); };
+  const sets = new Map(); // one array per (own planes, lift): the outline pass keys its id materials on it
+  root.traverse(o => {
+    const own = o.userData.planes || [], lift = o.userData.clipLift || 0, key = `${own.map(p => p.uuid ?? (p.uuid = THREE.MathUtils.generateUUID())).join()}|${lift}`;
+    if (!sets.has(key)) sets.set(key, [...own, cutAt(lift)]);
+    for (const m of [o.material, o.userData.occluder].flat()) if (m) m.clippingPlanes = sets.get(key);
+  });
   const toWorld = (u, v, z) => root.localToWorld(V(u, v, z));
   const VIEW = spec.view, START = VIEW.start;
   const me = createMover(nav, START);
@@ -389,17 +398,22 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     return { title: room && room.kind !== 'street' ? room.name : info.t, cls: info.cls || 'estimated', text: info.s, refs, facts, room: room?.kind === 'street' ? null : room, line, part };
   }
   let selected = null;
-  function select(part) {
+  // select a part; `item` {object, instance} is the exact mesh clicked, stroked in the accent by the outline pass
+  // (a floor click strokes the room's floor). Without an item the whole part inks in the accent.
+  function select(part, item = null) {
     if (selected) { selected.selected = false; selected.ink.color.set(T.ink); selected.thin.color.set(T.ink); }
     selected = part || null;
     pinned = levelRoomOf(selected);
-    if (selected) { selected.selected = true; selected.ink.color.set(ACCENT); selected.thin.color.set(ACCENT); }
+    if (!item && part?.id && cx.parts.rooms.has(part.id)) item = { object: cx.floors.find(f => f.userData.room === part.id) };
+    if (selected && !item?.object) { selected.selected = true; selected.ink.color.set(ACCENT); selected.thin.color.set(ACCENT); }
+    highlight?.(selected ? item : null);
   }
   function boxOf(part) { return new THREE.Box3().setFromObject(part.group); }
   function applyClip() {
     const planes = [];
     if (view === 'section' && section) planes.push(section.plane.clone().applyMatrix4(root.matrixWorld));
-    if (view !== 'section' && view !== 'walk' && cutZ !== null) planes.push(new THREE.Plane(new THREE.Vector3(0, -1, 0), cutZ));
+    const on = view !== 'section' && view !== 'walk' && cutZ !== null;
+    for (const [lift, pl] of cuts) pl.constant = on ? cutZ + lift : 1e6;
     renderer.clippingPlanes = planes;
   }
   function buildSec() {
@@ -505,7 +519,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   }
 
   return {
-    spec, nav, root, you: cx.you, fog, bounds,
+    spec, nav, root, parts: cx.parts, you: cx.you, fog, bounds,
     setView, setLevel, describe, select, boxOf, applyClip,
     get view() { return view; }, get cutZ() { return cutZ; }, sec, setCut, deepest, levels,
     clearClip() { renderer.clippingPlanes = []; },
