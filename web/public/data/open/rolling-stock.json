@@ -1,0 +1,181 @@
+{
+ "_sources": [
+  "mta-rolling-stock"
+ ],
+ "fetched": {
+  "mta-rolling-stock": "2026-12-07"
+ },
+ "classes": [
+  {
+   "class": "R142",
+   "cars": 1035,
+   "built": [
+    2000,
+    2003
+   ],
+   "division": [
+    "A"
+   ]
+  },
+  {
+   "class": "R142A",
+   "cars": 220,
+   "built": [
+    2002,
+    2005
+   ],
+   "division": [
+    "A"
+   ]
+  },
+  {
+   "class": "R143",
+   "cars": 216,
+   "built": [
+    2002,
+    2003
+   ],
+   "division": [
+    "B"
+   ]
+  },
+  {
+   "class": "R160",
+   "cars": 1661,
+   "built": [
+    2006,
+    2010
+   ],
+   "division": [
+    "B"
+   ]
+  },
+  {
+   "class": "R179",
+   "cars": 413,
+   "built": [
+    2017,
+    2020
+   ],
+   "division": [
+    "B"
+   ]
+  },
+  {
+   "class": "R188",
+   "cars": 517,
+   "built": [
+    2000,
+    2016
+   ],
+   "division": [
+    "A"
+   ]
+  },
+  {
+   "class": "R211A",
+   "cars": 1033,
+   "built": [
+    2023,
+    2026
+   ],
+   "division": [
+    "B"
+   ]
+  },
+  {
+   "class": "R211T",
+   "cars": 20,
+   "built": [
+    2022,
+    2022
+   ],
+   "division": [
+    "B"
+   ]
+  },
+  {
+   "class": "R32",
+   "cars": 358,
+   "built": [
+    2025,
+    2026
+   ],
+   "division": [
+    "B"
+   ]
+  },
+  {
+   "class": "R42",
+   "cars": 346,
+   "built": null,
+   "division": [
+    "B"
+   ]
+  },
+  {
+   "class": "R44",
+   "cars": 2,
+   "built": null,
+   "division": [
+    "B"
+   ]
+  },
+  {
+   "class": "R46",
+   "cars": 333,
+   "built": [
+    1975,
+    1975
+   ],
+   "division": [
+    "B"
+   ]
+  },
+  {
+   "class": "R62",
+   "cars": 318,
+   "built": [
+    1984,
+    1984
+   ],
+   "division": [
+    "A"
+   ]
+  },
+  {
+   "class": "R62A",
+   "cars": 837,
+   "built": [
+    1985,
+    1987
+   ],
+   "division": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "class": "R68",
+   "cars": 411,
+   "built": [
+    1986,
+    1986
+   ],
+   "division": [
+    "B"
+   ]
+  },
+  {
+   "class": "R68A",
+   "cars": 194,
+   "built": [
+    1988,
+    1988
+   ],
+   "division": [
+    "B"
+   ]
+  }
+ ]
+}

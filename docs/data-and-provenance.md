@@ -21,12 +21,16 @@
 | osm | Platforms, passages, levels | ODbL |
 | wikipedia | Layouts, sizes, finishes | CC BY-SA (facts, cited) |
 | usgs-dr1176 | Bedrock surface | Public domain |
+| mta-amenities, mta-ridership-monthly, mta-elevator-availability, mta-station-envelopes | Fare arrays, riders, machine availability, station outlines | NY Open Data |
+| nyc-planimetric-curbs, nyc-planimetric-sidewalks | Streets around drawn complexes | NYC Open Data |
+
+The full list, with refresh intervals and checksums, is `data/sources.yaml` (generated from `pipeline/fetch/sources.json`).
 
 ## Pipeline
 
-1. Actions downloads sources into `data_raw/` with a manifest (URL, date, hash).
-2. Build scripts write `system.json`, `complexes/*.json`, `trains.json`.
-3. CI fails on objects without provenance.
+1. A weekly Action downloads due sources into `data_raw/` and records each in `data/manifest.json` (URL, date, hash). See [data refresh](data-refresh.md).
+2. Build scripts write `system.json`, `complexes/*.json` and `open/` (one record per MTA complex).
+3. The job fails, and commits nothing, when a sanity check or a test fails.
 
 When sources disagree: cited override > MTA > OSM > Wikipedia > estimate.
 

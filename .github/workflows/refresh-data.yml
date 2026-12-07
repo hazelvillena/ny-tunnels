@@ -1,0 +1,88 @@
+# Refresh every free public dataset (pipeline/fetch/sources.json), rebuild the generated data and commit it.
+# Each source has its own every_days; this job only re-downloads what is due. Change the cron to change how often it looks.
+name: Refresh open data
+
+on:
+  schedule:
+    - cron: "17 9 * * 1" # Mondays 09:17 UTC (04:17 New York)
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Re-download every source, even fresh ones"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install shapely==2.*
+
+      # Raw downloads are not committed. The cache keeps them between runs so every_days can be honoured;
+      # if the cache is gone the fetcher simply downloads everything again.
+      - uses: actions/cache/restore@v4
+        with:
+          path: data_raw
+          key: data-raw-${{ github.run_id }}
+          restore-keys: data-raw-
+
+      - name: Fetch due sources
+        run: python3 pipeline/fetch/fetch.py ${{ inputs.force && '--force' || '' }}
+
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: data_raw
+          key: data-raw-${{ github.run_id }}
+
+      - name: Rebuild system.json (tracks, stations, coast)
+        run: cd pipeline && python3 build_system.py ../data_raw ../web/public/data/system.json
+
+      - name: Rebuild drawn complexes
+        run: |
+          for layout in pipeline/complexes/*.layout.json; do
+            id=$(basename "$layout" .layout.json)
+            (cd pipeline && python3 build_complex.py "$id" ../web/public/data/system.json "../web/public/data/complexes/$id.json")
+          done
+
+      - name: Join open data per complex
+        run: python3 pipeline/fetch/normalize.py
+
+      - name: Pipeline tests
+        run: python3 -m unittest discover -s pipeline/fetch -p 'test_*.py'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: App tests against the new data
+        run: cd web && npm ci && npm test
+
+      - name: Commit if anything changed
+        run: |
+          git add -A data web/public/data
+          if git diff --cached --quiet -- web/public/data; then
+            echo "No data changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh open data ($(date -u +%F))" -m "$(git diff --cached --stat | tail -1)"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

@@ -3,7 +3,7 @@
 Usage:
   python3 pipeline/build_system.py <raw_dir> <out_json>
 
-raw_dir must contain (see pipeline/fetch.sh):
+raw_dir must contain (python3 pipeline/fetch/fetch.py downloads them into data_raw/):
   gtfs/shapes.txt, gtfs/trips.txt, gtfs/routes.txt  (MTA subway static GTFS)
   mta_stations.csv                                    (MTA Stations.csv: structure + routes per stop)
   boroughs.geojson                                    (NYC borough outlines, shoreline-clipped)

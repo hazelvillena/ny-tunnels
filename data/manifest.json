@@ -1,0 +1,156 @@
+{
+ "mta-amenities": {
+  "url": "https://data.ny.gov/resource/6yjv-fk7g.json",
+  "retrieved": "2026-12-07",
+  "sha256": "08376cf2d19fda89a61c2205b7e77c7cdbff64be211578cbbd39920fa7caf9a0",
+  "bytes": 12194171,
+  "changed": true,
+  "status": "ok",
+  "rows": 38616
+ },
+ "mta-complexes": {
+  "url": "https://data.ny.gov/resource/5f5g-n3cz.json",
+  "retrieved": "2026-12-07",
+  "sha256": "85e92d4380a18ebaa47696a4f71d9bdcbe736fe54810a74dee68cfbdc02c24c5",
+  "bytes": 169325,
+  "changed": true,
+  "status": "ok",
+  "rows": 445
+ },
+ "mta-elevator-availability": {
+  "url": "https://data.ny.gov/resource/rc78-7x78.json",
+  "retrieved": "2026-12-07",
+  "sha256": "a19e2fe423a49484d0bc396d2bb0ca4caaeb29a3b14f7604cecfc47726311d08",
+  "bytes": 5592049,
+  "changed": true,
+  "status": "ok",
+  "rows": 7578
+ },
+ "mta-elevator-equipment": {
+  "url": "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fnyct_ene_equipments.json",
+  "retrieved": "2026-12-07",
+  "sha256": "ce397c980ca7a12d8c272622c4a138f44673f6b596b7aa88b4f53a920ca4bdcf",
+  "bytes": 643543,
+  "changed": true,
+  "status": "ok",
+  "rows": 707
+ },
+ "mta-elevator-inventory": {
+  "url": "https://data.ny.gov/resource/94fv-bak7.json",
+  "retrieved": "2026-12-07",
+  "sha256": "35951f7870e72c1370c058affe34fb79f4b27a7c8a64deeb07bce14ec0983203",
+  "bytes": 990830,
+  "changed": true,
+  "status": "ok",
+  "rows": 759
+ },
+ "mta-entrances": {
+  "url": "https://data.ny.gov/resource/i9wp-a4ja.json",
+  "retrieved": "2026-12-07",
+  "sha256": "3a5dfb4e399dbddc011c4bbeb42e32652a2c3b29ed27ffcad82d5d04c5fc545b",
+  "bytes": 898989,
+  "changed": true,
+  "status": "ok",
+  "rows": 2120
+ },
+ "mta-gtfs-subway": {
+  "url": "https://rrgtfsfeeds.s3.amazonaws.com/gtfs_subway.zip",
+  "retrieved": "2026-12-07",
+  "sha256": "acb122715bd90aeacf61f4559722ccf0b7de9c63317200a6dd7480246488f1e6",
+  "bytes": 5606305,
+  "changed": true,
+  "status": "ok",
+  "files": 10
+ },
+ "mta-gtfs-supplemented": {
+  "url": "https://rrgtfsfeeds.s3.amazonaws.com/gtfs_supplemented.zip",
+  "retrieved": "2026-12-07",
+  "sha256": "3be4bd43a14c5295aa8b38e06f641d700a229dce05cefb73b2c111e8d7b3294c",
+  "bytes": 19235736,
+  "changed": true,
+  "status": "ok",
+  "files": 4
+ },
+ "mta-ridership-monthly": {
+  "url": "https://data.ny.gov/resource/ak4z-sape.json",
+  "retrieved": "2026-12-07",
+  "sha256": "17712dbbf713b633bc318dd98b73e8d51c2a1d9827ce441ef8d9c315e92cb6d7",
+  "bytes": 1285202,
+  "changed": true,
+  "status": "ok",
+  "rows": 4594
+ },
+ "mta-rolling-stock": {
+  "url": "https://data.ny.gov/resource/kir5-i9xt.json",
+  "retrieved": "2026-12-07",
+  "sha256": "f8f829696e4d0f482458f326712b40e599e8ae5948882b450fa2d698a789b2fa",
+  "bytes": 1915792,
+  "changed": true,
+  "status": "ok",
+  "rows": 9998
+ },
+ "mta-station-envelopes": {
+  "url": "https://data.ny.gov/resource/vkng-7ivg.json",
+  "retrieved": "2026-12-07",
+  "sha256": "da016f2718d86fd1d4956aaeabc9fb26404dee63794a2f5064c8be4e5c9d57a3",
+  "bytes": 5428439,
+  "changed": true,
+  "status": "ok",
+  "rows": 520
+ },
+ "mta-stations": {
+  "url": "https://data.ny.gov/api/views/39hk-dx4f/rows.csv?accessType=DOWNLOAD",
+  "retrieved": "2026-12-07",
+  "sha256": "d5094fc7b3678cb84cc686912ca30def57115a78a197dd5d69b00dccd52bd4c6",
+  "bytes": 69292,
+  "changed": true,
+  "status": "ok",
+  "rows": 496
+ },
+ "nyc-boroughs": {
+  "url": "https://raw.githubusercontent.com/dwillis/nyc-maps/master/boroughs.geojson",
+  "retrieved": "2026-12-07",
+  "sha256": "ba883b9d8a194028cb83f2fc75fedbc88cc072bfa863337a554bf972f4d604d5",
+  "bytes": 3077124,
+  "changed": true,
+  "status": "ok",
+  "rows": 3
+ },
+ "nyc-planimetric-curbs": {
+  "url": "https://data.cityofnewyork.us/resource/5xvt-8cbk.json",
+  "retrieved": "2026-12-07",
+  "sha256": "5284c98bd29a3bf215a3cb5ee8f4c59bb14261ad87c82f3c4f8e3adba92075ed",
+  "bytes": 32,
+  "changed": true,
+  "status": "ok",
+  "rows": 203
+ },
+ "nyc-planimetric-sidewalks": {
+  "url": "https://data.cityofnewyork.us/resource/52n9-sdep.json",
+  "retrieved": "2026-12-07",
+  "sha256": "57f6616b98711439b5cb0c95de691ddc6eb94b90b0c0917ad1446a358c7343c0",
+  "bytes": 32,
+  "changed": true,
+  "status": "ok",
+  "rows": 26
+ },
+ "osm-subway-platforms": {
+  "url": "https://overpass-api.de/api/interpreter",
+  "retrieved": "2026-12-07",
+  "sha256": "cd401124b5e11a9d6b00e6bd4aa7960a637d455d51e396e036c6c0a90dbbb23b",
+  "bytes": 1072330,
+  "changed": true,
+  "status": "ok",
+  "rows": 978,
+  "endpoint": "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
+ },
+ "path-gtfs": {
+  "url": "http://data.trilliumtransit.com/gtfs/path-nj-us/path-nj-us.zip",
+  "retrieved": "2026-12-07",
+  "sha256": "572eaf8ff298767ce6054a02cf7c03a691bab07959032028f8ff5c73e02719bc",
+  "bytes": 1214919,
+  "changed": true,
+  "status": "ok",
+  "files": 24
+ }
+}

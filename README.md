@@ -31,6 +31,12 @@ Rebuild the complex after you edit its layout:
 python3 pipeline/build_complex.py fulton web/public/data/system.json web/public/data/complexes/fulton.json
 ```
 
+Refresh the open data (a GitHub Action does this every Monday, see [data refresh](docs/data-refresh.md)):
+
+```sh
+python3 pipeline/fetch/fetch.py && python3 pipeline/fetch/normalize.py
+```
+
 ## How it's built
 
 | Path | What |
@@ -43,5 +49,6 @@ python3 pipeline/build_complex.py fulton web/public/data/system.json web/public/
 
 - **Sources:** MTA GTFS, MTA Stations and Entrances (NY Open Data), Wikipedia station articles (cited per object), OpenStreetMap.
 - **Licence:** ODbL.
+- **Kept fresh:** a weekly Action re-downloads every source that is due and commits what changed. See [data refresh](docs/data-refresh.md).
 - **Where to look:** sources are listed in the in-app Sources panel and in [data and provenance](docs/data-and-provenance.md).
 - **Estimates:** depths are estimates unless a record says otherwise.
