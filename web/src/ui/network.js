@@ -1,5 +1,6 @@
 // The network skeleton: every route and stop in plain 2D, with what's drawn in detail marked.
 import { esc } from '../core/html.js';
+import { modal } from './modal.js';
 // x east, y north, ft (system.json). Drag to pan, wheel or pinch to zoom, tap a stop for its status.
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -107,7 +108,7 @@ export function buildNetwork(el, data, { mapped, complexes, colorFor, onOpen }) 
     pop.querySelector('.x').onclick = () => { pop.hidden = true; };
     pop.querySelector('[data-open]')?.addEventListener('click', () => onOpen(cx));
   }
-  el.querySelector('.x').addEventListener('click', () => close());
-  const close = () => { el.style.display = 'none'; pop.hidden = true; };
-  return { open() { el.style.display = 'grid'; fit(); el.querySelector('.x').focus(); }, close, fit };
+  const m = modal(el, { onClose: () => { pop.hidden = true; } });
+  el.querySelector('.x').addEventListener('click', m.close);
+  return { open() { m.open(); fit(); }, close: m.close, fit };
 }

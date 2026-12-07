@@ -18,6 +18,7 @@ import { buildCity, ROUTE_ALIAS, MAPPED, IN_PROGRESS } from './city.js';
 import { SRC } from './sources.js';
 import { CARS, DIV, TRAIN_SOURCES } from './trains.js';
 import { buildNetwork } from './ui/network.js';
+import { modal } from './ui/modal.js';
 
 const $ = id => document.getElementById(id);
 
@@ -517,18 +518,17 @@ function openSources() {
     <p><a class="btn sheet" href="./specimens.html">Reference sheet: every part beside its photo →</a></p>` +
     groups.map(([k, h]) => `<h3>${h}</h3>` + Object.values(SRC).filter(s => s.status === k).map(s =>
       `<div class="src"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.t)}</a><div>${esc(s.pub)} · ${esc(s.lic)}</div><div>${esc(s.use)}</div></div>`).join('')).join('');
-  dr.style.display = 'block';
-  dr.querySelector('.x').addEventListener('click', () => { dr.style.display = 'none'; });
-  dr.querySelector('.x').focus();
+  dr.querySelector('.x').addEventListener('click', sources.close);
+  sources.open();
 }
+const sources = modal($('drawer')), library = modal($('lib'));
 
 // ---------- train library ----------
 let libBuilt = false;
 function openLibrary() {
   const lib = $('lib');
   if (!libBuilt) { buildLibrary(lib); libBuilt = true; }
-  lib.style.display = 'block';
-  lib.querySelector('.x').focus();
+  library.open();
 }
 function carModel(spec, color) {
   const g = new THREE.Group(); const k = new Kit(g);
@@ -579,9 +579,9 @@ function buildLibrary(lib) {
     <p class="sub">The ${CARS.length} car classes in active service, all drawn at the same scale so you can compare them. Solid bullets are line assignments confirmed on a cited page. Dashed bullets are typical assignments still to verify, since they change often.</p>
     <div class="grid">${cards.join('')}</div>
     <p class="foot">Sources: ${srcLinks(TRAIN_SOURCES)}. Car bodies are drawn simplified from published dimensions, not traced from drawings.</p>`;
-  lib.querySelector('.x').addEventListener('click', () => { lib.style.display = 'none'; });
+  lib.querySelector('.x').addEventListener('click', library.close);
 }
-onKey('back', () => { ui.close(); net.close(); $('lib').style.display = 'none'; $('drawer').style.display = 'none'; $('card').style.display = 'none'; $('help').hidden = true; });
+onKey('back', () => { ui.close(); $('card').style.display = 'none'; $('help').hidden = true; }); // open modals close themselves on Esc
 
 // ---------- frame loop ----------
 let last = performance.now(), acc = 0;

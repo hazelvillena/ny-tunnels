@@ -12,6 +12,13 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 #loading{position:fixed;inset:0;display:grid;place-items:center;font:600 var(--t-l) var(--font-n)}
 
 /* ---- primitives ---- */
+/* library screens (Network, Trains, Sources): a large modal over the drawing (ui/modal.js) */
+.modal{width:min(1240px,calc(100vw - 2 * var(--s5)));height:min(900px,calc(100dvh - 2 * var(--s5)));max-width:none;max-height:none;margin:auto;
+  padding:var(--s5);overflow:auto;color:var(--ink);background:var(--bg-pattern),var(--bg);border:var(--bw) solid var(--ink);border-top:4px solid var(--accent);box-shadow:var(--shadow)}
+.modal.narrow{width:min(620px,calc(100vw - 2 * var(--s5)));height:auto;max-height:calc(100dvh - 2 * var(--s5))}
+.modal::backdrop{background:var(--scrim)}
+.modal > .x{position:sticky;float:right;top:0;margin:-10px -10px 0 var(--s2);z-index:1;min-width:44px;min-height:44px;border:var(--bw) solid var(--ink);background:var(--surface);font-size:18px}
+@media (max-width:600px){.modal{width:calc(100vw - 2 * var(--s2));height:calc(100dvh - 2 * var(--s2));padding:var(--s4)}.modal.narrow{max-height:calc(100dvh - 2 * var(--s2))}}
 .panel{background:var(--surface);border:var(--bw) solid var(--ink)}
 .row{display:flex;flex-wrap:wrap;background:var(--surface);border:var(--bw) solid var(--ink)}
 .row button{font:600 var(--t-m) var(--font-n);min-height:var(--hit);min-width:var(--hit);padding:0 10px;border:0;border-right:1px solid var(--ink);background:transparent;cursor:pointer}
@@ -122,14 +129,11 @@ body:not([data-view=walk]) #minimap{display:none}
 #profile .read span{white-space:nowrap}
 .mode-ride #profile{display:block}
 .mode-ride #title,.mode-ride #hint{display:none}
-#drawer{position:fixed;right:0;top:0;bottom:0;width:min(460px,100vw);overflow:auto;padding:20px 22px;display:none;z-index:20;border-width:0 0 0 var(--bw)}
 #drawer h2{font:800 22px/1.1 var(--font);margin:0 40px 6px 0}
 #drawer h3{font:700 var(--t-m) var(--font-n);margin:20px 0 6px;color:var(--quiet)}
 #drawer .src{border-top:1px solid var(--rule);padding:var(--s2) 0}
 #drawer .src a{font-weight:700}
 #drawer .src div{font:var(--t-m)/1.4 var(--font-n);color:var(--quiet)}
-#drawer .x,#lib .x{right:10px;top:10px;min-width:44px;min-height:44px;border:var(--bw) solid var(--ink);background:var(--surface);font-size:18px}
-#lib{position:fixed;inset:0;overflow:auto;background:var(--bg-pattern),var(--bg);display:none;z-index:20;padding:var(--s5) max(4vw,16px) 40px}
 #lib h2{font:800 clamp(26px,4vw,40px)/1.05 var(--font);margin:0 56px 6px 0}
 #lib .sub{color:var(--quiet);max-width:70ch;margin:0 0 18px}
 #lib .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:var(--s4)}
@@ -139,13 +143,13 @@ body:not([data-view=walk]) #minimap{display:none}
 #lib .car h3{font:800 20px var(--font);margin:0 0 4px}
 #lib .car dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:6px 0}
 #lib .car dt{color:var(--quiet)}#lib .car dd{margin:0;font-weight:600}
-#net{position:fixed;inset:0;display:none;grid-template-rows:auto 1fr;background:var(--bg-pattern),var(--bg);z-index:20;padding:var(--s4) max(3vw,12px) 12px}
+#net[open]{display:grid;grid-template-rows:auto 1fr;overflow:hidden}
+#net > .x{position:absolute;right:var(--s3);top:var(--s3);margin:0}
 #net h2{font:800 clamp(24px,3.4vw,34px)/1.05 var(--font);margin:0 56px 4px 0}
 #net .sub{color:var(--quiet);max-width:80ch;margin:0 0 6px;font:var(--t-m)/1.4 var(--font-n)}
 #net .key{display:flex;flex-wrap:wrap;gap:4px 16px;list-style:none;padding:0;margin:0 0 8px;font:600 var(--t-s) var(--font-n)}
 #net .key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1.5px solid var(--ink)}
 #net .k-drawn{background:var(--accent);border-color:var(--ink)}#net .k-doc{background:var(--ink)}#net .k-est{background:var(--surface-2)}
-#net .x{right:10px;top:10px;min-width:44px;min-height:44px;border:var(--bw) solid var(--ink);background:var(--surface);font-size:18px}
 #net svg{width:100%;height:100%;border:var(--bw) solid var(--ink);background:var(--surface-2);touch-action:none;cursor:grab;user-select:none}
 #net .land path{fill:var(--surface);stroke:var(--quiet);stroke-width:calc(var(--k)*1px);opacity:.8}
 #net .routes path{fill:none;stroke-width:calc(var(--k)*2.5px);stroke-linejoin:round;stroke-linecap:round}
@@ -157,9 +161,9 @@ body:not([data-view=walk]) #minimap{display:none}
 #net svg[data-near="2"] .names text{font-size:calc(var(--k)*11px)}
 #net .names .drawn{font-weight:800}
 #net .names .cx{font:800 calc(var(--k)*14px) var(--font)}
-#net .zoom{position:absolute;right:calc(max(3vw,12px) + 10px);bottom:22px;flex-direction:column}
+#net .zoom{position:absolute;right:calc(var(--s5) + 10px);bottom:calc(var(--s5) + 10px);flex-direction:column}
 #net .zoom button{border-right:0;border-bottom:1px solid var(--ink)}#net .zoom button:last-child{border-bottom:0}
-#net .pop{position:absolute;left:calc(max(3vw,12px) + 10px);bottom:22px;padding:10px 44px 10px 12px;max-width:300px;font:var(--t-m)/1.45 var(--font-n);display:grid;gap:4px}
+#net .pop{position:absolute;left:calc(var(--s5) + 10px);bottom:calc(var(--s5) + 10px);padding:10px 44px 10px 12px;max-width:300px;font:var(--t-m)/1.45 var(--font-n);display:grid;gap:4px}
 #net .pop .btn{justify-self:start;margin-top:4px}
 #lib .foot{margin-top:20px;font:var(--t-m) var(--font-n);color:var(--quiet)}
 

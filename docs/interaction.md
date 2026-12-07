@@ -31,7 +31,11 @@ A vertical cut slider (Axon and Plan) clips the model at any height from the str
 
 Click anything to open its card: facts, sources, and actions (walk here, cut a section, plan this level). A 4-step tour runs on first visit.
 
+People are drawn at true size whatever the zoom, so they scale smoothly; their pixels stay crisp, and when they get too small to read they dissolve in an ordered dither rather than pop.
+
 ## Panels per drawing
+
+Network, Trains and Sources open as a large modal over the drawing (a native dialog: Esc, a click outside or × closes it), so you never lose your place.
 
 Depth strip in Axon, Plan and Walk. Minimap in Walk only. Title block in Axon and Plan. Labels never sit under a panel. On phones the drawing bar moves to the bottom and side panels hide.
 
