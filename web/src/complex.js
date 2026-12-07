@@ -16,6 +16,7 @@ import { lookFor } from './people/sprites.js';
 import { ISO, SEAT } from './kit/geom.js';
 
 const $ = id => document.getElementById(id);
+const INK = new THREE.Color(T.ink);
 const OUCH = ['oof!', 'watch it!', 'hey!', 'excuse YOU', 'ow', 'rude.'];
 
 export async function createComplex(url, { scene, camera, rig, renderer, input, bubble, highlight, noLive = false }) {
@@ -258,8 +259,9 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     const d = rig.dir().applyQuaternion(inv);
     const du = d.x, dv = -d.z;
     for (const w of cx.walls) {
-      const { n, H } = w.userData.wall;
-      w.scale.y = n[0] * du + n[1] * dv > 0 ? Math.min(1, 3.5 / H) : 1;
+      const { n, H, cap } = w.userData.wall, low = n[0] * du + n[1] * dv > 0;
+      w.scale.y = low ? Math.min(1, 3.5 / H) : 1;
+      w.material[2].color.copy(low ? INK : cap); // a wall cut low shows its cut, poché like every other cut
     }
     // art on a wall that's cut low hides with it, instead of floating
     for (const p of cx.panels) { const n = p.userData.wallN; p.visible = !(n[0] * du + n[1] * dv > 0) && p.material.opacity > 0.01; }

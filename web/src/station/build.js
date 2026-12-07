@@ -195,7 +195,7 @@ function buildWalls(part, rect, floor, top, finish, platH, rooms, self, cap = P.
       const cu = horiz ? (a + b) / 2 : sd.key === 'u0' ? u0 - T / 2 : u1 + T / 2;
       const cv = horiz ? (sd.key === 'v0' ? v0 - T / 2 : v1 + T / 2) : (a + b) / 2;
       m.position.copy(V(cu, cv, floor));
-      m.userData.wall = { n: sd.n, H };
+      m.userData.wall = { n: sd.n, H, cap: mats[2].color.clone() };
       part.mesh(m, 'ink', 20);
       out.push(m);
     }

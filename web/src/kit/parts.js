@@ -71,8 +71,10 @@ export function track(t, { gauge: G, third_rail_off, tie_pitch, tie_len, tie_w, 
 export function tunnelBox(t, { w, wall_t, floor_t, wall_h }) {
   const [a, b] = t.range, half = w / 2, base = t.rail - 0.9 - floor_t;
   const box = (c0, c1, z0, z1) => t.axis === 'v' ? boxGeo(c0, c1, a, b, z0, z1) : boxGeo(a, b, c0, c1, z0, z1);
+  // the walls stand for a closed tunnel cut at its roof line, so their tops are poché like any other cut
+  const top = t.rail + wall_h, walls = [[t.at - half - wall_t, t.at - half], [t.at + half, t.at + half + wall_t]];
   return solid([[box(t.at - half, t.at + half, base, t.rail - 0.9), P.trough],
-    [box(t.at - half - wall_t, t.at - half, base, t.rail + wall_h), P.concreteDark], [box(t.at + half, t.at + half + wall_t, base, t.rail + wall_h), P.concreteDark]]);
+    ...walls.map(([c0, c1]) => [box(c0, c1, base, top), P.concreteDark]), ...walls.map(([c0, c1]) => [box(c0, c1, top, top + SEAT), P.ink])]);
 }
 
 // ---------- platform edge ----------
