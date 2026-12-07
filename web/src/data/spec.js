@@ -54,7 +54,8 @@ export function normalizeSpec(spec) {
   const derived = {
     start, sections, zRange,
     overview: { u: (ext[0] + ext[2]) / 2, v: (ext[1] + ext[3]) / 2, z: zRange[0] / 2, span },
-    spans: { axon: span * 1.5, plan: span * 2, section: 230, walk: 130 },
+    // section: the street-to-deepest range fills about two thirds of the screen height
+    spans: { axon: span * 1.5, plan: span * 2, section: Math.round((zRange[1] - zRange[0]) * 1.5), walk: 130 },
   };
   s.view = { ...derived, ...s.view, spans: { ...derived.spans, ...s.view?.spans }, zRange };
   s.bounds = ext;
