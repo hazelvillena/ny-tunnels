@@ -12,6 +12,7 @@ import { validateSpec, normalizeSpec } from './data/spec.js';
 import { buildComplex, stepTrain, person, Part } from './station/build.js';
 import { buildSection, ACCENT } from './station/section.js';
 import { lookFor } from './people/sprites.js';
+import { ISO } from './kit/geom.js';
 
 const $ = id => document.getElementById(id);
 const OUCH = ['oof!', 'watch it!', 'hey!', 'excuse YOU', 'ow', 'rude.'];
@@ -302,7 +303,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     if (key !== whereKey) {
       whereKey = key;
       const name = r ? r.name : view === 'section' ? 'Section' : 'Whole complex';
-      $('where').innerHTML = `<span class="crumb">${esc(spec.name)} ›</span> <b>${esc(name)}</b> ${dz > -0.5 ? '' : `<span class="depth">${Math.round(-dz)} ft down</span>`} <span class="disc">${found} of ${nav.rooms.length} places found</span>`;
+      $('where').innerHTML = `<span class="crumb">${esc(spec.name)} ›</span> <b>${esc(name)}</b> ${dz > -0.5 ? '' : `<span class="depth">${Math.round(-dz)} ft down</span>`}${walking ? ` <span class="disc">${found} of ${nav.rooms.length} places found</span>` : ''}`;
     }
     $('you-mark')?.setAttribute('transform', `translate(130 ${sy(z)})`);
     const cm = $('cut-mark');
@@ -421,7 +422,6 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     section = buildSection(spec, nav, sec.axis, sec.at);
     root.add(section.group);
   }
-  const ISO = new THREE.Vector3(1, 1, 1); // true isometric: 35.26° down, 45° to the station grid
   const worldDir = d => d.clone().applyQuaternion(root.quaternion).normalize();
   const center = () => bounds.getCenter(new THREE.Vector3());
   // the nearest of the four isometric headings to where the camera looks now, so a switch never spins
@@ -492,7 +492,9 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     for (const o of order) {
       o.getWorldPosition(tmpV).project(camera);
       const x = (tmpV.x + 1) / 2 * W, y = (1 - tmpV.y) / 2 * H;
-      const w = o.userData.w || (o.userData.w = o.element.offsetWidth || 120), h = o.userData.h || (o.userData.h = o.element.offsetHeight || 30);
+      // measure once laid out (a label hidden at load measures 0); until then assume a typical size
+      if (!o.userData.w && o.element.offsetWidth) { o.userData.w = o.element.offsetWidth; o.userData.h = o.element.offsetHeight; }
+      const w = o.userData.w || 120, h = o.userData.h || 30;
       const r = [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
       if (boxes.some(b => r[0] < b[2] && b[0] < r[2] && r[1] < b[3] && b[1] < r[3])) { o.visible = false; continue; }
       boxes.push(r);

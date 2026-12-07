@@ -16,9 +16,9 @@ import { columnGrid, fareInBay, inBays, overlap, clearShift } from './place.js';
 import { stairPlan } from './stairs.js';
 import { finishTexture, BAY } from './finishes.js';
 import { pixelPerson, lookFor, YOU, TRUE_FT } from '../people/sprites.js';
-import { columnSign, elevator, fareArray, wallPanel, MARINE_GRILL } from '../kit/fittings.js';
+import { columnSign, elevator, entranceMarker, fareArray, wallPanel, MARINE_GRILL } from '../kit/fittings.js';
 const ART = { 'marine-grill': MARINE_GRILL };
-import { columns, track, invert, cars, platformEdge, bench, bin, stair as kitStair, escalator as kitEscalator, guard, threeSides } from '../kit/parts.js';
+import { columns, columnDepth, track, invert, cars, platformEdge, tunnelBox, bench, bin, stair as kitStair, escalator as kitEscalator, guard, threeSides } from '../kit/parts.js';
 
 // Three-tone faces, lit from above-left like the reference: tops keep their colour, sides lean toward a
 // lavender shade (reference 2) and darken a step. [brightness, lavender mix] for +x -x +y -y +z -z.
@@ -60,7 +60,6 @@ export function inkLOD(pxPerFt) {
   }
 }
 const STREET_Z = 0;
-const FLOOR_TEX = { concrete: 'floor', granite: 'granite', porcelain: 'porcelain', terrazzo: 'terrazzo', marble: 'marble' };
 
 export class Part {
   constructor(id, info) {
@@ -143,12 +142,12 @@ export class Part {
 
 // shade is a brightness or a SHADE entry [brightness, lavender mix]
 const tone = (color, shade) => { const [k, l] = Array.isArray(shade) ? shade : [shade, 0]; return new THREE.Color(color).lerp(LAV, l).multiplyScalar(k); };
-const texMat = (tex, ru, rv, shade = 1, ou = 0) => {
+export const texMat = (tex, ru, rv, shade = 1, ou = 0) => {
   const t = tex.clone(); t.needsUpdate = true; t.repeat.set(ru, rv); t.offset.x = ou;
   // finishes keep their own colours: only brightness, a light lavender cast
   return new THREE.MeshBasicMaterial({ map: t, color: tone('#ffffff', Array.isArray(shade) ? [shade[0], shade[1] * 0.35] : shade), transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
 };
-const flat = (color, shade = 1) => new THREE.MeshBasicMaterial({ color: tone(color, shade), transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+export const flat = (color, shade = 1) => new THREE.MeshBasicMaterial({ color: tone(color, shade), transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
 
 // floor slab with holes, top at z, `depth` thick, textured top
 function slab(rect, holes, z, depth, topTex, sideColor) {
@@ -227,8 +226,8 @@ function stairs(spec, part, r, color) {
   part.mesh(k.mesh, null).userData.lod = 0.5; part.outline(k.body);
   // a rail stands rail_h over its tread: shown wherever its tread is, cut where its tread is cut
   if (k.rails) whole(typed(part.mesh(k.rails, null), st, isEsc ? '' : stairText(r, st.dims)), st.dims.rail_h + 0.2).userData.lod = RAIL_PX;
-  // street stair: the NYC entrance railing on the three closed sides of the opening
-  if (st.id === 'street_stair') whole(typed(part.mesh(guard(threeSides(r.rect, highEnd(r)), 0, st.dims.guard_h, P.tealDark), null), st), st.dims.guard_h).userData.lod = RAIL_PX;
+  // a stair type with pickets has the NYC street enclosure on the three closed sides of the opening
+  if (st.dims?.picket) whole(typed(part.mesh(guard(threeSides(r.rect, highEnd(r)), 0, st.dims.guard_h, st.color, st.dims.picket), null), st), st.dims.guard_h).userData.lod = RAIL_PX;
 }
 
 // people are pixel sprites (src/people); looks, numbers and positions are artistic, not data:
@@ -310,7 +309,7 @@ export function buildComplex(spec, nav) {
   const shellOf = r => spec.shells.find(s => r.rect[0] >= s.rect[0] - 0.1 && r.rect[2] <= s.rect[2] + 0.1 && r.rect[1] >= s.rect[1] - 0.1 && r.rect[3] <= s.rect[3] + 0.1 && (r.z ?? 0) > s.floor && (r.z ?? 0) < s.ceil);
 
   const trackT = typeOf(spec, 'track', 'ballastless_ties'), boxT = typeOf(spec, 'tunnel_box', 'cut_and_cover');
-  const wallOf = line => typeOf(spec, 'wall', line.finish || 'concrete');
+  const wallOf = line => typeOf(spec, 'wall', line.finish);
   // a wall finish: its id, its field tile's size for the texture, and the card every wall mesh of it carries
   const finishOf = (id, where) => {
     const w = typeOf(spec, 'wall', id), tile = w.tile && typeOf(spec, 'wall_tile', w.tile);
@@ -329,7 +328,7 @@ export function buildComplex(spec, nav) {
     const plat = rooms.find(r => r.kind === 'platform' && shellOf(r) === s);
     const bay = plat && (() => { const [pu0, pv0, pu1, pv1] = plat.rect, al = pv1 - pv0 > pu1 - pu0; return { axis: al ? 'v' : 'u', origin: (al ? pv0 : pu0) + 7.5 }; })();
     // wall caps carry the route colour, so a box reads as its line from far away (visual-language.md)
-    const fin = finishOf(s.finish || 'concrete');
+    const fin = finishOf(s.finish || line.finish);
     const walls = buildWalls(part, s.rect, s.floor, s.ceil, fin, plat ? plat.z - s.floor : 0, rooms, null, line.color || P.cap, bay, (si % 7) * 0.06, line.tablet ?? (line.station || '').toUpperCase());
     for (const m of walls) typed(m, fin.type, fin.extra);
     wallMeshes.push(...walls);
@@ -346,10 +345,7 @@ export function buildComplex(spec, nav) {
       for (const [x0, x1] of [[t.range[0] - T[0], t.range[0]], [t.range[1], t.range[1] + T[1]]]) {
         if (x1 - x0 < 1) continue;
         const k = track({ ...t, range: [x0, x1] }, trackT.dims); typed(tun.mesh(k.rails, null), trackT).userData.lod = 1.2; typed(tun.mesh(k.ties, null), trackT).userData.lod = 2;
-        const box = (c0, c1, z0, z1, col, ln) => t.axis === 'v' ? tun.box(c0, c1, x0, x1, z0, z1, col, ln) : tun.box(x0, x1, c0, c1, z0, z1, col, ln);
-        const { w, wall_t, floor_t, wall_h } = boxT.dims, half = w / 2, base = t.rail - 0.9 - floor_t;
-        box(t.at - half, t.at + half, base, t.rail - 0.9, P.trough, 'thin');
-        for (const sgn of [-1, 1]) box(t.at + sgn * half, t.at + sgn * (half + wall_t), base, t.rail + wall_h, P.concreteDark, 'thin');
+        typed(tun.mesh(tunnelBox({ ...t, range: [x0, x1] }, boxT.dims), null), boxT);
       }
     }
     tun.finish(); root.add(tun.group); tun.z = s.floor; parts.tunnels.push(tun);
@@ -378,10 +374,10 @@ export function buildComplex(spec, nav) {
     else {
       const depth = r.kind === 'platform' ? (r.z - ((shellOf(r)?.floor ?? r.z - 4.5))) : 1.5;
       const cut = r.holes.filter(h => { const st = rooms.find(x => x.ramp && x.rect === h); return !st || Math.abs(Math.min(st.ramp.z0, st.ramp.z1) - r.z) > 1; });
-      const f = part.mesh(slab(r.rect, cut, r.z, depth, TEX[FLOOR_TEX[spec.types?.floor?.[r.floor]?.look]] || TEX.floor, P.concrete), 'ink', 30);
+      const f = part.mesh(slab(r.rect, cut, r.z, depth, TEX[typeOf(spec, 'floor', r.floor).look], P.concrete), 'ink', 30);
       f.userData.room = r.id; floors.push(f);
       // structure first (the column grid), then the estimated fittings in its bays; `keep` collects what's placed
-      const colT = typeOf(spec, 'column', line.column || 'steel_h'), grid = r.kind === 'platform' && columnGrid(r, colT.dims.spacing), keep = [...r.holes];
+      const colT = typeOf(spec, 'column', line.column), grid = r.kind === 'platform' && columnGrid(r, colT.dims.spacing), keep = [...r.holes];
       for (const fc0 of r.fare || []) {
         const fc = fareInBay(fc0, grid);
         // the array from its typed devices (library/typology.json), never a generic one
@@ -468,29 +464,13 @@ export function buildComplex(spec, nav) {
   // ----- entrances (MTA points) -----
   {
     const ent = new Part('entrances', null);
-    // a globe on its post: `at` offsets along u; colour from the type
-    const globe = (g, t, at, info) => {
-      const { r, h, post_r, post_h } = t.dims;
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(post_r, post_r, post_h, 8), flat(P.tealDark)); post.position.set(at, post_h / 2, 0);
-      const ball = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), flat(t.color)); ball.position.set(at, h, 0);
-      for (const m of [post, ball]) { m.userData.info = info; g.add(m); }
-    };
     for (const e of spec.entrances) {
       const where = `MTA entrance point (${e.type}) at ${e.lat.toFixed(5)}, ${e.lon.toFixed(5)}.${e.room ? ' Walkable in this drawing.' : ' Not yet connected in this drawing.'}`;
       // the record has no booth hours, so the globe colour is estimated: green, the common case
       const t = typeOf(spec, ...(e.type === 'Stair' ? ['entrance_globe', 'green'] : e.type === 'Station House' ? ['station_house', 'glass_pavilion'] : ['entrance_globe', 'door_globe']));
-      const info = { ...typeInfo(t, `${where}${t.look === 'globe' ? ' Globe colour estimated: the MTA record has no booth hours.' : ''}`), t: `Entrance: ${e.type}`, cls: e.src?.class || 'estimated' };
-      info.refs = [...(e.src?.refs || []), ...info.refs];
-      const g = new THREE.Group(); g.position.copy(V(e.u, e.v, STREET_Z));
-      if (e.type === 'Stair') for (const s of [-1, 1]) globe(g, t, s * t.dims.gap / 2, info);
-      else if (t.look === 'pavilion') {
-        const { w, h, roof_w, roof_t } = t.dims;
-        for (const [bw, bh, y, c] of [[w, h, h / 2, P.glassLight], [roof_w, roof_t, h + roof_t / 2, P.steel]]) {
-          const b = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bw), flat(c)); b.position.y = y; b.userData.info = info; g.add(b);
-          const l = new LineSegments2(new LineSegmentsGeometry().fromEdgesGeometry(new THREE.EdgesGeometry(b.geometry)), ent.thin); l.computeLineDistances(); b.add(l);
-        }
-      } else globe(g, t, 0, info);
-      ent.group.add(g);
+      const m = typed(entranceMarker(t, e.type === 'Stair'), t, `${where}${t.look === 'globe' ? ' Globe colour estimated: the MTA record has no booth hours.' : ''}`,
+        { t: `Entrance: ${e.type}`, cls: e.src?.class || 'estimated', refs: e.src?.refs || [] });
+      m.position.copy(V(e.u, e.v, STREET_Z)); ent.mesh(m, null);
     }
     ent.finish(); root.add(ent.group); parts.entrances = ent;
   }
@@ -507,27 +487,29 @@ export function buildComplex(spec, nav) {
 const footprint = m => { m.geometry.computeBoundingBox(); m.updateMatrix(); const b = m.geometry.boundingBox.clone().applyMatrix4(m.matrix); return [b.min.x, -b.max.z, b.max.x, -b.min.z]; };
 function platformDetails(spec, part, r, line, npcs, shell, wallT, colT, grid, keep) {
   const T = (f, id) => typeOf(spec, f, id), edgeT = T('platform_edge', 'tactile_24');
-  const signT = T('sign', 'column_name'), binT = T('bin', 'platform_bin'), benchT = T('bench', 'oak_1973');
+  const signT = T('sign', line.sign), binT = T('bin', 'platform_bin'), benchT = T('bench', 'oak_1973');
   const [u0, v0, u1, v1] = r.rect, { along, back } = grid, z = r.z, run = along ? 'v' : 'u';
   const top = shell ? shell.ceil : z + 12, cols = grid.pts;
-  for (const e of r.edge || []) whole(typed(part.mesh(platformEdge(r.rect, e, z, edgeT.dims), null), edgeT), 0.5);
-  if (cols.length) typed(part.mesh(columns(cols, z, top, colT.look, colT.dims.w, wallT.column, run), null), colT, `Painted to match ${wallT.name}.`).userData.lod = 1.6;
+  // `mounted`: part of the surface it sits on (an edge strip in the floor, a plate on a column), never an overlap
+  for (const e of r.edge || []) whole(typed(part.mesh(platformEdge(r.rect, e, z, edgeT.dims), null), edgeT), 0.5).userData.mounted = true;
+  // a sign type with a `band` paints the column behind its plates (IRT: a cream band round the shaft)
+  const band = signT.band && line.station && { z0: signT.dims.bottom - signT.dims.band, z1: signT.dims.bottom + signT.dims.h + signT.dims.band, color: signT.band };
+  if (cols.length) typed(part.mesh(columns(cols, z, top, colT.look, colT.dims.w, wallT.column, run, band), null), colT, `Painted to match ${wallT.name}.`).userData.lod = 1.6;
   const cw = colT.dims.w / 2; keep.push(...cols.map(([u, v]) => [u - cw, v - cw, u + cw, v + cw]));
-  // station-name signs on every `every`th column (the middle one of each run), track side, at the sign type's height
+  // station-name plates on every `every`th column, both faces across the platform, at the sign type's height
   const signName = line.station, every = signT.dims.every;
   if (signName) for (const [i, [cu, cv]] of cols.entries()) {
     if (i % every !== every >> 1) continue;
     const e = (r.edge || []).find(e => Math.abs((e[0] === 'u' ? cu : cv) - ({ u0, u1, v0, v1 })[e]) < back + 1); if (!e) continue;
-    const off = (e.endsWith('0') ? -1 : 1) * (cw + 0.1), [su, sv] = e[0] === 'u' ? [cu + off, cv] : [cu, cv + off];
-    const sg = columnSign(su, sv, z + signT.dims.bottom, e[0], signName, line.routes || [], line.color, signT.dims);
-    const sm = whole(typed(part.mesh(sg.children[0], null), signT, `Reads "${signName}".`), signT.dims.bottom + signT.dims.h); sm.userData.lod = 3; // unreadable smaller
+    const sg = columnSign(cu, cv, z + signT.dims.bottom, e[0], signName, signT.dims, columnDepth(colT.look, colT.dims.w));
+    const sm = whole(typed(part.mesh(sg.children[0], null), signT, `Reads "${signName}".`), signT.dims.bottom + signT.dims.h); sm.userData.lod = 3; sm.userData.mounted = true; // unreadable smaller
     keep.push(footprint(sm));
   }
   // bins: standard on every platform (fittings.json bin.platform, R-bins), at bay centres, positions estimated; benches
   // only where a source shows them (r.benches), never assumed (inference.md), one bay over
   const mid = along ? (u0 + u1) / 2 : (v0 + v1) / 2, { pitch, first } = binT.dims;
   for (const [u, v] of inBays(grid, mid, pitch, first, keep)) {
-    const cm = whole(typed(part.mesh(bin(u, v, z, binT.dims), null), binT, 'Position estimated, mid-bay.'), binT.dims.h);
+    const cm = whole(typed(part.mesh(bin(u, v, z, binT.dims, binT.color), null), binT, 'Position estimated, mid-bay.'), binT.dims.h);
     cm.userData.cls = 'estimated'; cm.userData.lod = 2.5; keep.push(footprint(cm));
   }
   if (r.benches) for (const [u, v] of inBays(grid, mid, pitch, first + grid.pitch, keep)) {

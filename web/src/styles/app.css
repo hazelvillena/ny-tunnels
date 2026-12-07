@@ -37,6 +37,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .lab.est{border-style:dashed}
 .lab.big{font-size:var(--t-m);font-weight:700}
 .lab.line{font-size:var(--t-s);border-width:1px}.lab.line b{font:800 var(--t-m) var(--font);margin-right:3px}
+.lab.line small{display:none} /* the line's facts are on its card: the map keeps to names */
 .lab.room{font-size:var(--t-xs)}
 .lab.street{border:0;background:none;font:italic 600 var(--t-xs) var(--font-n);color:var(--quiet);letter-spacing:.04em}
 .tick{font:600 var(--t-xs) var(--font-n);background:var(--surface-a);padding:0 4px}
@@ -89,6 +90,8 @@ body:not(.mode-fulton) #cut,body[data-view=section] #cut,body[data-view=walk] #c
 
 /* what each drawing shows */
 body[data-view=section] #maps,body[data-view=section] #title,body[data-view=walk] #title{display:none}
+/* one card at a time: the complex summary steps aside while a part's card is open */
+body:has(#detail:not([hidden])) #title{display:none}
 body:not([data-view=walk]) #minimap{display:none}
 
 /* ---- panels ---- */
@@ -100,6 +103,7 @@ body:not([data-view=walk]) #minimap{display:none}
 #detail dt{color:var(--quiet)}#detail dd{margin:0;font-weight:600}
 #detail .refs{border-top:1px solid var(--rule);padding-top:var(--s2);margin-top:var(--s2)}#detail .refs span{color:var(--quiet);margin-right:4px}
 #detail .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--s2)}
+#drawer .sheet{display:inline-flex;align-items:center;color:var(--ink);text-decoration:none;margin:var(--s2) 0}
 #card{position:fixed;left:50%;top:calc(var(--s4) + var(--hit) + var(--s2));transform:translateX(-50%);padding:10px 14px var(--s3);width:min(440px,calc(100vw - 32px));display:none;font:var(--t-m)/1.45 var(--font-n);z-index:var(--z-panel)}
 #card b{font-size:16px}
 #card .cls{margin-left:6px}

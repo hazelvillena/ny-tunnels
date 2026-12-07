@@ -101,9 +101,11 @@ def build(cid, system_path, out_path):
     types = {f: {t["id"]: {**t, "src": [ref(s) for s in library.type_src(lib, f, t)]} for t in fam["types"]}
              for f, fam in lib["typology"]["families"].items()}
     use = library.typ  # validates an id against the typology
+    # a line's finish, column and sign types: its own, else the family's default (library/typology.json)
     for ln in lay["lines"].values():
-        use(lib, "wall", ln.get("finish", "concrete"))
-        use(lib, "column", ln.get("column", "steel_h"))
+        for key, fam in (("finish", "wall"), ("column", "column"), ("sign", "sign")):
+            ln[key] = ln.get(key) or lib["typology"]["families"][fam]["default"]
+            use(lib, fam, ln[key])
     floors = lay.get("floors", {})
     for r in lay["rooms"]:
         room = {**r, "src": resolve_src(r["src"], table, lib), **({"record": record(r["code"])} if r.get("code") else {})}

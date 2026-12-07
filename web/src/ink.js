@@ -12,7 +12,7 @@ export const P = {
   trough: '#6a655e', tie: '#6b4f3a', rail: '#a4a9ad', cover: '#b2976c',
   soil: '#c9a26a', soilDot: '#a87f4a', rock: '#7d8d7e', rockLine: '#5d6b5f',
   asphalt: '#6e6b67', stripe: '#f3efe6', sidewalk: '#dcdcd8', curb: '#b9b9b4',
-  steel: '#d6d9db', steelDark: '#b4b9bd', glass: '#33424d', glassLight: '#cfdde4',
+  steel: '#d6d9db', steelDark: '#b4b9bd', glass: '#33424d',
   wood: '#b07a45', can: '#4d5257', rat: '#8d8780', puddle: '#9fb3bd', land: '#fdfdfc',
   skin: ['#e9c39b', '#c98e62', '#8d5a3b', '#f1d2b4', '#5e3b26'],
   cloth: ['#e07a5f', '#e0b04a', '#3d5a80', '#2f6f68', '#7a8450', '#8e5572', '#f0e6d2', '#4a4e69', '#c44536', '#2b2d42'],
@@ -57,12 +57,12 @@ export const TEX = {
       g.beginPath(); g.moveTo(x % w, r * 16); g.lineTo(x % w, r * 16 + 16); g.stroke();
     }
   }) },
-  floor: { cell: 4, tex: canvasTex(128, 128, (g, w, h) => {
+  // floor types (library/typology.json floor family): one texture per `look`
+  concrete: { cell: 4, tex: canvasTex(128, 128, (g, w, h) => {
     g.fillStyle = P.floor; g.fillRect(0, 0, w, h);
     g.strokeStyle = P.floorLine; g.lineWidth = 2;
     for (let k = 0; k <= 2; k++) { g.beginPath(); g.moveTo(k * 64, 0); g.lineTo(k * 64, h); g.stroke(); g.beginPath(); g.moveTo(0, k * 64); g.lineTo(w, k * 64); g.stroke(); }
   }) },
-  // floor types (library/typology.json floor family): one texture per look
   granite: { cell: 4, tex: canvasTex(128, 128, (g, w, h) => {
     g.fillStyle = '#b9b8b3'; g.fillRect(0, 0, w, h);
     const rnd = lcg(11); for (let i = 0; i < 500; i++) { g.fillStyle = rnd() < 0.5 ? '#9d9c97' : '#d3d2cc'; g.fillRect(rnd() * w, rnd() * h, 1.5, 1.5); }

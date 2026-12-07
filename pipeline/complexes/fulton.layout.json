@@ -119,6 +119,7 @@
    "layout": "2 tracks, 2 side platforms",
    "finish": "lex-1905",
    "column": "doric_cast_iron",
+   "sign": "column_name_irt",
    "car": "R142",
    "color": "#00933C",
    "station": "Fulton St",

@@ -196,7 +196,7 @@ function go(m) {
     $('hint').textContent = document.body.classList.contains('touch') ? `Tap the red ring for ${registry.complexes[0].short} · pinch to zoom · tap any station for its depth` : `Hover the red ring to preview ${registry.complexes[0].short} · scroll to zoom · click any station for its depth source`;
   } else if (m === 'fulton') {
     ride.on = false;
-    fx.setView('axon'); ui.showView('axon'); setTimeout(() => ui.onboard(), 2200);
+    fx.setView('axon'); ui.showView('axon'); setTimeout(() => { if ($('intro').hidden) ui.onboard(); }, 2200); // never over the intro
     const plats = fx.spec.rooms.filter(r => r.kind === 'platform'), deep = plats.reduce((a, r) => r.z < a.z ? r : a, plats[0]);
     titleBlock(fx.spec.name, fx.spec.blurb || '', [
       ['Levels', `Street to ${Math.round(-deep.z)} ft down${deep.src?.class === 'estimated' ? ' (est.)' : ''}`], ['Entrances', `${fx.spec.entrances.length} from MTA data`],
@@ -513,7 +513,8 @@ function openSources() {
   const dr = $('drawer');
   const groups = [['in use', 'In use in this prototype'], ['planned', 'Planned (Phase 1 and 2)'], ['reference', 'Visual reference only']];
   dr.innerHTML = `<button class="x" aria-label="Close sources">×</button><h2>Sources</h2>
-    <p style="color:var(--quiet);margin:0">Every line in the drawing is either sourced, derived by a rule, estimated, or artistic. These are the records behind it.</p>` +
+    <p style="color:var(--quiet);margin:0">Every line in the drawing is either sourced, derived by a rule, estimated, or artistic. These are the records behind it.</p>
+    <p><a class="btn sheet" href="./specimens.html">Reference sheet: every part beside its photo →</a></p>` +
     groups.map(([k, h]) => `<h3>${h}</h3>` + Object.values(SRC).filter(s => s.status === k).map(s =>
       `<div class="src"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.t)}</a><div>${esc(s.pub)} · ${esc(s.lic)}</div><div>${esc(s.use)}</div></div>`).join('')).join('');
   dr.style.display = 'block';

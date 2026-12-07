@@ -1,5 +1,5 @@
 // Overlap check: no fitting is drawn through another. Lists, per room, every pair of typed fittings (and each column
-// of a column row) whose plan footprints intersect, and every fitting standing in a stair opening. Exits 1 if any.
+// of a column row) whose plan footprints intersect, except parts `mounted` on another, and every fitting standing in a stair opening. Exits 1 if any.
 // Usage: npm run build && npx vite preview --port 4173 & node tools/overlaps.mjs
 import { createRequire } from 'module';
 const { chromium } = createRequire(import.meta.url)('playwright'); // the preinstalled one; not a project dependency
@@ -15,17 +15,15 @@ const found = await p.evaluate(() => {
     const part = fx.parts?.rooms?.get?.(r.id); if (!part) continue;
     const items = [];
     part.group.traverse(o => {
-      const info = o.userData.info; if (!o.isMesh || o.isLineSegments2 || !info?.facts || o.userData.wall || info.t.startsWith('Street stair') || info.t.startsWith('Internal stair')) return;
+      const info = o.userData.info; if (!o.isMesh || o.isLineSegments2 || !info?.facts || o.userData.wall || o.userData.mounted || info.t.startsWith('Street stair') || info.t.startsWith('Internal stair')) return;
       if (o.isInstancedMesh) {
         o.geometry.computeBoundingBox(); const g = o.geometry.boundingBox;
         for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M); P.setFromMatrixPosition(M); items.push([info.t, [P.x + g.min.x, -P.z - g.max.z, P.x + g.max.x, -P.z - g.min.z]]); }
       } else { o.geometry.computeBoundingBox(); o.updateMatrix(); const g = o.geometry.boundingBox.clone().applyMatrix4(o.matrix); items.push([info.t, [g.min.x, -g.max.z, g.max.x, -g.min.z]]); }
     });
-    // edge strips run under everything along the edge by design
-    const solid = items.filter(([t]) => !/warning strip/.test(t));
-    for (let i = 0; i < solid.length; i++) {
-      for (let j = i + 1; j < solid.length; j++) if (hit(solid[i][1], solid[j][1])) out.push(`${r.id}: ${solid[i][0]} × ${solid[j][0]}`);
-      for (const h of r.holes) if (hit(solid[i][1], h)) out.push(`${r.id}: ${solid[i][0]} in a stair opening`);
+        for (let i = 0; i < items.length; i++) {
+      for (let j = i + 1; j < items.length; j++) if (hit(items[i][1], items[j][1])) out.push(`${r.id}: ${items[i][0]} × ${items[j][0]}`);
+      for (const h of r.holes) if (hit(items[i][1], h)) out.push(`${r.id}: ${items[i][0]} in a stair opening`);
     }
   }
   return out;

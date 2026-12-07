@@ -39,7 +39,7 @@ export function createStationUI(fx, { refLinks, onView }) {
   // detail panel
   const panel = $('detail');
   function open(d) {
-    const facts = d.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+    const facts = d.facts.filter(([, v]) => v !== d.title).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join(''); // the title already names it
     const refs = d.refs.length ? `<div class="refs"><span>Sources</span> ${refLinks(d.refs)}</div>` : '';
     // where "Teleport here" lands: the clicked floor, else the room, else a station box's platform
     const land = d.room || (d.part?.rooms || []).map(id => fx.nav.byId.get(id)).find(r => r?.kind === 'platform');
@@ -47,8 +47,8 @@ export function createStationUI(fx, { refLinks, onView }) {
     const acts = tp || d.room ? `<div class="acts">${tp}${d.room ? `<button data-act="secv">Section across</button><button data-act="secu">Section along</button>${d.room.ramp ? '' : '<button data-act="plan">Plan of this level</button>'}` : ''}</div>` : '';
     panel.innerHTML = `<button class="x" aria-label="Close">×</button>
       ${d.line?.routes?.length ? `<div class="bul">${d.line.routes.map(r => `<span class="chip" style="background:${esc(d.line.color)}">${esc(r)}</span>`).join('')}</div>` : ''}
-      <h3>${esc(d.title)}</h3><span class="cls ${esc(d.cls)}">${classLabel(d.cls)}</span>${acts}
-      ${d.text ? `<p>${esc(d.text)}</p>` : ''}${facts ? `<dl>${facts}</dl>` : ''}${refs}`;
+      <h3>${esc(d.title)}</h3><span class="cls ${esc(d.cls)}">${classLabel(d.cls)}</span>
+      ${d.text ? `<p>${esc(d.text)}</p>` : ''}${facts ? `<dl>${facts}</dl>` : ''}${refs}${acts}`;
     panel.hidden = false;
     panel.querySelector('.x').onclick = close;
     panel.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
@@ -71,7 +71,8 @@ export function createStationUI(fx, { refLinks, onView }) {
   const tip = $('tip');
   function hover(d, x, y) {
     if (!d) { tip.hidden = true; return; }
-    tip.innerHTML = `<b>${esc(d.title)}</b>${d.facts[0] ? ` <span>${esc(d.facts[0][1])}</span>` : ''}`;
+    const f = d.facts.find(([, v]) => v !== d.title);
+    tip.innerHTML = `<b>${esc(d.title)}</b>${f ? ` <span>${esc(f[1])}</span>` : ''}`;
     tip.style.left = `${x + 14}px`; tip.style.top = `${y + 14}px`; tip.hidden = false;
   }
 
@@ -98,7 +99,8 @@ export function createStationUI(fx, { refLinks, onView }) {
       box.innerHTML = `<div class="n">${i + 1} of ${STEPS.length}</div><b>${h}</b><p>${t}</p><div class="acts"><button data-k="skip">Skip</button><button data-k="next" class="pri">${i === STEPS.length - 1 ? 'Start exploring' : 'Next'}</button></div>`;
       box.hidden = false;
       const top = r.bottom + 12 + 200 > innerHeight ? Math.max(12, r.top - 190) : r.bottom + 12;
-      box.style.left = `${Math.min(innerWidth - 300 - 64, Math.max(12, r.left))}px`; // clear of the nav rail box.style.top = `${top}px`;
+      box.style.left = `${Math.min(innerWidth - 300 - 64, Math.max(12, r.left))}px`; // clear of the nav rail
+      box.style.top = `${top}px`;
       box.querySelector('[data-k=next]').onclick = () => { i++; show(); };
       box.querySelector('[data-k=skip]').onclick = () => { i = STEPS.length; show(); };
       onEsc = () => { i = STEPS.length; show(); };

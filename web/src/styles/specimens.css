@@ -1,0 +1,34 @@
+/* Reference sheet (specimens.html): one card per typology type, drawing and photo side by side */
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg-pattern),var(--bg);color:var(--ink);font:var(--t-m)/1.45 var(--font-n)}
+header,main,footer{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding-top:var(--s5)}
+.back{display:inline-block;color:var(--ink);font:600 var(--t-s) var(--font);margin-bottom:var(--s4)}
+h1{font:800 clamp(26px,4vw,40px)/1.05 var(--font);margin:0 0 var(--s2)}
+.sub{color:var(--quiet);max-width:68ch;margin:0 0 var(--s3)}
+.stats{font:600 var(--t-s) var(--font);margin:0 0 var(--s3)}
+.stats .todo{color:var(--accent)}
+#index{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:var(--s4);border-bottom:var(--bw) solid var(--ink)}
+#index a{font:600 var(--t-s) var(--font);color:var(--ink);text-decoration:none;border:1px solid var(--rule);background:var(--surface);padding:4px 9px;border-radius:999px}
+#index a:hover{border-color:var(--ink)}
+#index a span{color:var(--quiet);font-weight:400;margin-left:4px}
+section{padding:var(--s5) 0 var(--s2)}
+h2{font:800 var(--t-xl) var(--font);margin:0 0 var(--s3)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:var(--s4)}
+.card{border:var(--bw) solid var(--ink);background:var(--surface-2);display:flex;flex-direction:column;scroll-margin-top:16px}
+.pair{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--ink)}
+figure{margin:0;position:relative;aspect-ratio:4/3;background:var(--surface);overflow:hidden}
+figure+figure{border-left:1px solid var(--ink)}
+figure img{width:100%;height:100%;object-fit:contain;display:block}
+figure.photo img{object-fit:cover}
+figcaption{position:absolute;left:6px;top:6px;font:600 var(--t-xs) var(--font);background:var(--surface-a);padding:1px 6px;border:1px solid var(--rule)}
+.none{height:100%;display:grid;place-items:center;text-align:center;color:var(--quiet);padding:var(--s3)}
+.bd{padding:10px var(--s3) var(--s3)}
+h3{font:800 var(--t-l) var(--font);margin:0 0 2px}
+.note{margin:0 0 6px;color:var(--quiet)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:6px 0}
+dt{color:var(--quiet)}dd{margin:0;font-weight:600}
+.flag{color:var(--accent)}
+.refs,.credit{font-size:var(--t-s);margin:4px 0 0;color:var(--quiet)}
+.refs a,.credit a{color:var(--ink)}
+footer{color:var(--quiet);padding-top:var(--s5);padding-bottom:40px;font-size:var(--t-s)}

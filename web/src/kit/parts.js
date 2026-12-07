@@ -4,17 +4,21 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { V, shaded, solid, solidMat, boxGeo, extrude, bar } from './geom.js';
 import { stairPlan } from '../station/stairs.js';
+import { P } from '../ink.js';
 
 export const K = {
   castIron: '#4f5d57', steel: '#5d6670', railSteel: '#8f969c', railHead: '#c9ced2', tie: '#5b4636', invert: '#77716a',
-  cover: '#b39a6e', edge: '#e4b420', rub: '#2f2f31', wood: '#a8733f', binGrey: '#4b5056', stone: '#cfcac0',
+  cover: '#b39a6e', edge: '#e4b420', rub: '#2f2f31', wood: '#a8733f', stone: '#cfcac0',
   handrail: '#9aa3a8', glassRail: '#cfe0e6', escalator: '#7f878d',
 };
 
 // ---------- columns ----------
 // IRT 1904–08: round cast-iron Doric columns, 15 ft apart (LPC LP-1096; Wikipedia). Proportions estimated.
+const SHAFT_R = 0.42; // ft, at the foot of the shaft (the band sleeves it)
+// how thick a column is where things are fixed to it (a plate both sides, a band)
+export const columnDepth = (look, w) => look === 'doric' ? 2 * SHAFT_R : w;
 function doricGeo(h, w) {
-  const r0 = 0.42, r1 = 0.36, pts = [[0, 0], [0.62, 0], [0.62, 0.35], [0.5, 0.35], [0.48, 0.5], [r0, 0.6], [r1, h - 1.0], [0.4, h - 0.9], [0.55, h - 0.55], [0.58, h - 0.45], [0, h - 0.45]].map(([x, y]) => new THREE.Vector2(x, y));
+  const r0 = SHAFT_R, r1 = 0.36, pts = [[0, 0], [0.62, 0], [0.62, 0.35], [0.5, 0.35], [0.48, 0.5], [r0, 0.6], [r1, h - 1.0], [0.4, h - 0.9], [0.55, h - 0.55], [0.58, h - 0.45], [0, h - 0.45]].map(([x, y]) => new THREE.Vector2(x, y));
   const lathe = new THREE.LatheGeometry(pts, 16);
   const abacus = new THREE.BoxGeometry(w, 0.45, w); abacus.translate(0, h - 0.225, 0);
   const plinth = new THREE.BoxGeometry(w, 0.3, w); plinth.translate(0, 0.15, 0);
@@ -27,9 +31,13 @@ function hBeamGeo(h, d = 0.85, bf = 0.85, tf = 0.07, tw = 0.05) {
   g.rotateX(-Math.PI / 2);
   return g;
 }
-// a row of columns as one instanced mesh; `type` 'doric' | 'h', `w` its plinth or flange width; `run` axis the flanges face along
-export function columns(points, z0, z1, type, w, color, run = 'v') {
-  const h = z1 - z0, geo = shaded(type === 'doric' ? doricGeo(h, w) : hBeamGeo(h, w, w), color);
+// a row of columns as one instanced mesh; `type` 'doric' | 'h', `w` its plinth or flange width; `run` axis the flanges
+// face along; `band` {z0, z1, color} a painted band over the shaft (heights from the column foot)
+export function columns(points, z0, z1, type, w, color, run = 'v', band = null) {
+  const h = z1 - z0, parts = [shaded(type === 'doric' ? doricGeo(h, w) : hBeamGeo(h, w, w), color)];
+  if (band) parts.push(shaded(type === 'doric' ? new THREE.CylinderGeometry(SHAFT_R + 0.01, SHAFT_R + 0.01, band.z1 - band.z0, 16).translate(0, (band.z0 + band.z1) / 2, 0)
+    : new THREE.BoxGeometry(w + 0.04, band.z1 - band.z0, w + 0.04).translate(0, (band.z0 + band.z1) / 2, 0), band.color));
+  const geo = mergeGeometries(parts);
   if (type === 'h' && run === 'u') geo.rotateY(Math.PI / 2);
   const m = new THREE.InstancedMesh(geo, solidMat(), points.length), M = new THREE.Matrix4();
   points.forEach(([u, v], i) => m.setMatrixAt(i, M.makeTranslation(u, z0, -v)));
@@ -59,6 +67,14 @@ export function track(t, { gauge: G, third_rail_off, tie_pitch, tie_len, tie_w, 
   return { rails, ties };
 }
 
+// running-tunnel box along a track: a floor slab under the ties and two low side walls (typology tunnel_box)
+export function tunnelBox(t, { w, wall_t, floor_t, wall_h }) {
+  const [a, b] = t.range, half = w / 2, base = t.rail - 0.9 - floor_t;
+  const box = (c0, c1, z0, z1) => t.axis === 'v' ? boxGeo(c0, c1, a, b, z0, z1) : boxGeo(a, b, c0, c1, z0, z1);
+  return solid([[box(t.at - half, t.at + half, base, t.rail - 0.9), P.trough],
+    [box(t.at - half - wall_t, t.at - half, base, t.rail + wall_h), P.concreteDark], [box(t.at + half, t.at + half + wall_t, base, t.rail + wall_h), P.concreteDark]]);
+}
+
 // ---------- platform edge ----------
 // 24 in yellow detectable warning strip (ADA) and a dark rubbing board on the edge face
 export function platformEdge(rect, side, z, { w, rub: rb }) {
@@ -80,10 +96,11 @@ export function bench(u, v, z, run, { len: L, seat_h: sh, back_h: bh }) {
   for (let s = -L / 2 + 2; s < L / 2 - 1; s += 2) p.push([box(s - 0.06, s + 0.06, -0.55, 0.55, sh + 0.05, sh + 0.8), K.steel]); // seat dividers
   return solid(p);
 }
-export function bin(u, v, z, { r, h }) {
-  const c = new THREE.CylinderGeometry(r, r - 0.05, h, 14); c.translate(u, z + h / 2, -v);
-  const lid = new THREE.CylinderGeometry(r + 0.05, r + 0.05, 0.15, 14); lid.translate(u, z + h + 0.05, -v);
-  return solid([[c, K.binGrey], [lid, K.steel]]);
+// the MTA platform can: a black drum under a shallow domed lid; `color` from its type
+export function bin(u, v, z, { r, h }, color) {
+  const c = new THREE.CylinderGeometry(r, r - 0.05, h - 0.25, 14); c.translate(u, z + (h - 0.25) / 2, -v);
+  const lid = new THREE.SphereGeometry(r + 0.04, 14, 4, 0, Math.PI * 2, 0, Math.PI / 2); lid.scale(1, 0.25 / (r + 0.04), 1); lid.translate(u, z + h - 0.25, -v);
+  return solid([[c, color], [lid, color]]);
 }
 
 // ---------- stairs ----------
@@ -168,12 +185,19 @@ export function escalator(r) {
 
 // guard rail around an opening at height H (from the stair type), mid rail, posts at most 4 ft apart.
 // `sides` [[a, b], ...] in (u, v).
-export function guard(sides, z, H, color = K.handrail) {
-  const p = [];
+export function guard(sides, z, H, color = K.handrail, picket = 0) {
+  // `picket` > 0: the NYC street-stair enclosure, close pickets under a second top rail (the band), else a mid rail
+  const p = [], mid = picket ? H - 0.45 : H / 2;
   for (const [[a0, b0], [a1, b1]] of sides) {
-    p.push([bar([a0, b0, z + H], [a1, b1, z + H], 0.07), color], [bar([a0, b0, z + H / 2], [a1, b1, z + H / 2], 0.04), color]);
-    const n = Math.max(1, Math.ceil(Math.hypot(a1 - a0, b1 - b0) / 4));
-    for (let i = 0; i <= n; i++) { const t = i / n, a = a0 + (a1 - a0) * t, b = b0 + (b1 - b0) * t; p.push([bar([a, b, z], [a, b, z + H], 0.05), color]); }
+    const L = Math.hypot(a1 - a0, b1 - b0), at = t => [a0 + (a1 - a0) * t, b0 + (b1 - b0) * t];
+    p.push([bar([a0, b0, z + H], [a1, b1, z + H], 0.07), color], [bar([a0, b0, z + mid], [a1, b1, z + mid], 0.04), color]);
+    const n = Math.max(1, Math.ceil(L / 4));
+    for (let i = 0; i <= n; i++) { const [a, b] = at(i / n); p.push([bar([a, b, z], [a, b, z + H], picket ? 0.09 : 0.05, 4), color]); }
+    if (picket) {
+      p.push([bar([a0, b0, z + 0.3], [a1, b1, z + 0.3], 0.04), color]);
+      const m = Math.round(L / picket);
+      for (let i = 1; i < m; i++) { const [a, b] = at(i / m); p.push([bar([a, b, z + 0.3], [a, b, z + H], 0.025, 4), color]); }
+    }
   }
   return solid(p);
 }
