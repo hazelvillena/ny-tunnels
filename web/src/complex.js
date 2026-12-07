@@ -14,6 +14,7 @@ import { createLive } from './live/feed.js';
 import { buildSection, ACCENT } from './station/section.js';
 import { lookFor } from './people/sprites.js';
 import { ISO, SEAT } from './kit/geom.js';
+import { levelShort, levelLong, levelSpan } from './data/level.js';
 
 const $ = id => document.getElementById(id);
 const INK = new THREE.Color(T.ink);
@@ -74,6 +75,8 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   }
   const toWorld = (u, v, z) => root.localToWorld(V(u, v, z));
   const VIEW = spec.view, START = VIEW.start;
+  // the top of the drawing: the street for a subway, the canopy of an elevated line; an uncut view starts here
+  const TOP = Math.max(0, Math.ceil(VIEW.zRange[1]));
   const me = createMover(nav, START);
   const prev = { u: me.state.u, v: me.state.v, z: me.state.z };
   const fog = createFog(nav, window.localStorage, `nyt-fog:${spec.id}`);
@@ -126,14 +129,14 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     if (view !== 'axon' || manualCut) return;
     // mid-flight the cut keeps heading for the flight's goal; it picks a new level once the camera settles
     const r = rig.flying ? null : sp < AUTO_IN ? pinned || focusRoom() : null; // a click at the overview selects; it doesn't strip the drawing
-    if (r) { focusId = r.id; cutGoal = Math.min(-1, r.z + 11); autoCut = true; }
+    if (r) { focusId = r.id; cutGoal = Math.min(TOP - 1, r.z + 11); autoCut = true; }
     else if (autoCut && sp > AUTO_OUT && !rig.flying) cutGoal = null;
     if (!autoCut) return;
     const goal = cutGoal ?? 0, cur = cutZ ?? 0;
     let next = cur + (goal - cur) * (1 - Math.exp(-dt * 7));
     if (Math.abs(goal - next) < 0.05) next = goal;
-    if (cutGoal === null && next > -0.5) { cutZ = null; autoCut = false; focusId = null; applyClip(); return; }
-    if (next !== cutZ) { cutZ = Math.min(-0.01, next); applyClip(); }
+    if (cutGoal === null && next > TOP - 0.5) { cutZ = null; autoCut = false; focusId = null; applyClip(); return; }
+    if (next !== cutZ) { cutZ = Math.min(TOP - 0.01, next); applyClip(); }
   }
   const sec = { axis: VIEW.sections[0].axis, at: VIEW.sections[0].at };
   const bounds = new THREE.Box3(), [bu0, bv0, bu1, bv1] = spec.bounds;
@@ -330,7 +333,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     if (key !== whereKey) {
       whereKey = key;
       const name = r ? r.name : view === 'section' ? 'Section' : 'Whole complex';
-      $('where').innerHTML = `<span class="crumb">${esc(spec.name)} ›</span> <b>${esc(name)}</b> ${dz > -0.5 ? '' : `<span class="depth">${Math.round(-dz)} ft down</span>`}${walking ? ` <span class="disc">${found} of ${nav.rooms.length} places found</span>` : ''}`;
+      $('where').innerHTML = `<span class="crumb">${esc(spec.name)} ›</span> <b>${esc(name)}</b> ${Math.abs(dz) < 0.5 ? '' : `<span class="depth">${levelShort(dz)}</span>`}${walking ? ` <span class="disc">${found} of ${nav.rooms.length} places found</span>` : ''}`;
     }
     $('you-mark')?.setAttribute('transform', `translate(130 ${sy(z)})`);
     const cm = $('cut-mark');
@@ -417,9 +420,9 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     const facts = [...(info.facts || [])];
     // the room's own types (floor finish, stair or escalator) add a fact and their sources
     const types = [room?.floor && ['Floor finish', spec.types.floor[room.floor]], room?.type && ['Type', spec.types[room.type[0]][room.type[1]]]].filter(Boolean);
-    if (room && !room.ramp && room.kind !== 'street') facts.push(['Floor', `${-room.z} ft below street`]);
+    if (room && !room.ramp && room.kind !== 'street') facts.push(['Floor', levelLong(room.z, f => `${+f.toFixed(2)} ft`)]);
     for (const [k, t] of types) facts.push([k, t.name]);
-    if (room?.ramp) facts.push(['Runs', `${-Math.max(room.ramp.z0, room.ramp.z1)} to ${-Math.min(room.ramp.z0, room.ramp.z1)} ft below street`]);
+    if (room?.ramp) facts.push(['Runs', levelSpan(room.ramp.z0, room.ramp.z1)]);
     if (room) { const [a, b, c, d] = room.rect; facts.push(['Size', `${Math.round(Math.max(c - a, d - b))} × ${Math.round(Math.min(c - a, d - b))} ft (drawn)`]); }
     if (line && line.routes?.length) { facts.push(['Lines', line.routes.join(' ')]); facts.push(['Layout', line.layout]); facts.push(['Opened', String(line.opened)]); if (line.car) facts.push(['Cars', line.car]); }
     if (line?.stop && live.active() && (room?.kind === 'platform' || shell)) facts.push(...nextTrains(line));
@@ -503,7 +506,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
         rig.view(opt.target || here?.target || center(), from === 'section' ? worldDir(new THREE.Vector3(0, 1, 0.002)) : planDir(), opt.span || here?.span || VIEW.spans.plan * fitK);
       } else if (name === 'axon') {
         const goal = opt.target && (opt.span || 1e9) < AUTO_IN && !manualCut && roomAt(opt.target);
-        if (goal) { focusId = goal.id; cutGoal = Math.min(-1, goal.z + 11); autoCut = true; }
+        if (goal) { focusId = goal.id; cutGoal = Math.min(TOP - 1, goal.z + 11); autoCut = true; }
         rig.view(opt.target || here?.target || center(), from === 'plan' || from === 'axon' || from === 'walk' ? isoDir() : opt.dir || isoDir(), opt.span || here?.span || VIEW.spans.axon * fitK);
       } else if (name === 'walk') {
         cutZ = null; follow = true; started = true;
@@ -513,8 +516,8 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     applyClip();
   }
   function setLevel(z) { manualCut = true; planCut = false; autoCut = false; focusId = null; pinned = null; cutZ = z === null ? null : z + 6; if (view === 'walk' || view === 'section') setView('axon'); else applyClip(); }
-  // cut at any height (ft, negative = below street); at street level nothing is cut
-  function setCut(z) { manualCut = true; planCut = false; autoCut = false; focusId = null; pinned = null; cutZ = z > -1 ? null : z; if (view === 'walk' || view === 'section') setView('axon'); else applyClip(); }
+  // cut at any height (ft, negative = below street); at the top of the drawing nothing is cut
+  function setCut(z) { manualCut = true; planCut = false; autoCut = false; focusId = null; pinned = null; cutZ = z > TOP - 1 ? null : z; if (view === 'walk' || view === 'section') setView('axon'); else applyClip(); }
   const deepest = Math.floor(VIEW.zRange[0] - 2);
   // label collision: keep the most important label where two overlap
   const tmpV = new THREE.Vector3();
@@ -564,7 +567,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   return {
     spec, nav, root, parts: cx.parts, you: cx.you, fog, bounds,
     setView, setLevel, describe, select, boxOf, applyClip,
-    get view() { return view; }, get cutZ() { return cutZ; }, sec, setCut, deepest, levels,
+    get view() { return view; }, get cutZ() { return cutZ; }, sec, setCut, deepest, top: TOP, levels,
     clearClip() { renderer.clippingPlanes = []; },
     // back to the landing drawing: no cut of yours, auto cut free to follow zoom
     resetCut() { manualCut = false; autoCut = false; planCut = false; pinned = null; focusId = null; cutZ = null; applyClip(); },

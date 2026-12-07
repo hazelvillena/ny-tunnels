@@ -24,6 +24,7 @@ import { columns, columnDepth, track, invert, cars, platformEdge, tunnelBox, ben
 // three-tone faces and the spec frame from the kit (kit/geom.js)
 import { LAV, SEAT, SHADE, V } from '../kit/geom.js';
 import { ditherFade } from '../render/dither.js';
+import { ftIn, levelShort, levelLong, levelList } from '../data/level.js';
 const shadeOf = n => n.x > 0.5 ? SHADE[0] : n.x < -0.5 ? SHADE[1] : n.y > 0.5 ? SHADE[2] : n.y < -0.5 ? SHADE[3] : n.z > 0.5 ? SHADE[4] : SHADE[5];
 const tmpC = new THREE.Color();
 
@@ -224,7 +225,6 @@ function recordText(e) {
   if (!e) return '';
   return `${e.code} (MTA record): ${e.note}${e.rise ? `. Rise ${ftIn(e.rise)}` : ''}${e.steps ? `, ${e.steps} steps` : ''}${e.width ? `, ${e.width} wide` : ''}`;
 }
-const depthList = zs => { const d = zs.map(z => -z).filter(Boolean).map(z => +z.toFixed(1)); return `${zs.includes(0) ? 'the street and ' : ''}${d.join(', ')} ft below street`; };
 function stairText(r, { riser_in, tread_in }) {
   const [u0, v0, u1, v1] = r.rect, plan = stairPlan(r.ramp.z1 - r.ramp.z0, r.ramp.axis === 'u' ? u1 - u0 : v1 - v0);
   return `${plan.risers} risers of ${riser_in} in and ${tread_in} in treads in ${plan.flights} flight${plan.flights > 1 ? 's' : ''}${plan.fit < 0.97 ? ', squeezed to fit the drawn run' : ''}.`;
@@ -256,7 +256,6 @@ export function person(part, u, v, z, opt = {}) {
 }
 
 // feet to "3 ft 7¾ in"
-const ftIn = f => { const i = Math.round(f * 48) / 4, ft = Math.floor(i / 12), r = i - ft * 12, w = Math.floor(r), q = { 0: '', 0.25: '¼', 0.5: '½', 0.75: '¾' }[r - w]; return `${ft} ft${w || q ? ` ${w || ''}${q} in` : ''}`; };
 // the consist a track shows: the route's class and car count from the library (R-train); lines with two routes
 // alternate by track. A line with no library class (PATH) gets a plain estimated train.
 function consistOf(line, t, i) {
@@ -381,7 +380,7 @@ export function buildComplex(spec, nav) {
   for (const r of rooms) {
     if (r.kind === 'street') continue;
     const line = spec.lines[r.line] || {};
-    const part = new Part(r.id, infoFrom(r.name, [r.note, recordText(r.record), r.kind === 'street' ? '' : r.ramp ? `From ${Math.max(r.ramp.z0, r.ramp.z1) ? ftIn(-Math.max(r.ramp.z0, r.ramp.z1)) : 'the street'} to ${ftIn(-Math.min(r.ramp.z0, r.ramp.z1))} below street` : `Floor ${ftIn(-r.z)} below street`].filter(Boolean).join('. ') + '.', r.src));
+    const part = new Part(r.id, infoFrom(r.name, [r.note, recordText(r.record), r.kind === 'street' ? '' : r.ramp ? `From ${levelLong(Math.max(r.ramp.z0, r.ramp.z1))} to ${levelLong(Math.min(r.ramp.z0, r.ramp.z1))}` : `Floor ${levelLong(r.z)}`].filter(Boolean).join('. ') + '.', r.src));
     if (r.ramp) stairs(spec, part, r, r.kind === 'escalator' ? P.steelDark : P.concrete);
     else {
       // a platform is solid down to the trackbed and sits SEAT above it
@@ -423,7 +422,7 @@ export function buildComplex(spec, nav) {
       if (r.kind !== 'platform' && r.rect[2] - r.rect[0] > CROWD.room_min) for (let i = 0; i < 2; i++) npcs.push(person(part, r.rect[0] + 20 + i * 45, (r.rect[1] + r.rect[3]) / 2 + (i ? 4 : -3), r.z, { seed: r.id.length + i, rot: i * 2 }));
     }
     part.finish(); root.add(part.group); parts.rooms.set(r.id, part);
-    const o = lab(`${esc(r.name)}<small>${r.ramp ? r.kind === 'escalator' ? 'escalators' : 'stairs' : `${Math.round(-r.z)} ft down`}</small>`, 'room');
+    const o = lab(`${esc(r.name)}<small>${r.ramp ? r.kind === 'escalator' ? 'escalators' : 'stairs' : levelShort(r.z)}</small>`, 'room');
     const cz = r.z ?? (r.ramp.z0 + r.ramp.z1) / 2;
     o.position.copy(V((r.rect[0] + r.rect[2]) / 2, (r.rect[1] + r.rect[3]) / 2, cz + 7)); o.userData.scale = 'room'; o.userData.part = part;
     if (r.kind !== 'stair' && r.kind !== 'escalator' || r.entrance !== undefined) { root.add(o); labels.push(o); }
@@ -440,7 +439,7 @@ export function buildComplex(spec, nav) {
     const m = elevator(e.u, e.v, e.z0, e.z1, elT.dims); m.userData.lod = 0.8;
     const d = clearShift(footprint(m), keeps.get(host.id) || [], along) ?? 0;
     m.position.copy(V(along === 'u' ? d : 0, along === 'v' ? d : 0, 0));
-    typed(m, elT, `${e.note} (MTA record). Stops at ${depthList(e.stops || [e.z0, e.z1])}.${e.moved ? ` Position ${e.moved}.` : ' Position from MTA data (approximate).'}${d ? ` Moved ${Math.abs(d)} ft clear of a column, gate or stair.` : ''}`,
+    typed(m, elT, `${e.note} (MTA record). Stops at ${levelList(e.stops || [e.z0, e.z1])}.${e.moved ? ` Position ${e.moved}.` : ' Position from MTA data (approximate).'}${d ? ` Moved ${Math.abs(d)} ft clear of a column, gate or stair.` : ''}`,
       { t: `Elevator ${e.code}`, cls: e.src?.class || 'estimated', refs: e.src?.refs || [] });
     part.group.add(m); part.lod.push(m); m.userData.part = part;
   }

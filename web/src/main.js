@@ -20,6 +20,10 @@ import { createCards } from './ui/cards.js';
 import { createSources } from './ui/sources.js';
 import { createLibrary } from './ui/library.js';
 import { createRide } from './modes/ride.js';
+import { levelShort } from './data/level.js';
+// the platform farthest from the street, up or down: what a station's level range runs to
+function farPlatform(spec) { return spec.rooms.filter(r => r.kind === 'platform').reduce((a, r) => (Math.abs(r.z) > Math.abs(a.z) ? r : a)); }
+const farLevel = spec => farPlatform(spec).z;
 
 const $ = id => document.getElementById(id);
 
@@ -82,7 +86,7 @@ const stationPin = (() => {
   const pin = createPin({
     pos: new THREE.Vector3(fx.spec.frame.origin[0], 0, -fx.spec.frame.origin[1]), name: fx.spec.name, short: fx.spec.view.short || fx.spec.name,
     routes, img: fx.spec.view.preview,
-    facts: [['Stations', `${stops} subway${routes.some(r => r.wide) ? ', plus PATH' : ''}`], ['Depth', `street to ${Math.round(Math.abs(fx.deepest))} ft down`], ['Walkable', `${fx.nav.rooms.length} rooms and passages`]],
+    facts: [['Stations', `${stops} subway${routes.some(r => r.wide) ? ', plus PATH' : ''}`], ['Levels', `street to ${levelShort(farLevel(fx.spec))}`], ['Walkable', `${fx.nav.rooms.length} rooms and passages`]],
     onOpen: () => go('station'),
   });
   scene.add(pin.obj);
@@ -158,9 +162,9 @@ function go(m, route) {
     $('hint').textContent = document.body.classList.contains('touch') ? `Tap the red ring for ${here.short} · pinch to zoom · tap any station for its depth` : `Hover the red ring to preview ${here.short} · scroll to zoom · click any station for its depth source`;
   } else if (m === 'station') {
     fx.setView('axon'); ui.showView('axon'); setTimeout(() => { if ($('intro').hidden) ui.onboard(); }, 2200); // never over the intro
-    const plats = fx.spec.rooms.filter(r => r.kind === 'platform'), deep = plats.reduce((a, r) => r.z < a.z ? r : a, plats[0]);
+    const far = farPlatform(fx.spec);
     titleBlock(fx.spec.name, fx.spec.blurb || '', [
-      ['Levels', `Street to ${Math.round(-deep.z)} ft down${deep.src?.class === 'estimated' ? ' (est.)' : ''}`], ['Entrances', `${fx.spec.entrances.length} from MTA data`],
+      ['Levels', `Street to ${levelShort(far.z)}${far.src?.class === 'estimated' ? ' (est.)' : ''}`], ['Entrances', `${fx.spec.entrances.length} from MTA data`],
       ['Depths', 'MTA escalator and elevator records; gaps estimated'], ['Drawn', fx.spec.built || ''],
     ]);
     // the hint is the current view's (ui.showView)
@@ -264,12 +268,12 @@ $('e-check').addEventListener('click', () => fx.shoulderCheck());
 const ui = createStationUI(fx, { refLinks: r => cards.refLinks(r), onView: () => { showCut(); syncNav(); } });
 // height cut slider
 const cutR = $('cut-r'), cutV = $('cut-v');
-cutR.max = -fx.deepest; // slider value is depth in ft
-const snaps = [0, ...fx.levels.map(z => z + 6)];
+cutR.max = fx.top - fx.deepest; // slider value is ft below the top of the drawing
+const snaps = [fx.top, ...fx.levels.map(z => z + 6)];
 let shownCut;
-function showCut() { const z = fx.cutZ; shownCut = z; cutR.value = z === null ? 0 : -z; cutV.textContent = z === null ? 'street' : `${Math.round(-z)} ft`; }
+function showCut() { const z = fx.cutZ; shownCut = z; cutR.value = z === null ? 0 : fx.top - z; cutV.textContent = z === null ? (fx.top ? 'top' : 'street') : `${z > 0 ? '+' : ''}${Math.round(Math.abs(z))} ft`; } // depth, or + above the street
 cutR.addEventListener('input', () => {
-  let z = -Number(cutR.value);
+  let z = fx.top - Number(cutR.value);
   const near = snaps.find(s => Math.abs(s - z) <= 1.5); // settle on platform cuts
   if (near !== undefined) z = near;
   if (fx.view === 'walk' || fx.view === 'section') ui.showView('axon');
