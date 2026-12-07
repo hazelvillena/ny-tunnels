@@ -10,6 +10,7 @@ import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeome
 import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { P, lineMat, TEX } from '../ink.js';
 import { CARS, DIV } from '../trains.js';
+import { feedOf, runTrain } from './run.js';
 import { tunnelOf, TUNNEL } from './tunnels.js';
 import { typeOf, typeInfo, typed } from './types.js';
 import { columnGrid, fareInBay, inBays, overlap, clearShift } from './place.js';
@@ -272,23 +273,16 @@ function train(spec, t, i) {
   const stop = din > 0 ? t.range[1] - 6 - k.L : t.range[0] + 6; // low end of the train when berthed
   // half the trains start berthed, so a station is never empty on arrival; the rest arrive within a few seconds
   const berthed = Math.random() < 0.5;
-  part.train = { t, L: k.L, T, din, dout, stop, low: berthed ? stop : -1e9, phase: berthed ? 'dwell' : 'gone', timer: berthed ? 5 + Math.random() * 25 : 1 + Math.random() * 8, car: c.cls, n, cars: k.cars };
+  part.train = { t, L: k.L, T, din, dout, stop, low: berthed ? stop : -1e9, phase: berthed ? 'dwell' : 'gone', timer: berthed ? 5 + Math.random() * 25 : 1 + Math.random() * 8, car: c.cls, n, cars: k.cars,
+    feed: feedOf(spec, t, T), base: { t: part.info.t, s: part.info.s }, done: [] };
   part.group.userData.axis = t.axis;
   return part;
 }
 
 const TRAIN_PX = 2.4, RAIL_PX = 3.5; // rails and guards are thin bars: below this they break into specks
-export function stepTrain(part, dt) {
-  const tr = part.train, { t, L, T, din, dout, stop } = tr, [r0, r1] = t.range, a = r0 - T[0], b = r1 + T[1];
-  // run from beyond the far tunnel mouth (or 260 ft off when the box has no tunnel) to the stop, and back out
-  const from = din > 0 ? Math.min(a, r0 - 260) - L - 10 : Math.max(b, r1 + 260) + 10, inD = Math.abs(stop - from);
-  const outD = dout > 0 ? Math.max(b, r1 + 260) + 10 - stop : stop + L - Math.min(a, r0 - 260) + 10;
-  const ease = x => 1 - (1 - x) * (1 - x), secs = d => Math.min(18, 9 * Math.sqrt(d / 260));
-  tr.timer -= dt;
-  if (tr.phase === 'gone' && tr.timer <= 0) { tr.phase = 'in'; tr.t0 = 0; }
-  if (tr.phase === 'in') { tr.t0 += dt / secs(inD); tr.low = stop - din * inD * (1 - ease(Math.min(1, tr.t0))); if (tr.t0 >= 1) { tr.phase = 'dwell'; tr.timer = 18 + Math.random() * 17; } }
-  else if (tr.phase === 'dwell' && tr.timer <= 0) { tr.phase = 'out'; tr.t0 = 0; }
-  else if (tr.phase === 'out') { tr.t0 += dt / secs(outD); tr.low = stop + dout * outD * tr.t0 * tr.t0; if (tr.t0 >= 1) { tr.phase = 'gone'; tr.timer = 4 + Math.random() * 14; } }
+export function stepTrain(part, dt, live = null, names = null) {
+  runTrain(part, dt, live, names);
+  const tr = part.train, { t, T } = tr, a = t.range[0] - T[0], b = t.range[1] + T[1];
   part.group.visible = tr.phase !== 'gone';
   // a car shows only inside the box or its tunnel: never running out over the street (rule 1)
   for (const c of tr.cars) c.mesh.userData.out = c.far.userData.out = tr.low + c.a < a - 1 || tr.low + c.b > b + 1;

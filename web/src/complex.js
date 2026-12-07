@@ -10,6 +10,7 @@ import { createFog } from './nav/fog.js';
 import { screenToFrame } from './core/input.js';
 import { validateSpec, normalizeSpec } from './data/spec.js';
 import { buildComplex, stepTrain, person, Part } from './station/build.js';
+import { createLive } from './live/feed.js';
 import { buildSection, ACCENT } from './station/section.js';
 import { lookFor } from './people/sprites.js';
 import { ISO, SEAT } from './kit/geom.js';
@@ -17,7 +18,7 @@ import { ISO, SEAT } from './kit/geom.js';
 const $ = id => document.getElementById(id);
 const OUCH = ['oof!', 'watch it!', 'hey!', 'excuse YOU', 'ow', 'rude.'];
 
-export async function createComplex(url, { scene, camera, rig, renderer, input, bubble, highlight }) {
+export async function createComplex(url, { scene, camera, rig, renderer, input, bubble, highlight, noLive = false }) {
   const spec = normalizeSpec(await fetch(url).then(r => r.json()));
   const errs = validateSpec(spec);
   if (errs.length) console.warn('spec problems', errs);
@@ -30,6 +31,20 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   root.updateMatrixWorld(true);
 
   const V = cx.V;
+  // live trains: MTA real-time arrivals at every stop drawn here (src/live/feed.js); the simulation runs until
+  // the first poll lands, and again whenever the feed goes quiet
+  const lines = Object.values(spec.lines).filter(l => l.stop);
+  const live = createLive(lines.map(l => l.stop), lines.flatMap(l => l.routes), { onChange: liveBadge });
+  let names = null;
+  fetch('./data/system.json').then(r => r.json()).then(d => { names = new Map(d.stations.map(s2 => [s2.id, s2.name])); }).catch(() => {});
+  if (!noLive) live.start();
+  function liveBadge() {
+    const el = document.getElementById('live'); if (!el) return;
+    el.hidden = live.status === 'connecting';
+    el.className = `panel ${live.status}`;
+    el.innerHTML = live.status === 'live' ? '<i></i> Live trains <span>MTA real-time</span>' : '<i></i> Simulated trains <span>live feed unavailable</span>';
+    el.title = live.status === 'live' ? `Trains arrive and leave on the MTA's real-time predictions, polled every 30 s.${live.error ? ` (${live.error})` : ''}` : `Couldn't reach the MTA real-time feed${live.error ? `: ${live.error}` : ''}. Trains run on a simulated timetable.`;
+  }
   for (const t of cx.parts.trains) {
     const { axis } = t.train.t, r0 = t.train.t.range[0] - t.train.T[0], r1 = t.train.t.range[1] + t.train.T[1]; // the box and its tunnels
     const planes = (axis === 'v' ? [new THREE.Plane(new THREE.Vector3(0, 0, -1), -r0), new THREE.Plane(new THREE.Vector3(0, 0, 1), r1)]
@@ -179,7 +194,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     cx.you.rotation.y = s.heading;
     cx.you.position.y += s.moving ? Math.abs(Math.sin(performance.now() / 90)) * 0.3 : 0;
     presence.peers.forEach((p, i) => { const g = ghosts[i]; g.position.copy(V(p.mover.state.u, p.mover.state.v, p.mover.state.z)); g.rotation.y = p.mover.state.heading; });
-    for (const t of cx.parts.trains) stepTrain(t, dt);
+    for (const t of cx.parts.trains) stepTrain(t, dt, live, names);
     // camera follow (dt-independent smoothing)
     if (follow && !rig.flying) {
       root.localToWorld(target.copy(V(u, v, z + 4)));
@@ -405,8 +420,18 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     if (room?.ramp) facts.push(['Runs', `${-Math.max(room.ramp.z0, room.ramp.z1)} to ${-Math.min(room.ramp.z0, room.ramp.z1)} ft below street`]);
     if (room) { const [a, b, c, d] = room.rect; facts.push(['Size', `${Math.round(Math.max(c - a, d - b))} × ${Math.round(Math.min(c - a, d - b))} ft (drawn)`]); }
     if (line && line.routes?.length) { facts.push(['Lines', line.routes.join(' ')]); facts.push(['Layout', line.layout]); facts.push(['Opened', String(line.opened)]); if (line.car) facts.push(['Cars', line.car]); }
+    if (line?.stop && live.active() && (room?.kind === 'platform' || shell)) facts.push(...nextTrains(line));
     const refs = [...new Map([...(info.refs || []), ...types.flatMap(([, t]) => t.src)].map(r => [r.id || r.url || r.note, r])).values()];
     return { title: room && room.kind !== 'street' ? room.name : info.t, cls: info.cls || 'estimated', text: info.s, refs, facts, room: room?.kind === 'street' ? null : room, line, part };
+  }
+  // the next three trains each way, from the live board: "4 · 2 min, 5 · 9 min"
+  function nextTrains(line) {
+    const now = Date.now() / 1000, out = [];
+    for (const [d, label] of [['N', 'Next uptown'], ['S', line.street === 'Fulton St' ? 'Next to Brooklyn' : 'Next downtown']]) {
+      const l = (live.board.get(line.stop + d) || []).filter(e => !e.end && e.dep > now).slice(0, 3);
+      if (l.length) out.push([label, l.map(e => `${e.route} · ${e.at <= now ? 'now' : `${Math.max(1, Math.round((e.at - now) / 60))} min`}`).join(', ')]);
+    }
+    return out.length ? out : [['Next trains', 'none due in the next 2 hours']];
   }
   let selected = null;
   // select a part; `item` {object, instance} is the exact mesh clicked, stroked in the accent by the outline pass

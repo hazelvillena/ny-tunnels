@@ -67,6 +67,10 @@ body:not(.mode-fulton) #views,body:not(.mode-fulton) #secbar{display:none!import
 #hud{position:fixed;left:var(--s4);top:calc(var(--s4) + var(--hit) + var(--s2));display:flex;flex-direction:column;gap:var(--s2);pointer-events:none}
 #where{padding:5px 9px;font:var(--t-s)/1.3 var(--font-n);max-width:min(420px,calc(100vw - 32px))}
 #where .crumb{color:var(--quiet)}#where .depth{margin-left:var(--s2);font-weight:700}#where .disc{display:block;color:var(--quiet);font-size:var(--t-xs)}
+#live{align-self:flex-start;padding:3px 9px;font:var(--t-xs)/1.3 var(--font-n);pointer-events:auto;display:flex;align-items:center;gap:6px}
+#live span{color:var(--quiet)}#live i{width:7px;height:7px;border-radius:50%;background:var(--quiet)}
+#live.live i{background:#00933C;animation:live-pulse 2s ease-in-out infinite}
+@keyframes live-pulse{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){#live.live i{animation:none}}
 #hint{position:fixed;left:50%;bottom:var(--s4);transform:translateX(-50%);font:var(--t-xs) var(--font-n);color:var(--quiet);text-align:center;max-width:40vw}
 
 /* bottom left: title block (compact) */
