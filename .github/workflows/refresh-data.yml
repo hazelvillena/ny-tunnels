@@ -52,6 +52,9 @@ jobs:
           path: data_raw
           key: data-raw-${{ github.run_id }}
 
+      - name: Join open data per complex (first: build_system reads open/ for depths from rises)
+        run: python3 pipeline/fetch/normalize.py
+
       - name: Rebuild system.json (tracks, stations, coast)
         run: cd pipeline && python3 build_system.py ../data_raw ../web/public/data/system.json
 
@@ -62,11 +65,10 @@ jobs:
             (cd pipeline && python3 build_complex.py "$id" ../web/public/data/system.json "../web/public/data/complexes/$id.json")
           done
 
-      - name: Join open data per complex
-        run: python3 pipeline/fetch/normalize.py
-
       - name: Pipeline tests
-        run: python3 -m unittest discover -s pipeline/fetch -p 'test_*.py'
+        run: |
+          python3 -m unittest discover -s pipeline/fetch -p 'test_*.py'
+          python3 -m unittest discover -s pipeline -p 'test_*.py'
 
       - uses: actions/setup-node@v4
         with:

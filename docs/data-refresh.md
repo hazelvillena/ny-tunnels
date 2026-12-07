@@ -7,9 +7,11 @@ Every dataset the app is built from is free, public and needs no key. A GitHub A
 ```
 .github/workflows/refresh-data.yml   (Mondays 09:17 UTC, or Run workflow by hand)
   1. pipeline/fetch/fetch.py          download due sources into data_raw/, record them in data/manifest.json
-  2. pipeline/build_system.py         tracks, stations, coast       -> web/public/data/system.json
-  3. pipeline/build_complex.py <id>   every complex with a layout   -> web/public/data/complexes/<id>.json
-  4. pipeline/fetch/normalize.py      one record per MTA complex    -> web/public/data/open/
+  2. pipeline/fetch/normalize.py      one record per MTA complex    -> web/public/data/open/
+  3. pipeline/build_system.py         tracks, stations, coast       -> web/public/data/system.json
+                                      (pipeline/rules.py sums rises from open/ into platform depths)
+  4. pipeline/build_complex.py <id>   every complex with a layout   -> web/public/data/complexes/<id>.json
+                                      (street_plan from open/streets/, platform lengths linted against OSM)
   5. pipeline + web tests             a broken download never reaches the site
   6. commit and push to main          only when web/public/data changed; the push redeploys the site
 ```
@@ -23,9 +25,10 @@ A failed download keeps the previous copy and is marked `"status": "error"` in `
 ```sh
 pip install shapely
 python3 pipeline/fetch/fetch.py              # only what is due; --force for everything; --only id,id
-(cd pipeline && python3 build_system.py ../data_raw ../web/public/data/system.json)
 python3 pipeline/fetch/normalize.py
+(cd pipeline && python3 build_system.py ../data_raw ../web/public/data/system.json)
 python3 -m unittest discover -s pipeline/fetch -p 'test_*.py'
+python3 -m unittest discover -s pipeline -p 'test_*.py'
 ```
 
 ### Change how often
