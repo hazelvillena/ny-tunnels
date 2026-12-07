@@ -222,7 +222,7 @@
    "stop": "E01",
    "opened": 1932,
    "street": "Church St",
-   "layout": "terminal island of Chambers St\u2013WTC (600 ft trains)",
+   "layout": "terminal island of Chambers St–WTC (600 ft trains)",
    "finish": "ind-wtc-local",
    "car": "R160",
    "color": "#0039A6",
@@ -262,7 +262,7 @@
    "stop": "A36",
    "opened": 1932,
    "street": "Church St",
-   "layout": "through island of Chambers St\u2013WTC (600 ft trains)",
+   "layout": "through island of Chambers St–WTC (600 ft trains)",
    "finish": "ind-chambers",
    "car": "R211",
    "color": "#0039A6",
@@ -646,7 +646,7 @@
    "z": -16.0,
    "ceil": 11,
    "shell": true,
-   "note": "300\u2013350 ft long (sources differ), 29 ft wide, opened Nov 10, 2014; linked to the WTC hub May 26, 2016; outside fare control; mid-platform exit of the downtown 4 5",
+   "note": "300–350 ft long (sources differ), 29 ft wide, opened Nov 10, 2014; linked to the WTC hub May 26, 2016; outside fare control; mid-platform exit of the downtown 4 5",
    "src": [
     "wiki-dey",
     "est"
@@ -740,7 +740,30 @@
      "at": 320,
      "w": 11.6,
      "h": 8.2,
-     "note": "Terracotta murals by Fred Dana Marsh (1913) from the Hotel McAlpin, reinstalled in the A C mezzanine at Fulton St in 2017; 8 ft 2 in \u00d7 11 ft 7 in. Drawn as a simplified panel; placement estimated."
+     "note": "Terracotta murals by Fred Dana Marsh (1913) from the Hotel McAlpin, reinstalled in the A C mezzanine at Fulton St in 2017; 8 ft 2 in × 11 ft 7 in. Drawn as a simplified panel; placement estimated."
+    }
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": 270,
+     "from": 182,
+     "line": "ac",
+     "cls": "derived",
+     "why": "A C: the MTA amenities record counts 30 turnstiles; this array, west of the stairs down to the A C platform, is drawn with 9 (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       9
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ],
+     "src": [
+      "mta-amenities"
+     ]
     }
    ]
   },
@@ -804,6 +827,28 @@
    "src": [
     "wiki",
     "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 228,
+     "from": 455,
+     "cls": "derived",
+     "why": "J Z: the MTA amenities record counts 9 turnstiles; drawn 3 per platform at the Fulton St stairs (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       3
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ],
+     "src": [
+      "mta-amenities"
+     ]
+    }
    ]
   },
   {
@@ -824,6 +869,28 @@
    "src": [
     "wiki",
     "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 228,
+     "from": 438,
+     "cls": "derived",
+     "why": "J Z: the MTA amenities record counts 9 turnstiles; drawn 3 per platform at the Fulton St stairs (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       3
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ],
+     "src": [
+      "mta-amenities"
+     ]
+    }
    ]
   },
   {
@@ -1586,7 +1653,7 @@
     "u0",
     "u1"
    ],
-   "note": "Through platform of Chambers St\u2013WTC; express band in Concord Violet, CHAMBERS in white on black",
+   "note": "Through platform of Chambers St–WTC; express band in Concord Violet, CHAMBERS in white on black",
    "src": [
     "wiki-e",
     "gtfs",
@@ -1595,7 +1662,7 @@
   },
   {
    "id": "ind-mz",
-   "name": "Chambers St\u2013WTC mezzanine",
+   "name": "Chambers St–WTC mezzanine",
    "line": "hub",
    "kind": "mezzanine",
    "rect": [

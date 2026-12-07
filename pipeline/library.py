@@ -152,17 +152,17 @@ def lint(lib, lay, station):
             if not r:
                 continue
             drawn = {}
-            for room in lay["rooms"]:
-                if room.get("line") == k:
-                    for fc in room.get("fare", []):
-                        for tid, n in fc["devices"]:
-                            key = typ(lib, "fare_control", tid).get("record_key")
-                            for kk in ([key] if isinstance(key, str) else key or [])[:1]:
-                                drawn[kk] = drawn.get(kk, 0) + n
+            # an array counts for its room's line, or the line it names (an A C array in a shared concourse)
+            fares = [fc for room in lay["rooms"] for fc in room.get("fare", []) if fc.get("line", room.get("line")) == k]
+            for fc in fares:
+                for tid, n in fc["devices"]:
+                    key = typ(lib, "fare_control", tid).get("record_key")
+                    for kk in ([key] if isinstance(key, str) else key or [])[:1]:
+                        drawn[kk] = drawn.get(kk, 0) + n
             for kk, n in drawn.items():
                 if n > int(r.get(kk) or 0):
                     out.append(f"R-fare: {k} draws {n} {kk} but the MTA record counts {r.get(kk) or 0}")
-            if not any(room.get("fare") for room in lay["rooms"] if room.get("line") == k) and int(r.get("turnstile") or 0):
+            if not fares and int(r.get("turnstile") or 0):
                 out.append(f"R-fare: {k} has {r['turnstile']} turnstiles on record and no fare array drawn yet")
     return out
 
