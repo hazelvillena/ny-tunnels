@@ -1,0 +1,18 @@
+{
+ "complex": "345",
+ "name": "Crown Hts-Utica Av",
+ "src_default": "wp-crown-hts-utica-av-34",
+ "stations": {
+  "345": {
+   "routes": [
+    "3",
+    "4"
+   ],
+   "platform": "2 island, stacked",
+   "tracks": 4,
+   "facts": [
+    "1 island on each level, 2 tracks on each level; southbound upper, northbound lower"
+   ]
+  }
+ }
+}

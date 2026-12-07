@@ -1,0 +1,34 @@
+# Working on NY Tunnels
+
+Standing rules for anyone (person or agent) changing this repo. The why is in `docs/`; start at `docs/README.md`.
+
+## Rules
+
+- **Nothing about a real object is hardcoded.** Sizes, spacings, colours and assignments live in `library/` (typology,
+  cars, standards, sources) or come from a rule in `pipeline/rules.py` with its note. Code draws; data decides.
+- **Every object says how it is known**: sourced, derived, estimated or artistic, with its refs.
+- **Fix the rule, not the station.** A wrong draft means a template or rule is wrong for every station like it.
+- **One check per lesson.** A bug found by eye gets the lint that would have caught it, run on every complex.
+- **Succinct and DRY.** Short docs, short code, one source of truth per fact. No filler.
+- **Original art only.** No copied sprites, logos or station art; reference photos are linked, never traced.
+- Don't delete files or add deploy or scheduled automation without the owner's OK.
+
+## Commands
+
+```sh
+python3 pipeline/template.py <open id> <id>        # draft a simple station (docs/scaling-up.md)
+python3 pipeline/build_complex.py <id> web/public/data/system.json web/public/data/complexes/<id>.json
+python3 pipeline/batch.py 20                       # the next 20 busiest drafts, into the app's registry
+python3 pipeline/draft_all.py /tmp/drafts          # every station a template takes, into a scratch registry
+python3 -m unittest discover -s pipeline && python3 pipeline/library.py
+cd web && npm test                                 # NYT_COMPLEXES=/tmp/drafts to lint the scratch registry
+cd web && npm run build && npx vite preview --port 4173 & node tools/golden.mjs   # --complex <ids>; --approve to accept
+```
+
+Rebuild a complex after any layout, library or typology edit. Approve golden images in the same commit as the change
+that moved them.
+
+## Git
+
+`git pull --rebase` before every push (other sessions push to main). `git restore pipeline/__pycache__` before
+committing (the .pyc files are still tracked).

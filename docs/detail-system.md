@@ -1,12 +1,12 @@
 # Detail system
 
-How Fulton is drawn up close. Plan and audit: `docs/plans/2026-12-06-detail-system.md`.
+How a station is drawn up close. Plan and audit: `docs/plans/2026-12-06-detail-system.md`.
 
 ## Rules
 
 1. Nothing floats.
 2. Everything registers to its grid (15 ft column bay, 7 in / 11 in steps, 3 × 6 in tile).
-3. Nothing smaller than 1.5 px; hide it instead (`userData.lod`, px per ft).
+3. Nothing smaller than 1.5 px; hide it instead (`userData.lod`, px per ft). Parts dissolve over the last 30% of their range in an ordered dither (`render/dither.js`), so nothing pops; outlines join only once a part is solid.
 4. One weight per line role; outlines come from the screen-space pass, not from meshes.
 5. Route colour only where the MTA puts it (bullets, signs, the R211 stripe).
 6. Opaque is opaque: a part is filled or a ghost of lines.
@@ -28,6 +28,7 @@ How Fulton is drawn up close. Plan and audit: `docs/plans/2026-12-06-detail-syst
 | Elevators: glazed shaft from lowest to highest landing | `kit/fittings.js` | MTA asset inventory (`pipeline/complexes/fulton.equipment.csv`) |
 | Escalators: truss, step band, glass balustrades, handrails | `kit/parts.js` | Forms typical |
 | Wall finishes, registered to the column bay | `station/finishes.js` | LPC, Wikipedia station articles |
+| Elevated structure: windscreens, a canopy over the middle of each platform, two stringers and a bent every 50 ft from the street, the deck running on as a viaduct | `station/build.js` | nycsubway.org ch. 13 (Dual Contracts el standard) |
 | People: 16 × 32 pixel paper dolls, true size with crisp texels and a dither fade, 4 facings, idle and 2-frame walk | `people/` | Original art |
 
 ## Elevators and escalators
@@ -40,6 +41,9 @@ Close up (2.4 px per ft and more), the real car with its route lit in the side a
 
 ## Checks
 
-- `test/detail.test.js`: platforms in their boxes, tracks in their boxes, platforms 3.75 ft over the rail, every stair changes level, no squeezed steps.
-- `tools/golden.mjs`: 12 fixed views; compare before and after.
+Every lint runs on every complex in the registry (`web/test/complexes.js`), and on a batch of drafts with `NYT_COMPLEXES`.
+
+- `test/detail.test.js`: platforms and tracks in their boxes; every stair and escalator opens what it passes; every stair changes level in true 7 in / 11 in steps; no two stairs share floor space; level boarding by car class; no room side opens onto nothing; every room reachable from the street.
+- `test/geometry.test.js`: builds the station and checks no fitting overlaps another or stands in a stair opening.
+- `tools/golden.mjs`: per complex, overview, a close-up per line, cut, section, plan, walk, phone and tablet; plus map and network. Trains are berthed and the feed is off, so runs repeat; a view fails when over 1% of its pixels move. `--approve` writes `docs/golden/`.
 - `tools/people-sheet.mjs`: preview sheet of the people.

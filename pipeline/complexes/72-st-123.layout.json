@@ -1,0 +1,297 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 313 (express); edit by hand only to art-direct",
+ "template": "express",
+ "id": "72-st-123",
+ "name": "72 St",
+ "blurb": "1 2 3 · Broadway - 7Av line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "123",
+ "bearing_deg": 6.9,
+ "frame_note": "v runs along the track (bearing 6.9). Origin: GTFS stop 123. Feet.",
+ "streets": [],
+ "lines": {
+  "123": {
+   "name": "1 2 3",
+   "routes": [
+    "1",
+    "2",
+    "3"
+   ],
+   "stop": "123",
+   "street": "72 St",
+   "station": "72 St",
+   "layout": "4 tracks, two island platforms",
+   "color": "#D82233",
+   "mrn": "313",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "123-box",
+   "line": "123",
+   "rect": [
+    -37.5,
+    -220.0,
+    43.5,
+    337.0
+   ],
+   "floor": -30.4,
+   "ceil": -12.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -237.5,
+    -420.0,
+    243.5,
+    537.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "123-p0",
+   "name": "1 2 3 platform 1",
+   "line": "123",
+   "kind": "platform",
+   "rect": [
+    -25.5,
+    -219.5,
+    -8.5,
+    337.0
+   ],
+   "z": -25,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "123-p1",
+   "name": "1 2 3 platform 2",
+   "line": "123",
+   "kind": "platform",
+   "rect": [
+    16.5,
+    -220.0,
+    31.5,
+    336.0
+   ],
+   "z": -25,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "123-house",
+   "name": "Station house",
+   "line": "123",
+   "kind": "mezzanine",
+   "rect": [
+    -37.5,
+    100.0,
+    43.5,
+    136.0
+   ],
+   "z": 0,
+   "ceil": 12.0,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "entrance": 0,
+   "fare": [
+    {
+     "axis": "u",
+     "at": 118.0,
+     "from": -36.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 18 turnstiles at this station; drawn 18 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       18
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "123-house-st0",
+   "name": "Stair down to 1 2 3 platform 1",
+   "line": "123",
+   "kind": "stair",
+   "rect": [
+    -20.0,
+    45.0,
+    -14.0,
+    100.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -25,
+    "z1": 0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "123-house-st1",
+   "name": "Stair down to 1 2 3 platform 2",
+   "line": "123",
+   "kind": "stair",
+   "rect": [
+    21.0,
+    45.0,
+    27.0,
+    100.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -25,
+    "z1": 0
+   },
+   "src": [
+    "est"
+   ]
+  }
+ ],
+ "tracks": [
+  {
+   "id": "123-t0",
+   "line": "123",
+   "axis": "v",
+   "at": -31.5,
+   "range": [
+    -219.5,
+    337.0
+   ],
+   "rail": -28.65,
+   "dir": -1
+  },
+  {
+   "id": "123-t1",
+   "line": "123",
+   "axis": "v",
+   "at": -2.5,
+   "range": [
+    -219.5,
+    337.0
+   ],
+   "rail": -28.65,
+   "dir": -1
+  },
+  {
+   "id": "123-t2",
+   "line": "123",
+   "axis": "v",
+   "at": 10.5,
+   "range": [
+    -220.0,
+    336.0
+   ],
+   "rail": -28.65,
+   "dir": 1
+  },
+  {
+   "id": "123-t3",
+   "line": "123",
+   "axis": "v",
+   "at": 37.5,
+   "range": [
+    -220.0,
+    336.0
+   ],
+   "rail": -28.65,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Station House",
+    40.7784472,
+    -73.9819528
+   ],
+   [
+    "Station House",
+    40.77860001,
+    -73.9819322
+   ],
+   [
+    "Station House",
+    40.7788959,
+    -73.9818868
+   ],
+   [
+    "Station House",
+    40.7791489,
+    -73.9818312
+   ]
+  ]
+ },
+ "view": {
+  "short": "72 St"
+ }
+}

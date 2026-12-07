@@ -1,10 +1,12 @@
 # Definition of done: a clean station
 
 A station is clean when every reference view below passes on desktop (1280×860), tablet (820×1180) and phone (390×844).
-`node web/tools/golden.mjs <dir>` captures them; the approved set lives in `docs/golden/`. A change that alters a view
-replaces its image in the same commit, so the diff shows what moved.
+`web/tools/golden.mjs` captures them for every registered complex and compares with the approved set in
+`docs/golden/<complex>/`; `--approve` replaces it. A change that alters a view replaces its image in the same commit, so
+the diff shows what moved.
 
-Status is for Fulton St, Dec 6, 2026.
+Status is for Fulton St and the four template drafts, Dec 7, 2026. Template-drafted stations skip the phone and tablet
+captures: the screen layout they check is the same for every station.
 
 ## Every view
 
@@ -29,10 +31,10 @@ Status is for Fulton St, Dec 6, 2026.
 | Network | every route and stop in 2D, drawn stations marked, names never collide | pass |
 | Axon | lands on the whole complex; trains in the boxes and their tunnels | pass |
 | Axon close-ups (one per line) | platform, track, columns, signs and train legible at 5 ft per px | pass |
-| Section | the cut is framed on the complex; every void it cuts is named with its depth; tunnels cut as voids | partly: framing starts on empty ground |
+| Section | the cut is framed on the complex; a cut along a platform looks toward its trains; every void it cuts is named with its depth; tunnels cut as voids | pass (framing by eye, facing by test) |
 | Plan | one level solid, deeper levels dashed; level picked from the depth strip | pass |
 | Walk | minimap sharp; fog reveals as you go; tap-to-go works on touch | partly: phone tap opens no detail sheet |
-| Phone, all views | no wrapped header; controls 44 px; section fills the screen height | fail: section too small on phone |
+| Phone, all views | no wrapped header; controls 44 px; section fills the screen height | pass (the depth range fills the height in portrait too) |
 
 ## Content (what makes it worth exploring)
 

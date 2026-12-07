@@ -66,12 +66,12 @@ document.querySelector('[data-mode=station]').textContent = here.short;
 // one complex is drawn per page; another opens by its hash
 const openComplex = id => { if (id === here.id) go('station'); else { location.hash = id; location.reload(); } };
 const net = buildNetwork(document.getElementById('net'), data, { mapped: MAPPED, complexes: registry.complexes, colorFor, onOpen: id => { net.close(); openComplex(id); } });
-const cards = createCards($('card'), { colorFor });
+const cards = createCards($('card'), { colorFor, onOpen: id => openComplex(id) });
 const sources = createSources($('drawer'));
 const library = createLibrary($('lib'), { colorFor, srcLinks: cards.srcLinks });
 const ride = createRide({ scene, city, data, rig, flyTo, cityDir: CITY_DIR, enter: id => (mode === 'ride' ? ride.start(id) : go('ride', id)) });
 
-// ---------- Fulton complex, placed at its real spot ----------
+// ---------- the complex, placed at its real spot ----------
 const input = createInput(window);
 const fx = await createComplex(`./data/complexes/${here.file}`, { scene, camera, rig, renderer, input, bubble: (...a) => bubble(...a), highlight: it => outline.select(it?.object, it?.instance) });
 const chunk = fx.root;
@@ -161,10 +161,10 @@ document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-press
   if (m === 'map') {
     flyTo(CITY_TARGET, CITY_DIR, CITY_SPAN(), 1800);
     titleBlock('New York, underground', `${city.stats.routes} routes, ${city.stats.stations} stations, at estimated depth`, [
-      ['Drawn in detail', `${registry.complexes.map(c => c.short).join(', ')} (${Object.keys(MAPPED).length} stations)`],
+      ['Drawn in detail', `${registry.complexes.length} complexes, ${Object.keys(MAPPED).length} stations`],
       ['Depth', `${city.stats.doc} documented, the rest estimated`],
       ['Track and stations', 'MTA GTFS, MTA Stations'],
-      ['Drawn', 'Dec 5, 2026'],
+      ['Drawn', registry.complexes.map(c => c.built).filter(Boolean).sort((a, b) => Date.parse(b) - Date.parse(a))[0] || ''],
     ]);
     $('hint').textContent = document.body.classList.contains('touch') ? `Tap the red ring for ${here.short} · pinch to zoom · tap any station for its depth` : `Hover the red ring to preview ${here.short} · scroll to zoom · click any station for its depth source`;
   } else if (m === 'station') {

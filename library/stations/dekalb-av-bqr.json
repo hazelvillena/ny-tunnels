@@ -1,0 +1,19 @@
+{
+ "complex": "26",
+ "name": "DeKalb Av",
+ "src_default": "wp-dekalb-av-bqr",
+ "stations": {
+  "26": {
+   "routes": [
+    "B",
+    "Q",
+    "R"
+   ],
+   "platform": "2 island",
+   "tracks": 6,
+   "facts": [
+    "the two innermost tracks are used by Fourth Avenue express trains, which skip the station"
+   ]
+  }
+ }
+}

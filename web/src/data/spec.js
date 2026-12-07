@@ -46,10 +46,19 @@ export function normalizeSpec(spec) {
     return { name: t.name, axis: along ? 'v' : 'u', at: Math.round(along ? (v0 + v1) / 2 : (u0 + u1) / 2), len: Math.max(u1 - u0, v1 - v0) };
   }).sort((a, b) => b.len - a.len).slice(0, 4).map(({ len, ...c }) => c);
   if (!sections.length) {
-    const p = s.rooms.filter(r => r.kind === 'platform').sort((a, b) => Math.max(b.rect[2] - b.rect[0], b.rect[3] - b.rect[1]) - Math.max(a.rect[2] - a.rect[0], a.rect[3] - a.rect[1]))[0];
-    const r = p?.rect || ext, along = r[2] - r[0] > r[3] - r[1];
-    // with no street to cut down: along the longest platform, and across the line at its middle
-    sections = [{ name: p?.name || 'Centre', axis: along ? 'v' : 'u', at: Math.round(along ? (r[1] + r[3]) / 2 : (r[0] + r[2]) / 2) },
+    const len = r => Math.max(r.rect[2] - r.rect[0], r.rect[3] - r.rect[1]), plats = s.rooms.filter(r => r.kind === 'platform');
+    const longest = plats.sort((a, b) => len(b) - len(a))[0], lAlong = longest && longest.rect[2] - longest.rect[0] > longest.rect[3] - longest.rect[1];
+    // of the platforms that long, the rearmost one for the viewer (who looks toward +v, or -u), so its tracks are in front
+    const back = q => (lAlong ? -(q.rect[1] + q.rect[3]) : q.rect[0] + q.rect[2]);
+    const p = plats.filter(q => len(q) > 0.9 * len(longest)).sort((a, b) => back(b) - back(a))[0];
+    const r = p?.rect || ext, along = r[2] - r[0] > r[3] - r[1], axis = along ? 'v' : 'u';
+    // with no street to cut down: along the longest platform, and across the line at its middle. Where its tracks all
+    // lie behind the viewer, the cut moves back to its box's far wall so they and the platform are in front
+    let at = Math.round(along ? (r[1] + r[3]) / 2 : (r[0] + r[2]) / 2);
+    const ahead = s.tracks.some(t => t.line === p?.line && t.axis !== axis && (along ? t.at > at : t.at < at));
+    const box = p && s.shells.find(sh => sh.line === p.line && p.z > sh.floor && p.z < sh.ceil);
+    if (box && !ahead) at = Math.round(along ? box.rect[1] + 1 : box.rect[2] - 1);
+    sections = [{ name: p?.name || 'Centre', axis, at },
       { name: 'Across the line', axis: along ? 'u' : 'v', at: Math.round(along ? (r[0] + r[2]) / 2 : (r[1] + r[3]) / 2) }];
   }
   const span = Math.max(300, Math.max(ext[2] - ext[0], ext[3] - ext[1]) * 1.1);

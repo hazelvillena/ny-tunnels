@@ -1,0 +1,17 @@
+{
+ "complex": "119",
+ "name": "1 Av",
+ "src_default": "wp-1-av-l",
+ "stations": {
+  "119": {
+   "routes": [
+    "L"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "two side platforms and two tracks"
+   ]
+  }
+ }
+}

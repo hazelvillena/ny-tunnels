@@ -1,0 +1,457 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 314 (side); edit by hand only to art-direct",
+ "template": "side",
+ "id": "66-st-lincoln-center-1",
+ "name": "66 St-Lincoln Center",
+ "blurb": "1 · Broadway - 7Av line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "124",
+ "bearing_deg": 179.0,
+ "frame_note": "v runs along the track (bearing 179.0). Origin: GTFS stop 124. Feet.",
+ "streets": [],
+ "lines": {
+  "1": {
+   "name": "1",
+   "routes": [
+    "1"
+   ],
+   "stop": "124",
+   "street": "66 St-Lincoln Center",
+   "station": "66 St-Lincoln Center",
+   "layout": "4 tracks, side platforms",
+   "color": "#D82233",
+   "mrn": "314",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "1-box",
+   "line": "1",
+   "rect": [
+    -44.5,
+    -218.5,
+    45.0,
+    330.0
+   ],
+   "floor": -19.0,
+   "ceil": -1.1,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -244.5,
+    -418.5,
+    245.0,
+    530.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "1-p0",
+   "name": "1 platform 1",
+   "line": "1",
+   "kind": "platform",
+   "rect": [
+    -44.5,
+    -215.5,
+    -25.0,
+    330.0
+   ],
+   "z": -13.6,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "1-p1",
+   "name": "1 platform 2",
+   "line": "1",
+   "kind": "platform",
+   "rect": [
+    26.0,
+    -218.5,
+    45.0,
+    329.5
+   ],
+   "z": -13.6,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "1-fares0",
+   "name": "South fare control",
+   "line": "1",
+   "kind": "mezzanine",
+   "rect": [
+    -60.5,
+    -98.5,
+    -44.5,
+    -62.5
+   ],
+   "z": -13.6,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": -45.5,
+     "from": -97.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 15 turnstiles at this station; drawn 5 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       5
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "1",
+   "kind": "stair",
+   "rect": [
+    -57.0,
+    -62.5,
+    -51.0,
+    -35.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -13.6,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "1",
+   "kind": "stair",
+   "rect": [
+    -87.5,
+    -68.5,
+    -60.5,
+    -62.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -13.6
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "1-fares1",
+   "name": "South fare control",
+   "line": "1",
+   "kind": "mezzanine",
+   "rect": [
+    45.0,
+    -98.5,
+    61.0,
+    -62.5
+   ],
+   "z": -13.6,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": 46.0,
+     "from": -97.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 15 turnstiles at this station; drawn 5 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       5
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e4",
+   "name": "Street stair 5",
+   "line": "1",
+   "kind": "stair",
+   "rect": [
+    55.0,
+    -62.5,
+    61.0,
+    -35.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -13.6,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 4
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "1",
+   "kind": "stair",
+   "rect": [
+    48.0,
+    -62.5,
+    54.0,
+    -35.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -13.6,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "1-faren1",
+   "name": "North fare control",
+   "line": "1",
+   "kind": "mezzanine",
+   "rect": [
+    45.0,
+    279.5,
+    61.0,
+    315.5
+   ],
+   "z": -13.6,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": 46.0,
+     "from": 280.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 15 turnstiles at this station; drawn 5 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       5
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "1",
+   "kind": "stair",
+   "rect": [
+    61.0,
+    297.5,
+    88.0,
+    303.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -13.6,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  }
+ ],
+ "tracks": [
+  {
+   "id": "1-t0",
+   "line": "1",
+   "axis": "v",
+   "at": -19.0,
+   "range": [
+    -215.5,
+    330.0
+   ],
+   "rail": -17.25,
+   "dir": 1
+  },
+  {
+   "id": "1-t1",
+   "line": "1",
+   "axis": "v",
+   "at": -6.0,
+   "range": [
+    -215.5,
+    330.0
+   ],
+   "rail": -17.25,
+   "dir": 0,
+   "express": [
+    "2",
+    "3"
+   ],
+   "through": true
+  },
+  {
+   "id": "1-t2",
+   "line": "1",
+   "axis": "v",
+   "at": 7.0,
+   "range": [
+    -218.5,
+    329.5
+   ],
+   "rail": -17.25,
+   "dir": 0,
+   "express": [
+    "2",
+    "3"
+   ],
+   "through": true
+  },
+  {
+   "id": "1-t3",
+   "line": "1",
+   "axis": "v",
+   "at": 20.0,
+   "range": [
+    -218.5,
+    329.5
+   ],
+   "rail": -17.25,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.7726185,
+    -73.9825096
+   ],
+   [
+    "Stair",
+    40.7734779,
+    -73.982018
+   ],
+   [
+    "Stair",
+    40.7736414,
+    -73.982431
+   ],
+   [
+    "Stair",
+    40.7736961,
+    -73.98202
+   ],
+   [
+    "Stair",
+    40.773829,
+    -73.982433
+   ]
+  ]
+ },
+ "view": {
+  "short": "66 St-Lincoln Center"
+ }
+}

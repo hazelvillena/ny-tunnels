@@ -27,11 +27,13 @@ Long moves fly like a map (van Wijk and Nuij's zoom-pan path, as in d3.interpola
 | Plan | One level from above | Pick a level on the depth strip |
 | Walk | You, inside | WASD or tap |
 
-A vertical cut slider (Axon and Plan) clips the model at any height from the street to the deepest tunnel, settling on platform levels. The depth strip shows the cut as a red dashed line. Zoom in on the Axon without setting a cut and it cuts for you, just above the station at the centre of the screen; zoom back out and the cut lifts. Moving the slider yourself turns this off until you zoom far out. In the Axon the street is drawn as dashed lines, so it never hides the stations.
+A vertical cut slider (Axon and Plan) clips the model at any height from the top of the drawing (the street, or an elevated station's canopy) to the deepest tunnel, settling on platform levels. Depths read as plain feet and heights above the street with a plus ("25 ft", "+30 ft") on the slider, the depth strip and the section. The depth strip shows the cut as a red dashed line. Zoom in on the Axon without setting a cut and it cuts for you, just above the station at the centre of the screen; zoom back out and the cut lifts. Moving the slider yourself turns this off until you zoom far out. In the Axon the street is drawn as dashed lines, so it never hides the stations.
 
 Zoom into the paper between stations and a button offers the way back to the station.
 
-Click anything to open its card: facts, sources, and actions (walk here, cut a section, plan this level). A 4-step tour runs on first visit.
+Click anything to open its card: facts, sources, and actions (walk here, cut a section, plan this level). The card moves to the other side of the screen when it would cover what you clicked. A short tour runs on first visit; each step sits beside the control it explains.
+
+Section offers the streets that cross the station; a station with none (most drafts) gets a cut along its longest platform and one across the line.
 
 People are drawn at true size whatever the zoom, so they scale smoothly; their pixels stay crisp, and when they get too small to read they dissolve in an ordered dither rather than pop.
 

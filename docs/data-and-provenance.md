@@ -34,6 +34,39 @@ The full list, with refresh intervals and checksums, is `data/sources.yaml` (gen
 
 When sources disagree: cited override > MTA > OSM > Wikipedia > estimate.
 
+## Rules
+
+Where no record gives a value, a stated rule derives it (`pipeline/rules.py`, tested in `pipeline/test_rules.py`). Each
+returns its note, which the drawing shows.
+
+| Rule | Gives | Class |
+|---|---|---|
+| Rises | Platform depth, summed from MTA escalator and elevator rises out from the street; beats an estimate, never a documented depth | derived |
+| Track source | A track is derived where it follows its routes' GTFS shapes (median distance under 20 ft), else placed by hand | derived / estimated |
+| Platform length | OpenStreetMap outline length, matched by route name and overlap; a disagreement with the drawing is printed as lint | derived |
+| Passing routes | Routes whose shapes pass a stop without serving it run on express tracks there | derived |
+| Express stop | A route stopping here skips the next stop either way that another route from here serves: two islands (skip-stop J Z excepted) | derived |
+| Platforms and tracks | A station file's Wikipedia infobox counts win over both rules above | sourced |
+| Street plan | Roadway and curbs from the NYC planimetric sidewalks and curbs, opened at street stairs | sourced |
+
+Station depths read *documented*, *from MTA records* or *estimated* everywhere they show (`web/src/data/depth.js`).
+
+## Drafted stations
+
+`pipeline/template.py` drafts a simple station from the same data ([scaling up](scaling-up.md)). Entrances are
+sourced; stop position, track and platform outlines derived; mezzanines, fare arrays, stair positions and box sizes
+estimated. Each draft names its template in `template`, `_note` and its blurb. Batch 1 (Dec 7, 2026) is the 20 busiest
+stations the templates take; each has a station file in `library/stations/` with its platforms and tracks from Wikipedia,
+which the template follows and the build checks. Writing them caught Grand St (B D), which the rules alone would have
+drawn as an express station: it has two side platforms and two tracks.
+
+| Station | Template | Checked against |
+|---|---|---|
+| 77 St (R) | side platforms, mezzanine at the 77 St entrances | Wikipedia: fare control on a mezzanine at the south end |
+| Grant Av (A) | island, street-level station house | Wikipedia: brick station house on Grant Av, stairs down |
+| Kingston Av (3) | stacked, express beside each local, fare control on the upper level | Wikipedia: two levels, one central fare control |
+| Gates Av (J Z) | elevated, three tracks, station house under the deck | Wikipedia: middle express track unused, house under the tracks |
+
 ## Fulton St and WTC complex
 
 | Part | From | Class |

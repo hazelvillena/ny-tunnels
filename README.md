@@ -5,7 +5,7 @@ An inked, isometric atlas of the subway, built from public data. You can cut thr
 
 ![The Fulton St and World Trade Center complex in axonometric](docs/img/hero.webp)
 
-> **In progress.** One complex is drawn in full: Fulton St and the World Trade Center (7 subway stations and PATH). The rest of the city is mapped at estimated depth.
+> **In progress.** Fulton St and the World Trade Center (7 subway stations and PATH) is drawn by hand. 24 more stations are drafted from open data by template, each checked against its Wikipedia article: the 20 busiest the templates take, plus 77 St, Grant Av, Kingston Av and Gates Av (elevated). The same templates draft 357 of the city's 445 complexes and pass every check; they join in reviewed batches, busiest first. The rest of the city is mapped at estimated depth.
 
 ## What you can do
 
@@ -21,14 +21,17 @@ An inked, isometric atlas of the subway, built from public data. You can cut thr
 ```sh
 cd web && npm install
 npm run dev      # app at localhost:5173
-npm test         # nav, input and data tests
+npm test         # nav, data and every drawing lint, on every drawn station
 npm run build    # static site in web/dist
 ```
 
-Rebuild the complex after you edit its layout:
+Draft a station from open data, or rebuild one after you edit its layout ([scaling up](docs/scaling-up.md)):
 
 ```sh
-python3 pipeline/build_complex.py fulton web/public/data/system.json web/public/data/complexes/fulton.json
+python3 pipeline/batch.py 20                 # or: the next 20 busiest stations a template takes
+python3 pipeline/template.py 344 kingston-av-3
+python3 pipeline/build_complex.py kingston-av-3 web/public/data/system.json web/public/data/complexes/kingston-av-3.json
+python3 -m unittest discover -s pipeline     # rules, and each template against the real station
 ```
 
 Refresh the open data (a GitHub Action does this every Monday, see [data refresh](docs/data-refresh.md)):
@@ -42,12 +45,13 @@ python3 pipeline/fetch/fetch.py && python3 pipeline/fetch/normalize.py
 | Path | What |
 |---|---|
 | `web/` | Three.js + Vite app, static |
-| `pipeline/` | Python builds from MTA, Wikipedia and OSM data |
-| `docs/` | Architecture, interaction, visual language, [ADRs](docs/adr/) |
+| `pipeline/` | Python: fetch, rules, station templates, builds |
+| `library/` | Typology, car classes, standards and sources: every real size and colour |
+| `docs/` | [Index](docs/README.md): architecture, scaling up, interaction, visual language, [ADRs](docs/adr/) |
 
 ## Data
 
-- **Sources:** MTA GTFS, MTA Stations and Entrances (NY Open Data), Wikipedia station articles (cited per object), OpenStreetMap.
+- **Sources:** MTA GTFS, MTA Stations, Entrances, Elevators and Escalators, and Amenities (NY Open Data), NYC planimetrics, Wikipedia station and car articles (cited per object), OpenStreetMap.
 - **Licence:** ODbL.
 - **Kept fresh:** a weekly Action re-downloads every source that is due and commits what changed. See [data refresh](docs/data-refresh.md).
 - **Where to look:** sources are listed in the in-app Sources panel and in [data and provenance](docs/data-and-provenance.md).

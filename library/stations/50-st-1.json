@@ -1,0 +1,17 @@
+{
+ "complex": "316",
+ "name": "50 St",
+ "src_default": "wp-50-st-1",
+ "stations": {
+  "316": {
+   "routes": [
+    "1"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "same-level fare control at the center of each platform"
+   ]
+  }
+ }
+}

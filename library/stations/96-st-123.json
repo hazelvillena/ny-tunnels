@@ -1,0 +1,19 @@
+{
+ "complex": "310",
+ "name": "96 St",
+ "src_default": "wp-96-st-123",
+ "stations": {
+  "310": {
+   "routes": [
+    "1",
+    "2",
+    "3"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "2 island platforms in service, cross-platform interchange; 2 side platforms abandoned"
+   ]
+  }
+ }
+}

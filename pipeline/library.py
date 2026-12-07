@@ -129,6 +129,15 @@ def lint(lib, lay, station):
             lo, hi = (s["w"], s["w"]) if isinstance(s["w"], (int, float)) else s["w"]
             if not lo - 0.5 <= w <= hi + 0.5:
                 out.append(f"width: {k} is {w:.1f} ft, source says {s['w']}")
+    # track and platform counts from the station's sources (infobox "Tracks", "Platforms")
+    for k, ln in lay["lines"].items():
+        f = station.get("stations", {}).get(str(ln.get("mrn")))
+        if not f or "tracks" not in f:
+            continue
+        n, plats = sum(t["line"] == k for t in lay["tracks"]), sum(r.get("line") == k and r.get("kind") == "platform" for r in lay["rooms"])
+        want = int(f["platform"].split()[0])
+        if n != f["tracks"] or plats != want:
+            out.append(f"tracks: {k} draws {n} tracks and {plats} platforms, source says {f['tracks']} and {f['platform']}")
     # R-train: the longest consist must fit its platform
     for k, ln in lay["lines"].items():
         plats = [r for r in lay["rooms"] if r.get("line") == k and r.get("kind") == "platform"]

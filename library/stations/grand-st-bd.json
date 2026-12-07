@@ -1,0 +1,18 @@
+{
+ "complex": "231",
+ "name": "Grand St",
+ "src_default": "wp-grand-st-bd",
+ "stations": {
+  "231": {
+   "routes": [
+    "B",
+    "D"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "two narrow side platforms; planned as four tracks and two islands, not built so"
+   ]
+  }
+ }
+}

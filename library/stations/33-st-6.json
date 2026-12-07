@@ -1,0 +1,17 @@
+{
+ "complex": "403",
+ "name": "33 St",
+ "src_default": "wp-33-st-6",
+ "stations": {
+  "403": {
+   "routes": [
+    "6"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "two side platforms, four tracks"
+   ]
+  }
+ }
+}

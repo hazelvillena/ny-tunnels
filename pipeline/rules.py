@@ -79,6 +79,21 @@ def passing_routes(stop, system, near):
     return sorted(r["name"] for r in system["routes"] if r["name"] not in stop["routes"] and any(close(ln) for ln in r["lines"]))
 
 
+def express_stop(stop, system, along, skip=()):
+    """An express stop (library platform type.express: two islands): a route stopping here skips the next stop along
+    the line, either way, that another route from here serves. Skip-stop routes skip by pattern, not by track."""
+    rs = set(stop["routes"]) - set(skip)
+    nxt = {}
+    for s in system["stations"]:
+        if s["id"] == stop["id"] or not rs & set(s["routes"]):
+            continue
+        a, d = along(s["x"], s["y"]), math.hypot(s["x"] - stop["x"], s["y"] - stop["y"])
+        k = a > 0
+        if a and (k not in nxt or d < nxt[k][0]):
+            nxt[k] = (d, set(s["routes"]))
+    return len(rs) > 1 and any(rs - r for _, r in nxt.values())
+
+
 def rises_by_stop():
     """depth_from_rises for every fetched complex, keyed by GTFS stop id."""
     out = {}

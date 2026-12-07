@@ -1,0 +1,18 @@
+{
+ "complex": "165",
+ "name": "23 St",
+ "src_default": "wp-23-st-ce",
+ "stations": {
+  "165": {
+   "routes": [
+    "C",
+    "E"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "the two center tracks are used by the A express"
+   ]
+  }
+ }
+}

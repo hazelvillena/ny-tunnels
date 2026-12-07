@@ -1,0 +1,17 @@
+{
+ "complex": "120",
+ "name": "Bedford Av",
+ "src_default": "wp-bedford-av-l",
+ "stations": {
+  "120": {
+   "routes": [
+    "L"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "a simple island platform setup with two tracks"
+   ]
+  }
+ }
+}

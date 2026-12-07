@@ -12,5 +12,6 @@
   {"id": "min_radius.mainline_1904", "v": 147, "unit": "ft", "applies": "IRT 1904 main line", "src": ["ny-subway-1904"], "conf": "historic"},
   {"id": "min_radius.design", "v": 100, "unit": "ft (track centreline, ±10)", "applies": "A Division, current", "src": ["mta-r262-rfi"], "conf": "source"},
   {"id": "max_grade", "v": 3.0, "unit": "%", "applies": "IRT 1904 (3.1% Brooklyn ext.)", "src": ["ny-subway-1904"], "conf": "historic"},
+  {"id": "service.skip_stop", "v": ["J", "Z"], "q": "J and Z trains alternate stops in rush hours (skip-stop), so a stop one skips is no express stop", "applies": "Jamaica line, rush hours", "src": ["wp-jz"], "conf": "source"},
   {"id": "station_grade", "v": 2.1, "unit": "%", "q": "stations have a 2.1 percent down grade (approach)", "applies": "IRT 1904", "src": ["ny-subway-1904"], "conf": "historic", "note": "Platforms themselves must be ≤1:48 under ADA."}
 ]}

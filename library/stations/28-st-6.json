@@ -1,0 +1,17 @@
+{
+ "complex": "404",
+ "name": "28 St",
+ "src_default": "wp-28-st-6",
+ "stations": {
+  "404": {
+   "routes": [
+    "6"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "express tracks bypass the station, slightly lower than the local tracks"
+   ]
+  }
+ }
+}

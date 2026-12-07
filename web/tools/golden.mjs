@@ -1,19 +1,21 @@
 // Golden views: the standard captures of every station, compared with the approved set in docs/golden/.
-// Per complex: overview, a platform close-up per line, cut, section, plan, walk start; then phone and tablet.
+// Per complex: overview, a platform close-up per line, cut, section, plan, walk start; then phone and tablet, except
+// for template-drafted complexes (the screen layout they would check is the same for every station).
 // App-wide: map and network. Trains are berthed and the live feed is off, so two runs draw the same picture.
 // Usage: npm run build && npx vite preview --port 4173 &
 //   node tools/golden.mjs            capture to golden-out/ and compare; exits 1 if a view moved
 //   node tools/golden.mjs --approve  capture straight into docs/golden/ (commit it with the change that moved it)
-//   --only overview,section          limit to these views
+//   --only overview,section          limit to these views;  --complex fulton,77-st-r  limit to these complexes
 import { createRequire } from 'module';
 import fs from 'fs';
 const { chromium } = createRequire(import.meta.url)('playwright'); // the preinstalled one; not a project dependency
 
 const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
-const APPROVE = process.argv.includes('--approve'), ONLY = arg('--only')?.split(',');
+const APPROVE = process.argv.includes('--approve'), ONLY = arg('--only')?.split(','), CX = arg('--complex')?.split(',');
 const GOLD = new URL('../../docs/golden/', import.meta.url).pathname, OUT = APPROVE ? GOLD : 'golden-out/';
 const BASE = process.env.URL || 'http://localhost:4173/?debug';
 const DESK = { width: 1280, height: 860 }, PHONE = { width: 390, height: 844 }, TABLET = { width: 820, height: 1180 };
+const KEEP = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//; // the webfonts load; every other outside request (the live feed) is cut
 const MOVED = 0.01; // a view fails when more than 1% of its pixels change visibly
 
 // page-side steps, run after the complex has settled
@@ -37,14 +39,14 @@ function stationViews(cx, spec) {
     ['phone-overview', null, PHONE],
     ['phone-section', click('[data-view=section]'), PHONE],
     ['tablet-overview', null, TABLET],
-  ].map(([name, js, vp]) => ({ file: `${cx.id}/${name}`, name, hash: `#${cx.id}`, js, vp }));
+  ].filter(([, , vp]) => !(vp && cx.template)).map(([name, js, vp]) => ({ file: `${cx.id}/${name}`, name, hash: `#${cx.id}`, js, vp }));
 }
 
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const open = async (hash, vp = DESK) => {
   const p = await b.newPage({ viewport: vp });
   p.on('pageerror', e => console.log(hash, 'ERR', e.message));
-  await p.route('**', r => (r.request().url().startsWith(new URL(BASE).origin) ? r.continue() : r.abort()));
+  await p.route('**', r => (KEEP.test(r.request().url()) || r.request().url().startsWith(new URL(BASE).origin) ? r.continue() : r.abort()));
   await p.addInitScript(() => { localStorage.setItem('nyt-onboarded-2', '1'); localStorage.setItem('nyt-intro', '1'); });
   await p.goto(BASE + hash);
   return p;
@@ -57,7 +59,7 @@ const views = [
   { file: 'network', name: 'network', hash: '#network' },
   { file: 'phone-network', name: 'phone-network', hash: '#network', vp: PHONE },
 ];
-for (const cx of reg.complexes) views.push(...stationViews(cx, await (await fetch(new URL(`data/complexes/${cx.file}`, BASE))).json()));
+for (const cx of reg.complexes.filter(c => !CX || CX.includes(c.id))) views.push(...stationViews(cx, await (await fetch(new URL(`data/complexes/${cx.file}`, BASE))).json()));
 
 // fraction of pixels whose colour moved visibly between two images (lossy webp noise stays under the threshold)
 async function moved(page, a, b) {
@@ -84,6 +86,10 @@ for (const v of views) {
   await p.waitForTimeout(station ? 10000 : 3500);
   if (station) await p.evaluate(BERTH);
   if (v.js) { await p.evaluate(v.js); await p.waitForTimeout(6000); }
+  // a full repaint and two fresh frames, so the capture never holds a stale tile (headless software GL leaves some)
+  const vp = v.vp || DESK;
+  await p.setViewportSize({ ...vp, height: vp.height + 1 }); await p.setViewportSize(vp); await p.waitForTimeout(1500);
+  await p.evaluate(() => document.fonts.ready.then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))));
   const shot = await webp(p, dataUrl(await p.screenshot(), 'image/png'));
   const path = `${OUT}${v.file}.webp`, gold = `${GOLD}${v.file}.webp`;
   fs.mkdirSync(path.slice(0, path.lastIndexOf('/')), { recursive: true });

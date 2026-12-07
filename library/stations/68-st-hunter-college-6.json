@@ -1,0 +1,17 @@
+{
+ "complex": "399",
+ "name": "68 St-Hunter College",
+ "src_default": "wp-68-st-hunter-college-6",
+ "stations": {
+  "399": {
+   "routes": [
+    "6"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "the express tracks pass beneath the station and are not visible from the platforms"
+   ]
+  }
+ }
+}

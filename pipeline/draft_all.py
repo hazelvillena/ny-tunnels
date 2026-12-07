@@ -26,7 +26,7 @@ def main(out):
         try:
             with contextlib.redirect_stdout(io.StringIO()):
                 build_complex.build(lid, SYSTEM, os.path.join(out, f"{lid}.json"))
-            families[lay["_note"].split("(")[1].split(")")[0]] += 1
+            families[lay["template"]] += 1
         except SystemExit as e:
             why[f"build: {str(e).splitlines()[0]}"] += 1
         finally:

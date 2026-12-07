@@ -1,0 +1,17 @@
+{
+ "complex": "314",
+ "name": "66 St-Lincoln Center",
+ "src_default": "wp-66-st-lincoln-center-1",
+ "stations": {
+  "314": {
+   "routes": [
+    "1"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "express trains use the inner two tracks to bypass the station"
+   ]
+  }
+ }
+}

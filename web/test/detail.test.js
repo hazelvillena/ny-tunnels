@@ -4,6 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { stairPlan } from '../src/station/stairs.js';
 import { buildNav } from '../src/nav/navmesh.js';
 import { complexes } from './complexes.js';
+import { normalizeSpec } from '../src/data/spec.js';
 
 // rooms a drawing knows it cannot reach yet (its entrances are not drawn)
 const UNREACHED = { fulton: ['rw-sb'] };
@@ -95,6 +96,21 @@ describe.each(complexes)('%s', (id, spec) => {
         }
       }
       expect(open).toEqual([]);
+    });
+  });
+
+  describe('view lint: sections', () => {
+    // a cut along a platform shows its trains: a track of that platform's line lies on the side the viewer looks to
+    // (section.js: a cut at v looks toward +v, a cut at u toward -u)
+    it('every section along a platform looks toward a track', () => {
+      const s = normalizeSpec(spec), bad = [];
+      for (const c of s.view.sections) {
+        const p = s.rooms.find(r => r.kind === 'platform' && r.name === c.name);
+        if (!p) continue;
+        const front = s.tracks.filter(t => t.line === p.line && t.axis !== c.axis && (c.axis === 'v' ? t.at > c.at : t.at < c.at));
+        if (!front.length) bad.push(c.name);
+      }
+      expect(bad).toEqual([]);
     });
   });
 

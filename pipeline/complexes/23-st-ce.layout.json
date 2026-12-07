@@ -1,0 +1,738 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 165 (side); edit by hand only to art-direct",
+ "template": "side",
+ "id": "23-st-ce",
+ "name": "23 St",
+ "blurb": "C E · 8th Av - Fulton St line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "A30",
+ "bearing_deg": 28.9,
+ "frame_note": "v runs along the track (bearing 28.9). Origin: GTFS stop A30. Feet.",
+ "streets": [],
+ "lines": {
+  "ce": {
+   "name": "C E",
+   "routes": [
+    "C",
+    "E"
+   ],
+   "stop": "A30",
+   "street": "23 St",
+   "station": "23 St",
+   "layout": "4 tracks, side platforms",
+   "color": "#0062CF",
+   "mrn": "165",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "ce-box",
+   "line": "ce",
+   "rect": [
+    -37.0,
+    -364.5,
+    39.0,
+    291.5
+   ],
+   "floor": -45.51,
+   "ceil": -27.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -237.0,
+    -564.5,
+    239.0,
+    491.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "ce-p0",
+   "name": "C E platform 1",
+   "line": "ce",
+   "kind": "platform",
+   "rect": [
+    -37.0,
+    -364.0,
+    -25.0,
+    291.5
+   ],
+   "z": -40,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "ce-p1",
+   "name": "C E platform 2",
+   "line": "ce",
+   "kind": "platform",
+   "rect": [
+    27.5,
+    -364.5,
+    39.0,
+    291.0
+   ],
+   "z": -40,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "ce-mz1",
+   "name": "Entrance 1 mezzanine",
+   "line": "ce",
+   "kind": "mezzanine",
+   "rect": [
+    -37.0,
+    -271.5,
+    39.0,
+    -235.5
+   ],
+   "z": -27.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -253.5,
+     "from": -36.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 6 turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ce-mz1-st0",
+   "name": "Stair down to C E platform 1",
+   "line": "ce",
+   "kind": "stair",
+   "rect": [
+    -34.0,
+    -235.5,
+    -28.0,
+    -209.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -27.0,
+    "z1": -40
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "ce-mz1-st1",
+   "name": "Stair down to C E platform 2",
+   "line": "ce",
+   "kind": "stair",
+   "rect": [
+    30.0,
+    -235.5,
+    36.0,
+    -209.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -27.0,
+    "z1": -40
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "ce",
+   "kind": "stair",
+   "rect": [
+    -95.0,
+    -271.5,
+    -37.0,
+    -265.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -27.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "ce",
+   "kind": "stair",
+   "rect": [
+    39.0,
+    -271.5,
+    97.0,
+    -265.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -27.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "ce",
+   "kind": "stair",
+   "rect": [
+    39.0,
+    -259.5,
+    97.0,
+    -253.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -27.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "ce",
+   "kind": "stair",
+   "rect": [
+    -95.0,
+    -259.5,
+    -37.0,
+    -253.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -27.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "ce-mz2",
+   "name": "Entrance 2 mezzanine",
+   "line": "ce",
+   "kind": "mezzanine",
+   "rect": [
+    -37.0,
+    6.5,
+    39.0,
+    42.5
+   ],
+   "z": -27.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 24.5,
+     "from": -36.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 6 turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ce-mz2-st0",
+   "name": "Stair down to C E platform 1",
+   "line": "ce",
+   "kind": "stair",
+   "rect": [
+    -34.0,
+    -19.5,
+    -28.0,
+    6.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -40,
+    "z1": -27.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "ce-mz2-st1",
+   "name": "Stair down to C E platform 2",
+   "line": "ce",
+   "kind": "stair",
+   "rect": [
+    30.0,
+    -19.5,
+    36.0,
+    6.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -40,
+    "z1": -27.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e4",
+   "name": "Street stair 5",
+   "line": "ce",
+   "kind": "stair",
+   "rect": [
+    39.0,
+    24.5,
+    97.0,
+    30.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -27.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 4
+  },
+  {
+   "id": "e5",
+   "name": "Street stair 6",
+   "line": "ce",
+   "kind": "stair",
+   "rect": [
+    -95.0,
+    36.5,
+    -37.0,
+    42.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -27.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 5
+  },
+  {
+   "id": "ce-mz3",
+   "name": "Entrance 3 mezzanine",
+   "line": "ce",
+   "kind": "mezzanine",
+   "rect": [
+    -37.0,
+    255.5,
+    39.0,
+    291.5
+   ],
+   "z": -27.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 273.5,
+     "from": -36.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 6 turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ce-mz3-st0",
+   "name": "Stair down to C E platform 1",
+   "line": "ce",
+   "kind": "stair",
+   "rect": [
+    -34.0,
+    229.5,
+    -28.0,
+    255.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -40,
+    "z1": -27.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "ce-mz3-st1",
+   "name": "Stair down to C E platform 2",
+   "line": "ce",
+   "kind": "stair",
+   "rect": [
+    30.0,
+    229.5,
+    36.0,
+    255.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -40,
+    "z1": -27.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e9",
+   "name": "Street stair 10",
+   "line": "ce",
+   "kind": "stair",
+   "rect": [
+    -95.0,
+    273.5,
+    -37.0,
+    279.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -27.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 9
+  },
+  {
+   "id": "e6",
+   "name": "Street stair 7",
+   "line": "ce",
+   "kind": "stair",
+   "rect": [
+    39.0,
+    273.5,
+    97.0,
+    279.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -27.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 6
+  },
+  {
+   "id": "e7",
+   "name": "Street stair 8",
+   "line": "ce",
+   "kind": "stair",
+   "rect": [
+    39.0,
+    285.5,
+    97.0,
+    291.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -27.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 7
+  },
+  {
+   "id": "e8",
+   "name": "Street stair 9",
+   "line": "ce",
+   "kind": "stair",
+   "rect": [
+    33.0,
+    291.5,
+    39.0,
+    349.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -27.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 8
+  },
+  {
+   "id": "e10",
+   "name": "Street stair 11",
+   "line": "ce",
+   "kind": "stair",
+   "rect": [
+    -95.0,
+    285.5,
+    -37.0,
+    291.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -27.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 10
+  }
+ ],
+ "tracks": [
+  {
+   "id": "ce-t0",
+   "line": "ce",
+   "axis": "v",
+   "at": -18.5,
+   "range": [
+    -364.0,
+    291.5
+   ],
+   "rail": -43.76,
+   "dir": 1
+  },
+  {
+   "id": "ce-t1",
+   "line": "ce",
+   "axis": "v",
+   "at": -5.5,
+   "range": [
+    -364.0,
+    291.5
+   ],
+   "rail": -43.76,
+   "dir": 0,
+   "express": [
+    "A"
+   ],
+   "through": true
+  },
+  {
+   "id": "ce-t2",
+   "line": "ce",
+   "axis": "v",
+   "at": 8.0,
+   "range": [
+    -364.5,
+    291.0
+   ],
+   "rail": -43.76,
+   "dir": 0,
+   "express": [
+    "A"
+   ],
+   "through": true
+  },
+  {
+   "id": "ce-t3",
+   "line": "ce",
+   "axis": "v",
+   "at": 21.0,
+   "range": [
+    -364.5,
+    291.0
+   ],
+   "rail": -43.76,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.7451194,
+    -73.9984005
+   ],
+   [
+    "Stair",
+    40.7452647,
+    -73.9987538
+   ],
+   [
+    "Stair",
+    40.7452896,
+    -73.9981389
+   ],
+   [
+    "Stair",
+    40.7455254,
+    -73.9986724
+   ],
+   [
+    "Stair",
+    40.7458188,
+    -73.9978378
+   ],
+   [
+    "Stair",
+    40.7461243,
+    -73.9981866
+   ],
+   [
+    "Stair",
+    40.7464485,
+    -73.997426
+   ],
+   [
+    "Stair",
+    40.7465177,
+    -73.9971926
+   ],
+   [
+    "Stair",
+    40.7465766,
+    -73.9973307
+   ],
+   [
+    "Stair",
+    40.7465992,
+    -73.9977858
+   ],
+   [
+    "Stair",
+    40.7467263,
+    -73.9976859
+   ]
+  ]
+ },
+ "view": {
+  "short": "23 St"
+ }
+}

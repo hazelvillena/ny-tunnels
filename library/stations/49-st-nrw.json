@@ -1,0 +1,19 @@
+{
+ "complex": "10",
+ "name": "49 St",
+ "src_default": "wp-49-st-nrw",
+ "stations": {
+  "10": {
+   "routes": [
+    "N",
+    "R",
+    "W"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "the two center express tracks are used by the Q"
+   ]
+  }
+ }
+}

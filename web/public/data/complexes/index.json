@@ -1,51 +1,12 @@
 {
  "complexes": [
   {
-   "id": "77-st-r",
-   "name": "77 St",
-   "short": "77 St",
-   "file": "77-st-r.json",
-   "anchor_stop": "R43",
-   "stops": [
-    "R43"
-   ]
-  },
-  {
-   "id": "grant-av-a",
-   "name": "Grant Av",
-   "short": "Grant Av",
-   "file": "grant-av-a.json",
-   "anchor_stop": "A57",
-   "stops": [
-    "A57"
-   ]
-  },
-  {
-   "id": "kingston-av-3",
-   "name": "Kingston Av",
-   "short": "Kingston Av",
-   "file": "kingston-av-3.json",
-   "anchor_stop": "249",
-   "stops": [
-    "249"
-   ]
-  },
-  {
-   "id": "gates-av-jz",
-   "name": "Gates Av",
-   "short": "Gates Av",
-   "file": "gates-av-jz.json",
-   "anchor_stop": "J30",
-   "stops": [
-    "J30"
-   ]
-  },
-  {
    "id": "fulton",
    "name": "Fulton St and World Trade Center",
    "short": "Fulton St",
    "file": "fulton.json",
    "anchor_stop": "418",
+   "built": "Dec 7, 2026",
    "stops": [
     "418",
     "R25",
@@ -56,6 +17,294 @@
     "E01",
     "A36",
     "228"
+   ]
+  },
+  {
+   "id": "77-st-r",
+   "name": "77 St",
+   "short": "77 St",
+   "file": "77-st-r.json",
+   "anchor_stop": "R43",
+   "built": "Dec 7, 2026",
+   "template": "side",
+   "stops": [
+    "R43"
+   ]
+  },
+  {
+   "id": "grant-av-a",
+   "name": "Grant Av",
+   "short": "Grant Av",
+   "file": "grant-av-a.json",
+   "anchor_stop": "A57",
+   "built": "Dec 7, 2026",
+   "template": "island",
+   "stops": [
+    "A57"
+   ]
+  },
+  {
+   "id": "kingston-av-3",
+   "name": "Kingston Av",
+   "short": "Kingston Av",
+   "file": "kingston-av-3.json",
+   "anchor_stop": "249",
+   "built": "Dec 7, 2026",
+   "template": "stacked",
+   "stops": [
+    "249"
+   ]
+  },
+  {
+   "id": "gates-av-jz",
+   "name": "Gates Av",
+   "short": "Gates Av",
+   "file": "gates-av-jz.json",
+   "anchor_stop": "J30",
+   "built": "Dec 7, 2026",
+   "template": "side, elevated",
+   "stops": [
+    "J30"
+   ]
+  },
+  {
+   "id": "bedford-av-l",
+   "name": "Bedford Av",
+   "short": "Bedford Av",
+   "file": "bedford-av-l.json",
+   "anchor_stop": "L08",
+   "built": "Dec 7, 2026",
+   "template": "island",
+   "stops": [
+    "L08"
+   ]
+  },
+  {
+   "id": "72-st-123",
+   "name": "72 St",
+   "short": "72 St",
+   "file": "72-st-123.json",
+   "anchor_stop": "123",
+   "built": "Dec 7, 2026",
+   "template": "express",
+   "stops": [
+    "123"
+   ]
+  },
+  {
+   "id": "57-st-7-av-nqrw",
+   "name": "57 St-7 Av",
+   "short": "57 St-7 Av",
+   "file": "57-st-7-av-nqrw.json",
+   "anchor_stop": "R14",
+   "built": "Dec 7, 2026",
+   "template": "express",
+   "stops": [
+    "R14"
+   ]
+  },
+  {
+   "id": "96-st-123",
+   "name": "96 St",
+   "short": "96 St",
+   "file": "96-st-123.json",
+   "anchor_stop": "120",
+   "built": "Dec 7, 2026",
+   "template": "express",
+   "stops": [
+    "120"
+   ]
+  },
+  {
+   "id": "49-st-nrw",
+   "name": "49 St",
+   "short": "49 St",
+   "file": "49-st-nrw.json",
+   "anchor_stop": "R15",
+   "built": "Dec 7, 2026",
+   "template": "side",
+   "stops": [
+    "R15"
+   ]
+  },
+  {
+   "id": "1-av-l",
+   "name": "1 Av",
+   "short": "1 Av",
+   "file": "1-av-l.json",
+   "anchor_stop": "L06",
+   "built": "Dec 7, 2026",
+   "template": "side",
+   "stops": [
+    "L06"
+   ]
+  },
+  {
+   "id": "77-st-6",
+   "name": "77 St",
+   "short": "77 St",
+   "file": "77-st-6.json",
+   "anchor_stop": "627",
+   "built": "Dec 7, 2026",
+   "template": "side",
+   "stops": [
+    "627"
+   ]
+  },
+  {
+   "id": "33-st-6",
+   "name": "33 St",
+   "short": "33 St",
+   "file": "33-st-6.json",
+   "anchor_stop": "632",
+   "built": "Dec 7, 2026",
+   "template": "side",
+   "stops": [
+    "632"
+   ]
+  },
+  {
+   "id": "50-st-1",
+   "name": "50 St",
+   "short": "50 St",
+   "file": "50-st-1.json",
+   "anchor_stop": "126",
+   "built": "Dec 7, 2026",
+   "template": "side",
+   "stops": [
+    "126"
+   ]
+  },
+  {
+   "id": "forest-hills-71-av-efmr",
+   "name": "Forest Hills-71 Av",
+   "short": "Forest Hills-71 Av",
+   "file": "forest-hills-71-av-efmr.json",
+   "anchor_stop": "G08",
+   "built": "Dec 7, 2026",
+   "template": "express",
+   "stops": [
+    "G08"
+   ]
+  },
+  {
+   "id": "23-st-baruch-college-6",
+   "name": "23 St-Baruch College",
+   "short": "23 St-Baruch College",
+   "file": "23-st-baruch-college-6.json",
+   "anchor_stop": "634",
+   "built": "Dec 7, 2026",
+   "template": "side",
+   "stops": [
+    "634"
+   ]
+  },
+  {
+   "id": "grand-st-bd",
+   "name": "Grand St",
+   "short": "Grand St",
+   "file": "grand-st-bd.json",
+   "anchor_stop": "D22",
+   "built": "Dec 7, 2026",
+   "template": "side",
+   "stops": [
+    "D22"
+   ]
+  },
+  {
+   "id": "dekalb-av-bqr",
+   "name": "DeKalb Av",
+   "short": "DeKalb Av",
+   "file": "dekalb-av-bqr.json",
+   "anchor_stop": "R30",
+   "built": "Dec 7, 2026",
+   "template": "express",
+   "stops": [
+    "R30"
+   ]
+  },
+  {
+   "id": "68-st-hunter-college-6",
+   "name": "68 St-Hunter College",
+   "short": "68 St-Hunter College",
+   "file": "68-st-hunter-college-6.json",
+   "anchor_stop": "628",
+   "built": "Dec 7, 2026",
+   "template": "side",
+   "stops": [
+    "628"
+   ]
+  },
+  {
+   "id": "125-st-456",
+   "name": "125 St",
+   "short": "125 St",
+   "file": "125-st-456.json",
+   "anchor_stop": "621",
+   "built": "Dec 7, 2026",
+   "template": "stacked",
+   "stops": [
+    "621"
+   ]
+  },
+  {
+   "id": "crown-hts-utica-av-34",
+   "name": "Crown Hts-Utica Av",
+   "short": "Crown Hts-Utica Av",
+   "file": "crown-hts-utica-av-34.json",
+   "anchor_stop": "250",
+   "built": "Dec 7, 2026",
+   "template": "stacked",
+   "stops": [
+    "250"
+   ]
+  },
+  {
+   "id": "23-st-ce",
+   "name": "23 St",
+   "short": "23 St",
+   "file": "23-st-ce.json",
+   "anchor_stop": "A30",
+   "built": "Dec 7, 2026",
+   "template": "side",
+   "stops": [
+    "A30"
+   ]
+  },
+  {
+   "id": "66-st-lincoln-center-1",
+   "name": "66 St-Lincoln Center",
+   "short": "66 St-Lincoln Center",
+   "file": "66-st-lincoln-center-1.json",
+   "anchor_stop": "124",
+   "built": "Dec 7, 2026",
+   "template": "side",
+   "stops": [
+    "124"
+   ]
+  },
+  {
+   "id": "23-st-rw",
+   "name": "23 St",
+   "short": "23 St",
+   "file": "23-st-rw.json",
+   "anchor_stop": "R19",
+   "built": "Dec 7, 2026",
+   "template": "side",
+   "stops": [
+    "R19"
+   ]
+  },
+  {
+   "id": "28-st-6",
+   "name": "28 St",
+   "short": "28 St",
+   "file": "28-st-6.json",
+   "anchor_stop": "633",
+   "built": "Dec 7, 2026",
+   "template": "side",
+   "stops": [
+    "633"
    ]
   }
  ]

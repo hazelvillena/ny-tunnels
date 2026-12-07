@@ -1,0 +1,20 @@
+{
+ "complex": "261",
+ "name": "Forest Hills-71 Av",
+ "src_default": "wp-forest-hills-71-av-efmr",
+ "stations": {
+  "261": {
+   "routes": [
+    "E",
+    "F",
+    "M",
+    "R"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "2 island platforms, cross-platform interchange"
+   ]
+  }
+ }
+}

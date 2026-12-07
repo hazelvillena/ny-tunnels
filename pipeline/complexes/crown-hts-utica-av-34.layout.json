@@ -1,0 +1,534 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 345 (stacked); edit by hand only to art-direct",
+ "template": "stacked",
+ "id": "crown-hts-utica-av-34",
+ "name": "Crown Hts-Utica Av",
+ "blurb": "3 4 · Eastern Pky line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "250",
+ "bearing_deg": 94.1,
+ "frame_note": "v runs along the track (bearing 94.1). Origin: GTFS stop 250. Feet.",
+ "streets": [],
+ "lines": {
+  "34": {
+   "name": "3 4",
+   "routes": [
+    "3",
+    "4"
+   ],
+   "stop": "250",
+   "street": "Crown Hts-Utica Av",
+   "station": "Crown Hts-Utica Av",
+   "layout": "4 tracks, stacked levels, an island each",
+   "color": "#D82233",
+   "mrn": "345",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "34-box",
+   "line": "34",
+   "rect": [
+    -28.0,
+    -257.0,
+    13.0,
+    257.5
+   ],
+   "floor": -44.6,
+   "ceil": -26.7,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "34-box1",
+   "line": "34",
+   "rect": [
+    -29.0,
+    -255.0,
+    12.0,
+    258.5
+   ],
+   "floor": -62.6,
+   "ceil": -44.7,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -229.0,
+    -457.0,
+    213.0,
+    458.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "34-p0",
+   "name": "3 4 platform 1",
+   "line": "34",
+   "kind": "platform",
+   "rect": [
+    -17.0,
+    -255.0,
+    0.0,
+    258.5
+   ],
+   "z": -57.2,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "34-p1",
+   "name": "3 4 platform 2",
+   "line": "34",
+   "kind": "platform",
+   "rect": [
+    -16.0,
+    -257.0,
+    1.0,
+    257.5
+   ],
+   "z": -39.2,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "34-mzs",
+   "name": "South mezzanine",
+   "line": "34",
+   "kind": "mezzanine",
+   "rect": [
+    -29.0,
+    -257.0,
+    13.0,
+    -221.0
+   ],
+   "z": -26.2,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -239.0,
+     "from": -28.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 4 turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "34-mzs-st0",
+   "name": "Stair down to 3 4 platform 2",
+   "line": "34",
+   "kind": "stair",
+   "rect": [
+    -10.5,
+    -221.0,
+    -4.5,
+    -195.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -26.2,
+    "z1": -39.2
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e5",
+   "name": "Street stair 6",
+   "line": "34",
+   "kind": "stair",
+   "rect": [
+    -86.0,
+    -257.0,
+    -29.0,
+    -251.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -26.2
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 5
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "34",
+   "kind": "stair",
+   "rect": [
+    13.0,
+    -257.0,
+    70.0,
+    -251.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -26.2,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "34-lvs01",
+   "name": "Stair to 3 4 platform 1",
+   "line": "34",
+   "kind": "stair",
+   "rect": [
+    -11.0,
+    -191.0,
+    -5.0,
+    -152.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -39.2,
+    "z1": -57.2
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "34-mzn",
+   "name": "North mezzanine",
+   "line": "34",
+   "kind": "mezzanine",
+   "rect": [
+    -29.0,
+    222.5,
+    13.0,
+    258.5
+   ],
+   "z": -26.2,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 240.5,
+     "from": -28.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 4 turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "34-mzn-st0",
+   "name": "Stair down to 3 4 platform 2",
+   "line": "34",
+   "kind": "stair",
+   "rect": [
+    -10.5,
+    196.5,
+    -4.5,
+    222.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -39.2,
+    "z1": -26.2
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "34",
+   "kind": "stair",
+   "rect": [
+    13.0,
+    252.5,
+    70.0,
+    258.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -26.2,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e4",
+   "name": "Street stair 5",
+   "line": "34",
+   "kind": "stair",
+   "rect": [
+    -86.0,
+    252.5,
+    -29.0,
+    258.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -26.2
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 4
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "34",
+   "kind": "stair",
+   "rect": [
+    13.0,
+    245.5,
+    70.0,
+    251.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -26.2,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "34",
+   "kind": "stair",
+   "rect": [
+    -86.0,
+    245.5,
+    -29.0,
+    251.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -26.2
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "34-lvn00",
+   "name": "Stair to 3 4 platform 1",
+   "line": "34",
+   "kind": "stair",
+   "rect": [
+    -11.0,
+    153.5,
+    -5.0,
+    192.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -57.2,
+    "z1": -39.2
+   },
+   "src": [
+    "est"
+   ]
+  }
+ ],
+ "tracks": [
+  {
+   "id": "34-t0",
+   "line": "34",
+   "axis": "v",
+   "at": 6.0,
+   "range": [
+    -255.0,
+    258.5
+   ],
+   "rail": -60.85,
+   "dir": 1
+  },
+  {
+   "id": "34-t1",
+   "line": "34",
+   "axis": "v",
+   "at": -23.0,
+   "range": [
+    -255.0,
+    258.5
+   ],
+   "rail": -60.85,
+   "dir": 1
+  },
+  {
+   "id": "34-t2",
+   "line": "34",
+   "axis": "v",
+   "at": 7.0,
+   "range": [
+    -257.0,
+    257.5
+   ],
+   "rail": -42.85,
+   "dir": -1
+  },
+  {
+   "id": "34-t3",
+   "line": "34",
+   "axis": "v",
+   "at": -22.0,
+   "range": [
+    -257.0,
+    257.5
+   ],
+   "rail": -42.85,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.6687127,
+    -73.9317067
+   ],
+   [
+    "Stair",
+    40.6687238,
+    -73.9318796
+   ],
+   [
+    "Stair",
+    40.6688507,
+    -73.9342363
+   ],
+   [
+    "Stair",
+    40.6689686,
+    -73.9316784
+   ],
+   [
+    "Stair",
+    40.6689826,
+    -73.9318527
+   ],
+   [
+    "Stair",
+    40.6691127,
+    -73.9342117
+   ]
+  ]
+ },
+ "view": {
+  "short": "Crown Hts-Utica Av"
+ }
+}

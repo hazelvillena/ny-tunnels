@@ -498,7 +498,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       buildSec();
       const F = VIEW.section_focus || {}, mid = opt.focus ?? F[sec.axis] ?? (sec.axis === 'v' ? (bu0 + bu1) / 2 : (bv0 + bv1) / 2), fz = F.z ?? VIEW.overview.z;
       const p = sec.axis === 'v' ? toWorldRaw(mid, sec.at, fz) : toWorldRaw(sec.at, mid, fz);
-      rig.view(p, worldDir(section.viewDir), opt.span || VIEW.spans.section);
+      rig.view(p, worldDir(section.viewDir), opt.span || VIEW.spans.section * Math.min(1, innerWidth / innerHeight)); // the depth range fills the height, portrait too
     } else {
       if (section) { root.remove(section.group); section.labels.forEach(l => l.element.remove()); section = null; }
       if (name === 'plan') {

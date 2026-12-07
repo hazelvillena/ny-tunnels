@@ -1,0 +1,17 @@
+{
+ "complex": "405",
+ "name": "23 St-Baruch College",
+ "src_default": "wp-23-st-baruch-college-6",
+ "stations": {
+  "405": {
+   "routes": [
+    "6"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "express trains use the inner two tracks to bypass the station"
+   ]
+  }
+ }
+}

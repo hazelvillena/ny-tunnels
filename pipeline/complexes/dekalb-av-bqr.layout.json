@@ -1,0 +1,337 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 26 (express); edit by hand only to art-direct",
+ "template": "express",
+ "id": "dekalb-av-bqr",
+ "name": "DeKalb Av",
+ "blurb": "B Q R · Broadway - Brighton line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "R30",
+ "bearing_deg": 158.9,
+ "frame_note": "v runs along the track (bearing 158.9). Origin: GTFS stop R30. Feet.",
+ "streets": [],
+ "lines": {
+  "bqr": {
+   "name": "B Q R",
+   "routes": [
+    "B",
+    "Q",
+    "R"
+   ],
+   "stop": "R30",
+   "street": "DeKalb Av",
+   "station": "DeKalb Av",
+   "layout": "6 tracks, two island platforms",
+   "color": "#EB6800",
+   "mrn": "26",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "bqr-box",
+   "line": "bqr",
+   "rect": [
+    -58.0,
+    -286.0,
+    51.0,
+    326.0
+   ],
+   "floor": -35.51,
+   "ceil": -17.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -258.0,
+    -486.0,
+    251.0,
+    526.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "bqr-p0",
+   "name": "B Q R platform 1",
+   "line": "bqr",
+   "kind": "platform",
+   "rect": [
+    -45.0,
+    -284.5,
+    -29.5,
+    324.5
+   ],
+   "z": -30,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "bqr-p1",
+   "name": "B Q R platform 2",
+   "line": "bqr",
+   "kind": "platform",
+   "rect": [
+    23.0,
+    -286.0,
+    38.0,
+    326.0
+   ],
+   "z": -30,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "bqr-mz",
+   "name": "Mezzanine",
+   "line": "bqr",
+   "kind": "mezzanine",
+   "rect": [
+    -58.0,
+    -286.0,
+    51.0,
+    -250.0
+   ],
+   "z": -17.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -268.0,
+     "from": -57.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 13 turnstiles at this station; drawn 13 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       13
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bqr-mz-st0",
+   "name": "Stair down to B Q R platform 1",
+   "line": "bqr",
+   "kind": "stair",
+   "rect": [
+    -40.0,
+    -250.0,
+    -34.0,
+    -224.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -17.0,
+    "z1": -30
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "bqr-mz-st1",
+   "name": "Stair down to B Q R platform 2",
+   "line": "bqr",
+   "kind": "stair",
+   "rect": [
+    27.5,
+    -250.0,
+    33.5,
+    -224.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -17.0,
+    "z1": -30
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "bqr",
+   "kind": "stair",
+   "rect": [
+    -96.0,
+    -286.0,
+    -58.0,
+    -280.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -17.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  }
+ ],
+ "tracks": [
+  {
+   "id": "bqr-t0",
+   "line": "bqr",
+   "axis": "v",
+   "at": -51.5,
+   "range": [
+    -284.5,
+    324.5
+   ],
+   "rail": -33.76,
+   "dir": -1
+  },
+  {
+   "id": "bqr-t1",
+   "line": "bqr",
+   "axis": "v",
+   "at": -23.0,
+   "range": [
+    -284.5,
+    324.5
+   ],
+   "rail": -33.76,
+   "dir": -1
+  },
+  {
+   "id": "bqr-t2",
+   "line": "bqr",
+   "axis": "v",
+   "at": -10.0,
+   "range": [
+    -284.5,
+    324.5
+   ],
+   "rail": -33.76,
+   "dir": -1,
+   "express": [
+    "D",
+    "N"
+   ],
+   "through": true
+  },
+  {
+   "id": "bqr-t3",
+   "line": "bqr",
+   "axis": "v",
+   "at": 3.5,
+   "range": [
+    -286.0,
+    326.0
+   ],
+   "rail": -33.76,
+   "dir": 1,
+   "express": [
+    "D",
+    "N"
+   ],
+   "through": true
+  },
+  {
+   "id": "bqr-t4",
+   "line": "bqr",
+   "axis": "v",
+   "at": 16.5,
+   "range": [
+    -286.0,
+    326.0
+   ],
+   "rail": -33.76,
+   "dir": 1
+  },
+  {
+   "id": "bqr-t5",
+   "line": "bqr",
+   "axis": "v",
+   "at": 44.5,
+   "range": [
+    -286.0,
+    326.0
+   ],
+   "rail": -33.76,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.6915722,
+    -73.982048
+   ]
+  ]
+ },
+ "view": {
+  "short": "DeKalb Av"
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "complex": "392",
+ "name": "125 St",
+ "src_default": "wp-125-st-456",
+ "stations": {
+  "392": {
+   "routes": [
+    "4",
+    "5",
+    "6"
+   ],
+   "platform": "2 island, stacked",
+   "tracks": 4,
+   "facts": [
+    "1 island on each level, 2 tracks on each level; northbound upper, southbound lower"
+   ]
+  }
+ }
+}

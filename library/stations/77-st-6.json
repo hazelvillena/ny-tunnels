@@ -1,0 +1,17 @@
+{
+ "complex": "398",
+ "name": "77 St",
+ "src_default": "wp-77-st-6",
+ "stations": {
+  "398": {
+   "routes": [
+    "6"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "the express tracks pass beneath the station and are not visible from the platforms"
+   ]
+  }
+ }
+}

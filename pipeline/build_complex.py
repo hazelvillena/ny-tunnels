@@ -87,6 +87,12 @@ def street_plan(cid, to_uv, rooms):
                 ("nyc-planimetric-curbs", "NYC Planimetric Database: Curbs", "https://data.cityofnewyork.us/d/5xvt-8cbk"))]}}
 
 
+def register(cs, entry):
+    """The registry with entry in its old place, or last if new."""
+    i = next((k for k, c in enumerate(cs) if c["id"] == entry["id"]), len(cs))
+    return cs[:i] + [entry] + cs[i + 1:]
+
+
 def build(cid, system_path, out_path):
     lay = json.load(open(os.path.join(HERE, "complexes", f"{cid}.layout.json")))
     # entrances: a hand-kept file, else the rows a template drafted inline (pipeline/template.py)
@@ -195,10 +201,12 @@ def build(cid, system_path, out_path):
     # registry of drawn complexes: the app's map pins and "drawn in detail" stations come from here
     ix_path = os.path.join(os.path.dirname(out_path), "index.json")
     ix = json.load(open(ix_path)) if os.path.exists(ix_path) else {"complexes": []}
-    ix["complexes"] = [c for c in ix["complexes"] if c["id"] != spec["id"]] + [{
-        "id": spec["id"], "name": spec["name"], "short": lay.get("view", {}).get("short", spec["name"]),
-        "file": os.path.basename(out_path), "anchor_stop": lay["anchor_stop"],
-        "stops": [s["stop"] for s in spec["stops"].values()]}]
+    # a rebuilt complex keeps its place: the first in the registry is the one the app opens on
+    entry = {"id": spec["id"], "name": spec["name"], "short": lay.get("view", {}).get("short", spec["name"]),
+             "file": os.path.basename(out_path), "anchor_stop": lay["anchor_stop"], "built": spec["built"],
+             **({"template": lay["template"]} if "template" in lay else {}),
+             "stops": [s["stop"] for s in spec["stops"].values()]}
+    ix["complexes"] = register(ix["complexes"], entry)
     json.dump(ix, open(ix_path, "w"), indent=1)
     print(f"wrote {ix_path}: {len(ix['complexes'])} complexes")
 

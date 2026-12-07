@@ -1,5 +1,6 @@
 {
  "_note": "Drafted by pipeline/template.py from open complex 95 (side, elevated); edit by hand only to art-direct",
+ "template": "side, elevated",
  "id": "gates-av-jz",
  "name": "Gates Av",
  "blurb": "J Z · Jamaica line, elevated. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
@@ -94,7 +95,7 @@
    "rect": [
     -25.0,
     -259.5,
-    -14.0,
+    -15.0,
     275.0
    ],
    "z": 30,
@@ -113,7 +114,7 @@
    "line": "jz",
    "kind": "platform",
    "rect": [
-    23.0,
+    24.0,
     -258.0,
     34.0,
     276.0
@@ -174,9 +175,9 @@
    "line": "jz",
    "kind": "stair",
    "rect": [
-    -22.5,
+    -23.0,
     -223.5,
-    -16.5,
+    -17.0,
     -192.5
    ],
    "ramp": {
@@ -194,9 +195,9 @@
    "line": "jz",
    "kind": "stair",
    "rect": [
-    25.5,
+    26.0,
     -223.5,
-    31.5,
+    32.0,
     -192.5
    ],
    "ramp": {
@@ -258,7 +259,7 @@
    "id": "jz-t0",
    "line": "jz",
    "axis": "v",
-   "at": -7.5,
+   "at": -8.5,
    "range": [
     -259.5,
     275.0
@@ -277,16 +278,17 @@
    ],
    "rail": 26.24,
    "dir": 0,
+   "express": [],
    "through": true
   },
   {
    "id": "jz-t2",
    "line": "jz",
    "axis": "v",
-   "at": 16.5,
+   "at": 17.5,
    "range": [
-    -259.5,
-    275.0
+    -258.0,
+    276.0
    ],
    "rail": 26.24,
    "dir": -1

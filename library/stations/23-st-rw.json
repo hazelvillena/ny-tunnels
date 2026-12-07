@@ -1,0 +1,18 @@
+{
+ "complex": "14",
+ "name": "23 St",
+ "src_default": "wp-23-st-rw",
+ "stations": {
+  "14": {
+   "routes": [
+    "R",
+    "W"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "the two center tracks are used by the N and Q"
+   ]
+  }
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "complex": "313",
+ "name": "72 St",
+ "src_default": "wp-72-st-123",
+ "stations": {
+  "313": {
+   "routes": [
+    "1",
+    "2",
+    "3"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "2 island platforms, cross-platform interchange"
+   ]
+  }
+ }
+}

@@ -1,5 +1,6 @@
 {
  "_note": "Drafted by pipeline/template.py from open complex 37 (side); edit by hand only to art-direct",
+ "template": "side",
  "id": "77-st-r",
  "name": "77 St",
  "blurb": "R · 4th Av line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
@@ -52,9 +53,9 @@
    "id": "r-box",
    "line": "r",
    "rect": [
-    -26.5,
+    -29.0,
     -279.5,
-    20.5,
+    22.5,
     326.5
    ],
    "floor": -35.51,
@@ -75,9 +76,9 @@
    "name": "Street level",
    "kind": "street",
    "rect": [
-    -226.5,
+    -229.0,
     -479.5,
-    220.5,
+    222.5,
     526.5
    ],
    "z": 0,
@@ -91,9 +92,9 @@
    "line": "r",
    "kind": "platform",
    "rect": [
-    -26.5,
+    -29.0,
     -279.5,
-    -14.0,
+    -16.5,
     325.0
    ],
    "z": -30,
@@ -112,9 +113,9 @@
    "line": "r",
    "kind": "platform",
    "rect": [
-    7.5,
+    9.5,
     -278.5,
-    20.5,
+    22.5,
     326.5
    ],
    "z": -30,
@@ -133,9 +134,9 @@
    "line": "r",
    "kind": "mezzanine",
    "rect": [
-    -26.5,
+    -29.0,
     -114.5,
-    20.5,
+    22.5,
     -78.5
    ],
    "z": -17.0,
@@ -148,7 +149,7 @@
     {
      "axis": "u",
      "at": -96.5,
-     "from": -25.5,
+     "from": -28.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -173,9 +174,9 @@
    "line": "r",
    "kind": "stair",
    "rect": [
-    -23.0,
+    -26.0,
     -78.5,
-    -17.0,
+    -20.0,
     -52.5
    ],
    "ramp": {
@@ -193,9 +194,9 @@
    "line": "r",
    "kind": "stair",
    "rect": [
-    11.0,
+    13.0,
     -78.5,
-    17.0,
+    19.0,
     -52.5
    ],
    "ramp": {
@@ -213,9 +214,9 @@
    "line": "r",
    "kind": "stair",
    "rect": [
-    -64.5,
+    -67.0,
     -102.5,
-    -26.5,
+    -29.0,
     -96.5
    ],
    "ramp": {
@@ -235,9 +236,9 @@
    "line": "r",
    "kind": "stair",
    "rect": [
-    20.5,
+    22.5,
     -102.5,
-    58.5,
+    60.5,
     -96.5
    ],
    "ramp": {
@@ -257,7 +258,7 @@
    "id": "r-t0",
    "line": "r",
    "axis": "v",
-   "at": -7.5,
+   "at": -10.0,
    "range": [
     -279.5,
     325.0
@@ -269,10 +270,10 @@
    "id": "r-t1",
    "line": "r",
    "axis": "v",
-   "at": 1.0,
+   "at": 3.0,
    "range": [
-    -279.5,
-    325.0
+    -278.5,
+    326.5
    ],
    "rail": -33.76,
    "dir": -1

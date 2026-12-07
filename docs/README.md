@@ -1,10 +1,15 @@
 # Docs
 
-- [architecture](architecture.md): modules, data flow, station spec
+Rules for working in the repo: [CLAUDE.md](../CLAUDE.md).
+
+- [architecture](architecture.md): modules, data flow, station spec, tests
+- [scaling-up](scaling-up.md): drafting stations from open data, and the practices that keep them right
+- [data-and-provenance](data-and-provenance.md): sources, truth classes, rules, drafted stations
+- [data-refresh](data-refresh.md): the weekly open-data refresh
+- [typology-protocol](typology-protocol.md): how every element is typed, sourced, drawn and reviewed
+- [detail-system](detail-system.md): drawing up close, the kit of parts, the checks
+- [definition-of-done](definition-of-done.md): what a clean station passes, and where each stands
 - [interaction](interaction.md): moving, seeing, controls
 - [visual-language](visual-language.md): lines, colour, true details
-- [data-and-provenance](data-and-provenance.md): sources and truth classes
-- [typology-protocol](typology-protocol.md): how every element is typed, sourced, drawn and reviewed
 - [live-server](live-server.md): anonymous presence
-- [adr/](adr/): decisions
-- [plans/](plans/): build plans
+- [adr/](adr/): decisions; [plans/](plans/): build plans; [research/](research/): audits and studies; [golden/](golden/): approved views
