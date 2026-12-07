@@ -202,7 +202,7 @@ body:not([data-view=walk]) #minimap{display:none}
   #detail{left:var(--s2);right:var(--s2);top:auto;bottom:calc(var(--s2) + var(--hit) + 6px);width:auto;max-height:45vh}
   body[data-view=section] #detail{bottom:calc(var(--s2) + 2 * var(--hit) + 12px)}
   #routes{grid-template-columns:repeat(8,32px)}
-  #cut{left:var(--s2);top:auto;bottom:calc(var(--s2) + var(--hit) + 12px);transform:none;width:48px}#cut input{height:30vh}
+  #cut{left:var(--s2);top:auto;bottom:calc(var(--s2) + var(--hit) + 12px);transform:none;width:44px;padding:6px 4px;gap:4px}#cut input{height:20vh}
   body.touch #hint{left:calc(var(--s2) + 56px);right:var(--s2);transform:none;max-width:none;bottom:calc(var(--s2) + var(--hit) + 6px)}
   body.touch[data-view=section] #hint{display:none}
 }
