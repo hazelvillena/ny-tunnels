@@ -87,6 +87,19 @@ def street_plan(cid, to_uv, rooms):
                 ("nyc-planimetric-curbs", "NYC Planimetric Database: Curbs", "https://data.cityofnewyork.us/d/5xvt-8cbk"))]}}
 
 
+def people(lib, stops):
+    """What a person's card tells (web/src/complex.js): riders through these stops in the last 12 months (MTA monthly
+    ridership, summed over every complex that has one of them) and the standing room each needs (library)."""
+    ix = os.path.join(rules.OPEN, "index.json")
+    if not os.path.exists(ix):
+        return None
+    d = json.load(open(ix))
+    area = library._entry(lib, "circulation.walk.area_per_person")
+    return {"riders_12mo": sum(c.get("riders_12mo") or 0 for c in d["complexes"] if set(c["stops"]) & stops),
+            "area_per_person": area["v"],
+            "refs": [{"id": k, **{f: lib["sources"][k][f] for f in ("title", "url")}} for k in ("mta-ridership", *area["src"])]}
+
+
 def register(cs, entry):
     """The registry with entry in its old place, or last if new."""
     i = next((k for k, c in enumerate(cs) if c["id"] == entry["id"]), len(cs))
@@ -189,6 +202,7 @@ def build(cid, system_path, out_path):
     if errs:
         raise SystemExit("\n".join(errs))
     st = os.path.join(library.ROOT, "stations", f"{cid}.json")
+    spec["people"] = people(lib, {s["stop"] for s in spec["stops"].values()})
     spec["lint"] = lay.get("lint", []) + (library.lint(lib, lay, json.load(open(st))) if os.path.exists(st) else []) + \
         rules.length_lint(lay["rooms"], lay["lines"], rules.osm_platforms([ln["stop"] for ln in lay["lines"].values() if ln.get("stop")]), to_uv)
     for w in spec["lint"]:

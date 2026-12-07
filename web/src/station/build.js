@@ -236,7 +236,7 @@ const whole = (mesh, h) => { mesh.userData.clipLift = h; return mesh; };
 const highEnd = r => r.ramp.axis + (r.ramp.z1 > r.ramp.z0 ? '1' : '0');
 function stairs(spec, part, r, color) {
   const isEsc = r.kind === 'escalator', st = typeOf(spec, ...r.type);
-  const k = isEsc ? kitEscalator(r) : kitStair(r, color, st.dims);
+  const k = isEsc ? kitEscalator(r, st.dims, st.color) : kitStair(r, color, st.dims);
   part.mesh(k.mesh, null).userData.lod = 0.5; part.outline(k.body);
   // a rail stands rail_h over its tread: shown wherever its tread is, cut where its tread is cut
   if (k.rails) whole(typed(part.mesh(k.rails, null), st, isEsc ? '' : stairText(r, st.dims)), st.dims.rail_h + 0.2).userData.lod = RAIL_PX;
@@ -250,7 +250,7 @@ const CROWD = { room_min: 60, platform_per: 90, platform_min: 2 };
 export function person(part, u, v, z, opt = {}) {
   const g = new THREE.Group(); g.position.copy(V(u, v, z)); g.rotation.y = opt.rot ?? 0;
   const s = pixelPerson(opt.look || (opt.hood ? YOU : lookFor(opt.seed ?? 0)));
-  s.userData.info = part.info; s.userData.clipLift = TRUE_FT; g.add(s);
+  s.userData.info = part.info; s.userData.room = part.id; s.userData.person = opt.hood ? 'you' : 'rider'; s.userData.clipLift = TRUE_FT; g.add(s);
   part.group.add(g);
   return g;
 }
@@ -467,7 +467,7 @@ export function buildComplex(spec, nav) {
     const part = host && parts.rooms.get(host.id); if (!part) continue;
     // the MTA position is approximate: slide the shaft along the room until it clears columns, gates and openings
     const elT = typeOf(spec, 'elevator', 'elevator'), along = host.rect[3] - host.rect[1] > host.rect[2] - host.rect[0] ? 'v' : 'u';
-    const m = elevator(e.u, e.v, e.z0, e.z1, elT.dims); m.userData.lod = 0.8;
+    const m = elevator(e.u, e.v, e.z0, e.z1, elT.dims, elT.color); m.userData.lod = 0.8;
     const d = clearShift(footprint(m), keeps.get(host.id) || [], along) ?? 0;
     m.position.copy(V(along === 'u' ? d : 0, along === 'v' ? d : 0, 0));
     typed(m, elT, `${e.note} (MTA record). Stops at ${levelList(e.stops || [e.z0, e.z1])}.${e.moved ? ` Position ${e.moved}.` : ' Position from MTA data (approximate).'}${d ? ` Moved ${Math.abs(d)} ft clear of a column, gate or stair.` : ''}`,

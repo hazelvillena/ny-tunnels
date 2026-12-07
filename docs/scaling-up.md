@@ -69,3 +69,10 @@ stair entrance in the data, 7 deeper than 60 ft (escalators and elevators), 7 wh
 Transfer complexes; stations with elevator-only or easement entrances; three-outline stations; embankments and open cuts
 (drawn as subways for now); express tracks on their own level beneath a local station (77 St and 68 St on the 6: the
 station file keeps the count right, the lower level is not drawn).
+
+## The track network
+
+Between stations the app draws GTFS route lines, so a tunnel stops where the drawn complexes stop. OpenStreetMap maps
+every subway track as its own way, with `tunnel`, `layer`, `level` and crossovers. Step 1: the weekly refresh fetches
+them (`osm-subway-tracks`) and `pipeline/track_coverage.py` counts the OSM tracks across each station-file station's
+platforms. Drawing from them starts only when `open/track-coverage.json` shows they match the station files.

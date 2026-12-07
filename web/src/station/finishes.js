@@ -82,8 +82,8 @@ const FINISH = {
   // 2 3: the wall finish isn't published; plain tile and a neutral trim, marked estimated.
   'irt-1918': (g, W, H, p, name) => {
     tile(g, W, H);
-    band(g, W, H - p - 8.5 * PX, 0.6 * PX, '#8f3a2c');
-    if (name) nameTablet(g, 4.5 * PX, H - p - 7 * PX, 6 * PX, 1.2 * PX, name, '#8f3a2c');
+    band(g, W, H - p - 8.5 * PX, 0.6 * PX, '#8a857c');
+    if (name) nameTablet(g, 4.5 * PX, H - p - 7 * PX, 6 * PX, 1.2 * PX, name, '#8a857c');
   },
   // A C (1933): purple band two tiles high with black border, "FULTON" in tile below.
   'ind-1933': (g, W, H, p, name) => {

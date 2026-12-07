@@ -5,7 +5,8 @@
 Writes (all coordinates also given as x, y feet in the system.json frame: x east, y north, origin near Fulton St):
   open/index.json             one light row per complex (name, stops, routes, position, ridership): loads with the city
   open/complexes/<mta_id>.json  everything per complex: stops, entrances, elevators and escalators with rise in ft,
-                              fare-array counts, 13 months of ridership, station envelope outline, OSM platforms
+                              fare-array counts, 13 months of ridership, station envelope outline, OSM platforms and
+                              the OSM tracks within TRACK_NEAR ft of a stop
   open/rolling-stock.json     active car classes with counts and years
   open/streets/<id>.json      curbs and sidewalks around each complex the app draws in full (complexes/index.json)
 Each file says which sources fed it (ids in pipeline/fetch/sources.json) and when they were fetched.
@@ -67,6 +68,10 @@ def load(raw, name, default=None):
     return json.load(open(p))
 
 
+# OSM tracks kept per complex: ways with a point this close to one of its stops, and the tags that say what a way is
+TRACK_NEAR = 1500
+TRACK_TAGS = ("name", "service", "tunnel", "bridge", "layer", "level", "railway:track_ref", "usage")
+
 VOLATILE = {"mta-ridership-monthly", "mta-elevator-availability"}
 
 
@@ -95,6 +100,26 @@ def polygons(geom):
     return []
 
 
+def attach_tracks(recs, allstops, elements):
+    """OSM tracks: each way's run of points within TRACK_NEAR ft of a complex's stops, one track per way."""
+    for el in elements:
+        if not el.get("geometry"):
+            continue
+        pts = [xy(p["lat"], p["lon"]) for p in el["geometry"]]
+        t = el.get("tags", {})
+        x0, x1 = min(p[0] for p in pts) - TRACK_NEAR, max(p[0] for p in pts) + TRACK_NEAR
+        y0, y1 = min(p[1] for p in pts) - TRACK_NEAR, max(p[1] for p in pts) + TRACK_NEAR
+        for cid, (sx, sy) in allstops:
+            if not (x0 < sx < x1 and y0 < sy < y1):
+                continue
+            near = [i for i, (x, y) in enumerate(pts) if math.hypot(x - sx, y - sy) < TRACK_NEAR]
+            if not near or any(w["osm_id"] == f"way/{el['id']}" for w in recs[cid]["osm_tracks"]):
+                continue
+            run = pts[max(0, near[0] - 1):near[-1] + 2]  # one point past each end, so the run crosses the circle
+            recs[cid]["osm_tracks"].append({"osm_id": f"way/{el['id']}", **{k: t[k] for k in TRACK_TAGS if k in t},
+                                            "pts": [[round(x), round(y)] for x, y in run]})
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", default=os.path.join(ROOT, "data_raw"))
@@ -115,6 +140,7 @@ def main():
     rider_rows = load(raw, "mta_ridership_monthly.json", [])
     envelopes = load(raw, "mta_station_envelopes.json", [])
     osm = load(raw, "osm_platforms.json", {"elements": []})["elements"]
+    osm_tracks = load(raw, "osm_tracks.json", {"elements": []})["elements"]
     stock = load(raw, "mta_rolling_stock.json", [])
 
     # ---- stops and complexes ----
@@ -138,7 +164,7 @@ def main():
             "ada_notes": None if c.get("ada_notes") in (None, "NaN") else c["ada_notes"],
             "lat": float(c["latitude"]), "lon": float(c["longitude"]), "xy": xy(c["latitude"], c["longitude"]),
             "stops": stops_by_complex.get(cid, []), "entrances": [], "equipment": [], "fare": {},
-            "envelope": [], "osm_platforms": []}
+            "envelope": [], "osm_platforms": [], "osm_tracks": []}
 
     # ---- entrances ----
     for e in entrances:
@@ -242,6 +268,8 @@ def main():
                                            "level": t.get("level"), "length_ft": round(length), "area": t.get("area") == "yes",
                                            "pts": [[round(x), round(y)] for x, y in pts]})
 
+    attach_tracks(recs, allstops, osm_tracks)
+
     # ---- sanity checks (fail rather than ship a broken download) ----
     errs = []
     n_ent = sum(len(r["entrances"]) for r in recs.values())
@@ -256,7 +284,8 @@ def main():
 
     # ---- write ----
     src_ids = ["mta-stations", "mta-complexes", "mta-entrances", "mta-elevator-inventory", "mta-elevator-equipment",
-               "mta-elevator-availability", "mta-amenities", "mta-ridership-monthly", "mta-station-envelopes", "osm-subway-platforms"]
+               "mta-elevator-availability", "mta-amenities", "mta-ridership-monthly", "mta-station-envelopes", "osm-subway-platforms",
+               "osm-subway-tracks"]
     cdir = os.path.join(out, "complexes")
     os.makedirs(cdir, exist_ok=True)
     keep = set()
@@ -265,6 +294,7 @@ def main():
         r["entrances"].sort(key=lambda e: (e["gtfs_stop_id"], e["lat"], e["lon"]))
         r["equipment"].sort(key=lambda e: e["code"])
         r["osm_platforms"].sort(key=lambda p: p["osm_id"])
+        r["osm_tracks"].sort(key=lambda p: p["osm_id"])
         rid = ridership.get(cid, [])
         doc = {"_sources": [i for i in src_ids if i not in VOLATILE], **compact(r)}
         name = f"{cid}.json"
@@ -275,7 +305,8 @@ def main():
                       "entrances": len(r["entrances"]), "elevators": sum(e["kind"] == "elevator" for e in r["equipment"]),
                       "escalators": sum(e["kind"] == "escalator" for e in r["equipment"]),
                       "riders_12mo": sum(m["riders"] or 0 for m in rid[-12:]) if rid else None,
-                      "has_envelope": bool(r["envelope"]), "osm_platforms": len(r["osm_platforms"]), "file": f"complexes/{name}"})
+                      "has_envelope": bool(r["envelope"]), "osm_platforms": len(r["osm_platforms"]),
+                      "osm_tracks": len(r["osm_tracks"]), "file": f"complexes/{name}"})
     for f in os.listdir(cdir):  # a complex the MTA retired goes away too
         if f.endswith(".json") and f not in keep:
             os.remove(os.path.join(cdir, f))
@@ -326,7 +357,7 @@ def main():
           f"elevators+escalators {n_eq} (rise known {sum(e['rise_ft'] is not None for r in recs.values() for e in r['equipment'])}), "
           f"with fare counts {sum(bool(r['fare']) for r in recs.values())}, with ridership {len(ridership)}, "
           f"with envelope {sum(bool(r['envelope']) for r in recs.values())} (unmatched {unmatched_env}), "
-          f"with OSM platforms {sum(bool(r['osm_platforms']) for r in recs.values())}, car classes {len(classes)}, street files {n_streets}")
+          f"with OSM platforms {sum(bool(r['osm_platforms']) for r in recs.values())}, with OSM tracks {sum(bool(r['osm_tracks']) for r in recs.values())}, car classes {len(classes)}, street files {n_streets}")
 
 
 if __name__ == "__main__":

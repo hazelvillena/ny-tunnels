@@ -61,7 +61,7 @@ def main(refresh=False):
         path = thumb_path(fam, t["id"])
         os.makedirs(os.path.dirname(path), exist_ok=True)
         open(path, "wb").write(fetch(url))
-        t["photo"] = {"file": t["photo"]["file"], **meta}
+        t["photo"] = {**t["photo"], **meta}
         library.save_typology(doc)  # after each, so an interruption keeps what was fetched
         print(f"{fam}.{t['id']}: {meta['license']}, {meta['credit']}")
         time.sleep(3)

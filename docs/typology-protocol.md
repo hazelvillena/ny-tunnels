@@ -17,8 +17,8 @@ One line in `library/typology.json`, under its family. Write it with `library.sa
 | `note` | One or two sentences a rider would find useful. |
 | `src` | Source ids from `sources.json`. The family's standards and record are added automatically. |
 | `conf` | How sure we are the type exists as described. |
-| `photo` | Reference photo. Write only `{file}`, a Wikimedia Commons file name; `python3 pipeline/photos.py` checks the licence is open, fills in `credit`, `license` and `page`, and saves a thumbnail to `web/public/img/ref/<family>/<id>.jpg`. |
-| `review` | `{date, against}`: when the drawing was last checked beside the photo. |
+| `photo` | Reference photo. Write `{file}`, a Wikimedia Commons file name, and `shows` when it shows one wall finish (the sheet paints columns from it); `python3 pipeline/photos.py` checks the licence is open, fills in `credit`, `license` and `page`, and saves a thumbnail to `web/public/img/ref/<family>/<id>.jpg`. |
+| `review` | `{date, against, found}`: when the drawing was last checked by eye, against the photo's file (or `note` while it has none), and what was found or fixed. |
 
 A family may name a `default` type. A layout line that names no `finish`, `column` or `sign` gets its family's default in the pipeline, so the web never guesses.
 
@@ -36,7 +36,7 @@ A family may name a `default` type. A layout line that names no `finish`, `colum
 
 1. Open the reference sheet (`specimens.html`, linked from Sources): the type drawn alone beside its photo, with its size and sources.
 2. Compare form, proportion, colour, detail. Fix the dims or the look, not the scene.
-3. Record `review` with the date and the photo used. A type with no photo or no review is marked on the sheet.
+3. Record `review` with the date, the photo's file (or `note`) and one line on what you found. Changing the photo voids the review.
 
 ## 4. The checks
 
@@ -47,4 +47,4 @@ A family may name a `default` type. A layout line that names no `finish`, `colum
 | Every family has a specimen; every named photo is fetched with its licence | `web/test/specimens.test.js` |
 | Every type has a card | `web/test/types.test.js` |
 | No two fittings overlap unless mounted; none stands in an opening | `npm test` (web/test/geometry.test.js) |
-| Types without photo or review are counted | the reference sheet header |
+| Every type has a review against its current photo, or its note while it has none; note-only reviews are counted | `python3 pipeline/library.py` |

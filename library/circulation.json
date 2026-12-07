@@ -30,6 +30,7 @@
   {"id": "escalator.speed_max", "v": 100, "unit": "ft/min", "src": ["apta-esc"], "conf": "standard"},
   {"id": "escalator.flat_steps", "v": {"rise<32.8ft": 3, "rise>32.8ft": 4}, "unit": "min at each landing", "src": ["apta-esc"], "conf": "standard"},
   {"id": "escalator.track_radius", "v": {"upper_m": 2.6, "lower_m": 2.0}, "src": ["apta-esc"], "conf": "standard"},
+  {"id": "escalator.step_depth", "v": 1.312, "unit": "ft (400 mm)", "q": "three horizontal steps (1200 mm) at each landing", "src": ["kone-plan"], "conf": "vendor", "note": "Rise per step on the incline = depth × tan 30° (about 9 in)."},
   {"id": "escalator.balustrade_h", "v": 3.33, "unit": "ft (1000 mm)", "src": ["kone-tm180"], "conf": "vendor"},
   {"id": "escalator.span_no_support", "v": 50, "unit": "ft", "src": ["apta-esc"], "conf": "standard"},
   {"id": "escalator.steps_per_rise", "v": 4.2, "unit": "steps / ft rise", "q": "72 steps @ 17'2\"; 80 @ 20'2\"; 110 @ 30'", "src": ["mta-equipment"], "conf": "record", "note": "Fit across Fulton and Park Pl records; includes flat and return-free counting as recorded."},

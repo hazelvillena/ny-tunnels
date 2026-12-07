@@ -9,7 +9,7 @@ import { P } from '../ink.js';
 export const K = {
   castIron: '#4f5d57', steel: '#5d6670', railSteel: '#8f969c', railHead: '#c9ced2', tie: '#5b4636', invert: '#77716a',
   cover: '#b39a6e', edge: '#e4b420', rub: '#2f2f31', wood: '#a8733f', stone: '#cfcac0',
-  handrail: '#9aa3a8', glassRail: '#cfe0e6', escalator: '#7f878d',
+  handrail: '#9aa3a8', escalator: '#7f878d',
 };
 
 // ---------- columns ----------
@@ -95,7 +95,7 @@ export function bench(u, v, z, run, { len: L, seat_h: sh, back_h: bh }) {
   for (let i = 0; i < 4; i++) p.push([box(-L / 2, L / 2, -0.62 + i * 0.32, -0.38 + i * 0.32, sh - 0.05, sh + 0.05), K.wood]);
   const slat = (bh - sh - 0.35) / 3;
   for (let i = 0; i < 3; i++) p.push([box(-L / 2, L / 2, 0.62, 0.7, sh + 0.35 + i * slat, sh + 0.6 + i * slat), K.wood]);
-  for (let s = -L / 2 + 2; s < L / 2 - 1; s += 2) p.push([box(s - 0.06, s + 0.06, -0.55, 0.55, sh + 0.05, sh + 0.8), K.steel]); // seat dividers
+  for (let s = -L / 2 + 2; s < L / 2 - 1; s += 2) p.push([box(s - 0.06, s + 0.06, -0.55, 0.55, sh + 0.05, sh + 0.8), K.wood]); // seat dividers (oak, as in the photo)
   return solid(p);
 }
 // the MTA platform can: a black drum under a shallow domed lid; `color` from its type
@@ -158,12 +158,12 @@ function railZ(nodes, s) {
   return nodes.at(-1)[1];
 }
 
-// escalator: a 30° truss with flat landings at both ends, a dark step band, glass balustrades rising from the
-// steps and black handrails on top, with rounded newel ends (forms typical; units from the MTA asset inventory)
-export function escalator(r) {
+// escalator: a truss with flat steps at both landings and real steps on the incline (depth, angle, flat count and
+// balustrade height from the type), balustrade panels in the type's `color` rising from the steps, black handrails
+export function escalator(r, { step_depth: D, angle, flat_steps, balustrade_h: rail }, color) {
   const { axis, z0, z1 } = r.ramp, [u0, v0, u1, v1] = r.rect;
   const len = axis === 'u' ? u1 - u0 : v1 - v0, wid = axis === 'u' ? v1 - v0 : u1 - u0, up = z1 > z0;
-  const zl = Math.min(z0, z1), zh = Math.max(z0, z1), flat = Math.min(6, len * 0.15);
+  const zl = Math.min(z0, z1), zh = Math.max(z0, z1), flat = Math.min(flat_steps * D, len * 0.2);
   const S = s => up ? s : len - s;
   const ext = (prof, c0, c1, color) => {
     const g = new THREE.ExtrudeGeometry(new THREE.Shape(prof.map(([s, z]) => new THREE.Vector2(S(s), z))), { depth: c1 - c0, bevelEnabled: false });
@@ -172,13 +172,18 @@ export function escalator(r) {
   };
   const line = (o, d = 0) => [[0, zl + o], [flat, zl + o], [len - flat, zh + o], [len, zh + o]].map(([s, z], i) => [s + (i === 0 ? d : i === 3 ? -d : 0), z]);
   const band = (top, bot) => [...line(top), ...line(bot).reverse()];
-  const B = 0.6, rail = 3.1;
+  // steps: as many as the rise takes at the type's depth and angle, nosings on the incline line
+  const n = Math.max(1, Math.round((zh - zl) / (D * Math.tan(angle * Math.PI / 180)))), d = (len - 2 * flat) / n, h = (zh - zl) / n;
+  const steps = [[0, zl + 0.02]];
+  for (let i = 1; i <= n; i++) steps.push([flat + i * d, zl + (i - 1) * h + 0.02], [flat + i * d, zl + i * h + 0.02]);
+  steps.push([len, zh + 0.02]);
+  const B = 0.6;
   const pieces = [
-    ext(band(-0.05, -3), 0, wid, K.escalator),             // truss
-    ext(band(0.02, -0.05), B, wid - B, '#3b3f45'),          // step band
+    ext(band(-h - 0.1, -3), 0, wid, K.escalator),                       // truss
+    ext([...steps, ...line(-h - 0.1).reverse()], B, wid - B, '#3b3f45'), // steps
   ];
   for (const [c0, c1] of [[0.15, 0.3], [wid - 0.3, wid - 0.15]]) {
-    pieces.push(ext(band(rail - 0.15, 0.05), c0, c1, K.glassRail));   // balustrade
+    pieces.push(ext(band(rail - 0.15, 0.05), c0, c1, color));         // balustrade
     pieces.push(ext(band(rail, rail - 0.15), c0 - 0.06, c1 + 0.06, K.rub)); // handrail
   }
   const body = pieces[0][0];

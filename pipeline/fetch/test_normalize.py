@@ -25,6 +25,20 @@ class Ids(unittest.TestCase):
         self.assertEqual(n.mrn(None), "")
 
 
+class Tracks(unittest.TestCase):
+    def test_a_way_joins_each_complex_it_passes_once_with_its_tags(self):
+        recs = {"1": {"osm_tracks": []}, "2": {"osm_tracks": []}}
+        way = {"id": 7, "tags": {"railway": "subway", "tunnel": "yes", "service": "crossover"},
+               "geometry": [{"lat": 40.71, "lon": -74.008 + i * 0.001} for i in range(30)]}
+        n.attach_tracks(recs, [("1", n.xy(40.71, -74.0)), ("1", n.xy(40.7101, -74.0)), ("2", n.xy(40.75, -74.0))], [way])
+        self.assertEqual(len(recs["1"]["osm_tracks"]), 1)
+        self.assertEqual(recs["2"]["osm_tracks"], [])
+        t = recs["1"]["osm_tracks"][0]
+        self.assertEqual((t["osm_id"], t["tunnel"], t["service"]), ("way/7", "yes", "crossover"))
+        self.assertNotIn("railway", t)
+        self.assertLess(len(t["pts"]), 30)
+
+
 class Geometry(unittest.TestCase):
     def test_point_in_ring(self):
         sq = [[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]]

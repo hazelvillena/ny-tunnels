@@ -237,7 +237,7 @@ renderer.domElement.addEventListener('pointerup', e => {
   ray.setFromCamera(ndc, camera);
   if (chunk.visible) {
     const h = pick(ray);
-    if (mode === 'station' && fx.click(ray, e.shiftKey)) { ui.close(); return; }
+    if (mode === 'station' && !h?.object.userData.person && fx.click(ray, e.shiftKey)) { ui.close(); return; }
     if (mode === 'station') {
       const spot = fx.floorAt(ray);
       if (h || spot) { const d = h ? fx.describe(h.object) : fx.describe({ userData: { room: spot.room } }); d.spot = spot; fx.select(d.part, h && { object: h.object, instance: h.instanceId }); ui.open(d, { x: e.clientX, y: e.clientY }); } else ui.close();

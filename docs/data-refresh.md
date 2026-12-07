@@ -70,6 +70,7 @@ Add an entry to `pipeline/fetch/sources.json`. `kind` is one of:
 | mta-station-envelopes | Subway and Rail Station Envelopes (vkng-7ivg) | 90 d | open/ station outline |
 | mta-rolling-stock | Subway Rolling Stock (kir5-i9xt) | 90 d | open/rolling-stock.json |
 | osm-subway-platforms | OpenStreetMap subway platforms in NYC | 30 d | open/ platform outlines and lengths |
+| osm-subway-tracks | OpenStreetMap subway tracks in NYC (`railway=subway`, one way per track) | 30 d | open/ tracks near each complex; `track-coverage.json` |
 | nyc-boroughs | Borough boundaries, shoreline clipped | 180 d | system.json coast and land test |
 | nyc-planimetric-curbs | NYC Planimetric Curbs (5xvt-8cbk) | 180 d | open/streets/ for drawn complexes |
 | nyc-planimetric-sidewalks | NYC Planimetric Sidewalk (52n9-sdep) | 180 d | open/streets/ for drawn complexes |
@@ -86,10 +87,11 @@ Positions are given as `lat`, `lon` and `xy`, feet in the `system.json` frame (x
 | File | Size | Holds | Changes |
 |---|---|---|---|
 | `index.json` | ~120 KB | One row per MTA complex (445): name, routes, structure, ADA, `xy`, GTFS stops, counts, riders over 12 months, `file` | Monthly |
-| `complexes/<mta id>.json` | 2–45 KB | Stops; entrances by type; every elevator and escalator with `rise_ft`, steps, landings, links and "serving" text; fare-array counts by station; station envelope rings; OSM platforms with `length_ft` and `level` | Only when the MTA changes a station |
+| `complexes/<mta id>.json` | 2–45 KB | Stops; entrances by type; every elevator and escalator with `rise_ft`, steps, landings, links and "serving" text; fare-array counts by station; station envelope rings; OSM platforms with `length_ft` and `level`; OSM tracks within 1,500 ft of a stop, with `tunnel`, `layer`, `level`, `service` and `railway:track_ref` | Only when the MTA changes a station |
 | `ridership.json` | ~250 KB | Riders and transfers per complex per month | Monthly |
 | `equipment-status.json` | ~90 KB | Per machine: status, 13-month availability, outage count | Monthly |
 | `rolling-stock.json` | 2 KB | Active car classes, counts, years built | Rarely |
+| `track-coverage.json` | ~3 KB | For each station with a station file: OSM tracks crossing its platforms against the file's count (`pipeline/track_coverage.py`) | Monthly |
 | `streets/<app id>.json` | ~140 KB | Curb lines and sidewalk polygons within 300 m of each drawn complex | Twice a year |
 
 Ridership and availability live in their own files so the 445 complex files only change when a station does. That keeps the git history small (about 0.5 MB of changes a month).
@@ -126,6 +128,7 @@ What was checked, and what it means for drawing every station.
 **Gaps to know about.**
 - Rise is missing for over half the machines in the MTA inventory.
 - OSM platforms are matched to the nearest stop within 600 ft, which can pick the wrong station inside a tight complex. Check `name` and `ref` before trusting a length.
+- OSM tracks are not fetched from this container (Overpass is blocked); the weekly job fetches them. The OSM wiki warns underground crossovers may be missing, so `track-coverage.json` counts running tracks only.
 - PATH is fetched but not joined; PATH stations are not in the MTA tables.
 - Wikipedia station layouts (DATA-04) are not fetched automatically. Their text varies too much to parse safely without review.
 - Overpass is often busy. The fetcher tries three mirrors and keeps the last good copy.

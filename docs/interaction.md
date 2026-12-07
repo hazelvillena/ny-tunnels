@@ -35,7 +35,7 @@ Click anything to open its card: facts, sources, and actions (walk here, cut a s
 
 Section offers the streets that cross the station; a station with none (most drafts) gets a cut along its longest platform and one across the line.
 
-People are drawn at true size whatever the zoom, so they scale smoothly; their pixels stay crisp, and when they get too small to read they dissolve in an ordered dither rather than pop.
+Click a person (in any view, walking too) for their card: the station's riders over 12 months (MTA), how many people the room holds at 9 sq ft each (1920 standard), and the lines they wait for. Who they are and where they stand is artistic. People are drawn at true size whatever the zoom, so they scale smoothly; their pixels stay crisp, and when they get too small to read they dissolve in an ordered dither rather than pop.
 
 ## Panels per drawing
 

@@ -55,6 +55,9 @@ jobs:
       - name: Join open data per complex, before build_system (it reads open/ for depths)
         run: python3 pipeline/fetch/normalize.py
 
+      - name: OSM track coverage against the station files (web/public/data/open/track-coverage.json)
+        run: python3 pipeline/track_coverage.py | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Rebuild system.json (tracks, stations, coast)
         run: cd pipeline && python3 build_system.py ../data_raw ../web/public/data/system.json
 

@@ -110,13 +110,13 @@ export const MARINE_GRILL = canvasTex(Math.round(11.6 * 32), Math.round(8.2 * 32
   g.strokeStyle = '#c98a5a'; g.lineWidth = 6; g.strokeRect(10, 10, W - 20, H - 20);
 });
 
-// elevator: a glazed shaft on a steel frame from its lowest to its highest landing, the cab parked at the bottom
-// (MTA asset inventory gives which levels it links; size typical, 7 × 7 ft)
-export function elevator(u, v, z0, z1, { w: s, cab_h }) {
+// elevator: a shaft of panels in the type's `color` on a steel frame from its lowest to its highest landing, the cab
+// parked at the bottom (MTA asset inventory gives which levels it links; size typical, 7 × 7 ft)
+export function elevator(u, v, z0, z1, { w: s, cab_h }, color) {
   const h = s / 2, p = [], top = z1 < 0 ? z1 + 9 : z1 + 0.5; // a street landing's kiosk is not drawn while the street is
   p.push([boxGeo(u - h, u + h, v - h, v + h, z0 - 0.4, z0), '#5b6168']); // pit cap
   for (const [a, b] of [[-h, -h], [h, -h], [h, h], [-h, h]]) p.push([boxGeo(u + a - 0.2, u + a + 0.2, v + b - 0.2, v + b + 0.2, z0, top), '#4d5560']);
-  for (const [a0, a1, b0, b1] of [[-h, h, -h, -h + 0.1], [-h, h, h - 0.1, h], [-h, -h + 0.1, -h, h], [h - 0.1, h, -h, h]]) p.push([boxGeo(u + a0, u + a1, v + b0, v + b1, z0, top), '#cddbe2']);
+  for (const [a0, a1, b0, b1] of [[-h, h, -h, -h + 0.1], [-h, h, h - 0.1, h], [-h, -h + 0.1, -h, h], [h - 0.1, h, -h, h]]) p.push([boxGeo(u + a0, u + a1, v + b0, v + b1, z0, top), color]);
   p.push([boxGeo(u - h - 0.1, u + h + 0.1, v - h - 0.1, v + h + 0.1, top, top + 0.6), '#4d5560']); // machine cap
   p.push([boxGeo(u - h + 0.4, u + h - 0.4, v - h + 0.4, v + h - 0.4, z0, z0 + cab_h), '#8f969c']); // cab
   return solid(p);

@@ -1,6 +1,7 @@
 {
   "mta-entrances": {"title": "MTA Subway Entrances and Exits: 2024", "url": "https://data.ny.gov/d/i9wp-a4ja", "kind": "open data"},
   "mta-amenities": {"title": "MTA Subway Station Amenities: Beginning May 2026", "url": "https://data.ny.gov/d/6yjv-fk7g", "kind": "open data"},
+  "mta-ridership": {"title": "MTA Subway Station Monthly Ridership", "url": "https://data.ny.gov/d/ak4z-sape", "kind": "open data"},
   "mta-equipment": {"title": "MTA Subway Elevator and Escalator Asset Inventory", "url": "https://data.ny.gov/d/94fv-bak7", "kind": "open data"},
   "osm-platforms": {"title": "OpenStreetMap subway platform outlines (Overpass, refreshed by pipeline/fetch)", "url": "https://www.openstreetmap.org/copyright", "kind": "open data"},
   "mta-envelopes": {"title": "MTA Subway and Rail Station Envelopes (2D public-area polygons, ZR 66-00)", "url": "https://data.ny.gov/d/vkng-7ivg", "kind": "open data"},
@@ -38,6 +39,7 @@
   "ada-dw": {"title": "US Access Board: detectable warnings update", "url": "https://www.access-board.gov/prowag/detectable-warnings-update.html", "kind": "code"},
   "cfr-1192c": {"title": "36 CFR 1192 Subpart C, rapid rail vehicles", "url": "https://www.ecfr.gov/current/title-36/chapter-XI/part-1192/subpart-C", "kind": "code"},
   "apta-esc": {"title": "APTA RT-EE-RP-001-02 Rev 3, heavy-duty transportation escalators", "url": "https://www.apta.com/wp-content/uploads/APTA-RT-EE-RP-001-02_Rev_3.pdf", "kind": "standard"},
+  "kone-plan": {"title": "KONE escalator planning guide (section 5.7, horizontal steps)", "url": "https://www.kone.co.uk/Images/Escalator%20planning%20guide%20GBIR_tcm45-86614.pdf", "kind": "vendor"},
   "kone-tm180": {"title": "KONE TransitMaster 180 spec sheet", "url": "https://www.kone.us/Images/KONE-TransitMaster-180-Spec-Sheet_tcm25-88336.pdf", "kind": "vendor"},
   "dwell-bench": {"title": "The long, hazy history of the NYC subway bench (Dwell)", "url": "https://www.dwell.com/article/the-long-hazy-history-of-the-new-york-city-subway-bench-d8d81e99", "kind": "secondary"},
   "twl-bench": {"title": "NYC Subway Benches Part 1 (Tools for Working Wood)", "url": "https://toolsforworkingwood.com/store/blog/260/nyc-subway-benches-part-1", "kind": "secondary"},

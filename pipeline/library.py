@@ -44,6 +44,10 @@ def check(lib):
             if t.get("conf") != "inferred" and not src:
                 errs.append(f"typology.{f}.{t['id']}: {t['conf']} type needs a source")
             errs += [f"typology.{f}.{t['id']}: unknown source {s}" for s in src if s not in lib["sources"]]
+            # every type is checked by eye (docs/typology-protocol.md section 3): against its photo, else its note
+            seen = t.get("review", {}).get("against")
+            if seen != (t["photo"]["file"] if t.get("photo") else "note"):
+                errs.append(f"typology.{f}.{t['id']}: no review against its {'photo' if t.get('photo') else 'note'}")
         errs += [f"typology.{f}: unknown ref {r}" for r in fam.get("ref", []) if not _entry(lib, r)]
     tiles = {t["id"] for t in lib["typology"]["families"]["wall_tile"]["types"]}
     errs += [f"typology.wall.{t['id']}: unknown tile {t['tile']}" for t in lib["typology"]["families"]["wall"]["types"] if t.get("tile") and t["tile"] not in tiles]
@@ -177,6 +181,8 @@ def lint(lib, lay, station):
 
 
 if __name__ == "__main__":
-    errs = check(load())
-    print("\n".join(errs) or "library ok")
+    lib = load()
+    errs = check(lib)
+    note_only = sum(1 for fam in lib["typology"]["families"].values() for t in fam["types"] if not t.get("photo"))
+    print("\n".join(errs) or f"library ok; {note_only} types checked against their note only, they need a photo")
     sys.exit(1 if errs else 0)

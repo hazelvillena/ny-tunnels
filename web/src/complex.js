@@ -12,7 +12,7 @@ import { validateSpec, normalizeSpec } from './data/spec.js';
 import { buildComplex, stepTrain, person, Part } from './station/build.js';
 import { createLive } from './live/feed.js';
 import { buildSection, ACCENT } from './station/section.js';
-import { lookFor } from './people/sprites.js';
+import { lookFor, TRUE_FT } from './people/sprites.js';
 import { ISO, SEAT } from './kit/geom.js';
 import { levelShort, levelLong, levelSpan, levelTick } from './data/level.js';
 
@@ -402,12 +402,13 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   }
   const pickables = () => {
     const out = [];
-    root.traverse(o => { if (o.isMesh && o.visible && (o.userData.info || o.userData.room) && (o.userData.part?.style.fill ?? 1) > 0.5) out.push(o); });
+    root.traverse(o => { if ((o.isMesh || o.userData.person) && o.visible && (o.userData.info || o.userData.room) && (o.userData.part?.style.fill ?? 1) > 0.5) out.push(o); });
     if (section) section.group.traverse(o => { if (o.isMesh && o.userData.info) out.push(o); });
     return out;
   };
   // what a picked mesh is: title, class, text, refs, and the room or line it belongs to
   function describe(o) {
+    if (o.userData.person) return personCard(o.userData.person === 'you' ? lastRoom : o.userData.room, o.userData.person === 'you');
     const part = o.userData.part, info = o.userData.info || part?.info || {};
     const room = nav.byId.get(o.userData.room || part?.id);
     const shell = spec.shells.find(s2 => s2.id === part?.id);
@@ -430,6 +431,21 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     return { title: room && room.kind !== 'street' ? room.name : info.t, cls: info.cls || 'estimated', text: info.s, refs, facts, room: room?.kind === 'street' ? null : room, line, part };
   }
   // the next three trains each way, from the live board: "4 · 2 min, 5 · 9 min"
+  // a person: drawn to scale, look and place made up; the card gives the real numbers of where they stand
+  function personCard(roomId, you) {
+    const room = nav.byId.get(roomId), line = spec.lines[room?.line], P = spec.people, n = x => Math.round(x).toLocaleString('en-US');
+    const facts = [['Height', `${Math.floor(TRUE_FT)} ft ${Math.round((TRUE_FT % 1) * 12)} in, to scale`]];
+    if (room && room.kind !== 'street') facts.push(['In', room.name]);
+    if (room?.kind === 'platform' && line?.routes?.length) facts.push([you ? 'Lines here' : 'Waiting for', line.routes.join(' ')]);
+    if (line?.stop && live.active() && room?.kind === 'platform') facts.push(...nextTrains(line));
+    if (P?.riders_12mo) facts.push(['Riders here', `${n(P.riders_12mo)} a year, about ${n(P.riders_12mo / 365)} a day (latest 12 months)`]);
+    if (P && room && !room.ramp && room.kind !== 'street') {
+      const [a, b, c, d] = room.rect;
+      facts.push(['Room holds', `about ${n((c - a) * (d - b) / P.area_per_person)} standing, at ${P.area_per_person} sq ft each (drawn size)`]);
+    }
+    return { title: you ? 'You' : 'A rider', cls: 'artistic', refs: P?.refs || [], facts, room: null, line, part: null,
+      text: you ? 'You, walking the station. Click a floor to walk there.' : 'Drawn to scale; who they are and where they stand is made up. The numbers are real.' };
+  }
   function nextTrains(line) {
     const now = Date.now() / 1000, out = [];
     for (const [d, label] of [['N', 'Next uptown'], ['S', line.street === 'Fulton St' ? 'Next to Brooklyn' : 'Next downtown']]) {
