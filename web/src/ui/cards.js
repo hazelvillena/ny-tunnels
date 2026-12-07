@@ -3,6 +3,7 @@ import { DARK_TEXT } from '../theme.js';
 import { esc, classLabel } from '../core/html.js';
 import { SRC } from '../sources.js';
 import { MAPPED, IN_PROGRESS } from '../city.js';
+import { depthOf, depthKnown } from '../data/depth.js';
 
 export function createCards(c, { colorFor }) {
   function srcLinks(ids) {
@@ -16,8 +17,8 @@ export function createCards(c, { colorFor }) {
   function stationCard(s) {
     const chips = s.routes.map(r => `<span class="chip${DARK_TEXT.has(r) ? ' dark' : ''}" style="background:${esc(colorFor(r))}">${esc(r)}</span>`).join('');
     const depthTxt = `${s.z > 0 ? '+' : s.z < 0 ? '−' : ''}${Math.abs(s.z)} ft`;
-    const cls = s.depth_src === 'documented' ? 'sourced' : 'estimated';
-    const why = s.depth_src === 'documented' ? esc(s.depth_note)
+    const { cls } = depthOf(s);
+    const why = depthKnown(s) ? esc(s.depth_note)
       : s.depth_src === 'estimated' ? `${esc(s.depth_note)}. Informed guess; no published figure found yet.`
       : `Default rule for a ${esc(s.structure.toLowerCase())} station on the ${esc(s.division)} division.`;
     const docLink = s.depth_url ? ` <a href="${esc(s.depth_url)}" target="_blank" rel="noopener">source</a>` : '';

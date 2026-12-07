@@ -1,12 +1,13 @@
 // The network skeleton: every route and stop in plain 2D, with what's drawn in detail marked.
 import { esc } from '../core/html.js';
 import { modal } from './modal.js';
+import { depthOf, depthKnown } from '../data/depth.js';
 // x east, y north, ft (system.json). Drag to pan, wheel or pinch to zoom, tap a stop for its status.
 const NS = 'http://www.w3.org/2000/svg';
 
 export function buildNetwork(el, data, { mapped, complexes, colorFor, onOpen }) {
   const st = data.stations, drawn = st.filter(s => mapped[s.id]);
-  const doc = st.filter(s => s.depth_src === 'documented' || mapped[s.id]).length;
+  const doc = st.filter(s => depthKnown(s) || mapped[s.id]).length;
   const xs = st.map(s => s.x), ys = st.map(s => -s.y), PAD = 3000;
   const full = [Math.min(...xs) - PAD, Math.min(...ys) - PAD, Math.max(...xs) - Math.min(...xs) + 2 * PAD, Math.max(...ys) - Math.min(...ys) + 2 * PAD];
   const path = pts => 'M' + pts.map(p => `${p[0]} ${-p[1]}`).join('L');
@@ -14,8 +15,8 @@ export function buildNetwork(el, data, { mapped, complexes, colorFor, onOpen }) 
   el.innerHTML = `<button class="x" aria-label="Close network">×</button>
     <header><h2>The whole network</h2>
     <p class="sub">The skeleton everything else is built on: ${data.routes.length} routes and ${st.length} stops from MTA GTFS.
-    ${drawn.length} stops in ${complexes.length} complex${complexes.length > 1 ? 'es are' : ' is'} drawn in detail so far. ${doc} have a documented depth; the rest are estimated.</p>
-    <ul class="key"><li><i class="k-drawn"></i>Drawn in detail</li><li><i class="k-doc"></i>Depth documented</li><li><i class="k-est"></i>Depth estimated</li></ul></header>
+    ${drawn.length} stops in ${complexes.length} complex${complexes.length > 1 ? 'es are' : ' is'} drawn in detail so far. ${doc} have a depth from a published figure or MTA records; the rest are estimated.</p>
+    <ul class="key"><li><i class="k-drawn"></i>Drawn in detail</li><li><i class="k-doc"></i>Depth known</li><li><i class="k-est"></i>Depth estimated</li></ul></header>
     <svg role="img" aria-label="Plan of every subway route and stop in New York"><g class="land"></g><g class="routes"></g><g class="stops"></g><g class="names"></g></svg>
     <div class="zoom row"><button data-z="0.6" aria-label="Zoom in">+</button><button data-z="1.6" aria-label="Zoom out">−</button><button data-z="0" aria-label="Fit">⤢</button></div>
     <div class="pop panel" hidden></div>`;
@@ -26,7 +27,7 @@ export function buildNetwork(el, data, { mapped, complexes, colorFor, onOpen }) 
   for (const r of data.land) add(g('land'), 'path', { d: path(r.pts) + 'Z' });
   for (const r of data.routes) for (const l of r.lines) add(g('routes'), 'path', { d: path(l), stroke: r.color });
   for (const s of st) {
-    const cls = mapped[s.id] ? 'drawn' : s.depth_src === 'documented' ? 'doc' : 'est';
+    const cls = mapped[s.id] ? 'drawn' : depthKnown(s) ? 'doc' : 'est';
     add(g('stops'), 'circle', { cx: s.x, cy: -s.y, r: 1, class: cls, 'data-id': s.id });
   }
   // one label per complex (shared stops don't stack names); drawn complexes by their short name first
@@ -99,7 +100,7 @@ export function buildNetwork(el, data, { mapped, complexes, colorFor, onOpen }) 
 
   function pick(s) {
     const cx = mapped[s.id], depth = s.z === 0 ? 'at street level' : `${Math.abs(s.z)} ft ${s.z < 0 ? 'down' : 'up'}`;
-    const status = cx ? 'Drawn in detail' : s.depth_src === 'documented' ? 'Depth documented, not drawn yet' : 'Depth estimated, not drawn yet';
+    const status = cx ? 'Drawn in detail' : `Depth ${depthOf(s).word}, not drawn yet`;
     pop.innerHTML = `<button class="x" aria-label="Close">×</button><b>${esc(s.name)}</b>
       <div>${s.routes.map(r => `<span class="chip" style="background:${esc(colorFor(r))}">${esc(r)}</span>`).join('')}</div>
       <div>${esc(s.structure)}, ${depth}</div><div class="k">${status}</div>

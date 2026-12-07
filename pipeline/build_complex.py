@@ -4,7 +4,7 @@ MTA entrance rows and the city system.json. Usage:
 The layout file stores geometry in a local street-aligned frame (u, v in feet); this script anchors it to the
 GTFS stop position, converts entrances into that frame, resolves source tags and validates the result."""
 import csv, datetime, json, math, os, sys
-import library
+import library, rules
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LAT0, LON0 = 40.7100, -74.0080
@@ -114,6 +114,11 @@ def build(cid, system_path, out_path):
     # trains per route from the library (R-train): class, car count, body
     for k, ln in lay["lines"].items():
         ln["consist"] = [{"route": rt, **library.consist(lib, rt)} for rt in ln.get("routes", []) if rt in lib["cars"]["routes"]]
+    # a track is derived where it follows its routes' GTFS shapes, else estimated (pipeline/rules.py)
+    shapes = {r["name"]: [[to_uv(x, y) for x, y, _ in ln] for ln in r["lines"]] for r in system["routes"]}
+    for t in spec["tracks"]:
+        got = rules.track_src(t, [ln for rt in lay["lines"][t["line"]].get("routes", []) for ln in shapes.get(rt, [])])
+        t["src"] = {"class": got["class"], "refs": [{**table["gtfs"], "note": got["note"]}]}
     for sh in lay["shells"]:
         spec["shells"].append({**sh, "src": resolve_src(sh["src"], table, lib)})
     rows = {r["code"]: r for r in csv.DictReader(open(os.path.join(HERE, "complexes", f"{cid}.equipment.csv")))}
@@ -172,7 +177,8 @@ def build(cid, system_path, out_path):
     if errs:
         raise SystemExit("\n".join(errs))
     st = os.path.join(library.ROOT, "stations", f"{cid}.json")
-    spec["lint"] = library.lint(lib, lay, json.load(open(st))) if os.path.exists(st) else []
+    spec["lint"] = (library.lint(lib, lay, json.load(open(st))) if os.path.exists(st) else []) + \
+        rules.length_lint(lay["rooms"], lay["lines"], rules.osm_platforms([ln["stop"] for ln in lay["lines"].values() if ln.get("stop")]), to_uv)
     for w in spec["lint"]:
         print("  lint", w)
     os.makedirs(os.path.dirname(out_path), exist_ok=True)

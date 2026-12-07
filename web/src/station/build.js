@@ -344,7 +344,9 @@ export function buildComplex(spec, nav) {
     wallMeshes.push(...walls);
     for (const [a, b] of [[V(u0, v0, s.ceil), V(u1, v0, s.ceil)], [V(u1, v0, s.ceil), V(u1, v1, s.ceil)], [V(u1, v1, s.ceil), V(u0, v1, s.ceil)], [V(u0, v1, s.ceil), V(u0, v0, s.ceil)]]) part.seg(a, b, 'thin');
     for (const t of spec.tracks.filter(t => t.line === s.line && t.rail > s.floor && t.rail < s.ceil)) {
-      const k = track(t, trackT.dims); typed(part.mesh(k.rails, null), trackT).userData.lod = 1.2; typed(part.mesh(k.ties, null), trackT).userData.lod = 2;
+      // where the track runs is its own claim (pipeline/rules.py track_src): derived from GTFS or placed by hand
+      const k = track(t, trackT.dims), where = t.src && { cls: t.src.class, refs: t.src.refs };
+      typed(part.mesh(k.rails, null), trackT, t.src?.refs[0]?.note, where).userData.lod = 1.2; typed(part.mesh(k.ties, null), trackT, '', where).userData.lod = 2;
       const inv = invert(t, s.floor); if (inv) typed(part.mesh(inv, null), trackT);
       const tr = train(spec, t, spec.tracks.filter(x => x.line === t.line).indexOf(t)); root.add(tr.group); parts.trains.push(tr);
     }

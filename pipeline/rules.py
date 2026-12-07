@@ -1,0 +1,148 @@
+"""Rules that derive geometry from open data where no drawing or published figure gives it.
+
+Each rule returns its value with a note saying how it was reached, so the drawing can show what it knows
+(docs/data-and-provenance.md). Inputs are the per-complex files pipeline/fetch writes to web/public/data/open/.
+
+    python3 pipeline/rules.py            prints what the rules give for every complex
+"""
+import glob, json, math, os, re, statistics
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OPEN = os.path.join(HERE, "..", "web", "public", "data", "open")
+UP = ("Elevated", "Viaduct", "Embankment")  # platforms above the street; everything else goes down
+SPREAD = 3.0   # ft: landings reached two ways that disagree by more are reported, not hidden
+DEPTH = (3.0, 200.0)  # ft: a summed level outside this is a misread record, not a station
+
+
+def open_complexes():
+    """Every complex file pipeline/fetch wrote, or none before the first fetch."""
+    return [json.load(open(p)) for p in sorted(glob.glob(os.path.join(OPEN, "complexes", "*.json")))]
+
+
+def named_routes(text):
+    """Route bullets a record's free text names: "R/W", "1 platform", "E Line", "A/C & J/Z service"."""
+    out = re.findall(r"\b([1-7A-Z])(?=/[1-7A-Z]\b)|(?<=/)([1-7A-Z])\b|\b([1-7A-Z]) (?:[Ll]ine|train|platform|service)\b", text)
+    return [x for g in out for x in g if x]
+
+
+def depth_from_rises(cx):
+    """Platform level per GTFS stop from one complex's elevator and escalator records.
+
+    Every record with a rise and its landings (street, mezzanine_1, mezzanine_2, platform; first to last) is an
+    edge of that rise. Levels are walked out from the street (0), summing rises: down for a subway, up for an
+    elevated line. A level reached more than one way takes the median. Returns {gtfs_stop_id: (z, note)}."""
+    stops = {s["station_mrn"]: s for s in cx.get("stops", [])}
+    edges = {}
+    for e in cx.get("equipment", []):
+        links, rise, mrn = e.get("links") or [], e.get("rise_ft"), e.get("station_mrn")
+        if len(links) < 2 or not rise or mrn not in stops or set(named_routes(e.get("serving", ""))) - set(stops[mrn]["routes"]):
+            continue  # a record that names another station's routes is filed under the wrong station
+        key = lambda l: "street" if l == "street" else (mrn, l)
+        edges.setdefault(key(links[0]), []).append((key(links[-1]), rise, e["code"]))
+        edges.setdefault(key(links[-1]), []).append((key(links[0]), -rise, e["code"]))
+    seen, queue = {"street": [0.0]}, ["street"]
+    via = {}
+    while queue:
+        a = queue.pop(0)
+        za = statistics.median(seen[a])
+        for b, rise, code in edges.get(a, []):
+            if b == "street":
+                continue
+            sign = 1 if stops[b[0]]["structure"].split(";")[0].strip() in UP else -1
+            z = za + sign * rise
+            if b not in seen:
+                queue.append(b)
+            seen.setdefault(b, []).append(z)
+            via.setdefault(b, []).append(code)
+    out = {}
+    for mrn, s in stops.items():
+        zs = seen.get((mrn, "platform"))
+        if not zs:
+            continue
+        z = round(statistics.median(zs), 1)
+        if not DEPTH[0] <= abs(z) <= DEPTH[1]:
+            continue
+        codes = sorted(set(via[(mrn, "platform")]))
+        note = f"Summed from MTA elevator and escalator rises ({', '.join(codes)})"
+        if max(zs) - min(zs) > SPREAD:
+            note += f"; records disagree by {max(zs) - min(zs):.0f} ft"
+        for sid in s["gtfs_stop_id"].split("/"):
+            out[sid] = (z, note)
+    return out
+
+
+def rises_by_stop():
+    """depth_from_rises for every fetched complex, keyed by GTFS stop id."""
+    out = {}
+    for cx in open_complexes():
+        out.update(depth_from_rises(cx))
+    return out
+
+
+def osm_platforms(stop_ids):
+    """OpenStreetMap platform outlines ({length_ft, pts in the system frame}) of every fetched complex that serves
+    one of these GTFS stops."""
+    return [p for cx in open_complexes() if {s["gtfs_stop_id"] for s in cx.get("stops", [])} & set(stop_ids)
+            for p in cx.get("osm_platforms", []) if p.get("pts")]
+
+
+def length_lint(rooms, lines, osm, to_uv, tol=30):
+    """Drawn platforms against the OpenStreetMap outline that matches them best (most overlap for its size, and
+    naming the platform's routes when the outline names any): one warning per platform whose length differs by
+    more than `tol` ft. Outlines at other levels overlap in plan, hence the name check."""
+    from shapely.geometry import Polygon, box
+    shapes = [(Polygon([to_uv(x, y) for x, y in p["pts"]]).buffer(0), p["length_ft"], set(re.findall(r"\b([1-7A-Z])\b", p.get("name", "").partition("(")[2])))
+              for p in osm if len(p["pts"]) > 2]
+    out = []
+    for r in rooms:
+        if r.get("kind") != "platform":
+            continue
+        b, routes = box(*r["rect"]), set(lines.get(r.get("line"), {}).get("routes", []))
+        iou = lambda s: s[0].intersection(b).area / s[0].union(b).area
+        hit = max([s for s in shapes if not s[2] or s[2] & routes], key=iou, default=None)
+        if not hit or iou(hit) < 0.05:
+            continue
+        drawn = max(r["rect"][2] - r["rect"][0], r["rect"][3] - r["rect"][1])
+        if abs(drawn - hit[1]) > tol:
+            out.append(f"length: {r['id']} is drawn {drawn:.0f} ft, OpenStreetMap maps {hit[1]} ft")
+    return out
+
+
+def platform_length(consist_ft, osm_ft=None, margin=10):
+    """A platform's length: the mapped outline when OpenStreetMap has one, else the longest train in service plus
+    `margin` ft. Returns (ft, class, note)."""
+    if osm_ft:
+        return osm_ft, "derived", f"OpenStreetMap platform outline, {osm_ft} ft"
+    return math.ceil(consist_ft + margin), "estimated", f"Longest train in service ({consist_ft:.0f} ft) plus {margin} ft"
+
+
+def track_src(track, shape_uv, near=20.0):
+    """A track's provenance from the GTFS shapes of its routes (already in the complex frame, [[(u, v)...]...]):
+    derived when its centreline typically (median of 11 samples along its range) lies within `near` ft of a shape,
+    else estimated. One shape runs down the middle of a line's tracks and system.json simplifies it to 12 ft, so
+    `near` allows half a track spacing plus that."""
+    a0, a1 = track["range"]
+    samples = [a0 + (a1 - a0) * k / 10 for k in range(11)]
+    pts = [(track["at"], s) if track["axis"] == "v" else (s, track["at"]) for s in samples]
+
+    def dist(p, line):
+        best = math.inf
+        for (x0, y0), (x1, y1) in zip(line, line[1:]):
+            dx, dy = x1 - x0, y1 - y0
+            t = max(0.0, min(1.0, ((p[0] - x0) * dx + (p[1] - y0) * dy) / (dx * dx + dy * dy or 1)))
+            best = min(best, math.hypot(p[0] - x0 - t * dx, p[1] - y0 - t * dy))
+        return best
+
+    if not shape_uv:
+        return {"class": "estimated", "note": "Placed by hand; not in the subway GTFS"}
+    off = min(statistics.median(dist(p, ln) for p in pts) for ln in shape_uv)
+    if off <= near:
+        return {"class": "derived", "note": f"Follows its GTFS route shape (typically {off:.0f} ft off its centreline)"}
+    return {"class": "estimated", "note": f"Placed by hand; its GTFS route shape runs {off:.0f} ft away"}
+
+
+if __name__ == "__main__":
+    got = rises_by_stop()
+    print(f"{len(got)} stops get a platform level from summed rises")
+    for sid, (z, note) in sorted(got.items())[:12]:
+        print(f"  {sid:5} {z:+7.1f}  {note}")

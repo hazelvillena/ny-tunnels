@@ -4,6 +4,7 @@ import { Line2 } from 'three/examples/jsm/lines/Line2.js';
 import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js';
 import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { P, lineMat, segLines, L, canvasTex } from './ink.js';
+import { depthOf, depthKnown } from './data/depth.js';
 
 export const ROUTE_ALIAS = { GS: 'S', FS: 'S', H: 'S', SI: 'SIR', FX: 'F', '6X': '6', '7X': '7' };
 // stations drawn in a walkable complex, keyed by stop id → complex id; filled from data/complexes/index.json
@@ -77,7 +78,7 @@ export function buildCity(data) {
     drops.push(p, new THREE.Vector3(s.x, 0, -s.y));
     const k = MAPPED[s.id] ? 'drawn' : IN_PROGRESS.has(s.id) ? 'progress' : 'todo';
     sets[k].push(s);
-    if (s.depth_src === 'documented') sets.doc.push(s);
+    if (depthKnown(s)) sets.doc.push(s);
   }
   const dropMat = lineMat(0.7, { color: '#8d877c', opacity: 0.6 });
   trackMats.push(dropMat);
@@ -97,10 +98,10 @@ export function buildCity(data) {
   ];
   markers[2].visible = false; // drawn stations are shown by their complex pin (ui/pins.js)
 
-  // documented depths get permanent labels: the few hard facts in the system
+  // known depths (published or from MTA records) get labels: the hard facts in the system
   for (const s of sets.doc) {
     const d = document.createElement('div'); d.className = 'clab doc';
-    d.innerHTML = `${s.name}<small>${s.z > 0 ? '+' : '−'}${Math.abs(s.z)} ft, documented</small>`;
+    d.innerHTML = `${s.name}<small>${s.z > 0 ? '+' : '−'}${Math.abs(s.z)} ft, ${depthOf(s).word}</small>`;
     const o = new CSS2DObject(d); o.position.set(s.x, s.z, -s.y); o.center.set(-0.08, 0.5); o.userData.detail = true; exag.add(o); labels.push(o);
   }
 

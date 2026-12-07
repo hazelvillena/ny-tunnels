@@ -12,7 +12,8 @@ Coordinates are written in feet in a local frame centred on Fulton St:
   x = east, y = north, z = up (0 = street level).
 
 Depth along each track is estimated:
-  1. every station gets a depth (curated override, else a default by structure/division)
+  1. every station gets a depth: a documented figure, else its platform level summed from the MTA elevator and
+     escalator rises (pipeline/rules.py), else a curated estimate, else a default by structure/division
   2. depth is linearly interpolated along the track between stations
   3. points over water become river tunnels (or bridge decks) at a fixed depth
   4. a max-grade envelope (3%) ramps the track into and out of river crossings
@@ -47,6 +48,7 @@ def on_land(lat, lon):
 
 
 from build_land import land_lines as _land_lines  # one coast for every build
+import rules
 land_lines = _land_lines(boro)
 
 # ---------- routes ----------
@@ -63,6 +65,7 @@ for k in shapes:
 ROUTE_ALIASES = {"GS": "S", "FS": "S", "H": "S", "FX": "F", "6X": "6", "7X": "7", "SI": "SIR"}
 
 # ---------- stations ----------
+RISES = rules.rises_by_stop()  # platform levels summed from MTA elevator and escalator rises (pipeline/rules.py)
 stations = []
 for s in csv.DictReader(open(os.path.join(RAW, "mta_stations.csv"))):
     sid = s["GTFS Stop ID"]
@@ -70,7 +73,10 @@ for s in csv.DictReader(open(os.path.join(RAW, "mta_stations.csv"))):
     struct = s["Structure"]
     div = s["Division"]
     ov = CFG["stations"].get(sid)
-    if ov:
+    if sid in RISES and (not ov or ov["src"] != "documented"):  # MTA records beat a guess, not a published figure
+        z, note = RISES[sid]
+        ov, src = {"note": note}, "rises"
+    elif ov:
         z, src = ov["z"], ov["src"]
     else:
         d = CFG["defaults"][struct]

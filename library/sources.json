@@ -2,6 +2,7 @@
   "mta-entrances": {"title": "MTA Subway Entrances and Exits: 2024", "url": "https://data.ny.gov/d/i9wp-a4ja", "kind": "open data"},
   "mta-amenities": {"title": "MTA Subway Station Amenities: Beginning May 2026", "url": "https://data.ny.gov/d/6yjv-fk7g", "kind": "open data"},
   "mta-equipment": {"title": "MTA Subway Elevator and Escalator Asset Inventory", "url": "https://data.ny.gov/d/94fv-bak7", "kind": "open data"},
+  "osm-platforms": {"title": "OpenStreetMap subway platform outlines (Overpass, refreshed by pipeline/fetch)", "url": "https://www.openstreetmap.org/copyright", "kind": "open data"},
   "mta-envelopes": {"title": "MTA Subway and Rail Station Envelopes (2D public-area polygons, ZR 66-00)", "url": "https://data.ny.gov/d/vkng-7ivg", "kind": "open data"},
   "ny-subway-1904": {"title": "The New York Subway, Its Construction and Equipment (IRT, 1904)", "url": "https://gutenberg.org/files/17569/17569-h/17569-h.htm", "kind": "historic"},
   "nycs-elec-1904": {"title": "The New York Subway, Ch. 05: System of Electrical Supply (1904)", "url": "https://nycsubway.org/wiki/The_New_York_Subway:_Chapter_05,_System_of_Electrical_Supply", "kind": "historic"},

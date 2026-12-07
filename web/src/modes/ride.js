@@ -4,6 +4,7 @@ import { T, DARK_TEXT } from '../theme.js';
 import { esc } from '../core/html.js';
 import { P, L, Kit } from '../ink.js';
 import { ROUTE_ALIAS } from '../city.js';
+import { depthOf, depthKnown } from '../data/depth.js';
 
 const $ = id => document.getElementById(id);
 const SPEED = 2200;       // ft of route per second at speed 1
@@ -53,9 +54,9 @@ export function createRide({ scene, city, data, rig, flyTo, cityDir, enter }) {
     for (const z of [-50, -100, -150]) if (z > zmin) s += `<line x1="0" x2="${W}" y1="${Y(z)}" y2="${Y(z)}" stroke="${T.rule}"/>` + txt(4, Y(z) - 3, `−${-z} ft`);
     s += `<path d="${path}" fill="none" stroke="${T.ink}" stroke-width="4.5" stroke-linejoin="round"/><path d="${path}" fill="none" stroke="${esc(ride.route.color)}" stroke-width="2.5" stroke-linejoin="round"/>`;
     for (const st of ride.stations) {
-      const doc = st.s.depth_src === 'documented';
+      const doc = depthKnown(st.s);
       s += `<circle cx="${X(st.d)}" cy="${Y(st.s.z)}" r="${doc ? 4.5 : 2.6}" fill="${doc ? T.ink : T.paper}" stroke="${T.ink}" stroke-width="1.2"${doc ? '' : ' stroke-dasharray="2 1.5"'}/>`;
-      if (doc) s += `<text x="${X(st.d) + 6}" y="${Y(st.s.z) + 4}" font-family="Archivo Narrow" font-weight="700" font-size="11" fill="${T.ink}">${esc(st.s.name)} ${st.s.z} ft (documented)</text>`;
+      if (doc) s += `<text x="${X(st.d) + 6}" y="${Y(st.s.z) + 4}" font-family="Archivo Narrow" font-weight="700" font-size="11" fill="${T.ink}">${esc(st.s.name)} ${st.s.z} ft (${depthOf(st.s).word})</text>`;
     }
     s += `<line id="pcur" x1="0" x2="0" y1="4" y2="${H - 4}" stroke="${T.ink}" stroke-width="1.5" stroke-dasharray="3 3"/>`;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = s;
@@ -92,10 +93,10 @@ export function createRide({ scene, city, data, rig, flyTo, cityDir, enter }) {
     const next = ride.stations.find(st => st.d >= ride.s) || ride.stations.at(-1);
     const prev = [...ride.stations].reverse().find(st => st.d <= ride.s) || ride.stations[0];
     const near = Math.abs(prev.d - ride.s) < Math.abs(next.d - ride.s) ? prev : next, z = p.userData.z;
-    const documented = near.s.depth_src === 'documented' && Math.abs(near.d - ride.s) < 600;
+    const known = depthKnown(near.s) && Math.abs(near.d - ride.s) < 600;
     $('readout').innerHTML = `<span><b>${esc(ride.route.name)}</b> · ${(ride.s / 5280).toFixed(1)} of ${(total / 5280).toFixed(1)} mi</span>
-      <span>Depth <b>${z >= 0 ? '+' : '−'}${Math.abs(Math.round(z))} ft</b> (${documented ? 'documented' : 'estimated'})</span>
-      <span>Next: <b>${esc(next.s.name)}</b> ${next.s.z} ft${next.s.depth_src === 'documented' ? ' (documented)' : ''}</span>`;
+      <span>Depth <b>${z >= 0 ? '+' : '−'}${Math.abs(Math.round(z))} ft</b> (${known ? depthOf(near.s).word : 'estimated'})</span>
+      <span>Next: <b>${esc(next.s.name)}</b> ${next.s.z} ft${depthKnown(next.s) ? ` (${depthOf(next.s).word})` : ''}</span>`;
   }
   return { start, stop, step, drawProfile, get route() { return ride.route; } };
 }

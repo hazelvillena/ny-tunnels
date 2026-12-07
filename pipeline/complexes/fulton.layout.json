@@ -10,7 +10,7 @@
    "name": "Broadway",
    "rect": [
     -40,
-    -420,
+    -560,
     40,
     1600
    ]
@@ -46,7 +46,7 @@
    "name": "Nassau St",
    "rect": [
     418,
-    -420,
+    -560,
     492,
     580
    ]
@@ -55,7 +55,7 @@
    "name": "William St",
    "rect": [
     850,
-    -420,
+    -560,
     900,
     580
    ]
@@ -64,7 +64,7 @@
    "name": "Church St",
    "rect": [
     -460,
-    -420,
+    -560,
     -376,
     1600
    ]
@@ -91,7 +91,7 @@
    "name": "Greenwich St",
    "rect": [
     -940,
-    -420,
+    -560,
     -874,
     1600
    ]
@@ -328,6 +328,11 @@
    "id": "mta-equipment",
    "class": "sourced",
    "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform ends from the OpenStreetMap platform outline (604 and 603 ft), which fits the 602 ft 10-car R160"
   }
  },
  "shells": [
@@ -354,15 +359,16 @@
    "line": "rw",
    "rect": [
     -446,
-    -378,
+    -530,
     -390,
-    157
+    74
    ],
    "floor": -35.51,
    "ceil": -21.09,
    "finish": "bmt-plain",
    "src": [
     "gtfs",
+    "osm",
     "est"
    ]
   },
@@ -539,7 +545,7 @@
    "kind": "street",
    "rect": [
     -1180,
-    -420,
+    -560,
     1000,
     1600
    ],
@@ -679,9 +685,9 @@
    "kind": "platform",
    "rect": [
     -405,
-    -378,
+    -530,
     -393,
-    157
+    74
    ],
    "z": -30,
    "edge": [
@@ -689,6 +695,7 @@
    ],
    "src": [
     "gtfs",
+    "osm",
     "est"
    ]
   },
@@ -699,9 +706,9 @@
    "kind": "platform",
    "rect": [
     -443,
-    -378,
+    -530,
     -431,
-    157
+    74
    ],
    "z": -30,
    "edge": [
@@ -709,6 +716,7 @@
    ],
    "src": [
     "gtfs",
+    "osm",
     "est"
    ]
   },
@@ -2096,8 +2104,8 @@
    "axis": "v",
    "at": -411.5,
    "range": [
-    -378,
-    157
+    -530,
+    74
    ],
    "rail": -33.76,
    "dir": 1
@@ -2108,8 +2116,8 @@
    "axis": "v",
    "at": -424.5,
    "range": [
-    -378,
-    157
+    -530,
+    74
    ],
    "rail": -33.76,
    "dir": -1
