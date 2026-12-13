@@ -94,6 +94,21 @@ const stationPin = (() => {
   return pin;
 })();
 
+// every other drawn complex: a smaller ring at its anchor stop, its name on hover; going down loads it
+const otherPins = registry.complexes.filter(c => c.id !== here.id).flatMap(c => {
+  const st = data.stations.filter(s => c.stops.includes(s.id)), a = st.find(s => s.id === c.anchor_stop) || st[0];
+  if (!a) return [];
+  const routes = [...new Set(st.flatMap(s => s.routes))].sort((x, y) => x.localeCompare(y, 'en', { numeric: true }))
+    .map(r => ({ name: r, color: colorFor(r), dark: DARK_TEXT.has(r) }));
+  const pin = createPin({
+    pos: new THREE.Vector3(a.x, 0, -a.y), name: c.name, short: c.short || c.name, routes, minor: true,
+    facts: [['Stations', `${st.length} subway`], ['Drawn', c.built]],
+    onOpen: () => openComplex(c.id),
+  });
+  scene.add(pin.obj);
+  return [pin];
+});
+
 // ---------- layout + HUD ----------
 function resize() {
   const w = stage.clientWidth, h = stage.clientHeight, a = w / h;
@@ -375,6 +390,7 @@ function frame(now) {
   // landing stays quiet: borough names and the pin; documented-depth labels join once you zoom in
   for (const o of city.labels) o.visible = !close && (!o.userData.detail || sp < 45000) && !document.body.classList.contains('hide-labels');
   stationPin.visible = !close && mode !== 'ride'; stationPin.follow();
+  for (const p of otherPins) { p.visible = !close && mode !== 'ride'; p.follow(); }
   // fixed 60 Hz simulation for walking (ADR 0005), rendering interpolates
   acc += dt; let n = 0;
   while (acc >= DT && n < MAX_STEPS) { if (mode === 'station') fx.tick(DT); acc -= DT; n++; }
