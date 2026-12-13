@@ -10,6 +10,7 @@ import { createComplex } from './complex.js';
 import { inkLOD, setHot } from './station/build.js';
 import { createOutline } from './render/outline.js';
 import { updatePeople } from './people/sprites.js';
+import { createProvenance } from './ui/provenance.js';
 import { createStationUI } from './ui/station.js';
 import { createPin } from './ui/pins.js';
 import { createInput } from './core/input.js';
@@ -154,6 +155,7 @@ function depthsOf(spec) {
   return known.length ? `${known.join(', ')}; the rest estimated` : 'Estimated';
 }
 document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
+  layer.count();
   $('hud').hidden = m !== 'station'; $('cut').hidden = m !== 'station'; syncNav(); $('emotes').hidden = m !== 'station' || fx.view !== 'walk'; $('ridebox').hidden = m !== 'ride';
   if (m !== 'ride') ride.stop();
   cards.hide();
@@ -188,12 +190,11 @@ $('t-labels').addEventListener('click', e => {
   document.body.classList.toggle('hide-labels', !on);
   labelsOn = on;
 });
-let truth = false;
-$('t-truth').addEventListener('click', e => {
-  truth = !truth; e.currentTarget.setAttribute('aria-pressed', String(truth));
-  document.body.classList.toggle('truth', truth);
-  // city: in truth mode only documented stations stay bold
-  city.markers[0].material.opacity = truth ? 0.35 : 1;
+// the provenance layer: every part washed by how it is known; its legend picks one kind (ui/provenance.js)
+let truth = null;
+const layer = createProvenance({
+  kinds: () => (mode === 'station' ? fx.kinds() : null),
+  onChange: k => { truth = k; city.markers[0].material.opacity = k ? 0.35 : 1; }, // city: only documented stations stay bold
 });
 let labelsOn = true;
 
@@ -281,7 +282,7 @@ function stepBubbles() {
 $('e-yell').addEventListener('click', () => fx.yell());
 $('e-toss').addEventListener('click', () => fx.toss());
 $('e-check').addEventListener('click', () => fx.shoulderCheck());
-const ui = createStationUI(fx, { refLinks: r => cards.refLinks(r), onView: () => { showCut(); syncNav(); } });
+const ui = createStationUI(fx, { onPick: d => layer.mark(d?.cls), refLinks: r => cards.refLinks(r), onView: () => { showCut(); syncNav(); } });
 // height cut slider
 const cutR = $('cut-r'), cutV = $('cut-v');
 cutR.max = fx.top - fx.deepest; // slider value is ft below the top of the drawing
@@ -292,7 +293,7 @@ cutR.addEventListener('input', () => {
   let z = fx.top - Number(cutR.value);
   const near = snaps.find(s => Math.abs(s - z) <= 1.5); // settle on platform cuts
   if (near !== undefined) z = near;
-  if (fx.view === 'walk' || fx.view === 'section') ui.showView('axon');
+  if (fx.view === 'section') ui.showView('axon');
   fx.setCut(z); showCut();
 });
 $('strip').addEventListener('click', e => {
@@ -301,7 +302,7 @@ $('strip').addEventListener('click', e => {
   const z = row ? Number(row.dataset.z) : fx.stripZ(y);
   const lv = [0, ...[...new Set(fx.nav.rooms.filter(r => r.kind === 'platform').map(r => r.z))]];
   const best = lv.reduce((a, c) => Math.abs(c - z) < Math.abs(a - z) ? c : a);
-  if (fx.view === 'walk' || fx.view === 'section') { fx.setView('axon'); ui.showView('axon'); }
+  if (fx.view === 'section') { fx.setView('axon'); ui.showView('axon'); }
   fx.setLevel(best === 0 ? null : best); showCut();
 });
 onKey('v1', () => { if (mode === 'station') { fx.setView('axon'); ui.showView('axon'); } });

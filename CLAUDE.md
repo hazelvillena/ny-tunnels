@@ -26,6 +26,7 @@ python3 -m unittest discover -s pipeline && python3 pipeline/library.py
 python3 pipeline/track_coverage.py                 # OSM tracks against the station files (after a refresh)
 cd web && npm test                                 # NYT_COMPLEXES=/tmp/drafts to lint the scratch registry
 cd web && npm run build && npx vite preview --port 4173 & node tools/golden.mjs   # --complex <ids>; --approve to accept
+cd web && node tools/layout.mjs                    # no control overlaps another, every drawing and screen size
 ```
 
 Rebuild a complex after any layout, library or typology edit. Approve golden images in the same commit as the change
