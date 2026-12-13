@@ -17,6 +17,11 @@
   --yellow:#e4b420;
   --teal:#2f6f68;
   --earth:#e9dcc2; /* ground in the ride profile */
+  /* provenance layer: how each part is known (render/wash.js) */
+  --sourced:#1f9e89;
+  --derived:#3f74d8;
+  --estimated:#f0a818;
+  --artistic:#d24f9e;
   /* line */
   --bw:1.25px;
   --shadow-c:rgba(24,24,26,.14);

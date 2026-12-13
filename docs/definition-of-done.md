@@ -13,7 +13,7 @@ captures: the screen layout they check is the same for every station.
 | Rule | Status |
 |---|---|
 | No script errors, no console errors | pass |
-| Header, view bar, detail panel and nav buttons never overlap | pass |
+| No two controls or panels overlap, in any drawing or screen size (`web/tools/layout.mjs`) | pass |
 | Every label inside the screen, none stacked on another | fail: section and plan labels can collide |
 | Ink only on real edges: no scraps where the cut slices a part | pass for fittings and stair feet; walls still to check |
 | The level cut slices structure only: rails, gates, signs, bins and people show whole or not at all | pass |

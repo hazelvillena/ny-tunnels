@@ -14,6 +14,7 @@ import { createLive } from './live/feed.js';
 import { buildSection, ACCENT } from './station/section.js';
 import { lookFor, TRUE_FT } from './people/sprites.js';
 import { ISO, SEAT } from './kit/geom.js';
+import { wash, kindOf } from './render/wash.js';
 import { levelShort, levelLong, levelSpan, levelTick } from './data/level.js';
 
 const $ = id => document.getElementById(id);
@@ -235,14 +236,14 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     for (const [id, part] of cx.parts.rooms) {
       const r = nav.byId.get(id), st = fog.state(id), above = (!far && levelOf(r) > z + 4) || deep(levelOf(r));
       const f = above ? 0 : fogStyle(st);
-      part.setStyle({ fill: f, line: deep(levelOf(r)) ? 0.8 : above ? 0.35 : f ? (st === 'glimpsed' && !far ? 0.6 : 1) : 0.4, dashed: above || (!far && st === 'unknown') || (truth && part.info.cls === 'estimated'), truth });
+      part.setStyle({ fill: f, line: deep(levelOf(r)) ? 0.8 : above ? 0.35 : f ? (st === 'glimpsed' && !far ? 0.6 : 1) : 0.4, dashed: above || (!far && st === 'unknown') || (!!truth && part.info.cls === 'estimated'), truth });
     }
     for (const [, part] of cx.parts.shells) {
       const sts = part.rooms.map(fog.state);
       const st = sts.includes('known') ? 'known' : sts.includes('glimpsed') ? 'glimpsed' : 'unknown';
       const floor = Math.min(...part.rooms.map(id => levelOf(nav.byId.get(id))));
       const above = (!far && floor > z + 4) || deep(floor), f = above ? 0 : fogStyle(st);
-      part.setStyle({ fill: f, line: deep(floor) ? 0.8 : above ? 0.3 : f ? 1 : 0.4, dashed: above || (!far && st === 'unknown') || (truth && part.info.cls === 'estimated'), truth });
+      part.setStyle({ fill: f, line: deep(floor) ? 0.8 : above ? 0.3 : f ? 1 : 0.4, dashed: above || (!far && st === 'unknown') || (!!truth && part.info.cls === 'estimated'), truth });
     }
     const under = view === 'walk' ? z < -3 : true; // one street state: a ghost over the station
     cx.parts.lid.setStyle({ fill: under ? 0 : 1, line: under ? 0.3 : 1, dashed: under, truth });
@@ -251,8 +252,12 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       const shell = [...cx.parts.shells.values()].find(p => p.id.startsWith(t.train.t.line) || p.rooms.some(id => nav.byId.get(id).line === t.train.t.line && Math.abs(levelOf(nav.byId.get(id)) - t.train.t.rail) < 8));
       t.setStyle({ fill: shell ? shell.style.fill : 1, line: shell ? shell.style.line : 1, dashed: false, truth });
     }
-    for (const t of cx.parts.tunnels) { const g = deep(t.z); t.setStyle({ fill: g ? 0 : 1, line: g ? 0.8 : 1, dashed: g || truth, truth }); }
+    for (const t of cx.parts.tunnels) { const g = deep(t.z); t.setStyle({ fill: g ? 0 : 1, line: g ? 0.8 : 1, dashed: g || !!truth, truth }); }
     ghostPart.setStyle({ fill: 0.8, line: 0.8, truth });
+    if (section && section.washed !== truth) {
+      section.washed = truth;
+      section.group.traverse(o => { if (o.isMesh && !o.isLineSegments2 && !o.userData.poche) for (const mt of [].concat(o.material)) wash(mt, kindOf(o), truth); });
+    }
     ghosts.forEach((g, i) => { g.visible = fog.state(presence.peers[i].mover.state.room) !== 'unknown'; });
   }
 
@@ -337,7 +342,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     }
     $('you-mark')?.setAttribute('transform', `translate(130 ${sy(z)})`);
     const cm = $('cut-mark');
-    if (cm) { const on = cutZ !== null && view !== 'walk' && view !== 'section'; cm.setAttribute('visibility', on ? 'visible' : 'hidden'); if (on) { cm.setAttribute('y1', sy(cutZ)); cm.setAttribute('y2', sy(cutZ)); } }
+    if (cm) { const on = cutZ !== null && view !== 'section'; cm.setAttribute('visibility', on ? 'visible' : 'hidden'); if (on) { cm.setAttribute('y1', sy(cutZ)); cm.setAttribute('y2', sy(cutZ)); } }
     if (view === 'walk') minimap(z);
   }
   // minimap: a crisp plan around you (device-pixel canvas), 700 ft across, rooms outlined, platforms in line colour
@@ -469,7 +474,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   function applyClip() {
     const planes = [];
     if (view === 'section' && section) planes.push(section.plane.clone().applyMatrix4(root.matrixWorld));
-    const on = view !== 'section' && view !== 'walk' && cutZ !== null;
+    const on = view !== 'section' && cutZ !== null;
     // the cut passes SEAT above where it rests: a cut that settles on a level never lies in that floor's plane; and
     // it never slices a slab in plan (a whole track bed would read as one black band): inside one, it rises to its top
     let z = cutZ;
@@ -531,9 +536,10 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     }
     applyClip();
   }
-  function setLevel(z) { manualCut = true; planCut = false; autoCut = false; focusId = null; pinned = null; cutZ = z === null ? null : z + 6; if (view === 'walk' || view === 'section') setView('axon'); else applyClip(); }
-  // cut at any height (ft, negative = below street); at the top of the drawing nothing is cut
-  function setCut(z) { manualCut = true; planCut = false; autoCut = false; focusId = null; pinned = null; cutZ = z > TOP - 1 ? null : z; if (view === 'walk' || view === 'section') setView('axon'); else applyClip(); }
+  function setLevel(z) { manualCut = true; planCut = false; autoCut = false; focusId = null; pinned = null; cutZ = z === null ? null : z + 6; if (view === 'section') setView('axon'); else applyClip(); }
+  // cut at any height (ft, negative = below street); at the top of the drawing nothing is cut. Axon, Plan and Walk cut
+  // in place; Section already is a cut (a vertical one), so a height cut takes you to the Axon at that height
+  function setCut(z) { manualCut = true; planCut = false; autoCut = false; focusId = null; pinned = null; cutZ = z > TOP - 1 ? null : z; if (view === 'section') setView('axon'); else applyClip(); }
   const deepest = Math.floor(VIEW.zRange[0] - 2);
   // label collision: keep the most important label where two overlap
   const tmpV = new THREE.Vector3();
@@ -583,6 +589,12 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   return {
     spec, nav, root, parts: cx.parts, you: cx.you, fog, bounds,
     setView, setLevel, describe, select, boxOf, applyClip,
+    // how many things in the drawing are known each way: every part, and every fitting with its own card
+    kinds() {
+      const seen = new Set(), n = {};
+      root.traverse(o => { const info = o.userData.info || o.userData.part?.info; if (!info || seen.has(info)) return; seen.add(info); const k = kindOf(o, o.userData.part); n[k] = (n[k] || 0) + 1; });
+      return n;
+    },
     get view() { return view; }, get cutZ() { return cutZ; }, sec, setCut, deepest, top: TOP, levels,
     clearClip() { renderer.clippingPlanes = []; },
     // back to the landing drawing: no cut of yours, auto cut free to follow zoom
