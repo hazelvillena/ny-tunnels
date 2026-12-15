@@ -35,7 +35,7 @@ export function columnSign(u, v, z, face, text, { w, h }, depth) {
 
 // fare array across a passage: a line along one axis at `at` (people cross it), starting at c0, made of typed
 // devices from library/typology.json, each drawn by its `look` at its own dims. `axis` 'u': the line runs along u.
-const STEEL = '#c2c7cb', CAP = '#d5d9dc', TOP = '#26282c', ARM = '#8f969c', GLASS = '#a9bfcb', ALARM = '#c8322b';
+const STEEL = '#c2c7cb', CAP = '#d5d9dc', TOP = '#26282c', ARM = '#8f969c', GLASS = '#a9bfcb', ALARM = '#c8322b', LIT = '#3fbf6a';
 export function fareArray(axis, at, c0, devices, z) {
   // a along the array line, s across it (the way people walk, entry side -s), z up
   const P3 = (a, s, h) => axis === 'u' ? [a, at + s, z + h] : [at + s, a, z + h];
@@ -63,6 +63,9 @@ export function fareArray(axis, at, c0, devices, z) {
       b(x + 0.1, x + D.clear - 0.1, -0.05, 0.05, 0.4, D.h - 0.2, STEEL);     // gate leaf
       b(x + 0.4, x + D.clear - 0.4, -0.07, 0.07, 1.6, D.h - 0.6, GLASS);
       cabinet(x + D.clear, D); b(x + D.clear, x + D.clear + D.w, -0.2, 0.2, D.h - 1.1, D.h - 0.5, '#2a4f86'); // access sign
+      // reader post on the entry side: a slim stainless column, its dark reader face tilted toward the rider
+      const rx = x + D.clear + D.w / 2, L = D.len / 2;
+      b(rx - 0.3, rx + 0.3, -L - 0.9, -L - 0.4, 0, D.reader_h, STEEL); b(rx - 0.25, rx + 0.25, -L - 0.93, -L - 0.9, D.reader_h - 1.1, D.reader_h - 0.2, TOP);
       x += D.clear + D.w; open = false;
     } else if (look === 'heet') {
       // full-height cage: end posts, top beam, centre rotor with barred wings
@@ -80,9 +83,13 @@ export function fareArray(axis, at, c0, devices, z) {
       b(x + W, x + W + 0.3, -0.3, 0.3, 0, D.h + 0.4, STEEL); b(x + W - 0.6, x + W + 0.3, -0.32, 0.32, D.h + 0.4, D.h + 0.9, ALARM); // post and alarm sign
       x += W + 0.3; open = false;
     } else if (look === 'paddle') {
-      if (!open) { cabinet(x, { ...D, h: 3.3 }); x += D.w; }
+      // stainless cabinets at cabinet_h with a dark reader on the entry end and a lit strip along the aisle face;
+      // two glass leaves between them rise to h
+      const C = { ...D, h: D.cabinet_h }, L = D.len / 2;
+      const cab = x => { cabinet(x, C, false); b(x - 0.02, x + D.w + 0.02, -L, -L + 1.2, D.cabinet_h, D.cabinet_h + 0.12, TOP); b(x - 0.03, x + D.w + 0.03, -L + 0.2, L - 0.2, D.cabinet_h - 0.5, D.cabinet_h - 0.4, LIT); };
+      if (!open) { cab(x); x += D.w; }
       b(x + 0.05, x + D.clear / 2 - 0.05, -0.04, 0.04, 1.0, D.h, GLASS); b(x + D.clear / 2 + 0.05, x + D.clear - 0.05, -0.04, 0.04, 1.0, D.h, GLASS);
-      cabinet(x + D.clear, { ...D, h: 3.3 }); x += D.clear + D.w; open = false;
+      cab(x + D.clear); x += D.clear + D.w; open = false;
     }
   }
   return solid(p);
