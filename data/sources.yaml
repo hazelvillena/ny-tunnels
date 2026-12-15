@@ -7,7 +7,7 @@
   license: "MTA open data terms"
   used_for: "route shapes, stop positions, route names and colours (system.json)"
   refresh_every_days: 7
-  accessed: 2026-12-07
+  accessed: 2026-12-15
   checksum: sha256:acb122715bd90aeacf61f4559722ccf0b7de9c63317200a6dd7480246488f1e6
 - id: mta-gtfs-supplemented
   name: "MTA subway GTFS, supplemented with the next 7 days of planned work"
@@ -16,8 +16,8 @@
   license: "MTA open data terms"
   used_for: "planned service changes (not drawn yet)"
   refresh_every_days: 7
-  accessed: 2026-12-07
-  checksum: sha256:3be4bd43a14c5295aa8b38e06f641d700a229dce05cefb73b2c111e8d7b3294c
+  accessed: 2026-12-15
+  checksum: sha256:280cf97ea6fb365a560edc6bde3d2d1c9b06c7c4702d7bfc455f3fd884d5bf35
 - id: path-gtfs
   name: "PATH static GTFS"
   url: "http://data.trilliumtransit.com/gtfs/path-nj-us/path-nj-us.zip"
@@ -34,7 +34,7 @@
   license: "NYS open data"
   used_for: "stop list, structure, division, routes, ADA (system.json and open/)"
   refresh_every_days: 7
-  accessed: 2026-12-07
+  accessed: 2026-12-15
   checksum: sha256:d5094fc7b3678cb84cc686912ca30def57115a78a197dd5d69b00dccd52bd4c6
 - id: mta-complexes
   name: "MTA Subway Stations and Complexes"
@@ -43,7 +43,7 @@
   license: "NYS open data"
   used_for: "complex names, member stations and stops"
   refresh_every_days: 7
-  accessed: 2026-12-07
+  accessed: 2026-12-15
   checksum: sha256:85e92d4380a18ebaa47696a4f71d9bdcbe736fe54810a74dee68cfbdc02c24c5
 - id: mta-entrances
   name: "MTA Subway Entrances and Exits"
@@ -61,8 +61,8 @@
   license: "NYS open data"
   used_for: "every elevator and escalator: rise in ft, steps, landings, what it links"
   refresh_every_days: 7
-  accessed: 2026-12-07
-  checksum: sha256:35951f7870e72c1370c058affe34fb79f4b27a7c8a64deeb07bce14ec0983203
+  accessed: 2026-12-15
+  checksum: sha256:91eef762d96e577157f1be8626719fac12396121d545147ff08cf9665c4ce722
 - id: mta-elevator-equipment
   name: "MTA elevator and escalator equipment list (real-time feed companion)"
   url: "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fnyct_ene_equipments.json"
@@ -70,8 +70,8 @@
   license: "MTA open data terms"
   used_for: "plain-English 'serving' text per machine. Live outages use nyct_ene.json directly from the browser (CORS open, no key)"
   refresh_every_days: 7
-  accessed: 2026-12-07
-  checksum: sha256:ce397c980ca7a12d8c272622c4a138f44673f6b596b7aa88b4f53a920ca4bdcf
+  accessed: 2026-12-15
+  checksum: sha256:d946cb29e46054251ad7bfc5d07c2191a37b26e94bdc249f58f6758f458136d4
 - id: mta-elevator-availability
   name: "MTA NYCT Subway Elevator and Escalator Availability"
   url: "https://data.ny.gov/resource/rc78-7x78.json"

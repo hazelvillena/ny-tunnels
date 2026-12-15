@@ -10,7 +10,7 @@
  },
  "mta-complexes": {
   "url": "https://data.ny.gov/resource/5f5g-n3cz.json",
-  "retrieved": "2026-12-07",
+  "retrieved": "2026-12-15",
   "sha256": "85e92d4380a18ebaa47696a4f71d9bdcbe736fe54810a74dee68cfbdc02c24c5",
   "bytes": 169325,
   "changed": false,
@@ -28,19 +28,19 @@
  },
  "mta-elevator-equipment": {
   "url": "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fnyct_ene_equipments.json",
-  "retrieved": "2026-12-07",
-  "sha256": "ce397c980ca7a12d8c272622c4a138f44673f6b596b7aa88b4f53a920ca4bdcf",
+  "retrieved": "2026-12-15",
+  "sha256": "d946cb29e46054251ad7bfc5d07c2191a37b26e94bdc249f58f6758f458136d4",
   "bytes": 643543,
-  "changed": false,
+  "changed": true,
   "status": "ok",
   "rows": 707
  },
  "mta-elevator-inventory": {
   "url": "https://data.ny.gov/resource/94fv-bak7.json",
-  "retrieved": "2026-12-07",
-  "sha256": "35951f7870e72c1370c058affe34fb79f4b27a7c8a64deeb07bce14ec0983203",
-  "bytes": 990830,
-  "changed": false,
+  "retrieved": "2026-12-15",
+  "sha256": "91eef762d96e577157f1be8626719fac12396121d545147ff08cf9665c4ce722",
+  "bytes": 990824,
+  "changed": true,
   "status": "ok",
   "rows": 759
  },
@@ -55,7 +55,7 @@
  },
  "mta-gtfs-subway": {
   "url": "https://rrgtfsfeeds.s3.amazonaws.com/gtfs_subway.zip",
-  "retrieved": "2026-12-07",
+  "retrieved": "2026-12-15",
   "sha256": "acb122715bd90aeacf61f4559722ccf0b7de9c63317200a6dd7480246488f1e6",
   "bytes": 5606305,
   "changed": false,
@@ -64,10 +64,10 @@
  },
  "mta-gtfs-supplemented": {
   "url": "https://rrgtfsfeeds.s3.amazonaws.com/gtfs_supplemented.zip",
-  "retrieved": "2026-12-07",
-  "sha256": "3be4bd43a14c5295aa8b38e06f641d700a229dce05cefb73b2c111e8d7b3294c",
-  "bytes": 19235736,
-  "changed": false,
+  "retrieved": "2026-12-15",
+  "sha256": "280cf97ea6fb365a560edc6bde3d2d1c9b06c7c4702d7bfc455f3fd884d5bf35",
+  "bytes": 20674602,
+  "changed": true,
   "status": "ok",
   "files": 4
  },
@@ -100,7 +100,7 @@
  },
  "mta-stations": {
   "url": "https://data.ny.gov/api/views/39hk-dx4f/rows.csv?accessType=DOWNLOAD",
-  "retrieved": "2026-12-07",
+  "retrieved": "2026-12-15",
   "sha256": "d5094fc7b3678cb84cc686912ca30def57115a78a197dd5d69b00dccd52bd4c6",
   "bytes": 69292,
   "changed": false,
