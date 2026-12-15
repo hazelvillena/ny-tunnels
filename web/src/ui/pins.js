@@ -1,13 +1,14 @@
 // Landing pins for drawn complexes: an outlined ring on the map that opens a preview card on hover,
+// (`minor`: a smaller ring whose name shows on hover, for drawn complexes other than the one loaded)
 // focus or first tap (hovercard pattern: short open delay, the card stays open while you're on it).
 import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { esc } from '../core/html.js';
 
 const OPEN_MS = 120, CLOSE_MS = 260;
 
-export function createPin({ pos, name, short, routes, facts, img, onOpen }) {
+export function createPin({ pos, name, short, routes, facts, img, onOpen, minor = false }) {
   const pin = document.createElement('button');
-  pin.className = 'pin'; pin.type = 'button';
+  pin.className = minor ? 'pin minor' : 'pin'; pin.type = 'button';
   pin.setAttribute('aria-label', `${name}: preview`);
   pin.innerHTML = `<span class="ring"></span><span class="pin-name">${esc(short)}</span>`;
   const obj = new CSS2DObject(pin); obj.position.copy(pos); obj.center.set(0.5, 0.5);
