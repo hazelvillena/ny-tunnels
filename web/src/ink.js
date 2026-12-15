@@ -187,27 +187,3 @@ export class Kit {
     return new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
   }
 }
-
-// Truth mode: fade artistic, lighten + dash estimated, grey derived, keep sourced.
-export function applyTruth(registry, on) {
-  const grey = new THREE.Color('#d9d4c8'), white = new THREE.Color('#ffffff');
-  for (const mesh of registry) {
-    const cls = mesh.userData.cls;
-    const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-    for (const m of mats) {
-      const base = m.userData.base || m.color;
-      m.color.copy(base); m.opacity = 1;
-      if (!on) continue;
-      if (cls === 'artistic') m.opacity = 0.14;
-      else if (cls === 'estimated') m.color.lerp(white, 0.55);
-      else if (cls === 'derived') m.color.lerp(grey, 0.45);
-    }
-    for (const ch of mesh.children) {
-      if (ch.isLineSegments2 && ch.userData.mat) {
-        const base = ch.userData.mat;
-        ch.material = !on ? base : cls === 'artistic' ? L.FAINT : cls === 'estimated' ? (DASHED_OF.get(base) || base) : base;
-      }
-      if (ch.userData.isHull) ch.material.opacity = on && cls === 'artistic' ? 0.12 : 1;
-    }
-  }
-}

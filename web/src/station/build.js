@@ -1,5 +1,5 @@
 // Draws a station-complex spec (ADR 0004). Frame: spec (u, v, z) -> three local (u, z, -v).
-// Each room, shell and train is a Part: its own group and materials, so fog, truth mode and
+// Each room, shell and train is a Part: its own group and materials, so fog, the provenance layer and
 // level cutaways can restyle it independently.
 import * as THREE from 'three';
 import { T } from '../theme.js';
@@ -24,6 +24,7 @@ import { columns, columnDepth, track, invert, cars, platformEdge, tunnelBox, ben
 // three-tone faces and the spec frame from the kit (kit/geom.js)
 import { LAV, SEAT, SHADE, V } from '../kit/geom.js';
 import { ditherFade } from '../render/dither.js';
+import { wash, layerAlpha, kindOf } from '../render/wash.js';
 import { ftIn, levelShort, levelLong, levelList } from '../data/level.js';
 const shadeOf = n => n.x > 0.5 ? SHADE[0] : n.x < -0.5 ? SHADE[1] : n.y > 0.5 ? SHADE[2] : n.y < -0.5 ? SHADE[3] : n.z > 0.5 ? SHADE[4] : SHADE[5];
 const tmpC = new THREE.Color();
@@ -135,18 +136,19 @@ export class Part {
     this.group.traverse(o => { if (o.isLineSegments2 && o.material !== this.ink && o.material !== this.thin) o.material = o.material.linewidth > 0.9 ? this.ink : this.thin; });
     return this;
   }
-  // fill/line opacity 0..1, dashed lines for estimates; drops out of the silhouette mask when faint
-  setStyle({ fill = 1, line = 1, dashed = false, truth = false }) {
+  // fill/line opacity 0..1, dashed lines for estimates; drops out of the silhouette mask when faint.
+  // `truth`: the provenance layer (null, 'all' or the kind picked in its legend) washes each surface by how it is known
+  setStyle({ fill = 1, line = 1, dashed = false, truth = null }) {
     const s = this.style;
     if (s.fill === fill && s.line === line && s.dashed === dashed && s.truth === truth) return;
     Object.assign(s, { fill, line, dashed, truth });
     for (const m of [this.ink, this.thin]) { m.opacity = line; if (m.dashed !== dashed) { m.dashed = dashed; m.needsUpdate = true; } }
     this.group.traverse(o => {
       if (!o.isMesh || o.isLineSegments2) return; // lines are Meshes too in three; they follow `line`, above
-      const a = fill * (truth && o.userData.cls === 'artistic' ? 0.15 : 1) * (o.userData.alpha ?? 1);
+      const cls = kindOf(o, this), a = fill * layerAlpha(cls, truth) * (o.userData.alpha ?? 1);
       // a ghost keeps its edge lines: the mesh stays in the scene but writes no colour
       const ghost = a <= 0.01 && line > 0.01 && o.children.some(c => c.isLineSegments2);
-      for (const mt of [].concat(o.material)) { mt.opacity = a; mt.transparent = true; mt.depthWrite = a > 0.95; mt.colorWrite = !ghost; }
+      for (const mt of [].concat(o.material)) { mt.opacity = a; mt.transparent = true; mt.depthWrite = a > 0.95; mt.colorWrite = !ghost; if (!o.userData.poche) wash(mt, cls, truth); }
       o.userData.styled = a > 0.01 || ghost; o.userData.inked = a > 0.6 && !o.userData.poche; // poché stays out of the outline pass
       const f = o.userData.lod || o.userData.lodMax ? lodFade(o) : 1;
       o.visible = o.userData.styled && f > 0.01;

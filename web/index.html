@@ -30,7 +30,7 @@
 <div id="tools">
   <div class="row" role="group" aria-label="Layers">
     <button id="t-labels" aria-pressed="true">Labels</button>
-    <button id="t-truth" aria-pressed="false">Truth mode</button>
+    <button id="t-truth" aria-pressed="false" title="Colour every part by how we know it (T)">How we know</button>
   </div>
 
   <div class="row" id="emotes" role="group" aria-label="Emotes" hidden>
@@ -42,12 +42,13 @@
     <div id="routes" role="group" aria-label="Choose a line"></div>
     <div class="speed" style="border-top:1px solid var(--ink)"><button id="r-play" class="row" >Pause</button> Speed <input id="r-speed" type="range" min="0.2" max="4" step="0.1" value="1" aria-label="Ride speed"></div>
   </div>
-  <div class="panel" id="legend">
-    <b>Where this comes from</b>
-    <div class="it"><span class="sw s"></span><span>Sourced: from a public record</span></div>
-    <div class="it"><span class="sw d"></span><span>Derived: computed by a stated rule</span></div>
-    <div class="it"><span class="sw e"></span><span>Estimated: our guess, dashed</span></div>
-    <div class="it"><span class="sw a"></span><span>Artistic: atmosphere only, faded</span></div>
+  <div class="panel" id="legend" role="group" aria-labelledby="legend-h">
+    <b id="legend-h">How we know each part</b>
+    <button data-kind="sourced" aria-pressed="false"><i class="sw sourced"></i><span>Sourced<small>From a public record</small></span><em class="n"></em></button>
+    <button data-kind="derived" aria-pressed="false"><i class="sw derived"></i><span>Derived<small>Worked out from records by a stated rule</small></span><em class="n"></em></button>
+    <button data-kind="estimated" aria-pressed="false"><i class="sw estimated"></i><span>Estimated<small>Our best guess, outlined dashed</small></span><em class="n"></em></button>
+    <button data-kind="artistic" aria-pressed="false"><i class="sw artistic"></i><span>Artistic<small>Atmosphere, not data</small></span><em class="n"></em></button>
+    <p class="tip">Pick one to find it in the drawing</p>
   </div>
 </div>
 <div id="card" class="panel" role="status"></div>
@@ -70,7 +71,7 @@
 </div>
 <div id="toast" class="panel" hidden></div>
 <div id="help" class="panel" hidden><button id="help-x" class="x" aria-label="Close">×</button><b>Keys</b>
-  <dl><dt>W A S D / arrows</dt><dd>Walk</dd><dt>Shift</dt><dd>Run</dd><dt>Click a floor</dt><dd>Walk there</dd><dt>Shift-click</dt><dd>Source card</dd><dt>Q / R</dt><dd>Rotate view</dd><dt>+ / −</dt><dd>Zoom</dd><dt>F</dt><dd>Find me</dd><dt>C</dt><dd>Shoulder-check</dd><dt>Y / X</dt><dd>Yell / toss trash</dd><dt>T / L</dt><dd>Truth mode / labels</dd><dt>M</dt><dd>City map</dd></dl></div>
+  <dl><dt>W A S D / arrows</dt><dd>Walk</dd><dt>Shift</dt><dd>Run</dd><dt>Click a floor</dt><dd>Walk there</dd><dt>Shift-click</dt><dd>Source card</dd><dt>Q / R</dt><dd>Rotate view</dd><dt>+ / −</dt><dd>Zoom</dd><dt>F</dt><dd>Find me</dd><dt>C</dt><dd>Shoulder-check</dd><dt>Y / X</dt><dd>Yell / toss trash</dd><dt>T / L</dt><dd>How we know / labels</dd><dt>M</dt><dd>City map</dd></dl></div>
 <div id="title" class="panel"></div>
 <div id="profile" class="panel"><div class="read" id="readout"></div><svg id="psvg" role="img" aria-label="Depth profile of the line"></svg></div>
 <div id="compass" class="panel">

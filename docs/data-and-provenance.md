@@ -2,12 +2,14 @@
 
 ## Truth classes
 
-| Class | Meaning | Truth mode |
+| Class | Meaning | How we know layer |
 |---|---|---|
-| sourced | From a cited record | Solid |
-| derived | Computed by a stated rule | Solid |
-| estimated | Our best guess | Dashed |
-| artistic | Atmosphere | Faded |
+| sourced | From a cited record | Green wash |
+| derived | Computed by a stated rule | Blue wash |
+| estimated | Our best guess | Amber wash, dashed |
+| artistic | Atmosphere | Pink wash, faded |
+
+The layer's colours are tokens (`--sourced` …) and the wash is `web/src/render/wash.js`.
 
 ## Sources
 

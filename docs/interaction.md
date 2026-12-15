@@ -27,7 +27,7 @@ Long moves fly like a map (van Wijk and Nuij's zoom-pan path, as in d3.interpola
 | Plan | One level from above | Pick a level on the depth strip |
 | Walk | You, inside | WASD or tap |
 
-A vertical cut slider (Axon and Plan) clips the model at any height from the top of the drawing (the street, or an elevated station's canopy) to the deepest tunnel, settling on platform levels. Depths read as plain feet and heights above the street with a plus ("25 ft", "+30 ft") on the slider, the depth strip and the section. The depth strip shows the cut as a red dashed line. Zoom in on the Axon without setting a cut and it cuts for you, just above the station at the centre of the screen; zoom back out and the cut lifts. Moving the slider yourself turns this off until you zoom far out. In the Axon the street is drawn as dashed lines, so it never hides the stations.
+A vertical cut slider, on screen in every drawing, clips the model at any height from the top of the drawing (the street, or an elevated station's canopy) to the deepest tunnel, settling on platform levels. Depths read as plain feet and heights above the street with a plus ("25 ft", "+30 ft") on the slider, the depth strip and the section. The depth strip shows the cut as a red dashed line. Zoom in on the Axon without setting a cut and it cuts for you, just above the station at the centre of the screen; zoom back out and the cut lifts. Moving the slider yourself turns this off until you zoom far out. In the Axon the street is drawn as dashed lines, so it never hides the stations. Axon, Plan and Walk cut in place; Section already is a cut (a vertical one), so moving the slider there takes you to the Axon at that height.
 
 Zoom into the paper between stations and a button offers the way back to the station.
 
@@ -62,7 +62,11 @@ Rooms you visit are known. Rooms next to them are glimpsed. The rest stay faint.
 
 ## Reading
 
-Hover shows a tooltip and re-inks the part under the pointer in red, so you know what a click will pick. Click for the source card. Truth mode dashes estimates and fades artistic elements. The depth strip shows every platform level and where you are.
+Hover shows a tooltip and re-inks the part under the pointer in red, so you know what a click will pick. Click for the source card. **How we know** (T) is a layer over the model: every part takes a colour wash by its truth class (sourced, derived, estimated, artistic), estimates also dash and atmosphere steps back. Its legend works both ways: pick a class to find every part known that way while the rest mutes, and pick or hover a part to see its class lit in the legend. The depth strip shows every platform level and where you are.
+
+## Screen layout
+
+Controls keep to fixed places and never overlap: sheets top left, view bar top centre, layers top right with their stack (emotes, ride, legend) docked left of the nav buttons, cut slider left. `node web/tools/layout.mjs` checks every drawing, with the layer off and on, at desktop, laptop, two narrow windows, tablet and phone.
 
 ## Turning and zooming
 
@@ -80,7 +84,7 @@ Buttons on the right: zoom in, zoom out, turn left, turn right, fit. Axon, Plan 
 | F | Fit the drawing |
 | C | Shoulder-check |
 | Y / X | Yell / toss trash |
-| T / L | Truth mode / labels |
+| T / L | How we know (provenance layer) / labels |
 | M | City map |
 | ? | Help |
 
