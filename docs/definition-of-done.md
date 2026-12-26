@@ -32,8 +32,8 @@ captures: the screen layout they check is the same for every station.
 | Axon | lands on the whole complex; trains in the boxes and their tunnels | pass |
 | Axon close-ups (one per line) | platform, track, columns, signs and train legible at 5 ft per px | pass |
 | Section | the cut is framed on the complex; a cut along a platform looks toward its trains; every void it cuts is named with its depth; tunnels cut as voids | pass (framing by eye, facing by test) |
-| Plan | one level solid, deeper levels dashed; level picked from the depth strip | pass |
-| Walk | minimap sharp; fog reveals as you go; tap-to-go works on touch | partly: phone tap opens no detail sheet |
+| Plan | one level solid, deeper levels dashed; level picked from the lift | pass |
+| Walk | key plan sharp; fog reveals as you go; tap-to-go works on touch | partly: phone tap opens no detail sheet |
 | Phone, all views | no wrapped header; controls 44 px; section fills the screen height | pass (the depth range fills the height in portrait too) |
 
 ## Content (what makes it worth exploring)

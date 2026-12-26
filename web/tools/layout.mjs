@@ -13,7 +13,7 @@ const VIEWPORTS = {
   tablet: { width: 820, height: 1180 }, phone: { width: 390, height: 844, isMobile: true, hasTouch: true },
 };
 // every fixed control or panel; a panel's own children are checked when they float on their own
-export const BOXES = ['#top', '#tools > *', '#views', '#secbar', '#hud > #where', '#hud > #live', '#maps', '#title', '#compass',
+export const BOXES = ['#top > *', '#tools > *', '#views', '#secbar', '#hud > #where', '#hud > #live', '#maps', '#title', '#intro', '#compass',
   '#navc', '#cut', '#detail', '#card', '#hint', '#profile', '#lost'];
 
 const view = v => `(() => { document.querySelector('[data-view=${v}]').click(); })()`;
@@ -28,6 +28,7 @@ const STATES = [
   ['axon', null],
   ['axon-pick', 'pick'],
   ['cut', '__nyt.fx.setCut(-30)'],
+  ['levels', `document.querySelector('#cut .now').click()`],
   ['section', view('section')],
   ['plan', view('plan')],
   ['walk', view('walk')],

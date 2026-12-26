@@ -4,9 +4,11 @@ import { Line2 } from 'three/examples/jsm/lines/Line2.js';
 import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js';
 import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { P, lineMat, segLines, L, canvasTex } from './ink.js';
-import { depthOf, depthKnown } from './data/depth.js';
+import { T } from './theme.js';
+import { depthKnown } from './data/depth.js';
+import { ROUTE_ALIAS } from './data/routes.js';
 
-export const ROUTE_ALIAS = { GS: 'S', FS: 'S', H: 'S', SI: 'SIR', FX: 'F', '6X': '6', '7X': '7' };
+export { ROUTE_ALIAS };
 // stations drawn in a walkable complex, keyed by stop id → complex id; filled from data/complexes/index.json
 export const MAPPED = {};
 export const IN_PROGRESS = new Set([]);
@@ -94,16 +96,9 @@ export function buildCity(data) {
   const markers = [
     ptsFor(sets.todo, dotTex('#ffffff'), 7),
     ptsFor(sets.progress, dotTex('#f6d36b'), 10),
-    ptsFor(sets.drawn, dotTex(P.edge), 15),
+    ptsFor(sets.drawn, dotTex(T.accent), 12),
   ];
-  markers[2].visible = false; // drawn stations are shown by their complex pin (ui/pins.js)
 
-  // known depths (published or from MTA records) get labels: the hard facts in the system
-  for (const s of sets.doc) {
-    const d = document.createElement('div'); d.className = 'clab doc';
-    d.innerHTML = `${s.name}<small>${s.z > 0 ? '+' : '−'}${Math.abs(s.z)} ft, ${depthOf(s).word}</small>`;
-    const o = new CSS2DObject(d); o.position.set(s.x, s.z, -s.y); o.center.set(-0.08, 0.5); o.userData.detail = true; exag.add(o); labels.push(o);
-  }
 
   const complexes = new Set(data.stations.map(s => s.complex)).size;
   return { root, exag, land, fillMat, coastMat, labels, trackMats, markers, routeById, stats: { complexes, stations: data.stations.length, routes: data.routes.length, doc: sets.doc.length } };

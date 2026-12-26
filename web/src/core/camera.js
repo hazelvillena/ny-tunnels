@@ -25,14 +25,17 @@ export function createRig(camera, dom, H0) {
   cc.touches.one = A.TOUCH_TRUCK; cc.touches.two = A.TOUCH_TRUCK; cc.touches.three = A.TOUCH_ROTATE;
   // pinch: scale follows the finger spread exactly (camera-controls' pinch gave 1.2x for a 2.5x spread),
   // about the midpoint of the fingers
-  const touches = new Map(); let pinchD = 0;
-  const spread = () => { const [a, b] = [...touches.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
-  dom.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; touches.set(e.pointerId, { x: e.clientX, y: e.clientY }); pinchD = touches.size === 2 ? spread().d : 0; });
+  const touches = new Map(); let pinchD = 0, pinchA = 0;
+  const spread = () => { const [a, b] = [...touches.values()]; return { a: Math.atan2(b.y - a.y, b.x - a.x), d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+  dom.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; touches.set(e.pointerId, { x: e.clientX, y: e.clientY }); pinchD = touches.size === 2 ? spread().d : 0; if (pinchD) pinchA = spread().a; });
   dom.addEventListener('pointermove', e => {
     if (!touches.has(e.pointerId)) return; touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (touches.size !== 2 || !pinchD) return;
     const s = spread(), r = dom.getBoundingClientRect();
     if (s.d > 0 && Math.abs(s.d / pinchD - 1) > 0.002) { rigRef.zoomAt(s.d / pinchD, (s.x - r.left) / r.width * 2 - 1, -((s.y - r.top) / r.height) * 2 + 1, true); pinchD = s.d; }
+    // two fingers turning turn the drawing with them (not in Section, which looks square at its cut)
+    const turn = Math.atan2(Math.sin(s.a - pinchA), Math.cos(s.a - pinchA));
+    if (cc.mouseButtons.right !== A.NONE && Math.abs(turn) > 0.004) { cc.rotate(turn, 0, false); pinchA = s.a; }
   });
   const lift = e => { touches.delete(e.pointerId); pinchD = touches.size === 2 ? spread().d : 0; };
   dom.addEventListener('pointerup', lift); dom.addEventListener('pointercancel', lift);

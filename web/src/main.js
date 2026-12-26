@@ -13,6 +13,13 @@ import { updatePeople } from './people/sprites.js';
 import { createProvenance } from './ui/provenance.js';
 import { createStationUI } from './ui/station.js';
 import { createPin } from './ui/pins.js';
+import { createLift } from './ui/lift.js';
+import { createKeyplan } from './ui/keyplan.js';
+import { createSearch } from './ui/search.js';
+import { createNear } from './ui/near.js';
+import { createNames } from './ui/names.js';
+import { createLines } from './data/lines.js';
+import { stationIndex } from './data/find.js';
 import { createInput } from './core/input.js';
 import { DT, MAX_STEPS } from './core/loop.js';
 import { buildCity, MAPPED, ROUTE_ALIAS } from './city.js';
@@ -21,7 +28,7 @@ import { createCards } from './ui/cards.js';
 import { createSources } from './ui/sources.js';
 import { createLibrary } from './ui/library.js';
 import { createRide } from './modes/ride.js';
-import { levelShort, levelTick } from './data/level.js';
+import { levelShort } from './data/level.js';
 import { depthOf } from './data/depth.js';
 // the platform farthest from the street, up or down: what a station's level range runs to
 function farPlatform(spec) { return spec.rooms.filter(r => r.kind === 'platform').reduce((a, r) => (Math.abs(r.z) > Math.abs(a.z) ? r : a)); }
@@ -55,31 +62,63 @@ function setCamera(target, dir, sp) { rig.view(target, dir, sp, false); }
 // ---------- data ----------
 const [data, registry] = await Promise.all(['./data/system.json', './data/complexes/index.json'].map(u => fetch(u).then(r => r.json())));
 for (const c of registry.complexes) for (const st of c.stops) MAPPED[st] = c.id;
-$('loading').remove();
 const city = buildCity(data);
 scene.add(city.root);
 // a route bullet's colour, by GTFS id, alias or bullet name (SIR, S) as system.json records them
 const colorFor = name => (data.routes.find(r => (ROUTE_ALIAS[r.id] || r.id) === name || r.name === name) || data.routes.find(r => r.name === 'S')).color;
 
-// the complex drawn in this page: the one the hash names (#fulton), else the first in the registry
-const here = registry.complexes.find(c => c.id === location.hash.slice(1)) || registry.complexes[0];
-document.querySelector('[data-mode=station]').textContent = here.short;
-// one complex is drawn per page; another opens by its hash
-const openComplex = id => { if (id === here.id) go('station'); else { location.hash = id; location.reload(); } };
+const lines = createLines(data), index = stationIndex(data, MAPPED, registry.complexes);
+// the complex on the drawing board: the one the hash names (#fulton), else the first in the registry
+let here = registry.complexes.find(c => c.id === location.hash.slice(1)) || registry.complexes[0], fx = null, stationPin = null;
 const net = buildNetwork(document.getElementById('net'), data, { mapped: MAPPED, complexes: registry.complexes, colorFor, onOpen: id => { net.close(); openComplex(id); } });
-const cards = createCards($('card'), { colorFor, onOpen: id => openComplex(id) });
+const cards = createCards($('card'), { colorFor, onOpen: id => openComplex(id), onNext: visit });
 const sources = createSources($('drawer'));
 const library = createLibrary($('lib'), { colorFor, srcLinks: cards.srcLinks });
 const ride = createRide({ scene, city, data, rig, flyTo, cityDir: CITY_DIR, enter: id => (mode === 'ride' ? ride.start(id) : go('ride', id)) });
 
 // ---------- the complex, placed at its real spot ----------
 const input = createInput(window);
-const fx = await createComplex(`./data/complexes/${here.file}`, { scene, camera, rig, renderer, input, bubble: (...a) => bubble(...a), highlight: it => outline.select(it?.object, it?.instance) });
-const chunk = fx.root;
-if (import.meta.env.DEV || location.search.includes('debug')) window.__nyt = { fx, rig, scene, camera, halftone, setSpan: sp => rig.cc.zoomTo(H0 / sp, false) };
+const draw = c => createComplex(`./data/complexes/${c.file}`, { scene, camera, rig, renderer, input, lines, onNext: visit, bubble: (...a) => bubble(...a), highlight: it => outline.select(it?.object, it?.instance) });
 
-// the drawn complex: a ring on the map that previews on hover and flies you down on click
-const stationPin = (() => {
+// put a drawn complex on the board: every control acts on it from here on
+function mount(c, next) {
+  const old = fx; here = c; fx = next;
+  old?.dispose(); if (stationPin) { scene.remove(stationPin.obj); stationPin.card.remove(); }
+  document.querySelector('[data-mode=station]').textContent = c.short;
+  stationPin = createStationPin(); fx.near = near.spot && [near.spot.x, near.spot.y];
+  ui.bind(fx); lift.bind(fx); keyplan.bind(fx);
+  if (window.__nyt) window.__nyt.fx = fx;
+}
+// open a station without leaving the page: the camera travels over the city's tracks to it while its drawing is made
+let trip = 0;
+async function openComplex(id, { stop = null, quiet = false } = {}) {
+  const c = registry.complexes.find(x => x.id === id); if (!c) return;
+  if (c.id !== here.id) {
+    const mine = ++trip, a = data.stations.find(s => s.id === (stop || c.anchor_stop)) || data.stations.find(s => c.stops.includes(s.id));
+    fetch(`./data/complexes/${c.file}`); // on its way while we travel
+    go('map', null, { target: new THREE.Vector3(a.x, 0, -a.y), span: 3600 });
+    say(`Next: ${c.short}`, 6000);
+    await flown();
+    if (mine !== trip) return;
+    const next = await draw(c);
+    if (mine !== trip) { next.dispose(); return; }
+    mount(c, next); $('toast').hidden = true;
+  } else trip++;
+  if (!quiet) history.pushState(null, '', `#${c.id}`);
+  go('station'); if (stop) { fx.arrive(stop); lift.sync(); }
+}
+const flown = () => new Promise(done => { const t0 = performance.now(), wait = () => (rig.flying && performance.now() - t0 < 4000 ? setTimeout(wait, 60) : done()); setTimeout(wait, 60); });
+// a stop anywhere in the city: its drawing if there is one, else its place on the map and what is known about it
+function visit(stopId) {
+  const s = data.stations.find(x => x.id === stopId); if (!s) return;
+  if (MAPPED[s.id]) { openComplex(MAPPED[s.id], { stop: s.id }); return; }
+  trip++; go('map', null, { target: new THREE.Vector3(s.x, 0, -s.y), span: 9000 }); cards.stationCard(s, lines.neighbours(s.id));
+}
+addEventListener('popstate', () => { const id = location.hash.slice(1) || 'map'; if (registry.complexes.some(c => c.id === id)) openComplex(id, { quiet: true }); else go(['map', 'ride'].includes(id) ? id : 'station'); });
+function say(text, ms = 4200) { const t = $('toast'); t.textContent = text; t.hidden = false; clearTimeout(say.t); say.t = setTimeout(() => { t.hidden = true; }, ms); }
+
+// the complex on the board: a ring on the map that previews on hover and flies you down on click
+function createStationPin() {
   const seen = new Set(), routes = [];
   for (const l of Object.values(fx.spec.lines)) for (const r of l.routes) if (!seen.has(r)) { seen.add(r); routes.push({ name: r, color: l.color, dark: DARK_TEXT.has(r) }); }
   routes.sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
@@ -93,7 +132,7 @@ const stationPin = (() => {
   });
   scene.add(pin.obj);
   return pin;
-})();
+}
 
 // ---------- layout + HUD ----------
 function resize() {
@@ -118,7 +157,7 @@ function updateHud() {
   sbar.setAttribute('width', px + 4);
   sbar.innerHTML = `<rect x="1" y="6" width="${px / 2}" height="6" fill="${T.ink}"/><rect x="${1 + px / 2}" y="6" width="${px / 2}" height="6" fill="#f6f3ec" stroke="${T.ink}"/><rect x="1" y="6" width="${px}" height="6" fill="none" stroke="${T.ink}" stroke-width="1.2"/>`;
   const ex = exagFor(span());
-  stxt.textContent = `${ft >= 5280 ? (ft / 5280).toFixed(ft % 5280 ? 1 : 0) + ' mi' : ft + ' ft'}${ex > 1.05 ? ` · depth ×${ex.toFixed(0)}` : ' · true depth'}`;
+  stxt.textContent = `${ft >= 5280 ? (ft / 5280).toFixed(ft % 5280 ? 1 : 0) + ' mi' : ft + ' ft'}${ex > 1.5 ? ` · depth ×${ex.toFixed(0)}` : ' · true depth'}`;
 }
 
 // depth exaggeration eases to true scale as you zoom in
@@ -142,7 +181,7 @@ function flyTo(target, dir, sp, ms = 1600) {
 const CITY_TARGET = new THREE.Vector3(12000, 0, -1000); // centres the five boroughs on screen
 const CITY_SPAN = () => 100000 * (innerWidth < innerHeight ? 1.5 : 1);
 
-function go(m, route) {
+function go(m, route, at = null) {
   if (m === 'network') { net.open(); return; }
   if (m === 'trains') { library.open(); return; }
   if (m === 'sources') { sources.open(); return; }
@@ -161,20 +200,18 @@ document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-press
   cards.hide();
   if (m !== 'station') { fx.clearClip(); ui.close(); delete document.body.dataset.view; }
   if (m === 'map') {
-    flyTo(CITY_TARGET, CITY_DIR, CITY_SPAN(), 1800);
+    flyTo(at?.target || CITY_TARGET, at ? rig.dir() : CITY_DIR, at?.span || CITY_SPAN(), 1800);
     titleBlock('New York, underground', `${city.stats.routes} routes, ${city.stats.stations} stations, at estimated depth`, [
       ['Drawn in detail', `${registry.complexes.length} complexes, ${Object.keys(MAPPED).length} stations`],
       ['Depth', `${city.stats.doc} documented, the rest estimated`],
       ['Track and stations', 'MTA GTFS, MTA Stations'],
       ['Drawn', registry.complexes.map(c => c.built).filter(Boolean).sort((a, b) => Date.parse(b) - Date.parse(a))[0] || ''],
     ]);
-    $('hint').textContent = document.body.classList.contains('touch') ? `Tap the red ring for ${here.short} · pinch to zoom · tap any station for its depth` : `Hover the red ring to preview ${here.short} · scroll to zoom · click any station for its depth source`;
+    $('hint').textContent = document.body.classList.contains('touch') ? 'Pinch to zoom · tap a station' : 'Drag to move · scroll to zoom · press a station; the red ones are drawn inside';
   } else if (m === 'station') {
-    fx.setView('axon'); ui.showView('axon'); setTimeout(() => { if ($('intro').hidden) ui.onboard(); }, 2200); // never over the intro
-    const far = farPlatform(fx.spec);
+    fx.setView('axon'); ui.showView('axon'); 
     titleBlock(fx.spec.name, fx.spec.blurb || '', [
-      ['Levels', `Street to ${levelShort(far.z)}${far.src?.class === 'estimated' ? ' (est.)' : ''}`], ['Entrances', `${fx.spec.entrances.length} from MTA data`],
-      ['Depths', depthsOf(fx.spec)], ['Drawn', fx.spec.built || ''],
+      ['Entrances', `${fx.spec.entrances.length} from MTA data`], ['Depths', depthsOf(fx.spec)],
     ]);
     // the hint is the current view's (ui.showView)
   } else if (m === 'ride') {
@@ -245,7 +282,7 @@ renderer.domElement.addEventListener('pointerup', e => {
   const r = renderer.domElement.getBoundingClientRect();
   const ndc = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
-  if (chunk.visible) {
+  if (fx.root.visible) {
     const h = pick(ray);
     if (mode === 'station' && !h?.object.userData.person && fx.click(ray, e.shiftKey)) { ui.close(); return; }
     if (mode === 'station') {
@@ -265,7 +302,7 @@ renderer.domElement.addEventListener('pointerup', e => {
       if (d < 12 && (!best || d < best.d)) best = { d, s };
     }
   }
-  if (best) cards.stationCard(best.s); else cards.hide();
+  if (best) cards.stationCard(best.s, lines.neighbours(best.s.id)); else cards.hide();
 });
 
 // ---------- speech bubbles + emotes ----------
@@ -282,39 +319,30 @@ function stepBubbles() {
 $('e-yell').addEventListener('click', () => fx.yell());
 $('e-toss').addEventListener('click', () => fx.toss());
 $('e-check').addEventListener('click', () => fx.shoulderCheck());
-const ui = createStationUI(fx, { onPick: d => layer.mark(d?.cls), refLinks: r => cards.refLinks(r), onView: () => { showCut(); syncNav(); } });
-// height cut slider
-const cutR = $('cut-r'), cutV = $('cut-v');
-cutR.max = fx.top - fx.deepest; // slider value is ft below the top of the drawing
-const snaps = [fx.top, ...fx.levels.map(z => z + 6)];
-let shownCut;
-function showCut() { const z = fx.cutZ; shownCut = z; cutR.value = z === null ? 0 : fx.top - z; cutV.textContent = z === null ? (fx.top ? 'top' : 'street') : `${levelTick(z)} ft`; } // depth, or + above the street
-cutR.addEventListener('input', () => {
-  let z = fx.top - Number(cutR.value);
-  const near = snaps.find(s => Math.abs(s - z) <= 1.5); // settle on platform cuts
-  if (near !== undefined) z = near;
-  if (fx.view === 'section') ui.showView('axon');
-  fx.setCut(z); showCut();
-});
-$('strip').addEventListener('click', e => {
-  const row = e.target.closest('g[data-z]');
-  const b = e.currentTarget.getBoundingClientRect(), y = e.clientY - b.top;
-  const z = row ? Number(row.dataset.z) : fx.stripZ(y);
-  const lv = [0, ...[...new Set(fx.nav.rooms.filter(r => r.kind === 'platform').map(r => r.z))]];
-  const best = lv.reduce((a, c) => Math.abs(c - z) < Math.abs(a - z) ? c : a);
-  if (fx.view === 'section') { fx.setView('axon'); ui.showView('axon'); }
-  fx.setLevel(best === 0 ? null : best); showCut();
-});
+const lift = createLift($('cut'), { onView: v => ui.showView(v) });
+const keyplan = createKeyplan($('maps'), { onSection: () => ui.syncSection() });
+const ui = createStationUI({ onPick: d => layer.mark(d?.cls), refLinks: r => cards.refLinks(r), onView: () => { lift.sync(true); syncNav(); } });
+const named = e => { if (e.id) openComplex(e.id); else visit(e.stops[0].id); };
+const search = createSearch($('find-q'), $('find-list'), { index, colorFor, onPick: named, suggest: () => index.filter(e => e.id).sort((a, b) => b.routes.length - a.routes.length).slice(0, 7) });
+const names = createNames(city.exag, { index, onPick: named });
+const near = createNear($('near'), { scene, data, index, say,
+  onMove: p => { if (fx) fx.near = p && [p.x, p.y]; },
+  onFound: async (e, p, there) => {
+    if (!e.id || !there) { visit(e.stops[0].id); return; }
+    await openComplex(e.id); fx.setView('axon', { target: new THREE.Vector3(p.x, 0, -p.y), span: 700 });
+  } });
+onKey('find', () => search.focus());
+onKey('levelUp', () => mode === 'station' && lift.step(-1));
+onKey('levelDown', () => mode === 'station' && lift.step(1));
+onKey('cutBack', () => mode === 'station' && ui.slide(-4));
+onKey('cutOn', () => mode === 'station' && ui.slide(4));
 onKey('v1', () => { if (mode === 'station') { fx.setView('axon'); ui.showView('axon'); } });
 onKey('v2', () => { if (mode === 'station') { fx.setView('section'); ui.showView('section'); } });
 onKey('v3', () => { if (mode === 'station') { fx.setView('plan'); ui.showView('plan'); } });
 onKey('v4', () => { if (mode === 'station') { fx.setView('walk'); ui.showView('walk'); } });
-// intro on the first visit
-if (!localStorage.getItem('nyt-intro')) {
-  $('intro').hidden = false;
-  $('intro-go').onclick = () => { localStorage.setItem('nyt-intro', '1'); $('intro').hidden = true; go('station'); };
-  $('intro-map').onclick = () => { localStorage.setItem('nyt-intro', '1'); $('intro').hidden = true; };
-}
+// first visit: a caption under the drawing, gone once you close it or start moving down
+const introDone = () => { localStorage.setItem('nyt-intro', '1'); $('intro').hidden = true; };
+$('intro-x').onclick = introDone; $('cut').addEventListener('click', introDone);
 rig.cc.addEventListener('controlstart', () => { if (mode === 'station') fx.stopFollow(); });
 
 // keyboard
@@ -333,7 +361,7 @@ onKey('zoomOut', () => zoomStep(1 / 1.4));
 const fit = () => {
   if (mode === 'map') flyTo(CITY_TARGET, CITY_DIR, CITY_SPAN(), 1200);
   else if (mode === 'station' && fx.view === 'walk') { fx.follow(); flyTo(fx.playerWorld(), rig.dir(), 130, 800); }
-  else if (mode === 'station') { if (fx.view !== 'section') fx.resetCut(); fx.setView(fx.view, { reset: true }); showCut(); }
+  else if (mode === 'station') { if (fx.view !== 'section') fx.resetCut(); fx.setView(fx.view, { reset: true }); }
 };
 onKey('reset', fit);
 // Section looks square-on at the cut, so it can't turn; every other drawing turns in 90° steps
@@ -365,7 +393,7 @@ function frame(now) {
   // what's visible at this scale
   // the station drawing stays up until you're well zoomed out (it used to vanish at 2,600 ft)
   const NEAR = mode === 'station' ? 9000 : 2600, close = sp < NEAR;
-  chunk.visible = close;
+  const chunk = fx.root; chunk.visible = close;
   // the land veil fades out as you sink toward the complex instead of popping
   const landK = mode === 'station' ? THREE.MathUtils.clamp((sp - 0.7 * NEAR) / NEAR, 0, 1) : close ? 0 : 1;
   city.land.visible = landK > 0.01;
@@ -373,15 +401,16 @@ function frame(now) {
   const fade = THREE.MathUtils.clamp((sp - (mode === 'station' ? NEAR : 500)) / 900, 0, 1);
   for (const m of city.trackMats) m.opacity = fade;
   city.exag.visible = fade > 0.01;
-  // landing stays quiet: borough names and the pin; documented-depth labels join once you zoom in
-  for (const o of city.labels) o.visible = !close && (!o.userData.detail || sp < 45000) && !document.body.classList.contains('hide-labels');
+  // far out the map names boroughs; zoomed in, stations (ui/names.js)
+  for (const o of city.labels) o.visible = !close && sp > 30000 && !document.body.classList.contains('hide-labels');
   stationPin.visible = !close && mode !== 'ride'; stationPin.follow();
   // fixed 60 Hz simulation for walking (ADR 0005), rendering interpolates
   acc += dt; let n = 0;
   while (acc >= DT && n < MAX_STEPS) { if (mode === 'station') fx.tick(DT); acc -= DT; n++; }
   if (n === MAX_STEPS) acc = 0;
   if (chunk.visible) fx.frame(dt, acc / DT, sp, truth, labelsOn && !document.body.classList.contains('hide-labels'));
-  if (chunk.visible && fx.cutZ !== shownCut) showCut();
+  if (mode === 'station') { lift.sync(); keyplan.sync(); }
+  names.step(now, sp, camera, !close && mode === 'map' && !rig.flying && labelsOn, ex);
   if (now - lostAt > 250) { lostAt = now; $('lost').hidden = !(mode === 'station' && chunk.visible && fx.view !== 'walk' && !rig.flying && !fx.anyOnScreen()); }
   if (chunk.visible) { inkLOD(stage.clientHeight / sp, fx.view); updatePeople(camera, stage.clientHeight / sp, renderer.getPixelRatio()); }
   stepBubbles(); ride.step(dt);
@@ -393,10 +422,15 @@ function frame(now) {
   for (const b of bubbles) b.o.element.style.zIndex = BUBBLE_Z; // the label renderer depth-sorts; speech always on top
   requestAnimationFrame(frame);
 }
+if (import.meta.env.DEV || location.search.includes('debug')) window.__nyt = { rig, scene, camera, halftone, setSpan: sp => rig.cc.zoomTo(H0 / sp, false), open: openComplex };
+mount(here, await draw(here));
+$('loading').remove();
 resize();
 setCamera(CITY_TARGET, CITY_DIR, CITY_SPAN());
-const start = (location.hash || '#map').slice(1);
-go(start === here.id || start === 'station' ? 'station' : ['map', 'ride'].includes(start) ? start : 'map');
+// no address: you land in the drawing, sinking in from the whole city
+const start = (location.hash || '#station').slice(1);
+if (!localStorage.getItem('nyt-intro') && !['map', 'ride'].includes(start)) $('intro').hidden = false;
+go(start === here.id || start === 'station' ? 'station' : ['map', 'ride'].includes(start) ? start : 'station');
 
 if (start === 'network') net.open();
 if (start === 'trains') library.open();

@@ -51,7 +51,7 @@ depth range) so a sparse spec still draws.
 | `kit/` | Parts drawn from typology dims: columns, track, stairs, fittings | yes |
 | `render/` | Outline pass, halftone, ordered-dither fades | yes |
 | `people/`, `live/`, `modes/` | Pixel people; GTFS-realtime trains; Ride mode | partly |
-| `ui/` | Cards, modal, network, sources, library, pins, station panel and tour | no |
+| `ui/` | Cards, modal, network, sources, library, pins, station panel and tour, search, lift, key plan, near me, map names | no |
 | `city.js`, `complex.js`, `main.js` | The map, one complex's views and HUD, the app shell | yes |
 | `styles/`, `theme.js` | Design tokens and components | no |
 | `net/` | Presence (mock for now) | no |

@@ -5,8 +5,8 @@ import { SRC } from '../sources.js';
 import { MAPPED, IN_PROGRESS } from '../city.js';
 import { depthOf, depthKnown } from '../data/depth.js';
 
-export function createCards(c, { colorFor, onOpen }) {
-  c.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) onOpen(b.dataset.open); });
+export function createCards(c, { colorFor, onOpen, onNext }) {
+  c.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) onOpen(b.dataset.open); const n = e.target.closest('[data-next]'); if (n) onNext(n.dataset.next); });
   function srcLinks(ids) {
     return ids.filter(id => SRC[id]).map(id => `<a href="${esc(SRC[id].url)}" target="_blank" rel="noopener">${esc(SRC[id].t)}</a>`).join(' · ');
   }
@@ -15,7 +15,8 @@ export function createCards(c, { colorFor, onOpen }) {
     c.querySelector('.x').addEventListener('click', () => { c.style.display = 'none'; });
     c.style.display = 'block';
   }
-  function stationCard(s) {
+  function stationCard(s, near = []) {
+    const next = near.length ? `<div class="nexts">Next stops ${near.slice(0, 5).map(n => `<button data-next="${esc(n.stop.id)}">${esc(n.stop.name)} →</button>`).join('')}</div>` : '';
     const chips = s.routes.map(r => `<span class="chip${DARK_TEXT.has(r) ? ' dark' : ''}" style="background:${esc(colorFor(r))}">${esc(r)}</span>`).join('');
     const depthTxt = `${s.z > 0 ? '+' : s.z < 0 ? '−' : ''}${Math.abs(s.z)} ft`;
     const { cls } = depthOf(s);
@@ -27,7 +28,7 @@ export function createCards(c, { colorFor, onOpen }) {
     showCard(`<b>${esc(s.name)}</b> ${chips}<br>
       <span>${esc(s.line)} · ${esc(s.structure)} · ${esc(status)}</span><br>
       Depth ${depthTxt}<span class="cls ${cls}">${classLabel(cls)}</span><br><span>${why}${docLink}</span><br>
-      <span style="color:var(--quiet)">Position: MTA GTFS stop ${esc(s.id)} · structure: MTA Stations.</span><br>${srcLinks(['mta-gtfs', 'mta-stations'])}${MAPPED[s.id] ? `<br><button class="btn pri" data-open="${esc(MAPPED[s.id])}">Open the drawing</button>` : ''}`);
+      ${next}<span style="color:var(--quiet)">Position: MTA GTFS stop ${esc(s.id)} · structure: MTA Stations.</span><br>${srcLinks(['mta-gtfs', 'mta-stations'])}${MAPPED[s.id] ? `<br><button class="btn pri" data-open="${esc(MAPPED[s.id])}">Go down →</button>` : ''}`);
   }
   function refLinks(refs) {
     return refs.map(r => SRC[r.id] ? `<a href="${esc(SRC[r.id].url)}" target="_blank" rel="noopener">${esc(SRC[r.id].t)}</a>`

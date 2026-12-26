@@ -2,9 +2,9 @@
 import { esc, classLabel } from '../core/html.js';
 const $ = id => document.getElementById(id);
 const HINT = {
-  axon: 'Drag to move · scroll to zoom · click anything to read it · double-click to zoom to it',
-  section: 'A cut through the ground. Drag sideways to travel along it · switch the cut line above',
-  plan: 'One level from above. Pick a level on the depth strip',
+  axon: 'Drag to move · right-drag to turn · scroll to zoom · click anything to read it · Page Up and Down change level',
+  section: 'A cut through the ground. Drag the red line on the key plan, or press [ and ], to move it through the station',
+  plan: 'One level from above. Pick a level on the left · Page Up and Down step between them',
   walk: 'WASD or arrows to walk · Shift runs · click a floor to go there · Shift-click a found place to jump',
 };
 
@@ -12,11 +12,12 @@ const HINT = {
 const TOUCH = matchMedia('(pointer:coarse)').matches;
 const HINT_TOUCH = {
   axon: 'Drag to move · pinch to zoom · two fingers to turn · tap anything to read it',
-  section: 'Drag sideways to travel along the cut · pick another cut line below',
-  plan: 'One level from above · pinch to zoom · tap a level on the strip',
+  section: 'Drag sideways to travel along the cut · hold ◂ ▸ to move it',
+  plan: 'One level from above · pinch to zoom · pick a level on the left',
   walk: 'Tap a floor to walk there',
 };
-export function createStationUI(fx, { refLinks, onView, onPick }) {
+export function createStationUI({ refLinks, onView, onPick }) {
+  let fx = null;
   const views = $('views');
   function showView(name) {
     hover(null);
@@ -28,12 +29,28 @@ export function createStationUI(fx, { refLinks, onView, onPick }) {
     onView?.(name);
   }
   views.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fx.setView(b.dataset.view); showView(b.dataset.view); });
-  // cut lines come from the station's data (streets that cross its boxes, or the layout's own list)
-  $('secbar').innerHTML = '<span>Cut along</span>' + fx.sections.map((c, i) => `<button data-axis="${esc(c.axis)}" data-at="${Number(c.at)}" aria-pressed="${i === 0}">${esc(c.name)}</button>`).join('');
+  // the station the controls act on. Cut lines come from its data (streets that cross its boxes, or the layout's own
+  // list); the arrows slide the cut through the ground between them
+  function bind(next) {
+    fx = next; close();
+    $('secbar').innerHTML = '<button data-slide="-1" aria-label="Move the cut back" title="Move the cut back ([)">◂</button>' + fx.sections.map(c => `<button data-axis="${esc(c.axis)}" data-at="${Number(c.at)}">${esc(c.name)}</button>`).join('') + '<button data-slide="1" aria-label="Move the cut forward" title="Move the cut forward (])">▸</button>';
+    syncSection();
+  }
+  // a cut line lights up while the cut is on it
+  function syncSection() { $('secbar').querySelectorAll('button[data-axis]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.axis === fx.sec.axis && Math.abs(Number(b.dataset.at) - fx.sec.at) < 1))); }
+  let sliding = 0;
+  function slide(d) { if (fx.view !== 'section') return; fx.moveSection(fx.sec.at + d); syncSection(); }
+  // held down, an arrow keeps the cut moving
+  $('secbar').addEventListener('pointerdown', e => {
+    const b = e.target.closest('[data-slide]'); if (!b) return;
+    const d = Number(b.dataset.slide), t0 = performance.now(); let last = t0; slide(d * 4);
+    const go = t => { if (!sliding) return; if (t - t0 > 260) slide(d * Math.min(3, (t - last) * 0.05)); last = t; sliding = requestAnimationFrame(go); };
+    sliding = requestAnimationFrame(go);
+  });
+  for (const ev of ['pointerup', 'pointercancel', 'blur']) addEventListener(ev, () => { cancelAnimationFrame(sliding); sliding = 0; });
   $('secbar').addEventListener('click', e => {
     const b = e.target.closest('button[data-axis]'); if (!b) return;
-    $('secbar').querySelectorAll('button[data-axis]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    fx.setView('section', { axis: b.dataset.axis, at: Number(b.dataset.at) });
+    fx.setView('section', { axis: b.dataset.axis, at: Number(b.dataset.at) }); syncSection();
   });
 
   // detail panel
@@ -68,14 +85,14 @@ export function createStationUI(fx, { refLinks, onView, onPick }) {
         const r = d.room.rect, longU = r[2] - r[0] > r[3] - r[1];
         const axis = (a === 'secv') === longU ? 'u' : 'v';
         fx.sectionAt(d.room, axis); showView('section');
-        $('secbar').querySelectorAll('button[data-axis]').forEach(x => x.setAttribute('aria-pressed', 'false'));
+        syncSection();
       }
       if (a === 'plan') { fx.setView('plan'); fx.setLevel(d.room.z); showView('plan'); }
       close();
     });
   }
   // the callout takes the free spot nearest the pick: beside it, else slid up or down, clear of every control
-  const CONTROLS = '#top,#tools>*,#views,#secbar,#hud>*,#maps,#compass,#navc,#cut,#hint,#profile';
+  const CONTROLS = '#top>*,#tools>*,#views,#secbar,#hud>*,#maps,#compass,#navc,#cut,#hint,#profile';
   let rects = [], rectsAt = -1e9;
   function follow() {
     if (panel.hidden || !anchor || PHONE.matches) return;
@@ -101,7 +118,7 @@ export function createStationUI(fx, { refLinks, onView, onPick }) {
     panel.style.left = `${best.x}px`; panel.style.top = `${best.y}px`;
     panel.classList.toggle('tail-r', !best.right); panel.style.setProperty('--ty', `${clamp(p.y - best.y, 14, h - 14)}px`);
   }
-  function close() { panel.hidden = true; anchor = null; picked = null; onPick?.(null); fx.select(null); }
+  function close() { panel.hidden = true; anchor = null; picked = null; onPick?.(null); fx?.select(null); }
 
   // hover tooltip
   const tip = $('tip');
@@ -116,7 +133,7 @@ export function createStationUI(fx, { refLinks, onView, onPick }) {
   // onboarding: four short steps, once (v2: the cut slider)
   const STEPS = [
     ['views', 'Four drawings of one place', 'Axon to see it all, Section to cut through the ground, Plan for one level, Walk to go inside.'],
-    ['cut', 'Cut through the ground', 'Slide the cut down from the street to the deepest tunnel. It settles on each platform level.'],
+    ['cut', 'Every level', 'Press a level to open the ground there, or slide the handle to cut at any height.'],
     TOUCH ? ['stage', 'Tap anything', 'You’ll see what it is, how deep it is and where the data comes from. Pinch to zoom in on it.']
       : ['stage', 'Click anything', 'You’ll see what it is, how deep it is and where the data comes from. Double-click to zoom to it.'],
     ['t-truth', 'How do we know?', 'Colour every part by where it comes from: a public record, a rule, our guess or atmosphere. Pick a kind in its legend to find all of it.'],
@@ -158,5 +175,5 @@ export function createStationUI(fx, { refLinks, onView, onPick }) {
     };
     show();
   }
-  return { showView, open, close, follow, hover, onboard };
+  return { bind, slide, syncSection, showView, open, close, follow, hover, onboard };
 }

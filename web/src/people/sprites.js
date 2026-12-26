@@ -81,3 +81,5 @@ export function updatePeople(camera, pxPerFt, dpr) {
     s.material.rotation = g.rotation.z; // bump wobble
   }
 }
+// a station leaves the page: its people go with it
+export function forget(gone) { for (let i = people.length - 1; i >= 0; i--) if (gone.has(people[i])) people.splice(i, 1); }

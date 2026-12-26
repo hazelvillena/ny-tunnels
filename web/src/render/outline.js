@@ -29,7 +29,7 @@ const ID_FRAG = `uniform float uId;
     if (n.z < 0.0) o = (1.0 - abs(o.yx)) * vec2(o.x >= 0.0 ? 1.0 : -1.0, o.y >= 0.0 ? 1.0 : -1.0);
     gl_FragColor = vec4(mod(uId, 256.0) / 255.0, floor(uId / 256.0) / 255.0, o * 0.5 + 0.5);
   }`;
-const EDGE_FRAG = `uniform sampler2D tId, tDepth, tSel; uniform vec2 texel; uniform float w, step, detail, selW; uniform vec3 ink, accent, shade, sun; varying vec2 vUv;
+const EDGE_FRAG = `uniform sampler2D tId, tDepth, tSel; uniform vec2 texel; uniform float w, step, detail, selW, weight; uniform vec3 ink, accent, shade, sun; varying vec2 vUv;
   uniform sampler2D tSun; uniform mat4 toSun; uniform vec2 sunTexel, pin; uniform float sunBias, handScale, hand;
   ${NOISE}
   vec2 idOf(vec4 c) { return c.rg; }
@@ -73,7 +73,7 @@ const EDGE_FRAG = `uniform sampler2D tId, tDepth, tSel; uniform vec2 texel; unif
       if (!alike(c, q) && alike(c, texture2D(tId, uv + dir * texel * (wt + 1.0)))) continue;
       bool bgC = c == vec4(0.0), bgQ = q == vec4(0.0);
       if (bgC && bgQ) continue;
-      if (bgC != bgQ || distance(idOf(c), idOf(q)) > 0.001) { outline = max(outline, bgQ || bgC ? 1.0 : 0.9); continue; }
+      if (bgC != bgQ || distance(idOf(c), idOf(q)) > 0.001) { outline = max(outline, bgQ || bgC ? mix(bgC ? 0.12 : 0.7, 1.0, weight) : mix(0.3, 0.9, weight)); continue; }
       if (dot(nOf(c), nOf(q)) < 0.94) crease = 1.0;
       if (abs(dq + dq2 - 2.0 * d) > step) fold = 1.0;
     }
@@ -96,7 +96,7 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
   const rt = new THREE.WebGLRenderTarget(2, 2, { depthTexture: new THREE.DepthTexture(2, 2, THREE.FloatType), magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter });
   const idMat = new THREE.ShaderMaterial({ uniforms: { uId: { value: 0 } }, vertexShader: ID_VERT, fragmentShader: ID_FRAG, clipping: true, side: THREE.DoubleSide });
   const edgeMat = new THREE.ShaderMaterial({
-    uniforms: { tId: { value: rt.texture }, tDepth: { value: rt.depthTexture }, tSel: { value: selRT.texture }, tSun: { value: light.rt.depthTexture }, toSun: { value: new THREE.Matrix4() }, sunTexel: { value: new THREE.Vector2(1 / light.rt.width, 1 / light.rt.height) }, sunBias: { value: 0 }, sun: { value: new THREE.Vector3() }, shade: { value: new THREE.Color(shade) }, pin: { value: new THREE.Vector2() }, handScale: { value: 60 }, hand: { value: 1 }, texel: { value: new THREE.Vector2() }, w: { value: 1 }, step: { value: 1e-5 }, detail: { value: 1 }, selW: { value: 0 }, ink: { value: new THREE.Color(ink) }, accent: { value: new THREE.Color(accent) } },
+    uniforms: { tId: { value: rt.texture }, tDepth: { value: rt.depthTexture }, tSel: { value: selRT.texture }, tSun: { value: light.rt.depthTexture }, toSun: { value: new THREE.Matrix4() }, sunTexel: { value: new THREE.Vector2(1 / light.rt.width, 1 / light.rt.height) }, sunBias: { value: 0 }, sun: { value: new THREE.Vector3() }, shade: { value: new THREE.Color(shade) }, pin: { value: new THREE.Vector2() }, handScale: { value: 60 }, hand: { value: 1 }, texel: { value: new THREE.Vector2() }, w: { value: 1 }, step: { value: 1e-5 }, weight: { value: 1 }, detail: { value: 1 }, selW: { value: 0 }, ink: { value: new THREE.Color(ink) }, accent: { value: new THREE.Color(accent) } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: EDGE_FRAG, transparent: true, depthTest: false, depthWrite: false,
   });
@@ -143,6 +143,7 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
     select(object, instance = null) { sel = object ? { object, instance } : null; },
     // draws edges for everything on `layer` straight onto the canvas
     render(scene, camera, layer = 1, pxPerFt = 2, target = new THREE.Vector3(), origin = target) {
+      edgeMat.uniforms.weight.value = THREE.MathUtils.smoothstep(pxPerFt, 0.35, 1.3); // far out a track is a few pixels wide: the pen lightens so its colour stays
       edgeMat.uniforms.detail.value = THREE.MathUtils.smoothstep(pxPerFt, 0.7, 1.6);
       renderer.getDrawingBufferSize(size);
       if (rt.width !== size.x || rt.height !== size.y) rt.setSize(size.x, size.y);

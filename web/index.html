@@ -20,11 +20,15 @@
   <div id="brand">NY Tunnels</div>
   <div class="row" role="tablist" aria-label="Sheets">
     <button data-mode="map" aria-pressed="true">Map</button>
-    <button data-mode="network" aria-pressed="false">Network</button>
     <button data-mode="station" aria-pressed="false">Station</button>
     <button data-mode="ride" aria-pressed="false">Ride</button>
     <button data-mode="trains" aria-pressed="false">Trains</button>
     <button data-mode="sources" aria-pressed="false">Sources</button>
+  </div>
+  <div id="find" role="search">
+    <input id="find-q" type="text" placeholder="Find a station" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="find-list" aria-label="Find a station">
+    <button id="near" aria-pressed="false" title="Show where I am. Your position stays in this page."><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="5.5"/><circle cx="10" cy="10" r="1.6"/><path d="M10 1V4.5M10 15.5V19M1 10H4.5M15.5 10H19"/></svg><span>Near me</span></button>
+    <ul id="find-list" role="listbox" class="panel" hidden></ul>
   </div>
 </div>
 <div id="tools">
@@ -57,21 +61,17 @@
 <aside id="detail" class="panel" hidden aria-live="polite"></aside>
 <div id="tip" hidden></div>
 <div id="coach" hidden role="dialog" aria-label="Quick tour"></div>
-<div id="intro" class="panel" hidden role="dialog" aria-label="Welcome"><h1>The subway, at true depth</h1><p>An inked, isometric drawing of what's under New York, built from public records. Every line says whether it's sourced or estimated.</p><div class="acts"><button class="pri" id="intro-go">Open the Fulton St complex</button><button id="intro-map">Look at the whole map</button></div></div>
+<div id="intro" class="panel" hidden role="note"><button class="x" id="intro-x" aria-label="Close">×</button><h1>The subway, at true depth</h1><p>Drawn in ink from public records. Wander down through the levels, or follow a line to the next station.</p></div>
 <div id="navc" class="col" role="group" aria-label="View controls"><button id="n-in" title="Zoom in (+)" aria-label="Zoom in">+</button><button id="n-out" title="Zoom out (−)" aria-label="Zoom out">−</button><button id="n-rl" class="rot" title="Turn left 90° (Q)" aria-label="Turn left">⟲</button><button id="n-rr" class="rot" title="Turn right 90° (R)" aria-label="Turn right">⟳</button><button id="n-fit" title="Fit the drawing (F)" aria-label="Fit the drawing">⤢</button></div>
-<div id="cut" class="panel" hidden>
-  <label for="cut-r">Cut</label>
-  <input id="cut-r" type="range" min="0" max="80" step="1" value="0" aria-label="Cut the drawing at a height below the street">
-  <output id="cut-v" for="cut-r">street</output>
-</div>
+<div id="cut" class="panel" role="group" aria-label="Levels" hidden></div>
 <div id="hud" hidden>
   <div id="where" class="panel"></div>
   <div id="live" class="panel" hidden role="status"></div>
-  <div id="maps" class="panel"><svg id="strip" width="142" height="270" role="img" aria-label="Depth of every platform level and where you are"></svg><canvas id="minimap" width="220" height="150" aria-label="Plan of the complex"></canvas></div>
+  <div id="maps" class="panel"></div>
 </div>
 <div id="toast" class="panel" hidden></div>
 <div id="help" class="panel" hidden><button id="help-x" class="x" aria-label="Close">×</button><b>Keys</b>
-  <dl><dt>W A S D / arrows</dt><dd>Walk</dd><dt>Shift</dt><dd>Run</dd><dt>Click a floor</dt><dd>Walk there</dd><dt>Shift-click</dt><dd>Source card</dd><dt>Q / R</dt><dd>Rotate view</dd><dt>+ / −</dt><dd>Zoom</dd><dt>F</dt><dd>Find me</dd><dt>C</dt><dd>Shoulder-check</dd><dt>Y / X</dt><dd>Yell / toss trash</dd><dt>T / L</dt><dd>How we know / labels</dd><dt>M</dt><dd>City map</dd></dl></div>
+  <dl><dt>W A S D / arrows</dt><dd>Walk</dd><dt>Shift</dt><dd>Run</dd><dt>Click a floor</dt><dd>Walk there</dd><dt>Shift-click</dt><dd>Source card</dd><dt>/</dt><dd>Find a station</dd><dt>Page Up / Down</dt><dd>Level above or below</dd><dt>[ / ]</dt><dd>Move the section cut</dd><dt>Q / R</dt><dd>Rotate view</dd><dt>+ / −</dt><dd>Zoom</dd><dt>F</dt><dd>Find me</dd><dt>C</dt><dd>Shoulder-check</dd><dt>Y / X</dt><dd>Yell / toss trash</dd><dt>T / L</dt><dd>How we know / labels</dd><dt>M</dt><dd>City map</dd></dl></div>
 <div id="title" class="panel"></div>
 <div id="profile" class="panel"><div class="read" id="readout"></div><svg id="psvg" role="img" aria-label="Depth profile of the line"></svg></div>
 <div id="compass" class="panel">
