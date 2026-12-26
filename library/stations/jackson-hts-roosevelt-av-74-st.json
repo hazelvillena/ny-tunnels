@@ -1,0 +1,30 @@
+{
+ "complex": "616",
+ "name": "Jackson Hts-Roosevelt Av/74 St",
+ "src_default": "wp-jackson-hts-roosevelt-av-74-st",
+ "stations": {
+  "454": {
+   "routes": [
+    "7"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Elevated; the expresses pass on the middle track"
+   ]
+  },
+  "267": {
+   "routes": [
+    "E",
+    "F",
+    "M",
+    "R"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "Two narrow islands under a full-length mezzanine"
+   ]
+  }
+ }
+}

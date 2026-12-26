@@ -146,7 +146,7 @@ def build(cid, system_path, out_path):
             spec["stops"][k] = {"stop": ln["stop"], "u": round(u), "v": round(v), "z_est": s["z"]}
     # trains per route from the library (R-train): class, car count, body
     for k, ln in lay["lines"].items():
-        ln["consist"] = [{"route": rt, **library.consist(lib, rt)} for rt in ln.get("routes", []) if rt in lib["cars"]["routes"]]
+        ln["consist"] = [{"route": rt, **library.consist(lib, k)} for rt in ln.get("routes", []) for k in [library.car_key(rt, ln.get("stop"))] if k in lib["cars"]["routes"]]
     # a track is derived where it follows its routes' GTFS shapes, else estimated (pipeline/rules.py)
     shapes = {r["name"]: [[to_uv(x, y) for x, y, _ in ln] for ln in r["lines"]] for r in system["routes"]}
     for t in spec["tracks"]:
@@ -213,7 +213,7 @@ def build(cid, system_path, out_path):
     errs = validate(spec)
     if errs:
         raise SystemExit("\n".join(errs))
-    st = os.path.join(library.ROOT, "stations", f"{cid}.json")
+    st = os.path.join(library.ROOT, "stations", f"{lay['hub']['id'] if 'hub' in lay else cid}.json")
     spec["amenities"] = amenities({k: ln.get("stop") for k, ln in lay["lines"].items()})
     spec["people"] = people(lib, {s["stop"] for s in spec["stops"].values()})
     spec["lint"] = lay.get("lint", []) + (library.lint(lib, lay, json.load(open(st))) if os.path.exists(st) else []) + \
@@ -231,7 +231,7 @@ def build(cid, system_path, out_path):
     # a rebuilt complex keeps its place: the first in the registry is the one the app opens on
     entry = {"id": spec["id"], "name": spec["name"], "short": lay.get("view", {}).get("short", spec["name"]),
              "file": os.path.basename(out_path), "anchor_stop": lay["anchor_stop"], "built": spec["built"],
-             **({"template": lay["template"]} if "template" in lay else {}),
+             **{k: lay[k] for k in ("template", "hub") if k in lay},
              "stops": [s["stop"] for s in spec["stops"].values()]}
     ix["complexes"] = register(ix["complexes"], entry)
     json.dump(ix, open(ix_path, "w"), indent=1)

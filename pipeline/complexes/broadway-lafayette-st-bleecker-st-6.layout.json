@@ -1,0 +1,555 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 619 (side); edit by hand only to art-direct",
+ "template": "side",
+ "id": "broadway-lafayette-st-bleecker-st-6",
+ "name": "Bleecker St",
+ "blurb": "6 · Lexington Av line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "637",
+ "bearing_deg": 29.4,
+ "hub": {
+  "id": "broadway-lafayette-st-bleecker-st",
+  "name": "Broadway-Lafayette St/Bleecker St"
+ },
+ "frame_note": "v runs along the track (bearing 29.4). Origin: GTFS stop 637. Feet.",
+ "streets": [],
+ "lines": {
+  "6": {
+   "name": "6",
+   "routes": [
+    "6"
+   ],
+   "stop": "637",
+   "street": "Bleecker St",
+   "station": "Bleecker St",
+   "layout": "4 tracks, side platforms",
+   "color": "#009952",
+   "mrn": "408",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "6-box",
+   "line": "6",
+   "rect": [
+    -52.0,
+    -382.0,
+    33.0,
+    114.0
+   ],
+   "floor": -33.4,
+   "ceil": -15.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -252.0,
+    -582.0,
+    233.0,
+    314.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "6-p0",
+   "name": "6 platform 1",
+   "line": "6",
+   "kind": "platform",
+   "rect": [
+    -52.0,
+    -374.5,
+    -35.0,
+    111.5
+   ],
+   "z": -28.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "6-p1",
+   "name": "6 platform 2",
+   "line": "6",
+   "kind": "platform",
+   "rect": [
+    15.5,
+    -382.0,
+    33.0,
+    114.0
+   ],
+   "z": -28.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "6-mzs",
+   "name": "South mezzanine",
+   "line": "6",
+   "kind": "mezzanine",
+   "rect": [
+    -52.0,
+    -349.5,
+    33.0,
+    -313.5
+   ],
+   "z": -15.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -331.5,
+     "from": -51.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 9 turnstiles at this station; drawn 5 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       5
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "6-mzs-st0",
+   "name": "Stair down to 6 platform 1",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    -46.5,
+    -313.5,
+    -40.5,
+    -287.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -15.0,
+    "z1": -28.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "6-mzs-st1",
+   "name": "Stair down to 6 platform 2",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    21.0,
+    -313.5,
+    27.0,
+    -287.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -15.0,
+    "z1": -28.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    33.0,
+    -349.5,
+    63.0,
+    -343.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -15.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    33.0,
+    -337.5,
+    63.0,
+    -331.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -15.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "6-mzn",
+   "name": "North mezzanine",
+   "line": "6",
+   "kind": "mezzanine",
+   "rect": [
+    -52.0,
+    -20.0,
+    33.0,
+    16.0
+   ],
+   "z": -15.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -2.0,
+     "from": -51.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 9 turnstiles at this station; drawn 4 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       4
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "6-mzn-st0",
+   "name": "Stair down to 6 platform 1",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    -46.5,
+    -46.0,
+    -40.5,
+    -20.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -28.0,
+    "z1": -15.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "6-mzn-st1",
+   "name": "Stair down to 6 platform 2",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    21.0,
+    -46.0,
+    27.0,
+    -20.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -28.0,
+    "z1": -15.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    33.0,
+    -2.0,
+    63.0,
+    4.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -15.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e5",
+   "name": "Street stair 6",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    -82.0,
+    -2.0,
+    -52.0,
+    4.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -15.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 5
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    33.0,
+    5.0,
+    63.0,
+    11.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -15.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "e4",
+   "name": "Street stair 5",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    -82.0,
+    10.0,
+    -52.0,
+    16.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -15.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 4
+  },
+  {
+   "id": "6-to-bdfm",
+   "name": "Transfer to the B D F M",
+   "line": "6",
+   "kind": "passage",
+   "rect": [
+    -60.0,
+    -327.5,
+    -52.0,
+    -317.5
+   ],
+   "z": -15.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "transfer": "broadway-lafayette-st-bleecker-st-bdfm"
+  }
+ ],
+ "tracks": [
+  {
+   "id": "6-t0",
+   "line": "6",
+   "axis": "v",
+   "at": -29.0,
+   "range": [
+    -374.5,
+    111.5
+   ],
+   "rail": -31.65,
+   "dir": 1
+  },
+  {
+   "id": "6-t1",
+   "line": "6",
+   "axis": "v",
+   "at": -16.0,
+   "range": [
+    -374.5,
+    111.5
+   ],
+   "rail": -31.65,
+   "dir": 0,
+   "express": [
+    "4",
+    "5"
+   ],
+   "through": true
+  },
+  {
+   "id": "6-t2",
+   "line": "6",
+   "axis": "v",
+   "at": -3.5,
+   "range": [
+    -382.0,
+    114.0
+   ],
+   "rail": -31.65,
+   "dir": 0,
+   "express": [
+    "4",
+    "5"
+   ],
+   "through": true
+  },
+  {
+   "id": "6-t3",
+   "line": "6",
+   "axis": "v",
+   "at": 9.5,
+   "range": [
+    -382.0,
+    114.0
+   ],
+   "rail": -31.65,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.7249151,
+    -73.9952877
+   ],
+   [
+    "Easement - Street",
+    40.725195,
+    -73.9948982
+   ],
+   [
+    "Stair",
+    40.7257192,
+    -73.9945921
+   ],
+   [
+    "Stair",
+    40.7257567,
+    -73.9943374
+   ],
+   [
+    "Stair",
+    40.7258499,
+    -73.9942979
+   ],
+   [
+    "Stair",
+    40.7259506,
+    -73.9948122
+   ],
+   [
+    "Stair",
+    40.726046,
+    -73.9947451
+   ]
+  ]
+ },
+ "view": {
+  "short": "Bleecker St 6"
+ },
+ "lint": [
+  "entrance 7: no room left for its stair at the north mezzanine; not drawn"
+ ]
+}

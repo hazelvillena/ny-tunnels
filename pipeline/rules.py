@@ -171,6 +171,43 @@ if __name__ == "__main__":
         print(f"  {sid:5} {z:+7.1f}  {note}")
 
 
+UNDER = 20.0   # ft: platform to platform where one line passes under another (box roof, slab, trackbed and car floor)
+BETWEEN = 34.0 # and where one lies along the other, with a mezzanine between them (W 4 St)
+MEZZ = 28.0    # ft: a platform with a mezzanine over it lies at least this deep (9 ft of headroom each, slabs, and cover)
+
+
+def settle(stations, complexes, share):
+    """Depths nobody has published, made to fit together. A platform whose elevator records name a mezzanine over it lies
+    deep enough for one; and where two lines of a complex cross, the one OpenStreetMap maps lower passes under the other.
+    Only a depth that is the default for its kind of line moves; it becomes an estimate, with the reason in its note."""
+    from shapely.geometry import Polygon
+    by, soft = {s["id"]: s for s in stations}, {s["id"] for s in stations if s["depth_src"] == "default"}
+    def move(s, z, why):
+        s.update(z=round(z, 1), depth_src="estimated", depth_note=(s["depth_note"] + "; " if s["depth_note"] else "") + why)
+    for cx in complexes:
+        ids = {s["station_mrn"]: s["gtfs_stop_id"] for s in cx["stops"]}
+        for e in cx.get("equipment", []):
+            s = by.get(ids.get(e.get("station_mrn")))
+            if s and s["id"] in soft and -MEZZ < s["z"] < 0 and e.get("links") == ["mezzanine_1", "platform"]:
+                move(s, -MEZZ, f"deep enough for the mezzanine {e['code']} serves")
+        if len(cx["stops"]) < 2:
+            continue
+        parts = []
+        for sid, (outlines, _) in share(cx, by).items():
+            if outlines and by[sid]["z"] < 0:
+                parts.append((max(-float(p.get("level", "0")) for p in outlines), sid, [Polygon(p["pts"]).buffer(8) for p in outlines]))
+        parts.sort(key=lambda p: p[0])
+        for i, (lb, b, gb) in enumerate(parts):
+            for la, a, ga in parts[:i]:
+                gap = BETWEEN if math.dist((by[a]["x"], by[a]["y"]), (by[b]["x"], by[b]["y"])) < 5 else UNDER
+                if la == lb or not any(x.intersects(y) for x in ga for y in gb) or by[a]["z"] - by[b]["z"] >= gap:
+                    continue
+                if b in soft:
+                    move(by[b], by[a]["z"] - gap, f"passes under {by[a]['line']}")
+                elif a in soft:
+                    move(by[a], min(-15.0, by[b]["z"] + gap), f"passes over {by[b]['line']}")
+
+
 def station_rows(raw):
     """MTA Subway Stations, one dict per stop, keyed as the data.ny.gov API names them ("GTFS Stop ID" or gtfs_stop_id)."""
     import csv

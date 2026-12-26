@@ -1,0 +1,55 @@
+// One drawn station on the board (its spec, walk mesh, drawing and the real tracks on from it), and a hub: a transfer
+// complex, one such station per stop, each in its own frame at its true bearing, joined by the passages between them
+// (data/complexes/hub-<id>.json, pipeline/hub.py). The open station leads; the others stand round it.
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { buildNav } from '../nav/navmesh.js';
+import { buildComplex, Part } from './build.js';
+import { approaches, approachParts, localTo, sweep, rect } from './approach.js';
+import { solidMat } from '../kit/geom.js';
+import { P } from '../ink.js';
+
+const FAR = 1e6, SILL = 3.5, WALL = 0.8; // ft: a passage is drawn cut at the sill, like every wall that faces you
+
+// which station draws each surveyed track: the first one it runs into; the open station (first) also draws the rest
+export function shareTracks(arounds) {
+  const owner = new Map();
+  arounds.forEach((a, i) => { for (const j of a?.joints || []) if (!owner.has(j.id)) owner.set(j.id, i); });
+  return arounds.map((a, i) => (a?.runs || []).filter(r => (owner.get(r.id) ?? 0) === i));
+}
+
+export function placeStations(specs, city) {
+  const arounds = specs.map(spec => city && approaches(spec, city)), runs = shareTracks(arounds);
+  return specs.map((spec, i) => {
+    const nav = buildNav(spec), cx = buildComplex(spec, nav), { root } = cx;
+    const el = spec.types.elevated && Object.values(spec.types.elevated)[0]?.dims;
+    if (city) for (const p of approachParts(runs[i], Part, { track: Object.values(spec.types.track)[0].dims, box: Object.values(spec.types.tunnel_box)[0].dims, el: el || { bent_spacing: 50, column_w: 1.5 } })) { cx.parts.tunnels.push(p); root.add(p.group); }
+    root.position.set(spec.frame.origin[0], 0, -spec.frame.origin[1]);
+    root.rotation.y = -spec.frame.bearing_deg * Math.PI / 180;
+    root.updateMatrixWorld(true);
+    // a train shows inside its box and tunnels only; an end that runs on down the real track is open
+    for (const t of cx.parts.trains) {
+      const { axis, path } = t.train.t, r0 = path?.[0] ? -FAR : t.train.t.range[0] - t.train.T[0], r1 = path?.[1] ? FAR : t.train.t.range[1] + t.train.T[1];
+      const planes = (axis === 'v' ? [new THREE.Plane(new THREE.Vector3(0, 0, -1), -r0), new THREE.Plane(new THREE.Vector3(0, 0, 1), r1)]
+        : [new THREE.Plane(new THREE.Vector3(1, 0, 0), -r0), new THREE.Plane(new THREE.Vector3(-1, 0, 0), r1)]).map(pl => pl.applyMatrix4(root.matrixWorld));
+      t.group.traverse(o => { o.userData.planes = planes; });
+    }
+    const S = { spec, nav, cx, root };
+    root.traverse(o => { o.userData.station = S; });
+    return S;
+  });
+}
+
+// the transfer passages, in the open station's frame: a floor between two low tiled walls, along the drawn route
+export function passages(hub, spec, nameOf) {
+  const local = localTo(spec);
+  return hub.links.map(({ a, b, w, pts }) => {
+    const part = new Part(`transfer-${a}-${b}`, { t: 'Transfer passage', cls: 'estimated', refs: [], facts: [['Joins', `${nameOf(a)} and ${nameOf(b)}`]],
+      s: 'You can change trains here without paying again (MTA station complexes). The way it runs is our guess: no public plan gives it.' });
+    const run = pts.map(local), h = w / 2, mesh = (gs, lod) => { const m = new THREE.Mesh(mergeGeometries(gs), solidMat()); m.userData.kit = true; if (lod) m.userData.lod = lod; part.mesh(m, 'ink'); };
+    mesh([sweep(run, rect(-h, h, -1, 0), P.floor)]);
+    mesh([[-h - WALL, -h], [h, h + WALL]].map(([x0, x1]) => sweep(run, rect(x0, x1, -1, SILL), P.tile)), 0.6);
+    part.finish(); part.z = Math.min(...run.map(p => p[2]));
+    return part;
+  });
+}

@@ -1,0 +1,371 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 616 (side, elevated); edit by hand only to art-direct",
+ "template": "side, elevated",
+ "id": "jackson-hts-roosevelt-av-74-st-7",
+ "name": "74 St-Broadway",
+ "blurb": "7 · Flushing line, elevated. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "710",
+ "bearing_deg": 82.1,
+ "hub": {
+  "id": "jackson-hts-roosevelt-av-74-st",
+  "name": "Jackson Hts-Roosevelt Av/74 St"
+ },
+ "frame_note": "v runs along the track (bearing 82.1). Origin: GTFS stop 710. Feet.",
+ "streets": [],
+ "lines": {
+  "7": {
+   "name": "7",
+   "routes": [
+    "7"
+   ],
+   "stop": "710",
+   "street": "74 St-Broadway",
+   "station": "74 St-Broadway",
+   "layout": "3 tracks, side platforms, elevated",
+   "color": "#9A38A1",
+   "mrn": "454",
+   "structure": "elevated"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "7-box",
+   "line": "7",
+   "rect": [
+    -58.0,
+    -288.0,
+    48.0,
+    287.5
+   ],
+   "floor": 24.6,
+   "ceil": 41.0,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -258.0,
+    -488.0,
+    248.0,
+    487.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "7-p0",
+   "name": "7 platform 1",
+   "line": "7",
+   "kind": "platform",
+   "rect": [
+    -58.0,
+    -287.5,
+    -21.5,
+    287.5
+   ],
+   "z": 30.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "7-p1",
+   "name": "7 platform 2",
+   "line": "7",
+   "kind": "platform",
+   "rect": [
+    16.5,
+    -288.0,
+    48.0,
+    286.0
+   ],
+   "z": 30.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "7-mz",
+   "name": "Mezzanine",
+   "line": "7",
+   "kind": "mezzanine",
+   "rect": [
+    -58.0,
+    79.0,
+    48.0,
+    115.0
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 97.0,
+     "from": -57.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       3
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "7-mz-st0",
+   "name": "Stair up to 7 platform 1",
+   "line": "7",
+   "kind": "stair",
+   "rect": [
+    -43.0,
+    48.0,
+    -37.0,
+    79.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "7-mz-st1",
+   "name": "Stair up to 7 platform 2",
+   "line": "7",
+   "kind": "stair",
+   "rect": [
+    29.0,
+    48.0,
+    35.0,
+    79.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "7",
+   "kind": "stair",
+   "rect": [
+    -86.0,
+    97.0,
+    -58.0,
+    103.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "7",
+   "kind": "stair",
+   "rect": [
+    48.0,
+    109.0,
+    76.0,
+    115.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "7",
+   "kind": "stair",
+   "rect": [
+    48.0,
+    102.0,
+    76.0,
+    108.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "7-to-efmr",
+   "name": "Transfer to the E F M R",
+   "line": "7",
+   "kind": "passage",
+   "rect": [
+    -66.0,
+    83.0,
+    -58.0,
+    93.0
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "transfer": "jackson-hts-roosevelt-av-74-st-efmr"
+  }
+ ],
+ "tracks": [
+  {
+   "id": "7-t0",
+   "line": "7",
+   "axis": "v",
+   "at": -15.5,
+   "range": [
+    -287.5,
+    287.5
+   ],
+   "rail": 26.35,
+   "dir": 1
+  },
+  {
+   "id": "7-t1",
+   "line": "7",
+   "axis": "v",
+   "at": -2.5,
+   "range": [
+    -287.5,
+    287.5
+   ],
+   "rail": 26.35,
+   "dir": 0,
+   "express": [
+    "E",
+    "F",
+    "M",
+    "R"
+   ],
+   "through": true
+  },
+  {
+   "id": "7-t2",
+   "line": "7",
+   "axis": "v",
+   "at": 10.5,
+   "range": [
+    -288.0,
+    286.0
+   ],
+   "rail": 26.35,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.7471163,
+    -73.8914148
+   ],
+   [
+    "Station House",
+    40.7466852,
+    -73.8907723
+   ],
+   [
+    "Station House",
+    40.746814,
+    -73.8909408
+   ]
+  ]
+ },
+ "view": {
+  "short": "74 St-Broadway 7"
+ }
+}

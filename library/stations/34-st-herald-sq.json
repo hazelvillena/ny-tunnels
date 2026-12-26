@@ -1,0 +1,33 @@
+{
+ "complex": "607",
+ "name": "34 St-Herald Sq",
+ "src_default": "wp-34-st-herald-sq",
+ "stations": {
+  "12": {
+   "routes": [
+    "N",
+    "Q",
+    "R",
+    "W"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "Two islands, cross-platform interchange"
+   ]
+  },
+  "227": {
+   "routes": [
+    "B",
+    "D",
+    "F",
+    "M"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "Two islands, cross-platform interchange"
+   ]
+  }
+ }
+}

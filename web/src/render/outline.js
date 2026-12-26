@@ -54,9 +54,7 @@ const EDGE_FRAG = `uniform sampler2D tId, tDepth, tSel; uniform vec2 texel; unif
     return 0.0;
   }
   void main() {
-    if (selRing() > 0.0) { gl_FragColor = vec4(accent, 1.0);
-    #include <colorspace_fragment>
-    return; }
+    if (selRing() > 0.0) { gl_FragColor = vec4(accent, 1.0); return; }
     vec2 at = (vUv / texel - pin) / handScale;
     vec2 uv = vUv + (vec2(vnoise(at), vnoise(at + 71.0)) - 0.5) * hand * texel;
     float wt = w * (1.0 + 0.45 * hand * (vnoise(at * 1.4 + 9.0) - 0.4));
@@ -83,9 +81,44 @@ const EDGE_FRAG = `uniform sampler2D tId, tDepth, tSel; uniform vec2 texel; unif
     float sh = here == vec4(0.0) ? 0.0 : 0.62 * shadowed(texture2D(tDepth, vUv).r, nOf(here));
     float cover = a + sh * (1.0 - a); // ink over shadow
     if (cover <= 0.0) discard;
-    gl_FragColor = vec4((ink * a + shade * sh * (1.0 - a)) / cover, cover);
+    gl_FragColor = vec4(ink * a + shade * sh * (1.0 - a), cover);
+  }`;
+// the ink is found per pixel, so on its own every slanted line would climb in steps. This pass lays it on the sheet with
+// its edges smoothed: along each edge it finds how far off the next step is, and slides the ink that part of a pixel.
+// Method: T. Lottes, FXAA 3.11, run on the ink's coverage alone, so the colours and the pixel people stay crisp.
+const SMOOTH_FRAG = `uniform sampler2D tInk; uniform vec2 texel; varying vec2 vUv;
+  float A(vec2 p) { return texture2D(tInk, p).a; }
+  void main() {
+    vec2 uv = vUv; float m = A(uv), n = A(uv + vec2(0, texel.y)), s = A(uv - vec2(0, texel.y)), e = A(uv + vec2(texel.x, 0)), w = A(uv - vec2(texel.x, 0));
+    float lo = min(m, min(min(n, s), min(e, w))), hi = max(m, max(max(n, s), max(e, w))), range = hi - lo;
+    if (range > 0.06) {
+      float ne = A(uv + texel), sw = A(uv - texel), nw = A(uv + vec2(-texel.x, texel.y)), se = A(uv + vec2(texel.x, -texel.y));
+      bool flat_ = abs(nw + sw - 2.0 * w) + 2.0 * abs(n + s - 2.0 * m) + abs(ne + se - 2.0 * e) >= abs(nw + ne - 2.0 * n) + 2.0 * abs(w + e - 2.0 * m) + abs(sw + se - 2.0 * s);
+      float up = flat_ ? n : e, dn = flat_ ? s : w, len = flat_ ? texel.y : texel.x; bool steepUp = abs(up - m) >= abs(dn - m);
+      float grad = 0.25 * max(abs(up - m), abs(dn - m)), mid = 0.5 * ((steepUp ? up : dn) + m); if (!steepUp) len = -len;
+      vec2 on = uv + (flat_ ? vec2(0, len * 0.5) : vec2(len * 0.5, 0)), go = flat_ ? vec2(texel.x, 0) : vec2(0, texel.y), a = on, b = on;
+      float da = 0.0, db = 0.0; bool ea = false, eb = false;
+      for (int i = 0; i < 14; i++) {
+        float k = i < 5 ? 1.0 : i < 10 ? 2.0 : 4.0;
+        if (!ea) { a -= go * k; da = A(a) - mid; ea = abs(da) >= grad; }
+        if (!eb) { b += go * k; db = A(b) - mid; eb = abs(db) >= grad; }
+        if (ea && eb) break;
+      }
+      float la = flat_ ? uv.x - a.x : uv.y - a.y, lb = flat_ ? b.x - uv.x : b.y - uv.y; bool nearA = la < lb;
+      float edge = ((nearA ? da : db) < 0.0) != (m - mid < 0.0) ? 0.5 - min(la, lb) / (la + lb) : 0.0;
+      float sub = clamp(abs((2.0 * (n + s + e + w) + ne + nw + se + sw) / 12.0 - m) / range, 0.0, 1.0); sub = sub * sub * (3.0 - 2.0 * sub); sub *= sub * 0.5;
+      uv += (flat_ ? vec2(0, len) : vec2(len, 0)) * max(edge, sub);
+    }
+    gl_FragColor = texture2D(tInk, uv);
+  }`;
+// the smoothed ink, laid on the sheet at the screen's own size
+const LAY_FRAG = `uniform sampler2D tInk; varying vec2 vUv;
+  void main() {
+    vec4 c = texture2D(tInk, vUv); if (c.a <= 0.003) discard;
+    gl_FragColor = vec4(c.rgb / c.a, c.a);
     #include <colorspace_fragment>
   }`;
+const FINE = 2, BUDGET = 12e6; // the ink is found on a finer grid than the screen's, up to this many pixels
 
 export const PEOPLE_LAYER = 5; // pixel people (people/sprites.js) join the id pass on this layer
 
@@ -98,8 +131,11 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
   const edgeMat = new THREE.ShaderMaterial({
     uniforms: { tId: { value: rt.texture }, tDepth: { value: rt.depthTexture }, tSel: { value: selRT.texture }, tSun: { value: light.rt.depthTexture }, toSun: { value: new THREE.Matrix4() }, sunTexel: { value: new THREE.Vector2(1 / light.rt.width, 1 / light.rt.height) }, sunBias: { value: 0 }, sun: { value: new THREE.Vector3() }, shade: { value: new THREE.Color(shade) }, pin: { value: new THREE.Vector2() }, handScale: { value: 60 }, hand: { value: 1 }, texel: { value: new THREE.Vector2() }, w: { value: 1 }, step: { value: 1e-5 }, weight: { value: 1 }, detail: { value: 1 }, selW: { value: 0 }, ink: { value: new THREE.Color(ink) }, accent: { value: new THREE.Color(accent) } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-    fragmentShader: EDGE_FRAG, transparent: true, depthTest: false, depthWrite: false,
+    fragmentShader: EDGE_FRAG, blending: THREE.NoBlending, depthTest: false, depthWrite: false,
   });
+  const inkRT = new THREE.WebGLRenderTarget(2, 2, { depthBuffer: false }), softRT = inkRT.clone(), phone = matchMedia('(pointer:coarse)').matches;
+  const smoothMat = new THREE.ShaderMaterial({ uniforms: { tInk: { value: inkRT.texture }, texel: edgeMat.uniforms.texel }, vertexShader: edgeMat.vertexShader, fragmentShader: SMOOTH_FRAG, blending: THREE.NoBlending, depthTest: false, depthWrite: false });
+  const layMat = new THREE.ShaderMaterial({ uniforms: { tInk: { value: softRT.texture } }, vertexShader: edgeMat.vertexShader, fragmentShader: LAY_FRAG, transparent: true, depthTest: false, depthWrite: false });
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), edgeMat), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const size = new THREE.Vector2(), hidden = [], hooks = [], lightless = [], swapped = [], people = [];
   // each mesh draws its id through an id material with its own clip planes and depth offset, so the id pass sees
@@ -118,10 +154,10 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
 
   // the selected item alone, as a white mask (one instance of an instanced row), clipped like it is on screen
   const proxy = new THREE.Mesh(undefined, selMat), IM = new THREE.Matrix4();
-  function renderSel(camera) {
+  function renderSel(camera, dpr) {
     const o = sel?.object; let vis = !!o; for (let q = o; q && vis; q = q.parent) vis = q.visible;
     renderer.setRenderTarget(selRT); renderer.setClearColor(0x000000, 0); renderer.clear();
-    edgeMat.uniforms.selW.value = vis ? 3 * renderer.getPixelRatio() : 0;
+    edgeMat.uniforms.selW.value = vis ? 3 * dpr : 0;
     if (!vis) return;
     // a pixel person: its own white silhouette (people/sprites.js), still facing the camera
     if (o.isSprite && o.userData.occluder) {
@@ -146,8 +182,9 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
       edgeMat.uniforms.weight.value = THREE.MathUtils.smoothstep(pxPerFt, 0.35, 1.3); // far out a track is a few pixels wide: the pen lightens so its colour stays
       edgeMat.uniforms.detail.value = THREE.MathUtils.smoothstep(pxPerFt, 0.7, 1.6);
       renderer.getDrawingBufferSize(size);
-      if (rt.width !== size.x || rt.height !== size.y) rt.setSize(size.x, size.y);
-      const dpr = renderer.getPixelRatio();
+      const fine = phone ? 1 : THREE.MathUtils.clamp(Math.sqrt(BUDGET / (size.x * size.y)), 1, FINE), dpr = renderer.getPixelRatio() * fine;
+      size.multiplyScalar(fine).round();
+      if (rt.width !== size.x || rt.height !== size.y) { rt.setSize(size.x, size.y); inkRT.setSize(size.x, size.y); softRT.setSize(size.x, size.y); }
       edgeMat.uniforms.texel.value.set(1 / size.x, 1 / size.y);
       edgeMat.uniforms.w.value = Math.max(1, 0.7 * dpr);
       // a step of ~1.5 ft in depth reads as an edge
@@ -161,7 +198,7 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
       });
       const bg = scene.background; scene.background = null;
       if (rt.width !== selRT.width || rt.height !== selRT.height) selRT.setSize(rt.width, rt.height);
-      renderSel(camera);
+      renderSel(camera, dpr);
       renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera);
       // the same meshes, clipped the same way, seen from the light: a cut lets the light in
       light.aim(camera, target); light.cam.layers.mask = camera.layers.mask;
@@ -190,10 +227,13 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
         renderer.setRenderTarget(light.rt); renderer.render(scene, light.cam); renderer.setRenderTarget(rt); renderer.autoClear = auto0;
         for (const [o, m] of swapped) o.material = m; swapped.length = 0; people.length = 0;
       }
-      renderer.setRenderTarget(null); scene.background = bg; camera.layers.set(0);
+      scene.background = bg; camera.layers.set(0);
       for (const o of hidden) o.visible = true; hidden.length = 0;
       for (const [o, f] of hooks) o.onBeforeRender = f; hooks.length = 0;
-      const auto = renderer.autoClear; renderer.autoClear = false; renderer.render(quad, cam); renderer.autoClear = auto;
+      const auto = renderer.autoClear; renderer.autoClear = false;
+      quad.material = edgeMat; renderer.setRenderTarget(inkRT); renderer.clear(); renderer.render(quad, cam);
+      quad.material = smoothMat; renderer.setRenderTarget(softRT); renderer.clear(); renderer.render(quad, cam);
+      quad.material = layMat; renderer.setRenderTarget(null); renderer.render(quad, cam); renderer.autoClear = auto;
     },
   };
 }

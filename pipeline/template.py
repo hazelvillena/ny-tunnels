@@ -12,6 +12,8 @@ fare counts) and the car library. The template follows from the outlines:
     two outlines on one level       side platforms, the tracks between them: as many as the gap holds, and two
                                     express tracks where routes pass without stopping
       ... at an express stop        express: two islands, the express tracks between them, the locals outside
+    three on one level              local-express: a side platform for each local, an island between the expresses
+    two on each of two levels       stacked-side: locals over expresses
     two outlines on two levels      stacked: one level per direction, a track beside each platform
     structure Elevated / Viaduct    the same, on a deck over the street with a station house below it
 
@@ -23,9 +25,9 @@ elevated line) where there is cover for one; else a fare room beside the top pla
 by stairs either side of the landing. Routes that pass within NEAR without stopping get an express track (no train).
 Stair runs follow the builder's steps (library/circulation.json). Everything the data does not give is estimated
 and says so; pipeline/test_template.py checks each template against what Wikipedia says of a real station.
-A station with more than one stop, or more than two outlines, needs a hand layout (pipeline/complexes/fulton.*).
+A transfer complex is drafted one stop at a time, each at its own angle (pipeline/hub.py).
 """
-import json, math, os, sys
+import glob, json, math, os, re, sys
 import library, rules
 from build_complex import frame
 
@@ -42,16 +44,26 @@ MEZZ_UNDER = 16.0     # elevated: station house floor to platform
 MEZZ_MIN = 14.0       # cover a mezzanine needs (9 ft headroom, roof, 3 ft of ground), or the street clearance under it (elevated)
 MEZZ_DEPTH = 36.0     # mezzanine length along the tracks
 STAIR_W = 6.0
-ENTRY = ("Stair", "Station House")  # MTA entrance types a template draws; elevators and easements need a hand layout
+ENTRY = ("Stair", "Station House", "Easement - Street")  # MTA entrance types a template draws: an easement is a stair inside a building
 GROUP = 160.0         # entrances closer than this along the line share one landing and fare array
 HOUSE = 30.0          # a street-level station house: width round its entrance
 HOUSE_HEAD = 12.0
 FARE_W = 16.0         # a fare room beside a shallow platform
 LANDING = 4.0         # clear floor between a landing and the next stair
-DEEP = 60.0           # platforms deeper (or higher) than this are reached by escalators or elevators: a hand layout
+DEEP = 45.0           # platforms deeper than this hang their mezzanine under the street, not over the box, and ...
+SHALLOW = 18.0        # ... this far under it (Grand Central: ES255, 42 St to the main mezzanine)
+ESCALATE = 24.0       # a climb higher than this is an escalator
+INCLINE = 3 ** 0.5    # an escalator's run for its rise: 30 degrees
+ESC_FLAT = 6.0        # and the flat steps at its two ends, together
 FAR = 200.0           # an entrance further from the platforms than this is a passage or a misfiled record: not drawn
 NEAR = 60.0           # a route passing this close without stopping runs on an express track here
 WIDE = 40.0           # an outline wider than this across the tracks is mis-mapped (islands run 20 to 30 ft)
+SKEW = 3.0            # degrees between the GTFS bearing and the mapped platforms worth turning the drawing for
+SIDE_W = 12.0         # a side platform where only its track is known
+TAIL = 150.0          # track past the platforms shorter than this is the end of the line
+ISLAND_MIN = 8.0      # no island is narrower between its edges
+UNDERPASS = 14.0      # width of a passage under (or beside) the tracks
+WIDEST = 60.0         # but one platform alone may be a joined pair (the shuttle at Grand Central: 56 ft)
 ROUND = 0.5
 
 
@@ -63,13 +75,128 @@ def overlap(a, b):
     return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
 
 
-FACT_KIND = {"1 island": "island", "2 side": "side", "2 island": "express", "2 side, stacked": "stacked", "2 island, stacked": "stacked"}
+FACT_KIND = {"1 island": "island", "2 side": "side", "2 island": "express", "2 side, stacked": "stacked", "2 island, stacked": "stacked",
+             "1 island, 1 side": "island-side", "2 side, 1 island": "local-express", "4 side, stacked": "stacked-side"}
 
 
-def station_fact(lid, mrn):
-    """The sourced facts of this station (platform type, track count) from library/stations/<id>.json, if any."""
+def station_fact(lid, *keys):
+    """The sourced facts of this station (platform type, track count) from library/stations/<id>.json, if any: under its
+    MTA station id, or its GTFS stop where one id covers two (W 4 St)."""
     path = os.path.join(library.ROOT, "stations", f"{lid}.json")
-    return json.load(open(path))["stations"].get(str(mrn)) if os.path.exists(path) else None
+    got = json.load(open(path))["stations"] if os.path.exists(path) else {}
+    return next(((k, got[str(k)]) for k in keys if str(k) in got), (keys[-1], None))
+
+
+def hub_file(open_id):
+    """(slug, name) of a complex's station file, whatever its layouts are called; None without one."""
+    for f in glob.glob(os.path.join(library.ROOT, "stations", "*.json")):
+        d = json.load(open(f))
+        if str(d.get("complex")) == open_id:
+            return os.path.basename(f)[:-5], d["name"]
+
+
+def lie(pts):
+    """An outline's long axis as a bearing, 0 to 180."""
+    from shapely.geometry import MultiPoint
+    b = list(MultiPoint(pts).minimum_rotated_rectangle.exterior.coords)
+    a, c = max(((b[i], b[i + 1]) for i in range(2)), key=lambda e: math.dist(*e))
+    return math.degrees(math.atan2(c[0] - a[0], c[1] - a[1])) % 180
+
+
+def askew(a, b):
+    """The angle between two lines, by bearing, -90 to 90."""
+    return (a - b + 90) % 180 - 90
+
+
+def north(bearing, st, system):
+    """The bearing the way its routes' northbound trains run (system.json traces them that way), so +v is GTFS "N"."""
+    best = min(((math.dist((st["x"], st["y"]), ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)), b[0] - a[0], b[1] - a[1])
+                for r in system["routes"] if r["name"] in st["routes"] for ln in r["lines"] for a, b in zip(ln, ln[1:]) if a[:2] != b[:2]), default=None)
+    b = math.radians(bearing)
+    return round((bearing + 180) % 360, 1) if best and best[1] * math.sin(b) + best[2] * math.cos(b) < 0 else bearing
+
+
+def unframe(origin, bearing_deg):
+    b = math.radians(bearing_deg)
+    return lambda u, v: (origin[0] + u * math.cos(b) + v * math.sin(b), origin[1] - u * math.sin(b) + v * math.cos(b))
+
+
+def surveyed(st, system, to_uv, fact, car, off):
+    """Platforms from the MTA's track survey (tracks.json) and the station file, where the mapped outlines can't be
+    used: the tracks lie where the survey has them, and the platforms the file names fill the room beside them."""
+    path = os.path.join(OPEN, "..", "tracks.json")
+    if not fact or not os.path.exists(path):
+        return None
+    colors = {r["color"] for r in system["routes"] if r["name"] in st["routes"]}
+    at = []
+    for t in json.load(open(path))["tracks"]:
+        if t.get("color") not in colors or not any(abs(p[0] - st["x"]) + abs(p[1] - st["y"]) < 4000 for p in t["pts"]):
+            continue
+        uv, hit = [(*to_uv(x, y), z) for x, y, z in t["pts"]], []
+        for a, b in zip(uv, uv[1:]):
+            for v in (-120, 0, 120):
+                if (a[1] - v) * (b[1] - v) <= 0 and a[1] != b[1]:
+                    k = (v - a[1]) / (b[1] - a[1])
+                    hit.append((a[0] + (b[0] - a[0]) * k, a[2] + (b[2] - a[2]) * k))
+        if hit and abs(hit[0][0]) < 90 and abs(hit[0][1] - st["z"]) < 18:
+            at.append(sum(h[0] for h in hit) / len(hit))
+    at = sorted(u for i, u in enumerate(sorted(at)) if not i or u - sorted(at)[i - 1] > 8)
+    pairs = {("1 island", 2): [(0, 1)], ("2 island", 3): [(0, 1), (1, 2)], ("2 island", 4): [(0, 1), (2, 3)], ("2 side", 2): [], ("2 side", 4): [],
+             ("2 side", 3): [], ("2 side, 1 island", 4): [(1, 2)]}.get((fact["platform"], fact["tracks"]))
+    if pairs is None or len(at) != fact["tracks"]:
+        return None
+    ln = rules.platform_length(car["len"] * car["cars"])[0]
+    rects = [(at[i] + off, at[j] - off) for i, j in pairs]
+    if "side" in fact["platform"]:
+        rects += [(at[0] - off - SIDE_W, at[0] - off), (at[-1] + off, at[-1] + off + SIDE_W)]
+    if any(b - a < ISLAND_MIN for a, b in rects):
+        return None
+    return [{"rect": [q(a), q(-ln / 2), q(b), q(ln / 2)], "z": st["z"], "len": ln} for a, b in sorted(rects)]
+
+
+def ends(st, system, to_uv, lo, hi):
+    """Whether the line's real tracks run on past each end of the platforms; at a terminal they may not."""
+    path = os.path.join(OPEN, "..", "tracks.json")
+    if not os.path.exists(path):
+        return True, True
+    colors, past = {r["color"] for r in system["routes"] if r["name"] in st["routes"]}, [False, False]
+    for t in json.load(open(path))["tracks"]:
+        if t.get("color") in colors and any(abs(p[0] - st["x"]) + abs(p[1] - st["y"]) < 6000 for p in t["pts"]):
+            uv = [to_uv(x, y) for x, y, _ in t["pts"]]
+            for a, b in zip(uv, uv[1:]):
+                for k, v in enumerate((lo - TAIL, hi + TAIL)):
+                    past[k] |= (a[1] - v) * (b[1] - v) <= 0 and min(abs(a[0]), abs(b[0])) < 200
+    return tuple(past)
+
+
+def share(cx, stations):
+    """What of a complex belongs to each of its stops: {stop: (outlines, entrances)}. An outline goes to the stop it
+    lies nearest and most in line with, among those whose routes its name gives; an entrance to the nearest outline."""
+    from shapely.geometry import Point, Polygon
+    stops = [stations[s["gtfs_stop_id"]] for s in cx["stops"] if s["gtfs_stop_id"] in stations]
+    out = {s["id"]: ([], []) for s in stops}
+    polys = []
+    for p in cx.get("osm_platforms", []):
+        if len(p.get("pts", [])) < 3 or "PATH" in p.get("name", ""):
+            continue
+        g, a = Polygon(p["pts"]).buffer(0), lie(p["pts"])
+        named = set(re.findall(r"\b([1-7A-Z])\b", p.get("name", "").partition("(")[2]))
+        off = lambda s: g.distance(Point(s["x"], s["y"])) + 3 * abs(askew(a, s["bearing"])) + 300 * bool(named and not named & set(s["routes"]))
+        polys.append([min(stops, key=off)["id"], p, g])
+    # two stops on one spot (W 4 St): a level each, the first stop's routes on the level its outlines name, else the lower
+    for a in stops:
+        for b in stops:
+            if a["id"] < b["id"] and math.dist((a["x"], a["y"]), (b["x"], b["y"])) < 5:
+                mine = [x for x in polys if x[0] in (a["id"], b["id"])]
+                levels = sorted({x[1].get("level", "0") for x in mine}, key=lambda l: -float(l))
+                for x in mine:
+                    x[0] = (a if x[1].get("level", "0") == levels[0] else b)["id"]
+    for sid, p, _ in polys:
+        out[sid][0].append(p)
+    for e in cx.get("entrances", []):
+        if e.get("xy") and polys:
+            out[min(polys, key=lambda x: x[2].distance(Point(*e["xy"])))[0]][1].append(e)
+    return out
 
 
 def band(pts):
@@ -87,21 +214,31 @@ def band(pts):
     return [q(cu - w / 2), q(min(vs)), q(cu + w / 2), q(max(vs))]
 
 
-def draft(open_id, lid):
+def draft(open_id, lid, stop=None, hub=None, meet=None, others=()):
+    """meet: for a stop of a transfer complex, the point (x, y) its transfer comes from. others: what the complex's
+    stops drafted before it fill, [(footprint, z0, z1)] in system.json's frame, which this one keeps clear of."""
     cx = json.load(open(os.path.join(OPEN, "complexes", f"{open_id}.json")))
     system = json.load(open(os.path.join(HERE, "..", "web", "public", "data", "system.json")))
     stations = {s["id"]: s for s in system["stations"]}
-    stops = [stations[s["gtfs_stop_id"]] for s in cx["stops"] if s["gtfs_stop_id"] in stations]
+    stops = [s for s in cx["stops"] if s["gtfs_stop_id"] in stations and stop in (None, s["gtfs_stop_id"])]
     if len(stops) != 1:
-        raise SystemExit(f"{cx['name']}: {len(stops)} stops; a transfer complex needs a hand layout")
-    st, mrn, name = stops[0], cx["stops"][0]["station_mrn"], cx["stops"][0]["name"]
+        raise SystemExit(f"{cx['name']}: {len(stops)} stops; draft each stop of a transfer complex (pipeline/hub.py)")
+    st, mrn, name = stations[stops[0]["gtfs_stop_id"]], stops[0]["station_mrn"], stops[0]["name"]
+    if stop:
+        ours, doors = share(cx, stations)[stop]
+        cx = {**cx, "osm_platforms": ours, "entrances": doors}
     lib = library.load()
-    routes = [r for r in st["routes"] if r in lib["cars"]["routes"]]
+    routes = [r for r in st["routes"] if library.car_key(r, st["id"]) in lib["cars"]["routes"]]
     if not routes:
         raise SystemExit(f"{cx['name']}: no route of {st['routes']} in library/cars.json")
-    car = max((library.consist(lib, r) for r in routes), key=lambda c: c["len"] * c["cars"])
+    car = max((library.consist(lib, library.car_key(r, st["id"])) for r in routes), key=lambda c: c["len"] * c["cars"])
     up = st["structure"].split(";")[0].strip() in rules.UP
-    to_uv = frame((st["x"], st["y"]), st["bearing"])
+    # the drawing lines up with the platforms: their mapped axis, where the GTFS shape bends past them
+    long = max((p for p in cx.get("osm_platforms", []) if len(p.get("pts", [])) > 2), key=lambda p: p["length_ft"], default=None)
+    skew = askew(lie(long["pts"]), st["bearing"]) if long else 0
+    bearing = round((st["bearing"] + skew) % 360, 1) if SKEW < abs(skew) < 60 else st["bearing"]
+    bearing = north(bearing, st, system)
+    to_uv, to_xy = frame((st["x"], st["y"]), bearing), unframe((st["x"], st["y"]), bearing)
     height = library.v(lib, "platform", f"height.{car['div']}")
     canopy = library.typ(lib, "elevated", "steel_el")["dims"]["canopy_h"]
     # stair runs as the builder steps them (web/src/station/stairs.js): 7 in risers, 11 in treads, a 5 ft landing
@@ -110,36 +247,49 @@ def draft(open_id, lid):
     rise, tread = rule["riser_in"] / 12, rule["tread_in"] / 12
     per, landing = library.v(lib, "circulation", "stair.risers_per_run_max"), library.v(lib, "circulation", "stair.landing_min")
     def stair_run(drop):
+        if drop > ESCALATE:
+            return math.ceil(drop * INCLINE + ESC_FLAT)
         n = max(1, round(drop / rise))
         return math.ceil(n * tread + (math.ceil(n / per) - 1) * landing + 0.49)
     off = car["w"] / 2 + EDGE
 
     # platforms from the OpenStreetMap outlines, levels from their level tags (higher first)
     outlines = [p for p in cx.get("osm_platforms", []) if len(p.get("pts", [])) > 2]
-    if not outlines or len(outlines) > 2:
-        raise SystemExit(f"{cx['name']}: {len(outlines)} platform outlines; the templates take one or two")
     levels = sorted({p.get("level", "0") for p in outlines}, key=lambda l: -float(l))
+    per_level = [sum(p.get("level", "0") == l for p in outlines) for l in levels]
+    mrn, fact = station_fact(hub["id"] if hub else lid, st["id"], mrn)
     stacked = len(levels) == 2
     shape = [[to_uv(x, y) for x, y, _ in ln] for r in system["routes"] if r["name"] in routes for ln in r["lines"]]
     centre = min((p for ln in shape for p in ln), key=lambda p: abs(p[1]))[0] if shape else 0.0  # the line's u here
     plats = []
     for p in outlines:
         r = band([to_uv(x, y) for x, y in p["pts"]])
-        z = st["z"] - (LEVEL_DROP * levels.index(p.get("level", "0")) if stacked else 0) * (-1 if up else 1)
+        k = levels.index(p.get("level", "0")) if stacked else 0
+        z = st["levels"][k] if "levels" in st else st["z"] - LEVEL_DROP * k * (-1 if up else 1)
         plats.append({"rect": r, "z": round(z, 2), "len": p["length_ft"]})
-    if any(p["rect"] is None for p in plats):
-        raise SystemExit(f"{name}: an OpenStreetMap outline runs across the GTFS track bearing; needs a hand layout")
-    plats.sort(key=lambda p: p["rect"][0])
-    if any(p["rect"][2] - p["rect"][0] > WIDE for p in plats) or not stacked and len(plats) == 2 and plats[1]["rect"][0] < plats[0]["rect"][2]:
-        raise SystemExit(f"{name}: OpenStreetMap outlines overlap or run wider than {WIDE:.0f} ft; needs a hand layout")
+    plats.sort(key=lambda p: (-p["z"], (p["rect"] or [0])[0]))
+    def usable():
+        if per_level not in ([1], [2], [3], [1, 1], [2, 2]):
+            return f"platform outlines per level {per_level}; the templates take one to three, or a pair of levels alike"
+        if any(p["rect"] is None for p in plats):
+            return "an OpenStreetMap outline runs across the GTFS track bearing"
+        if any(p["rect"][2] - p["rect"][0] > (WIDE if len(plats) > 1 else WIDEST) for p in plats) or \
+                any(a["z"] == b["z"] and b["rect"][0] < a["rect"][2] for a, b in zip(plats, plats[1:])):
+            return f"OpenStreetMap outlines overlap or run wider than {WIDE:.0f} ft"
+    why = usable()
+    if why:
+        plats, stacked = surveyed(st, system, to_uv, fact, car, off), False
+        if not plats:
+            raise SystemExit(f"{name}: {why}; needs a hand layout")
+    rows_ = [[p for p in plats if p["z"] == z] for z in sorted({p["z"] for p in plats}, reverse=True)]  # by level, west to east
     # what kind of station: the station file's sourced facts where there is one (library/stations/<id>.json),
     # else read from the outlines and the service
-    fact = station_fact(lid, mrn)
     passing = rules.passing_routes(st, system, NEAR)
     express_stop = rules.express_stop(st, system, lambda x, y: to_uv(x, y)[1], library.v(lib, "track", "service.skip_stop"))
     if fact:
         kind = FACT_KIND.get(fact["platform"])
-        if not kind or (kind == "stacked") != stacked or kind not in ("island", "stacked") and len(plats) != 2:
+        want = {"island": (1, 2), "side": (2,), "express": (2,), "island-side": (2,), "stacked": (2,), "local-express": (3,), "stacked-side": (4,)}.get(kind, ())
+        if (kind or "").startswith("stacked") != stacked or len(plats) not in want:
             raise SystemExit(f"{name}: the station file says {fact['platform']} and OpenStreetMap maps {len(plats)} outline(s) "
                              f"on {len(levels)} level(s); needs a hand layout")
         if kind == "island" and len(plats) == 2:  # one island mapped as two edges
@@ -147,11 +297,11 @@ def draft(open_id, lid):
                       "z": plats[0]["z"], "len": max(p["len"] for p in plats)}]
         islands = fact["platform"] == "2 island, stacked"
     else:
-        kind = "island" if len(plats) == 1 else "stacked" if stacked else "express" if express_stop else "side"
-        islands = stacked and express_stop
+        kind = {1: "island", 3: "local-express", 4: "stacked-side"}.get(len(plats)) or ("stacked" if stacked else "express" if express_stop else "side")
+        islands = kind == "stacked" and express_stop
     # tracks between two platforms: the station file's count, else as many as the gap holds, and two more where
     # routes pass without stopping
-    between = lambda a, b, least: fact["tracks"] - (2 if kind == "express" else 0) if fact else \
+    between = lambda a, b, least: fact["tracks"] - {"express": 2, "island-side": 1}.get(kind, 0) if fact else \
         max(least + 2 * bool(passing), round((b["rect"][0] - a["rect"][2] - 2 * off) / SPACING) + 1)
 
     def spread(a, b, need):
@@ -169,19 +319,37 @@ def draft(open_id, lid):
         p = plats[0]
         track(p["rect"][0] - off, p, -1)
         track(p["rect"][2] + off, p, 1)
-    elif kind in ("side", "express"):
+    elif kind in ("side", "express", "island-side"):
         a, b = plats
+        wide = lambda p, o: kind == "express" or kind == "island-side" and p["rect"][2] - p["rect"][0] > o["rect"][2] - o["rect"][0]  # an island
         n = between(a, b, 2)
         spread(a, b, 2 * off + (n - 1) * SPACING)
-        step = (b["rect"][0] - a["rect"][2] - 2 * off) / (n - 1)
-        if kind == "express":
+        step = (b["rect"][0] - a["rect"][2] - 2 * off) / max(1, n - 1)
+        if wide(a, b):
             track(a["rect"][0] - off, a, -1)
         for k in range(n):
             # side: the outer two stop; express: the islands' inner faces stop too, so only the middle runs through
             stop = k in (0, n - 1)
-            track(a["rect"][2] + off + k * step, a if k < n / 2 else b, (-1 if k < n / 2 else 1) if kind == "express" else 1 if k == 0 else -1 if k == n - 1 else 0, not stop)
-        if kind == "express":
+            track(a["rect"][2] + off + k * step if n > 1 else (a["rect"][2] + b["rect"][0]) / 2, a if k < n / 2 else b, (-1 if k < n / 2 else 1) if kind == "express" else 1 if k == 0 else -1 if k == n - 1 else 0, not stop)
+        if wide(b, a):
             track(b["rect"][2] + off, b, 1)
+    elif kind == "local-express":
+        # a side platform for the local each way, one island between the express tracks
+        a, mid, b = plats
+        gap, w, c = 2 * off + SPACING, mid["rect"][2] - mid["rect"][0], (mid["rect"][0] + mid["rect"][2]) / 2
+        for p, s in ((a, -1), (b, 1)):  # the sides stand clear of the island
+            wide, near_ = p["rect"][2] - p["rect"][0], c + s * (w / 2 + gap)
+            if s * ((p["rect"][0] if s > 0 else p["rect"][2]) - near_) < 0:
+                p["rect"][0], p["rect"][2] = (q(near_), q(near_ + wide)) if s > 0 else (q(near_ - wide), q(near_))
+        track(a["rect"][2] + off, a, -1)
+        track(mid["rect"][0] - off, mid, -1)
+        track(mid["rect"][2] + off, mid, 1)
+        track(b["rect"][0] - off, b, 1)
+    elif kind == "stacked-side":
+        for a, b in rows_:  # the same two side platforms on each level: locals over expresses
+            spread(a, b, 2 * off + SPACING)
+            track(a["rect"][2] + off, a, -1)
+            track(b["rect"][0] - off, b, 1)
     else:
         # stacked: one direction per level, a track beside each platform (each side of an island); routes that pass
         # without stopping get an express track beyond the local
@@ -198,10 +366,16 @@ def draft(open_id, lid):
     key = "".join(routes).lower()
     color = next((r["color"] for r in system["routes"] if r["name"] == routes[0]), "#808183")
     layout = {"island": "island platform", "side": "side platforms", "express": "two island platforms",
-              "stacked": f"stacked levels, {'an island' if islands else 'one platform'} each"}[kind]
+              "stacked": f"stacked levels, {'an island' if islands else 'one platform'} each",
+              "island-side": "an island and a side platform",
+              "local-express": "side platforms for the locals, an island for the expresses",
+              "stacked-side": "side platforms on two levels, locals over expresses"}[kind]
     line = {"name": " ".join(st["routes"]), "routes": routes, "stop": st["id"], "street": name, "station": name,
             "layout": f"{len(tracks)} tracks, {layout}{', elevated' if up else ''}", "color": color, "mrn": mrn,
             "structure": "elevated" if up else "subway"}
+    on = ends(st, system, to_uv, min(p["rect"][1] for p in plats), max(p["rect"][3] for p in plats))
+    if not all(on):
+        line["tunnel"] = [300 if k else 0 for k in on]
     src = {
         "gtfs": {"id": "mta-gtfs", "class": "derived", "note": "Placed on the GTFS stop, aligned to its track"},
         "osm": {"id": "osm-platforms", "class": "derived", "note": "Platform outline and level from OpenStreetMap"},
@@ -231,21 +405,19 @@ def draft(open_id, lid):
     #   no room                     a fare room beside the top platform, at platform level
     ents = [(i, e, *to_uv(*e["xy"])) for i, e in enumerate(e for e in cx.get("entrances", []) if e.get("xy") and e["type"] in ENTRY)]
     rows = [[e["type"], e["lat"], e["lon"]] for _, e, _, _ in ents]
-    if not ents:
+    if not ents and not meet:
         raise SystemExit(f"{name}: no stair or station-house entrance in the MTA data; needs a hand layout")
     top_z = (max if not up else min)(p["z"] for p in plats)
     tops = [r for r in rooms if r["kind"] == "platform" and r["z"] == top_z]
     lows = [r for r in rooms if r["kind"] == "platform" and r["z"] != top_z]
-    mz_z = round(top_z + (MEZZ_UNDER * -1 if up else MEZZ_OVER), 2)
+    mz_z = round(top_z + (MEZZ_UNDER * -1 if up else MEZZ_OVER), 2) if up or -top_z < DEEP else -SHALLOW
     has_mz = mz_z >= MEZZ_MIN if up else mz_z <= -MEZZ_MIN
     box = [min(s["rect"][0] for s in shells), min(s["rect"][1] for s in shells), max(s["rect"][2] for s in shells), max(s["rect"][3] for s in shells)]
-    if abs(top_z) > DEEP:
-        raise SystemExit(f"{name}: platforms {abs(top_z):.0f} ft from the street are reached by escalators or elevators; needs a hand layout")
     off = lambda u, v: math.hypot(max(box[0] - u, 0, u - box[2]), max(box[1] - v, 0, v - box[3]))
     lint = [f"entrance {i + 1}: the MTA point lies {off(u, v):.0f} ft from the platforms (a passage, or a misfiled record); not drawn"
             for i, _, u, v in ents if off(u, v) > FAR]
     ents = [x for x in ents if off(*x[2:]) <= FAR]
-    if not ents:
+    if not ents and not meet:
         raise SystemExit(f"{name}: every entrance is more than {FAR:.0f} ft from the platforms; needs a hand layout")
     groups = []
     for x in sorted(ents, key=lambda x: x[3]):
@@ -253,8 +425,27 @@ def draft(open_id, lid):
             groups[-1].append(x)
         else:
             groups.append([x])
+    if not groups:
+        groups = [[]]  # no way in of its own: one landing, where the transfer arrives
     fare = cx.get("fare", {}).get("by_station", {}).get(mrn, {})
     landings = []   # (room, paid side: +1/-1 along v or along u, axis of the fare line)
+
+    feet = [(g.buffer(-1), a, b) for g, a, b in others]
+    def blocked(rect, z0, z1, axis="v", d=1, n=8):
+        """Whether a room (z0 to z1), or a stair leaving z0 for z1 along axis, runs into what the hub's other stops fill."""
+        from shapely.geometry import Polygon
+        if not feet:
+            return False
+        k0 = 0 if axis == "u" else 1
+        for i in range(n):
+            a, b = rect[k0] + (rect[k0 + 2] - rect[k0]) * i / n, rect[k0] + (rect[k0 + 2] - rect[k0]) * (i + 1) / n
+            c = [a, rect[1], b, rect[3]] if axis == "u" else [rect[0], a, rect[2], b]
+            t = (i + 0.5) / n if (d or 1) > 0 else 1 - (i + 0.5) / n
+            lo, hi = (z0 + (z1 - z0) * t - 1, z0 + (z1 - z0) * t + 8) if d is not None else (z0, z1)
+            g = Polygon([to_xy(c[0], c[1]), to_xy(c[2], c[1]), to_xy(c[2], c[3]), to_xy(c[0], c[3])])
+            if any(lo < zb and za < hi and g.intersects(p) for p, za, zb in feet):
+                return True
+        return False
 
     def stair(id_, name, axis, at, d, across, z_at, z_end, src, room=(-math.inf, math.inf), force=True):
         """A stair leaving the line axis = at (at height z_at) and running d (+1/-1) along axis until it reaches z_end,
@@ -262,13 +453,16 @@ def draft(open_id, lid):
         run = stair_run(abs(z_end - z_at))
         lo, hi = sorted((at, at + d * run))
         rect = lambda c: [q(lo), q(c - STAIR_W / 2), q(hi), q(c + STAIR_W / 2)] if axis == "u" else [q(c - STAIR_W / 2), q(lo), q(c + STAIR_W / 2), q(hi)]
-        taken = [r["rect"] for r in rooms if r.get("ramp")]
+        taken = [r["rect"] for r in rooms if r.get("ramp")] + \
+            [[r["rect"][0] - 60, r["door"] - 6, r["rect"][2] + 60, r["door"] + 6] for r in rooms if "door" in r and not src]  # street stairs leave the transfer's doorways free
         tries = [across + k * (STAIR_W + 1) * sgn for k in range(12) for sgn in ((1, -1) if k else (1,))]
-        free = next((c for c in tries if room[0] + STAIR_W / 2 <= c <= room[1] - STAIR_W / 2 and not any(overlap(rect(c), t) for t in taken)), None)
+        free = next((c for c in tries if room[0] + STAIR_W / 2 <= c <= room[1] - STAIR_W / 2 and not any(overlap(rect(c), t) for t in taken)
+                     and not blocked(rect(c), z_at, z_end, axis, d)), None)
         if free is None and not force:
             return None
         z0, z1 = (z_at, z_end) if d > 0 else (z_end, z_at)
-        return {"id": id_, "name": name, "line": key, "kind": "stair", "rect": rect(across if free is None else free), "ramp": {"axis": axis, "z0": z0, "z1": z1}, "src": src}
+        moving = abs(z_end - z_at) > ESCALATE
+        return {"id": id_, "name": name.replace("Stair", "Escalators") if moving else name, "line": key, "kind": "escalator" if moving else "stair", "rect": rect(across if free is None else free), "ramp": {"axis": axis, "z0": z0, "z1": z1}, "src": src}
 
     def street_stairs(land, es, unpaid):
         """Each entrance's stair from the street to land, on the unpaid part of land's edge: beside it (along u) when
@@ -294,25 +488,46 @@ def draft(open_id, lid):
     for g, es in enumerate(groups):
         tag = ("s", "n")[g] if len(groups) == 2 else str(g + 1) if len(groups) > 2 else ""
         side = {"s": "South", "n": "North"}.get(tag, f"Entrance {tag}" if tag else "")
-        v_mid = sum(v for *_, v in es) / len(es)
+        v_mid = sum(v for *_, v in es) / len(es) if es else to_uv(*meet)[1]
         v_c = min(max(v_mid, box[1] + MEZZ_DEPTH / 2), box[3] - MEZZ_DEPTH / 2)
         # the paid side faces the platforms' longer run from here, unless the entrances sit off that end
         d = 1 if v_mid < v_c - 1 else -1 if v_mid > v_c + 1 else (1 if v_c < (box[1] + box[3]) / 2 else -1)
-        house = not up and any(e["type"] == "Station House" for _, e, *_ in es)
+        house = not up and not meet and any(e["type"] == "Station House" for _, e, *_ in es)
+        # a mezzanine moves along the platforms until neither it nor its stairs run into another line of the hub
+        if has_mz and not house and feet:
+            spots = []
+            for mz_z, k in ((z, k) for z in dict.fromkeys((mz_z, round(top_z + MEZZ_OVER, 2))) for k in range(int(box[3] - box[1]) // 10)):
+                run = stair_run(abs(mz_z - top_z))
+                for sg in (1, -1):
+                    for dd in (d, -d):
+                        c = v_c + sg * k * 10
+                        a = c + dd * MEZZ_DEPTH / 2
+                        if not (box[1] + MEZZ_DEPTH / 2 <= c <= box[3] - MEZZ_DEPTH / 2 and tops[0]["rect"][1] <= a + dd * run <= tops[0]["rect"][3]):
+                            continue
+                        if blocked([box[0], c - MEZZ_DEPTH / 2, box[2], c + MEZZ_DEPTH / 2], mz_z - 1, mz_z + 10, d=None) or any(
+                                blocked([(p["rect"][0] + p["rect"][2]) / 2 - 3, min(a, a + dd * run), (p["rect"][0] + p["rect"][2]) / 2 + 3, max(a, a + dd * run)], mz_z, p["z"], d=dd) for p in tops):
+                            continue
+                        spots.append((c, dd))
+                if spots:
+                    break
+            if not spots:
+                raise SystemExit(f"{name}: no place for a mezzanine clear of the hub's other lines; needs a hand layout")
+            v_c, d = spots[0]
         if house or has_mz:
             z = 0 if house else mz_z
             us = [u for _, _, u, _ in es] if house else []
             rect = [q(min([box[0]] + [u - HOUSE / 2 for u in us])), q(v_c - MEZZ_DEPTH / 2), q(max([box[2]] + [u + HOUSE / 2 for u in us])), q(v_c + MEZZ_DEPTH / 2)]
             land = {"id": f"{key}-{'house' if house else 'mz'}{tag}", "name": " ".join(filter(None, (side, "station house" if house else "mezzanine"))).capitalize(),
-                    "line": key, "kind": "mezzanine", "rect": rect, "z": z, "ceil": HOUSE_HEAD if house else 9, "shell": True, "src": ["est"]}
+                    "line": key, "kind": "mezzanine", "rect": rect, "z": z, "ceil": HOUSE_HEAD if house else 9, "shell": True, "src": ["est"],
+                    **({"door": q(v_c + d * MEZZ_DEPTH / 4)} if meet else {})}  # where along v a transfer may leave: the paid half
             rooms.append(land)
-            landings.append((land, d, "u", es))
+            landings.append((land, d, "u", es)) if es else None
             for j, p in enumerate(tops if abs(z - top_z) >= 1 else []):  # (a house beside platforms at grade: no stair)
                 cu = (p["rect"][0] + p["rect"][2]) / 2
                 rooms.append(stair(f"{land['id']}-st{j}", f"Stair {'up' if up else 'down'} to {p['name']}", "v",
                                    rect[3] if d > 0 else rect[1], d, cu, z, p["z"], ["est"]))
             street_stairs(land, es, -d)
-        else:
+        elif es:
             # a fare room beside each top platform, on its side away from the tracks (or past its end for an island),
             # fed by the entrances nearest it; a platform none is nearest borrows one from a platform with two
             near = lambda x: min(tops, key=lambda t: abs((t["rect"][0] + t["rect"][2]) / 2 - x[2]))
@@ -350,20 +565,44 @@ def draft(open_id, lid):
                 down = stair(f"{key}-lv{tag}{j}{k}", f"Stair to {p['name']}", "v", v_c + dd * clear, dd, (lo + hi) / 2, top_z, p["z"], ["est"], (lo, hi), False)
                 if down and max(t["rect"][1], p["rect"][1]) <= down["rect"][1] and down["rect"][3] <= min(t["rect"][3], p["rect"][3]):  # on both platforms
                     rooms.append(down)
-    # every top platform needs a way in: a landing over it, or a fare room of its own
+    # a platform no landing feeds is reached by a passage under the tracks, from every platform of its level
+    # (so is a level no entrance of its own reaches, in a hub: the transfer comes in there)
+    beside = {p["id"] for l in landings for p in tops if l[0]["rect"][0] <= p["rect"][2] + 0.1 and p["rect"][0] <= l[0]["rect"][2] + 0.1}
+    if not up and not has_mz and (meet or not any(l[0]["z"] != top_z for l in landings) and (not landings or len(beside) < len(tops))):
+        z = round(top_z - height - 1.75 - 1.5 - 9, 2)
+        run, want = stair_run(top_z - z), to_uv(*meet)[1] if meet else (box[1] + box[3]) / 2
+        lo, hi = max(p["rect"][1] for p in tops) + UNDERPASS, min(p["rect"][3] for p in tops) - UNDERPASS
+        want = min(max(want, lo), hi)
+        spots = [(c, dd) for k in range(int(hi - lo) // 10) for c in (want + 10 * k, want - 10 * k) for dd in (1, -1)
+                 if lo <= min(c, c + dd * (run + UNDERPASS / 2)) and max(c, c + dd * (run + UNDERPASS / 2)) <= hi
+                 and not blocked([box[0] - UNDERPASS, c - UNDERPASS / 2, box[2] + UNDERPASS, c + UNDERPASS / 2], z - 1, z + 9, d=None)
+                 and not any(overlap(r["rect"], [box[0], min(c - UNDERPASS, c + dd * run), box[2], max(c + UNDERPASS, c + dd * run)]) for r in rooms if r.get("ramp"))]
+        if not spots:
+            raise SystemExit(f"{name}: no place for a passage under the tracks; needs a hand layout")
+        c, dd = min(spots, key=lambda x: abs(x[0] - want))
+        rooms.append({"id": f"{key}-under", "name": "Passage under the tracks", "line": key, "kind": "passage",
+                      "rect": [box[0], q(c - UNDERPASS / 2), box[2], q(c + UNDERPASS / 2)], "z": z, "ceil": 8, "shell": True, "src": ["est"],
+                      **({"door": q(c)} if meet else {})})
+        for j, p in enumerate(tops):
+            rooms.append(stair(f"{key}-under-st{j}", f"Stair up to {p['name']}", "v", c + dd * UNDERPASS / 2, dd, (p["rect"][0] + p["rect"][2]) / 2, z, top_z, ["est"]))
+        beside = {p["id"] for p in tops}
+    # every top platform needs a way in: a landing over it, a fare room of its own, or that passage
     fed = {r["id"] for r in rooms if r["kind"] == "platform"} if any(l[0]["z"] != top_z for l in landings) else \
-        {p["id"] for l in landings for p in tops if l[0]["rect"][0] <= p["rect"][2] + 0.1 and p["rect"][0] <= l[0]["rect"][2] + 0.1}
+        beside | ({p["id"] for p in tops} if has_mz else set())
     if any(p["id"] not in fed for p in tops):
         raise SystemExit(f"{name}: a platform has no entrance of its own in the MTA data (a crossunder?); needs a hand layout")
     # fare arrays: turnstiles shared out over the landings; the line runs across each landing at its middle
     n_turn = fare.get("turnstile") or 2 * len(landings)
+    dims = {t["id"]: t.get("dims") for t in lib["typology"]["families"]["fare_control"]["types"]}
     for k, (land, paid, axis, es) in enumerate(landings):
         r = land["rect"]
         turn = max(1, n_turn // len(landings) + (k < n_turn % len(landings)))
+        fits = int(((r[2] - r[0] if axis == "u" else r[3] - r[1]) - 2 - dims["emergency_gate"]["w"]) / dims["turnstile"]["pitch"])
+        crowd, turn = turn > fits, max(1, min(turn, fits))
         at, frm = (q((r[1] + r[3]) / 2), r[0] + 1) if axis == "u" else (r[0] + 1 if paid < 0 else r[2] - 1, r[1] + 1)
         land["fare"] = [{"axis": axis, "at": at, "from": q(frm), "cls": "derived", "src": ["mta-amenities"],
                          "why": f"The MTA amenities record counts {fare.get('turnstile', 'no')} turnstiles at this station; drawn {turn} here "
-                                "(split and position estimated)", "devices": [["turnstile", turn], ["emergency_gate", 1]]}]
+                                f"({'as many as the drawn room holds; ' if crowd else ''}split and position estimated)", "devices": [["turnstile", turn], ["emergency_gate", 1]]}]
     street = [box[0] - 200, box[1] - 200, box[2] + 200, box[3] + 200]
     rooms.insert(0, {"id": "street", "name": "Street level", "kind": "street", "rect": [q(c) for c in street], "z": 0, "src": ["gtfs"]})
     family = f"{kind}{', elevated' if up else ''}"
@@ -372,8 +611,8 @@ def draft(open_id, lid):
         "template": family,
         "id": lid, "name": name, "blurb": f"{' '.join(st['routes'])} · {st['line']} line, {st['structure'].lower()}. Drafted from open data: "
         "OpenStreetMap platforms, MTA entrances and fare counts.",
-        "anchor_stop": st["id"], "bearing_deg": st["bearing"],
-        "frame_note": f"v runs along the track (bearing {st['bearing']}). Origin: GTFS stop {st['id']}. Feet.",
+        "anchor_stop": st["id"], "bearing_deg": bearing, **({"hub": hub} if hub else {}),
+        "frame_note": f"v runs along the track (bearing {bearing}). Origin: GTFS stop {st['id']}. Feet.",
         "streets": [], "lines": {key: line}, "src": src, "shells": shells,
         "floors": {"default": "concrete"}, "rooms": rooms,
         "tracks": [{"id": f"{key}-t{i}", "line": key, "axis": "v", **t, **({} if i in served else {"through": True})} for i, t in enumerate(tracks)],

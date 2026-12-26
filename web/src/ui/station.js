@@ -66,7 +66,7 @@ export function createStationUI({ refLinks, onView, onPick }) {
     // where "Teleport here" lands: the clicked floor, else the room, else a station box's platform
     const land = d.room || (d.part?.rooms || []).map(id => fx.nav.byId.get(id)).find(r => r?.kind === 'platform');
     const tp = d.spot || land ? '<button data-act="walk">Teleport here</button>' : '';
-    const acts = tp || d.room ? `<div class="acts">${tp}${d.room ? `<button data-act="secv">Section across</button><button data-act="secu">Section along</button>${d.room.ramp ? '' : '<button data-act="plan">Plan of this level</button>'}` : ''}</div>` : '';
+    const acts = d.go ? '<div class="acts"><button data-act="go">Go to this station</button></div>' : tp || d.room ? `<div class="acts">${tp}${d.room ? `<button data-act="secv">Section across</button><button data-act="secu">Section along</button>${d.room.ramp ? '' : '<button data-act="plan">Plan of this level</button>'}` : ''}</div>` : '';
     panel.innerHTML = `<div class="in"><button class="x" aria-label="Close">×</button>
       ${d.line?.routes?.length ? `<div class="bul">${d.line.routes.map(r => `<span class="chip" style="background:${esc(d.line.color)}">${esc(r)}</span>`).join('')}</div>` : ''}
       <h3>${esc(d.title)}</h3><span class="cls ${esc(d.cls)}">${classLabel(d.cls)}</span>
@@ -79,6 +79,7 @@ export function createStationUI({ refLinks, onView, onPick }) {
     panel.querySelector('.x').onclick = close;
     panel.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
       const a = b.dataset.act;
+      if (a === 'go') { close(); d.go(); return; }
       if (a === 'walk') { if (d.spot) fx.teleportTo(d.spot); else fx.walkHere(land); showView('walk'); close(); }
       if (a === 'secv' || a === 'secu') {
         // "across" cuts perpendicular to the room's long side

@@ -19,7 +19,7 @@ import { createSearch } from './ui/search.js';
 import { createNear } from './ui/near.js';
 import { createNames } from './ui/names.js';
 import { createLines } from './data/lines.js';
-import { stationIndex } from './data/find.js';
+import { stationIndex, placesOf } from './data/find.js';
 import { createInput } from './core/input.js';
 import { DT, MAX_STEPS } from './core/loop.js';
 import { buildCity, MAPPED, ROUTE_ALIAS } from './city.js';
@@ -65,7 +65,9 @@ for (const c of registry.complexes) for (const st of c.stops) MAPPED[st] = c.id;
 const city = buildCity(data);
 scene.add(city.root);
 // a route bullet's colour, by GTFS id, alias or bullet name (SIR, S) as system.json records them
-const colorFor = name => (data.routes.find(r => (ROUTE_ALIAS[r.id] || r.id) === name || r.name === name) || data.routes.find(r => r.name === 'S')).color;
+const routeOf = name => data.routes.find(r => (ROUTE_ALIAS[r.id] || r.id) === name || r.name === name);
+// (one the schedule leaves out, such as the W at weekends, takes the colour of a route it shares a station with)
+const colorFor = name => (routeOf(name) || data.stations.filter(s => s.routes.includes(name)).flatMap(s => s.routes).map(routeOf).find(Boolean) || routeOf('S')).color;
 
 // every MTA track, for the tunnels on from a station (station/approach.js); a station still draws without it
 const tracks = fetch('./data/tracks.json').then(r => r.json()).then(d => d.tracks).catch(() => null);
@@ -80,7 +82,9 @@ const ride = createRide({ scene, city, data, rig, flyTo, cityDir: CITY_DIR, ente
 
 // ---------- the complex, placed at its real spot ----------
 const input = createInput(window);
-const draw = c => createComplex(`./data/complexes/${c.file}`, { scene, camera, rig, renderer, input, lines, tracks, onNext: visit, bubble: (...a) => bubble(...a), highlight: it => outline.select(it?.object, it?.instance) });
+const mates = c => registry.complexes.filter(x => c.hub && x.hub?.id === c.hub.id);
+const draw = c => createComplex(`./data/complexes/${c.file}`, { hub: c.hub && { url: `./data/complexes/hub-${c.hub.id}.json`, others: mates(c).filter(x => x !== c).map(x => ({ id: x.id, url: `./data/complexes/${x.file}` })) },
+  scene, camera, rig, renderer, input, lines, tracks, colorFor, onNext: visit, bubble: (...a) => bubble(...a), highlight: it => outline.select(it?.object, it?.instance) });
 
 // put a drawn complex on the board: every control acts on it from here on
 function mount(c, next) {
@@ -88,8 +92,19 @@ function mount(c, next) {
   old?.dispose(); if (stationPin) { scene.remove(stationPin.obj); stationPin.card.remove(); }
   document.querySelector('[data-mode=station]').textContent = c.short;
   stationPin = createStationPin(); fx.near = near.spot && [near.spot.x, near.spot.y];
-  ui.bind(fx); lift.bind(fx); keyplan.bind(fx);
+  ui.bind(fx); lift.bind(fx); keyplan.bind(fx); hubBar(c);
   if (window.__nyt) window.__nyt.fx = fx;
+}
+// the lines of a transfer complex, as one row of bullets: press one to change to it
+function hubBar(c) {
+  const all = mates(c), el = $('hub'); el.hidden = all.length < 2;
+  el.replaceChildren(...all.map(x => {
+    const s = data.stations.find(y => y.id === x.anchor_stop), b = document.createElement('button'); b.type = 'button';
+    b.setAttribute('aria-pressed', String(x === c)); b.title = x === c ? `${x.short}: you are here` : `Change to ${x.short}`;
+    b.innerHTML = s.routes.map(r => `<i style="background:${esc(colorFor(r))}"${DARK_TEXT.has(r) ? ' class="dark"' : ''}>${esc(r)}</i>`).join('');
+    b.onclick = () => { if (x !== here) openComplex(x.id, { stop: x.anchor_stop }); };
+    return b;
+  }));
 }
 // open a station without leaving the page: the camera travels over the city's tracks to it while its drawing is made
 let trip = 0;
@@ -98,9 +113,10 @@ async function openComplex(id, { stop = null, quiet = false } = {}) {
   if (c.id !== here.id) {
     const mine = ++trip, a = data.stations.find(s => s.id === (stop || c.anchor_stop)) || data.stations.find(s => c.stops.includes(s.id));
     fetch(`./data/complexes/${c.file}`); // on its way while we travel
-    go('map', null, { target: new THREE.Vector3(a.x, 0, -a.y), span: 3600 });
-    say(`Next: ${c.short}`, 6000);
-    await flown();
+    const change = mode === 'station' && mates(c).includes(here); // a transfer: the same drawing, seen from the other station
+    if (!change) go('map', null, { target: new THREE.Vector3(a.x, 0, -a.y), span: 3600 });
+    say(`${change ? 'Transfer to' : 'Next:'} ${c.short}`, 6000);
+    if (!change) await flown();
     if (mine !== trip) return;
     const next = await draw(c);
     if (mine !== trip) { next.dispose(); return; }
@@ -204,7 +220,7 @@ document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-press
   if (m === 'map') {
     flyTo(at?.target || CITY_TARGET, at ? rig.dir() : CITY_DIR, at?.span || CITY_SPAN(), 1800);
     titleBlock('New York, underground', `${city.stats.routes} routes, ${city.stats.stations} stations, at estimated depth`, [
-      ['Drawn in detail', `${registry.complexes.length} complexes, ${Object.keys(MAPPED).length} stations`],
+      ['Drawn in detail', `${placesOf(registry.complexes).length} complexes, ${Object.keys(MAPPED).length} stations`],
       ['Depth', `${city.stats.doc} documented, the rest estimated`],
       ['Track and stations', 'MTA GTFS, MTA Stations'],
       ['Drawn', registry.complexes.map(c => c.built).filter(Boolean).sort((a, b) => Date.parse(b) - Date.parse(a))[0] || ''],
@@ -259,6 +275,7 @@ renderer.domElement.addEventListener('dblclick', e => {
   ray.setFromCamera(ndcOf(e), camera);
   const h = pick(ray); if (!h) return;
   const d = fx.describe(h.object);
+  if (d.go) { d.go(); return; }
   if (d.part && d.room !== null) { fx.select(d.part); rig.fit(fx.boxOf(d.part), true, 0.25); }
 });
 // hover: picked once per frame from the latest pointer position, so the tip always names what's under it

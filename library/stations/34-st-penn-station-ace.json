@@ -1,0 +1,19 @@
+{
+ "complex": "164",
+ "name": "34 St-Penn Station",
+ "src_default": "wp-34-st-penn-station-ace",
+ "stations": {
+  "164": {
+   "routes": [
+    "A",
+    "C",
+    "E"
+   ],
+   "platform": "2 side, 1 island",
+   "tracks": 4,
+   "facts": [
+    "Side platforms for the locals, an island for the expresses"
+   ]
+  }
+ }
+}

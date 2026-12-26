@@ -1,0 +1,28 @@
+{
+ "complex": "612",
+ "name": "Lexington Av/51-53 Sts",
+ "src_default": "wp-lexington-av-51-53-sts",
+ "stations": {
+  "275": {
+   "routes": [
+    "E",
+    "F"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Built 70 ft below street level"
+   ]
+  },
+  "401": {
+   "routes": [
+    "6"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "The express tracks run on a lower level, not drawn"
+   ]
+  }
+ }
+}

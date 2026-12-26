@@ -306,6 +306,754 @@
    "stops": [
     "633"
    ]
+  },
+  {
+   "id": "times-sq-42-st-s",
+   "name": "Times Sq-42 St",
+   "short": "Times Sq-42 St S",
+   "file": "times-sq-42-st-s.json",
+   "anchor_stop": "902",
+   "built": "Dec 26, 2026",
+   "template": "island",
+   "hub": {
+    "id": "times-sq-42-st",
+    "name": "Times Sq-42 St"
+   },
+   "stops": [
+    "902"
+   ]
+  },
+  {
+   "id": "times-sq-42-st-nqrw",
+   "name": "Times Sq-42 St",
+   "short": "Times Sq-42 St N Q R W",
+   "file": "times-sq-42-st-nqrw.json",
+   "anchor_stop": "R16",
+   "built": "Dec 26, 2026",
+   "template": "express",
+   "hub": {
+    "id": "times-sq-42-st",
+    "name": "Times Sq-42 St"
+   },
+   "stops": [
+    "R16"
+   ]
+  },
+  {
+   "id": "times-sq-42-st-123",
+   "name": "Times Sq-42 St",
+   "short": "Times Sq-42 St 1 2 3",
+   "file": "times-sq-42-st-123.json",
+   "anchor_stop": "127",
+   "built": "Dec 26, 2026",
+   "template": "express",
+   "hub": {
+    "id": "times-sq-42-st",
+    "name": "Times Sq-42 St"
+   },
+   "stops": [
+    "127"
+   ]
+  },
+  {
+   "id": "times-sq-42-st-ace",
+   "name": "42 St-Port Authority Bus Terminal",
+   "short": "42 St-Port Authority Bus Terminal A C E",
+   "file": "times-sq-42-st-ace.json",
+   "anchor_stop": "A27",
+   "built": "Dec 26, 2026",
+   "template": "express",
+   "hub": {
+    "id": "times-sq-42-st",
+    "name": "Times Sq-42 St"
+   },
+   "stops": [
+    "A27"
+   ]
+  },
+  {
+   "id": "times-sq-42-st-7",
+   "name": "Times Sq-42 St",
+   "short": "Times Sq-42 St 7",
+   "file": "times-sq-42-st-7.json",
+   "anchor_stop": "725",
+   "built": "Dec 26, 2026",
+   "template": "island",
+   "hub": {
+    "id": "times-sq-42-st",
+    "name": "Times Sq-42 St"
+   },
+   "stops": [
+    "725"
+   ]
+  },
+  {
+   "id": "grand-central-42-st-s",
+   "name": "Grand Central-42 St",
+   "short": "Grand Central-42 St S",
+   "file": "grand-central-42-st-s.json",
+   "anchor_stop": "901",
+   "built": "Dec 26, 2026",
+   "template": "island",
+   "hub": {
+    "id": "grand-central-42-st",
+    "name": "Grand Central-42 St"
+   },
+   "stops": [
+    "901"
+   ]
+  },
+  {
+   "id": "grand-central-42-st-456",
+   "name": "Grand Central-42 St",
+   "short": "Grand Central-42 St 4 5 6",
+   "file": "grand-central-42-st-456.json",
+   "anchor_stop": "631",
+   "built": "Dec 26, 2026",
+   "template": "express",
+   "hub": {
+    "id": "grand-central-42-st",
+    "name": "Grand Central-42 St"
+   },
+   "stops": [
+    "631"
+   ]
+  },
+  {
+   "id": "grand-central-42-st-7",
+   "name": "Grand Central-42 St",
+   "short": "Grand Central-42 St 7",
+   "file": "grand-central-42-st-7.json",
+   "anchor_stop": "723",
+   "built": "Dec 26, 2026",
+   "template": "island",
+   "hub": {
+    "id": "grand-central-42-st",
+    "name": "Grand Central-42 St"
+   },
+   "stops": [
+    "723"
+   ]
+  },
+  {
+   "id": "34-st-herald-sq-nqrw",
+   "name": "34 St-Herald Sq",
+   "short": "34 St-Herald Sq N Q R W",
+   "file": "34-st-herald-sq-nqrw.json",
+   "anchor_stop": "R17",
+   "built": "Dec 26, 2026",
+   "template": "express",
+   "hub": {
+    "id": "34-st-herald-sq",
+    "name": "34 St-Herald Sq"
+   },
+   "stops": [
+    "R17"
+   ]
+  },
+  {
+   "id": "34-st-herald-sq-bdfm",
+   "name": "34 St-Herald Sq",
+   "short": "34 St-Herald Sq B D F M",
+   "file": "34-st-herald-sq-bdfm.json",
+   "anchor_stop": "D17",
+   "built": "Dec 26, 2026",
+   "template": "express",
+   "hub": {
+    "id": "34-st-herald-sq",
+    "name": "34 St-Herald Sq"
+   },
+   "stops": [
+    "D17"
+   ]
+  },
+  {
+   "id": "14-st-union-sq-456",
+   "name": "14 St-Union Sq",
+   "short": "14 St-Union Sq 4 5 6",
+   "file": "14-st-union-sq-456.json",
+   "anchor_stop": "635",
+   "built": "Dec 26, 2026",
+   "template": "express",
+   "hub": {
+    "id": "14-st-union-sq",
+    "name": "14 St-Union Sq"
+   },
+   "stops": [
+    "635"
+   ]
+  },
+  {
+   "id": "14-st-union-sq-nqrw",
+   "name": "14 St-Union Sq",
+   "short": "14 St-Union Sq N Q R W",
+   "file": "14-st-union-sq-nqrw.json",
+   "anchor_stop": "R20",
+   "built": "Dec 26, 2026",
+   "template": "express",
+   "hub": {
+    "id": "14-st-union-sq",
+    "name": "14 St-Union Sq"
+   },
+   "stops": [
+    "R20"
+   ]
+  },
+  {
+   "id": "14-st-union-sq-l",
+   "name": "14 St-Union Sq",
+   "short": "14 St-Union Sq L",
+   "file": "14-st-union-sq-l.json",
+   "anchor_stop": "L03",
+   "built": "Dec 26, 2026",
+   "template": "island",
+   "hub": {
+    "id": "14-st-union-sq",
+    "name": "14 St-Union Sq"
+   },
+   "stops": [
+    "L03"
+   ]
+  },
+  {
+   "id": "34-st-penn-station-ace",
+   "name": "34 St-Penn Station",
+   "short": "34 St-Penn Station",
+   "file": "34-st-penn-station-ace.json",
+   "anchor_stop": "A28",
+   "built": "Dec 26, 2026",
+   "template": "local-express",
+   "stops": [
+    "A28"
+   ]
+  },
+  {
+   "id": "34-st-penn-station-123",
+   "name": "34 St-Penn Station",
+   "short": "34 St-Penn Station",
+   "file": "34-st-penn-station-123.json",
+   "anchor_stop": "128",
+   "built": "Dec 26, 2026",
+   "template": "local-express",
+   "stops": [
+    "128"
+   ]
+  },
+  {
+   "id": "59-st-columbus-circle-1",
+   "name": "59 St-Columbus Circle",
+   "short": "59 St-Columbus Circle 1",
+   "file": "59-st-columbus-circle-1.json",
+   "anchor_stop": "125",
+   "built": "Dec 26, 2026",
+   "template": "side",
+   "hub": {
+    "id": "59-st-columbus-circle",
+    "name": "59 St-Columbus Circle"
+   },
+   "stops": [
+    "125"
+   ]
+  },
+  {
+   "id": "59-st-columbus-circle-acbd",
+   "name": "59 St-Columbus Circle",
+   "short": "59 St-Columbus Circle A C B D",
+   "file": "59-st-columbus-circle-acbd.json",
+   "anchor_stop": "A24",
+   "built": "Dec 26, 2026",
+   "template": "express",
+   "hub": {
+    "id": "59-st-columbus-circle",
+    "name": "59 St-Columbus Circle"
+   },
+   "stops": [
+    "A24"
+   ]
+  },
+  {
+   "id": "jackson-hts-roosevelt-av-74-st-7",
+   "name": "74 St-Broadway",
+   "short": "74 St-Broadway 7",
+   "file": "jackson-hts-roosevelt-av-74-st-7.json",
+   "anchor_stop": "710",
+   "built": "Dec 26, 2026",
+   "template": "side, elevated",
+   "hub": {
+    "id": "jackson-hts-roosevelt-av-74-st",
+    "name": "Jackson Hts-Roosevelt Av/74 St"
+   },
+   "stops": [
+    "710"
+   ]
+  },
+  {
+   "id": "jackson-hts-roosevelt-av-74-st-efmr",
+   "name": "Jackson Hts-Roosevelt Av",
+   "short": "Jackson Hts-Roosevelt Av E F M R",
+   "file": "jackson-hts-roosevelt-av-74-st-efmr.json",
+   "anchor_stop": "G14",
+   "built": "Dec 26, 2026",
+   "template": "express",
+   "hub": {
+    "id": "jackson-hts-roosevelt-av-74-st",
+    "name": "Jackson Hts-Roosevelt Av/74 St"
+   },
+   "stops": [
+    "G14"
+   ]
+  },
+  {
+   "id": "flushing-main-st-7",
+   "name": "Flushing-Main St",
+   "short": "Flushing-Main St",
+   "file": "flushing-main-st-7.json",
+   "anchor_stop": "701",
+   "built": "Dec 26, 2026",
+   "template": "express",
+   "stops": [
+    "701"
+   ]
+  },
+  {
+   "id": "lexington-av-51-53-sts-6",
+   "name": "51 St",
+   "short": "51 St 6",
+   "file": "lexington-av-51-53-sts-6.json",
+   "anchor_stop": "630",
+   "built": "Dec 26, 2026",
+   "template": "side",
+   "hub": {
+    "id": "lexington-av-51-53-sts",
+    "name": "Lexington Av/51-53 Sts"
+   },
+   "stops": [
+    "630"
+   ]
+  },
+  {
+   "id": "lexington-av-51-53-sts-ef",
+   "name": "Lexington Av/53 St",
+   "short": "Lexington Av/53 St E F",
+   "file": "lexington-av-51-53-sts-ef.json",
+   "anchor_stop": "F11",
+   "built": "Dec 26, 2026",
+   "template": "island",
+   "hub": {
+    "id": "lexington-av-51-53-sts",
+    "name": "Lexington Av/51-53 Sts"
+   },
+   "stops": [
+    "F11"
+   ]
+  },
+  {
+   "id": "47-50-sts-rockefeller-ctr-bdfm",
+   "name": "47-50 Sts-Rockefeller Ctr",
+   "short": "47-50 Sts-Rockefeller Ctr",
+   "file": "47-50-sts-rockefeller-ctr-bdfm.json",
+   "anchor_stop": "D15",
+   "built": "Dec 26, 2026",
+   "template": "express",
+   "stops": [
+    "D15"
+   ]
+  },
+  {
+   "id": "42-st-bryant-pk-5-av-7",
+   "name": "5 Av",
+   "short": "5 Av 7",
+   "file": "42-st-bryant-pk-5-av-7.json",
+   "anchor_stop": "724",
+   "built": "Dec 26, 2026",
+   "template": "island",
+   "hub": {
+    "id": "42-st-bryant-pk-5-av",
+    "name": "42 St-Bryant Pk/5 Av"
+   },
+   "stops": [
+    "724"
+   ]
+  },
+  {
+   "id": "42-st-bryant-pk-5-av-bdfm",
+   "name": "42 St-Bryant Pk",
+   "short": "42 St-Bryant Pk B D F M",
+   "file": "42-st-bryant-pk-5-av-bdfm.json",
+   "anchor_stop": "D16",
+   "built": "Dec 26, 2026",
+   "template": "express",
+   "hub": {
+    "id": "42-st-bryant-pk-5-av",
+    "name": "42 St-Bryant Pk/5 Av"
+   },
+   "stops": [
+    "D16"
+   ]
+  },
+  {
+   "id": "w-4-st-wash-sq-ace",
+   "name": "W 4 St-Wash Sq",
+   "short": "W 4 St-Wash Sq A C E",
+   "file": "w-4-st-wash-sq-ace.json",
+   "anchor_stop": "A32",
+   "built": "Dec 26, 2026",
+   "template": "express",
+   "hub": {
+    "id": "w-4-st-wash-sq",
+    "name": "W 4 St-Wash Sq"
+   },
+   "stops": [
+    "A32"
+   ]
+  },
+  {
+   "id": "w-4-st-wash-sq-bdfm",
+   "name": "W 4 St-Wash Sq",
+   "short": "W 4 St-Wash Sq B D F M",
+   "file": "w-4-st-wash-sq-bdfm.json",
+   "anchor_stop": "D20",
+   "built": "Dec 26, 2026",
+   "template": "express",
+   "hub": {
+    "id": "w-4-st-wash-sq",
+    "name": "W 4 St-Wash Sq"
+   },
+   "stops": [
+    "D20"
+   ]
+  },
+  {
+   "id": "14-st-8-av-l",
+   "name": "8 Av",
+   "short": "8 Av L",
+   "file": "14-st-8-av-l.json",
+   "anchor_stop": "L01",
+   "built": "Dec 26, 2026",
+   "template": "island",
+   "hub": {
+    "id": "14-st-8-av",
+    "name": "14 St/8 Av"
+   },
+   "stops": [
+    "L01"
+   ]
+  },
+  {
+   "id": "14-st-8-av-ace",
+   "name": "14 St",
+   "short": "14 St A C E",
+   "file": "14-st-8-av-ace.json",
+   "anchor_stop": "A31",
+   "built": "Dec 26, 2026",
+   "template": "express",
+   "hub": {
+    "id": "14-st-8-av",
+    "name": "14 St/8 Av"
+   },
+   "stops": [
+    "A31"
+   ]
+  },
+  {
+   "id": "canal-st-rw",
+   "name": "Canal St",
+   "short": "Canal St R W",
+   "file": "canal-st-rw.json",
+   "anchor_stop": "R23",
+   "built": "Dec 26, 2026",
+   "template": "side",
+   "hub": {
+    "id": "canal-st",
+    "name": "Canal St"
+   },
+   "stops": [
+    "R23"
+   ]
+  },
+  {
+   "id": "canal-st-6",
+   "name": "Canal St",
+   "short": "Canal St 6",
+   "file": "canal-st-6.json",
+   "anchor_stop": "639",
+   "built": "Dec 26, 2026",
+   "template": "side",
+   "hub": {
+    "id": "canal-st",
+    "name": "Canal St"
+   },
+   "stops": [
+    "639"
+   ]
+  },
+  {
+   "id": "canal-st-jz",
+   "name": "Canal St",
+   "short": "Canal St J Z",
+   "file": "canal-st-jz.json",
+   "anchor_stop": "M20",
+   "built": "Dec 26, 2026",
+   "template": "island",
+   "hub": {
+    "id": "canal-st",
+    "name": "Canal St"
+   },
+   "stops": [
+    "M20"
+   ]
+  },
+  {
+   "id": "canal-st-nq",
+   "name": "Canal St",
+   "short": "Canal St N Q",
+   "file": "canal-st-nq.json",
+   "anchor_stop": "Q01",
+   "built": "Dec 26, 2026",
+   "template": "side",
+   "hub": {
+    "id": "canal-st",
+    "name": "Canal St"
+   },
+   "stops": [
+    "Q01"
+   ]
+  },
+  {
+   "id": "14-st-6-av-123",
+   "name": "14 St",
+   "short": "14 St 1 2 3",
+   "file": "14-st-6-av-123.json",
+   "anchor_stop": "132",
+   "built": "Dec 26, 2026",
+   "template": "express",
+   "hub": {
+    "id": "14-st-6-av",
+    "name": "14 St/6 Av"
+   },
+   "stops": [
+    "132"
+   ]
+  },
+  {
+   "id": "14-st-6-av-l",
+   "name": "6 Av",
+   "short": "6 Av L",
+   "file": "14-st-6-av-l.json",
+   "anchor_stop": "L02",
+   "built": "Dec 26, 2026",
+   "template": "island",
+   "hub": {
+    "id": "14-st-6-av",
+    "name": "14 St/6 Av"
+   },
+   "stops": [
+    "L02"
+   ]
+  },
+  {
+   "id": "14-st-6-av-fm",
+   "name": "14 St",
+   "short": "14 St F M",
+   "file": "14-st-6-av-fm.json",
+   "anchor_stop": "D19",
+   "built": "Dec 26, 2026",
+   "template": "side",
+   "hub": {
+    "id": "14-st-6-av",
+    "name": "14 St/6 Av"
+   },
+   "stops": [
+    "D19"
+   ]
+  },
+  {
+   "id": "lexington-av-59-st-456",
+   "name": "59 St",
+   "short": "59 St 4 5 6",
+   "file": "lexington-av-59-st-456.json",
+   "anchor_stop": "629",
+   "built": "Dec 26, 2026",
+   "template": "stacked-side",
+   "hub": {
+    "id": "lexington-av-59-st",
+    "name": "Lexington Av/59 St"
+   },
+   "stops": [
+    "629"
+   ]
+  },
+  {
+   "id": "lexington-av-59-st-nrw",
+   "name": "Lexington Av/59 St",
+   "short": "Lexington Av/59 St N R W",
+   "file": "lexington-av-59-st-nrw.json",
+   "anchor_stop": "R11",
+   "built": "Dec 26, 2026",
+   "template": "island",
+   "hub": {
+    "id": "lexington-av-59-st",
+    "name": "Lexington Av/59 St"
+   },
+   "stops": [
+    "R11"
+   ]
+  },
+  {
+   "id": "atlantic-av-barclays-ctr-2345",
+   "name": "Atlantic Av-Barclays Ctr",
+   "short": "Atlantic Av-Barclays Ctr 2 3 4 5",
+   "file": "atlantic-av-barclays-ctr-2345.json",
+   "anchor_stop": "235",
+   "built": "Dec 26, 2026",
+   "template": "local-express",
+   "hub": {
+    "id": "atlantic-av-barclays-ctr",
+    "name": "Atlantic Av-Barclays Ctr"
+   },
+   "stops": [
+    "235"
+   ]
+  },
+  {
+   "id": "atlantic-av-barclays-ctr-dnr",
+   "name": "Atlantic Av-Barclays Ctr",
+   "short": "Atlantic Av-Barclays Ctr D N R",
+   "file": "atlantic-av-barclays-ctr-dnr.json",
+   "anchor_stop": "R31",
+   "built": "Dec 26, 2026",
+   "template": "express",
+   "hub": {
+    "id": "atlantic-av-barclays-ctr",
+    "name": "Atlantic Av-Barclays Ctr"
+   },
+   "stops": [
+    "R31"
+   ]
+  },
+  {
+   "id": "atlantic-av-barclays-ctr-bq",
+   "name": "Atlantic Av-Barclays Ctr",
+   "short": "Atlantic Av-Barclays Ctr B Q",
+   "file": "atlantic-av-barclays-ctr-bq.json",
+   "anchor_stop": "D24",
+   "built": "Dec 26, 2026",
+   "template": "island",
+   "hub": {
+    "id": "atlantic-av-barclays-ctr",
+    "name": "Atlantic Av-Barclays Ctr"
+   },
+   "stops": [
+    "D24"
+   ]
+  },
+  {
+   "id": "broadway-lafayette-st-bleecker-st-6",
+   "name": "Bleecker St",
+   "short": "Bleecker St 6",
+   "file": "broadway-lafayette-st-bleecker-st-6.json",
+   "anchor_stop": "637",
+   "built": "Dec 26, 2026",
+   "template": "side",
+   "hub": {
+    "id": "broadway-lafayette-st-bleecker-st",
+    "name": "Broadway-Lafayette St/Bleecker St"
+   },
+   "stops": [
+    "637"
+   ]
+  },
+  {
+   "id": "broadway-lafayette-st-bleecker-st-bdfm",
+   "name": "Broadway-Lafayette St",
+   "short": "Broadway-Lafayette St B D F M",
+   "file": "broadway-lafayette-st-bleecker-st-bdfm.json",
+   "anchor_stop": "D21",
+   "built": "Dec 26, 2026",
+   "template": "express",
+   "hub": {
+    "id": "broadway-lafayette-st-bleecker-st",
+    "name": "Broadway-Lafayette St/Bleecker St"
+   },
+   "stops": [
+    "D21"
+   ]
+  },
+  {
+   "id": "86-st-456",
+   "name": "86 St",
+   "short": "86 St",
+   "file": "86-st-456.json",
+   "anchor_stop": "626",
+   "built": "Dec 26, 2026",
+   "template": "stacked-side",
+   "stops": [
+    "626"
+   ]
+  },
+  {
+   "id": "jay-st-metrotech-r",
+   "name": "Jay St-MetroTech",
+   "short": "Jay St-MetroTech R",
+   "file": "jay-st-metrotech-r.json",
+   "anchor_stop": "R29",
+   "built": "Dec 26, 2026",
+   "template": "island",
+   "hub": {
+    "id": "jay-st-metrotech",
+    "name": "Jay St-MetroTech"
+   },
+   "stops": [
+    "R29"
+   ]
+  },
+  {
+   "id": "jay-st-metrotech-acf",
+   "name": "Jay St-MetroTech",
+   "short": "Jay St-MetroTech A C F",
+   "file": "jay-st-metrotech-acf.json",
+   "anchor_stop": "A41",
+   "built": "Dec 26, 2026",
+   "template": "express",
+   "hub": {
+    "id": "jay-st-metrotech",
+    "name": "Jay St-MetroTech"
+   },
+   "stops": [
+    "A41"
+   ]
+  },
+  {
+   "id": "delancey-st-essex-st-mjz",
+   "name": "Delancey St-Essex St",
+   "short": "Delancey St-Essex St M J Z",
+   "file": "delancey-st-essex-st-mjz.json",
+   "anchor_stop": "M18",
+   "built": "Dec 26, 2026",
+   "template": "island-side",
+   "hub": {
+    "id": "delancey-st-essex-st",
+    "name": "Delancey St-Essex St"
+   },
+   "stops": [
+    "M18"
+   ]
+  },
+  {
+   "id": "delancey-st-essex-st-f",
+   "name": "Delancey St-Essex St",
+   "short": "Delancey St-Essex St F",
+   "file": "delancey-st-essex-st-f.json",
+   "anchor_stop": "F15",
+   "built": "Dec 26, 2026",
+   "template": "side",
+   "hub": {
+    "id": "delancey-st-essex-st",
+    "name": "Delancey St-Essex St"
+   },
+   "stops": [
+    "F15"
+   ]
   }
  ]
 }

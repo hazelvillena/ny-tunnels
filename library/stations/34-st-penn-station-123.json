@@ -1,0 +1,19 @@
+{
+ "complex": "318",
+ "name": "34 St-Penn Station",
+ "src_default": "wp-34-st-penn-station-123",
+ "stations": {
+  "318": {
+   "routes": [
+    "1",
+    "2",
+    "3"
+   ],
+   "platform": "2 side, 1 island",
+   "tracks": 4,
+   "facts": [
+    "Side platforms for the locals, an island for the expresses"
+   ]
+  }
+ }
+}

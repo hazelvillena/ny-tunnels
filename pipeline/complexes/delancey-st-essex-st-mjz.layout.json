@@ -1,0 +1,340 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 625 (island-side); edit by hand only to art-direct",
+ "template": "island-side",
+ "id": "delancey-st-essex-st-mjz",
+ "name": "Delancey St-Essex St",
+ "blurb": "M J Z · Jamaica line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "M18",
+ "bearing_deg": 292.2,
+ "hub": {
+  "id": "delancey-st-essex-st",
+  "name": "Delancey St-Essex St"
+ },
+ "frame_note": "v runs along the track (bearing 292.2). Origin: GTFS stop M18. Feet.",
+ "streets": [],
+ "lines": {
+  "mjz": {
+   "name": "M J Z",
+   "routes": [
+    "M",
+    "J",
+    "Z"
+   ],
+   "stop": "M18",
+   "street": "Delancey St-Essex St",
+   "station": "Delancey St-Essex St",
+   "layout": "3 tracks, an island and a side platform",
+   "color": "#EB6800",
+   "mrn": "102",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "mjz-box",
+   "line": "mjz",
+   "rect": [
+    -3.5,
+    -292.0,
+    77.5,
+    299.5
+   ],
+   "floor": -35.51,
+   "ceil": -17.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -203.5,
+    -492.0,
+    277.5,
+    499.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "mjz-p0",
+   "name": "M J Z platform 1",
+   "line": "mjz",
+   "kind": "platform",
+   "rect": [
+    -3.5,
+    -262.0,
+    13.0,
+    299.5
+   ],
+   "z": -30.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "mjz-p1",
+   "name": "M J Z platform 2",
+   "line": "mjz",
+   "kind": "platform",
+   "rect": [
+    38.5,
+    -292.0,
+    64.5,
+    297.5
+   ],
+   "z": -30.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "mjz-mz",
+   "name": "Mezzanine",
+   "line": "mjz",
+   "kind": "mezzanine",
+   "rect": [
+    -3.5,
+    -0.5,
+    77.5,
+    35.5
+   ],
+   "z": -17.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 17.5,
+     "from": -2.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 7 turnstiles at this station; drawn 7 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       7
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mjz-mz-st0",
+   "name": "Stair down to M J Z platform 1",
+   "line": "mjz",
+   "kind": "stair",
+   "rect": [
+    2.0,
+    -26.5,
+    8.0,
+    -0.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -30.0,
+    "z1": -17.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "mjz-mz-st1",
+   "name": "Stair down to M J Z platform 2",
+   "line": "mjz",
+   "kind": "stair",
+   "rect": [
+    48.5,
+    -26.5,
+    54.5,
+    -0.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -30.0,
+    "z1": -17.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "mjz",
+   "kind": "stair",
+   "rect": [
+    77.5,
+    17.5,
+    115.5,
+    23.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -17.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "mjz",
+   "kind": "stair",
+   "rect": [
+    77.5,
+    29.5,
+    115.5,
+    35.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -17.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "mjz-to-f",
+   "name": "Transfer to the F",
+   "line": "mjz",
+   "kind": "passage",
+   "rect": [
+    -11.5,
+    3.5,
+    -3.5,
+    13.5
+   ],
+   "z": -17.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "transfer": "delancey-st-essex-st-f"
+  }
+ ],
+ "tracks": [
+  {
+   "id": "mjz-t0",
+   "line": "mjz",
+   "axis": "v",
+   "at": 19.5,
+   "range": [
+    -262.0,
+    299.5
+   ],
+   "rail": -33.76,
+   "dir": 1
+  },
+  {
+   "id": "mjz-t1",
+   "line": "mjz",
+   "axis": "v",
+   "at": 32.0,
+   "range": [
+    -292.0,
+    297.5
+   ],
+   "rail": -33.76,
+   "dir": -1
+  },
+  {
+   "id": "mjz-t2",
+   "line": "mjz",
+   "axis": "v",
+   "at": 71.0,
+   "range": [
+    -292.0,
+    297.5
+   ],
+   "rail": -33.76,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.7184166,
+    -73.987177
+   ],
+   [
+    "Stair",
+    40.7185586,
+    -73.9876473
+   ]
+  ]
+ },
+ "view": {
+  "short": "Delancey St-Essex St M J Z"
+ }
+}

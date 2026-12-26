@@ -3,13 +3,16 @@ const SAME = { street: 'st', saint: 'st', avenue: 'av', ave: 'av', square: 'sq',
 export const words = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ']/g, '').replace(/(\d+)(st|nd|rd|th)\b/g, '$1').split(/[^a-z0-9]+/).map(w => SAME[w] ?? w).filter(Boolean);
 const BORO = { M: 'Manhattan', Bk: 'Brooklyn', Q: 'Queens', Bx: 'Bronx', SI: 'Staten Island' };
 
+// drawn stations counted and named as riders do: the stations of a transfer complex are one place
+export const placesOf = complexes => [...new Map(complexes.map(c => [c.hub?.id || c.id, { ...c, short: c.hub?.name || c.short }])).values()];
+
 // one entry per station complex: its names, every route that stops there, and where it is
 export function stationIndex(data, mapped = {}, drawn = []) {
   const by = new Map();
   for (const s of data.stations) { if (!by.has(s.complex)) by.set(s.complex, []); by.get(s.complex).push(s); }
   return [...by.values()].map(stops => {
     const id = stops.map(s => mapped[s.id]).find(Boolean) || null, own = drawn.find(c => c.id === id);
-    const names = [...new Set([...(own ? [own.short || own.name] : []), ...stops.map(s => s.name)])];
+    const names = [...new Set([...(own ? [own.hub?.name || own.short || own.name] : []), ...stops.map(s => s.name)])];
     const routes = [...new Set(stops.flatMap(s => s.routes))].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
     return { id, name: names[0], also: names.slice(1), routes, boro: BORO[stops[0].boro] || stops[0].boro, stops,
       x: stops.reduce((a, s) => a + s.x, 0) / stops.length, y: stops.reduce((a, s) => a + s.y, 0) / stops.length,

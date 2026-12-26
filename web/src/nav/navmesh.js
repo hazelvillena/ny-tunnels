@@ -1,13 +1,15 @@
 // Walkable mesh for a station complex. Pure data, no three.js (ADR 0005).
 // Rooms are axis-aligned rects in the complex frame (u, v feet). Flat rooms have z; stairs and escalators
 // have a ramp {axis, z0, z1}: z0 at the low coordinate, z1 at the high one. A stair footprint is cut as a
-// hole out of every flat room whose floor lies within the stair's height range, so you enter a stair only
+// hole out of every flat room whose floor it passes through (not one it clears with headroom), so you enter a stair only
 // at its ends. A point belongs to a room if it is inside the rect, outside its holes, and the floor height
 // there is within STEP of where you are now.
 export const STEP = 1.6;
 
 const inside = (r, u, v) => u >= r[0] && u <= r[2] && v >= r[1] && v <= r[3];
 const overlaps = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+
+const HEAD = 8, overU = s => s.ramp.axis === 'u'; // ft: headroom a long escalator needs to pass a floor without cutting it
 
 export function roomZ(room, u, v) {
   if (!room.ramp) return room.z;
@@ -25,7 +27,9 @@ export function buildNav(spec) {
     const lo = Math.min(s.ramp.z0, s.ramp.z1), hi = Math.max(s.ramp.z0, s.ramp.z1);
     for (const r of rooms) {
       if (r.ramp || r === s) continue;
-      if (r.z >= lo - 0.01 && r.z <= hi + 0.01 && overlaps(r.rect, s.rect)) r.holes.push(s.rect);
+      if (!(r.z >= lo - 0.01 && r.z <= hi + 0.01 && overlaps(r.rect, s.rect))) continue;
+      const [a, b] = overU(s) ? [0, 2] : [1, 3], z = [Math.max(r.rect[a], s.rect[a]), Math.min(r.rect[b], s.rect[b])].map(x => (overU(s) ? roomZ(s, x, 0) : roomZ(s, 0, x)));
+      if (Math.max(...z) > r.z - HEAD && Math.min(...z) < r.z + HEAD) r.holes.push(s.rect); // else it runs clear under or over
     }
   }
   // hole edges belong to the stair, so nobody walks a hole's rim at the upper floor's height

@@ -9,9 +9,9 @@ import { P } from '../ink.js';
 import { tunnelOf } from './tunnels.js';
 
 export const REACH = 5200; // ft from the station's middle: past the next stops on most lines
-const CATCH = 120, ALONG = Math.cos(0.5), DEEP = 30; // ft, heading, ft: how far off a surveyed track may be and still be ours
+const CATCH = 120, ALONG = Math.cos(0.5), DEEP = 55; // ft, heading, ft: how far off a surveyed track may be and still be ours
 const STUB = 24, RUN = 2600; // ft: how far a drawn track runs straight past its box before it joins the survey; how far a train runs down it
-const EASE = 420, STEP = 45; // ft: the length a joint is eased over; vertex spacing
+const EASE = 420, GRADE = 0.04, STEP = 45; // ft: the length a joint is eased over (longer where it climbs, at most this steep); vertex spacing
 const smooth = x => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 
 // the track as [u, v, z, s] every STEP ft or less, in the station's frame
@@ -41,12 +41,19 @@ function catchAt(r, E, t, along, out, len) {
   return best;
 }
 
+// the city's [x, y, z] in a station's own (u, v, z)
+export function localTo({ frame: { origin: [ox, oy], bearing_deg } }) {
+  const b = bearing_deg * Math.PI / 180, c = Math.cos(b), n = Math.sin(b);
+  return ([x, y, z]) => { const dx = x - ox, dy = y - oy; return [dx * c - dy * n, dx * n + dy * c, z]; };
+}
+
+const beside = (a, b) => Math.abs(a.at - b.at) > 5 && a.range[0] < b.range[1] && b.range[0] < a.range[1];
+
 // the runs of surveyed track to draw round a station: [{ id, color, pts: [[u, v, z]...] }], and the joints made. The
 // spec's tracks learn where they end (`stub`) and the way on from each end (`path`, points outwards) for the trains
 export function approaches(spec, tracks) {
-  const [ox, oy] = spec.frame.origin, b = spec.frame.bearing_deg * Math.PI / 180, c = Math.cos(b), n = Math.sin(b);
+  const [ox, oy] = spec.frame.origin, local = localTo(spec);
   const [bu0, bv0, bu1, bv1] = spec.bounds || [0, 0, 0, 0], mu = (bu0 + bu1) / 2, mv = (bv0 + bv1) / 2;
-  const local = ([x, y, z]) => { const dx = x - ox, dy = y - oy; return [dx * c - dy * n, dx * n + dy * c, z]; };
   const near = [];
   for (const t of tracks) {
     if (!t.pts.some(p => Math.hypot(p[0] - ox, p[1] - oy) < REACH * 2.5)) continue;
@@ -69,9 +76,9 @@ export function approaches(spec, tracks) {
   }
   const held = new Set();
   for (const { t, r, ends } of tries.sort((a, b2) => a.cost - b2.cost)) for (const { j } of ends) {
-    const end = `${t.id}|${j.out}`, spot = r.joints.some(k => k.t !== t && (k.t.axis === t.axis ? Math.abs(k.s - j.s) < 200 : false));
+    const end = `${t.id}|${j.out}`, spot = r.joints.some(k => k.t !== t && k.t.axis === t.axis && (Math.abs(k.s - j.s) < 200 || beside(k.t, t))); // one surveyed track is not two drawn side by side
     if (held.has(end) || spot) continue;
-    held.add(end); r.joints.push(j); joints.push(j); t.stub[j.out > 0 ? 1 : 0] = STUB;
+    held.add(end); j.id = r.t.id; r.joints.push(j); joints.push(j); t.stub[j.out > 0 ? 1 : 0] = STUB;
   }
   const inside = p => boxes.some(x => { const s = p[x.along ? 1 : 0], a = p[x.along ? 0 : 1], lo = x.lo[x.along ? 1 : 0], hi = x.hi[x.along ? 1 : 0]; return s > lo + 3 && s < hi - 3 && Math.abs(a - x.at) < 10 && Math.abs(p[2] - x.z) < 13; });
   const runs = [];
@@ -85,7 +92,7 @@ export function approaches(spec, tracks) {
       for (; m < marks.length && marks[m].s <= p[3]; m++) { const { j } = marks[m]; if (j.sign > 0) { close(); run = [j.E]; } else { run.push(j.E); close(); } }
       if (hidden(p[3])) { if (run.length > 1) close(); continue; }
       let q = [p[0], p[1], p[2]];
-      for (const j of J) { const d = (p[3] - j.s) * j.sign; if (d >= 0 && d < EASE) { const w = 1 - smooth(d / EASE); q = [q[0] + j.du * w, q[1] + j.dv * w, q[2] + j.dz * w]; } }
+      for (const j of J) { const d = (p[3] - j.s) * j.sign; const E = Math.max(EASE, Math.abs(j.dz) / GRADE); if (d >= 0 && d < E) { const w = 1 - smooth(d / E); q = [q[0] + j.du * w, q[1] + j.dv * w, q[2] + j.dz * w]; } }
       if (Math.hypot(q[0] - mu, q[1] - mv) > REACH || inside(q)) { close(); continue; }
       const last = run.at(-1); if (last && Math.hypot(q[0] - last[0], q[1] - last[1]) < 0.5) continue;
       run.push(q);
@@ -126,7 +133,7 @@ export function along({ pts }, d) {
 }
 
 // a cross-section [[across, up]...] (closed) swept along a run, mitred at its vertices
-function sweep(pts, section, color) {
+export function sweep(pts, section, color) {
   const pos = [], rings = pts.map((p, i) => {
     const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, r = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l];
     return section.map(([x, y]) => [p[0] + r[0] * x, p[2] + y, -(p[1] + r[1] * x)]);
@@ -138,7 +145,7 @@ function sweep(pts, section, color) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   return shaded(g, color);
 }
-const rect = (x0, x1, y0, y1) => [[x0, y0], [x0, y1], [x1, y1], [x1, y0]];
+export const rect = (x0, x1, y0, y1) => [[x0, y0], [x0, y1], [x1, y1], [x1, y0]];
 const merged = geos => { const m = new THREE.Mesh(mergeGeometries(geos), solidMat()); m.userData.kit = true; return m; };
 
 // one Part per surveyed track: tunnels keep their two low walls, viaducts stand on bents, surface track lies on its bed
@@ -167,7 +174,7 @@ export function approachParts(runs, Part, { track: tk, box, el }) {
     part.mesh(merged(bed), null);
     if (walls.length) part.mesh(merged(walls), null).userData.lod = 1;
     part.mesh(merged(rails), null).userData.lod = 1.2;
-    if (stripe.length) part.mesh(merged(stripe), null).userData.lodMax = 1; // from afar a track is its line's colour
+    if (stripe.length) part.mesh(merged(stripe), null).userData.lodMax = 2; // until you are close, a track is its line's colour
     if (posts.length) part.mesh(merged(posts.flatMap(p => [boxGeo(p[0] - h, p[0] - h + el.column_w, p[1] - 0.75, p[1] + 0.75, 0, p[2] + base), boxGeo(p[0] + h - el.column_w, p[0] + h, p[1] - 0.75, p[1] + 0.75, 0, p[2] + base)]).map(g => shaded(g, P.steelDark))), null);
     part.finish(); part.z = mean;
     return part;

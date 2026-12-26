@@ -1,0 +1,675 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 607 (express); edit by hand only to art-direct",
+ "template": "express",
+ "id": "34-st-herald-sq-bdfm",
+ "name": "34 St-Herald Sq",
+ "blurb": "B D F M · 6th Av - Culver line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "D17",
+ "bearing_deg": 28.9,
+ "hub": {
+  "id": "34-st-herald-sq",
+  "name": "34 St-Herald Sq"
+ },
+ "frame_note": "v runs along the track (bearing 28.9). Origin: GTFS stop D17. Feet.",
+ "streets": [],
+ "lines": {
+  "bdfm": {
+   "name": "B D F M",
+   "routes": [
+    "B",
+    "D",
+    "F",
+    "M"
+   ],
+   "stop": "D17",
+   "street": "34 St-Herald Sq",
+   "station": "34 St-Herald Sq",
+   "layout": "4 tracks, two island platforms",
+   "color": "#EB6800",
+   "mrn": "227",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "bdfm-box",
+   "line": "bdfm",
+   "rect": [
+    -52.5,
+    -433.0,
+    47.5,
+    371.0
+   ],
+   "floor": -55.51,
+   "ceil": -37.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -252.5,
+    -633.0,
+    247.5,
+    571.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "bdfm-p0",
+   "name": "B D F M platform 1",
+   "line": "bdfm",
+   "kind": "platform",
+   "rect": [
+    -39.5,
+    -328.5,
+    -16.0,
+    371.0
+   ],
+   "z": -50.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "bdfm-p1",
+   "name": "B D F M platform 2",
+   "line": "bdfm",
+   "kind": "platform",
+   "rect": [
+    10.5,
+    -433.0,
+    34.5,
+    324.0
+   ],
+   "z": -50.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "bdfm-mz1",
+   "name": "Entrance 1 mezzanine",
+   "line": "bdfm",
+   "kind": "mezzanine",
+   "rect": [
+    -52.5,
+    -419.0,
+    47.5,
+    -383.0
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -401.0,
+     "from": -51.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 35 turnstiles at this station; drawn 12 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       12
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bdfm-mz1-st0",
+   "name": "Escalators down to B D F M platform 1",
+   "line": "bdfm",
+   "kind": "escalator",
+   "rect": [
+    -31.0,
+    -383.0,
+    -25.0,
+    -321.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -18.0,
+    "z1": -50.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "bdfm-mz1-st1",
+   "name": "Escalators down to B D F M platform 2",
+   "line": "bdfm",
+   "kind": "escalator",
+   "rect": [
+    19.5,
+    -383.0,
+    25.5,
+    -321.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -18.0,
+    "z1": -50.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "bdfm",
+   "kind": "stair",
+   "rect": [
+    -91.5,
+    -419.0,
+    -52.5,
+    -413.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "bdfm",
+   "kind": "stair",
+   "rect": [
+    -91.5,
+    -407.0,
+    -52.5,
+    -401.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "bdfm-mz2",
+   "name": "Entrance 2 mezzanine",
+   "line": "bdfm",
+   "kind": "mezzanine",
+   "rect": [
+    -52.5,
+    190.0,
+    47.5,
+    226.0
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 208.0,
+     "from": -51.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 35 turnstiles at this station; drawn 12 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       12
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bdfm-mz2-st0",
+   "name": "Escalators down to B D F M platform 1",
+   "line": "bdfm",
+   "kind": "escalator",
+   "rect": [
+    -31.0,
+    128.0,
+    -25.0,
+    190.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -50.0,
+    "z1": -18.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "bdfm-mz2-st1",
+   "name": "Escalators down to B D F M platform 2",
+   "line": "bdfm",
+   "kind": "escalator",
+   "rect": [
+    19.5,
+    128.0,
+    25.5,
+    190.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -50.0,
+    "z1": -18.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e5",
+   "name": "Street stair 6",
+   "line": "bdfm",
+   "kind": "stair",
+   "rect": [
+    47.5,
+    208.0,
+    86.5,
+    214.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 5
+  },
+  {
+   "id": "e6",
+   "name": "Street stair 7",
+   "line": "bdfm",
+   "kind": "stair",
+   "rect": [
+    47.5,
+    215.0,
+    86.5,
+    221.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 6
+  },
+  {
+   "id": "bdfm-mz3",
+   "name": "Entrance 3 mezzanine",
+   "line": "bdfm",
+   "kind": "mezzanine",
+   "rect": [
+    -52.5,
+    309.0,
+    47.5,
+    345.0
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 327.0,
+     "from": -51.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 35 turnstiles at this station; drawn 11 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       11
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bdfm-mz3-st0",
+   "name": "Escalators down to B D F M platform 1",
+   "line": "bdfm",
+   "kind": "escalator",
+   "rect": [
+    -31.0,
+    247.0,
+    -25.0,
+    309.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -50.0,
+    "z1": -18.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "bdfm-mz3-st1",
+   "name": "Escalators down to B D F M platform 2",
+   "line": "bdfm",
+   "kind": "escalator",
+   "rect": [
+    19.5,
+    247.0,
+    25.5,
+    309.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -50.0,
+    "z1": -18.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "bdfm",
+   "kind": "stair",
+   "rect": [
+    47.5,
+    327.0,
+    86.5,
+    333.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "bdfm",
+   "kind": "stair",
+   "rect": [
+    47.5,
+    338.5,
+    86.5,
+    344.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "e4",
+   "name": "Street stair 5",
+   "line": "bdfm",
+   "kind": "stair",
+   "rect": [
+    -91.5,
+    339.0,
+    -52.5,
+    345.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 4
+  },
+  {
+   "id": "bdfm-to-nqrw",
+   "name": "Transfer to the N Q R W",
+   "line": "bdfm",
+   "kind": "passage",
+   "rect": [
+    47.5,
+    194.0,
+    55.5,
+    204.0
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "transfer": "34-st-herald-sq-nqrw"
+  }
+ ],
+ "tracks": [
+  {
+   "id": "bdfm-t0",
+   "line": "bdfm",
+   "axis": "v",
+   "at": -46.0,
+   "range": [
+    -328.5,
+    371.0
+   ],
+   "rail": -53.76,
+   "dir": -1
+  },
+  {
+   "id": "bdfm-t1",
+   "line": "bdfm",
+   "axis": "v",
+   "at": -9.5,
+   "range": [
+    -328.5,
+    371.0
+   ],
+   "rail": -53.76,
+   "dir": -1
+  },
+  {
+   "id": "bdfm-t2",
+   "line": "bdfm",
+   "axis": "v",
+   "at": 4.0,
+   "range": [
+    -433.0,
+    324.0
+   ],
+   "rail": -53.76,
+   "dir": 1
+  },
+  {
+   "id": "bdfm-t3",
+   "line": "bdfm",
+   "axis": "v",
+   "at": 41.0,
+   "range": [
+    -433.0,
+    324.0
+   ],
+   "rail": -53.76,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Easement - Street",
+    40.74875,
+    -73.9887643
+   ],
+   [
+    "Easement - Street",
+    40.7489087,
+    -73.9886438
+   ],
+   [
+    "Stair",
+    40.7502992,
+    -73.9870932
+   ],
+   [
+    "Stair",
+    40.7504148,
+    -73.9869775
+   ],
+   [
+    "Stair",
+    40.750665,
+    -73.9873465
+   ],
+   [
+    "Stair",
+    40.7495823,
+    -73.9876057
+   ],
+   [
+    "Stair",
+    40.7499328,
+    -73.9875036
+   ],
+   [
+    "Stair",
+    40.735276,
+    -73.9910998
+   ],
+   [
+    "Stair",
+    40.735311,
+    -73.990265
+   ],
+   [
+    "Stair",
+    40.7363092,
+    -73.9906322
+   ],
+   [
+    "Stair",
+    40.7365493,
+    -73.9904348
+   ]
+  ]
+ },
+ "view": {
+  "short": "34 St-Herald Sq B D F M"
+ },
+ "lint": [
+  "entrance 8: the MTA point lies 4911 ft from the platforms (a passage, or a misfiled record); not drawn",
+  "entrance 9: the MTA point lies 4869 ft from the platforms (a passage, or a misfiled record); not drawn",
+  "entrance 10: the MTA point lies 4520 ft from the platforms (a passage, or a misfiled record); not drawn",
+  "entrance 11: the MTA point lies 4427 ft from the platforms (a passage, or a misfiled record); not drawn"
+ ]
+}

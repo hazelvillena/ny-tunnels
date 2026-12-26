@@ -1,0 +1,40 @@
+{
+ "complex": "601",
+ "name": "14 St/6 Av",
+ "src_default": "wp-14-st-6-av",
+ "stations": {
+  "322": {
+   "routes": [
+    "1",
+    "2",
+    "3"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "Two islands, cross-platform interchange"
+   ]
+  },
+  "229": {
+   "routes": [
+    "F",
+    "M"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Either side of the PATH tracks, which are not drawn"
+   ]
+  },
+  "116": {
+   "routes": [
+    "L"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "The lowest of three levels"
+   ]
+  }
+ }
+}

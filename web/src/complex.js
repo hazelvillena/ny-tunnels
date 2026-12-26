@@ -3,15 +3,14 @@ import * as THREE from 'three';
 import { T, DARK_TEXT } from './theme.js';
 import { esc } from './core/html.js';
 import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
-import { buildNav } from './nav/navmesh.js';
 import { createMover } from './nav/move.js';
 import { findPath, steer } from './nav/path.js';
 import { createFog } from './nav/fog.js';
 import { screenToFrame } from './core/input.js';
 import { validateSpec, normalizeSpec } from './data/spec.js';
-import { buildComplex, stepTrain, person, Part, PARTS } from './station/build.js';
+import { stepTrain, person, Part, PARTS } from './station/build.js';
+import { placeStations, passages } from './station/hub.js';
 import { tunnelOf } from './station/tunnels.js';
-import { approaches, approachParts } from './station/approach.js';
 import { forget } from './people/sprites.js';
 import { levelsOf } from './nav/levels.js';
 import { createLive } from './live/feed.js';
@@ -25,19 +24,17 @@ const $ = id => document.getElementById(id);
 const CUT = new THREE.Color(T.cut);
 const OUCH = ['oof!', 'watch it!', 'hey!', 'excuse YOU', 'ow', 'rude.'];
 
-export async function createComplex(url, { scene, camera, rig, renderer, input, bubble, highlight, lines: network = null, tracks = null, onNext = () => {}, noLive = false }) {
-  const spec = normalizeSpec(await fetch(url).then(r => r.json()));
-  const errs = validateSpec(spec);
-  if (errs.length) console.warn('spec problems', errs);
-  // the city's tracks on from the station's own, to the next stops (station/approach.js)
-  const city = await tracks, around = city && approaches(spec, city);
-  const nav = buildNav(spec);
-  const cx = buildComplex(spec, nav);
-  const root = cx.root;
-  const el = spec.types.elevated && Object.values(spec.types.elevated)[0];
-  if (around) for (const p of approachParts(around.runs, Part, { track: Object.values(spec.types.track)[0].dims, box: Object.values(spec.types.tunnel_box)[0].dims, el: el?.dims || { bent_spacing: 50, column_w: 1.5 } })) { cx.parts.tunnels.push(p); root.add(p.group); }
-  root.position.set(spec.frame.origin[0], 0, -spec.frame.origin[1]);
-  root.rotation.y = -spec.frame.bearing_deg * Math.PI / 180;
+export async function createComplex(url, { scene, camera, rig, renderer, input, bubble, highlight, lines: network = null, tracks = null, hub = null, colorFor = null, onNext = () => {}, noLive = false }) {
+  // a hub's other stations stand round this one (station/hub.js); `hub` = { url, others: [{ id, url, short }] }
+  const get = u => fetch(u).then(r => r.json());
+  const [raw, joined, ...rest] = await Promise.all([get(url), hub && get(hub.url), ...(hub?.others || []).map(o => get(o.url))]);
+  const specs = [raw, ...rest].map(normalizeSpec), [spec] = specs;
+  for (const x of specs) { const errs = validateSpec(x); if (errs.length) console.warn('spec problems', x.id, errs); }
+  // the city's tracks on from the stations' own, to the next stops (station/approach.js)
+  const stations = placeStations(specs, await tracks), [{ nav, cx, root }] = stations, mates = stations.slice(1);
+  const links = joined ? passages(joined, spec, id => specs.find(x => x.id === id)?.view.short || id) : [];
+  for (const p of links) root.add(p.group);
+  for (const m of mates) { root.attach(m.root); m.cx.youPart.group.visible = false; }
   root.visible = false; // the page shows it once everything is bound to it (main.js)
   scene.add(root);
   root.updateMatrixWorld(true);
@@ -45,7 +42,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   const V = cx.V;
   // live trains: MTA real-time arrivals at every stop drawn here (src/live/feed.js); the simulation runs until
   // the first poll lands, and again whenever the feed goes quiet
-  const lines = Object.values(spec.lines).filter(l => l.stop);
+  const lines = specs.flatMap(x => Object.values(x.lines)).filter(l => l.stop);
   const live = createLive(lines.map(l => l.stop), lines.flatMap(l => l.routes), { onChange: liveBadge });
   let names = null;
   fetch('./data/system.json').then(r => r.json()).then(d => { names = new Map(d.stations.map(s2 => [s2.id, s2.name])); }).catch(() => {});
@@ -56,13 +53,6 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     el.className = `panel ${live.status}`;
     el.innerHTML = live.status === 'live' ? '<i></i> Live trains <span>MTA real-time</span>' : '<i></i> Simulated trains <span>live feed unavailable</span>';
     el.title = live.status === 'live' ? `Trains arrive and leave on the MTA's real-time predictions, polled every 30 s.${live.error ? ` (${live.error})` : ''}` : `Couldn't reach the MTA real-time feed${live.error ? `: ${live.error}` : ''}. Trains run on a simulated timetable.`;
-  }
-  for (const t of cx.parts.trains) {
-    const { axis, path } = t.train.t, far = 1e6; // the box and its tunnels; an end that runs on down the real track is open
-    const r0 = path?.[0] ? -far : t.train.t.range[0] - t.train.T[0], r1 = path?.[1] ? far : t.train.t.range[1] + t.train.T[1];
-    const planes = (axis === 'v' ? [new THREE.Plane(new THREE.Vector3(0, 0, -1), -r0), new THREE.Plane(new THREE.Vector3(0, 0, 1), r1)]
-      : [new THREE.Plane(new THREE.Vector3(1, 0, 0), -r0), new THREE.Plane(new THREE.Vector3(-1, 0, 0), r1)]).map(pl => pl.applyMatrix4(root.matrixWorld));
-    t.group.traverse(o => { o.userData.planes = planes; });
   }
   // the level cut, per material: structure is sliced at the cut; a fitting `clipLift` ft tall is sliced at cut + clipLift,
   // so a railing, gate or person on a floor below the cut shows whole and one above it is gone (no floating stubs)
@@ -87,7 +77,8 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   const toWorld = (u, v, z) => root.localToWorld(V(u, v, z));
   const VIEW = spec.view, START = VIEW.start;
   // the top of the drawing: the street for a subway, the canopy of an elevated line; an uncut view starts here
-  const TOP = Math.max(0, Math.ceil(VIEW.zRange[1]));
+  const slabs = stations.flatMap(S => S.cx.slabs);
+  const TOP = Math.max(0, ...specs.map(x => Math.ceil(x.view.zRange[1])));
   const me = createMover(nav, START);
   const prev = { u: me.state.u, v: me.state.v, z: me.state.z };
   const fog = createFog(nav, window.localStorage, `nyt-fog:${spec.id}`);
@@ -98,16 +89,19 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   // of the screen, so you look into the station instead of at the street or the roof of the level above
   let manualCut = false, autoCut = false, focusId = null;
   const AUTO_IN = 320, AUTO_OUT = 420, ray = new THREE.Raycaster(), invRoot = new THREE.Matrix4();
-  const walkable = nav.rooms.filter(r => !r.ramp && r.kind !== 'street');
-  const boxOfPlat = r => (spec.shells.find(s => s.line === r.line && r.z > s.floor && r.z < s.ceil && r.rect[0] >= s.rect[0] - 0.1 && r.rect[2] <= s.rect[2] + 0.1) || r).rect;
+  // every floor of every station here, each in its own station's frame
+  const places = stations.flatMap(S => S.nav.rooms.filter(r => !r.ramp && r.kind !== 'street').map(r => ({ r, S })));
+  const placeOf = new Map(places.map(p => [p.r.id, p])), walkable = places.filter(p => p.S === stations[0]).map(p => p.r);
+  const spot = ({ S }, u, v, z) => S.root.localToWorld(V(u, v, z));
+  const boxOfPlat = ({ r, S }) => (S.spec.shells.find(s => s.line === r.line && r.z > s.floor && r.z < s.ceil && r.rect[0] >= s.rect[0] - 0.1 && r.rect[2] <= s.rect[2] + 0.1) || r).rect;
   function focusRoom() {
     camera.updateMatrixWorld(); ray.setFromCamera({ x: 0, y: 0 }, camera);
-    ray.ray.applyMatrix4(invRoot.copy(root.matrixWorld).invert());
-    const o = ray.ray.origin, d = ray.ray.direction; let best = null;
-    for (const r of walkable) {
+    const o = new THREE.Vector3(), d = new THREE.Vector3(); let best = null, in_ = null;
+    for (const p of places) {
+      const { r, S } = p; if (S !== in_) { in_ = S; invRoot.copy(S.root.matrixWorld).invert(); o.copy(ray.ray.origin).applyMatrix4(invRoot); d.copy(ray.ray.direction).transformDirection(invRoot); }
       const t = (r.z - o.y) / d.y; if (!(t > 0)) continue;
       // a platform counts across its whole station box (platform and tracks)
-      const u = o.x + d.x * t, v = -(o.z + d.z * t), m = 8, R = r.kind === 'platform' ? boxOfPlat(r) : r.rect;
+      const u = o.x + d.x * t, v = -(o.z + d.z * t), m = 8, R = r.kind === 'platform' ? boxOfPlat(p) : r.rect;
       if (u < R[0] - m || u > R[2] + m || v < R[1] - m || v > R[3] + m) continue;
       const score = (r.kind === 'platform' ? 100 : 0) + r.z; // stations first, then the level you meet first
       if (!best || score > best.score) best = { r, score };
@@ -118,18 +112,17 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   let pinned = null, cutGoal = null;
   function levelRoomOf(part) {
     if (!part) return null;
-    const r = nav.byId.get(part.id);
-    if (r) return r.ramp ? null : r.kind === 'street' ? null : r;
+    if (cx.parts.rooms.get(part.id) === part && !placeOf.has(part.id)) return null; // a stair, or the street
+    if (placeOf.has(part.id)) return placeOf.get(part.id).r;
     const ids = part.rooms || (part.train && [...cx.parts.shells.values()].find(s => s.id.startsWith(part.train.t.line))?.rooms) || [];
-    return ids.map(id => nav.byId.get(id)).find(x => x.kind === 'platform') || null;
+    return ids.map(id => placeOf.get(id)?.r).find(x => x?.kind === 'platform') || null;
   }
   // the level at a world point (a fly-to target): the cut can head there once, instead of chasing whatever passes
   // under the screen centre mid-flight
   function roomAt(p) {
-    const l = root.worldToLocal(p.clone()), u = l.x, v = -l.z, z = l.y;
     let best = null;
-    for (const r of walkable) {
-      const R = r.kind === 'platform' ? boxOfPlat(r) : r.rect;
+    for (const at of places) {
+      const { r, S } = at, l = S.root.worldToLocal(p.clone()), u = l.x, v = -l.z, z = l.y, R = r.kind === 'platform' ? boxOfPlat(at) : r.rect;
       if (u < R[0] || u > R[2] || v < R[1] || v > R[3] || Math.abs(r.z - z) > 8) continue;
       const d = Math.abs(r.z - z) - (r.kind === 'platform' ? 2 : 0);
       if (!best || d < best.d) best = { r, d };
@@ -156,6 +149,11 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
 
   // ----- next stops: at each end of a line's tracks, a sign for the station those tracks run to; pick it to go there
   const signs = [];
+  const plate = (list, name, go) => {
+    const b = document.createElement('button'); b.type = 'button'; b.title = `Go to ${name}`;
+    b.innerHTML = `${list.slice(0, 4).map(r => `<i style="background:${esc(r.color)}"${DARK_TEXT.has(r.name) ? ' class="dark"' : ''}>${esc(r.name)}</i>`).join('')}<span>${esc(name)}</span>`;
+    b.addEventListener('click', go); return b;
+  };
   for (const [key, line] of Object.entries(spec.lines)) {
     const on = spec.tracks.filter(t => t.line === key), near = line.stop && network ? network.neighbours(line.stop) : [];
     if (!on.length || !near.length) continue;
@@ -167,14 +165,19 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       const T = on.map(t => tunnelOf(spec, t)[hi]), run = Math.min(140, Math.max(...T)), end = hi ? Math.max(...on.map(t => t.range[1])) + run : Math.min(...on.map(t => t.range[0])) - run;
       const el = document.createElement('div'); el.className = 'lab next';
       for (const n of list.slice(0, 2)) {
-        const b = document.createElement('button'); b.type = 'button'; b.title = `Go to ${n.stop.name}`;
-        b.innerHTML = `${n.routes.slice(0, 4).map(r => `<i style="background:${esc(r.color)}"${DARK_TEXT.has(r.name) ? ' class="dark"' : ''}>${esc(r.name)}</i>`).join('')}<span>${esc(n.stop.name)}</span>`;
-        b.addEventListener('click', () => onNext(n.stop.id));
-        el.append(b);
+        el.append(plate(n.routes, n.stop.name, () => onNext(n.stop.id)));
       }
       const o = new CSS2DObject(el); o.position.copy(axis === 'v' ? V(at, end, z) : V(end, at, z));
       Object.assign(o.userData, { scale: 'next', line: key }); root.add(o); signs.push(o);
     });
+  }
+  // the hub's other stations: a sign over each, to go there
+  for (const m of mates) for (const [key, line] of Object.entries(m.spec.lines)) {
+    const plat = m.nav.rooms.find(r => r.kind === 'platform' && r.line === key); if (!plat || !line.stop) continue;
+    const el = document.createElement('div'); el.className = 'lab next';
+    el.append(plate(line.routes.map(name => ({ name, color: colorFor?.(name) || line.color })), line.station || m.spec.name, () => onNext(line.stop)));
+    const o = new CSS2DObject(el); o.position.copy(root.worldToLocal(m.root.localToWorld(V((plat.rect[0] + plat.rect[2]) / 2, (plat.rect[1] + plat.rect[3]) / 2, plat.z + 12))));
+    Object.assign(o.userData, { scale: 'next', line: key, hub: true }); root.add(o); signs.push(o);
   }
   function invDir([x, y]) { const p = root.worldToLocal(new THREE.Vector3(x, 0, -y).add(root.position)); return { u: p.x, v: -p.z }; }
 
@@ -233,7 +236,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     cx.you.rotation.y = s.heading;
     cx.you.position.y += s.moving ? Math.abs(Math.sin(performance.now() / 90)) * 0.3 : 0;
     presence.peers.forEach((p, i) => { const g = ghosts[i]; g.position.copy(V(p.mover.state.u, p.mover.state.v, p.mover.state.z)); g.rotation.y = p.mover.state.heading; });
-    for (const t of cx.parts.trains) stepTrain(t, dt, live, names);
+    for (const S of stations) for (const t of S.cx.parts.trains) stepTrain(t, dt, live, names);
     // camera follow (dt-independent smoothing)
     if (follow && !rig.flying) {
       root.localToWorld(target.copy(V(u, v, z + 4)));
@@ -286,6 +289,16 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       const shell = [...cx.parts.shells.values()].find(p => p.id.startsWith(t.train.t.line) || p.rooms.some(id => nav.byId.get(id).line === t.train.t.line && Math.abs(levelOf(nav.byId.get(id)) - t.train.t.rail) < 8));
       t.setStyle({ fill: shell ? shell.style.fill : 1, line: shell ? shell.style.line : 1, dashed: false, truth });
     }
+    // the hub's other stations: drawn like this one, without their street; walking, what lies over your head is a ghost
+    const other = (part, lvl) => { const f = (!far && lvl > z + 4) || deep(lvl) ? 0 : 1; part.setStyle({ fill: f, line: deep(lvl) ? 0.8 : f || 0.3, dashed: !f || (!!truth && part.info.cls === 'estimated'), truth }); };
+    for (const { nav: N, cx: C } of mates) {
+      for (const [id, part] of C.parts.rooms) other(part, levelOf(N.byId.get(id)));
+      for (const [, part] of C.parts.shells) other(part, Math.min(...part.rooms.map(id => levelOf(N.byId.get(id)))));
+      for (const t of C.parts.trains) other(t, t.train.t.rail);
+      for (const t of C.parts.tunnels) other(t, t.z);
+      C.parts.lid.setStyle({ fill: 0, line: 0, truth }); C.parts.entrances.setStyle({ fill: 0, line: 0, truth });
+    }
+    for (const p of links) other(p, p.z);
     for (const t of cx.parts.tunnels) { const g = deep(t.z); t.setStyle({ fill: g ? 0 : 1, line: g ? 0.8 : 1, dashed: g || !!truth, truth }); }
     ghostPart.setStyle({ fill: 0.8, line: 0.8, truth });
     if (section && section.washed !== truth) {
@@ -297,22 +310,23 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
 
   // cut walls that face the camera down to sill height, like a plan section
   function walls() {
-    const inv = new THREE.Quaternion().copy(root.quaternion).invert();
-    const d = rig.dir().applyQuaternion(inv);
-    const du = d.x, dv = -d.z;
-    for (const w of cx.walls) {
-      const { n, H, cap } = w.userData.wall, low = n[0] * du + n[1] * dv > 0;
-      w.scale.y = low ? Math.min(1, 3.5 / H) : 1;
-      w.material[2].color.copy(low ? CUT : cap); // a wall cut low shows its cut, poché like every other cut
+    for (const { cx: C, root: at } of stations) {
+      const d = rig.dir().applyQuaternion(at.getWorldQuaternion(new THREE.Quaternion()).invert()), du = d.x, dv = -d.z;
+      for (const w of C.walls) {
+        const { n, H, cap } = w.userData.wall, low = n[0] * du + n[1] * dv > 0;
+        w.scale.y = low ? Math.min(1, 3.5 / H) : 1;
+        w.material[2].color.copy(low ? CUT : cap); // a wall cut low shows its cut, poché like every other cut
+      }
+      // art on a wall that's cut low hides with it, instead of floating
+      for (const p of C.panels) { const n = p.userData.wallN; p.visible = !(n[0] * du + n[1] * dv > 0) && p.material.opacity > 0.01; }
     }
-    // art on a wall that's cut low hides with it, instead of floating
-    for (const p of cx.panels) { const n = p.userData.wallN; p.visible = !(n[0] * du + n[1] * dv > 0) && p.material.opacity > 0.01; }
   }
 
   function labels(sp, on, z) {
     // the signs of the level you look at, or of every line from farther out
-    const fl = nav.byId.get(focusId)?.line;
-    for (const o of signs) o.visible = on && view !== 'section' && sp > 60 && sp < 2600 && !(cutZ !== null && o.position.y - 7 > cutZ) && !(view === 'plan' && cutZ !== null && o.position.y < cutZ - 26) && (!fl || sp > 700 || o.userData.line === fl);
+    const fl = placeOf.get(focusId)?.r.line;
+    for (const o of signs) o.visible = on && view !== 'section' && sp > 60 && sp < 2600 && !(cutZ !== null && o.position.y - 7 > cutZ) && !(view === 'plan' && cutZ !== null && o.position.y < cutZ - 26) && (o.userData.hub ? sp > 160 && fl !== o.userData.line : !fl || sp > 700 || o.userData.line === fl);
+    for (const m of mates) for (const o of m.cx.labels) o.visible = false; // their signs name them
     for (const o of cx.labels) {
       const sc = o.userData.scale, part = o.userData.part;
       let vis = on && view !== 'section' && (sc === 'complex' ? sp > 220 && sp < 4000 : sc === 'room' ? sp < 220 && part.style.fill > 0.5 : sc === 'street' ? sp < 2000 && (view === 'walk' ? z > -3 : cutZ === null) : true);
@@ -345,7 +359,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   function hud(z) {
     // walking: where you are; otherwise: what the view is looking at
     const walking = view === 'walk', found = fog.count();
-    const r = walking ? nav.byId.get(me.state.room) : nav.byId.get(focusId) || null;
+    const r = walking ? nav.byId.get(me.state.room) : placeOf.get(focusId)?.r || null;
     const dz = walking ? z : r ? r.z ?? 0 : cutZ ?? 0;
     const key = `${view}|${r?.id}|${Math.round(dz)}|${found}`;
     if (key !== whereKey) {
@@ -396,7 +410,11 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   };
   // what a picked mesh is: title, class, text, refs, and the room or line it belongs to
   function describe(o) {
-    if (o.userData.person) return personCard(o.userData.person === 'you' ? lastRoom : o.userData.room, o.userData.person === 'you', o.userData.look);
+    const S = o.userData.station || stations[0], d = describeIn(S, o), stop = S !== stations[0] && Object.values(S.spec.lines).find(l => l.stop)?.stop;
+    return stop ? { ...d, room: null, go: () => onNext(stop) } : d; // another station of the hub: its card, and the way there
+  }
+  function describeIn({ spec, nav, cx }, o) {
+    if (o.userData.person) return personCard({ spec, nav }, o.userData.person === 'you' ? lastRoom : o.userData.room, o.userData.person === 'you', o.userData.look);
     const part = o.userData.part, info = o.userData.info || part?.info || {};
     const room = nav.byId.get(o.userData.room || part?.id);
     const shell = spec.shells.find(s2 => s2.id === part?.id);
@@ -420,7 +438,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   }
   // the next three trains each way, from the live board: "4 · 2 min, 5 · 9 min"
   // a person: drawn to scale, look and place made up; the card gives the real numbers of where they stand
-  function personCard(roomId, you, look) {
+  function personCard({ spec, nav }, roomId, you, look) {
     const room = nav.byId.get(roomId), line = spec.lines[room?.line], P = spec.people, n = x => Math.round(x).toLocaleString('en-US');
     const facts = [['Height', `${ftIn(look.h)}, to scale`]];
     if (room && room.kind !== 'street') facts.push(['In', room.name]);
@@ -461,7 +479,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     // the cut passes SEAT above where it rests: a cut that settles on a level never lies in that floor's plane; and
     // it never slices a slab in plan (a whole track bed would read as one black band): inside one, it rises to its top
     let z = cutZ;
-    for (let moved = on; moved;) { moved = false; for (const [a, b] of cx.slabs) if (z > a - SEAT && z < b + SEAT) { z = b + SEAT; moved = true; } }
+    for (let moved = on; moved;) { moved = false; for (const [a, b] of slabs) if (z > a - SEAT && z < b + SEAT) { z = b + SEAT; moved = true; } }
     for (const [lift, pl] of cuts) pl.constant = on ? z + lift + SEAT : 1e6;
     renderer.clippingPlanes = planes;
   }
@@ -495,7 +513,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     const W = innerWidth, H = innerHeight, phone = W <= 700, [l, r, t, b] = phone ? [12, 56, 150, 130] : [170, 70, 70, 60];
     const d = dir.clone().normalize(), right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), d).normalize(), up = new THREE.Vector3().crossVectors(d, right);
     const x = [Infinity, -Infinity], y = [Infinity, -Infinity], add = (a, v) => { a[0] = Math.min(a[0], v); a[1] = Math.max(a[1], v); };
-    for (const q of walkable) for (const [i, j] of [[0, 1], [2, 1], [0, 3], [2, 3]]) { const p = toWorldRaw(q.rect[i], q.rect[j], q.z ?? 0); add(x, p.dot(right)); add(y, p.dot(up)); }
+    for (const q of places) for (const [i, j] of [[0, 1], [2, 1], [0, 3], [2, 3]]) { const p = spot(q, q.r.rect[i], q.r.rect[j], q.r.z ?? 0); add(x, p.dot(right)); add(y, p.dot(up)); }
     for (const o of signs) { const p = toWorldRaw(o.position.x, -o.position.z, o.position.y); add(x, p.dot(right)); add(y, p.dot(up)); }
     const ft = Math.max((x[1] - x[0]) / (W - l - r), (y[1] - y[0]) / (H - t - b)) * 1.1; // ft per px, with a little air
     const c = center(), px = (x[0] + x[1]) / 2 - (l - r) / 2 * ft, py = (y[0] + y[1]) / 2 - (b - t) / 2 * ft;
@@ -577,7 +595,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     for (let i = PARTS.length - 1; i >= 0; i--) if (mine.has(PARTS[i].group)) PARTS.splice(i, 1);
     forget(mine);
   }
-  const deepest = Math.floor(VIEW.zRange[0] - 2);
+  const deepest = Math.floor(Math.min(...specs.map(x => x.view.zRange[0])) - 2);
   // label collision: keep the most important label where two overlap
   const tmpV = new THREE.Vector3();
   let panels = [], panelsAt = -1e9;
@@ -634,7 +652,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     },
     get view() { return view; }, get cutZ() { return cutZ; }, sec, setCut, deepest, top: TOP, levels, goLevel, goTo, moveSection, arrive, dispose,
     lookingAt() { const l = root.worldToLocal(rig.target()); return [l.x, -l.z]; },
-    get focusZ() { return cutZ === null ? null : nav.byId.get(focusId)?.z ?? null; },
+    get focusZ() { return cutZ === null ? null : placeOf.get(focusId)?.r.z ?? null; },
     playerAt: () => [me.state.u, me.state.v], playerZ: () => me.state.z,
     get near() { return near; }, set near(p) { if (!p) { near = null; return; } const l = root.worldToLocal(new THREE.Vector3(p[0], 0, -p[1])); near = [l.x, -l.z]; },
     clearClip() { renderer.clippingPlanes = []; },
@@ -644,15 +662,15 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     // is any walkable place on screen? (zoomed into the paper between stations, the drawing offers a way back)
     anyOnScreen() {
       camera.updateMatrixWorld();
-      return walkable.some(r => {
-        const ps = [[0, 1], [2, 1], [0, 3], [2, 3]].map(([a, b]) => toWorldRaw(r.rect[a], r.rect[b], r.z ?? 0).project(camera));
+      return places.some(p0 => {
+        const { r } = p0, ps = [[0, 1], [2, 1], [0, 3], [2, 3]].map(([a, b]) => spot(p0, r.rect[a], r.rect[b], r.z ?? 0).project(camera));
         return Math.max(...ps.map(p => p.x)) > -1 && Math.min(...ps.map(p => p.x)) < 1 && Math.max(...ps.map(p => p.y)) > -1 && Math.min(...ps.map(p => p.y)) < 1;
       });
     },
     contentNear() {
       camera.updateMatrixWorld(); let best = null;
-      for (const r of walkable) {
-        const p = toWorldRaw((r.rect[0] + r.rect[2]) / 2, (r.rect[1] + r.rect[3]) / 2, r.z ?? 0).project(camera);
+      for (const at of places) {
+        const { r } = at, p = spot(at, (r.rect[0] + r.rect[2]) / 2, (r.rect[1] + r.rect[3]) / 2, r.z ?? 0).project(camera);
         if (Math.abs(p.x) > 0.9 || Math.abs(p.y) > 0.9) continue;
         const d = Math.hypot(p.x, p.y) * (r.kind === 'platform' ? 1 : 1.3);
         if (!best || d < best.d) best = { d, x: p.x, y: p.y };

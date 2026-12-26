@@ -1,0 +1,32 @@
+{
+ "complex": "167",
+ "name": "W 4 St-Wash Sq",
+ "src_default": "wp-w-4-st-wash-sq",
+ "stations": {
+  "A32": {
+   "routes": [
+    "A",
+    "C",
+    "E"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "Upper level"
+   ]
+  },
+  "D20": {
+   "routes": [
+    "B",
+    "D",
+    "F",
+    "M"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "Lower level"
+   ]
+  }
+ }
+}

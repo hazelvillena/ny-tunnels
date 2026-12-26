@@ -1,0 +1,50 @@
+{
+ "complex": "623",
+ "name": "Canal St",
+ "src_default": "wp-canal-st",
+ "stations": {
+  "18": {
+   "routes": [
+    "R",
+    "W"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "20 ft below street; the two middle tracks carry no passengers"
+   ]
+  },
+  "104": {
+   "routes": [
+    "J",
+    "Z"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "40 ft below street; a second island and third track are out of service and not drawn"
+   ]
+  },
+  "410": {
+   "routes": [
+    "6"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "20 ft below street; the expresses pass on the middle tracks"
+   ]
+  },
+  "19": {
+   "routes": [
+    "N",
+    "Q"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "55 ft below street, under the other three"
+   ]
+  }
+ }
+}

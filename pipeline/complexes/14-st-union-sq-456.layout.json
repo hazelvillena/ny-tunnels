@@ -1,0 +1,505 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 602 (express); edit by hand only to art-direct",
+ "template": "express",
+ "id": "14-st-union-sq-456",
+ "name": "14 St-Union Sq",
+ "blurb": "4 5 6 · Lexington Av line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "635",
+ "bearing_deg": 357.9,
+ "hub": {
+  "id": "14-st-union-sq",
+  "name": "14 St-Union Sq"
+ },
+ "frame_note": "v runs along the track (bearing 357.9). Origin: GTFS stop 635. Feet.",
+ "streets": [],
+ "lines": {
+  "456": {
+   "name": "4 5 6",
+   "routes": [
+    "4",
+    "5",
+    "6"
+   ],
+   "stop": "635",
+   "street": "14 St-Union Sq",
+   "station": "14 St-Union Sq",
+   "layout": "4 tracks, two island platforms",
+   "color": "#009952",
+   "mrn": "406",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "456-box",
+   "line": "456",
+   "rect": [
+    -41.0,
+    -262.0,
+    35.5,
+    262.0
+   ],
+   "floor": -30.4,
+   "ceil": -12.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -241.0,
+    -462.0,
+    235.5,
+    462.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "456-p0",
+   "name": "4 5 6 platform 1",
+   "line": "456",
+   "kind": "platform",
+   "rect": [
+    -29.0,
+    -262.0,
+    -14.5,
+    262.0
+   ],
+   "z": -25,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "456-p1",
+   "name": "4 5 6 platform 2",
+   "line": "456",
+   "kind": "platform",
+   "rect": [
+    10.5,
+    -262.0,
+    23.5,
+    262.0
+   ],
+   "z": -25,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "456-fares0",
+   "name": "South fare control",
+   "line": "456",
+   "kind": "mezzanine",
+   "rect": [
+    -29.0,
+    -298.0,
+    -14.5,
+    -262.0
+   ],
+   "z": -25,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -280.0,
+     "from": -28.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 37 turnstiles at this station; drawn 2 here (as many as the drawn room holds; split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "456",
+   "kind": "escalator",
+   "rect": [
+    -14.5,
+    -286.0,
+    35.5,
+    -280.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -25,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "456-fares1",
+   "name": "South fare control",
+   "line": "456",
+   "kind": "mezzanine",
+   "rect": [
+    10.5,
+    -298.0,
+    23.5,
+    -262.0
+   ],
+   "z": -25,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -280.0,
+     "from": 11.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 37 turnstiles at this station; drawn 2 here (as many as the drawn room holds; split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "456",
+   "kind": "escalator",
+   "rect": [
+    23.5,
+    -293.0,
+    73.5,
+    -287.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -25,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "456",
+   "kind": "escalator",
+   "rect": [
+    17.5,
+    -348.0,
+    23.5,
+    -298.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 0,
+    "z1": -25
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "456-faren1",
+   "name": "North fare control",
+   "line": "456",
+   "kind": "mezzanine",
+   "rect": [
+    10.5,
+    262.0,
+    23.5,
+    298.0
+   ],
+   "z": -25,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 280.0,
+     "from": 11.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 37 turnstiles at this station; drawn 2 here (as many as the drawn room holds; split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "456",
+   "kind": "escalator",
+   "rect": [
+    23.5,
+    280.0,
+    73.5,
+    286.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -25,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "456-under",
+   "name": "Passage under the tracks",
+   "line": "456",
+   "kind": "passage",
+   "rect": [
+    -41.0,
+    -130.0,
+    35.5,
+    -116.0
+   ],
+   "z": -40.9,
+   "ceil": 8,
+   "shell": true,
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "456-under-st0",
+   "name": "Stair up to 4 5 6 platform 1",
+   "line": "456",
+   "kind": "stair",
+   "rect": [
+    -25.0,
+    -116.0,
+    -19.0,
+    -85.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -40.9,
+    "z1": -25
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "456-under-st1",
+   "name": "Stair up to 4 5 6 platform 2",
+   "line": "456",
+   "kind": "stair",
+   "rect": [
+    14.0,
+    -116.0,
+    20.0,
+    -85.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -40.9,
+    "z1": -25
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "456-to-l",
+   "name": "Transfer to the L",
+   "line": "456",
+   "kind": "passage",
+   "rect": [
+    -49.0,
+    -128.0,
+    -41.0,
+    -118.0
+   ],
+   "z": -40.9,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "transfer": "14-st-union-sq-l"
+  }
+ ],
+ "tracks": [
+  {
+   "id": "456-t0",
+   "line": "456",
+   "axis": "v",
+   "at": -35.0,
+   "range": [
+    -262.0,
+    262.0
+   ],
+   "rail": -28.65,
+   "dir": -1
+  },
+  {
+   "id": "456-t1",
+   "line": "456",
+   "axis": "v",
+   "at": -8.5,
+   "range": [
+    -262.0,
+    262.0
+   ],
+   "rail": -28.65,
+   "dir": -1
+  },
+  {
+   "id": "456-t2",
+   "line": "456",
+   "axis": "v",
+   "at": 4.5,
+   "range": [
+    -262.0,
+    262.0
+   ],
+   "rail": -28.65,
+   "dir": 1
+  },
+  {
+   "id": "456-t3",
+   "line": "456",
+   "axis": "v",
+   "at": 29.5,
+   "range": [
+    -262.0,
+    262.0
+   ],
+   "rail": -28.65,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.7342034,
+    -73.9895337
+   ],
+   [
+    "Stair",
+    40.7342562,
+    -73.9896953
+   ],
+   [
+    "Easement - Street",
+    40.7344166,
+    -73.9894647
+   ],
+   [
+    "Easement - Street",
+    40.7351896,
+    -73.9897744
+   ]
+  ]
+ },
+ "view": {
+  "short": "14 St-Union Sq 4 5 6"
+ }
+}

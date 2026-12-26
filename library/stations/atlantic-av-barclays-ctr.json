@@ -1,0 +1,43 @@
+{
+ "complex": "617",
+ "name": "Atlantic Av-Barclays Ctr",
+ "src_default": "wp-atlantic-av-barclays-ctr",
+ "stations": {
+  "338": {
+   "routes": [
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "platform": "2 side, 1 island",
+   "tracks": 4,
+   "facts": [
+    "The shallowest, about 20 ft below street"
+   ]
+  },
+  "27": {
+   "routes": [
+    "D",
+    "N",
+    "R"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "About 40 ft deep"
+   ]
+  },
+  "40": {
+   "routes": [
+    "B",
+    "Q"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "The deepest, about 60 ft"
+   ]
+  }
+ }
+}

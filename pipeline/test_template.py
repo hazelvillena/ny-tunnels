@@ -51,10 +51,11 @@ class Drafts(unittest.TestCase):
 
     def test_every_layout_matches_its_station_file(self):
         lib, bad = library.load(), []
-        for f in glob.glob(os.path.join(library.ROOT, "stations", "*.json")):
-            lay = os.path.join(HERE, "complexes", os.path.basename(f).replace(".json", ".layout.json"))
-            if os.path.exists(lay):
-                bad += [w for w in library.lint(lib, json.load(open(lay)), json.load(open(f))) if w.startswith("tracks:")]
+        for f in glob.glob(os.path.join(HERE, "complexes", "*.layout.json")):
+            lay = json.load(open(f))  # a hub's stations share the hub's file
+            facts = os.path.join(library.ROOT, "stations", f"{lay.get('hub', lay)['id']}.json")
+            if os.path.exists(facts):
+                bad += [f"{lay['id']}: {w}" for w in library.lint(lib, lay, json.load(open(facts))) if w.startswith("tracks:")]
         self.assertEqual(bad, [])
 
 

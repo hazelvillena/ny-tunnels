@@ -1,0 +1,31 @@
+{
+ "complex": "613",
+ "name": "Lexington Av/59 St",
+ "src_default": "wp-lexington-av-59-st",
+ "stations": {
+  "400": {
+   "routes": [
+    "4",
+    "5",
+    "6"
+   ],
+   "platform": "4 side, stacked",
+   "tracks": 4,
+   "facts": [
+    "Locals about 23 ft below street, expresses about 73 ft"
+   ]
+  },
+  "7": {
+   "routes": [
+    "N",
+    "R",
+    "W"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "About 47 ft below street, between the two Lexington Av levels"
+   ]
+  }
+ }
+}

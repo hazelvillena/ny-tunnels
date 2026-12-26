@@ -1,0 +1,17 @@
+{
+ "complex": "447",
+ "name": "Flushing-Main St",
+ "src_default": "wp-flushing-main-st-7",
+ "stations": {
+  "447": {
+   "routes": [
+    "7"
+   ],
+   "platform": "2 island",
+   "tracks": 3,
+   "facts": [
+    "Two islands, three tracks; the end of the line"
+   ]
+  }
+ }
+}

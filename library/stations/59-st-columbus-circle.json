@@ -1,0 +1,30 @@
+{
+ "complex": "614",
+ "name": "59 St-Columbus Circle",
+ "src_default": "wp-59-st-columbus-circle",
+ "stations": {
+  "315": {
+   "routes": [
+    "1"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Local stop: the expresses pass on the middle tracks"
+   ]
+  },
+  "161": {
+   "routes": [
+    "A",
+    "C",
+    "B",
+    "D"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "A third island, between the express tracks, is out of passenger service and not drawn"
+   ]
+  }
+ }
+}

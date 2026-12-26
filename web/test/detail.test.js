@@ -116,7 +116,8 @@ describe.each(complexes)('%s', (id, spec) => {
 
   describe('detail lint: reach', () => {
     it('every room is reachable from the street', () => {
-      const nav = buildNav(spec), seen = new Set(['street']), q = ['street'];
+      // from the street, or through a transfer from the hub's other stations
+      const nav = buildNav(spec), q = ['street', ...spec.rooms.filter(r => r.transfer).map(r => r.id)], seen = new Set(q);
       while (q.length) for (const b of nav.portals.get(q.shift())?.keys() || []) if (!seen.has(b)) { seen.add(b); q.push(b); }
       expect(nav.rooms.map(r => r.id).filter(r => !seen.has(r))).toEqual(UNREACHED[id] || []);
     });

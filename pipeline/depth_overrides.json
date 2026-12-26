@@ -71,14 +71,16 @@
       "note": "Clark St (2/3): deep, elevator-only access"
     },
     "142": {
-      "z": -60,
-      "src": "estimated",
-      "note": "South Ferry (1), 2009 loop replacement"
+      "z": -50,
+      "src": "documented",
+      "note": "South Ferry (1): planned 50 ft deep",
+      "url": "https://en.wikipedia.org/wiki/South_Ferry/Whitehall_Street_station"
     },
     "F11": {
-      "z": -100,
-      "src": "estimated",
-      "note": "Lexington Av/53 St (E/M): long escalators"
+      "z": -70,
+      "src": "documented",
+      "note": "Lexington Av/53 St: built 70 ft below street level",
+      "url": "https://en.wikipedia.org/wiki/Lexington_Avenue/51st_Street_station"
     },
     "F12": {
       "z": -80,
@@ -136,6 +138,116 @@
       "z": -61.2,
       "src": "estimated",
       "note": "Chambers St (A/C): under the Park Place 2/3"
+    },
+    "902": {
+      "z": -20,
+      "src": "documented",
+      "note": "42 St Shuttle at Times Sq: 20 ft below street",
+      "url": "https://en.wikipedia.org/wiki/Times_Square–42nd_Street_station"
+    },
+    "127": {
+      "z": -40,
+      "src": "documented",
+      "note": "Times Sq (1 2 3): 40 ft under Seventh Av",
+      "url": "https://en.wikipedia.org/wiki/Times_Square–42nd_Street_station"
+    },
+    "725": {
+      "z": -60,
+      "src": "documented",
+      "note": "Times Sq (7): 60 ft below street, the deepest of the complex",
+      "url": "https://en.wikipedia.org/wiki/Times_Square–42nd_Street_station"
+    },
+    "A27": {
+      "z": -50,
+      "src": "documented",
+      "note": "42 St-Port Authority: up to 50 ft below the street",
+      "url": "https://en.wikipedia.org/wiki/42nd_Street–Port_Authority_Bus_Terminal_station"
+    },
+    "901": {
+      "z": -20,
+      "src": "documented",
+      "note": "42 St Shuttle at Grand Central: 20 ft below street",
+      "url": "https://en.wikipedia.org/wiki/Grand_Central–42nd_Street_station"
+    },
+    "631": {
+      "z": -50,
+      "src": "documented",
+      "note": "Grand Central (4 5 6): 50 ft below street",
+      "url": "https://en.wikipedia.org/wiki/Grand_Central–42nd_Street_station"
+    },
+    "723": {
+      "z": -80,
+      "src": "documented",
+      "note": "Grand Central (7): 80 ft below street",
+      "url": "https://en.wikipedia.org/wiki/Grand_Central–42nd_Street_station"
+    },
+    "235": {
+      "z": -20,
+      "src": "documented",
+      "note": "Atlantic Av (2 3 4 5): about 20 ft below street",
+      "url": "https://en.wikipedia.org/wiki/Atlantic_Avenue–Barclays_Center_station"
+    },
+    "R31": {
+      "z": -40,
+      "src": "documented",
+      "note": "Atlantic Av (D N R): about 40 ft deep",
+      "url": "https://en.wikipedia.org/wiki/Atlantic_Avenue–Barclays_Center_station"
+    },
+    "D24": {
+      "z": -60,
+      "src": "documented",
+      "note": "Atlantic Av (B Q): about 60 ft deep",
+      "url": "https://en.wikipedia.org/wiki/Atlantic_Avenue–Barclays_Center_station"
+    },
+    "639": {
+      "z": -20,
+      "src": "documented",
+      "note": "Canal St (6): 20 ft below street",
+      "url": "https://en.wikipedia.org/wiki/Canal_Street_station_(New_York_City_Subway)"
+    },
+    "R23": {
+      "z": -20,
+      "src": "documented",
+      "note": "Canal St (R W): 20 ft below street",
+      "url": "https://en.wikipedia.org/wiki/Canal_Street_station_(New_York_City_Subway)"
+    },
+    "M20": {
+      "z": -40,
+      "src": "documented",
+      "note": "Canal St (J Z): 40 ft below street",
+      "url": "https://en.wikipedia.org/wiki/Canal_Street_station_(New_York_City_Subway)"
+    },
+    "Q01": {
+      "z": -55,
+      "src": "documented",
+      "note": "Canal St (N Q): 55 ft below street",
+      "url": "https://en.wikipedia.org/wiki/Canal_Street_station_(New_York_City_Subway)"
+    },
+    "629": {
+      "z": -23,
+      "src": "documented",
+      "note": "59 St (4 5 6): locals about 23 ft below street, expresses about 73 ft",
+      "url": "https://en.wikipedia.org/wiki/Lexington_Avenue/59th_Street_station",
+      "levels": [
+        -23,
+        -73
+      ]
+    },
+    "R11": {
+      "z": -47,
+      "src": "documented",
+      "note": "Lexington Av/59 St (N R W): about 47 ft below street",
+      "url": "https://en.wikipedia.org/wiki/Lexington_Avenue/59th_Street_station"
+    },
+    "626": {
+      "z": -30,
+      "src": "estimated",
+      "note": "86 St (4 5 6): the express level is documented about 48 ft below ground; the local level over it is estimated",
+      "url": "https://en.wikipedia.org/wiki/86th_Street_station_(IRT_Lexington_Avenue_Line)",
+      "levels": [
+        -30,
+        -48
+      ]
     }
   },
   "defaults": {

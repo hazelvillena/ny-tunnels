@@ -14,6 +14,7 @@ Coordinates are written in feet in a local frame centred on Fulton St:
 Depth along each track is estimated:
   1. every station gets a depth: a documented figure, else its platform level summed from the MTA elevator and
      escalator rises (pipeline/rules.py), else a curated estimate, else a default by structure/division
+  1b. where nothing is published, lines of a complex that cross pass one under the other (rules.settle)
   2. depth is linearly interpolated along the track between stations
   3. points over water become river tunnels (or bridge decks) at a fixed depth
   4. the track climbs or dives into a crossing no steeper than max_grade from the stops either side, whose depths hold
@@ -49,6 +50,7 @@ def on_land(lat, lon):
 
 from build_land import land_lines as _land_lines  # one coast for every build
 import rules
+from template import share
 land_lines = _land_lines(boro)
 
 # ---------- routes ----------
@@ -88,6 +90,7 @@ for s in rules.station_rows(RAW):
         "routes": s["daytime_routes"].split(), "structure": struct, "division": div,
         "boro": s["borough"], "lat": lat, "lon": lon, "x": round(x), "y": round(y), "z": z,
         "depth_src": src, "depth_note": (ov or {}).get("note", ""), "depth_url": (ov or {}).get("url", ""), "ada": s["ada"] != "0",
+        **({"levels": ov["levels"]} if ov and "levels" in ov else {}),
     })
 st_by_route = defaultdict(list)
 for s in stations:
@@ -236,24 +239,27 @@ def branches(latlon, ref):
     return out
 
 
-out_routes = []
+PARTS = []  # (route, its runs): the longest, then every branch it misses, from the trunk outwards
 for rid, meta in routes.items():
-    cand = [k for k in shapes if k.split(".")[0] == rid and ".N" in k]
-    if not cand:
-        cand = [k for k in shapes if k.split(".")[0] == rid]
-    if not cand:
-        continue
-    cand.sort(key=lambda k: -len(shapes[k]))
-    key = ROUTE_ALIASES.get(rid, rid)
-    lines, ref = [], []
-    for k in cand:  # the longest run, then every branch it misses, from the trunk outwards
+    cand = [k for k in shapes if k.split(".")[0] == rid and ".N" in k] or [k for k in shapes if k.split(".")[0] == rid]
+    runs, ref = [], []
+    for k in sorted(cand, key=lambda k: -len(shapes[k])):
         for part in branches(shapes[k], ref):
             ref += [to_xy(la, lo) for la, lo in part]
-            lines.append([[round(x), round(y), round(z, 1)] for x, y, z in simplify3d(profile(key, part))])
-    out_routes.append({"id": rid, "name": meta["name"], "long": meta["long"], "color": meta["color"], "lines": lines})
+            runs.append(part)
+    if runs:
+        PARTS.append((rid, runs))
 
-# bearing of each station's track (degrees clockwise from north), for platform orientation
-for s in stations:
+
+def trace():
+    """Every route's runs, at the depths the stations have now."""
+    return [{"id": rid, "name": routes[rid]["name"], "long": routes[rid]["long"], "color": routes[rid]["color"],
+             "lines": [[[round(x), round(y), round(z, 1)] for x, y, z in simplify3d(profile(ROUTE_ALIASES.get(rid, rid), part))] for part in runs]}
+            for rid, runs in PARTS]
+
+
+def bearing(s, out_routes):
+    """The bearing of a station's track (degrees clockwise from north), for platform orientation."""
     best = None
     for r in out_routes:
         if ROUTE_ALIASES.get(r["id"], r["id"]) not in s["routes"]:
@@ -264,7 +270,14 @@ for s in stations:
                 d = (mx - s["x"]) ** 2 + (my - s["y"]) ** 2
                 if (best is None or d < best[0]) and math.hypot(b[0] - a[0], b[1] - a[1]) > 1:
                     best = (d, math.degrees(math.atan2(b[0] - a[0], b[1] - a[1])) % 180)
-    s["bearing"] = round(best[1], 1) if best else 0
+    return round(best[1], 1) if best else 0
+
+
+out_routes = trace()
+for s in stations:
+    s["bearing"] = bearing(s, out_routes)
+rules.settle(stations, rules.open_complexes(), share)  # which platforms cross is known once each has its bearing
+out_routes = trace()
 
 json.dump({
     "frame": {"lat0": LAT0, "lon0": LON0, "units": "ft", "axes": "x=east y=north z=up"},

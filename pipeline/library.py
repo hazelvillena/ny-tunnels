@@ -1,7 +1,7 @@
 """Load the reference library (library/) and lint a complex against it.
     python3 pipeline/library.py            # check the library itself
 Lint findings are warnings: they flag where a layout disagrees with records or standards."""
-import json, os, sys
+import json, os, re, sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "library")
 CONF = ("record", "source", "standard", "historic", "vendor", "inferred")
@@ -93,6 +93,11 @@ def division(lib, routes):
     return divs.pop() if len(divs) == 1 else None
 
 
+def car_key(route, stop=None):
+    """The library/cars.json key of a route bullet: the three shuttles share a bullet, not a train."""
+    return {"9": "GS", "S": "FS", "H": "H"}.get((stop or "")[:1], route) if route == "S" else route
+
+
 def consist(lib, route):
     """R-train: the class and car count a route runs, with the body dimensions the drawing needs."""
     r = lib["cars"]["routes"][route]
@@ -146,7 +151,7 @@ def lint(lib, lay, station):
         if not f or "tracks" not in f:
             continue
         n, plats = sum(t["line"] == k for t in lay["tracks"]), sum(r.get("line") == k and r.get("kind") == "platform" for r in lay["rooms"])
-        want = int(f["platform"].split()[0])
+        want = sum(int(n) for n in re.findall(r"\d+", f["platform"]))
         if n != f["tracks"] or plats != want:
             out.append(f"tracks: {k} draws {n} tracks and {plats} platforms, source says {f['tracks']} and {f['platform']}")
     # R-train: the longest consist must fit its platform
