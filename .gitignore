@@ -3,3 +3,4 @@ dist/
 data_raw/
 __pycache__/
 golden-out/
+kit-out/
