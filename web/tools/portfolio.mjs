@@ -17,7 +17,7 @@ fs.mkdirSync(TMP, { recursive: true });
 const registry = json('complexes/index.json').complexes;
 const specs = Object.fromEntries(registry.map(c => [c.id, json(`complexes/${c.file}`)]));
 const data = { open: id => json(`open/complexes/${id}.json`), registry, specs, fulton: specs.fulton, system: json('system.json'), total: fs.readdirSync(new URL('public/data/open/complexes/', root)).filter(f => f.endsWith('.json')).length };
-const css = fs.readFileSync(new URL('tools/portfolio/board.css', root), 'utf8'), mark = fs.readFileSync(new URL('public/favicon.svg', root), 'utf8');
+const css = fs.readFileSync(new URL('tools/portfolio/board.css', root), 'utf8');
 const uri = f => `data:image/png;base64,${fs.readFileSync(f).toString('base64')}`;
 
 // a few pages at a time: software GL is slow, and more pages than cores is slower
@@ -32,12 +32,12 @@ const specimens = ids => (sheet ??= (async () => {
 async function board(b) {
   const plates = b.each ? Object.fromEntries(b.each(data).map(({ key, ...v }) => [key, v])) : b.plates || {}, p = {};
   await pool(Object.entries(plates).map(([k, v]) => async () => { const file = `${TMP}/${b.id}-${k}.png`; p[k] = { marks: await plate(file, v), src: uri(file) }; }), 2);
-  const ordered = Object.fromEntries(Object.keys(plates).map(k => [k, p[k]])), text = t => (typeof t === 'function' ? t(data) : t);
+  const ordered = Object.fromEntries(Object.keys(plates).map(k => [k, p[k]]));
   const page = await browser.newPage({ viewport: { width: 1440, height: b.height ?? 900 }, deviceScaleFactor: 2 });
-  await page.setContent(`<meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Archivo:wght@700&family=Geist+Mono&display=block"><style>${css}</style>
-    <body class="${[b.low && 'low', b.wide && 'wide', b.dark && 'dark'].filter(Boolean).join(' ')}">${b.html({ d: data, p: ordered, s: b.specimens && await specimens(b.specimens) })}<div class="brand">${mark}NY Tunnels</div><h1>${text(b.title)}</h1><p class="sub">${text(b.sub)}</p>`);
-  await page.evaluate(() => Promise.all([document.fonts.load('500 46px "Instrument Sans"'), ...[...document.images].map(i => i.decode())]));
-  if (!await page.evaluate(() => document.fonts.check('500 46px "Instrument Sans"') && [...document.fonts].some(f => f.status === 'loaded'))) console.log(b.id, 'WARNING: the headline font did not load');
+  await page.setContent(`<meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700&display=block"><style>${css}</style>
+    <body>${b.html({ d: data, p: ordered, s: b.specimens && await specimens(b.specimens) })}`);
+  await page.evaluate(() => Promise.all([document.fonts.load('14px Archivo'), ...[...document.images].map(i => i.decode())]));
+  if (!await page.evaluate(() => document.fonts.check('14px Archivo') && [...document.fonts].some(f => f.status === 'loaded'))) console.log(b.id, 'WARNING: the label font did not load');
   await page.screenshot({ path: `${OUT}/${b.id}.png` }); await page.close();
   return `${b.id}.png`;
 }
@@ -54,7 +54,7 @@ async function loop(l) {
   // a bounce plays forward, rests, and plays back, so the loop has no seam
   const TV = 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p'; // or the paper turns green
   const vf = l.bounce ? '[0]split[a][b];[b]reverse[r];[a]tpad=stop_mode=clone:stop_duration=0.8[f];[r]tpad=stop_mode=clone:stop_duration=0.8[g];[f][g]concat,' + TV : '[0]' + TV;
-  const r = spawnSync('ffmpeg', ['-y', '-v', 'error', '-framerate', String(FPS), '-i', `${dir}/%04d.jpg`, '-filter_complex', vf, '-c:v', 'libx264', '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-crf', '20', '-preset', 'medium', '-movflags', '+faststart', `${OUT}/${l.id}.mp4`], { stdio: 'inherit' });
+  const r = spawnSync('ffmpeg', ['-y', '-v', 'error', '-framerate', String(FPS), '-i', `${dir}/%04d.jpg`, '-filter_complex', vf, '-c:v', 'libx264', '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-crf', '23', '-preset', 'medium', '-movflags', '+faststart', `${OUT}/${l.id}.mp4`], { stdio: 'inherit' });
   if (r.status !== 0) throw new Error('ffmpeg failed');
   fs.copyFileSync(`${dir}/${String(Math.round((l.poster ?? 0) * (n - 1))).padStart(4, '0')}.jpg`, `${OUT}/${l.id}-poster.jpg`);
   return [`${l.id}.mp4`, `${l.id}-poster.jpg`];

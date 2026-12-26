@@ -3,12 +3,12 @@ import { createRequire } from 'module';
 import fs from 'fs';
 const { chromium } = createRequire(import.meta.url)('playwright'); // the preinstalled one; not a project dependency
 
-export const PAPER = '#f6f6f4'; // the board ground, shared with the portfolio's other software boards
+export const PAPER = '#ffffff'; // the ground: white, so a drawing sits on the page with no frame
 const BASE = process.env.URL || 'http://localhost:4173/';
 const FONTS = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 export const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 
-export async function openPage(path, { w = 1440, h = 900, scale = 2 } = {}) {
+export async function openPage(path, { w = 1440, h = 900, scale = 2, paper = PAPER } = {}) {
   const p = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: scale });
   p.on('pageerror', e => console.log(path, 'ERR', e.message));
   await p.route('**', async r => {
@@ -17,7 +17,7 @@ export async function openPage(path, { w = 1440, h = 900, scale = 2 } = {}) {
     if (!u.startsWith(new URL(BASE).origin)) return r.abort(); // the live feed: plates always show berthed trains
     if (r.request().resourceType() !== 'document') return r.continue();
     const res = await r.fetch(); // the page's own paper token, set to the board ground before any script reads it
-    return r.fulfill({ response: res, body: (await res.text()).replace('</head>', `<style>:root{--bg:${PAPER}!important}</style></head>`) });
+    return r.fulfill({ response: res, body: (await res.text()).replace('</head>', `<style>:root{--bg:${paper}!important}</style></head>`) });
   });
   return p;
 }
@@ -33,7 +33,7 @@ const HELP = () => {
   Object.assign(window, {
     V, at: (u, v, z) => __nyt.fx.root.localToWorld(V(u, z, -v)),
     dir: (x, y, z) => V(x, y, z).applyQuaternion(__nyt.fx.root.quaternion).normalize(),
-    look: (target, d, span) => __nyt.rig.view(target, d, span, false),
+    look: (target, d, span) => { __nyt.rig.cc.maxZoom = 1e5; __nyt.rig.view(target, d, span, false); }, // closer than the app itself goes
     hide: part => part.group.removeFromParent(), // for good: the app sets `visible` again every frame
     noPeople: () => { const out = []; __nyt.fx.root.traverse(o => { if (o.userData.person) out.push(o); }); for (const o of out) o.removeFromParent(); }, // specks, in a wide view
     berth: () => { for (const p of __nyt.fx.parts.trains) Object.assign(p.train, { phase: 'dwell', low: p.train.stop, timer: 1e9 }); },
@@ -48,7 +48,7 @@ export async function openApp(hash, size) {
   await p.waitForFunction(() => window.__nyt, null, { polling: 100 });
   await p.waitForTimeout(400);
   await p.addStyleTag({ content: 'body>*:not(#stage){display:none!important}' });
-  await p.evaluate(() => { const u = __nyt.halftone.mat.uniforms; u.grain.value.copy(u.paper.value); berth(); });
+  await p.evaluate(() => { const u = __nyt.halftone.mat.uniforms; u.grain.value.copy(u.paper.value);  berth(); });
   return p;
 }
 

@@ -1,11 +1,12 @@
 // The kit: every board and loop on the portfolio page. Numbers and names are read from the data, so a re-run updates them.
-// A board = plates (photographs of the live model) + html laid over them. `shot` runs in the page (helpers: plate.mjs).
+// A board = plates (photographs of the live model) + html laid over them, words only where the drawing can't say it. `shot` runs in the page (helpers: plate.mjs).
 // A line's route bullets, each in its own MTA colour (black type on the yellow lines); PATH and the like get a pill.
 const bullets = (d, l) => (l.routes?.length ? l.routes : [l.name]).map(r => {
   const c = d.system.routes.find(x => x.id === r || x.name === r)?.color || l.color, [R, G, B] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
   return `<i class="b${r.length > 2 ? ' w' : ''}" style="background:${c}${R * .3 + G * .59 + B * .11 > 165 ? ';color:#121214' : ''}">${r}</i>`;
 }).join('');
 const depth = z => `${Math.round(Math.abs(z))} ft`;
+const img = p => `<img class="plate" src="${p.main.src}">`;
 
 // the four stations under Fulton St with the space between their levels stretched `K` times; marks() gives each line's
 // label spot and the verticals that tie the levels together
@@ -31,136 +32,100 @@ const explode = K => {
   });
 };
 
-const known = d => d.system.stations.filter(s => ['rises', 'documented'].includes(s.depth_src)).sort((a, b) => b.z - a.z);
+// the zoom series: the same isometric angle at every scale, full bleed, with only a scale bar.
+// `t` aims in station feet (map feet on the map), `s` is the height of the picture in feet, `cut` the level the cut sits at
+const iso = ({ t, d = [1, 1, 1], s, cut, map }) => {
+  if (map) return look(V(...t), V(...d).normalize(), s);
+  __nyt.fx.setView('axon'); __nyt.fx.setCut(cut); look(at(...t), dir(...d), s);
+};
+const BAR = [5280, 1000, 500, 200, 100, 50, 20, 10, 5, 2];
+const zoom = (id, arg) => ({
+  id: `zoom-${id}`, plates: { main: { hash: arg.map ? 'map' : 'fulton', shot: iso, arg } },
+  html: ({ p }) => { const k = 900 / arg.s, ft = BAR.find(b => b * k < 260);
+    return `${img(p)}<div class="scale"><i style="width:${ft * k}px"></i>${ft === 5280 ? '1 mile' : `${ft.toLocaleString('en-US')} ft`}</div>`; },
+});
 
-// the mind map's lines: bullet, name, colour, side, height, stops, still to build
-const ideaLines = d => [
-  ['W', 'Why', '#EE352E', 'l', 340, ['Subway information is everywhere, and flat', 'I wanted the whole spatial picture', 'Cite what’s true, mark what’s filled in', 'A place to explore, like a dungeon']],
-  ['D', 'Data', '#0062CF', 'l', 520, ['MTA open data', 'OpenStreetMap', 'NYC street plans', 'Wikipedia, cited']],
-  ['S', 'System', '#00933C', 'l', 700, [`${Object.values(d.fulton.types).flatMap(Object.values).length} types of part, each with a source`, 'Rules that turn records into depth', 'Templates that draft a station', 'Checks on every drawing']],
-  ['V', 'Views', '#FCCC0A', 'r', 340, ['Axon', 'Section', 'Plan', 'Walk']],
-  ['E', 'Explore', '#FF6319', 'r', 520, ['Cut it at any depth', 'Walk platform to platform', 'Ride a line', 'See how each part is known']],
-  ['N', 'Next', '#B933AD', 'r', 700, [`${d.total - d.registry.length} more stations`, 'Other people down there with you', 'Yelling, shoulder-checks, thrown trash'], true],
-];
+const INK = '#121214', NOTE = '#8a8b90'; // notes are grey and small: colour belongs to the drawing
+// the app's isometric angle on paper: feet east, north and up, to feet across and down
+const flat = ([x, y, z = 0]) => [(x + y) / Math.SQRT2, (x - y - 2 * z) / Math.sqrt(6)];
+const MID = [-90, 520, 0], MADE = .37; // the exploded diagram's centre, and its pixels to a foot
 
 export const BOARDS = [
   {
-    id: 'hero', low: true, height: 810, // 16:9, the frame of the page's cover
-    title: 'What’s under New York, drawn at true depth.',
-    sub: () => 'An explorable isometric drawing of the subway, built from public records.',
-    plates: { main: { hash: 'fulton', shot: () => { __nyt.fx.setView('axon'); look(at(215, 250, -40).add(V(-150, 0, 150)), dir(1, 1, 1), 1690); hide(__nyt.fx.parts.lid); noPeople(); } } },
-    html: ({ p }) => `<img class="plate" src="${p.main.src}">`,
+    id: 'hero', height: 810, // 16:9, the frame of the page's cover
+    plates: { main: { hash: 'fulton', size: { h: 810, paper: '#f7f7f7' }, shot: iso, arg: { t: [14, 160, -22], s: 78, cut: -4 } } }, // the page is a light grey behind the cover
+    html: ({ p }) => img(p),
   },
+  zoom('1-city', { map: true, t: [0, 0, 0], s: 26000 }),
+  zoom('2-crossing', { t: [460, 205, -20], s: 260, cut: -6 }),
+  zoom('3-path', { t: [-1000, 100, -60], s: 230, cut: -40 }),
+  zoom('4-platform', { t: [-418, -60, -28], s: 62, cut: -20 }),
+  zoom('5-stairs', { t: [480, 215, -15], s: 46, cut: -6 }),
+  zoom('6-wall', { t: [-20, 60, -12], s: 34, cut: -6, d: [1, 1, 1] }),
+  zoom('7-turnstiles', { t: [270, 196, -33], s: 26, cut: -25 }),
+  zoom('8-column', { t: [18, -20, -12], s: 15, cut: -6 }),
   {
-    // the mind map, as a transit map: what goes in on the left, what comes out on the right
-    id: 'idea', dark: true, wide: true, title: 'Why draw the subway again?',
-    sub: () => 'What it’s for, what it runs on, and where it’s going.',
-    html: ({ d }) => {
-      const X = { l: [122, 242, 362, 482], r: [958, 1078, 1198, 1318] }, C = [720, 520];
-      return `<svg class="plate" viewBox="0 0 1440 900" fill="none" stroke-linejoin="round" stroke-linecap="round">${ideaLines(d).map(([, , c, side, y, stops, dash]) => {
-        const xs = X[side].slice(0, stops.length), end = side === 'l' ? xs[0] : xs.at(-1), bend = C[0] + (side === 'l' ? -1 : 1) * Math.abs(y - C[1]);
-        return `<path d="M${end} ${y} L${bend} ${y} L${C}" stroke="${c}" stroke-width="9"${dash ? ' stroke-dasharray="1 16"' : ''}/>${xs.map(x => `<circle cx="${x}" cy="${y}" r="7.5" fill="#f6f6f4" stroke="#121214" stroke-width="3"/>`).join('')}`;
-      }).join('')}<rect x="630" y="488" width="180" height="64" rx="32" fill="#f6f6f4" stroke="#121214" stroke-width="5"/></svg>
-      <div class="tag" style="left:720px;top:520px;color:#121214;font-size:21px;font-weight:600;letter-spacing:-.02em">NY Tunnels</div>
-      ${ideaLines(d).map(([k, name, c, side, y, stops]) => `<div style="position:absolute;${side === 'l' ? 'left:110px' : `left:${X.r[0] - 12}px`};top:${y - 60}px;display:flex;align-items:center;gap:7px;font-size:21px;font-weight:500;letter-spacing:-.02em"><i class="b" style="background:${c}${c === '#FCCC0A' ? ';color:#121214' : ''};width:26px;height:26px;font-size:15px;margin:0">${k}</i>${name}</div>
-        ${stops.map((t, i) => `<div style="position:absolute;left:${X[side][i] - 57}px;top:${y + 20}px;width:114px;text-align:center;font-size:13.5px;line-height:1.35;color:#c9c9cc">${t}</div>`).join('')}`).join('')}`;
+    // the one exploded diagram: how records become a drawing, each step on its own sheet
+    id: 'made', height: 1900,
+    plates: { main: { hash: 'fulton', arg: { mid: MID, k: MADE }, shot: a => { __nyt.fx.setView('axon'); look(at(...a.mid), dir(1, 1, 1), 900 / a.k); hide(__nyt.fx.parts.lid); noPeople(); } } },
+    html: ({ d, p }) => {
+      const c = d.fulton, Y = [1560, 1150, 740, 330], o = flat(MID), at = (i, u, v, z = 0) => { const q = flat([u, v, z]); return [(q[0] - o[0]) * MADE + 670, (q[1] - o[1]) * MADE + Y[i]].map(n => n.toFixed(1)); };
+      const ring = (i, pts, z) => `M${pts.map(([u, v]) => at(i, u, v, z)).join('L')}`, box = ([a, b, e, f]) => [[a, b], [e, b], [e, f], [a, f], [a, b]];
+      const sheet = box([-1180, -560, 1000, 1600]), track = (i, t, z) => ring(i, t.axis === 'v' ? t.range.map(v => [t.at, v]) : t.range.map(u => [u, t.at]), z);
+      return `<svg class="plate" viewBox="0 0 1440 1900" fill="none" stroke-linejoin="round">
+        ${sheet.slice(0, 4).map(([u, v]) => `<path d="M${at(0, u, v)}L${at(3, u, v)}" stroke="${NOTE}" stroke-width=".8" stroke-dasharray="2 5"/>`).join('')}
+        ${[0, 1, 2, 3].map(i => `<path d="${ring(i, sheet)}" stroke="#121214" stroke-opacity=".28" />${[
+          () => `<path d="${c.street_plan.road.flat().map(r => ring(0, r)).join('')}" stroke="#121214" stroke-width=".9"/>`,
+          () => c.tracks.map(t => `<path d="${track(1, t)}" stroke="${c.lines[t.line]?.color || '#777'}" stroke-width="2"/>`).join('') + c.equipment.map(e => `<circle cx="${at(1, e.u, e.v)[0]}" cy="${at(1, e.u, e.v)[1]}" r="3" fill="${INK}"/>`).join(''),
+          () => c.rooms.filter(r => r.rect && r.z != null && r.kind !== 'street').sort((a, b) => a.z - b.z).map(r => `<path d="${ring(2, box(r.rect), r.z)}" fill="#fff" stroke="#121214" stroke-width="1.1"/>`).join(''),
+          () => '',
+        ][i]()}`).join('')}</svg>
+        <img src="${p.main.src}" style="position:absolute;left:-50px;top:${Y[3] - 450}px;width:1440px;height:900px;mix-blend-mode:multiply">
+        ${['Streets', 'Tracks, elevators', 'Levels', 'Drawing'].map((t, i) => { const [x, y] = at(i, 1000, 1600); return `<div class="note" style="left:${+x + 18}px;top:${y - 9}px">${t}</div>`; }).join('')}`;
     },
   },
   {
-    id: 'city', title: 'The subway map is flat.',
-    wide: true, sub: d => `So I started with depth: ${d.system.routes.length} routes and ${d.system.stations.length} stops, each at its own level.<br>Most depths are still estimates, and marked that way.`,
-    plates: { main: { hash: 'map', shot: () => look(V(9500, 0, -27500), V(.9, .8, 1.1).normalize(), 40000) } },
-    html: ({ p }) => `<img class="plate" src="${p.main.src}">`,
+    // the data, drawn the same way: every stop hung from the street at its depth, solid where a record gives it
+    id: 'depths',
+    html: ({ d }) => {
+      const K = 70, S = .0185, o = flat([9500, 14000, 0]), at = (x, y, z = 0) => { const q = flat([x, y, z * K]); return [(q[0] - o[0]) * S + 720, (q[1] - o[1]) * S + 450].map(n => n.toFixed(1)); };
+      const st = d.system.stations.map(s => ({ ...s, known: ['rises', 'documented'].includes(s.depth_src), a: at(s.x, s.y), b: at(s.x, s.y, s.z) })).sort((a, b) => a.known - b.known);
+      return `<svg class="plate" viewBox="0 0 1440 900" fill="none">
+        <path d="${d.system.land.map(l => `M${l.pts.map(q => at(...q)).join('L')}Z`).join('')}" stroke="#121214" stroke-opacity=".3" stroke-width=".7"/>
+        ${d.system.routes.map(r => `<path d="${r.lines.map(l => `M${l.map(q => at(...q)).join('L')}`).join('')}" stroke="${r.color}" stroke-width="1.6"/>`).join('')}
+        ${st.map(s => `<path d="M${s.a}L${s.b}" stroke="${INK}" stroke-width="${s.known ? 1.4 : .7}" stroke-opacity="${s.known ? 1 : .45}"/><circle cx="${s.b[0]}" cy="${s.b[1]}" r="${s.known ? 4 : 2}" fill="${s.known ? INK : '#fff'}" stroke="${INK}" stroke-width="${s.known ? 0 : .9}" stroke-opacity=".8"/>`).join('')}</svg>
+        <div class="note key"><span><i style="background:${INK}"></i>Depth from a record</span><span><i style="border:1px solid ${INK}"></i>Estimated</span><span>Depth × ${K}</span></div>`;
+    },
   },
   {
-    id: 'section', title: 'Cut the street open.',
-    sub: () => 'A slice under William St. Solid black is whatever the cut went through.', wide: true,
+    id: 'section',
     plates: { main: { hash: 'fulton', shot: () => {
-      __nyt.fx.setView('section', { axis: 'u', at: 875 }); look(at(875, 178, -26), dir(1, .001, 0), 122);
+      __nyt.fx.setView('section', { axis: 'u', at: 875 }); look(at(875, 178, -32), dir(1, .001, 0), 112);
       window.marks = () => Object.fromEntries([0, -20, -40, -60].map(z => [z, px(at(875, 178, z))[1]]));
     } } },
-    html: ({ p }) => `<img class="plate" src="${p.main.src}">${Object.entries(p.main.marks).map(([z, y]) => `<div style="position:absolute;right:24px;top:${y}px;transform:translateY(-50%);background:#f6f6f4;border-radius:11px;padding:2px 10px;font-size:13px;font-weight:600">${+z ? depth(z) : 'Street'}</div>`).join('')}`,
+    html: ({ p }) => `${img(p)}<div style="position:absolute;right:0;top:0;bottom:0;width:86px;background:#fff"></div>${Object.entries(p.main.marks).map(([z, y]) => `<div class="note" style="left:1354px;top:${y}px;width:14px;border-top:1px solid ${NOTE}"></div><div class="note" style="left:1376px;top:${y - 9}px">${+z ? depth(z) : '0'}</div>`).join('')}`,
   },
   {
-    // every stop whose depth comes from a record, hung from the street in feet
-    id: 'depth', dark: true, wide: true, title: 'No open dataset has depth. The elevators do.',
-    sub: d => `Many elevator records list their rise. Added up from the street, they reach the platform.<br>That gives ${known(d).filter(s => s.depth_src === 'rises').length} stops a depth so far. Another ${known(d).filter(s => s.depth_src === 'documented').length} come from published figures.`,
-    html: ({ d }) => {
-      const st = known(d), x0 = 92, dx = (1440 - 2 * x0) / (st.length - 1), y0 = 480, k = 1.9;
-      const col = s => d.system.routes.find(r => r.id === s.routes[0] || r.name === s.routes[0]).color;
-      return `<svg class="plate" viewBox="0 0 1440 900" font-family="Instrument Sans">
-        ${[-50, -100, -150].map(z => `<path d="M64 ${y0 - z * k}H1376" stroke="#fff" stroke-opacity=".13"/><text x="26" y="${y0 - z * k + 4}" fill="#8d8e94" font-size="12.5">${-z}</text>`).join('')}
-        <path d="M64 ${y0}H1376" stroke="#f6f6f4" stroke-width="1.5"/>
-        ${st.map((s, i) => { const x = x0 + i * dx, y = y0 - s.z * k, up = s.z > 0, c = col(s), hollow = s.depth_src === 'documented';
-          return `<path d="M${x} ${y0}V${y}" stroke="${c}" stroke-width="5"/><circle cx="${x}" cy="${y}" r="7" fill="${hollow ? '#121214' : c}" stroke="${hollow ? c : '#121214'}" stroke-width="${hollow ? 3.5 : 0}"/>
-            <text transform="translate(${x + 4} ${up ? y0 + 12 : y0 - 12}) rotate(-90)" text-anchor="${up ? 'end' : 'start'}" fill="#dcdcde" font-size="12.5">${s.name}</text>
-            <text x="${x}" y="${up ? y - 14 : y + 23}" text-anchor="middle" fill="#f6f6f4" font-size="12.5" font-weight="600">${Math.round(Math.abs(s.z))}</text>`; }).join('')}
-        <g font-size="13.5" fill="#dcdcde" transform="translate(64 836)"><circle cx="6" cy="-5" r="6" fill="#f6f6f4"/><text x="22">Summed from elevator and escalator rises</text><circle cx="326" cy="-5" r="5" stroke="#f6f6f4" stroke-width="3" fill="none"/><text x="342">Published figure</text><text x="478" fill="#8d8e94">Feet above or below the street</text></g></svg>`;
-    },
-  },
-  {
-    // one fact, followed from the open record to the drawing
-    id: 'trace', title: 'Two elevator records, one platform.',
-    sub: () => 'Crown Hts-Utica Av: how a depth gets from the MTA’s open data into the drawing.',
-    plates: { main: { hash: 'crown-hts-utica-av-34', size: { w: 860, h: 900 }, shot: () => {
-      const f = __nyt.fx, s = f.sections[0]; f.setView('section', { axis: s.axis, at: s.at });
-      const q = f.nav.byId.get('34-p1').rect, m = (q[1] + q[3]) / 2, t = z => (s.axis === 'u' ? at(s.at, m + 40, z) : at(m + 40, s.at, z));
-      look(t(-27), s.axis === 'u' ? dir(1, .001, 0) : dir(0, .001, 1), 100);
-      window.marks = () => Object.fromEntries([0, -13, -39.2].map(z => [z, px(t(z))[1]]));
-    } } },
-    html: ({ d, p }) => {
-      const m = p.main.marks, el = d.open('345').equipment, bar = (a, b, e) => `<div style="position:absolute;left:624px;top:${m[a]}px;height:${m[b] - m[a]}px;width:9px;background:#e0362c;border:solid #f6f6f4;border-width:2px 0"></div><div style="position:absolute;right:${1440 - 612}px;top:${(m[a] + m[b]) / 2}px;transform:translateY(-50%);text-align:right;white-space:nowrap"><b style="font-size:26px;font-weight:500;letter-spacing:-.02em">${e.rise_ft.toFixed(2)} ft</b><br><small>${e.code}</small></div>`;
-      const z = d.specs['crown-hts-utica-av-34'].rooms.find(r => r.id === '34-p1').z;
-      return `<img src="${p.main.src}" style="position:absolute;left:640px;top:0;width:800px;height:900px;object-fit:cover">${bar(0, -13, el[0])}${bar(-13, -39.2, el[1])}
-        <div style="position:absolute;left:64px;top:250px;width:400px;display:grid;gap:26px">${[['1. The records', el.slice(0, 2).map(e => `{ code: "${e.code}",\n  links: ["${e.links.join('", "')}"],\n  rise_ft: ${e.rise_ft} }`).join('\n')], ['2. The rule', 'z = 0\nfor rise in rises:   # street, down\n    z -= rise'], ['3. The model', `platform.z = ${z}\ndepth_src: "${d.system.stations.find(s => s.id === '250').depth_src}"`]]
-          .map(([t, c]) => `<div><b>${t}</b><pre>${c}</pre></div>`).join('')}</div>`;
-    },
-  },
-  {
-    id: 'levels', title: 'One corner, four stations.',
-    sub: d => { const y = ['lex', 'jz', '23', 'ac'].map(k => d.fulton.lines[k].opened); return `Fulton St opened in pieces between ${Math.min(...y)} and ${Math.max(...y)}. Here the levels are pulled apart to show how they cross.`; },
+    id: 'levels',
     plates: { main: { hash: 'fulton', arg: 8, shot: explode } },
-    html: ({ d, p }) => `<img class="plate" src="${p.main.src}"><svg class="plate" viewBox="0 0 1440 900" style="mix-blend-mode:multiply">${p.main.marks.ties.map(([a, b]) => `<path d="M${a} L${b}" stroke="#8a8b90" stroke-dasharray="5 4"/>`).join('')}</svg>
-      ${p.main.marks.labels.map(m => `<div class="tag" style="left:${m.at[0]}px;top:${m.at[1]}px;transform:translate(8px,-70%)">${bullets(d, d.fulton.lines[m.line])}<b style="margin-left:4px">${depth(m.z)} down</b><br><small>opened ${d.fulton.lines[m.line].opened}</small></div>`).join('')}`,
+    html: ({ d, p }) => `${img(p)}<svg class="plate" viewBox="0 0 1440 900" style="mix-blend-mode:multiply">${p.main.marks.ties.map(([a, b]) => `<path d="M${a} L${b}" stroke="${NOTE}" stroke-dasharray="2 5"/>`).join('')}</svg>
+      ${p.main.marks.labels.map(m => `<div class="tag" style="left:${m.at[0]}px;top:${m.at[1]}px;transform:translate(8px,-70%)">${bullets(d, d.fulton.lines[m.line])}<span class="small">${depth(m.z)}</span></div>`).join('')}`,
   },
   {
-    id: 'views', title: 'Four drawings of one model.',
-    sub: () => 'The drawings an architect would make, except you can move through them.', wide: true,
-    plates: {
-      Axon: { hash: 'fulton', size: { w: 648, h: 290 }, shot: () => { __nyt.fx.setView('axon'); __nyt.fx.setCut(-6); look(at(460, 205, -20), dir(1, 1, 1), 150); noPeople(); } },
-      Section: { hash: 'fulton', size: { w: 648, h: 290 }, shot: () => { __nyt.fx.setView('section', { axis: 'u', at: 463 }); look(at(463, 190, -33), dir(1, .001, 0), 84); } },
-      Plan: { hash: 'fulton', size: { w: 648, h: 290 }, shot: () => { __nyt.fx.setView('plan'); __nyt.fx.setCut(-10); look(at(-70, 330, -20), dir(0, 1, .002), 1150); noPeople(); } },
-      Walk: { hash: 'fulton', size: { w: 648, h: 290 }, shot: () => { __nyt.fx.walkHere({ id: 'lex-nb' }); step(5); look(at(18, -20, -14), dir(1, 1, 1), 58); __nyt.fx.stopFollow(); } },
-    },
-    html: ({ p }) => `<div style="position:absolute;left:64px;top:222px;display:grid;grid-template-columns:1fr 1fr;gap:14px 16px">${Object.entries(p).map(([k, v]) => `<figure><img src="${v.src}" style="width:648px;height:290px;object-fit:cover;display:block;border-radius:6px;background:#fff"><figcaption style="font-weight:600;font-size:14px;padding-top:6px">${k}</figcaption></figure>`).join('')}</div>`,
+    id: 'parts',
+    specimens: ['fare_control-turnstile', 'column-doric_cast_iron', 'wall-lex-1905', 'escalator-escalator', 'entrance_globe-green', 'stair-street_stair', 'fare_control-heet', 'bench-oak_1973', 'sign-column_name_irt', 'track-ballastless_ties', 'elevator-elevator', 'elevated-steel_el'],
+    html: ({ s }) => `<div class="grid" style="inset:40px 60px;grid-template-columns:repeat(4,1fr);gap:70px 60px;align-content:center">${s.map(x => `<img src="${x.src}" style="height:220px;object-fit:contain">`).join('')}</div>`,
   },
   {
-    id: 'sources', title: 'Every part says how we know it.',
-    sub: () => 'One switch colours the whole drawing by where each part came from, guesses included.',
-    plates: { main: { hash: 'fulton', shot: () => {
-      __nyt.fx.setView('axon'); __nyt.fx.setCut(-4); document.querySelector('#t-truth').click(); look(at(110, 300, -30), dir(1, 1, 1), 400); noPeople();
-      window.marks = () => __nyt.fx.kinds();
-    } } },
-    html: ({ p }) => `<img class="plate" src="${p.main.src}"><div style="position:absolute;left:64px;bottom:64px;display:grid;gap:14px;background:#f6f6f4;padding:18px 22px 18px 0">${[['sourced', '#1f9e89', 'From a public record'], ['derived', '#3f74d8', 'Worked out from records by a rule'], ['estimated', '#f0a818', 'My best guess, drawn dashed'], ['artistic', '#d24f9e', 'Atmosphere, not data']]
-      .map(([k, c, t]) => `<div style="display:grid;grid-template-columns:12px 66px 1fr;gap:12px;align-items:baseline"><i style="width:12px;height:12px;border-radius:50%;background:${c}"></i><b style="font-size:22px;font-weight:500;letter-spacing:-.02em">${(p.main.marks[k] || 0).toLocaleString('en-US')}</b><span><b>${k[0].toUpperCase() + k.slice(1)}</b><br><small>${t}</small></span></div>`).join('')}</div>`,
-  },
-  {
-    id: 'parts', title: 'A kit of parts.',
-    sub: d => `${Object.values(d.fulton.types).flatMap(Object.values).length} types so far, each with real sizes and a source. The station is only ever assembled from these.`,
-    specimens: ['fare_control-turnstile', 'column-doric_cast_iron', 'wall-lex-1905', 'escalator-escalator', 'entrance_globe-green', 'stair-street_stair', 'fare_control-heet', 'bench-oak_1973', 'wall-irt-1918', 'track-ballastless_ties', 'sign-column_name_irt', 'elevator-elevator', 'tunnel_box-cut_and_cover', 'elevated-steel_el', 'platform_edge-tactile_24'],
-    html: ({ s }) => `<div style="position:absolute;left:52px;right:52px;top:244px;display:grid;grid-template-columns:repeat(5,1fr);gap:6px 12px">${s.map(x => `<figure style="text-align:center"><img src="${x.src}" style="width:100%;height:172px;object-fit:contain;display:block"><small>${x.name}</small></figure>`).join('')}</div>`,
-  },
-  {
-    id: 'stations', title: d => `${d.registry.length} drawn. ${d.total - d.registry.length} to go.`,
-    sub: () => 'Fulton St is drawn by hand. The rest are drafted from open data by the same kit, then checked.',
-    each: d => d.registry.filter(c => c.template).map(c => ({ key: c.id, hash: c.id, size: { w: 300, h: 190 }, shot: () => {
+    id: 'stations',
+    each: d => d.registry.filter(c => c.template).map(c => ({ key: c.id, hash: c.id, size: { w: 330, h: 206 }, shot: () => {
       const f = __nyt.fx; f.setView('axon'); hide(f.parts.lid);
       const u = f.spec.rooms.filter(r => r.kind === 'platform').map(r => r.rect), long = u[0][2] - u[0][0] > u[0][3] - u[0][1];
       const b = [Math.min(...u.map(r => r[0])), Math.min(...u.map(r => r[1])), Math.max(...u.map(r => r[2])), Math.max(...u.map(r => r[3]))];
       const z = Math.min(...f.spec.rooms.filter(r => r.kind === 'platform').map(r => r.z));
-      look(at((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, z), long ? dir(1, 1, -1) : dir(1, 1, 1), 440);
+      look(at((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, z), long ? dir(1, 1, -1) : dir(1, 1, 1), 470);
     } })),
-    html: ({ d, p }) => `<div style="position:absolute;left:52px;right:52px;top:226px;display:grid;grid-template-columns:repeat(6,1fr);gap:0 10px">${Object.entries(p).map(([id, v]) => { const c = d.registry.find(x => x.id === id); return `<figure style="text-align:center"><img src="${v.src}" style="width:100%;height:124px;object-fit:cover;display:block"><small style="font-size:12px;display:block;white-space:nowrap;margin-top:-2px"><span style="zoom:.72">${Object.values(d.specs[id].lines).map(l => bullets(d, l)).join('')}</span> ${c.short}</small></figure>`; }).join('')}</div>`,
+    html: ({ d, p }) => `<div class="grid" style="inset:0 40px;grid-template-columns:repeat(6,1fr);gap:30px 18px;align-content:center">${Object.entries(p).map(([id, v]) => `<figure><img src="${v.src}"><figcaption class="small">${d.registry.find(x => x.id === id).short}</figcaption></figure>`).join('')}</div>`,
   },
 ];
 
@@ -176,5 +141,11 @@ export const LOOPS = [
     id: 'walk', hash: 'fulton', size: { w: 960, h: 600, scale: 1.5 }, seconds: 7,
     setup: () => { __nyt.fx.walkHere({ id: 'lex-nb' }); __nyt.fx.teleport(18.5, -20, 'lex-nb'); look(at(18.5, -20, -12), dir(1, 1, 1), 62); step(2); for (const code of ['KeyW', 'KeyD']) window.dispatchEvent(new KeyboardEvent('keydown', { code })); },
     frame: () => {},
+  },
+  {
+    // one continuous zoom, from the whole complex to a column on the uptown 4/5 platform
+    id: 'dive', hash: 'fulton', size: { w: 960, h: 600, scale: 1.5 }, seconds: 7, bounce: true,
+    setup: () => { __nyt.fx.setView('axon'); __nyt.fx.setCut(-6); },
+    frame: k => { const e = k * k * (3 - 2 * k), s = 1500 * (13 / 1500) ** e, w = (s - 13) / 1487; look(at(18 + 150 * w, -20 + 210 * w, -12 - 28 * w), dir(1, 1, 1), s); },
   },
 ];
