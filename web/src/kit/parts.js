@@ -74,7 +74,7 @@ export function tunnelBox(t, { w, wall_t, floor_t, wall_h }) {
   // the walls stand for a closed tunnel cut at its roof line, so their tops are poché like any other cut
   const top = t.rail + wall_h, walls = [[t.at - half - wall_t, t.at - half], [t.at + half, t.at + half + wall_t]];
   return solid([[box(t.at - half, t.at + half, base, t.rail - 0.9), P.trough],
-    ...walls.map(([c0, c1]) => [box(c0, c1, base, top), P.concreteDark]), ...walls.map(([c0, c1]) => [box(c0, c1, top, top + SEAT), P.ink])]);
+    ...walls.map(([c0, c1]) => [box(c0, c1, base, top), P.concreteDark]), ...walls.map(([c0, c1]) => [box(c0, c1, top, top + SEAT), P.cut])]);
 }
 
 // ---------- platform edge ----------

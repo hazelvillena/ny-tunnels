@@ -1,5 +1,5 @@
 // Section drawing: a vertical cut through the complex. Earth is solid poché (soil over rock), voids are
-// the station boxes and passages the cut passes through, cut structure is black poché. Built on a grid of the
+// the station boxes and passages the cut passes through, cut structure is white poché. Built on a grid of the
 // void edges so overlapping rooms never break the fill.
 import * as THREE from 'three';
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
@@ -12,7 +12,7 @@ import { tunnelOf } from './tunnels.js';
 import { levelTick } from '../data/level.js';
 
 export const ACCENT = T.accent;
-const POCHE = '#2a292d'; // cut structure in near-black poché, the drafting convention; red stays for UI and selection
+const POCHE = T.cut; // cut structure in white, edged in ink, so the cut is the brightest thing in the drawing
 export const ROCK_Z = -65; // placeholder until the USGS bedrock surface is ingested
 const ink = lineMat(1.5), thin = lineMat(0.6);
 

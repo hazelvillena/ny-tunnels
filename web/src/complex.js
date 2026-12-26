@@ -18,7 +18,7 @@ import { wash, kindOf } from './render/wash.js';
 import { levelShort, levelLong, levelSpan, levelTick } from './data/level.js';
 
 const $ = id => document.getElementById(id);
-const INK = new THREE.Color(T.ink);
+const CUT = new THREE.Color(T.cut);
 const OUCH = ['oof!', 'watch it!', 'hey!', 'excuse YOU', 'ow', 'rude.'];
 
 export async function createComplex(url, { scene, camera, rig, renderer, input, bubble, highlight, noLive = false }) {
@@ -65,11 +65,11 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     for (const m of [o.material, o.userData.occluder].flat()) if (m) m.clippingPlanes = sets.get(key);
   });
   // poché: wherever a cut opens a solid, you look at its inside faces; each solid carries a twin that draws only those,
-  // flat ink, clipped like it and offset like its faces, so everything cut reads as one even black fill
+  // flat white, clipped like it and offset like its faces, so everything cut reads as one even white fill edged in ink
   const solids = [];
   root.traverse(o => { if (o.isMesh && !o.isLineSegments2 && !o.isSprite && !o.userData.poche) solids.push(o); });
   for (const o of solids) {
-    const mat = new THREE.MeshBasicMaterial({ color: T.ink, side: THREE.BackSide, transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, clippingPlanes: [].concat(o.material)[0].clippingPlanes });
+    const mat = new THREE.MeshBasicMaterial({ color: T.cut, side: THREE.BackSide, transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, clippingPlanes: [].concat(o.material)[0].clippingPlanes });
     const twin = o.isInstancedMesh ? Object.assign(new THREE.InstancedMesh(o.geometry, mat, o.count), { instanceMatrix: o.instanceMatrix }) : new THREE.Mesh(o.geometry, mat);
     Object.assign(twin.userData, { poche: true, cls: o.userData.cls, alpha: o.userData.alpha }); twin.raycast = () => {}; twin.frustumCulled = o.frustumCulled;
     o.add(twin);
@@ -269,7 +269,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     for (const w of cx.walls) {
       const { n, H, cap } = w.userData.wall, low = n[0] * du + n[1] * dv > 0;
       w.scale.y = low ? Math.min(1, 3.5 / H) : 1;
-      w.material[2].color.copy(low ? INK : cap); // a wall cut low shows its cut, poché like every other cut
+      w.material[2].color.copy(low ? CUT : cap); // a wall cut low shows its cut, poché like every other cut
     }
     // art on a wall that's cut low hides with it, instead of floating
     for (const p of cx.panels) { const n = p.userData.wallN; p.visible = !(n[0] * du + n[1] * dv > 0) && p.material.opacity > 0.01; }

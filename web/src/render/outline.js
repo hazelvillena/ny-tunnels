@@ -1,8 +1,12 @@
 // Screen-space outlines (detail system, line roles): one pass draws every edge from what's on screen, so line
 // weight never depends on how a mesh was built. Meshes render their surface id and normal; a second pass inks
 // pixels where the id changes (outline), the normal turns (crease) or the depth folds (step).
+// The same pass lays the cast shadow (render/light.js) under the ink, and gives the line a hand: weight and position
+// drift a little along it, on a pattern pinned to the drawing so it holds still when you pan.
 // Method: O. Shehata, "Better outline rendering using surface IDs with WebGL"; Red Blob Games, isometric outlines.
 import * as THREE from 'three';
+import { createLight } from './light.js';
+import { NOISE } from './noise.js';
 
 const ID_VERT = `#include <common>
   #include <clipping_planes_pars_vertex>
@@ -25,9 +29,20 @@ const ID_FRAG = `uniform float uId;
     if (n.z < 0.0) o = (1.0 - abs(o.yx)) * vec2(o.x >= 0.0 ? 1.0 : -1.0, o.y >= 0.0 ? 1.0 : -1.0);
     gl_FragColor = vec4(mod(uId, 256.0) / 255.0, floor(uId / 256.0) / 255.0, o * 0.5 + 0.5);
   }`;
-const EDGE_FRAG = `uniform sampler2D tId, tDepth, tSel; uniform vec2 texel; uniform float w, step, detail, selW; uniform vec3 ink, accent; varying vec2 vUv;
+const EDGE_FRAG = `uniform sampler2D tId, tDepth, tSel; uniform vec2 texel; uniform float w, step, detail, selW; uniform vec3 ink, accent, shade, sun; varying vec2 vUv;
+  uniform sampler2D tSun; uniform mat4 toSun; uniform vec2 sunTexel, pin; uniform float sunBias, handScale, hand;
+  ${NOISE}
   vec2 idOf(vec4 c) { return c.rg; }
   vec3 nOf(vec4 c) { vec2 o = c.ba * 2.0 - 1.0; vec3 n = vec3(o, 1.0 - abs(o.x) - abs(o.y)); if (n.z < 0.0) n.xy = (1.0 - abs(n.yx)) * sign(n.xy); return normalize(n); }
+  // 1 where the light can't reach this pixel
+  float shadowed(float d, vec3 n) {
+    if (dot(n, sun) < 0.17) return 0.0; // faces the light grazes keep their own tone; it already leans dark
+    vec3 q = (toSun * vec4(vUv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0)).xyz * 0.5 + 0.5;
+    if (min(q.x, q.y) < 0.0 || max(q.x, q.y) > 1.0) return 0.0;
+    float s = 0.0;
+    for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) s += texture2D(tSun, q.xy + vec2(i, j) * sunTexel * 0.7).r + sunBias < q.z ? 1.0 : 0.0;
+    return smoothstep(0.3, 0.7, s / 9.0);
+  }
   // selection: a bold accent stroke just outside the selected item's silhouette (tSel), drawn over everything
   float selRing() {
     if (selW <= 0.0 || texture2D(tSel, vUv).r > 0.5) return 0.0;
@@ -41,12 +56,15 @@ const EDGE_FRAG = `uniform sampler2D tId, tDepth, tSel; uniform vec2 texel; unif
     if (selRing() > 0.0) { gl_FragColor = vec4(accent, 1.0);
     #include <colorspace_fragment>
     return; }
-    vec4 c = texture2D(tId, vUv); float d = texture2D(tDepth, vUv).r;
+    vec2 at = (vUv / texel - pin) / handScale;
+    vec2 uv = vUv + (vec2(vnoise(at), vnoise(at + 71.0)) - 0.5) * hand * texel;
+    float wt = w * (1.0 + 0.45 * hand * (vnoise(at * 1.4 + 9.0) - 0.4));
+    vec4 c = texture2D(tId, uv); float d = texture2D(tDepth, uv).r;
     float outline = 0.0, crease = 0.0, fold = 0.0;
     for (int i = 0; i < 4; i++) {
       vec2 dir = i == 0 ? vec2(1, 0) : i == 1 ? vec2(-1, 0) : i == 2 ? vec2(0, 1) : vec2(0, -1);
-      vec4 q = texture2D(tId, vUv + dir * texel * w);
-      float dq = texture2D(tDepth, vUv + dir * texel * w).r, dq2 = texture2D(tDepth, vUv - dir * texel * w).r;
+      vec4 q = texture2D(tId, uv + dir * texel * wt);
+      float dq = texture2D(tDepth, uv + dir * texel * wt).r, dq2 = texture2D(tDepth, uv - dir * texel * wt).r;
       bool bgC = c == vec4(0.0), bgQ = q == vec4(0.0);
       if (bgC && bgQ) continue;
       if (bgC != bgQ || distance(idOf(c), idOf(q)) > 0.001) { outline = max(outline, bgQ || bgC ? 1.0 : 0.9); continue; }
@@ -55,20 +73,24 @@ const EDGE_FRAG = `uniform sampler2D tId, tDepth, tSel; uniform vec2 texel; unif
     }
     // zoomed out, only part boundaries ink; creases and folds join as detail becomes legible
     float a = max(outline, max(crease * 0.75, fold * 0.85) * detail);
-    if (a <= 0.0) discard;
-    gl_FragColor = vec4(ink, a);
+    vec4 here = texture2D(tId, vUv);
+    float sh = here == vec4(0.0) ? 0.0 : 0.62 * shadowed(texture2D(tDepth, vUv).r, nOf(here));
+    float cover = a + sh * (1.0 - a); // ink over shadow
+    if (cover <= 0.0) discard;
+    gl_FragColor = vec4((ink * a + shade * sh * (1.0 - a)) / cover, cover);
     #include <colorspace_fragment>
   }`;
 
 export const PEOPLE_LAYER = 5; // pixel people (people/sprites.js) join the id pass on this layer
 
-export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c' } = {}) {
+export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', shade = '#1f2550' } = {}) {
+  const light = createLight(matchMedia('(pointer:coarse)').matches ? 2048 : 4096), inv = new THREE.Matrix4(), PIN = new THREE.Vector3();
   const selRT = new THREE.WebGLRenderTarget(2, 2), selMat = new THREE.MeshBasicMaterial({ color: '#ffffff', depthTest: false, side: THREE.DoubleSide });
   let sel = null; // { object, instance } the item a click picked
   const rt = new THREE.WebGLRenderTarget(2, 2, { depthTexture: new THREE.DepthTexture(2, 2, THREE.FloatType), magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter });
   const idMat = new THREE.ShaderMaterial({ uniforms: { uId: { value: 0 } }, vertexShader: ID_VERT, fragmentShader: ID_FRAG, clipping: true, side: THREE.DoubleSide });
   const edgeMat = new THREE.ShaderMaterial({
-    uniforms: { tId: { value: rt.texture }, tDepth: { value: rt.depthTexture }, tSel: { value: selRT.texture }, texel: { value: new THREE.Vector2() }, w: { value: 1 }, step: { value: 1e-5 }, detail: { value: 1 }, selW: { value: 0 }, ink: { value: new THREE.Color(ink) }, accent: { value: new THREE.Color(accent) } },
+    uniforms: { tId: { value: rt.texture }, tDepth: { value: rt.depthTexture }, tSel: { value: selRT.texture }, tSun: { value: light.rt.depthTexture }, toSun: { value: new THREE.Matrix4() }, sunTexel: { value: new THREE.Vector2(1 / light.rt.width, 1 / light.rt.height) }, sunBias: { value: 0 }, sun: { value: new THREE.Vector3() }, shade: { value: new THREE.Color(shade) }, pin: { value: new THREE.Vector2() }, handScale: { value: 60 }, hand: { value: 1 }, texel: { value: new THREE.Vector2() }, w: { value: 1 }, step: { value: 1e-5 }, detail: { value: 1 }, selW: { value: 0 }, ink: { value: new THREE.Color(ink) }, accent: { value: new THREE.Color(accent) } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: EDGE_FRAG, transparent: true, depthTest: false, depthWrite: false,
   });
@@ -114,7 +136,7 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c' } 
     edgeMat,
     select(object, instance = null) { sel = object ? { object, instance } : null; },
     // draws edges for everything on `layer` straight onto the canvas
-    render(scene, camera, layer = 1, pxPerFt = 2) {
+    render(scene, camera, layer = 1, pxPerFt = 2, target = new THREE.Vector3(), origin = target) {
       edgeMat.uniforms.detail.value = THREE.MathUtils.smoothstep(pxPerFt, 0.7, 1.6);
       renderer.getDrawingBufferSize(size);
       if (rt.width !== size.x || rt.height !== size.y) rt.setSize(size.x, size.y);
@@ -133,6 +155,18 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c' } 
       if (rt.width !== selRT.width || rt.height !== selRT.height) selRT.setSize(rt.width, rt.height);
       renderSel(camera);
       renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera);
+      // the same meshes, clipped the same way, seen from the light: a cut lets the light in
+      light.aim(camera, target); light.cam.layers.mask = camera.layers.mask;
+      renderer.setRenderTarget(light.rt); renderer.clear(); renderer.render(scene, light.cam);
+      const u = edgeMat.uniforms;
+      u.toSun.value.multiplyMatrices(light.cam.projectionMatrix, light.cam.matrixWorldInverse).multiply(inv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).invert());
+      u.sun.value.copy(light.dir).transformDirection(camera.matrixWorldInverse);
+      u.sunBias.value = (0.12 + 1.5 * light.texelFt) / (light.cam.far - light.cam.near);
+      PIN.copy(origin).project(camera); u.pin.value.set((PIN.x * 0.5 + 0.5) * size.x, (PIN.y * 0.5 + 0.5) * size.y);
+      // the hand keeps one size on paper: its pattern grows with zoom and starts over at each doubling
+      u.handScale.value = 45 * dpr * 2 ** (Math.log2(pxPerFt) - Math.floor(Math.log2(pxPerFt)));
+      u.hand.value = 1.5 * dpr * THREE.MathUtils.smoothstep(pxPerFt, 0.7, 3); // no wobble where parts are a few pixels wide
+      renderer.setRenderTarget(rt);
       for (const [o, m] of swapped) o.material = m; swapped.length = 0;
       // people: their white silhouettes in their own ids, depth-tested against the scene, so lines behind a
       // person stop at their edge instead of crossing them

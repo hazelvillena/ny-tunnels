@@ -38,9 +38,9 @@ const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, preser
 renderer.localClippingEnabled = true; // the level cut and train ends clip per material (complex.js)
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 stage.appendChild(renderer.domElement);
-const halftone = createHalftone(renderer, { paper: T.bg, grain: T.ink });
+const halftone = createHalftone(renderer, { paper: T.bg });
 // screen-space outlines (detail system, render/outline.js)
-const outline = createOutline(renderer, { ink: T.ink, accent: T.accent });
+const outline = createOutline(renderer, { ink: T.ink, accent: T.accent, shade: T.shade });
 const labelRenderer = new CSS2DRenderer({ element: $('labels') });
 const scene = new THREE.Scene();
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -387,7 +387,7 @@ function frame(now) {
   stepBubbles(); ride.step(dt);
   updateHud();
   halftone.render(scene, camera, mode === 'station' && chunk.visible); // in a station, dots only on earth
-  if (chunk.visible) outline.render(scene, camera, 1, stage.clientHeight / sp);
+  if (chunk.visible) outline.render(scene, camera, 1, stage.clientHeight / sp, rig.target(), chunk.position);
   labelRenderer.render(scene, camera);
   if (mode === 'station') ui.follow();
   for (const b of bubbles) b.o.element.style.zIndex = BUBBLE_Z; // the label renderer depth-sorts; speech always on top

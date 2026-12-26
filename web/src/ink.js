@@ -6,10 +6,10 @@ import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeome
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 
 export const P = {
-  ink: T.ink, paper: T.bg, cap: '#fbfbfa',
+  ink: T.ink, paper: T.bg, cap: '#fbfbfa', cut: T.cut,
   tile: '#efe9dc', tileLine: '#d3cab8', teal: '#2f6f68', tealDark: '#24564f',
-  floor: '#c2bfb6', floorLine: '#a6a299', edge: T.yellow, concrete: '#c8c7c2', concreteDark: '#a7a6a0',
-  trough: '#6a655e', tie: '#6b4f3a', rail: '#a4a9ad', cover: '#b2976c',
+  floor: '#e6d2b5', floorLine: '#8d7760', edge: T.yellow, concrete: '#c4bdb1', concreteDark: '#a7a6a0',
+  trough: '#55536a', tie: '#6b4f3a', rail: '#a4a9ad', cover: '#b2976c',
   soil: '#c9a26a', soilDot: '#a87f4a', rock: '#7d8d7e', rockLine: '#5d6b5f',
   asphalt: '#6e6b67', road: '#b3ada2', stripe: '#f3efe6', sidewalk: '#dcdcd8', curb: '#b9b9b4',
   steel: '#d6d9db', steelDark: '#b4b9bd', glass: '#33424d',
