@@ -13,11 +13,13 @@ import { CARS, DIV } from '../trains.js';
 import { feedOf, runTrain } from './run.js';
 import { tunnelOf, TUNNEL } from './tunnels.js';
 import { typeOf, typeInfo, typed } from './types.js';
-import { columnGrid, fareInBay, inBays, overlap, clearShift } from './place.js';
+import { columnGrid, fareInBay, inBays, overlap, clearShift, furnish, roomColumns } from './place.js';
 import { stairPlan } from './stairs.js';
 import { finishTexture, BAY } from './finishes.js';
-import { pixelPerson, lookFor, YOU, TRUE_FT } from '../people/sprites.js';
+import { pixelPerson, TRUE_FT } from '../people/sprites.js';
+import { lookFor, YOU } from '../people/cast.js';
 import { columnSign, elevator, entranceMarker, fareArray, wallPanel, MARINE_GRILL } from '../kit/fittings.js';
+import { amenity, posters } from '../kit/amenities.js';
 const ART = { 'marine-grill': MARINE_GRILL };
 import { columns, columnDepth, track, invert, cars, platformEdge, tunnelBox, bench, bin, stair as kitStair, escalator as kitEscalator, guard, threeSides } from '../kit/parts.js';
 
@@ -58,7 +60,7 @@ function fadeOf(o) {
   if (!o.userData.fade) { o.userData.fade = { value: 1 }; o.traverse(m => { if (m.isMesh && !m.isLineSegments2) for (const mt of [].concat(m.material)) ditherFade(mt, o.userData.fade); }); }
   return o.userData.fade;
 }
-export function inkLOD(pxPerFt) {
+export function inkLOD(pxPerFt, view) {
   PX = pxPerFt;
   const kInk = 0.6 + 0.4 * smooth(0.4, 3, pxPerFt), thinA = smooth(0.7, 2.6, pxPerFt);
   const ftPerPx = 1 / pxPerFt;
@@ -70,7 +72,7 @@ export function inkLOD(pxPerFt) {
     for (const o of p.lod) {
       const f = lodFade(o);
       fadeOf(o).value = f;
-      o.visible = f > 0.01 && o.userData.styled !== false;
+      o.visible = f > 0.01 && o.userData.styled !== false && (o.userData.only ?? view) === view;
       o.traverse(m => { if (m.isMesh && !m.isLineSegments2) m.layers[f >= 1 && m.userData.inked ? 'enable' : 'disable'](1); });
     }
   }
@@ -247,11 +249,13 @@ function stairs(spec, part, r, color) {
 }
 
 // people are pixel sprites (src/people); looks, numbers and positions are artistic, not data:
-// a pair in any room longer than room_min ft, one per platform_per ft of platform (at least platform_min)
-const CROWD = { room_min: 60, platform_per: 90, platform_min: 2 };
+// one per platform_per ft of platform, most of them facing a track; one per room_per sq ft of any other room, up to
+// room_max; `looks` different people in the cast
+const CROWD = { platform_per: 18, room_per: 420, room_max: 26, looks: 60 };
 export function person(part, u, v, z, opt = {}) {
   const g = new THREE.Group(); g.position.copy(V(u, v, z)); g.rotation.y = opt.rot ?? 0;
-  const s = pixelPerson(opt.look || (opt.hood ? YOU : lookFor(opt.seed ?? 0)));
+  const look = opt.look || (opt.hood ? YOU : lookFor(opt.seed ?? 0)), s = pixelPerson(look);
+  s.userData.look = look;
   s.userData.info = part.info; s.userData.room = part.id; s.userData.person = opt.hood ? 'you' : 'rider'; s.userData.clipLift = TRUE_FT; g.add(s);
   part.group.add(g);
   return g;
@@ -451,8 +455,19 @@ export function buildComplex(spec, nav) {
         const walls = buildWalls(part, r.rect, r.z, r.z + (r.ceil || 10), fin, 0, rooms, r, P.cap, null, 0.03 + (rooms.indexOf(r) % 7) * 0.06);
         for (const m of walls) typed(m, fin.type, fin.extra);
         wallMeshes.push(...walls);
+        // furnished from the walls in: columns, then what stands or hangs there, then people in what is left
+        const pts = roomColumns(r, colT.dims.spacing, keep), top = r.z + (r.ceil || 10), cw = colT.dims.w / 2;
+        if (pts.length) { typed(part.mesh(columns(pts, r.z, top, colT.look, colT.dims.w, wallOf(line).column, 'u'), null), colT, 'Placed by rule in a wide room; positions estimated.').userData.lod = 1.6; keep.push(...pts.map(([u, v]) => [u - cw, v - cw, u + cw, v + cw])); }
+        const runs = walls.map(m => { const { width: w, depth: d } = m.geometry.parameters, [nu, nv] = m.userData.wall.n, L = Math.max(nu ? d : w, 0), u = m.position.x, v = -m.position.z; return nu ? { axis: 'v', n: -nu, at: nu < 0 ? r.rect[0] : r.rect[2], a: v - L / 2, b: v + L / 2 } : { axis: 'u', n: -nv, at: nv < 0 ? r.rect[1] : r.rect[3], a: u - L / 2, b: u + L / 2 }; });
+        fill(spec, part, r, line, { keep, top, walls: runs });
       }
-      if (r.kind !== 'platform' && r.rect[2] - r.rect[0] > CROWD.room_min) for (let i = 0; i < 2; i++) npcs.push(person(part, r.rect[0] + 20 + i * 45, (r.rect[1] + r.rect[3]) / 2 + (i ? 4 : -3), r.z, { seed: r.id.length + i, rot: i * 2 }));
+      if (r.kind !== 'platform') {
+        const [u0, v0, u1, v1] = r.rect, rnd = randFrom(r.id);
+        for (let k = Math.min(CROWD.room_max, Math.floor((u1 - u0) * (v1 - v0) / CROWD.room_per)); k > 0; k--) {
+          const u = u0 + 3 + rnd() * (u1 - u0 - 6), v = v0 + 3 + rnd() * (v1 - v0 - 6), seed = Math.floor(rnd() * CROWD.looks), rot = rnd() * 6;
+          if (!keep.some(q => overlap([u, v, u, v], q, 1.5))) { keep.push([u, v, u, v]); npcs.push(person(part, u, v, r.z, { seed, rot })); }
+        }
+      }
     }
     part.finish(); root.add(part.group); parts.rooms.set(r.id, part);
     const o = lab(`${esc(r.name)}<small>${r.ramp ? r.kind === 'escalator' ? 'escalators' : 'stairs' : levelShort(r.z)}</small>`, 'room');
@@ -540,6 +555,26 @@ export function buildComplex(spec, nav) {
   return { root, parts, floors, slabs, walls: wallMeshes, panels, labels, npcs, you, youPart, V };
 }
 
+// the way a person turns to look out over a platform's edge
+const randFrom = id => { let s = [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 2147483646, 7) + 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
+const FACE = { u0: -Math.PI / 2, u1: Math.PI / 2, v0: 0, v1: Math.PI };
+// everything in the room that is not its structure (typology family `amenity`, placed by place.js furnish)
+function fill(spec, part, r, line, { grid = null, keep, top, walls }) {
+  const types = Object.values(spec.types.amenity || {}), rooms = spec.rooms;
+  // the record counts a whole station: its rooms of the right kind share it evenly
+  const share = t => {
+    const has = q => t.place.on.includes(q.kind) && (t.place.where !== 'fare' || q.fare?.length), n = spec.amenities?.[r.line]?.[t.record_key];
+    return n ? Math.ceil(n / rooms.filter(q => q.line === r.line && has(q)).length) : 0;
+  };
+  const signs = { routes: line.routes || [], color: line.color, text: line.station || '', top }, items = furnish(r, types, { grid, walls, keep, share, top });
+  const prints = items.filter(i => i.t.look === 'poster'), lights = items.filter(i => i.t.look === 'striplight');
+  const put = (m, t, lod, h, mounted = false) => { whole(typed(part.mesh(m, null), t, t.record_key ? `The MTA counts ${spec.amenities[r.line][t.record_key]} at this station.` : ''), h); Object.assign(m.userData, { lod, cls: 'estimated', mounted }); for (const c of m.children) Object.assign(c.userData, { clipLift: h, info: m.userData.info, cls: 'estimated', mounted }); return m; };
+  if (prints.length) put(posters(prints[0].t, prints.map(i => i.at)), prints[0].t, 2, prints[0].t.dims.h + prints[0].t.dims.bottom, true);
+  if (lights.length) put(mergeSolids(lights.map(i => amenity(i.t, i.at, { top }))), lights[0].t, 3, 0, true).userData.only = 'section'; // from above, a ceiling's lights would hang in mid-air
+  for (const { t, at } of items) if (t.look !== 'poster' && t.look !== 'striplight') put(amenity(t, at, signs), t, 2, top - r.z, !!t.dims.bottom);
+}
+const mergeSolids = ms => { const m = ms[0]; m.geometry = mergeGeometries(ms.map(x => x.geometry)); return m; };
+
 // a mesh's plan footprint [u0, v0, u1, v1] (spec u, v from three x, -z)
 const footprint = m => { m.geometry.computeBoundingBox(); m.updateMatrix(); const b = m.geometry.boundingBox.clone().applyMatrix4(m.matrix); return [b.min.x, -b.max.z, b.max.x, -b.min.z]; };
 function platformDetails(spec, part, r, line, npcs, shell, wallT, colT, grid, keep) {
@@ -574,12 +609,14 @@ function platformDetails(spec, part, r, line, npcs, shell, wallT, colT, grid, ke
     const bm = whole(typed(part.mesh(bench(u, v, z, run, benchT.dims), null), benchT), benchT.dims.back_h);
     bm.userData.cls = 'sourced'; bm.userData.lod = 2.5; keep.push(footprint(bm));
   }
+  fill(spec, part, r, line, { grid, keep, top, walls: [] });
   // people: anywhere on the platform that's free
-  let seed = r.id.charCodeAt(0) + r.id.length;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647), L = grid.a1 - grid.a0, W = along ? u1 - u0 : v1 - v0;
-  for (let k = 0; k < Math.max(CROWD.platform_min, Math.floor(L / CROWD.platform_per)); k++) {
+  const rnd = randFrom(r.id), L = grid.a1 - grid.a0, W = along ? u1 - u0 : v1 - v0;
+  for (let k = 0; k < Math.ceil(L / CROWD.platform_per); k++) {
     const s = grid.a0 + 20 + rnd() * (L - 40), c = mid + (rnd() - 0.5) * (W - 5), [pu, pv] = along ? [c, s] : [s, c];
-    if (keep.some(k => overlap([pu, pv, pu, pv], k, 1))) continue;
-    npcs.push(person(part, pu, pv, z, { seed: Math.floor(rnd() * 97), rot: rnd() * 6 }));
+    if (keep.some(k => overlap([pu, pv, pu, pv], k, 1.5))) continue;
+    keep.push([pu, pv, pu, pv]);
+    const e = (r.edge || [])[Math.floor(rnd() * (r.edge?.length || 1))];
+    npcs.push(person(part, pu, pv, z, { seed: Math.floor(rnd() * CROWD.looks), rot: e && rnd() < 0.7 ? FACE[e] + rnd() - 0.5 : rnd() * 6 }));
   }
 }

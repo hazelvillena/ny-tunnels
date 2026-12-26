@@ -12,10 +12,10 @@ import { validateSpec, normalizeSpec } from './data/spec.js';
 import { buildComplex, stepTrain, person, Part } from './station/build.js';
 import { createLive } from './live/feed.js';
 import { buildSection, ACCENT } from './station/section.js';
-import { lookFor, TRUE_FT } from './people/sprites.js';
+import { lookFor } from './people/cast.js';
 import { ISO, SEAT } from './kit/geom.js';
 import { wash, kindOf } from './render/wash.js';
-import { levelShort, levelLong, levelSpan, levelTick } from './data/level.js';
+import { ftIn, levelShort, levelLong, levelSpan, levelTick } from './data/level.js';
 
 const $ = id => document.getElementById(id);
 const CUT = new THREE.Color(T.cut);
@@ -149,7 +149,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   const presence = createPresence(nav);
   const ghostPart = new Part('ghosts', { t: 'Another explorer', cls: 'artistic', s: 'Anonymous presence (simulated in this prototype). Nobody is identifiable.', refs: [] });
   const ghosts = presence.peers.map((p, i) => {
-    const g = person(ghostPart, 0, 0, 0, { look: { ...lookFor(i * 3), top: p.look } });
+    const g = person(ghostPart, 0, 0, 0, { look: lookFor(i * 3) });
     const ring = new THREE.Mesh(new THREE.RingGeometry(1.3, 1.6, 24), new THREE.MeshBasicMaterial({ color: p.look, transparent: true, opacity: 0.8, side: THREE.DoubleSide }));
     ring.rotation.x = -Math.PI / 2; ring.position.y = 0.08; g.add(ring);
     return g;
@@ -413,7 +413,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   };
   // what a picked mesh is: title, class, text, refs, and the room or line it belongs to
   function describe(o) {
-    if (o.userData.person) return personCard(o.userData.person === 'you' ? lastRoom : o.userData.room, o.userData.person === 'you');
+    if (o.userData.person) return personCard(o.userData.person === 'you' ? lastRoom : o.userData.room, o.userData.person === 'you', o.userData.look);
     const part = o.userData.part, info = o.userData.info || part?.info || {};
     const room = nav.byId.get(o.userData.room || part?.id);
     const shell = spec.shells.find(s2 => s2.id === part?.id);
@@ -437,9 +437,9 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   }
   // the next three trains each way, from the live board: "4 · 2 min, 5 · 9 min"
   // a person: drawn to scale, look and place made up; the card gives the real numbers of where they stand
-  function personCard(roomId, you) {
+  function personCard(roomId, you, look) {
     const room = nav.byId.get(roomId), line = spec.lines[room?.line], P = spec.people, n = x => Math.round(x).toLocaleString('en-US');
-    const facts = [['Height', `${Math.floor(TRUE_FT)} ft ${Math.round((TRUE_FT % 1) * 12)} in, to scale`]];
+    const facts = [['Height', `${ftIn(look.h)}, to scale`]];
     if (room && room.kind !== 'street') facts.push(['In', room.name]);
     if (room?.kind === 'platform' && line?.routes?.length) facts.push([you ? 'Lines here' : 'Waiting for', line.routes.join(' ')]);
     if (line?.stop && live.active() && room?.kind === 'platform') facts.push(...nextTrains(line));
@@ -448,8 +448,8 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       const [a, b, c, d] = room.rect;
       facts.push(['Room holds', `about ${n((c - a) * (d - b) / P.area_per_person)} standing, at ${P.area_per_person} sq ft each (drawn size)`]);
     }
-    return { title: you ? 'You' : 'A rider', cls: 'artistic', refs: P?.refs || [], facts, room: null, line, part: null,
-      text: you ? 'You, walking the station. Click a floor to walk there.' : 'Drawn to scale; who they are and where they stand is made up. The numbers are real.' };
+    return { title: look.name, cls: 'artistic', refs: P?.refs || [], facts, room: null, line, part: null,
+      text: you ? 'You, walking the station. Click a floor to walk there.' : `${look.note} A made-up New Yorker, standing where the drawing put them. The numbers are real.` };
   }
   function nextTrains(line) {
     const now = Date.now() / 1000, out = [];

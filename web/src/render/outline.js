@@ -6,7 +6,7 @@
 // Method: O. Shehata, "Better outline rendering using surface IDs with WebGL"; Red Blob Games, isometric outlines.
 import * as THREE from 'three';
 import { createLight } from './light.js';
-import { NOISE } from './noise.js';
+import { NOISE, handOf } from './noise.js';
 
 const ID_VERT = `#include <common>
   #include <clipping_planes_pars_vertex>
@@ -34,6 +34,7 @@ const EDGE_FRAG = `uniform sampler2D tId, tDepth, tSel; uniform vec2 texel; unif
   ${NOISE}
   vec2 idOf(vec4 c) { return c.rg; }
   vec3 nOf(vec4 c) { vec2 o = c.ba * 2.0 - 1.0; vec3 n = vec3(o, 1.0 - abs(o.x) - abs(o.y)); if (n.z < 0.0) n.xy = (1.0 - abs(n.yx)) * sign(n.xy); return normalize(n); }
+  bool alike(vec4 a, vec4 b) { return distance(idOf(a), idOf(b)) < 0.001 && dot(nOf(a), nOf(b)) > 0.94; }
   // 1 where the light can't reach this pixel
   float shadowed(float d, vec3 n) {
     if (dot(n, sun) < 0.17) return 0.0; // faces the light grazes keep their own tone; it already leans dark
@@ -60,11 +61,16 @@ const EDGE_FRAG = `uniform sampler2D tId, tDepth, tSel; uniform vec2 texel; unif
     vec2 uv = vUv + (vec2(vnoise(at), vnoise(at + 71.0)) - 0.5) * hand * texel;
     float wt = w * (1.0 + 0.45 * hand * (vnoise(at * 1.4 + 9.0) - 0.4));
     vec4 c = texture2D(tId, uv); float d = texture2D(tDepth, uv).r;
+    // a lone pixel unlike all four around it is a hairline crack between two faces, not a thing: it takes no ink, and
+    // neither do the pixels beside it (they look one step further before believing it)
+    vec4 e = texture2D(tId, uv + vec2(texel.x, 0.0)), wst = texture2D(tId, uv - vec2(texel.x, 0.0)), nth = texture2D(tId, uv + vec2(0.0, texel.y)), sth = texture2D(tId, uv - vec2(0.0, texel.y));
+    if (alike(e, wst) && alike(nth, sth) && alike(e, nth) && !alike(c, e)) c = e;
     float outline = 0.0, crease = 0.0, fold = 0.0;
     for (int i = 0; i < 4; i++) {
       vec2 dir = i == 0 ? vec2(1, 0) : i == 1 ? vec2(-1, 0) : i == 2 ? vec2(0, 1) : vec2(0, -1);
       vec4 q = texture2D(tId, uv + dir * texel * wt);
       float dq = texture2D(tDepth, uv + dir * texel * wt).r, dq2 = texture2D(tDepth, uv - dir * texel * wt).r;
+      if (!alike(c, q) && alike(c, texture2D(tId, uv + dir * texel * (wt + 1.0)))) continue;
       bool bgC = c == vec4(0.0), bgQ = q == vec4(0.0);
       if (bgC && bgQ) continue;
       if (bgC != bgQ || distance(idOf(c), idOf(q)) > 0.001) { outline = max(outline, bgQ || bgC ? 1.0 : 0.9); continue; }
@@ -84,7 +90,7 @@ const EDGE_FRAG = `uniform sampler2D tId, tDepth, tSel; uniform vec2 texel; unif
 export const PEOPLE_LAYER = 5; // pixel people (people/sprites.js) join the id pass on this layer
 
 export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', shade = '#1f2550' } = {}) {
-  const light = createLight(matchMedia('(pointer:coarse)').matches ? 2048 : 4096), inv = new THREE.Matrix4(), PIN = new THREE.Vector3();
+  const light = createLight(matchMedia('(pointer:coarse)').matches ? 2048 : 4096), inv = new THREE.Matrix4();
   const selRT = new THREE.WebGLRenderTarget(2, 2), selMat = new THREE.MeshBasicMaterial({ color: '#ffffff', depthTest: false, side: THREE.DoubleSide });
   let sel = null; // { object, instance } the item a click picked
   const rt = new THREE.WebGLRenderTarget(2, 2, { depthTexture: new THREE.DepthTexture(2, 2, THREE.FloatType), magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter });
@@ -95,7 +101,7 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
     fragmentShader: EDGE_FRAG, transparent: true, depthTest: false, depthWrite: false,
   });
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), edgeMat), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const size = new THREE.Vector2(), hidden = [], hooks = [], swapped = [], people = [];
+  const size = new THREE.Vector2(), hidden = [], hooks = [], lightless = [], swapped = [], people = [];
   // each mesh draws its id through an id material with its own clip planes and depth offset, so the id pass sees
   // exactly what the colour pass shows: no ids from cut-away parts, no z-fighting where one surface sits on another.
   // (one override material would not do: three caches clip planes per material between draws)
@@ -149,6 +155,7 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
       scene.traverseVisible(o => {
         if (o.isSprite && o.userData.occluder) { people.push(o); return; }
         if (o.isLineSegments2 || o.isLine2 || o.isPoints || o.isSprite || o.isLine) { if (o.layers.test(camera.layers)) { o.visible = false; hidden.push(o); } return; }
+        if (o.userData.lightless) lightless.push(o);
         if (o.isMesh) { o.userData.sid ??= next++ % 65535 + 1; hooks.push([o, o.onBeforeRender]); o.onBeforeRender = setId; swapped.push([o, o.material]); o.material = idMatFor([].concat(o.material)[0]); }
       });
       const bg = scene.background; scene.background = null;
@@ -157,14 +164,14 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
       renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera);
       // the same meshes, clipped the same way, seen from the light: a cut lets the light in
       light.aim(camera, target); light.cam.layers.mask = camera.layers.mask;
+      for (const o of lightless) o.visible = false;
       renderer.setRenderTarget(light.rt); renderer.clear(); renderer.render(scene, light.cam);
+      for (const o of lightless) o.visible = true; lightless.length = 0;
       const u = edgeMat.uniforms;
       u.toSun.value.multiplyMatrices(light.cam.projectionMatrix, light.cam.matrixWorldInverse).multiply(inv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).invert());
       u.sun.value.copy(light.dir).transformDirection(camera.matrixWorldInverse);
       u.sunBias.value = (0.12 + 1.5 * light.texelFt) / (light.cam.far - light.cam.near);
-      PIN.copy(origin).project(camera); u.pin.value.set((PIN.x * 0.5 + 0.5) * size.x, (PIN.y * 0.5 + 0.5) * size.y);
-      // the hand keeps one size on paper: its pattern grows with zoom and starts over at each doubling
-      u.handScale.value = 45 * dpr * 2 ** (Math.log2(pxPerFt) - Math.floor(Math.log2(pxPerFt)));
+      const hand = handOf(camera, origin, size, dpr, pxPerFt); u.pin.value.copy(hand.pin); u.handScale.value = hand.unit;
       u.hand.value = 1.5 * dpr * THREE.MathUtils.smoothstep(pxPerFt, 0.7, 3); // no wobble where parts are a few pixels wide
       renderer.setRenderTarget(rt);
       for (const [o, m] of swapped) o.material = m; swapped.length = 0;
@@ -173,11 +180,13 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
       if (people.length) {
         for (const o of people) {
           o.userData.sid ??= next++ % 65535 + 1;
-          const m = o.userData.occluder; m.color.setRGB((o.userData.sid % 256) / 255, Math.floor(o.userData.sid / 256) / 255, 0.5, THREE.LinearSRGBColorSpace);
+          const m = o.userData.occluder; m.color.setRGB((o.userData.sid % 256) / 255, Math.floor(o.userData.sid / 256) / 255, 1, THREE.LinearSRGBColorSpace);
           swapped.push([o, o.material]); o.material = m;
         }
-        const auto0 = renderer.autoClear; renderer.autoClear = false; camera.layers.set(PEOPLE_LAYER);
-        renderer.render(scene, camera); renderer.autoClear = auto0;
+        const auto0 = renderer.autoClear; renderer.autoClear = false; camera.layers.set(PEOPLE_LAYER); light.cam.layers.set(PEOPLE_LAYER);
+        renderer.render(scene, camera);
+        // and the shadow they cast (their stand-in normal faces away from the light, so none falls on themselves)
+        renderer.setRenderTarget(light.rt); renderer.render(scene, light.cam); renderer.setRenderTarget(rt); renderer.autoClear = auto0;
         for (const [o, m] of swapped) o.material = m; swapped.length = 0; people.length = 0;
       }
       renderer.setRenderTarget(null); scene.background = bg; camera.layers.set(0);

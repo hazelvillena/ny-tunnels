@@ -10,7 +10,7 @@ export const P = {
   tile: '#efe9dc', tileLine: '#d3cab8', teal: '#2f6f68', tealDark: '#24564f',
   floor: '#e6d2b5', floorLine: '#8d7760', edge: T.yellow, concrete: '#c4bdb1', concreteDark: '#a7a6a0',
   trough: '#55536a', tie: '#6b4f3a', rail: '#a4a9ad', cover: '#b2976c',
-  soil: '#c9a26a', soilDot: '#a87f4a', rock: '#7d8d7e', rockLine: '#5d6b5f',
+  soil: '#e4bd78', soilDot: '#a87f4a', rock: '#8f97b4', rockLine: '#5d6b5f',
   asphalt: '#6e6b67', road: '#b3ada2', stripe: '#f3efe6', sidewalk: '#dcdcd8', curb: '#b9b9b4',
   steel: '#d6d9db', steelDark: '#b4b9bd', glass: '#33424d',
   wood: '#b07a45', can: '#4d5257', rat: '#8d8780', puddle: '#9fb3bd', land: '#fdfdfc',

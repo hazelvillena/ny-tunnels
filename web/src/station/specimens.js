@@ -6,6 +6,7 @@ import { P, TEX } from '../ink.js';
 import { SHADE, solid, boxGeo } from '../kit/geom.js';
 import { columns, columnDepth, track, platformEdge, tunnelBox, bench, bin, stair, escalator, guard, threeSides } from '../kit/parts.js';
 import { columnSign, elevator, entranceMarker, fareArray } from '../kit/fittings.js';
+import { amenity, posters } from '../kit/amenities.js';
 import { finishTexture, BAY } from './finishes.js';
 import { RISE, TREAD, MAX_RISERS } from './stairs.js';
 import { texMat, flat } from './build.js';
@@ -73,5 +74,9 @@ export const SPECIMEN = {
   },
   entrance_globe: t => entranceMarker(t),
   station_house: t => entranceMarker(t),
+  amenity: (t, spec) => {
+    const l = lines(spec)[0], at = { u: 0, v: 0, z: 0, axis: 'u', n: -1 };
+    return t.look === 'poster' ? posters(t, [at]) : amenity(t, at, { routes: l.routes, color: l.color, text: l.station, top: SAMPLE.wall_h - 2 });
+  },
   kiosk: () => null,
 };

@@ -47,3 +47,58 @@ export function clearShift(fp, keep, axis, max = 30, step = 0.5) {
   for (let k = 0; k * step <= max; k++) for (const d of k ? [k * step, -k * step] : [0]) if (!keep.some(o => overlap(at(d), o))) return d;
   return null;
 }
+
+// ---------- what fills a room (typology family `amenity`), as plain data: [{ t, at: { u, v, z, axis, n } }] ----------
+// Each type says where it goes (`place`): `hang` over the platform's middle, `mid` on its floor, `centre` once at its
+// midpoint, `ceiling` in rows, `wall` along the walls, `fare` and `fare_one` on the wall nearest the turnstiles.
+// A type with a `record_key` is drawn as many times as the MTA counts it, shared over the rooms it can be in, and not
+// at all where the record has none. `keep` holds what stands on the floor, `walls` the runs [{ axis, n, at, a, b }].
+const footOf = (t, { u, v, axis, n }, proud = 0) => {
+  const w = (t.dims.w ?? t.dims.len) / 2, d = t.dims.d ?? 0.5, [s0, s1] = proud ? [0, d + proud] : [-d / 2, d / 2], a = Math.min(n * s0, n * s1), b = Math.max(n * s0, n * s1);
+  return axis === 'u' ? [u - w, v + a, u + w, v + b] : [u + a, v - w, u + b, v + w];
+};
+export function furnish(r, types, { grid = null, walls = [], keep = [], share = () => null, top = r.z + 10 }) {
+  const out = [], air = [], [u0, v0, u1, v1] = r.rect, along = grid ? grid.along : v1 - v0 > u1 - u0;
+  const a0 = along ? v0 : u0, a1 = along ? v1 : u1, mid = along ? (u0 + u1) / 2 : (v0 + v1) / 2, breadth = along ? u1 - u0 : v1 - v0;
+  const at = (s, c = mid, axis = along ? 'v' : 'u', n = 1) => ({ u: along ? c : s, v: along ? s : c, z: r.z, axis, n });
+  const add = (t, p, set, fp) => { out.push({ t, at: p }); set.push(fp); };
+  const across = along ? 'u' : 'v'; // a hung sign faces the length of the platform
+  for (const t of types.filter(t => t.place.on.includes(r.kind))) {
+    const { where, pitch, first = 0 } = t.place, n = t.record_key ? share(t) : null;
+    if (t.record_key && !n) continue;
+    const step = n ? (a1 - a0) / n : pitch, start = n ? step / 2 : first;
+    if (where === 'centre') { const s = grid ? grid.bay((a0 + a1) / 2) : (a0 + a1) / 2, p = at(s); add(t, p, air, footOf(t, p)); }
+    else if (where === 'hang' && breadth > t.dims.w) for (let s = a0 + start; s < a1; s += step) {
+      const p = at(grid ? grid.bay(s) : s, mid, across); if (!air.some(k => overlap(footOf(t, p), k, 6))) add(t, p, air, footOf(t, p));
+    } else if (where === 'mid') for (let s = a0 + start; s < a1; s += step) {
+      const p = [0, 1, -1, 2, -2].map(k => at(grid.bay(s + k * grid.pitch))).find(p => !keep.some(k => overlap(footOf(t, p), k, 2)));
+      if (p) add(t, p, keep, footOf(t, p));
+    } else if (where === 'ceiling') {
+      const rows = Math.max(1, Math.round(breadth / 14));
+      for (let i = 0; i < rows; i++) for (let s = a0 + first; s < a1; s += pitch) out.push({ t, at: at(s, (along ? u0 : v0) + breadth * (i + 0.5) / rows), top });
+    } else if (where === 'wall') for (const w of walls) for (let s = w.a + first; s < w.b - t.dims.w / 2; s += pitch) {
+      const p = { ...(w.axis === 'u' ? { u: s, v: w.at } : { u: w.at, v: s }), z: r.z, axis: w.axis, n: w.n };
+      if (!keep.some(k => overlap(footOf(t, p, 1), k))) add(t, p, keep, footOf(t, p, 0.01));
+    } else if (where.startsWith('fare') && r.fare?.length && breadth > t.dims.d + 8) {
+      const f = r.fare[0], fl = f.from + 8, c = f.axis === 'u' ? [fl, f.at] : [f.at, fl], far = p => Math.hypot(p.u - c[0], p.v - c[1]);
+      const slots = walls.flatMap(w => { const q = []; for (let s = w.a + t.dims.w / 2 + 1; s <= w.b - t.dims.w / 2 - 1; s += 0.5) q.push({ ...(w.axis === 'u' ? { u: s, v: w.at } : { u: w.at, v: s }), z: r.z, axis: w.axis, n: w.n }); return q; }).sort((a, b) => far(a) - far(b));
+      for (let left = where === 'fare_one' ? 1 : n; left > 0; left--) {
+        const p = slots.find(p => !keep.some(k => overlap(footOf(t, p, 4), k, 0.4))); if (!p) break;
+        add(t, p, keep, footOf(t, p, 0.01));
+      }
+    }
+  }
+  return out;
+}
+// ceiling columns of a wide room under the street: two rows a quarter in from the walls, on the line's column spacing.
+// Estimated, and only for spans a flat roof needs help with; halls wider than HALL are drawn clear
+const SPAN = 24, HALL = 60;
+export function roomColumns(r, pitch, keep) {
+  const [u0, v0, u1, v1] = r.rect, along = v1 - v0 > u1 - u0, b = along ? u1 - u0 : v1 - v0, a0 = along ? v0 : u0, a1 = along ? v1 : u1, pts = [];
+  if (b < SPAN || b > HALL) return pts;
+  for (const k of [0.25, 0.75]) for (let s = a0 + pitch / 2; s < a1; s += pitch) {
+    const c = (along ? u0 : v0) + b * k, [u, v] = along ? [c, s] : [s, c];
+    if (!keep.some(q => overlap(rectAt(u, v, 0.6), q, 1.5))) pts.push([u, v]);
+  }
+  return pts;
+}

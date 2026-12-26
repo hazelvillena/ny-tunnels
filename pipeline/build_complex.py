@@ -3,7 +3,7 @@ MTA entrance rows and the city system.json. Usage:
     python3 pipeline/build_complex.py fulton web/public/data/system.json web/public/data/complexes/fulton.json
 The layout file stores geometry in a local street-aligned frame (u, v in feet); this script anchors it to the
 GTFS stop position, converts entrances into that frame, resolves source tags and validates the result."""
-import csv, datetime, json, math, os, sys
+import csv, functools, datetime, json, math, os, sys
 import library, rules
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -85,6 +85,18 @@ def street_plan(cid, to_uv, rooms):
             "src": {"class": "sourced", "refs": [{"id": k, "class": "sourced", "title": t, "url": u} for k, t, u in (
                 ("nyc-planimetric-sidewalks", "NYC Planimetric Database: Sidewalk", "https://data.cityofnewyork.us/d/52n9-sdep"),
                 ("nyc-planimetric-curbs", "NYC Planimetric Database: Curbs", "https://data.cityofnewyork.us/d/5xvt-8cbk"))]}}
+
+
+@functools.lru_cache
+def _counts():
+    return {s["gtfs_stop_id"]: cx["fare"]["by_station"].get(s["station_mrn"], {})
+            for cx in rules.open_complexes() if cx.get("fare") for s in cx["stops"]}
+
+
+def amenities(stops):
+    """What the MTA counts in each line's station (clocks, help points, card machines), by line; no positions."""
+    by = _counts()
+    return {k: got for k, sid in stops.items() if (got := next((v for ids, v in by.items() if sid in ids.split("/")), None))}
 
 
 def people(lib, stops):
@@ -202,6 +214,7 @@ def build(cid, system_path, out_path):
     if errs:
         raise SystemExit("\n".join(errs))
     st = os.path.join(library.ROOT, "stations", f"{cid}.json")
+    spec["amenities"] = amenities({k: ln.get("stop") for k, ln in lay["lines"].items()})
     spec["people"] = people(lib, {s["stop"] for s in spec["stops"].values()})
     spec["lint"] = lay.get("lint", []) + (library.lint(lib, lay, json.load(open(st))) if os.path.exists(st) else []) + \
         rules.length_lint(lay["rooms"], lay["lines"], rules.osm_platforms([ln["stop"] for ln in lay["lines"].values() if ln.get("stop")]), to_uv)

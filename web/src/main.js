@@ -383,10 +383,10 @@ function frame(now) {
   if (chunk.visible) fx.frame(dt, acc / DT, sp, truth, labelsOn && !document.body.classList.contains('hide-labels'));
   if (chunk.visible && fx.cutZ !== shownCut) showCut();
   if (now - lostAt > 250) { lostAt = now; $('lost').hidden = !(mode === 'station' && chunk.visible && fx.view !== 'walk' && !rig.flying && !fx.anyOnScreen()); }
-  if (chunk.visible) { inkLOD(stage.clientHeight / sp); updatePeople(camera, stage.clientHeight / sp, renderer.getPixelRatio()); }
+  if (chunk.visible) { inkLOD(stage.clientHeight / sp, fx.view); updatePeople(camera, stage.clientHeight / sp, renderer.getPixelRatio()); }
   stepBubbles(); ride.step(dt);
   updateHud();
-  halftone.render(scene, camera, mode === 'station' && chunk.visible); // in a station, dots only on earth
+  halftone.render(scene, camera, mode === 'station' && chunk.visible, chunk.position, stage.clientHeight / sp);
   if (chunk.visible) outline.render(scene, camera, 1, stage.clientHeight / sp, rig.target(), chunk.position);
   labelRenderer.render(scene, camera);
   if (mode === 'station') ui.follow();

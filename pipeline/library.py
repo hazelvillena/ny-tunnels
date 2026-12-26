@@ -10,7 +10,8 @@ TOPICS = ("track", "tunnel", "platform", "cars", "circulation", "fittings", "ent
 
 def load():
     lib = {"sources": json.load(open(os.path.join(ROOT, "sources.json"))),
-           "typology": json.load(open(os.path.join(ROOT, "typology.json")))}
+           "typology": json.load(open(os.path.join(ROOT, "typology.json"))),
+           "people": json.load(open(os.path.join(ROOT, "people.json")))}
     for t in TOPICS:
         doc = json.load(open(os.path.join(ROOT, f"{t}.json")))
         lib[t] = doc
@@ -51,6 +52,12 @@ def check(lib):
         errs += [f"typology.{f}: unknown ref {r}" for r in fam.get("ref", []) if not _entry(lib, r)]
     tiles = {t["id"] for t in lib["typology"]["families"]["wall_tile"]["types"]}
     errs += [f"typology.wall.{t['id']}: unknown tile {t['tile']}" for t in lib["typology"]["families"]["wall"]["types"] if t.get("tile") and t["tile"] not in tiles]
+    # people (library/people.json): each persona says who they are, and no colour list is empty
+    ps = lib["people"]["personas"]
+    errs += [f"people.{p['id']}: needs a name, a note, a height in ft and a share" for p in ps if not (p.get("name") and p.get("note") and 3 < p.get("h", 0) < 7 and "share" in p)]
+    errs += [f"people.{p['id']}: no colours for {k}" for p in ps for k, v in p["color"].items() if not v]
+    if len({p["id"] for p in ps}) != len(ps):
+        errs.append("people: duplicate id")
     for k, c in lib["cars"]["classes"].items():
         errs += [f"cars.{k}: unknown source {s}" for s in c["src"] if s not in lib["sources"]]
     return errs
