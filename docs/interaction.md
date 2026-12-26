@@ -98,4 +98,4 @@ Buttons on the right: zoom in, zoom out, turn left, turn right, fit. Axon, Plan 
 | M | City map |
 | ? | Help |
 
-Phone: tap to walk, pinch to zoom, three fingers to turn. Reduced motion turns off camera flights and the pin pulse.
+Phone: tap to walk, pinch to zoom, two fingers to turn. Reduced motion turns off camera flights and the pin pulse.

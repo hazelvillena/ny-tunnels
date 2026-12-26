@@ -39,8 +39,7 @@ describe('next stop', () => {
   });
   it('reaches every stop on a drawn line', () => {
     const lone = data.stations.filter(s => s.routes.length && !lines.neighbours(s.id).length).map(s => `${s.id} ${s.name}`);
-    // seven 2/5 stops wait for their branch in system.json (pipeline/build_system.py)
-    expect(lone.filter(n => !/^(24[1-7]) /.test(n))).toEqual([]);
+    expect(lone).toEqual([]);
   });
 });
 

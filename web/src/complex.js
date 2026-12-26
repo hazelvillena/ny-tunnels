@@ -11,6 +11,7 @@ import { screenToFrame } from './core/input.js';
 import { validateSpec, normalizeSpec } from './data/spec.js';
 import { buildComplex, stepTrain, person, Part, PARTS } from './station/build.js';
 import { tunnelOf } from './station/tunnels.js';
+import { approaches, approachParts } from './station/approach.js';
 import { forget } from './people/sprites.js';
 import { levelsOf } from './nav/levels.js';
 import { createLive } from './live/feed.js';
@@ -24,13 +25,17 @@ const $ = id => document.getElementById(id);
 const CUT = new THREE.Color(T.cut);
 const OUCH = ['oof!', 'watch it!', 'hey!', 'excuse YOU', 'ow', 'rude.'];
 
-export async function createComplex(url, { scene, camera, rig, renderer, input, bubble, highlight, lines: network = null, onNext = () => {}, noLive = false }) {
+export async function createComplex(url, { scene, camera, rig, renderer, input, bubble, highlight, lines: network = null, tracks = null, onNext = () => {}, noLive = false }) {
   const spec = normalizeSpec(await fetch(url).then(r => r.json()));
   const errs = validateSpec(spec);
   if (errs.length) console.warn('spec problems', errs);
+  // the city's tracks on from the station's own, to the next stops (station/approach.js)
+  const city = await tracks, around = city && approaches(spec, city);
   const nav = buildNav(spec);
   const cx = buildComplex(spec, nav);
   const root = cx.root;
+  const el = spec.types.elevated && Object.values(spec.types.elevated)[0];
+  if (around) for (const p of approachParts(around.runs, Part, { track: Object.values(spec.types.track)[0].dims, box: Object.values(spec.types.tunnel_box)[0].dims, el: el?.dims || { bent_spacing: 50, column_w: 1.5 } })) { cx.parts.tunnels.push(p); root.add(p.group); }
   root.position.set(spec.frame.origin[0], 0, -spec.frame.origin[1]);
   root.rotation.y = -spec.frame.bearing_deg * Math.PI / 180;
   root.visible = false; // the page shows it once everything is bound to it (main.js)
@@ -53,7 +58,8 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     el.title = live.status === 'live' ? `Trains arrive and leave on the MTA's real-time predictions, polled every 30 s.${live.error ? ` (${live.error})` : ''}` : `Couldn't reach the MTA real-time feed${live.error ? `: ${live.error}` : ''}. Trains run on a simulated timetable.`;
   }
   for (const t of cx.parts.trains) {
-    const { axis } = t.train.t, r0 = t.train.t.range[0] - t.train.T[0], r1 = t.train.t.range[1] + t.train.T[1]; // the box and its tunnels
+    const { axis, path } = t.train.t, far = 1e6; // the box and its tunnels; an end that runs on down the real track is open
+    const r0 = path?.[0] ? -far : t.train.t.range[0] - t.train.T[0], r1 = path?.[1] ? far : t.train.t.range[1] + t.train.T[1];
     const planes = (axis === 'v' ? [new THREE.Plane(new THREE.Vector3(0, 0, -1), -r0), new THREE.Plane(new THREE.Vector3(0, 0, 1), r1)]
       : [new THREE.Plane(new THREE.Vector3(1, 0, 0), -r0), new THREE.Plane(new THREE.Vector3(-1, 0, 0), r1)]).map(pl => pl.applyMatrix4(root.matrixWorld));
     t.group.traverse(o => { o.userData.planes = planes; });

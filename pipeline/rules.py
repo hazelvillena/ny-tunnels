@@ -169,3 +169,10 @@ if __name__ == "__main__":
     print(f"{len(got)} stops get a platform level from summed rises")
     for sid, (z, note) in sorted(got.items())[:12]:
         print(f"  {sid:5} {z:+7.1f}  {note}")
+
+
+def station_rows(raw):
+    """MTA Subway Stations, one dict per stop, keyed as the data.ny.gov API names them ("GTFS Stop ID" or gtfs_stop_id)."""
+    import csv
+    with open(os.path.join(raw, "mta_stations.csv")) as f:
+        return [{k.lower().replace(" ", "_"): v for k, v in r.items()} for r in csv.DictReader(f)]

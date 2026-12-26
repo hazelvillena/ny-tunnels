@@ -1,6 +1,7 @@
 // Every source the prototype uses or plans to use. Shown in the Sources panel and linked from info cards.
 export const SRC = {
   'mta-gtfs': { t: 'MTA subway static GTFS', url: 'https://rrgtfsfeeds.s3.amazonaws.com/gtfs_subway.zip', pub: 'MTA', use: 'Track shapes and station positions for every line', status: 'in use', lic: 'MTA open data terms' },
+  'mta-track-lrs': { t: 'MTA Subway Track (linear referencing system)', url: 'https://data.ny.gov/d/dyuj-5if7', pub: 'MTA / data.ny.gov', use: 'Where every track runs: the tunnels and viaducts between stations. Heights are not in it', status: 'in use', lic: 'NYS open data' },
   'mta-stations': { t: 'MTA Subway Stations', url: 'https://catalog.data.gov/dataset/mta-subway-stations', pub: 'MTA / data.ny.gov', use: 'Structure type (subway, elevated, open cut…), division and routes per station', status: 'in use', lic: 'NYS open data' },
   'untapped-2013': { t: 'Untapped Cities: deepest and highest subway stations', url: 'https://untappedcities.com/2013/06/26/deepest-highest-subway-stations-nyc/', pub: 'Untapped Cities, 2013', use: 'Documented depths: 191 St (180 ft), 190 St (140 ft), Roosevelt Island and Lexington Av/63 St (about 100 ft); Smith-9 Sts (88 ft above street)', status: 'in use', lic: 'cited' },
   'nyc-boroughs': { t: 'NYC borough outlines (shoreline clipped)', url: 'https://github.com/dwillis/nyc-maps', pub: 'NYC DCP via dwillis/nyc-maps', use: 'Land and water; decides where tracks go under rivers', status: 'in use', lic: 'NYC open data' },

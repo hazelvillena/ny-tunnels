@@ -16,7 +16,7 @@ Depth along each track is estimated:
      escalator rises (pipeline/rules.py), else a curated estimate, else a default by structure/division
   2. depth is linearly interpolated along the track between stations
   3. points over water become river tunnels (or bridge decks) at a fixed depth
-  4. a max-grade envelope (3%) ramps the track into and out of river crossings
+  4. the track climbs or dives into a crossing no steeper than max_grade from the stops either side, whose depths hold
 """
 import csv, json, math, sys, os
 from collections import defaultdict
@@ -67,11 +67,11 @@ ROUTE_ALIASES = {"GS": "S", "FS": "S", "H": "S", "FX": "F", "6X": "6", "7X": "7"
 # ---------- stations ----------
 RISES = rules.rises_by_stop()  # platform levels summed from MTA elevator and escalator rises (pipeline/rules.py)
 stations = []
-for s in csv.DictReader(open(os.path.join(RAW, "mta_stations.csv"))):
-    sid = s["GTFS Stop ID"]
-    lat, lon = float(s["GTFS Latitude"]), float(s["GTFS Longitude"])
-    struct = s["Structure"]
-    div = s["Division"]
+for s in rules.station_rows(RAW):
+    sid = s["gtfs_stop_id"]
+    lat, lon = float(s["gtfs_latitude"]), float(s["gtfs_longitude"])
+    struct = s["structure"]
+    div = s["division"]
     ov = CFG["stations"].get(sid)
     if sid in RISES and (not ov or ov["src"] != "documented"):  # MTA records beat a guess, not a published figure
         z, note = RISES[sid]
@@ -84,15 +84,19 @@ for s in csv.DictReader(open(os.path.join(RAW, "mta_stations.csv"))):
         src = "default"
     x, y = to_xy(lat, lon)
     stations.append({
-        "id": sid, "complex": s["Complex ID"], "name": s["Stop Name"], "line": s["Line"],
-        "routes": s["Daytime Routes"].split(), "structure": struct, "division": div,
-        "boro": s["Borough"], "lat": lat, "lon": lon, "x": round(x), "y": round(y), "z": z,
-        "depth_src": src, "depth_note": (ov or {}).get("note", ""), "depth_url": (ov or {}).get("url", ""), "ada": s["ADA"] != "0",
+        "id": sid, "complex": s["complex_id"], "name": s["stop_name"], "line": s["line"],
+        "routes": s["daytime_routes"].split(), "structure": struct, "division": div,
+        "boro": s["borough"], "lat": lat, "lon": lon, "x": round(x), "y": round(y), "z": z,
+        "depth_src": src, "depth_note": (ov or {}).get("note", ""), "depth_url": (ov or {}).get("url", ""), "ada": s["ada"] != "0",
     })
 st_by_route = defaultdict(list)
 for s in stations:
     for r in s["routes"]:
         st_by_route[r].append(s)
+
+COLOR = defaultdict(set)  # bullet -> its trunk colours
+for rid, meta in routes.items():
+    COLOR[ROUTE_ALIASES.get(rid, rid)].add(meta["color"])
 
 
 def densify(pts, step=100.0):
@@ -118,13 +122,15 @@ def profile(route_key, latlon):
         cum.append(cum[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
     # 1. anchor stations
     anchors = {}
-    for s in st_by_route.get(route_key, []):
+    own = {s["id"] for s in st_by_route.get(route_key, [])}
+    trunk = [s for s in stations if s["id"] not in own and COLOR[route_key] & {c for r in s["routes"] for c in COLOR[r]}]
+    for s in [*trunk, *st_by_route.get(route_key, [])]:  # a stop it runs past on its own trunk (same colour) holds its depth too
         best, bi = 1e18, -1
         for i, p in enumerate(pts):
             d = (p[0] - s["x"]) ** 2 + (p[1] - s["y"]) ** 2
             if d < best:
                 best, bi = d, i
-        if best < 600 ** 2:
+        if best < (600 if s["id"] in own else 100) ** 2:
             anchors[bi] = s["z"]
     if not anchors:
         z = [0.0] * n
@@ -154,31 +160,26 @@ def profile(route_key, latlon):
             high[i] = max(z[i], 15)  # trestle / viaduct over water
         else:
             low[i] = CFG["underwater_tunnel_z"]
-    # 3. grade envelopes (forward + backward passes)
-    def envelope(vals, mode):
-        env = [None] * n
-        cur = None
-        for i in range(n):
-            if cur is not None:
-                cur = cur + (g if mode == "low" else -g) * (cum[i] - cum[i - 1])
-            if vals[i] is not None:
-                cur = vals[i] if cur is None else (min(cur, vals[i]) if mode == "low" else max(cur, vals[i]))
-            env[i] = cur
-        cur = None
-        for i in range(n - 1, -1, -1):
-            if cur is not None:
-                cur = cur + (g if mode == "low" else -g) * (cum[i + 1] - cum[i])
-            if vals[i] is not None:
-                cur = vals[i] if cur is None else (min(cur, vals[i]) if mode == "low" else max(cur, vals[i]))
-            if cur is not None:
-                env[i] = cur if env[i] is None else (min(env[i], cur) if mode == "low" else max(env[i], cur))
-        return env
-    lo_env, hi_env = envelope(low, "low"), envelope(high, "high")
+    # 3. a crossing climbs or dives as far as max_grade allows from the stops either side: a stop's depth is better known
+    #    than a grade, so it never moves
+    knots = dict(anchors)
     for i in range(n):
-        if lo_env[i] is not None:
-            z[i] = min(z[i], lo_env[i])
-        if hi_env[i] is not None:
-            z[i] = max(z[i], hi_env[i])
+        want = high[i] if high[i] is not None else low[i]
+        if want is None or i in anchors:
+            continue
+        for k, zk in anchors.items():
+            r = g * abs(cum[i] - cum[k])
+            want = min(max(want, zk - r), zk + r)
+        knots[i] = want
+    if knots:
+        ks = sorted(knots)
+        j = 0
+        for i in range(n):
+            while j < len(ks) - 1 and ks[j + 1] <= i:
+                j += 1
+            a, b = ks[j], ks[min(j + 1, len(ks) - 1)]
+            t = 0 if i <= a or a == b else (cum[i] - cum[a]) / max(1e-6, cum[b] - cum[a])
+            z[i] = knots[a] + (knots[b] - knots[a]) * t
     return [(p[0], p[1], zz) for p, zz in zip(pts, z)]
 
 
@@ -206,28 +207,33 @@ def simplify3d(pts, tol=12.0):
     return [p for p, k in zip(pts, keep) if k]
 
 
-def far_from(pts, ref, thresh=400.0):
-    """fraction of pts farther than thresh from any ref pt (cheap grid lookup)."""
-    cell = thresh
+BRANCH, OVERLAP, ASIDE = 2500, 3000, 400  # ft: the shortest run that counts as a branch; how much trunk it keeps, so its first stop has a neighbour; how far off the trunk it must be
+
+
+def branches(latlon, ref):
+    """The runs of a shape that no line of its route covers yet; the whole shape when it is the first."""
+    if not ref:
+        return [latlon]
     grid = defaultdict(list)
-    for x, y in ref:
-        grid[(int(x // cell), int(y // cell))].append((x, y))
-    far = 0
-    for x, y in pts:
-        cx, cy = int(x // cell), int(y // cell)
-        hit = False
-        for dx in (-1, 0, 1):
-            for dy in (-1, 0, 1):
-                for rx, ry in grid.get((cx + dx, cy + dy), ()):
-                    if (rx - x) ** 2 + (ry - y) ** 2 < thresh ** 2:
-                        hit = True
-                        break
-                if hit:
-                    break
-            if hit:
-                break
-        far += not hit
-    return far / max(1, len(pts))
+    for (x0, y0), (x1, y1) in zip(ref, ref[1:]):
+        n = max(1, int(math.hypot(x1 - x0, y1 - y0) // 200)) if math.hypot(x1 - x0, y1 - y0) < 20000 else 1
+        for i in range(n + 1):
+            x, y = x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n
+            grid[int(x // ASIDE), int(y // ASIDE)].append((x, y))
+    xy = [to_xy(la, lo) for la, lo in latlon]
+    off = [not any(math.dist((x, y), q) < ASIDE for i in (-1, 0, 1) for j in (-1, 0, 1) for q in grid.get((int(x // ASIDE) + i, int(y // ASIDE) + j), ())) for x, y in xy]
+    cum = [0.0]
+    for a, b in zip(xy, xy[1:]):
+        cum.append(cum[-1] + math.dist(a, b))
+    out, i = [], 0
+    while i < len(off):
+        j = i
+        while j < len(off) and off[j]:
+            j += 1
+        if j > i and cum[j - 1] - cum[i] > BRANCH:
+            out.append([p for p, s in zip(latlon, cum) if cum[i] - OVERLAP <= s <= cum[j - 1] + OVERLAP])
+        i = max(j, i + 1)
+    return out
 
 
 out_routes = []
@@ -238,17 +244,12 @@ for rid, meta in routes.items():
     if not cand:
         continue
     cand.sort(key=lambda k: -len(shapes[k]))
-    chosen, ref = [], []
-    for k in cand:
-        xy = [to_xy(la, lo) for la, lo in shapes[k]]
-        if not chosen or far_from(xy, ref) > 0.15:
-            chosen.append(k)
-            ref += xy
     key = ROUTE_ALIASES.get(rid, rid)
-    lines = []
-    for k in chosen:
-        prof = simplify3d(profile(key, shapes[k]))
-        lines.append([[round(x), round(y), round(z, 1)] for x, y, z in prof])
+    lines, ref = [], []
+    for k in cand:  # the longest run, then every branch it misses, from the trunk outwards
+        for part in branches(shapes[k], ref):
+            ref += [to_xy(la, lo) for la, lo in part]
+            lines.append([[round(x), round(y), round(z, 1)] for x, y, z in simplify3d(profile(key, part))])
     out_routes.append({"id": rid, "name": meta["name"], "long": meta["long"], "color": meta["color"], "lines": lines})
 
 # bearing of each station's track (degrees clockwise from north), for platform orientation

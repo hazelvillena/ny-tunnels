@@ -13,6 +13,7 @@
 GitHub Action ─► data_raw/ ─► pipeline/fetch/normalize ─► web/public/data/open/   (one record per MTA complex)
  (MTA, OSM,                   pipeline/build_system    ─► system.json             (every route and stop, depth)
   NYC, Wikipedia)             pipeline/template, batch ─► complexes/<id>.layout.json  (a draft, from open/)
+MTA track survey (by hand) ─► pipeline/build_tracks    ─► tracks.json             (every real track, depth estimated)
                               pipeline/build_complex   ─► complexes/<id>.json + index.json (the registry)
 library/ (typology, sources, standards, stations/) ───┘
 ```
@@ -20,6 +21,13 @@ library/ (typology, sources, standards, stations/) ───┘
 `pipeline/rules.py` holds the rules that derive geometry from open data (depth from escalator and elevator rises, which
 track a train runs on, platform length, express tracks). `pipeline/template.py` drafts a layout by station family, following
 the station's sourced facts in `library/stations/<id>.json` where there are any; a transfer complex is laid out by hand (`pipeline/complexes/fulton.layout.json`). [Scaling up](scaling-up.md) has the steps.
+
+## Tunnels between stations
+
+`tracks.json` holds the MTA's surveyed centrelines. `web/src/station/approach.js` joins them to a drawing: each drawn track
+takes the surveyed track it lies on, follows it out of the station, and the station's own stub ends where the real tunnel
+starts. Trains run down the same path. Close up a tunnel is bed, walls and rails; from afar it is its line's colour. The plan
+is sourced; the depth between stations is estimated from the stations on either side.
 
 ## Station spec
 

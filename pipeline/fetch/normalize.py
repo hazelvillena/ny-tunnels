@@ -16,6 +16,8 @@ Standard library only.
 import argparse, collections, json, math, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+import rules
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 LAT0, LON0 = 40.7100, -74.0080  # same frame as build_system.py
 FT_PER_DEG_LAT = 364_000.0
@@ -129,8 +131,7 @@ def main():
     manifest = json.load(open(os.path.join(ROOT, "data", "manifest.json")))
     fetched = lambda *ids: {i: manifest.get(i, {}).get("retrieved") for i in ids}
 
-    import csv
-    stations = list(csv.DictReader(open(os.path.join(raw, "mta_stations.csv"))))
+    stations = rules.station_rows(raw)
     complexes = load(raw, "mta_complexes.json")
     entrances = load(raw, "mta_entrances.json")
     inventory = load(raw, "mta_elevator_inventory.json")
@@ -147,14 +148,14 @@ def main():
     station_to_complex = {}
     stops_by_complex = collections.defaultdict(list)
     for s in stations:
-        cid = s["Complex ID"]
-        station_to_complex[s["Station ID"]] = cid
+        cid = s["complex_id"]
+        station_to_complex[s["station_id"]] = cid
         stops_by_complex[cid].append({
-            "gtfs_stop_id": s["GTFS Stop ID"], "station_mrn": s["Station ID"], "name": s["Stop Name"], "line": s["Line"],
-            "division": s["Division"], "routes": split(s["Daytime Routes"]), "structure": s["Structure"],
-            "ada": s["ADA"], "ada_north": s["ADA Northbound"], "ada_south": s["ADA Southbound"],
-            "north_label": s["North Direction Label"], "south_label": s["South Direction Label"],
-            "lat": float(s["GTFS Latitude"]), "lon": float(s["GTFS Longitude"]), "xy": xy(s["GTFS Latitude"], s["GTFS Longitude"])})
+            "gtfs_stop_id": s["gtfs_stop_id"], "station_mrn": s["station_id"], "name": s["stop_name"], "line": s["line"],
+            "division": s["division"], "routes": split(s["daytime_routes"]), "structure": s["structure"],
+            "ada": s["ada"], "ada_north": s["ada_northbound"], "ada_south": s["ada_southbound"],
+            "north_label": s["north_direction_label"], "south_label": s["south_direction_label"],
+            "lat": float(s["gtfs_latitude"]), "lon": float(s["gtfs_longitude"]), "xy": xy(s["gtfs_latitude"], s["gtfs_longitude"])})
     recs = {}
     for c in complexes:
         cid = c["complex_id"]

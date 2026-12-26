@@ -12,6 +12,7 @@ import { P, lineMat, TEX } from '../ink.js';
 import { CARS, DIV } from '../trains.js';
 import { feedOf, runTrain } from './run.js';
 import { tunnelOf, TUNNEL } from './tunnels.js';
+import { along } from './approach.js';
 import { typeOf, typeInfo, typed } from './types.js';
 import { columnGrid, fareInBay, inBays, overlap, clearShift, furnish, roomColumns } from './place.js';
 import { stairPlan } from './stairs.js';
@@ -53,7 +54,7 @@ const LOD_BAND = 0.7;
 const lodFade = ({ userData: { lod, lodMax, out, car } }) => {
   if (out) return 0;
   if (car) return lod ? +(PX >= lod) : +(PX <= lodMax);
-  return lod ? smooth(lod * LOD_BAND, lod, PX) : 1;
+  return lod ? smooth(lod * LOD_BAND, lod, PX) : lodMax ? 1 - smooth(lodMax * LOD_BAND, lodMax, PX) : 1;
 };
 // its fade uniform, its own and its poché twin's materials dithered by it (complex.js); outlines join once fully drawn
 function fadeOf(o) {
@@ -289,12 +290,12 @@ function train(spec, t, i) {
   }
   part.finish();
   // where trains come from and go: through open tunnel ends; at a terminal they pull in and reverse out
-  const T = tunnelOf(spec, t), open = d => (d > 0 ? T[1] : T[0]) > 0;
+  const T = tunnelOf(spec, t).map((x, i) => x + (t.path?.[i]?.len || 0)), open = d => (d > 0 ? T[1] : T[0]) > 0;
   const din = !open(-t.dir) && open(t.dir) ? -t.dir : t.dir, dout = open(din) ? din : -din;
   const stop = din > 0 ? t.range[1] - 6 - k.L : t.range[0] + 6; // low end of the train when berthed
   // half the trains start berthed, so a station is never empty on arrival; the rest arrive within a few seconds
   const berthed = Math.random() < 0.5;
-  part.train = { t, L: k.L, T, din, dout, stop, low: berthed ? stop : -1e9, phase: berthed ? 'dwell' : 'gone', timer: berthed ? 5 + Math.random() * 25 : 1 + Math.random() * 8, car: c.cls, n, cars: k.cars,
+  part.train = { t, stub: tunnelOf(spec, t), L: k.L, T, din, dout, stop, low: berthed ? stop : -1e9, phase: berthed ? 'dwell' : 'gone', timer: berthed ? 5 + Math.random() * 25 : 1 + Math.random() * 8, car: c.cls, n, cars: k.cars,
     feed: feedOf(spec, t, T), base: { t: part.info.t, s: part.info.s }, done: [] };
   part.group.userData.axis = t.axis;
   return part;
@@ -308,6 +309,19 @@ export function stepTrain(part, dt, live = null, names = null) {
   // a car shows only inside the box or its tunnel: never running out over the street (rule 1)
   for (const c of tr.cars) c.mesh.userData.out = c.far.userData.out = tr.low + c.a < a - 1 || tr.low + c.b > b + 1;
   if (t.axis === 'v') part.group.position.set(0, 0, -tr.low); else part.group.position.set(tr.low, 0, 0);
+  // past the straight, each car follows the real track
+  const stub = tr.stub, lo = t.range[0] - stub[0], hi = t.range[1] + stub[1], ax = t.axis === 'v';
+  for (const c of tr.cars) {
+    const mid = (c.a + c.b) / 2, s = tr.low + mid, end = s > hi ? 1 : s < lo ? 0 : -1, way = end < 0 ? null : t.path?.[end];
+    let x = 0, y = 0, z = 0, turn = 0;
+    if (way) {
+      const [u, v, h, du, dv] = along(way, end ? s - hi : lo - s), f = end ? 1 : -1; // heading of +axis along the way
+      turn = Math.atan2(dv * f, du * f) - (ax ? Math.PI / 2 : 0);
+      const cu = ax ? t.at : mid, cv = ax ? mid : t.at, k = Math.cos(turn), n = Math.sin(turn), gu = ax ? 0 : tr.low, gv = ax ? tr.low : 0;
+      x = u - gu - (cu * k - cv * n); z = -(v - gv - (cu * n + cv * k)); y = h - t.rail;
+    }
+    for (const m of [c.mesh, c.far]) { m.position.set(x, y, z); m.rotation.y = turn; }
+  }
 }
 
 const lab = (html, cls = '') => { const d = document.createElement('div'); d.className = 'lab ' + cls; d.innerHTML = html; return new CSS2DObject(d); };
@@ -386,7 +400,7 @@ export function buildComplex(spec, nav) {
     }
     // running tunnels past each end: trackbed, rails and two low walls, open on top so trains read inside
     // (an elevated line: the deck runs on as a viaduct, open at the sides)
-    const tun = new Part(`${s.id}-tunnel`, { ...typeInfo(el || boxT, `Drawn straight for up to ${TUNNEL} ft past the station; the real alignment beyond is not mapped yet.`), t: `${line.name} ${el ? 'viaduct' : 'running tunnel'}`, cls: 'estimated' });
+    const tun = new Part(`${s.id}-tunnel`, { ...typeInfo(el || boxT, `Drawn straight for up to ${TUNNEL} ft past the station, then on the MTA’s own alignment (station/approach.js).`), t: `${line.name} ${el ? 'viaduct' : 'running tunnel'}`, cls: 'estimated' });
     for (const t of spec.tracks.filter(t => t.line === s.line && t.rail > s.floor && t.rail < s.ceil)) {
       const T = tunnelOf(spec, t);
       for (const [x0, x1] of [[t.range[0] - T[0], t.range[0]], [t.range[1], t.range[1] + T[1]]]) {

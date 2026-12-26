@@ -67,6 +67,8 @@ scene.add(city.root);
 // a route bullet's colour, by GTFS id, alias or bullet name (SIR, S) as system.json records them
 const colorFor = name => (data.routes.find(r => (ROUTE_ALIAS[r.id] || r.id) === name || r.name === name) || data.routes.find(r => r.name === 'S')).color;
 
+// every MTA track, for the tunnels on from a station (station/approach.js); a station still draws without it
+const tracks = fetch('./data/tracks.json').then(r => r.json()).then(d => d.tracks).catch(() => null);
 const lines = createLines(data), index = stationIndex(data, MAPPED, registry.complexes);
 // the complex on the drawing board: the one the hash names (#fulton), else the first in the registry
 let here = registry.complexes.find(c => c.id === location.hash.slice(1)) || registry.complexes[0], fx = null, stationPin = null;
@@ -78,7 +80,7 @@ const ride = createRide({ scene, city, data, rig, flyTo, cityDir: CITY_DIR, ente
 
 // ---------- the complex, placed at its real spot ----------
 const input = createInput(window);
-const draw = c => createComplex(`./data/complexes/${c.file}`, { scene, camera, rig, renderer, input, lines, onNext: visit, bubble: (...a) => bubble(...a), highlight: it => outline.select(it?.object, it?.instance) });
+const draw = c => createComplex(`./data/complexes/${c.file}`, { scene, camera, rig, renderer, input, lines, tracks, onNext: visit, bubble: (...a) => bubble(...a), highlight: it => outline.select(it?.object, it?.instance) });
 
 // put a drawn complex on the board: every control acts on it from here on
 function mount(c, next) {

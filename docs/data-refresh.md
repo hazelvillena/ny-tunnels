@@ -31,6 +31,16 @@ python3 -m unittest discover -s pipeline/fetch -p 'test_*.py'
 python3 -m unittest discover -s pipeline -p 'test_*.py'
 ```
 
+### The track survey
+
+`tracks.json` is not in the weekly job: the survey is a geodatabase that rarely changes. After `system.json` changes depths,
+or a new survey comes out (data.ny.gov `dyuj-5if7`), rebuild it by hand; `web/test/approach.test.js` checks every drawing joins:
+
+```sh
+pip install pyogrio
+python3 pipeline/build_tracks.py <Subways_Track_LRS.gdb>
+```
+
 ### Change how often
 
 - **How often the job looks:** the `cron` line in `.github/workflows/refresh-data.yml`.
