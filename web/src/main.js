@@ -182,6 +182,7 @@ function updateHud() {
   const tg = rig.target(), o = tg.clone().project(camera), n = tg.clone().add(new THREE.Vector3(0, 0, -100)).project(camera);
   narrow.setAttribute('transform', `rotate(${(Math.atan2(n.x - o.x, n.y - o.y) * 180 / Math.PI).toFixed(1)})`);
   const ftPerPx = (camera.right - camera.left) / camera.zoom / stage.clientWidth;
+  city.dots(ftPerPx);
   const steps = [5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
   const ft = steps.find(f => f / ftPerPx >= 60) || 20000;
   const px = Math.round(ft / ftPerPx);
@@ -227,7 +228,7 @@ function go(m, route, at = null) {
   if (m !== 'station') { fx.clearClip(); ui.close(); delete document.body.dataset.view; }
   if (m === 'map') {
     flyTo(at?.target || CITY_TARGET, at ? rig.dir() : CITY_DIR, at?.span || CITY_SPAN(), 1800);
-    $('hint').textContent = document.body.classList.contains('touch') ? 'Pinch to zoom · tap a station' : 'Drag to move · scroll to zoom · press a station; the red ones are drawn inside'; chrome.hint();
+    $('hint').textContent = document.body.classList.contains('touch') ? 'Pinch to zoom · tap a station' : 'Drag to move · scroll to zoom · press a station to look inside'; chrome.hint();
   } else if (m === 'station') {
     fx.setView('axon'); ui.showView('axon'); 
     // the hint is the current view's (ui.showView)

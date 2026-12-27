@@ -25,7 +25,7 @@ export function createNames(parent, { index, onPick }) {
         if (boxes.some(c => b[0] < c[2] && c[0] < b[2] && b[1] < c[3] && c[1] < b[3])) continue;
         boxes.push(b);
         const o = pool[n++]; o.position.set(s.x, s.z, -s.y); o.visible = true;
-        if (o.userData.e !== e) { o.userData.e = e; o.element.textContent = e.name; o.element.classList.toggle('drawn', !!e.id); }
+        if (o.userData.e !== e) { o.userData.e = e; o.element.textContent = e.name; o.element.classList.toggle('todo', !e.id); }
       }
       for (; n < POOL; n++) pool[n].visible = false;
     },

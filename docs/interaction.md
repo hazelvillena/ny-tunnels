@@ -16,7 +16,7 @@ Depth exaggeration eases from ×15 (city) to ×1 (room). A breadcrumb shows wher
 
 A place to wander: with no address the page opens in the first station's drawing, sinking in from the whole city. A first visit adds a short caption, no tour; `?` runs the tour.
 
-The map (`#map`) shows borough names, full-colour lines and every station: a red dot is drawn inside, a white one is not yet. Zoom in and stations get their names, the biggest interchanges first. Round lenses open over the busiest drawn stations on screen, each a look inside (`tools/peek.mjs`); press one to go in. More open as you zoom, pointing at a red dot opens its own, and zooming right in on a drawn station takes you inside. A press on a dot opens its card. The flat 2D network stays at `#network`.
+The map (`#map`) shows borough names, full-colour lines and every station: a white dot is drawn inside, a grey one is not yet. Zoom in and stations get their names, the biggest interchanges first. Round lenses open over the busiest drawn stations on screen, each a look inside (`tools/peek.mjs`); press one to go in. More open as you zoom, pointing at a drawn station opens its own, and zooming right in on a drawn station takes you inside. A press on a dot opens its card. The flat 2D network stays at `#network`.
 
 ## Getting around
 

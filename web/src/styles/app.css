@@ -139,7 +139,7 @@ body:not(.mode-station) #cut{display:none}
 body.touch .lab.next button{min-height:36px}
 /* station names on the map */
 .sname{border:0;background:none;padding:2px 4px 2px 9px;font:600 var(--t-xs)/1.1 var(--font-n);white-space:nowrap;pointer-events:auto;cursor:pointer;text-shadow:0 0 3px var(--bg),0 0 3px var(--bg),0 0 2px var(--bg)}
-.sname.drawn{font-weight:800;font-size:var(--t-s)}.sname:hover{color:var(--accent)}
+.sname.todo{color:var(--quiet);font-weight:400}.sname:hover{color:var(--accent)}
 
 
 /* ---- panels ---- */
@@ -211,13 +211,13 @@ body.touch .lab.next button{min-height:36px}
 #net .sub{color:var(--quiet);max-width:80ch;margin:0 0 6px;font:var(--t-m)/1.4 var(--font-n)}
 #net .key{display:flex;flex-wrap:wrap;gap:4px 16px;list-style:none;padding:0;margin:0 0 8px;font:600 var(--t-s) var(--font-n)}
 #net .key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1.5px solid var(--ink)}
-#net .k-drawn{background:var(--accent);border-color:var(--ink)}#net .k-doc{background:var(--ink)}#net .k-est{background:var(--surface-2)}
+#net .k-doc{background:var(--ink)}#net .k-est{background:var(--surface-2)}#net .k-todo{background:var(--rule);border-color:var(--quiet)}
 #net svg{width:100%;height:100%;border:var(--bw) solid var(--ink);background:var(--surface-2);touch-action:none;cursor:grab;user-select:none}
 #net .land path{fill:var(--surface);stroke:var(--quiet);stroke-width:calc(var(--k)*1px);opacity:.8}
 #net .routes path{fill:none;stroke-width:calc(var(--k)*2.5px);stroke-linejoin:round;stroke-linecap:round}
 #net .stops circle{r:calc(var(--k)*3px);fill:var(--surface-2);stroke:var(--ink);stroke-width:calc(var(--k)*1.2px);cursor:pointer}
 #net .stops .doc{fill:var(--ink)}
-#net .stops .drawn{r:calc(var(--k)*6px);fill:var(--accent);stroke-width:calc(var(--k)*2px)}
+#net .stops .todo{fill:var(--rule);stroke:var(--quiet)}
 #net svg[data-near="2"] .stops circle{r:calc(var(--k)*5px)}
 #net .names text{font:600 calc(var(--k)*9px) var(--font-n);fill:var(--ink);transform:translate(calc(var(--k)*7px),calc(var(--k)*3px));paint-order:stroke;stroke:var(--surface-2);stroke-width:calc(var(--k)*3px);pointer-events:none}
 #net svg[data-near="2"] .names text{font-size:calc(var(--k)*11px)}

@@ -94,12 +94,16 @@ export function buildCity(data) {
     return pts;
   };
   const markers = [
-    ptsFor(sets.todo, dotTex('#ffffff'), 7),
+    // most stations are drawn inside, so those stay plain and the few still to draw are the ones marked
+    ptsFor(sets.todo, dotTex(T.rule, T.quiet), 7),
     ptsFor(sets.progress, dotTex('#f6d36b'), 10),
-    ptsFor(sets.drawn, dotTex(T.accent), 12),
+    ptsFor(sets.drawn, dotTex(T.paper), 8),
   ];
 
 
+  // far out the stops crowd: the dots shrink so the lines stay in sight
+  const sizes = markers.map(m => m.material.size), CROWD = 160; // ft a px
+  const dots = ftPerPx => markers.forEach((m, i) => { m.material.size = sizes[i] * Math.min(1, Math.max(0.4, CROWD / ftPerPx)); });
   const complexes = new Set(data.stations.map(s => s.complex)).size;
-  return { root, exag, land, fillMat, coastMat, labels, trackMats, markers, routeById, stats: { complexes, stations: data.stations.length, routes: data.routes.length, doc: sets.doc.length } };
+  return { root, exag, land, fillMat, coastMat, labels, trackMats, markers, dots, routeById, stats: { complexes, stations: data.stations.length, routes: data.routes.length, doc: sets.doc.length } };
 }

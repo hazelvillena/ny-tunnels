@@ -36,7 +36,7 @@ export function createPlace(el, { data, colorFor, neighbours, onNext, onOpenPane
     timer = setInterval(() => { if (tab === 'trains') show('trains'); }, 10000);
   }
   function drawCity() {
-    box.innerHTML = `<h2>New York, underground</h2><p>Every subway line at its estimated depth. Press a station: a red dot is drawn inside, a white one is not yet.</p>${facts(city().facts)}`;
+    box.innerHTML = `<h2>New York, underground</h2><p>Every subway line at its estimated depth. Press a station to look inside. The few grey ones are not drawn yet.</p>${facts(city().facts)}`;
   }
   function open() {
     onOpenPanel(); clearInterval(timer);

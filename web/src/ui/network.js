@@ -1,4 +1,4 @@
-// The network skeleton: every route and stop in plain 2D, with what's drawn in detail marked.
+// The network skeleton: every route and stop in plain 2D, with what is not drawn inside yet marked.
 import { esc } from '../core/html.js';
 import { modal } from './modal.js';
 import { depthOf, depthKnown } from '../data/depth.js';
@@ -8,7 +8,7 @@ const NS = 'http://www.w3.org/2000/svg';
 
 export function buildNetwork(el, data, { mapped, complexes, colorFor, onOpen }) {
   const places = placesOf(complexes), st = data.stations, drawn = st.filter(s => mapped[s.id]);
-  const doc = st.filter(s => depthKnown(s) || mapped[s.id]).length;
+  const doc = st.filter(s => depthKnown(s)).length;
   const xs = st.map(s => s.x), ys = st.map(s => -s.y), PAD = 3000;
   const full = [Math.min(...xs) - PAD, Math.min(...ys) - PAD, Math.max(...xs) - Math.min(...xs) + 2 * PAD, Math.max(...ys) - Math.min(...ys) + 2 * PAD];
   const path = pts => 'M' + pts.map(p => `${p[0]} ${-p[1]}`).join('L');
@@ -17,7 +17,7 @@ export function buildNetwork(el, data, { mapped, complexes, colorFor, onOpen }) 
     <header><h2>The whole network</h2>
     <p class="sub">The skeleton everything else is built on: ${data.routes.length} routes and ${st.length} stops from MTA GTFS.
     ${drawn.length} stops in ${places.length} complex${places.length > 1 ? 'es are' : ' is'} drawn in detail so far. ${doc} have a depth from a published figure or MTA records; the rest are estimated.</p>
-    <ul class="key"><li><i class="k-drawn"></i>Drawn in detail</li><li><i class="k-doc"></i>Depth known</li><li><i class="k-est"></i>Depth estimated</li></ul></header>
+    <ul class="key"><li><i class="k-doc"></i>Depth known</li><li><i class="k-est"></i>Depth estimated</li><li><i class="k-todo"></i>Not drawn inside yet</li></ul></header>
     <svg role="img" aria-label="Plan of every subway route and stop in New York"><g class="land"></g><g class="routes"></g><g class="stops"></g><g class="names"></g></svg>
     <div class="zoom row"><button data-z="0.6" aria-label="Zoom in">+</button><button data-z="1.6" aria-label="Zoom out">−</button><button data-z="0" aria-label="Fit">⤢</button></div>
     <div class="pop panel" hidden></div>`;
@@ -28,7 +28,7 @@ export function buildNetwork(el, data, { mapped, complexes, colorFor, onOpen }) 
   for (const r of data.land) add(g('land'), 'path', { d: path(r.pts) + 'Z' });
   for (const r of data.routes) for (const l of r.lines) add(g('routes'), 'path', { d: path(l), stroke: r.color });
   for (const s of st) {
-    const cls = mapped[s.id] ? 'drawn' : depthKnown(s) ? 'doc' : 'est';
+    const cls = !mapped[s.id] ? 'todo' : depthKnown(s) ? 'doc' : 'est';
     add(g('stops'), 'circle', { cx: s.x, cy: -s.y, r: 1, class: cls, 'data-id': s.id });
   }
   // one label per complex (shared stops don't stack names); drawn complexes by their short name first
