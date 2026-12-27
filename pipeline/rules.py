@@ -199,11 +199,21 @@ def paint(said, color, elevated, usual):
 def settle(stations, complexes, share):
     """Depths nobody has published, made to fit together. A platform whose elevator records name a mezzanine over it lies
     deep enough for one; and where two lines of a complex cross, the one OpenStreetMap maps lower passes under the other.
+    A stop whose neighbours on its line are both known, and both far deeper, lies on the grade between them.
     Only a depth that is the default for its kind of line moves; it becomes an estimate, with the reason in its note."""
     from shapely.geometry import Polygon
     by, soft = {s["id"]: s for s in stations}, {s["id"] for s in stations if s["depth_src"] == "default"}
     def move(s, z, why):
         s.update(z=round(z, 1), depth_src="estimated", depth_note=(s["depth_note"] + "; " if s["depth_note"] else "") + why)
+    known = {s["id"]: s["z"] for s in stations if s["id"] not in soft}
+    for s in [by[i] for i in sorted(soft)]:
+        # the stops next to it on its line: the nearest, and the nearest of those on its other side
+        gap = lambda o: math.dist((s["x"], s["y"]), (o["x"], o["y"]))
+        line = sorted((o for o in stations if o["line"] == s["line"] and o is not s), key=gap)
+        a = line[0] if line else None
+        b = next((o for o in line if (o["x"] - s["x"]) * (a["x"] - s["x"]) + (o["y"] - s["y"]) * (a["y"] - s["y"]) < 0), None)
+        if s["z"] < 0 and b and a["id"] in known and b["id"] in known and s["z"] > max(known[a["id"]], known[b["id"]]) + UNDER:
+            move(s, known[a["id"]] + (known[b["id"]] - known[a["id"]]) * gap(a) / (gap(a) + gap(b)), f"between {a['name']} and {b['name']}, which lie deeper")
     for cx in complexes:
         ids = {s["station_mrn"]: s["gtfs_stop_id"] for s in cx["stops"]}
         for e in cx.get("equipment", []):

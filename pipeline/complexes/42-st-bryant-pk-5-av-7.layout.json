@@ -62,8 +62,8 @@
     47.5,
     313.5
    ],
-   "floor": -30.4,
-   "ceil": -12.5,
+   "floor": -74.9,
+   "ceil": -57.0,
    "src": [
     "gtfs",
     "osm",
@@ -101,7 +101,7 @@
     35.5,
     313.5
    ],
-   "z": -25.0,
+   "z": -69.5,
    "edge": [
     "u0",
     "u1"
@@ -113,17 +113,17 @@
    ]
   },
   {
-   "id": "7-fares",
-   "name": "South fare control",
+   "id": "7-mzs",
+   "name": "South mezzanine",
    "line": "7",
    "kind": "mezzanine",
    "rect": [
-    4.5,
-    -292.0,
-    35.5,
-    -256.0
+    -7.5,
+    -256.0,
+    47.5,
+    -220.0
    ],
-   "z": -25.0,
+   "z": -18.0,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -132,8 +132,8 @@
    "fare": [
     {
      "axis": "u",
-     "at": -274.0,
-     "from": 5.5,
+     "at": -238.0,
+     "from": -6.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -153,20 +153,40 @@
    ]
   },
   {
-   "id": "e2",
-   "name": "Street stair 3",
+   "id": "7-mzs-st0",
+   "name": "Escalators down to 7 platform",
    "line": "7",
    "kind": "escalator",
    "rect": [
-    -45.5,
-    -292.0,
-    4.5,
-    -286.0
+    17.0,
+    -220.0,
+    23.0,
+    -124.0
    ],
    "ramp": {
-    "axis": "u",
+    "axis": "v",
+    "z0": -18.0,
+    "z1": -69.5
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "7",
+   "kind": "stair",
+   "rect": [
+    -5.0,
+    -295.0,
+    1.0,
+    -256.0
+   ],
+   "ramp": {
+    "axis": "v",
     "z0": 0,
-    "z1": -25.0
+    "z1": -18.0
    },
    "src": [
     "ent",
@@ -178,17 +198,17 @@
    "id": "e1",
    "name": "Street stair 2",
    "line": "7",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -45.5,
-    -285.0,
-    4.5,
-    -279.0
+    2.0,
+    -295.0,
+    8.0,
+    -256.0
    ],
    "ramp": {
-    "axis": "u",
+    "axis": "v",
     "z0": 0,
-    "z1": -25.0
+    "z1": -18.0
    },
    "src": [
     "ent",
@@ -197,17 +217,17 @@
    "entrance": 1
   },
   {
-   "id": "7-faren",
-   "name": "North fare control",
+   "id": "7-mzn",
+   "name": "North mezzanine",
    "line": "7",
    "kind": "mezzanine",
    "rect": [
-    4.5,
-    313.5,
-    35.5,
-    349.5
+    -7.5,
+    139.5,
+    47.5,
+    175.5
    ],
-   "z": -25.0,
+   "z": -18.0,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -216,8 +236,8 @@
    "fare": [
     {
      "axis": "u",
-     "at": 331.5,
-     "from": 5.5,
+     "at": 157.5,
+     "from": -6.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -237,19 +257,39 @@
    ]
   },
   {
-   "id": "e0",
-   "name": "Street stair 1",
+   "id": "7-mzn-st0",
+   "name": "Escalators down to 7 platform",
    "line": "7",
    "kind": "escalator",
    "rect": [
-    21.0,
-    349.5,
-    27.0,
-    399.5
+    17.0,
+    43.5,
+    23.0,
+    139.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": -25.0,
+    "z0": -69.5,
+    "z1": -18.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "7",
+   "kind": "stair",
+   "rect": [
+    47.5,
+    157.5,
+    86.5,
+    163.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
     "z1": 0
    },
    "src": [
@@ -259,55 +299,17 @@
    "entrance": 0
   },
   {
-   "id": "7-under",
-   "name": "Passage under the tracks",
-   "line": "7",
-   "kind": "passage",
-   "rect": [
-    -7.5,
-    -249.0,
-    47.5,
-    -235.0
-   ],
-   "z": -40.9,
-   "ceil": 8,
-   "shell": true,
-   "src": [
-    "est"
-   ]
-  },
-  {
-   "id": "7-under-st0",
-   "name": "Stair up to 7 platform",
-   "line": "7",
-   "kind": "stair",
-   "rect": [
-    17.0,
-    -235.0,
-    23.0,
-    -204.0
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": -40.9,
-    "z1": -25.0
-   },
-   "src": [
-    "est"
-   ]
-  },
-  {
    "id": "7-to-bdfm",
    "name": "Transfer to the B D F M",
    "line": "7",
    "kind": "passage",
    "rect": [
     -15.5,
-    -247.0,
+    -234.0,
     -7.5,
-    -237.0
+    -224.0
    ],
-   "z": -40.9,
+   "z": -18.0,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -326,7 +328,7 @@
     -256.0,
     313.5
    ],
-   "rail": -28.65,
+   "rail": -73.15,
    "dir": -1
   },
   {
@@ -338,7 +340,7 @@
     -256.0,
     313.5
    ],
-   "rail": -28.65,
+   "rail": -73.15,
    "dir": 1
   }
  ],

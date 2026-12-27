@@ -12,6 +12,7 @@ export const REACH = 5200; // ft from the station's middle: past the next stops 
 const CATCH = 120, ALONG = Math.cos(0.5), DEEP = 55; // ft, heading, ft: how far off a surveyed track may be and still be ours
 const STUB = 24, RUN = 2600; // ft: how far a drawn track runs straight past its box before it joins the survey; how far a train runs down it
 const EASE = 420, GRADE = 0.04, STEP = 45; // ft: the length a joint is eased over (longer where it climbs, at most this steep); vertex spacing
+const BED = 1.9, HEAD = 12, SLAB = 4, KEEP = 60; // ft: a tunnel's floor under its rail, its headroom, a platform's depth; how far past a platform a passing track stays clear
 const smooth = x => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 
 // the track as [u, v, z, s] every STEP ft or less, in the station's frame
@@ -81,6 +82,20 @@ export function approaches(spec, tracks) {
     held.add(end); j.id = r.t.id; r.joints.push(j); joints.push(j); t.stub[j.out > 0 ? 1 : 0] = STUB;
   }
   const inside = p => boxes.some(x => { const s = p[x.along ? 1 : 0], a = p[x.along ? 0 : 1], lo = x.lo[x.along ? 1 : 0], hi = x.hi[x.along ? 1 : 0]; return s > lo + 3 && s < hi - 3 && Math.abs(a - x.at) < 10 && Math.abs(p[2] - x.z) < 13; });
+  // depths between stations are estimates: a track that only passes, and would cut through a platform, goes under it or over
+  // it, whichever is nearer, on the same grade as a joint
+  const plats = spec.rooms.filter(r => r.kind === 'platform');
+  for (const { t, pts, joints: J } of near) if (!J.length) {
+    const holds = plats.map(p => {
+      const [u0, v0, u1, v1] = p.rect, on = pts.filter(q => q[0] > u0 && q[0] < u1 && q[1] > v0 && q[1] < v1);
+      return { p, on, own: spec.lines[p.line]?.color === t.color && on.some(q => Math.abs(q[2] - p.z) < 10) }; // its line's own switches
+    }).filter(h => h.on.length && !h.own);
+    if (!holds.length) continue;
+    const s0 = Math.min(...holds.map(h => h.on[0][3])) - KEEP, s1 = Math.max(...holds.map(h => h.on.at(-1)[3])) + KEEP;
+    const under = Math.min(0, ...holds.map(h => h.p.z - SLAB - HEAD - Math.max(...h.on.map(q => q[2])))), over = Math.max(0, ...holds.map(h => h.p.z + HEAD + BED - Math.min(...h.on.map(q => q[2]))));
+    const dz = -under <= over ? under : over;
+    if (dz) for (const q of pts) q[2] += dz * (1 - smooth(Math.max(s0 - q[3], q[3] - s1) / Math.max(EASE, Math.abs(dz) / GRADE)));
+  }
   const runs = [];
   for (const { t, pts, joints: J } of near) {
     // behind a joint, for the length of the drawn track, the station draws it
