@@ -341,7 +341,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       const sc = o.userData.scale, part = o.userData.part;
       let vis = on && view !== 'section' && (sc === 'complex' ? sp > 220 && sp < 4000 : sc === 'room' ? sp < 220 && part.style.fill > 0.5 : sc === 'street' ? sp < 2000 && (view === 'walk' ? z > -3 : cutZ === null) : true);
       if (vis && cutZ !== null && o.position.y - 7 > cutZ) vis = false;
-      if (vis && sc === 'room' && started && part.id === me.state.room) vis = false; // the breadcrumb names it; the tag would cover you
+      if (vis && sc === 'room' && started && (part.id === me.state.room || part.id === goal?.room)) vis = false; // the breadcrumb names it; the tag would cover you, or the wave
       o.visible = vis;
     }
   }
@@ -410,7 +410,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   function stop() { path = null; goal?.done(); goal = null; }
   function send(to, pts, speed) {
     stop(); path = pts; pace = speed; follow = true;
-    goal = waves.send(V(to.u, to.v, nav.byId.get(to.room).z ?? nav.z(nav.byId.get(to.room), to.u, to.v)), { kind: 'go', hold: true });
+    goal = waves.send(V(to.u, to.v, nav.byId.get(to.room).z ?? nav.z(nav.byId.get(to.room), to.u, to.v)), { kind: 'go', hold: true }); goal.room = to.room;
   }
   // walk there: at a walk, or as fast as it takes to be there in WALK_MAX seconds
   function walkTo(to) {

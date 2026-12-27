@@ -1,5 +1,6 @@
 // The wave: rings that spread over a floor from where you clicked, and stay, slower, until you arrive. Drawn in the
-// floor's own plane at a constant size on screen, so it reads at any zoom.
+// floor's own plane at a constant size on screen, so it reads at any zoom; where you are
+// going shows through a train in front of it.
 import * as THREE from 'three';
 import { T } from '../theme.js';
 
@@ -33,7 +34,7 @@ export function createWaves(root, { still = false } = {}) {
     const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({
       uniforms: { uT: { value: 0 }, uPx: { value: 1 }, uInk: { value: new THREE.Color(T.ink) }, uAccent: { value: new THREE.Color(T.accent) } },
       vertexShader: 'varying vec2 vP; void main() { vP = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+      fragmentShader: FRAG, transparent: true, depthWrite: false, depthTest: kind !== 'go', side: THREE.DoubleSide,
     }));
     m.position.copy(at); m.position.y += 0.12; m.renderOrder = 6; root.add(m);
     const w = { m, r: RADIUS[kind], t: 0, hold, done() { w.hold = false; } };
