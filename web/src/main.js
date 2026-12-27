@@ -30,6 +30,7 @@ import { buildCity, MAPPED, ROUTE_ALIAS } from './city.js';
 import { buildNetwork } from './ui/network.js';
 import { createCards } from './ui/cards.js';
 import { createSources } from './ui/sources.js';
+import { landing } from './core/landing.js';
 import { createLibrary } from './ui/library.js';
 import { createRide } from './modes/ride.js';
 import { depthOf } from './data/depth.js';
@@ -74,6 +75,7 @@ const colorFor = name => (routeOf(name) || data.stations.filter(s => s.routes.in
 const tracks = fetch('./data/tracks.json').then(r => r.json()).then(d => d.tracks).catch(() => null);
 const lines = createLines(data), index = stationIndex(data, MAPPED, registry.complexes);
 // the complex on the drawing board: the one the hash names (#fulton), else the first in the registry
+const DRAWN = registry.complexes.map(c => c.id);
 let here = registry.complexes.find(c => c.id === location.hash.slice(1)) || registry.complexes[0], fx = null;
 const net = buildNetwork(document.getElementById('net'), data, { mapped: MAPPED, complexes: registry.complexes, colorFor, onOpen: id => { net.close(); openComplex(id); } });
 const cards = createCards($('card'), { colorFor, place: id => drawnPlaces.find(p => p.ids.some(s => MAPPED[s] === id)).id, onOpen: id => openComplex(id), onNext: visit });
@@ -134,7 +136,7 @@ function visit(stopId) {
   if (MAPPED[s.id]) { openComplex(MAPPED[s.id], { stop: s.id }); return; }
   trip++; go('map', null, { target: new THREE.Vector3(s.x, 0, -s.y), span: 9000 }); cards.stationCard(s, lines.neighbours(s.id));
 }
-addEventListener('popstate', () => { const id = location.hash.slice(1) || 'map'; if (registry.complexes.some(c => c.id === id)) openComplex(id, { quiet: true }); else go(['map', 'ride'].includes(id) ? id : 'station'); });
+addEventListener('popstate', () => { const id = location.hash.slice(1) || 'map'; if (registry.complexes.some(c => c.id === id)) openComplex(id, { quiet: true }); else go(landing(id, DRAWN)); });
 function say(text, ms = 4200) { const t = $('toast'); t.textContent = text; t.hidden = false; clearTimeout(say.t); say.t = setTimeout(() => { t.hidden = true; }, ms); }
 
 // ---------- the map up close ----------
@@ -460,9 +462,9 @@ $('loading').remove();
 resize();
 setCamera(CITY_TARGET, CITY_DIR, CITY_SPAN());
 // no address: you land on the whole city, with a peek inside its busiest stations (ui/peeks.js)
-const start = (location.hash || '#map').slice(1);
+const start = location.hash.slice(1);
 if (!localStorage.getItem('nyt-intro') && start !== 'ride') $('intro').hidden = false;
-go(start === here.id || start === 'station' ? 'station' : ['map', 'ride'].includes(start) ? start : 'station');
+go(landing(start, DRAWN));
 
 if (start === 'network') net.open();
 if (start === 'trains') library.open('trains');
