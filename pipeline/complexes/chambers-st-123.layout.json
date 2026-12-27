@@ -1,0 +1,411 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 327 (express); edit by hand only to art-direct",
+ "template": "express",
+ "id": "chambers-st-123",
+ "name": "Chambers St",
+ "blurb": "1 2 3 · Broadway - 7Av line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "137",
+ "bearing_deg": 30.6,
+ "frame_note": "v runs along the track (bearing 30.6). Origin: GTFS stop 137. Feet.",
+ "streets": [],
+ "lines": {
+  "123": {
+   "name": "1 2 3",
+   "routes": [
+    "1",
+    "2",
+    "3"
+   ],
+   "stop": "137",
+   "street": "Chambers St",
+   "station": "Chambers St",
+   "layout": "4 tracks, two island platforms",
+   "color": "#D82233",
+   "mrn": "327",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "123-box",
+   "line": "123",
+   "rect": [
+    -39.5,
+    -203.0,
+    44.0,
+    310.0
+   ],
+   "floor": -33.4,
+   "ceil": -15.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -239.5,
+    -403.0,
+    244.0,
+    510.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "123-p0",
+   "name": "1 2 3 platform 1",
+   "line": "123",
+   "kind": "platform",
+   "rect": [
+    -27.5,
+    -203.0,
+    -10.0,
+    308.5
+   ],
+   "z": -28.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "123-p1",
+   "name": "1 2 3 platform 2",
+   "line": "123",
+   "kind": "platform",
+   "rect": [
+    15.0,
+    -202.5,
+    32.0,
+    310.0
+   ],
+   "z": -28.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "123-mz",
+   "name": "Mezzanine",
+   "line": "123",
+   "kind": "mezzanine",
+   "rect": [
+    -39.5,
+    -7.5,
+    44.0,
+    28.5
+   ],
+   "z": -15.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 10.5,
+     "from": -38.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 12 turnstiles at this station; drawn 12 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       12
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "123-mz-st0",
+   "name": "Stair down to 1 2 3 platform 1",
+   "line": "123",
+   "kind": "stair",
+   "rect": [
+    -22.0,
+    28.5,
+    -16.0,
+    54.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -15.0,
+    "z1": -28.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "123-mz-st1",
+   "name": "Stair down to 1 2 3 platform 2",
+   "line": "123",
+   "kind": "stair",
+   "rect": [
+    20.5,
+    28.5,
+    26.5,
+    54.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -15.0,
+    "z1": -28.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "123",
+   "kind": "stair",
+   "rect": [
+    -69.5,
+    -7.5,
+    -39.5,
+    -1.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -15.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "123",
+   "kind": "stair",
+   "rect": [
+    44.0,
+    -7.5,
+    74.0,
+    -1.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -15.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "123",
+   "kind": "stair",
+   "rect": [
+    -69.5,
+    -0.5,
+    -39.5,
+    5.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -15.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "123",
+   "kind": "stair",
+   "rect": [
+    44.0,
+    4.5,
+    74.0,
+    10.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -15.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "e4",
+   "name": "Street stair 5",
+   "line": "123",
+   "kind": "stair",
+   "rect": [
+    -69.5,
+    22.5,
+    -39.5,
+    28.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -15.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 4
+  }
+ ],
+ "tracks": [
+  {
+   "id": "123-t0",
+   "line": "123",
+   "axis": "v",
+   "at": -33.5,
+   "range": [
+    -203.0,
+    308.5
+   ],
+   "rail": -31.65,
+   "dir": -1
+  },
+  {
+   "id": "123-t1",
+   "line": "123",
+   "axis": "v",
+   "at": -4.0,
+   "range": [
+    -203.0,
+    308.5
+   ],
+   "rail": -31.65,
+   "dir": -1
+  },
+  {
+   "id": "123-t2",
+   "line": "123",
+   "axis": "v",
+   "at": 9.0,
+   "range": [
+    -202.5,
+    310.0
+   ],
+   "rail": -31.65,
+   "dir": 1
+  },
+  {
+   "id": "123-t3",
+   "line": "123",
+   "axis": "v",
+   "at": 38.0,
+   "range": [
+    -202.5,
+    310.0
+   ],
+   "rail": -31.65,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.7153917,
+    -74.0091988
+   ],
+   [
+    "Stair",
+    40.7154451,
+    -74.009467
+   ],
+   [
+    "Stair",
+    40.7155528,
+    -74.0094938
+   ],
+   [
+    "Stair",
+    40.7155616,
+    -74.009076
+   ],
+   [
+    "Stair",
+    40.7157126,
+    -74.0093289
+   ]
+  ]
+ },
+ "view": {
+  "short": "Chambers St"
+ }
+}

@@ -125,22 +125,25 @@ def unframe(origin, bearing_deg):
     return lambda u, v: (origin[0] + u * math.cos(b) + v * math.sin(b), origin[1] - u * math.sin(b) + v * math.cos(b))
 
 
-def crossings(st, system, to_uv):
-    """Where the MTA's surveyed tracks (tracks.json) of the station's lines pass its middle at its level: their u's."""
+def crossings(st, system, to_uv, spare=False):
+    """Where the MTA's surveyed tracks (tracks.json) of the station's lines pass its middle at its level: their u's.
+    `spare` counts every track laid there: ones no route runs on, and at any depth, as a station's own may be a guess."""
     path = os.path.join(OPEN, "..", "tracks.json")
     if not os.path.exists(path):
         return []
     colors, at = {r["color"] for r in system["routes"] if r["name"] in st["routes"]}, []
     for t in track_survey(path):
-        if t.get("color") not in colors or not any(abs(p[0] - st["x"]) + abs(p[1] - st["y"]) < 4000 for p in t["pts"]):
+        if not (t.get("color") in colors or spare and not t.get("color")) or not any(abs(p[0] - st["x"]) + abs(p[1] - st["y"]) < 4000 for p in t["pts"]):
             continue
         uv, hit = [(*to_uv(x, y), z) for x, y, z in t["pts"]], []
         for a, b in zip(uv, uv[1:]):
             for v in (-120, 0, 120):
                 if (a[1] - v) * (b[1] - v) <= 0 and a[1] != b[1]:
                     k = (v - a[1]) / (b[1] - a[1])
-                    hit.append((a[0] + (b[0] - a[0]) * k, a[2] + (b[2] - a[2]) * k))
-        if hit and abs(hit[0][0]) < 90 and abs(hit[0][1] - st["z"]) < 18:
+                    u, z = a[0] + (b[0] - a[0]) * k, a[2] + (b[2] - a[2]) * k
+                    if abs(u) < 90 and (spare or abs(z - st["z"]) < 18): # a long line meets the same v again miles off
+                        hit.append((u, z))
+        if hit:
             at.append(sum(h[0] for h in hit) / len(hit))
     at.sort()
     return [u for i, u in enumerate(at) if not i or u - at[i - 1] > 8]
@@ -321,8 +324,8 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=()):
     # tracks between two platforms: the station file's count (less any it counts out of service that the MTA no longer
     # surveys), else as many as the gap holds, and two more where
     # routes pass without stopping
-    beyond, laid = {"express": 2, "island-side": 1}.get(kind, 0), len(crossings(st, system, to_uv))
-    between = lambda a, b, least: (max(least, min(fact["tracks"], laid) - beyond) if laid else fact["tracks"] - beyond) if fact else \
+    beyond, laid = {"express": 2, "island-side": 1}.get(kind, 0), len(crossings(st, system, to_uv, spare=True))
+    between = lambda a, b, least: (max(1, min(fact["tracks"], laid) - beyond) if laid else fact["tracks"] - beyond) if fact else \
         max(least + 2 * bool(passing), round((b["rect"][0] - a["rect"][2] - 2 * off) / SPACING) + 1)
 
     def spread(a, b, need):

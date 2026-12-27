@@ -5,8 +5,8 @@
  "name": "1 Av",
  "blurb": "L · Canarsie line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
  "anchor_stop": "L06",
- "bearing_deg": 119.3,
- "frame_note": "v runs along the track (bearing 119.3). Origin: GTFS stop L06. Feet.",
+ "bearing_deg": 299.3,
+ "frame_note": "v runs along the track (bearing 299.3). Origin: GTFS stop L06. Feet.",
  "streets": [],
  "lines": {
   "l": {
@@ -53,10 +53,10 @@
    "id": "l-box",
    "line": "l",
    "rect": [
-    -24.5,
-    -170.5,
-    26.0,
-    312.0
+    -26.0,
+    -312.0,
+    24.5,
+    170.5
    ],
    "floor": -35.51,
    "ceil": -17.5,
@@ -76,10 +76,10 @@
    "name": "Street level",
    "kind": "street",
    "rect": [
-    -224.5,
-    -370.5,
-    226.0,
-    512.0
+    -226.0,
+    -512.0,
+    224.5,
+    370.5
    ],
    "z": 0,
    "src": [
@@ -92,12 +92,12 @@
    "line": "l",
    "kind": "platform",
    "rect": [
-    -24.5,
-    -170.5,
-    -12.0,
-    312.0
+    -26.0,
+    -311.0,
+    -13.5,
+    170.5
    ],
-   "z": -30,
+   "z": -30.0,
    "edge": [
     "u1"
    ],
@@ -113,12 +113,12 @@
    "line": "l",
    "kind": "platform",
    "rect": [
-    13.5,
-    -170.5,
-    26.0,
-    311.0
+    12.0,
+    -312.0,
+    24.5,
+    170.5
    ],
-   "z": -30,
+   "z": -30.0,
    "edge": [
     "u0"
    ],
@@ -134,10 +134,10 @@
    "line": "l",
    "kind": "mezzanine",
    "rect": [
-    -24.5,
-    -170.5,
-    26.0,
-    -134.5
+    -26.0,
+    -312.0,
+    24.5,
+    -276.0
    ],
    "z": -17.0,
    "ceil": 9,
@@ -148,8 +148,8 @@
    "fare": [
     {
      "axis": "u",
-     "at": -152.5,
-     "from": -23.5,
+     "at": -294.0,
+     "from": -25.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -174,15 +174,15 @@
    "line": "l",
    "kind": "stair",
    "rect": [
-    -21.0,
-    -134.5,
-    -15.0,
-    -108.5
+    -23.0,
+    -276.0,
+    -17.0,
+    -250.0
    ],
    "ramp": {
     "axis": "v",
     "z0": -17.0,
-    "z1": -30
+    "z1": -30.0
    },
    "src": [
     "est"
@@ -194,74 +194,30 @@
    "line": "l",
    "kind": "stair",
    "rect": [
-    17.0,
-    -134.5,
-    23.0,
-    -108.5
+    15.0,
+    -276.0,
+    21.0,
+    -250.0
    ],
    "ramp": {
     "axis": "v",
     "z0": -17.0,
-    "z1": -30
+    "z1": -30.0
    },
    "src": [
     "est"
    ]
   },
   {
-   "id": "e5",
-   "name": "Street stair 6",
+   "id": "e0",
+   "name": "Street stair 1",
    "line": "l",
    "kind": "stair",
    "rect": [
-    26.0,
-    -170.5,
-    64.0,
-    -164.5
-   ],
-   "ramp": {
-    "axis": "u",
-    "z0": -17.0,
-    "z1": 0
-   },
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 5
-  },
-  {
-   "id": "e4",
-   "name": "Street stair 5",
-   "line": "l",
-   "kind": "stair",
-   "rect": [
-    26.0,
-    -163.5,
-    64.0,
-    -157.5
-   ],
-   "ramp": {
-    "axis": "u",
-    "z0": -17.0,
-    "z1": 0
-   },
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 4
-  },
-  {
-   "id": "e7",
-   "name": "Street stair 8",
-   "line": "l",
-   "kind": "stair",
-   "rect": [
-    -62.5,
-    -170.5,
-    -24.5,
-    -164.5
+    -64.0,
+    -312.0,
+    -26.0,
+    -306.0
    ],
    "ramp": {
     "axis": "u",
@@ -272,18 +228,40 @@
     "ent",
     "est"
    ],
-   "entrance": 7
+   "entrance": 0
   },
   {
-   "id": "e6",
-   "name": "Street stair 7",
+   "id": "e2",
+   "name": "Street stair 3",
    "line": "l",
    "kind": "stair",
    "rect": [
-    -62.5,
-    -163.5,
-    -24.5,
-    -157.5
+    24.5,
+    -312.0,
+    62.5,
+    -306.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -17.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "l",
+   "kind": "stair",
+   "rect": [
+    -64.0,
+    -305.0,
+    -26.0,
+    -299.0
    ],
    "ramp": {
     "axis": "u",
@@ -294,7 +272,29 @@
     "ent",
     "est"
    ],
-   "entrance": 6
+   "entrance": 1
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "l",
+   "kind": "stair",
+   "rect": [
+    24.5,
+    -300.0,
+    62.5,
+    -294.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -17.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
   },
   {
    "id": "l-mzn",
@@ -302,10 +302,10 @@
    "line": "l",
    "kind": "mezzanine",
    "rect": [
-    -24.5,
-    276.0,
-    26.0,
-    312.0
+    -26.0,
+    134.5,
+    24.5,
+    170.5
    ],
    "z": -17.0,
    "ceil": 9,
@@ -316,8 +316,8 @@
    "fare": [
     {
      "axis": "u",
-     "at": 294.0,
-     "from": -23.5,
+     "at": 152.5,
+     "from": -25.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -342,14 +342,14 @@
    "line": "l",
    "kind": "stair",
    "rect": [
-    -21.0,
-    250.0,
-    -15.0,
-    276.0
+    -23.0,
+    108.5,
+    -17.0,
+    134.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": -30,
+    "z0": -30.0,
     "z1": -17.0
    },
    "src": [
@@ -362,14 +362,14 @@
    "line": "l",
    "kind": "stair",
    "rect": [
-    17.0,
-    250.0,
-    23.0,
-    276.0
+    15.0,
+    108.5,
+    21.0,
+    134.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": -30,
+    "z0": -30.0,
     "z1": -17.0
    },
    "src": [
@@ -377,37 +377,15 @@
    ]
   },
   {
-   "id": "e3",
-   "name": "Street stair 4",
+   "id": "e6",
+   "name": "Street stair 7",
    "line": "l",
    "kind": "stair",
    "rect": [
-    -62.5,
-    294.0,
-    -24.5,
-    300.0
-   ],
-   "ramp": {
-    "axis": "u",
-    "z0": 0,
-    "z1": -17.0
-   },
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 3
-  },
-  {
-   "id": "e1",
-   "name": "Street stair 2",
-   "line": "l",
-   "kind": "stair",
-   "rect": [
-    26.0,
-    306.0,
-    64.0,
-    312.0
+    24.5,
+    164.5,
+    62.5,
+    170.5
    ],
    "ramp": {
     "axis": "u",
@@ -418,40 +396,18 @@
     "ent",
     "est"
    ],
-   "entrance": 1
+   "entrance": 6
   },
   {
-   "id": "e2",
-   "name": "Street stair 3",
+   "id": "e7",
+   "name": "Street stair 8",
    "line": "l",
    "kind": "stair",
    "rect": [
-    -62.5,
-    306.0,
-    -24.5,
-    312.0
-   ],
-   "ramp": {
-    "axis": "u",
-    "z0": 0,
-    "z1": -17.0
-   },
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 2
-  },
-  {
-   "id": "e0",
-   "name": "Street stair 1",
-   "line": "l",
-   "kind": "stair",
-   "rect": [
-    26.0,
-    299.0,
-    64.0,
-    305.0
+    24.5,
+    157.5,
+    62.5,
+    163.5
    ],
    "ramp": {
     "axis": "u",
@@ -462,7 +418,51 @@
     "ent",
     "est"
    ],
-   "entrance": 0
+   "entrance": 7
+  },
+  {
+   "id": "e4",
+   "name": "Street stair 5",
+   "line": "l",
+   "kind": "stair",
+   "rect": [
+    -64.0,
+    164.5,
+    -26.0,
+    170.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -17.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 4
+  },
+  {
+   "id": "e5",
+   "name": "Street stair 6",
+   "line": "l",
+   "kind": "stair",
+   "rect": [
+    -64.0,
+    157.5,
+    -26.0,
+    163.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -17.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 5
   }
  ],
  "tracks": [
@@ -470,10 +470,10 @@
    "id": "l-t0",
    "line": "l",
    "axis": "v",
-   "at": -5.5,
+   "at": -7.0,
    "range": [
-    -170.5,
-    312.0
+    -311.0,
+    170.5
    ],
    "rail": -33.76,
    "dir": 1
@@ -482,10 +482,10 @@
    "id": "l-t1",
    "line": "l",
    "axis": "v",
-   "at": 7.0,
+   "at": 5.5,
    "range": [
-    -170.5,
-    311.0
+    -312.0,
+    170.5
    ],
    "rail": -33.76,
    "dir": -1

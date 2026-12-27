@@ -5,8 +5,8 @@
  "name": "DeKalb Av",
  "blurb": "B Q R · Broadway - Brighton line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
  "anchor_stop": "R30",
- "bearing_deg": 158.9,
- "frame_note": "v runs along the track (bearing 158.9). Origin: GTFS stop R30. Feet.",
+ "bearing_deg": 338.9,
+ "frame_note": "v runs along the track (bearing 338.9). Origin: GTFS stop R30. Feet.",
  "streets": [],
  "lines": {
   "bqr": {
@@ -55,10 +55,10 @@
    "id": "bqr-box",
    "line": "bqr",
    "rect": [
-    -58.0,
-    -286.0,
-    51.0,
-    326.0
+    -51.0,
+    -326.0,
+    58.0,
+    286.0
    ],
    "floor": -35.51,
    "ceil": -17.5,
@@ -78,10 +78,10 @@
    "name": "Street level",
    "kind": "street",
    "rect": [
-    -258.0,
-    -486.0,
-    251.0,
-    526.0
+    -251.0,
+    -526.0,
+    258.0,
+    486.0
    ],
    "z": 0,
    "src": [
@@ -94,12 +94,12 @@
    "line": "bqr",
    "kind": "platform",
    "rect": [
-    -45.0,
-    -284.5,
-    -29.5,
-    324.5
+    -38.0,
+    -326.0,
+    -23.0,
+    286.0
    ],
-   "z": -30,
+   "z": -30.0,
    "edge": [
     "u0",
     "u1"
@@ -116,12 +116,12 @@
    "line": "bqr",
    "kind": "platform",
    "rect": [
-    23.0,
-    -286.0,
-    38.0,
-    326.0
+    29.5,
+    -324.5,
+    45.0,
+    284.5
    ],
-   "z": -30,
+   "z": -30.0,
    "edge": [
     "u0",
     "u1"
@@ -133,15 +133,15 @@
    ]
   },
   {
-   "id": "bqr-mz",
-   "name": "Mezzanine",
+   "id": "bqr-mzs",
+   "name": "South mezzanine",
    "line": "bqr",
    "kind": "mezzanine",
    "rect": [
-    -58.0,
-    -286.0,
-    51.0,
-    -250.0
+    -51.0,
+    -326.0,
+    58.0,
+    -290.0
    ],
    "z": -17.0,
    "ceil": 9,
@@ -152,17 +152,17 @@
    "fare": [
     {
      "axis": "u",
-     "at": -268.0,
-     "from": -57.0,
+     "at": -308.0,
+     "from": -50.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
      ],
-     "why": "The MTA amenities record counts 13 turnstiles at this station; drawn 13 here (split and position estimated)",
+     "why": "The MTA amenities record counts 13 turnstiles at this station; drawn 7 here (split and position estimated)",
      "devices": [
       [
        "turnstile",
-       13
+       7
       ],
       [
        "emergency_gate",
@@ -173,40 +173,40 @@
    ]
   },
   {
-   "id": "bqr-mz-st0",
+   "id": "bqr-mzs-st0",
    "name": "Stair down to B Q R platform 1",
    "line": "bqr",
    "kind": "stair",
    "rect": [
-    -40.0,
-    -250.0,
-    -34.0,
-    -224.0
+    -33.5,
+    -290.0,
+    -27.5,
+    -264.0
    ],
    "ramp": {
     "axis": "v",
     "z0": -17.0,
-    "z1": -30
+    "z1": -30.0
    },
    "src": [
     "est"
    ]
   },
   {
-   "id": "bqr-mz-st1",
+   "id": "bqr-mzs-st1",
    "name": "Stair down to B Q R platform 2",
    "line": "bqr",
    "kind": "stair",
    "rect": [
-    27.5,
-    -250.0,
-    33.5,
-    -224.0
+    34.0,
+    -290.0,
+    40.0,
+    -264.0
    ],
    "ramp": {
     "axis": "v",
     "z0": -17.0,
-    "z1": -30
+    "z1": -30.0
    },
    "src": [
     "est"
@@ -218,10 +218,76 @@
    "line": "bqr",
    "kind": "stair",
    "rect": [
-    -96.0,
-    -286.0,
-    -58.0,
-    -280.0
+    52.0,
+    -364.0,
+    58.0,
+    -326.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 0,
+    "z1": -17.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "bqr",
+   "kind": "stair",
+   "rect": [
+    58.0,
+    -326.0,
+    96.0,
+    -320.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -17.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "bqr",
+   "kind": "stair",
+   "rect": [
+    58.0,
+    -319.0,
+    96.0,
+    -313.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -17.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "bqr",
+   "kind": "stair",
+   "rect": [
+    -89.0,
+    -314.0,
+    -51.0,
+    -308.0
    ],
    "ramp": {
     "axis": "u",
@@ -232,7 +298,131 @@
     "ent",
     "est"
    ],
-   "entrance": 0
+   "entrance": 2
+  },
+  {
+   "id": "bqr-mzn",
+   "name": "North mezzanine",
+   "line": "bqr",
+   "kind": "mezzanine",
+   "rect": [
+    -51.0,
+    250.0,
+    58.0,
+    286.0
+   ],
+   "z": -17.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 268.0,
+     "from": -50.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 13 turnstiles at this station; drawn 6 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       6
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bqr-mzn-st0",
+   "name": "Stair down to B Q R platform 1",
+   "line": "bqr",
+   "kind": "stair",
+   "rect": [
+    -33.5,
+    224.0,
+    -27.5,
+    250.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -30.0,
+    "z1": -17.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "bqr-mzn-st1",
+   "name": "Stair down to B Q R platform 2",
+   "line": "bqr",
+   "kind": "stair",
+   "rect": [
+    34.0,
+    224.0,
+    40.0,
+    250.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -30.0,
+    "z1": -17.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e4",
+   "name": "Street stair 5",
+   "line": "bqr",
+   "kind": "stair",
+   "rect": [
+    -89.0,
+    268.0,
+    -51.0,
+    274.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -17.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 4
+  },
+  {
+   "id": "e5",
+   "name": "Street stair 6",
+   "line": "bqr",
+   "kind": "stair",
+   "rect": [
+    58.0,
+    280.0,
+    96.0,
+    286.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -17.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 5
   }
  ],
  "tracks": [
@@ -240,10 +430,10 @@
    "id": "bqr-t0",
    "line": "bqr",
    "axis": "v",
-   "at": -51.5,
+   "at": -44.5,
    "range": [
-    -284.5,
-    324.5
+    -326.0,
+    286.0
    ],
    "rail": -33.76,
    "dir": -1
@@ -252,10 +442,10 @@
    "id": "bqr-t1",
    "line": "bqr",
    "axis": "v",
-   "at": -23.0,
+   "at": -16.5,
    "range": [
-    -284.5,
-    324.5
+    -326.0,
+    286.0
    ],
    "rail": -33.76,
    "dir": -1
@@ -264,10 +454,10 @@
    "id": "bqr-t2",
    "line": "bqr",
    "axis": "v",
-   "at": -10.0,
+   "at": -3.5,
    "range": [
-    -284.5,
-    324.5
+    -326.0,
+    286.0
    ],
    "rail": -33.76,
    "dir": -1,
@@ -281,10 +471,10 @@
    "id": "bqr-t3",
    "line": "bqr",
    "axis": "v",
-   "at": 3.5,
+   "at": 10.0,
    "range": [
-    -286.0,
-    326.0
+    -324.5,
+    284.5
    ],
    "rail": -33.76,
    "dir": 1,
@@ -298,10 +488,10 @@
    "id": "bqr-t4",
    "line": "bqr",
    "axis": "v",
-   "at": 16.5,
+   "at": 23.0,
    "range": [
-    -286.0,
-    326.0
+    -324.5,
+    284.5
    ],
    "rail": -33.76,
    "dir": 1
@@ -310,10 +500,10 @@
    "id": "bqr-t5",
    "line": "bqr",
    "axis": "v",
-   "at": 44.5,
+   "at": 51.5,
    "range": [
-    -286.0,
-    326.0
+    -324.5,
+    284.5
    ],
    "rail": -33.76,
    "dir": 1
@@ -324,6 +514,31 @@
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
   "rows": [
+   [
+    "Easement - Street",
+    40.68974,
+    -73.981156
+   ],
+   [
+    "Easement - Street",
+    40.689804,
+    -73.981164
+   ],
+   [
+    "Easement - Street",
+    40.68981,
+    -73.981651
+   ],
+   [
+    "Easement - Street",
+    40.689817,
+    -73.981082
+   ],
+   [
+    "Easement - Street",
+    40.6912625,
+    -73.9823804
+   ],
    [
     "Stair",
     40.6915722,

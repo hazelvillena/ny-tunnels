@@ -5,8 +5,8 @@
  "name": "57 St-7 Av",
  "blurb": "N Q R W · Broadway - Brighton line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
  "anchor_stop": "R14",
- "bearing_deg": 29.0,
- "frame_note": "v runs along the track (bearing 29.0). Origin: GTFS stop R14. Feet.",
+ "bearing_deg": 29.1,
+ "frame_note": "v runs along the track (bearing 29.1). Origin: GTFS stop R14. Feet.",
  "streets": [],
  "lines": {
   "nqrw": {
@@ -56,9 +56,9 @@
    "id": "nqrw-box",
    "line": "nqrw",
    "rect": [
-    -48.0,
+    -48.5,
     -214.0,
-    44.5,
+    44.0,
     392.5
    ],
    "floor": -35.51,
@@ -79,9 +79,9 @@
    "name": "Street level",
    "kind": "street",
    "rect": [
-    -248.0,
+    -248.5,
     -414.0,
-    244.5,
+    244.0,
     592.5
    ],
    "z": 0,
@@ -95,12 +95,12 @@
    "line": "nqrw",
    "kind": "platform",
    "rect": [
-    -35.0,
+    -35.5,
     -214.0,
     -14.5,
     392.0
    ],
-   "z": -30,
+   "z": -30.0,
    "edge": [
     "u0",
     "u1"
@@ -119,10 +119,10 @@
    "rect": [
     11.0,
     -214.0,
-    31.5,
+    31.0,
     392.5
    ],
-   "z": -30,
+   "z": -30.0,
    "edge": [
     "u0",
     "u1"
@@ -139,9 +139,9 @@
    "line": "nqrw",
    "kind": "mezzanine",
    "rect": [
-    -48.0,
+    -48.5,
     -200.5,
-    44.5,
+    44.0,
     -164.5
    ],
    "z": -17.0,
@@ -154,7 +154,7 @@
     {
      "axis": "u",
      "at": -182.5,
-     "from": -47.0,
+     "from": -47.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -187,7 +187,7 @@
    "ramp": {
     "axis": "v",
     "z0": -17.0,
-    "z1": -30
+    "z1": -30.0
    },
    "src": [
     "est"
@@ -207,7 +207,7 @@
    "ramp": {
     "axis": "v",
     "z0": -17.0,
-    "z1": -30
+    "z1": -30.0
    },
    "src": [
     "est"
@@ -219,9 +219,9 @@
    "line": "nqrw",
    "kind": "stair",
    "rect": [
-    44.5,
+    44.0,
     -200.5,
-    82.5,
+    82.0,
     -194.5
    ],
    "ramp": {
@@ -241,9 +241,9 @@
    "line": "nqrw",
    "kind": "stair",
    "rect": [
-    -86.0,
+    -86.5,
     -200.5,
-    -48.0,
+    -48.5,
     -194.5
    ],
    "ramp": {
@@ -263,9 +263,9 @@
    "line": "nqrw",
    "kind": "stair",
    "rect": [
-    44.5,
+    44.0,
     -188.5,
-    82.5,
+    82.0,
     -182.5
    ],
    "ramp": {
@@ -285,9 +285,9 @@
    "line": "nqrw",
    "kind": "stair",
    "rect": [
-    -86.0,
+    -86.5,
     -188.5,
-    -48.0,
+    -48.5,
     -182.5
    ],
    "ramp": {
@@ -307,9 +307,9 @@
    "line": "nqrw",
    "kind": "mezzanine",
    "rect": [
-    -48.0,
+    -48.5,
     335.5,
-    44.5,
+    44.0,
     371.5
    ],
    "z": -17.0,
@@ -322,7 +322,7 @@
     {
      "axis": "u",
      "at": 353.5,
-     "from": -47.0,
+     "from": -47.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -354,7 +354,7 @@
    ],
    "ramp": {
     "axis": "v",
-    "z0": -30,
+    "z0": -30.0,
     "z1": -17.0
    },
    "src": [
@@ -374,7 +374,7 @@
    ],
    "ramp": {
     "axis": "v",
-    "z0": -30,
+    "z0": -30.0,
     "z1": -17.0
    },
    "src": [
@@ -387,9 +387,9 @@
    "line": "nqrw",
    "kind": "stair",
    "rect": [
-    -86.0,
+    -86.5,
     353.5,
-    -48.0,
+    -48.5,
     359.5
    ],
    "ramp": {
@@ -409,9 +409,9 @@
    "line": "nqrw",
    "kind": "stair",
    "rect": [
-    44.5,
+    44.0,
     353.5,
-    82.5,
+    82.0,
     359.5
    ],
    "ramp": {
@@ -431,9 +431,9 @@
    "line": "nqrw",
    "kind": "stair",
    "rect": [
-    44.5,
+    44.0,
     365.5,
-    82.5,
+    82.0,
     371.5
    ],
    "ramp": {
@@ -453,9 +453,9 @@
    "line": "nqrw",
    "kind": "stair",
    "rect": [
-    -86.0,
+    -86.5,
     365.5,
-    -48.0,
+    -48.5,
     371.5
    ],
    "ramp": {
@@ -475,7 +475,7 @@
    "id": "nqrw-t0",
    "line": "nqrw",
    "axis": "v",
-   "at": -41.5,
+   "at": -42.0,
    "range": [
     -214.0,
     392.0
@@ -511,7 +511,7 @@
    "id": "nqrw-t3",
    "line": "nqrw",
    "axis": "v",
-   "at": 38.0,
+   "at": 37.5,
    "range": [
     -214.0,
     392.5

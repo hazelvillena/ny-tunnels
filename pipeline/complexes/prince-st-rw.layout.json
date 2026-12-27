@@ -1,0 +1,391 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 17 (side); edit by hand only to art-direct",
+ "template": "side",
+ "id": "prince-st-rw",
+ "name": "Prince St",
+ "blurb": "R W · Broadway - Brighton line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "R22",
+ "bearing_deg": 32.6,
+ "frame_note": "v runs along the track (bearing 32.6). Origin: GTFS stop R22. Feet.",
+ "streets": [],
+ "lines": {
+  "rw": {
+   "name": "R W",
+   "routes": [
+    "R",
+    "W"
+   ],
+   "stop": "R22",
+   "street": "Prince St",
+   "station": "Prince St",
+   "layout": "4 tracks, side platforms",
+   "color": "#F6BC26",
+   "mrn": "17",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "rw-box",
+   "line": "rw",
+   "rect": [
+    -40.0,
+    -281.0,
+    32.0,
+    325.5
+   ],
+   "floor": -35.51,
+   "ceil": -17.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -240.0,
+    -481.0,
+    232.0,
+    525.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "rw-p0",
+   "name": "R W platform 1",
+   "line": "rw",
+   "kind": "platform",
+   "rect": [
+    -40.0,
+    -281.0,
+    -29.0,
+    324.5
+   ],
+   "z": -30.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "rw-p1",
+   "name": "R W platform 2",
+   "line": "rw",
+   "kind": "platform",
+   "rect": [
+    22.5,
+    -280.5,
+    32.0,
+    325.5
+   ],
+   "z": -30.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "rw-mz",
+   "name": "Mezzanine",
+   "line": "rw",
+   "kind": "mezzanine",
+   "rect": [
+    -40.0,
+    -56.5,
+    32.0,
+    -20.5
+   ],
+   "z": -17.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -38.5,
+     "from": -39.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 10 turnstiles at this station; drawn 10 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       10
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rw-mz-st0",
+   "name": "Stair down to R W platform 1",
+   "line": "rw",
+   "kind": "stair",
+   "rect": [
+    -37.5,
+    -20.5,
+    -31.5,
+    5.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -17.0,
+    "z1": -30.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "rw-mz-st1",
+   "name": "Stair down to R W platform 2",
+   "line": "rw",
+   "kind": "stair",
+   "rect": [
+    24.0,
+    -20.5,
+    30.0,
+    5.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -17.0,
+    "z1": -30.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "rw",
+   "kind": "stair",
+   "rect": [
+    32.0,
+    -56.5,
+    70.0,
+    -50.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -17.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "rw",
+   "kind": "stair",
+   "rect": [
+    -78.0,
+    -56.5,
+    -40.0,
+    -50.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -17.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "rw",
+   "kind": "stair",
+   "rect": [
+    32.0,
+    -44.5,
+    70.0,
+    -38.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -17.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "rw",
+   "kind": "stair",
+   "rect": [
+    -78.0,
+    -44.5,
+    -40.0,
+    -38.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -17.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  }
+ ],
+ "tracks": [
+  {
+   "id": "rw-t0",
+   "line": "rw",
+   "axis": "v",
+   "at": -22.5,
+   "range": [
+    -281.0,
+    324.5
+   ],
+   "rail": -33.76,
+   "dir": 1
+  },
+  {
+   "id": "rw-t1",
+   "line": "rw",
+   "axis": "v",
+   "at": -9.5,
+   "range": [
+    -281.0,
+    324.5
+   ],
+   "rail": -33.76,
+   "dir": 0,
+   "express": [
+    "N",
+    "Q"
+   ],
+   "through": true
+  },
+  {
+   "id": "rw-t2",
+   "line": "rw",
+   "axis": "v",
+   "at": 3.0,
+   "range": [
+    -280.5,
+    325.5
+   ],
+   "rail": -33.76,
+   "dir": 0,
+   "express": [
+    "N",
+    "Q"
+   ],
+   "through": true
+  },
+  {
+   "id": "rw-t3",
+   "line": "rw",
+   "axis": "v",
+   "at": 16.0,
+   "range": [
+    -280.5,
+    325.5
+   ],
+   "rail": -33.76,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.724124,
+    -73.997686
+   ],
+   [
+    "Stair",
+    40.7242283,
+    -73.9976317
+   ],
+   [
+    "Stair",
+    40.7242611,
+    -73.9979364
+   ],
+   [
+    "Stair",
+    40.7243543,
+    -73.9978724
+   ]
+  ]
+ },
+ "view": {
+  "short": "Prince St"
+ }
+}

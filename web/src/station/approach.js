@@ -9,7 +9,7 @@ import { P } from '../ink.js';
 import { tunnelOf } from './tunnels.js';
 
 export const REACH = 5200; // ft from the station's middle: past the next stops on most lines
-const CATCH = 120, ALONG = Math.cos(0.5), DEEP = 55; // ft, heading, ft: how far off a surveyed track may be and still be ours
+const CATCH = 120, ALONG = Math.cos(0.5), DEEP = 55, IN_LINE = 25, STEEP = 140; // ft, heading, ft: how far off a surveyed track may be and still be ours; one of its line's colour lying in line with ours may be off by STEEP, as its depth is a guess
 const STUB = 24, RUN = 2600; // ft: how far a drawn track runs straight past its box before it joins the survey; how far a train runs down it
 const EASE = 420, GRADE = 0.04, STEP = 45; // ft: the length a joint is eased over (longer where it climbs, at most this steep); vertex spacing
 const BED = 1.9, HEAD = 12, SLAB = 4, KEEP = 60; // ft: a tunnel's floor under its rail, its headroom, a platform's depth; how far past a platform a passing track stays clear
@@ -27,14 +27,14 @@ function densify(pts) {
 }
 
 // where surveyed track r carries on from the end E of drawn track t, or null
-function catchAt(r, E, t, along, out, len) {
+function catchAt(r, E, t, along, out, len, color) {
   const h = along ? [0, out] : [out, 0]; let best = null;
   for (let i = 1; i < r.pts.length; i++) {
     const p = r.pts[i - 1], q = r.pts[i]; if (Math.abs(p[0] - E[0]) > 300 || Math.abs(p[1] - E[1]) > 300) continue;
     const du = q[0] - p[0], dv = q[1] - p[1], l = Math.hypot(du, dv); if (!l) continue;
     const k = Math.min(1, Math.max(0, ((E[0] - p[0]) * du + (E[1] - p[1]) * dv) / (l * l))), u = p[0] + du * k, v = p[1] + dv * k, z = p[2] + (q[2] - p[2]) * k, s = p[3] + l * k;
     const d = Math.hypot(u - E[0], v - E[1]), dir = (du * h[0] + dv * h[1]) / l;
-    if (d > CATCH || Math.abs(dir) < ALONG || Math.abs(z - t.rail) > DEEP) continue;
+    if (d > CATCH || Math.abs(dir) < ALONG || Math.abs(z - t.rail) > (d < IN_LINE && r.t.color === color ? STEEP : DEEP)) continue;
     if ((dir > 0 ? r.pts.at(-1)[3] - s : s) < 90) continue; // it ends here: another carries on
     const cost = d + Math.abs(z - t.rail) * 0.5;
     if (!best || cost < best.cost) best = { cost, j: { s, sign: Math.sign(dir), out, along, len, du: E[0] - u, dv: E[1] - v, dz: t.rail - z, E: [...E, t.rail], track: t.id, t } };
@@ -70,7 +70,7 @@ export function approaches(spec, tracks) {
     boxes.push({ lo: at(lo), hi: at(hi), along, at: t.at, z: t.rail });
     if (!spec.lines[t.line].stop) continue;
     for (const r of near) {
-      const ends = [[lo, -1, T[0] > 0], [hi, 1, T[1] > 0]].filter(e => e[2]).map(([end, out]) => catchAt(r, at(end), t, along, out, hi - lo)).filter(Boolean);
+      const ends = [[lo, -1, T[0] > 0], [hi, 1, T[1] > 0]].filter(e => e[2]).map(([end, out]) => catchAt(r, at(end), t, along, out, hi - lo, spec.lines[t.line].color)).filter(Boolean);
       // one surveyed track that passes both ends is the track; two different ones are a crossing-over
       if (ends.length) tries.push({ t, r, ends, cost: ends.reduce((a, e) => a + e.cost, 0) / ends.length - (ends.length > 1 ? 60 : 0) });
     }

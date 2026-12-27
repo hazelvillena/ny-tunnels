@@ -5,8 +5,8 @@
  "name": "Grand St",
  "blurb": "B D · 6th Av - Culver line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
  "anchor_stop": "D22",
- "bearing_deg": 21.0,
- "frame_note": "v runs along the track (bearing 21.0). Origin: GTFS stop D22. Feet.",
+ "bearing_deg": 21.3,
+ "frame_note": "v runs along the track (bearing 21.3). Origin: GTFS stop D22. Feet.",
  "streets": [],
  "lines": {
   "bd": {
@@ -54,7 +54,7 @@
    "id": "bd-box",
    "line": "bd",
    "rect": [
-    -32.0,
+    -32.5,
     -278.5,
     18.5,
     335.0
@@ -77,7 +77,7 @@
    "name": "Street level",
    "kind": "street",
    "rect": [
-    -232.0,
+    -232.5,
     -478.5,
     218.5,
     535.0
@@ -93,12 +93,12 @@
    "line": "bd",
    "kind": "platform",
    "rect": [
-    -32.0,
+    -32.5,
     -278.5,
-    -20.0,
+    -20.5,
     334.0
    ],
-   "z": -40,
+   "z": -40.0,
    "edge": [
     "u1"
    ],
@@ -114,12 +114,12 @@
    "line": "bd",
    "kind": "platform",
    "rect": [
-    6.0,
+    5.5,
     -278.5,
     18.5,
     335.0
    ],
-   "z": -40,
+   "z": -40.0,
    "edge": [
     "u0"
    ],
@@ -135,7 +135,7 @@
    "line": "bd",
    "kind": "mezzanine",
    "rect": [
-    -32.0,
+    -32.5,
     -15.5,
     18.5,
     20.5
@@ -150,7 +150,7 @@
     {
      "axis": "u",
      "at": 2.5,
-     "from": -31.0,
+     "from": -31.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -175,15 +175,15 @@
    "line": "bd",
    "kind": "stair",
    "rect": [
-    -29.0,
+    -29.5,
     20.5,
-    -23.0,
+    -23.5,
     46.5
    ],
    "ramp": {
     "axis": "v",
     "z0": -27.0,
-    "z1": -40
+    "z1": -40.0
    },
    "src": [
     "est"
@@ -203,7 +203,7 @@
    "ramp": {
     "axis": "v",
     "z0": -27.0,
-    "z1": -40
+    "z1": -40.0
    },
    "src": [
     "est"
@@ -213,12 +213,12 @@
    "id": "e0",
    "name": "Street stair 1",
    "line": "bd",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
     18.5,
-    -11.0,
-    76.5,
-    -5.0
+    -10.5,
+    71.5,
+    -4.5
    ],
    "ramp": {
     "axis": "u",
@@ -235,11 +235,11 @@
    "id": "e1",
    "name": "Street stair 2",
    "line": "bd",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
-    -90.0,
+    -85.5,
     -10.0,
-    -32.0,
+    -32.5,
     -4.0
    ],
    "ramp": {
@@ -257,11 +257,11 @@
    "id": "e2",
    "name": "Street stair 3",
    "line": "bd",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
-    -90.0,
+    -85.5,
     -3.5,
-    -32.0,
+    -32.5,
     2.5
    ],
    "ramp": {
@@ -281,7 +281,7 @@
    "id": "bd-t0",
    "line": "bd",
    "axis": "v",
-   "at": -13.5,
+   "at": -14.0,
    "range": [
     -278.5,
     334.0
@@ -293,7 +293,7 @@
    "id": "bd-t1",
    "line": "bd",
    "axis": "v",
-   "at": -0.5,
+   "at": -1.0,
    "range": [
     -278.5,
     335.0

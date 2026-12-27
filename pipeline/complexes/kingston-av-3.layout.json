@@ -5,8 +5,8 @@
  "name": "Kingston Av",
  "blurb": "3 · Eastern Pky line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
  "anchor_stop": "249",
- "bearing_deg": 94.1,
- "frame_note": "v runs along the track (bearing 94.1). Origin: GTFS stop 249. Feet.",
+ "bearing_deg": 274.1,
+ "frame_note": "v runs along the track (bearing 274.1). Origin: GTFS stop 249. Feet.",
  "streets": [],
  "lines": {
   "3": {
@@ -53,10 +53,10 @@
    "id": "3-box",
    "line": "3",
    "rect": [
-    -23.0,
-    -264.5,
-    14.0,
-    245.5
+    -14.0,
+    -245.5,
+    23.0,
+    264.5
    ],
    "floor": -30.4,
    "ceil": -12.5,
@@ -70,10 +70,10 @@
    "id": "3-box1",
    "line": "3",
    "rect": [
-    -23.5,
-    -263.5,
-    13.5,
-    245.5
+    -13.5,
+    -245.5,
+    23.5,
+    263.5
    ],
    "floor": -48.4,
    "ceil": -30.5,
@@ -93,10 +93,10 @@
    "name": "Street level",
    "kind": "street",
    "rect": [
-    -223.5,
-    -464.5,
-    214.0,
-    445.5
+    -214.0,
+    -445.5,
+    223.5,
+    464.5
    ],
    "z": 0,
    "src": [
@@ -109,14 +109,14 @@
    "line": "3",
    "kind": "platform",
    "rect": [
-    1.5,
-    -263.5,
-    13.5,
-    245.5
+    -14.0,
+    -245.5,
+    -2.0,
+    264.5
    ],
-   "z": -43.0,
+   "z": -25.0,
    "edge": [
-    "u0"
+    "u1"
    ],
    "src": [
     "gtfs",
@@ -130,14 +130,14 @@
    "line": "3",
    "kind": "platform",
    "rect": [
-    2.0,
-    -264.5,
-    14.0,
-    245.5
+    -13.5,
+    -245.5,
+    -1.5,
+    263.5
    ],
-   "z": -25.0,
+   "z": -43.0,
    "edge": [
-    "u0"
+    "u1"
    ],
    "src": [
     "gtfs",
@@ -151,10 +151,10 @@
    "line": "3",
    "kind": "mezzanine",
    "rect": [
-    14.0,
-    -27.0,
-    30.0,
-    9.0
+    -30.0,
+    -9.0,
+    -14.0,
+    27.0
    ],
    "z": -25.0,
    "ceil": 9,
@@ -165,8 +165,8 @@
    "fare": [
     {
      "axis": "v",
-     "at": 15.0,
-     "from": -26.0,
+     "at": -15.0,
+     "from": -8.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -186,42 +186,20 @@
    ]
   },
   {
-   "id": "e1",
-   "name": "Street stair 2",
-   "line": "3",
-   "kind": "stair",
-   "rect": [
-    30.0,
-    -9.0,
-    85.0,
-    -3.0
-   ],
-   "ramp": {
-    "axis": "u",
-    "z0": -25.0,
-    "z1": 0
-   },
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 1
-  },
-  {
    "id": "e0",
    "name": "Street stair 1",
    "line": "3",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
-    30.0,
-    3.0,
-    85.0,
-    9.0
+    -80.0,
+    9.0,
+    -30.0,
+    15.0
    ],
    "ramp": {
     "axis": "u",
-    "z0": -25.0,
-    "z1": 0
+    "z0": 0,
+    "z1": -25.0
    },
    "src": [
     "ent",
@@ -230,15 +208,37 @@
    "entrance": 0
   },
   {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "3",
+   "kind": "escalator",
+   "rect": [
+    -80.0,
+    21.0,
+    -30.0,
+    27.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -25.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
    "id": "3-lv00",
-   "name": "Stair to 3 platform 1",
+   "name": "Stair to 3 platform 2",
    "line": "3",
    "kind": "stair",
    "rect": [
-    5.0,
-    -70.0,
-    11.0,
-    -31.0
+    -11.0,
+    -52.0,
+    -5.0,
+    -13.0
    ],
    "ramp": {
     "axis": "v",
@@ -251,14 +251,14 @@
   },
   {
    "id": "3-lv01",
-   "name": "Stair to 3 platform 1",
+   "name": "Stair to 3 platform 2",
    "line": "3",
    "kind": "stair",
    "rect": [
-    5.0,
-    13.0,
-    11.0,
-    52.0
+    -11.0,
+    31.0,
+    -5.0,
+    70.0
    ],
    "ramp": {
     "axis": "v",
@@ -275,24 +275,24 @@
    "id": "3-t0",
    "line": "3",
    "axis": "v",
-   "at": -4.5,
+   "at": 4.0,
    "range": [
-    -263.5,
-    245.5
+    -245.5,
+    264.5
    ],
-   "rail": -46.65,
+   "rail": -28.65,
    "dir": 1
   },
   {
    "id": "3-t1",
    "line": "3",
    "axis": "v",
-   "at": -17.5,
+   "at": 17.0,
    "range": [
-    -263.5,
-    245.5
+    -245.5,
+    264.5
    ],
-   "rail": -46.65,
+   "rail": -28.65,
    "dir": 1,
    "express": [
     "2",
@@ -305,24 +305,24 @@
    "id": "3-t2",
    "line": "3",
    "axis": "v",
-   "at": -4.0,
+   "at": 4.5,
    "range": [
-    -264.5,
-    245.5
+    -245.5,
+    263.5
    ],
-   "rail": -28.65,
+   "rail": -46.65,
    "dir": -1
   },
   {
    "id": "3-t3",
    "line": "3",
    "axis": "v",
-   "at": -17.0,
+   "at": 17.5,
    "range": [
-    -264.5,
-    245.5
+    -245.5,
+    263.5
    ],
-   "rail": -28.65,
+   "rail": -46.65,
    "dir": -1,
    "express": [
     "2",

@@ -5,8 +5,8 @@
  "name": "49 St",
  "blurb": "N R W · Broadway - Brighton line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
  "anchor_stop": "R15",
- "bearing_deg": 28.4,
- "frame_note": "v runs along the track (bearing 28.4). Origin: GTFS stop R15. Feet.",
+ "bearing_deg": 28.6,
+ "frame_note": "v runs along the track (bearing 28.6). Origin: GTFS stop R15. Feet.",
  "streets": [],
  "lines": {
   "nrw": {
@@ -56,7 +56,7 @@
    "line": "nrw",
    "rect": [
     -28.5,
-    -215.5,
+    -216.0,
     44.0,
     389.5
    ],
@@ -79,7 +79,7 @@
    "kind": "street",
    "rect": [
     -228.5,
-    -415.5,
+    -416.0,
     244.0,
     589.5
    ],
@@ -95,11 +95,11 @@
    "kind": "platform",
    "rect": [
     -28.5,
-    -215.5,
-    -18.0,
+    -216.0,
+    -18.5,
     389.0
    ],
-   "z": -30,
+   "z": -30.0,
    "edge": [
     "u1"
    ],
@@ -115,12 +115,12 @@
    "line": "nrw",
    "kind": "platform",
    "rect": [
-    34.0,
+    33.5,
     -215.5,
     44.0,
     389.5
    ],
-   "z": -30,
+   "z": -30.0,
    "edge": [
     "u0"
    ],
@@ -137,9 +137,9 @@
    "kind": "mezzanine",
    "rect": [
     -28.5,
-    -215.5,
+    -216.0,
     44.0,
-    -179.5
+    -180.0
    ],
    "z": -17.0,
    "ceil": 9,
@@ -150,7 +150,7 @@
    "fare": [
     {
      "axis": "u",
-     "at": -197.5,
+     "at": -198.0,
      "from": -27.5,
      "cls": "derived",
      "src": [
@@ -176,15 +176,15 @@
    "line": "nrw",
    "kind": "stair",
    "rect": [
-    -26.0,
-    -179.5,
-    -20.0,
-    -153.5
+    -26.5,
+    -180.0,
+    -20.5,
+    -154.0
    ],
    "ramp": {
     "axis": "v",
     "z0": -17.0,
-    "z1": -30
+    "z1": -30.0
    },
    "src": [
     "est"
@@ -197,14 +197,14 @@
    "kind": "stair",
    "rect": [
     36.0,
-    -179.5,
+    -180.0,
     42.0,
-    -153.5
+    -154.0
    ],
    "ramp": {
     "axis": "v",
     "z0": -17.0,
-    "z1": -30
+    "z1": -30.0
    },
    "src": [
     "est"
@@ -216,10 +216,32 @@
    "line": "nrw",
    "kind": "stair",
    "rect": [
+    44.0,
+    -216.0,
+    82.0,
+    -210.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -17.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "nrw",
+   "kind": "stair",
+   "rect": [
     -66.5,
-    -215.5,
+    -216.0,
     -28.5,
-    -209.5
+    -210.0
    ],
    "ramp": {
     "axis": "u",
@@ -230,7 +252,29 @@
     "ent",
     "est"
    ],
-   "entrance": 0
+   "entrance": 2
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "nrw",
+   "kind": "stair",
+   "rect": [
+    -66.5,
+    -209.0,
+    -28.5,
+    -203.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -17.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
   },
   {
    "id": "nrw-mzn",
@@ -239,9 +283,9 @@
    "kind": "mezzanine",
    "rect": [
     -28.5,
-    196.5,
+    226.5,
     44.0,
-    232.5
+    262.5
    ],
    "z": -17.0,
    "ceil": 9,
@@ -252,7 +296,7 @@
    "fare": [
     {
      "axis": "u",
-     "at": 214.5,
+     "at": 244.5,
      "from": -27.5,
      "cls": "derived",
      "src": [
@@ -278,14 +322,14 @@
    "line": "nrw",
    "kind": "stair",
    "rect": [
-    -26.0,
-    170.5,
-    -20.0,
-    196.5
+    -26.5,
+    200.5,
+    -20.5,
+    226.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": -30,
+    "z0": -30.0,
     "z1": -17.0
    },
    "src": [
@@ -299,13 +343,13 @@
    "kind": "stair",
    "rect": [
     36.0,
-    170.5,
+    200.5,
     42.0,
-    196.5
+    226.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": -30,
+    "z0": -30.0,
     "z1": -17.0
    },
    "src": [
@@ -313,15 +357,15 @@
    ]
   },
   {
-   "id": "e2",
-   "name": "Street stair 3",
+   "id": "e5",
+   "name": "Street stair 6",
    "line": "nrw",
    "kind": "stair",
    "rect": [
     -66.5,
-    214.5,
+    244.5,
     -28.5,
-    220.5
+    250.5
    ],
    "ramp": {
     "axis": "u",
@@ -332,18 +376,18 @@
     "ent",
     "est"
    ],
-   "entrance": 2
+   "entrance": 5
   },
   {
-   "id": "e1",
-   "name": "Street stair 2",
+   "id": "e3",
+   "name": "Street stair 4",
    "line": "nrw",
    "kind": "stair",
    "rect": [
     44.0,
-    214.5,
+    244.5,
     82.0,
-    220.5
+    250.5
    ],
    "ramp": {
     "axis": "u",
@@ -354,7 +398,51 @@
     "ent",
     "est"
    ],
-   "entrance": 1
+   "entrance": 3
+  },
+  {
+   "id": "e6",
+   "name": "Street stair 7",
+   "line": "nrw",
+   "kind": "stair",
+   "rect": [
+    -66.5,
+    256.5,
+    -28.5,
+    262.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -17.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 6
+  },
+  {
+   "id": "e4",
+   "name": "Street stair 5",
+   "line": "nrw",
+   "kind": "stair",
+   "rect": [
+    44.0,
+    256.5,
+    82.0,
+    262.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -17.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 4
   }
  ],
  "tracks": [
@@ -362,9 +450,9 @@
    "id": "nrw-t0",
    "line": "nrw",
    "axis": "v",
-   "at": -11.5,
+   "at": -12.0,
    "range": [
-    -215.5,
+    -216.0,
     389.0
    ],
    "rail": -33.76,
@@ -374,9 +462,9 @@
    "id": "nrw-t1",
    "line": "nrw",
    "axis": "v",
-   "at": 1.5,
+   "at": 1.0,
    "range": [
-    -215.5,
+    -216.0,
     389.0
    ],
    "rail": -33.76,
@@ -390,7 +478,7 @@
    "id": "nrw-t2",
    "line": "nrw",
    "axis": "v",
-   "at": 14.5,
+   "at": 14.0,
    "range": [
     -215.5,
     389.5
@@ -406,7 +494,7 @@
    "id": "nrw-t3",
    "line": "nrw",
    "axis": "v",
-   "at": 27.5,
+   "at": 27.0,
    "range": [
     -215.5,
     389.5
@@ -421,9 +509,19 @@
   "retrieved": "",
   "rows": [
    [
+    "Easement - Street",
+    40.75903,
+    -73.984412
+   ],
+   [
     "Stair",
     40.7594309,
     -73.9846966
+   ],
+   [
+    "Easement - Street",
+    40.7594831,
+    -73.9848474
    ],
    [
     "Stair",
@@ -431,9 +529,19 @@
     -73.9835424
    ],
    [
+    "Easement - Street",
+    40.7604752,
+    -73.9834438
+   ],
+   [
     "Stair",
     40.7604794,
     -73.9839245
+   ],
+   [
+    "Easement - Street",
+    40.760652,
+    -73.9838835
    ]
   ]
  },

@@ -5,8 +5,8 @@
  "name": "Grant Av",
  "blurb": "A · Liberty Av line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
  "anchor_stop": "A57",
- "bearing_deg": 48.7,
- "frame_note": "v runs along the track (bearing 48.7). Origin: GTFS stop A57. Feet.",
+ "bearing_deg": 228.7,
+ "frame_note": "v runs along the track (bearing 228.7). Origin: GTFS stop A57. Feet.",
  "streets": [],
  "lines": {
   "a": {
@@ -53,10 +53,10 @@
    "id": "a-box",
    "line": "a",
    "rect": [
-    -38.0,
-    -290.0,
-    15.0,
-    324.5
+    -15.0,
+    -324.5,
+    38.0,
+    290.0
    ],
    "floor": -45.51,
    "ceil": -27.5,
@@ -76,10 +76,10 @@
    "name": "Street level",
    "kind": "street",
    "rect": [
-    -238.0,
-    -490.0,
-    215.0,
-    524.5
+    -215.0,
+    -524.5,
+    238.0,
+    490.0
    ],
    "z": 0,
    "src": [
@@ -92,12 +92,12 @@
    "line": "a",
    "kind": "platform",
    "rect": [
-    -25.0,
-    -290.0,
-    2.0,
-    324.5
+    -2.0,
+    -324.5,
+    25.0,
+    290.0
    ],
-   "z": -40,
+   "z": -40.0,
    "edge": [
     "u0",
     "u1"
@@ -114,10 +114,10 @@
    "line": "a",
    "kind": "mezzanine",
    "rect": [
-    -38.0,
-    -159.5,
-    15.0,
-    -123.5
+    -15.0,
+    123.5,
+    38.0,
+    159.5
    ],
    "z": 0,
    "ceil": 12.0,
@@ -129,8 +129,8 @@
    "fare": [
     {
      "axis": "u",
-     "at": -141.5,
-     "from": -37.0,
+     "at": 141.5,
+     "from": -14.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -151,19 +151,19 @@
   },
   {
    "id": "a-house-st0",
-   "name": "Stair down to A platform",
+   "name": "Escalators down to A platform",
    "line": "a",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
-    -14.5,
-    -123.5,
-    -8.5,
-    -39.5
+    8.5,
+    47.5,
+    14.5,
+    123.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": 0,
-    "z1": -40
+    "z0": -40.0,
+    "z1": 0
    },
    "src": [
     "est"
@@ -175,10 +175,10 @@
    "id": "a-t0",
    "line": "a",
    "axis": "v",
-   "at": -31.5,
+   "at": -8.5,
    "range": [
-    -290.0,
-    324.5
+    -324.5,
+    290.0
    ],
    "rail": -43.76,
    "dir": -1
@@ -187,10 +187,10 @@
    "id": "a-t1",
    "line": "a",
    "axis": "v",
-   "at": 8.5,
+   "at": 31.5,
    "range": [
-    -290.0,
-    324.5
+    -324.5,
+    290.0
    ],
    "rail": -43.76,
    "dir": 1
