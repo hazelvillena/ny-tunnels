@@ -78,20 +78,20 @@ const webp = (page, png) => page.evaluate(async src => {
 }, png);
 const dataUrl = (buf, type) => `data:${type};base64,${buf.toString('base64')}`;
 
-// at rest: no flight under way, then time for what eases in
-const settle = async (p, ms) => { await p.waitForFunction(() => !__nyt.rig.flying, null, { timeout: 60000 }); await p.waitForTimeout(ms); };
+// at rest: any flight brought to its end at once (drawn in software it would take a minute), then time for what eases in
+const settle = async (p, ms) => { await p.evaluate(() => { for (let i = 0; i < 3; i++) __nyt.rig.update(5); }); await p.waitForTimeout(ms); };
 const report = [], sets = new Map(); // one page serves every view of a station at a screen size
 for (const v of views) if (!ONLY || ONLY.includes(v.name)) { const k = `${v.hash}|${v.vp?.width}`; if (!sets.has(k)) sets.set(k, []); sets.get(k).push(v); }
 const shoot = async set => { const p = await open(set[0].hash, set[0].vp); for (const v of set) {
   const station = !['#map', '#network'].includes(v.hash);
   await p.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 60000 });
-  await settle(p, v === set[0] ? 3500 : 0);
-  if (v !== set[0]) { await p.evaluate(() => { const { fx } = __nyt; fx.resetCut(); document.querySelector('[data-view=axon]').click(); fx.setView('axon', { reset: true }); }); await settle(p, 500); }
+  await settle(p, v === set[0] ? 2500 : 0);
+  if (v !== set[0]) { await p.evaluate(() => { const { fx } = __nyt; fx.resetCut(); document.querySelector('[data-view=axon]').click(); fx.setView('axon', { reset: true }); }); await settle(p, 300); }
   if (station) await p.evaluate(BERTH);
-  if (v.js) { await p.evaluate(v.js); await settle(p, 2500); }
+  if (v.js) { await p.evaluate(v.js); await settle(p, 1500); }
   // a full repaint and two fresh frames, so the capture never holds a stale tile (headless software GL leaves some)
   const vp = v.vp || DESK;
-  await p.setViewportSize({ ...vp, height: vp.height + 1 }); await p.setViewportSize(vp); await p.waitForTimeout(1500);
+  await p.setViewportSize({ ...vp, height: vp.height + 1 }); await p.setViewportSize(vp); await p.waitForTimeout(700);
   await p.evaluate(() => document.fonts.ready.then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))));
   const shot = await webp(p, dataUrl(await p.screenshot(), 'image/png'));
   const path = `${OUT}${v.file}.webp`, gold = `${GOLD}${v.file}.webp`;
