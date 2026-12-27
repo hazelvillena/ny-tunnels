@@ -67,6 +67,7 @@ const EDGE_FRAG = `uniform sampler2D tId, tDepth, tSel; uniform vec2 texel; unif
     // post or a rail keeps its colour however thin it is; an edge between two touching faces is inked on one side only
     float a = 0.0; bool bgC = c == vec4(0.0);
     for (int k = 0; k < 3; k++) {
+      if (k == 2 && !bgC) break; // the widest pen is the paper's edge only
       float r = max(1.0, pen[k] * press);
       for (int i = 0; i < 4; i++) {
         vec2 dir = i == 0 ? vec2(1, 0) : i == 1 ? vec2(0, 1) : i == 2 ? vec2(-1, 0) : vec2(0, -1);
