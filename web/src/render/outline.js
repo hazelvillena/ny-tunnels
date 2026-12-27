@@ -163,7 +163,7 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
     return byOff.get(off);
   };
   const setId = function () { idMat.uniforms.uId.value = this.userData.sid; for (const x of idMats.values()) for (const y of x.values()) y.uniformsNeedUpdate = true; };
-  let next = 1;
+  let next = 1, cast = false; // shadows are cast on every other frame: 1/30 s late is too little to see
 
   // the selected item alone, as a white mask (one instance of an instanced row), clipped like it is on screen
   const proxy = new THREE.Mesh(undefined, selMat), IM = new THREE.Matrix4();
@@ -189,13 +189,14 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
 
   return {
     edgeMat,
+    fine: FINE, // core/pace.js lowers it on a device that can't keep up
     select(object, instance = null) { sel = object ? { object, instance } : null; },
     // draws edges for everything on `layer` straight onto the canvas
     render(scene, camera, layer = 1, pxPerFt = 2, target = new THREE.Vector3(), origin = target) {
       edgeMat.uniforms.weight.value = THREE.MathUtils.smoothstep(pxPerFt, 0.35, 1.3); // far out a track is a few pixels wide: the pen lightens so its colour stays
       edgeMat.uniforms.detail.value = THREE.MathUtils.smoothstep(pxPerFt, 0.7, 1.6);
       renderer.getDrawingBufferSize(size);
-      const fine = phone ? 1 : THREE.MathUtils.clamp(Math.sqrt(BUDGET / (size.x * size.y)), 1, FINE), dpr = renderer.getPixelRatio() * fine;
+      const fine = phone ? 1 : THREE.MathUtils.clamp(Math.sqrt(BUDGET / (size.x * size.y)), 1, this.fine), dpr = renderer.getPixelRatio() * fine;
       size.multiplyScalar(fine).round();
       if (rt.width !== size.x || rt.height !== size.y) { rt.setSize(size.x, size.y); inkRT.setSize(size.x, size.y); softRT.setSize(size.x, size.y); }
       edgeMat.uniforms.texel.value.set(1 / size.x, 1 / size.y);
@@ -213,10 +214,13 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
       renderSel(camera, dpr);
       renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera);
       // the same meshes, clipped the same way, seen from the light: a cut lets the light in
-      light.aim(camera, target); light.cam.layers.mask = camera.layers.mask;
-      for (const o of lightless) o.visible = false;
-      renderer.setRenderTarget(light.rt); renderer.clear(); renderer.render(scene, light.cam);
-      for (const o of lightless) o.visible = true; lightless.length = 0;
+      if (cast = !cast) {
+        light.aim(camera, target); light.cam.layers.mask = camera.layers.mask;
+        for (const o of lightless) o.visible = false;
+        renderer.setRenderTarget(light.rt); renderer.clear(); renderer.render(scene, light.cam);
+        for (const o of lightless) o.visible = true;
+      }
+      lightless.length = 0;
       const u = edgeMat.uniforms;
       u.toSun.value.multiplyMatrices(light.cam.projectionMatrix, light.cam.matrixWorldInverse).multiply(inv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).invert());
       u.sun.value.copy(light.dir).transformDirection(camera.matrixWorldInverse);
@@ -236,7 +240,8 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
         const auto0 = renderer.autoClear; renderer.autoClear = false; camera.layers.set(PEOPLE_LAYER); light.cam.layers.set(PEOPLE_LAYER);
         renderer.render(scene, camera);
         // and the shadow they cast (their stand-in normal faces away from the light, so none falls on themselves)
-        renderer.setRenderTarget(light.rt); renderer.render(scene, light.cam); renderer.setRenderTarget(rt); renderer.autoClear = auto0;
+        if (cast) { renderer.setRenderTarget(light.rt); renderer.render(scene, light.cam); renderer.setRenderTarget(rt); }
+        renderer.autoClear = auto0;
         for (const [o, m] of swapped) o.material = m; swapped.length = 0; people.length = 0;
       }
       scene.background = bg; camera.layers.set(0);

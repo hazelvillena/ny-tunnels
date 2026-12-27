@@ -236,30 +236,41 @@ function palette(c) {
 
 // rgba pixels for one frame: a lit left edge, the right side in navy shade, a darker line where one shape lies over
 // another, ink round the silhouette
+const PLAIN = {}; // slots that take light and shade, by name
+const MIRROR = { sw: 'se', nw: 'ne' };
+function flip(px) {
+  const a = new Uint32Array(px.buffer), out = new Uint32Array(a.length);
+  for (let i = 0; i < a.length; i++) out[i - i % W + W - 1 - i % W] = a[i];
+  return new Uint8ClampedArray(out.buffer);
+}
 export function drawFrame(c, facing, frame) {
-  const mirror = facing === 'sw' || facing === 'nw', g = body(c, mirror ? (facing === 'sw' ? 'se' : 'ne') : facing, frame);
-  const col = palette(c), out = new Uint8ClampedArray(W * H * 4), ink = hex(INK), { s, p } = g;
+  if (MIRROR[facing]) return flip(drawFrame(c, MIRROR[facing], frame));
+  const g = body(c, facing, frame), col = palette(c), out = new Uint8ClampedArray(W * H * 4), ink = hex(INK), { s, p } = g;
+  // the shape at (x, y), or 0 off the figure
+  const at = (x, y) => (x >= 0 && x < W && y >= 0 && y < H && s[y * W + x] ? p[y * W + x] : 0);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const i = y * W + x, k = s[i], n = (dx, dy) => x + dx >= 0 && x + dx < W && y + dy >= 0 && y + dy < H ? i + dy * W + dx : -1;
+    const i = y * W + x, k = s[i], over = Math.max(at(x + 1, y), at(x - 1, y), at(x, y + 1), at(x, y - 1));
     let rgb;
     if (k) {
       rgb = col[k];
-      let r = 1, l = 1; while (r < 9 && n(r, 0) >= 0 && p[n(r, 0)] === p[i] && s[n(r, 0)]) r++; while (l < 9 && n(-l, 0) >= 0 && p[n(-l, 0)] === p[i] && s[n(-l, 0)]) l++;
-      const w = r + l - 1, plain = !/^(eye|mouth|glass|reflect|blush|white|screen|paper)|F$/.test(k);
-      if (plain && w > 3 && r <= Math.max(1, Math.round(w * 0.28))) rgb = k === 'skin' ? mix(rgb, col.skinF, 0.6) : dark(rgb);
-      else if (plain && w > 4 && l === 1) rgb = light(rgb);
-      if (plain && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const q = n(a, b); return q >= 0 && s[q] && p[q] > p[i]; })) rgb = mix(col[k + 'F'] || rgb, ink, 0.25);
-    } else if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const q = n(a, b); return q >= 0 && s[q]; })) rgb = ink;
-    if (rgb) out.set([...rgb, 255], (y * W + (mirror ? W - 1 - x : x)) * 4);
+      if (PLAIN[k] ??= !/^(eye|mouth|glass|reflect|blush|white|screen|paper)|F$/.test(k)) {
+        let r = 1, l = 1; while (r < 9 && at(x + r, y) === p[i]) r++; while (l < 9 && at(x - l, y) === p[i]) l++;
+        const w = r + l - 1;
+        if (w > 3 && r <= Math.max(1, Math.round(w * 0.28))) rgb = k === 'skin' ? mix(rgb, col.skinF, 0.6) : dark(rgb);
+        else if (w > 4 && l === 1) rgb = light(rgb);
+        if (over > p[i]) rgb = mix(col[k + 'F'] || rgb, ink, 0.25);
+      }
+    } else if (over) rgb = ink;
+    if (rgb) { const o = i * 4; out[o] = rgb[0]; out[o + 1] = rgb[1]; out[o + 2] = rgb[2]; out[o + 3] = 255; }
   }
   return out;
 }
 
 // sheet: a row per look, a column per facing and frame
 export function sheet(cast) {
-  const cols = FACINGS.length * FRAMES.length, w = cols * W, h = cast.length * H, data = new Uint8ClampedArray(w * h * 4);
-  cast.forEach((c, row) => FACINGS.forEach((fa, i) => FRAMES.forEach((fr, j) => {
-    const f = drawFrame(c, fa, fr), x0 = (i * FRAMES.length + j) * W, y0 = row * H;
+  const cols = FACINGS.length * FRAMES.length, w = cols * W, h = cast.length * H, data = new Uint8ClampedArray(w * h * 4), seen = {};
+  cast.forEach((c, row) => FRAMES.forEach((fr, j) => FACINGS.forEach((fa, i) => {
+    const f = seen[fa] = MIRROR[fa] ? flip(seen[MIRROR[fa]]) : drawFrame(c, fa, fr), x0 = (i * FRAMES.length + j) * W, y0 = row * H;
     for (let y = 0; y < H; y++) data.set(f.subarray(y * W * 4, (y + 1) * W * 4), ((y0 + y) * w + x0) * 4);
   })));
   return { data, width: w, height: h, cols };

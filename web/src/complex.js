@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { T, DARK_TEXT } from './theme.js';
 import { esc } from './core/html.js';
+import { load } from './data/load.js';
 import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { createMover, WALK, RUN, STAIR } from './nav/move.js';
 import { findPath, lengthOf, byStair, onFloor } from './nav/path.js';
@@ -49,7 +50,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   const lines = specs.flatMap(x => Object.values(x.lines)).filter(l => l.stop);
   const live = createLive(lines.map(l => l.stop), lines.flatMap(l => l.routes), { onChange: liveBadge });
   let names = null;
-  fetch('./data/system.json').then(r => r.json()).then(d => { names = new Map(d.stations.map(s2 => [s2.id, s2.name])); }).catch(() => {});
+  load('system.json').then(d => { names = new Map(d.stations.map(s2 => [s2.id, s2.name])); }).catch(() => {});
   if (!noLive) live.start();
   function liveBadge() {
     const el = document.getElementById('live'); if (!el) return; // in the station panel, while it is open (ui/place.js)

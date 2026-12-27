@@ -24,6 +24,8 @@ import { createLines } from './data/lines.js';
 import { stationIndex, placesOf } from './data/find.js';
 import { createInput } from './core/input.js';
 import { DT, MAX_STEPS } from './core/loop.js';
+import { createPace } from './core/pace.js';
+import { load } from './data/load.js';
 import { buildCity, MAPPED, ROUTE_ALIAS } from './city.js';
 import { buildNetwork } from './ui/network.js';
 import { createCards } from './ui/cards.js';
@@ -52,6 +54,7 @@ const halftone = createHalftone(renderer, { paper: T.bg });
 const outline = createOutline(renderer, { ink: T.ink, accent: T.accent, shade: T.shade });
 const labelRenderer = new CSS2DRenderer({ element: $('labels') });
 const scene = new THREE.Scene();
+scene.matrixWorldAutoUpdate = false; // once a frame (below), not once for each of its passes
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const H0 = 150000;                     // frustum height (ft) at zoom 1
 const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -1e6, 1e6);
@@ -62,7 +65,7 @@ const CITY_DIR = new THREE.Vector3(0.9, 1.25, 1.1).normalize();
 function setCamera(target, dir, sp) { rig.view(target, dir, sp, false); }
 
 // ---------- data ----------
-const [data, registry] = await Promise.all(['./data/system.json', './data/complexes/index.json'].map(u => fetch(u).then(r => r.json())));
+const [data, registry] = await Promise.all(['system.json', 'complexes/index.json'].map(load));
 for (const c of registry.complexes) for (const st of c.stops) MAPPED[st] = c.id;
 const city = buildCity(data);
 scene.add(city.root);
@@ -91,7 +94,7 @@ const draw = c => createComplex(`./data/complexes/${c.file}`, { hub: !PLATE && c
 
 // put a drawn complex on the board: every control acts on it from here on
 function mount(c, next) {
-  const old = fx; here = c; fx = next;
+  const old = fx; here = c; fx = next; pace.fresh();
   old?.dispose(); if (stationPin) { scene.remove(stationPin.obj); stationPin.card.remove(); }
   document.querySelectorAll('[data-mode=station]').forEach(b => { b.textContent = c.short; });
   stationPin = createStationPin(); fx.near = near.spot && [near.spot.x, near.spot.y];
@@ -156,7 +159,14 @@ function createStationPin() {
 }
 
 // ---------- layout + HUD ----------
+// how sharp each level of the pace (core/pace.js) is: px drawn per css px, and the ink's finer grid over that
+const SHARP = [[2, 2], [2, 1], [1.5, 1], [1.25, 1]].filter(([px, fine], i) => !i || px < devicePixelRatio || fine < 2 && px === 2 && !matchMedia('(pointer:coarse)').matches);
+const pace = createPace({ steps: SHARP.length, apply(i) { renderer.setPixelRatio(Math.min(devicePixelRatio, SHARP[i][0])); outline.fine = SHARP[i][1]; stale = true; } });
+const covered = () => $('lib').open || $('net').open; // a full page lies over the drawing: it waits
+const everyFrame = /debug/.test(location.search) && !/pace/.test(location.search); // pictures taken for checks are always the full drawing
+let stale = true; // the canvas was just resized, which clears it: draw now, whatever the pace says
 function resize() {
+  stale = true;
   const w = stage.clientWidth, h = stage.clientHeight, a = w / h;
   renderer.setSize(w, h); labelRenderer.setSize(w, h);
   const s = a < 1 ? H0 / a : H0;
@@ -396,11 +406,16 @@ $('help-x').addEventListener('click', () => { $('help').hidden = true; });
 onKey('back', () => { place.close(); chrome.closeMenu(); ui.close(); cards.hide(); $('help').hidden = true; }); // open modals close themselves on Esc
 
 // ---------- frame loop ----------
-let last = performance.now(), acc = 0, lostAt = 0;
+let last = performance.now(), moved = last, acc = 0, lostAt = 0;
 function frame(now) {
+  requestAnimationFrame(frame);
+  const step = Math.min(0.1, (now - moved) / 1000); moved = now;
+  if (mode === 'station' && fx.view !== 'walk') { const k = input.intent(); if (k.x || k.y) rig.cc.truck(k.x * span() * step * (k.run ? 1.2 : 0.6), -k.y * span() * step * (k.run ? 1.2 : 0.6), false); }
+  const moving = rig.update(step) || mode === 'ride' || input.active();
+  const due = pace.due(now, moving);
+  if (!everyFrame && !stale && (covered() || !due)) return;
+  stale = false;
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
-  if (mode === 'station' && fx.view !== 'walk') { const k = input.intent(); if (k.x || k.y) rig.cc.truck(k.x * span() * dt * (k.run ? 1.2 : 0.6), -k.y * span() * dt * (k.run ? 1.2 : 0.6), false); }
-  rig.update(dt);
   const sp = span();
   const ex = exagFor(sp);
   city.exag.scale.y = ex;
@@ -429,12 +444,12 @@ function frame(now) {
   if (chunk.visible) { inkLOD(stage.clientHeight / sp, fx.view); updatePeople(camera, stage.clientHeight / sp, renderer.getPixelRatio()); }
   stepBubbles(); ride.step(dt);
   updateHud();
+  scene.updateMatrixWorld();
   halftone.render(scene, camera, mode === 'station' && chunk.visible, chunk.position, stage.clientHeight / sp);
   if (chunk.visible) outline.render(scene, camera, 1, stage.clientHeight / sp, rig.target(), chunk.position);
   labelRenderer.render(scene, camera);
   if (mode === 'station') ui.follow();
   for (const b of bubbles) b.o.element.style.zIndex = BUBBLE_Z; // the label renderer depth-sorts; speech always on top
-  requestAnimationFrame(frame);
 }
 if (import.meta.env.DEV || location.search.includes('debug')) window.__nyt = { rig, scene, camera, halftone, setSpan: sp => rig.cc.zoomTo(H0 / sp, false), open: openComplex };
 mount(here, await draw(here));
