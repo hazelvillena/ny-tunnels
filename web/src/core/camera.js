@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import CameraControls from 'camera-controls';
 
 CameraControls.install({ THREE });
-const A = CameraControls.ACTION;
+const A = CameraControls.ACTION, SUNK = 400; // ft the target may leave the street by
 
 export function createRig(camera, dom, H0) {
   const cc = new CameraControls(camera, dom);
@@ -13,8 +13,10 @@ export function createRig(camera, dom, H0) {
   // zoom steps build on the zoom being headed to, not the one on screen mid-animation, so quick wheel ticks,
   // pinches and button taps all count (camera-controls used the animated value and dropped most of a pinch)
   cc._zoomInternal = (delta, x, y, instant = false) => {
-    const last = cc._zoomEnd, zoom = THREE.MathUtils.clamp(last * Math.pow(0.95, delta * cc.dollySpeed), cc.minZoom, cc.maxZoom);
+    const last = cc._zoomEnd, zoom = held(last * Math.pow(0.95, delta * cc.dollySpeed));
     flight = null;
+    // what is left of earlier steps happens about this point too, so the whole way there is planned from here
+    if (zoom > last && zoom > camera.zoom && rigRef.steer) [x, y] = rigRef.steer(zoom / camera.zoom, x, y, headed());
     cc.zoomTo(zoom, !instant);
     if (cc.dollyToCursor) { cc._changedZoom += zoom - last; cc._dollyControlCoord.set(x, y); }
   };
@@ -40,6 +42,13 @@ export function createRig(camera, dom, H0) {
   const lift = e => { touches.delete(e.pointerId); pinchD = touches.size === 2 ? spread().d : 0; };
   dom.addEventListener('pointerup', lift); dom.addEventListener('pointercancel', lift);
   let rigRef = null;
+  // the zoom a step may reach; already closer than `closest` (a flight out of a station), it can only go out
+  const held = z => THREE.MathUtils.clamp(z, cc.minZoom, Math.max(cc._zoomEnd, Math.min(cc.maxZoom, H0 / rigRef.closest)));
+  // the camera without the lag of a pan or a turn: zoom steps are planned from it
+  const ahead = camera.clone();
+  function headed() {
+    ahead.copy(camera); cc.getPosition(ahead.position, true); ahead.lookAt(cc.getTarget(T, true)); ahead.updateMatrixWorld(); ahead.updateProjectionMatrix(); return ahead;
+  }
   const T = new THREE.Vector3(), P = new THREE.Vector3();
   const dist = sp => THREE.MathUtils.clamp(sp * 2, 1500, 300000);
   // Long moves fly like a map: zoom out, pan, zoom in along van Wijk and Nuij's optimal path
@@ -64,7 +73,11 @@ export function createRig(camera, dom, H0) {
 
   return rigRef = {
     cc,
+    closest: 30, // ft of view height the hand can zoom in to
+    steer: null, // (factor, x, y, camera) => the screen point to zoom about, so a zoom never ends on blank paper (nav/steer.js)
     target: () => cc.getTarget(T, true).clone(),
+    // what the middle of the screen shows at height y (Section, which looks level, has none: its target)
+    over(y = 0) { const t = this.target(), d = this.dir(); return d.y > 0.1 ? t.addScaledVector(d, (y - t.y) / d.y) : t; },
     span: () => H0 / camera.zoom,
     dir: () => cc.getPosition(P, true).sub(cc.getTarget(T, true)).normalize(),
     // look at target from direction dir with `span` feet of view height
@@ -103,7 +116,7 @@ export function createRig(camera, dom, H0) {
     },
     moveBy(v) { const t = cc.getTarget(T, false); cc.moveTo(t.x + v.x, t.y + v.y, t.z + v.z, false); },
     rotate90(sgn) { flight = null; return cc.rotate(sgn * Math.PI / 2, 0, true); },
-    zoomBy(f) { flight = null; return cc.zoomTo(THREE.MathUtils.clamp(cc._zoomEnd * f, cc.minZoom, cc.maxZoom), true); },
+    zoomBy(f) { flight = null; return cc.zoomTo(held(cc._zoomEnd * f), true); },
     // zoom by f keeping the point at screen ndc (x, y) still
     zoomAt(f, x, y, instant = false) { cc._zoomInternal(Math.log(f) / (Math.log(0.95) * cc.dollySpeed), x, y, instant); },
     update(dt) {
@@ -115,6 +128,11 @@ export function createRig(camera, dom, H0) {
         if (f.t >= 1) { flight = null; f.done(); }
       }
       const changed = cc.update(dt);
+      // Zooming and panning slide the target in the picture's plane, so far across the city it ends miles under the ground
+      // and the ground falls outside near and far: a white screen. Bring it back along the line of sight, which an
+      // orthographic picture can't show.
+      const d = cc.getPosition(P, false).sub(cc.getTarget(T, false)).normalize();
+      if (Math.abs(cc._target.y) > SUNK && d.y > 0.1) { const k = cc._target.y / d.y; cc._target.addScaledVector(d, -k); cc._targetEnd.addScaledVector(d, -k); cc._needsUpdate = true; cc.update(0); }
       // Ortho: distance doesn't change the picture, so we never move the camera to chase zoom (that fought
       // the smoothing and jittered). Near/far bracket the whole scene around the target: at least 8,000 ft,
       // so a complex never gets clipped when you zoom close.

@@ -7,6 +7,7 @@
    "file": "fulton.json",
    "anchor_stop": "418",
    "built": "Dec 27, 2026",
+   "riders": 36716380,
    "stops": [
     "418",
     "R25",
@@ -27,6 +28,7 @@
    "anchor_stop": "R43",
    "built": "Dec 27, 2026",
    "template": "side",
+   "riders": 1161148,
    "stops": [
     "R43"
    ]
@@ -39,6 +41,7 @@
    "anchor_stop": "A57",
    "built": "Dec 27, 2026",
    "template": "island",
+   "riders": 979924,
    "stops": [
     "A57"
    ]
@@ -51,6 +54,7 @@
    "anchor_stop": "249",
    "built": "Dec 27, 2026",
    "template": "stacked",
+   "riders": 967997,
    "stops": [
     "249"
    ]
@@ -63,6 +67,7 @@
    "anchor_stop": "J30",
    "built": "Dec 27, 2026",
    "template": "side, elevated",
+   "riders": 962558,
    "stops": [
     "J30"
    ]
@@ -75,6 +80,7 @@
    "anchor_stop": "L08",
    "built": "Dec 27, 2026",
    "template": "island",
+   "riders": 9344859,
    "stops": [
     "L08"
    ]
@@ -87,6 +93,7 @@
    "anchor_stop": "123",
    "built": "Dec 27, 2026",
    "template": "express",
+   "riders": 9163643,
    "stops": [
     "123"
    ]
@@ -99,6 +106,7 @@
    "anchor_stop": "R14",
    "built": "Dec 27, 2026",
    "template": "express",
+   "riders": 8332516,
    "stops": [
     "R14"
    ]
@@ -111,6 +119,7 @@
    "anchor_stop": "120",
    "built": "Dec 27, 2026",
    "template": "express",
+   "riders": 8250494,
    "stops": [
     "120"
    ]
@@ -123,6 +132,7 @@
    "anchor_stop": "R15",
    "built": "Dec 27, 2026",
    "template": "side",
+   "riders": 7238830,
    "stops": [
     "R15"
    ]
@@ -135,6 +145,7 @@
    "anchor_stop": "L06",
    "built": "Dec 27, 2026",
    "template": "side",
+   "riders": 6861777,
    "stops": [
     "L06"
    ]
@@ -147,6 +158,7 @@
    "anchor_stop": "627",
    "built": "Dec 27, 2026",
    "template": "side",
+   "riders": 6450643,
    "stops": [
     "627"
    ]
@@ -159,6 +171,7 @@
    "anchor_stop": "632",
    "built": "Dec 27, 2026",
    "template": "side",
+   "riders": 6299061,
    "stops": [
     "632"
    ]
@@ -171,6 +184,7 @@
    "anchor_stop": "126",
    "built": "Dec 27, 2026",
    "template": "side",
+   "riders": 6157630,
    "stops": [
     "126"
    ]
@@ -183,6 +197,7 @@
    "anchor_stop": "G08",
    "built": "Dec 27, 2026",
    "template": "express",
+   "riders": 6143430,
    "stops": [
     "G08"
    ]
@@ -195,6 +210,7 @@
    "anchor_stop": "634",
    "built": "Dec 27, 2026",
    "template": "side",
+   "riders": 5797889,
    "stops": [
     "634"
    ]
@@ -207,6 +223,7 @@
    "anchor_stop": "D22",
    "built": "Dec 27, 2026",
    "template": "side",
+   "riders": 5749176,
    "stops": [
     "D22"
    ]
@@ -219,6 +236,7 @@
    "anchor_stop": "R30",
    "built": "Dec 27, 2026",
    "template": "express",
+   "riders": 5453719,
    "stops": [
     "R30"
    ]
@@ -231,6 +249,7 @@
    "anchor_stop": "628",
    "built": "Dec 27, 2026",
    "template": "side",
+   "riders": 5283611,
    "stops": [
     "628"
    ]
@@ -243,6 +262,7 @@
    "anchor_stop": "621",
    "built": "Dec 27, 2026",
    "template": "stacked",
+   "riders": 5182019,
    "stops": [
     "621"
    ]
@@ -255,6 +275,7 @@
    "anchor_stop": "250",
    "built": "Dec 27, 2026",
    "template": "stacked",
+   "riders": 5017661,
    "stops": [
     "250"
    ]
@@ -267,6 +288,7 @@
    "anchor_stop": "A30",
    "built": "Dec 27, 2026",
    "template": "side",
+   "riders": 4970363,
    "stops": [
     "A30"
    ]
@@ -279,6 +301,7 @@
    "anchor_stop": "124",
    "built": "Dec 27, 2026",
    "template": "side",
+   "riders": 4925860,
    "stops": [
     "124"
    ]
@@ -291,6 +314,7 @@
    "anchor_stop": "R19",
    "built": "Dec 27, 2026",
    "template": "side",
+   "riders": 4686801,
    "stops": [
     "R19"
    ]
@@ -303,6 +327,7 @@
    "anchor_stop": "633",
    "built": "Dec 27, 2026",
    "template": "side",
+   "riders": 4593011,
    "stops": [
     "633"
    ]
@@ -319,6 +344,7 @@
     "id": "times-sq-42-st",
     "name": "Times Sq-42 St"
    },
+   "riders": 45136247,
    "stops": [
     "902"
    ]
@@ -335,6 +361,7 @@
     "id": "times-sq-42-st",
     "name": "Times Sq-42 St"
    },
+   "riders": 45136247,
    "stops": [
     "R16"
    ]
@@ -351,6 +378,7 @@
     "id": "times-sq-42-st",
     "name": "Times Sq-42 St"
    },
+   "riders": 45136247,
    "stops": [
     "127"
    ]
@@ -367,6 +395,7 @@
     "id": "times-sq-42-st",
     "name": "Times Sq-42 St"
    },
+   "riders": 45136247,
    "stops": [
     "A27"
    ]
@@ -383,6 +412,7 @@
     "id": "times-sq-42-st",
     "name": "Times Sq-42 St"
    },
+   "riders": 45136247,
    "stops": [
     "725"
    ]
@@ -399,6 +429,7 @@
     "id": "grand-central-42-st",
     "name": "Grand Central-42 St"
    },
+   "riders": 34670919,
    "stops": [
     "901"
    ]
@@ -415,6 +446,7 @@
     "id": "grand-central-42-st",
     "name": "Grand Central-42 St"
    },
+   "riders": 34670919,
    "stops": [
     "631"
    ]
@@ -431,6 +463,7 @@
     "id": "grand-central-42-st",
     "name": "Grand Central-42 St"
    },
+   "riders": 34670919,
    "stops": [
     "723"
    ]
@@ -447,6 +480,7 @@
     "id": "34-st-herald-sq",
     "name": "34 St-Herald Sq"
    },
+   "riders": 24921633,
    "stops": [
     "R17"
    ]
@@ -463,6 +497,7 @@
     "id": "34-st-herald-sq",
     "name": "34 St-Herald Sq"
    },
+   "riders": 24921633,
    "stops": [
     "D17"
    ]
@@ -479,6 +514,7 @@
     "id": "14-st-union-sq",
     "name": "14 St-Union Sq"
    },
+   "riders": 22982274,
    "stops": [
     "635"
    ]
@@ -495,6 +531,7 @@
     "id": "14-st-union-sq",
     "name": "14 St-Union Sq"
    },
+   "riders": 22982274,
    "stops": [
     "R20"
    ]
@@ -511,6 +548,7 @@
     "id": "14-st-union-sq",
     "name": "14 St-Union Sq"
    },
+   "riders": 22982274,
    "stops": [
     "L03"
    ]
@@ -523,6 +561,7 @@
    "anchor_stop": "A28",
    "built": "Dec 27, 2026",
    "template": "local-express",
+   "riders": 19891577,
    "stops": [
     "A28"
    ]
@@ -535,6 +574,7 @@
    "anchor_stop": "128",
    "built": "Dec 27, 2026",
    "template": "local-express",
+   "riders": 16896133,
    "stops": [
     "128"
    ]
@@ -551,6 +591,7 @@
     "id": "59-st-columbus-circle",
     "name": "59 St-Columbus Circle"
    },
+   "riders": 16273277,
    "stops": [
     "125"
    ]
@@ -567,6 +608,7 @@
     "id": "59-st-columbus-circle",
     "name": "59 St-Columbus Circle"
    },
+   "riders": 16273277,
    "stops": [
     "A24"
    ]
@@ -583,6 +625,7 @@
     "id": "jackson-hts-roosevelt-av-74-st",
     "name": "Jackson Hts-Roosevelt Av/74 St"
    },
+   "riders": 13958822,
    "stops": [
     "710"
    ]
@@ -599,6 +642,7 @@
     "id": "jackson-hts-roosevelt-av-74-st",
     "name": "Jackson Hts-Roosevelt Av/74 St"
    },
+   "riders": 13958822,
    "stops": [
     "G14"
    ]
@@ -611,6 +655,7 @@
    "anchor_stop": "701",
    "built": "Dec 27, 2026",
    "template": "express",
+   "riders": 13918538,
    "stops": [
     "701"
    ]
@@ -627,6 +672,7 @@
     "id": "lexington-av-51-53-sts",
     "name": "Lexington Av/51-53 Sts"
    },
+   "riders": 13625190,
    "stops": [
     "630"
    ]
@@ -643,6 +689,7 @@
     "id": "lexington-av-51-53-sts",
     "name": "Lexington Av/51-53 Sts"
    },
+   "riders": 13625190,
    "stops": [
     "F11"
    ]
@@ -655,6 +702,7 @@
    "anchor_stop": "D15",
    "built": "Dec 27, 2026",
    "template": "express",
+   "riders": 13141514,
    "stops": [
     "D15"
    ]
@@ -671,6 +719,7 @@
     "id": "42-st-bryant-pk-5-av",
     "name": "42 St-Bryant Pk/5 Av"
    },
+   "riders": 12636396,
    "stops": [
     "724"
    ]
@@ -687,6 +736,7 @@
     "id": "42-st-bryant-pk-5-av",
     "name": "42 St-Bryant Pk/5 Av"
    },
+   "riders": 12636396,
    "stops": [
     "D16"
    ]
@@ -703,6 +753,7 @@
     "id": "w-4-st-wash-sq",
     "name": "W 4 St-Wash Sq"
    },
+   "riders": 11931444,
    "stops": [
     "A32"
    ]
@@ -719,6 +770,7 @@
     "id": "w-4-st-wash-sq",
     "name": "W 4 St-Wash Sq"
    },
+   "riders": 11931444,
    "stops": [
     "D20"
    ]
@@ -735,6 +787,7 @@
     "id": "14-st-8-av",
     "name": "14 St/8 Av"
    },
+   "riders": 11605019,
    "stops": [
     "L01"
    ]
@@ -751,6 +804,7 @@
     "id": "14-st-8-av",
     "name": "14 St/8 Av"
    },
+   "riders": 11605019,
    "stops": [
     "A31"
    ]
@@ -767,6 +821,7 @@
     "id": "canal-st",
     "name": "Canal St"
    },
+   "riders": 11572779,
    "stops": [
     "R23"
    ]
@@ -783,6 +838,7 @@
     "id": "canal-st",
     "name": "Canal St"
    },
+   "riders": 11572779,
    "stops": [
     "639"
    ]
@@ -799,6 +855,7 @@
     "id": "canal-st",
     "name": "Canal St"
    },
+   "riders": 11572779,
    "stops": [
     "M20"
    ]
@@ -815,6 +872,7 @@
     "id": "canal-st",
     "name": "Canal St"
    },
+   "riders": 11572779,
    "stops": [
     "Q01"
    ]
@@ -831,6 +889,7 @@
     "id": "14-st-6-av",
     "name": "14 St/6 Av"
    },
+   "riders": 11307903,
    "stops": [
     "132"
    ]
@@ -847,6 +906,7 @@
     "id": "14-st-6-av",
     "name": "14 St/6 Av"
    },
+   "riders": 11307903,
    "stops": [
     "L02"
    ]
@@ -863,6 +923,7 @@
     "id": "14-st-6-av",
     "name": "14 St/6 Av"
    },
+   "riders": 11307903,
    "stops": [
     "D19"
    ]
@@ -879,6 +940,7 @@
     "id": "lexington-av-59-st",
     "name": "Lexington Av/59 St"
    },
+   "riders": 11067035,
    "stops": [
     "629"
    ]
@@ -895,6 +957,7 @@
     "id": "lexington-av-59-st",
     "name": "Lexington Av/59 St"
    },
+   "riders": 11067035,
    "stops": [
     "R11"
    ]
@@ -911,6 +974,7 @@
     "id": "atlantic-av-barclays-ctr",
     "name": "Atlantic Av-Barclays Ctr"
    },
+   "riders": 10507655,
    "stops": [
     "235"
    ]
@@ -927,6 +991,7 @@
     "id": "atlantic-av-barclays-ctr",
     "name": "Atlantic Av-Barclays Ctr"
    },
+   "riders": 10507655,
    "stops": [
     "R31"
    ]
@@ -943,6 +1008,7 @@
     "id": "atlantic-av-barclays-ctr",
     "name": "Atlantic Av-Barclays Ctr"
    },
+   "riders": 10507655,
    "stops": [
     "D24"
    ]
@@ -959,6 +1025,7 @@
     "id": "broadway-lafayette-st-bleecker-st",
     "name": "Broadway-Lafayette St/Bleecker St"
    },
+   "riders": 10446633,
    "stops": [
     "637"
    ]
@@ -975,6 +1042,7 @@
     "id": "broadway-lafayette-st-bleecker-st",
     "name": "Broadway-Lafayette St/Bleecker St"
    },
+   "riders": 10446633,
    "stops": [
     "D21"
    ]
@@ -987,6 +1055,7 @@
    "anchor_stop": "626",
    "built": "Dec 27, 2026",
    "template": "stacked-side",
+   "riders": 10022766,
    "stops": [
     "626"
    ]
@@ -1003,6 +1072,7 @@
     "id": "jay-st-metrotech",
     "name": "Jay St-MetroTech"
    },
+   "riders": 8006380,
    "stops": [
     "R29"
    ]
@@ -1019,6 +1089,7 @@
     "id": "jay-st-metrotech",
     "name": "Jay St-MetroTech"
    },
+   "riders": 8006380,
    "stops": [
     "A41"
    ]
@@ -1035,6 +1106,7 @@
     "id": "delancey-st-essex-st",
     "name": "Delancey St-Essex St"
    },
+   "riders": 7733947,
    "stops": [
     "M18"
    ]
@@ -1051,6 +1123,7 @@
     "id": "delancey-st-essex-st",
     "name": "Delancey St-Essex St"
    },
+   "riders": 7733947,
    "stops": [
     "F15"
    ]
@@ -1063,6 +1136,7 @@
    "anchor_stop": "G06",
    "built": "Dec 27, 2026",
    "template": "stacked",
+   "riders": 6951245,
    "stops": [
     "G06"
    ]
@@ -1075,6 +1149,7 @@
    "anchor_stop": "Q03",
    "built": "Dec 27, 2026",
    "template": "island",
+   "riders": 6922124,
    "stops": [
     "Q03"
    ]
@@ -1087,6 +1162,7 @@
    "anchor_stop": "A15",
    "built": "Dec 27, 2026",
    "template": "express",
+   "riders": 6109385,
    "stops": [
     "A15"
    ]
@@ -1099,6 +1175,7 @@
    "anchor_stop": "G05",
    "built": "Dec 27, 2026",
    "template": "stacked",
+   "riders": 6012436,
    "stops": [
     "G05"
    ]
@@ -1111,6 +1188,7 @@
    "anchor_stop": "Q04",
    "built": "Dec 27, 2026",
    "template": "island",
+   "riders": 5982981,
    "stops": [
     "Q04"
    ]
@@ -1123,6 +1201,7 @@
    "anchor_stop": "707",
    "built": "Dec 27, 2026",
    "template": "express, elevated",
+   "riders": 5980355,
    "stops": [
     "707"
    ]
@@ -1135,6 +1214,7 @@
    "anchor_stop": "F06",
    "built": "Dec 27, 2026",
    "template": "express",
+   "riders": 4920439,
    "stops": [
     "F06"
    ]
@@ -1147,6 +1227,7 @@
    "anchor_stop": "420",
    "built": "Dec 27, 2026",
    "template": "island-side",
+   "riders": 4795529,
    "stops": [
     "420"
    ]
@@ -1159,6 +1240,7 @@
    "anchor_stop": "706",
    "built": "Dec 27, 2026",
    "template": "side, elevated",
+   "riders": 4515657,
    "stops": [
     "706"
    ]
@@ -1171,6 +1253,7 @@
    "anchor_stop": "F14",
    "built": "Dec 27, 2026",
    "template": "express",
+   "riders": 4512234,
    "stops": [
     "F14"
    ]
@@ -1183,6 +1266,7 @@
    "anchor_stop": "721",
    "built": "Dec 27, 2026",
    "template": "side",
+   "riders": 4410756,
    "stops": [
     "721"
    ]
@@ -1195,6 +1279,7 @@
    "anchor_stop": "D14",
    "built": "Dec 27, 2026",
    "template": "stacked",
+   "riders": 4338839,
    "stops": [
     "D14"
    ]
@@ -1207,6 +1292,7 @@
    "anchor_stop": "G11",
    "built": "Dec 27, 2026",
    "template": "side",
+   "riders": 4306797,
    "stops": [
     "G11"
    ]
@@ -1219,6 +1305,7 @@
    "anchor_stop": "A46",
    "built": "Dec 27, 2026",
    "template": "stacked-side",
+   "riders": 4199356,
    "stops": [
     "A46"
    ]
@@ -1231,6 +1318,7 @@
    "anchor_stop": "G12",
    "built": "Dec 27, 2026",
    "template": "side",
+   "riders": 4197527,
    "stops": [
     "G12"
    ]
@@ -1243,6 +1331,7 @@
    "anchor_stop": "230",
    "built": "Dec 27, 2026",
    "template": "island",
+   "riders": 4190081,
    "stops": [
     "230"
    ]
@@ -1255,6 +1344,7 @@
    "anchor_stop": "A34",
    "built": "Dec 27, 2026",
    "template": "express",
+   "riders": 4176516,
    "stops": [
     "A34"
    ]
@@ -1267,6 +1357,7 @@
    "anchor_stop": "R21",
    "built": "Dec 27, 2026",
    "template": "side",
+   "riders": 4100476,
    "stops": [
     "R21"
    ]
@@ -1279,6 +1370,7 @@
    "anchor_stop": "Q05",
    "built": "Dec 27, 2026",
    "template": "island",
+   "riders": 4087784,
    "stops": [
     "Q05"
    ]
@@ -1291,6 +1383,7 @@
    "anchor_stop": "D35",
    "built": "Dec 27, 2026",
    "template": "express",
+   "riders": 4083619,
    "stops": [
     "D35"
    ]
@@ -1303,6 +1396,7 @@
    "anchor_stop": "121",
    "built": "Dec 27, 2026",
    "template": "side",
+   "riders": 4081572,
    "stops": [
     "121"
    ]
@@ -1315,6 +1409,7 @@
    "anchor_stop": "708",
    "built": "Dec 27, 2026",
    "template": "side, elevated",
+   "riders": 4070329,
    "stops": [
     "708"
    ]
@@ -1327,6 +1422,7 @@
    "anchor_stop": "F12",
    "built": "Dec 27, 2026",
    "template": "stacked",
+   "riders": 4028180,
    "stops": [
     "F12"
    ]
@@ -1339,6 +1435,7 @@
    "anchor_stop": "F18",
    "built": "Dec 27, 2026",
    "template": "island",
+   "riders": 3942755,
    "stops": [
     "F18"
    ]
@@ -1351,6 +1448,7 @@
    "anchor_stop": "712",
    "built": "Dec 27, 2026",
    "template": "express, elevated",
+   "riders": 3885870,
    "stops": [
     "712"
    ]
@@ -1363,6 +1461,7 @@
    "anchor_stop": "247",
    "built": "Dec 27, 2026",
    "template": "side",
+   "riders": 3885517,
    "stops": [
     "247"
    ]
@@ -1375,6 +1474,7 @@
    "anchor_stop": "137",
    "built": "Dec 27, 2026",
    "template": "express",
+   "riders": 3856925,
    "stops": [
     "137"
    ]
@@ -1387,6 +1487,7 @@
    "anchor_stop": "A33",
    "built": "Dec 27, 2026",
    "template": "side",
+   "riders": 3851254,
    "stops": [
     "A33"
    ]
@@ -1399,6 +1500,7 @@
    "anchor_stop": "625",
    "built": "Dec 27, 2026",
    "template": "side",
+   "riders": 3829827,
    "stops": [
     "625"
    ]
@@ -1411,6 +1513,7 @@
    "anchor_stop": "636",
    "built": "Dec 27, 2026",
    "template": "side",
+   "riders": 3827368,
    "stops": [
     "636"
    ]
@@ -1423,6 +1526,7 @@
    "anchor_stop": "B08",
    "built": "Dec 27, 2026",
    "template": "stacked",
+   "riders": 3795651,
    "stops": [
     "B08"
    ]
@@ -1435,6 +1539,7 @@
    "anchor_stop": "221",
    "built": "Dec 27, 2026",
    "template": "side",
+   "riders": 3755754,
    "stops": [
     "221"
    ]
@@ -1447,6 +1552,7 @@
    "anchor_stop": "F01",
    "built": "Dec 27, 2026",
    "template": "express",
+   "riders": 3754789,
    "stops": [
     "F01"
    ]
@@ -1459,6 +1565,7 @@
    "anchor_stop": "R36",
    "built": "Dec 27, 2026",
    "template": "express",
+   "riders": 3741382,
    "stops": [
     "R36"
    ]
@@ -1471,6 +1578,7 @@
    "anchor_stop": "R22",
    "built": "Dec 27, 2026",
    "template": "side",
+   "riders": 3737691,
    "stops": [
     "R22"
    ]
@@ -1483,6 +1591,7 @@
    "anchor_stop": "F16",
    "built": "Dec 27, 2026",
    "template": "island",
+   "riders": 3725165,
    "stops": [
     "F16"
    ]
@@ -1495,6 +1604,7 @@
    "anchor_stop": "122",
    "built": "Dec 27, 2026",
    "template": "side",
+   "riders": 3684380,
    "stops": [
     "122"
    ]
@@ -1507,6 +1617,7 @@
    "anchor_stop": "R13",
    "built": "Dec 27, 2026",
    "template": "side",
+   "riders": 3631268,
    "stops": [
     "R13"
    ]
@@ -1519,6 +1630,7 @@
    "anchor_stop": "419",
    "built": "Dec 27, 2026",
    "template": "side",
+   "riders": 3616474,
    "stops": [
     "419"
    ]
@@ -1531,6 +1643,7 @@
    "anchor_stop": "705",
    "built": "Dec 27, 2026",
    "template": "side, elevated",
+   "riders": 3507443,
    "stops": [
     "705"
    ]
@@ -1543,6 +1656,7 @@
    "anchor_stop": "709",
    "built": "Dec 27, 2026",
    "template": "side, elevated",
+   "riders": 3461841,
    "stops": [
     "709"
    ]
@@ -1555,6 +1669,7 @@
    "anchor_stop": "134",
    "built": "Dec 27, 2026",
    "template": "side",
+   "riders": 3376374,
    "stops": [
     "134"
    ]

@@ -246,6 +246,7 @@ def build(cid, system_path, out_path):
     entry = {"id": spec["id"], "name": spec["name"], "short": lay.get("view", {}).get("short", spec["name"]),
              "file": os.path.basename(out_path), "anchor_stop": lay["anchor_stop"], "built": spec["built"],
              **{k: lay[k] for k in ("template", "hub") if k in lay},
+             **({"riders": spec["people"]["riders_12mo"]} if spec["people"] else {}),  # the map's peeks: busiest first
              "stops": [s["stop"] for s in spec["stops"].values()]}
     ix["complexes"] = register(ix["complexes"], entry)
     json.dump(ix, open(ix_path, "w"), indent=1)

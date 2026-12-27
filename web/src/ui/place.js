@@ -1,22 +1,21 @@
 // The station panel: one press on the station's name for its next trains, next stops and exits. On the map it tells
 // what the city drawing holds. A panel under the name on a desktop, a sheet you can flick away on a phone.
 import { esc } from '../core/html.js';
-import { DARK_TEXT } from '../theme.js';
+import { bullet, board } from './facts.js';
 import { exitsOf } from '../data/exits.js';
 
 const TABS = [['trains', 'Trains'], ['stops', 'Next stops'], ['exits', 'Exits']];
-const plain = k => k.replace(/^Next (to )?/, (m, to) => to || '').replace(/^./, c => c.toUpperCase()); // "Next uptown" -> "Uptown": the tab says next
 
 export function createPlace(el, { data, colorFor, neighbours, onNext, onOpenPanel, onView, city, station }) {
   const box = el.querySelector('.in'), buttons = ['where', 'where-city'].map(id => document.getElementById(id));
   let fx = null, timer = 0, exits = [], next = [], tab = 'trains';
-  const chip = r => `<i class="${DARK_TEXT.has(r) ? 'dark' : ''}" style="background:${esc(colorFor(r))}">${esc(r)}</i>`;
+  const chip = r => bullet(r, colorFor(r));
   const facts = l => `<dl>${l.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
 
   const body = {
     trains() {
       const now = fx.departures(), many = new Set(fx.lines.map(l => l.station)).size > 1; // a complex of several stations names each
-      return `<span id="live" class="note" hidden></span><ul class="trains">${now ? now.map(({ line, rows }) => `<li><span class="bul">${line.routes.slice(0, 4).map(chip).join('')}</span><span>${many && line.station ? `<em>${esc(line.station)}</em>` : ''}${rows.map(([k, v]) => `<small>${esc(plain(k))}</small> ${esc(v)}`).join('<br>')}</span></li>`).join('')
+      return `<span id="live" class="note" hidden></span><ul class="trains">${now ? now.map(({ line, rows }) => `<li><span class="bul">${line.routes.slice(0, 4).map(chip).join('')}</span><span>${many && line.station ? `<em>${esc(line.station)}</em>` : ''}${board(rows, colorFor)}</span></li>`).join('')
         : '<li><small>Times show here when the MTA’s live feed answers.</small></li>'}</ul>`;
     },
     stops: () => `<div class="stops">${next.map(n => `<button data-next="${esc(n.stop.id)}">${n.routes.slice(0, 4).map(r => chip(r.name)).join('')}<span>${esc(n.stop.name)}</span></button>`).join('')}</div>`,
