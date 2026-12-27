@@ -74,8 +74,8 @@ const colorFor = name => (routeOf(name) || data.stations.filter(s => s.routes.in
 // every MTA track, for the tunnels on from a station (station/approach.js); a station still draws without it
 const tracks = fetch('./data/tracks.json').then(r => r.json()).then(d => d.tracks).catch(() => null);
 const lines = createLines(data), index = stationIndex(data, MAPPED, registry.complexes);
-// the complex on the drawing board: the one the hash names (#fulton), else the first in the registry
 const DRAWN = registry.complexes.map(c => c.id);
+// the complex on the drawing board: the one the hash names (#fulton), else the first in the registry
 let here = registry.complexes.find(c => c.id === location.hash.slice(1)) || registry.complexes[0], fx = null;
 const net = buildNetwork(document.getElementById('net'), data, { mapped: MAPPED, complexes: registry.complexes, colorFor, onOpen: id => { net.close(); openComplex(id); } });
 const cards = createCards($('card'), { colorFor, place: id => drawnPlaces.find(p => p.ids.some(s => MAPPED[s] === id)).id, onOpen: id => openComplex(id), onNext: visit });

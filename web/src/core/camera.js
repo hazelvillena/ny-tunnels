@@ -8,6 +8,7 @@ const A = CameraControls.ACTION, SUNK = 400; // ft the target may leave the stre
 
 export function createRig(camera, dom, H0) {
   const cc = new CameraControls(camera, dom);
+  let about = null; // the screen point (-1..1) the zoom under way holds still; null: the middle
   cc.dollyToCursor = true;
   cc.truckSpeed = 1; // what you grab stays under the pointer (the default, 2, slid the drawing at twice the drag)
   // zoom steps build on the zoom being headed to, not the one on screen mid-animation, so quick wheel ticks,
@@ -16,9 +17,9 @@ export function createRig(camera, dom, H0) {
     const last = cc._zoomEnd, zoom = held(last * Math.pow(0.95, delta * cc.dollySpeed));
     flight = null;
     // what is left of earlier steps happens about this point too, so the whole way there is planned from here
-    if (zoom > last && zoom > camera.zoom && rigRef.steer) [x, y] = rigRef.steer(zoom / camera.zoom, x, y, headed());
-    cc.zoomTo(zoom, !instant);
-    if (cc.dollyToCursor) { cc._changedZoom += zoom - last; cc._dollyControlCoord.set(x, y); }
+    // (a step past the closest it goes included: the zoom is still on its way there)
+    if (zoom >= last && zoom > camera.zoom && rigRef.steer) [x, y] = rigRef.steer(zoom / camera.zoom, x, y, headed());
+    cc.zoomTo(zoom, !instant); about = [x, y];
   };
   cc.smoothTime = 0.35; cc.draggingSmoothTime = 0.06;
   cc.minZoom = 0.6; cc.maxZoom = H0 / 30;
@@ -49,7 +50,14 @@ export function createRig(camera, dom, H0) {
   function headed() {
     ahead.copy(camera); cc.getPosition(ahead.position, true); ahead.lookAt(cc.getTarget(T, true)); ahead.updateMatrixWorld(); ahead.updateProjectionMatrix(); return ahead;
   }
-  const T = new THREE.Vector3(), P = new THREE.Vector3();
+  const T = new THREE.Vector3(), P = new THREE.Vector3(), X = new THREE.Vector3(), Y = new THREE.Vector3();
+  // hold `about` still through a zoom from z0: slide in the picture's plane, however the camera is turning meanwhile
+  // (camera-controls slid along last frame's line of sight, so a zoom during a turn threw the view miles away)
+  function slide(z0) {
+    const k = 1 / z0 - 1 / camera.zoom; if (!about || !k) return;
+    camera.updateMatrix(); camera.matrix.extractBasis(X, Y, P); X.multiplyScalar(about[0] * camera.right * k).addScaledVector(Y, about[1] * camera.top * k);
+    cc._target.add(X); cc._targetEnd.add(X); cc._needsUpdate = true; cc.update(0);
+  }
   const dist = sp => THREE.MathUtils.clamp(sp * 2, 1500, 300000);
   // Long moves fly like a map: zoom out, pan, zoom in along van Wijk and Nuij's optimal path
   // ("Smooth and efficient zooming and panning", 2003; same as d3.interpolateZoom), so you never lose your place.
@@ -85,7 +93,7 @@ export function createRig(camera, dom, H0) {
       const t0 = cc.getTarget(new THREE.Vector3(), true), sp0 = H0 / camera.zoom;
       const far = Math.hypot(target.x - t0.x, target.z - t0.z) > 1.5 * Math.max(span, sp0) || Math.abs(Math.log(span / sp0)) > 1.2;
       if (smooth && far) return this.fly(target, dir, span);
-      flight = null;
+      flight = about = null;
       cc.normalizeRotations();
       const d = dir.clone().normalize().multiplyScalar(dist(span));
       const done = cc.setLookAt(target.x + d.x, target.y + d.y, target.z + d.z, target.x, target.y, target.z, smooth);
@@ -100,7 +108,7 @@ export function createRig(camera, dom, H0) {
       const ms = THREE.MathUtils.clamp(Math.abs(path.S) * 520, 900, 2600);
       const a = sph(this.dir()), b = sph(dir);
       flight = { path, ms, t: 0, y0: t0.y, y1: target.y, th0: a.th, th1: a.th + wrap(b.th - a.th), ph0: a.ph, ph1: b.ph };
-      return new Promise(res => { flight.done = res; });
+      about = null; return new Promise(res => { flight.done = res; });
     },
     get flying() { return !!flight; },
     // frame a box from the current direction (camera-controls' fitToBox snaps the view to 90° steps, which spun it)
@@ -116,7 +124,7 @@ export function createRig(camera, dom, H0) {
     },
     moveBy(v) { const t = cc.getTarget(T, false); cc.moveTo(t.x + v.x, t.y + v.y, t.z + v.z, false); },
     rotate90(sgn) { flight = null; return cc.rotate(sgn * Math.PI / 2, 0, true); },
-    zoomBy(f) { flight = null; return cc.zoomTo(held(cc._zoomEnd * f), true); },
+    zoomBy(f) { flight = about = null; return cc.zoomTo(held(cc._zoomEnd * f), true); },
     // zoom by f keeping the point at screen ndc (x, y) still
     zoomAt(f, x, y, instant = false) { cc._zoomInternal(Math.log(f) / (Math.log(0.95) * cc.dollySpeed), x, y, instant); },
     update(dt) {
@@ -127,7 +135,7 @@ export function createRig(camera, dom, H0) {
         cc.setLookAt(x + d.x, y + d.y, z + d.z, x, y, z, false); cc.zoomTo(H0 / w, false);
         if (f.t >= 1) { flight = null; f.done(); }
       }
-      const changed = cc.update(dt);
+      const z0 = camera.zoom, changed = cc.update(dt); slide(z0);
       // Zooming and panning slide the target in the picture's plane, so far across the city it ends miles under the ground
       // and the ground falls outside near and far: a white screen. Bring it back along the line of sight, which an
       // orthographic picture can't show.
