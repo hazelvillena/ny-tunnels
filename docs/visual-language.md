@@ -31,7 +31,7 @@ A soft 45° dot screen darkens mid-tones only (`render/halftone.js`). Paper and 
 | Silhouette (~1.3 px) | Outer outline of the drawing only |
 | Ink 1.1–1.3 | Object edges |
 | Thin 0.55–0.6 | Detail: tiles, rails, steps, people |
-| Dash | Estimated geometry, levels above you. Always 5 px on, 4 px off |
+| Dash | Estimated geometry, levels above you. Fine and short on screen at any zoom: 2.4 px on, 2.2 px off, 0.6 px thick; a stair is its slope, without treads |
 | Faint | Unknown rooms |
 
 Weights scale with zoom (`inkLOD` in `station/build.js`): zoomed out, edges thin to 0.8 px and detail lines and people fade away, so the axon stays light. They return as you close in.

@@ -27,7 +27,7 @@ Stair runs follow the builder's steps (library/circulation.json). Everything the
 and says so; pipeline/test_template.py checks each template against what Wikipedia says of a real station.
 A transfer complex is drafted one stop at a time, each at its own angle (pipeline/hub.py).
 """
-import glob, json, math, os, re, sys
+import functools, glob, json, math, os, re, sys
 import library, rules
 from build_complex import frame
 
@@ -87,12 +87,16 @@ def station_fact(lid, *keys):
     return next(((k, got[str(k)]) for k in keys if str(k) in got), (keys[-1], None))
 
 
+@functools.cache
+def station_files():
+    """{open complex id: (slug, name)} of every station file."""
+    files = {f: json.load(open(f)) for f in glob.glob(os.path.join(library.ROOT, "stations", "*.json"))}
+    return {str(d["complex"]): (os.path.basename(f)[:-5], d["name"]) for f, d in files.items() if "complex" in d}
+
+
 def hub_file(open_id):
     """(slug, name) of a complex's station file, whatever its layouts are called; None without one."""
-    for f in glob.glob(os.path.join(library.ROOT, "stations", "*.json")):
-        d = json.load(open(f))
-        if str(d.get("complex")) == open_id:
-            return os.path.basename(f)[:-5], d["name"]
+    return station_files().get(open_id)
 
 
 def lie(pts):

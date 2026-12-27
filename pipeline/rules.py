@@ -5,7 +5,7 @@ Each rule returns its value with a note saying how it was reached, so the drawin
 
     python3 pipeline/rules.py            prints what the rules give for every complex
 """
-import glob, json, math, os, re, statistics
+import functools, glob, json, math, os, re, statistics
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OPEN = os.path.join(HERE, "..", "web", "public", "data", "open")
@@ -14,8 +14,9 @@ SPREAD = 3.0   # ft: landings reached two ways that disagree by more are reporte
 DEPTH = (3.0, 200.0)  # ft: a summed level outside this is a misread record, not a station
 
 
+@functools.cache
 def open_complexes():
-    """Every complex file pipeline/fetch wrote, or none before the first fetch."""
+    """Every complex file pipeline/fetch wrote, or none before the first fetch. Read once; don't change them."""
     return [json.load(open(p)) for p in sorted(glob.glob(os.path.join(OPEN, "complexes", "*.json")))]
 
 

@@ -283,24 +283,24 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     for (const [id, part] of cx.parts.rooms) {
       const r = nav.byId.get(id), st = fog.state(id), above = (!far && levelOf(r) > z + 4) || deep(levelOf(r));
       const f = above ? 0 : fogStyle(st);
-      part.setStyle({ fill: f, line: deep(levelOf(r)) ? 0.8 : above ? 0.35 : f ? (st === 'glimpsed' && !far ? 0.6 : 1) : 0.4, dashed: above || (!far && st === 'unknown') || (!!truth && part.info.cls === 'estimated'), truth });
+      part.setStyle({ fill: f, line: deep(levelOf(r)) ? 0.8 : above ? 0.55 : f ? (st === 'glimpsed' && !far ? 0.6 : 1) : 0.4, dashed: above || (!far && st === 'unknown') || (!!truth && part.info.cls === 'estimated'), truth });
     }
     for (const [, part] of cx.parts.shells) {
       const sts = part.rooms.map(fog.state);
       const st = sts.includes('known') ? 'known' : sts.includes('glimpsed') ? 'glimpsed' : 'unknown';
       const floor = Math.min(...part.rooms.map(id => levelOf(nav.byId.get(id))));
       const above = (!far && floor > z + 4) || deep(floor), f = above ? 0 : fogStyle(st);
-      part.setStyle({ fill: f, line: deep(floor) ? 0.8 : above ? 0.3 : f ? 1 : 0.4, dashed: above || (!far && st === 'unknown') || (!!truth && part.info.cls === 'estimated'), truth });
+      part.setStyle({ fill: f, line: deep(floor) ? 0.8 : above ? 0.5 : f ? 1 : 0.4, dashed: above || (!far && st === 'unknown') || (!!truth && part.info.cls === 'estimated'), truth });
     }
     const under = view === 'walk' ? z < -3 : true; // one street state: a ghost over the station
-    cx.parts.lid.setStyle({ fill: under ? 0 : 1, line: under ? 0.3 : 1, dashed: under, truth });
+    cx.parts.lid.setStyle({ fill: under ? 0 : 1, line: under ? 0.4 : 1, dashed: under, truth });
     cx.parts.entrances.setStyle({ fill: under ? 0 : 1, line: under ? 0 : 1, truth }); // markers stand on the street: they go when it does
     for (const t of cx.parts.trains) {
       const shell = [...cx.parts.shells.values()].find(p => p.id.startsWith(t.train.t.line) || p.rooms.some(id => nav.byId.get(id).line === t.train.t.line && Math.abs(levelOf(nav.byId.get(id)) - t.train.t.rail) < 8));
       t.setStyle({ fill: shell ? shell.style.fill : 1, line: shell ? shell.style.line : 1, dashed: false, truth });
     }
     // the hub's other stations: drawn like this one, without their street; walking, what lies over your head is a ghost
-    const other = (part, lvl) => { const f = (!far && lvl > z + 4) || deep(lvl) ? 0 : 1; part.setStyle({ fill: f, line: deep(lvl) ? 0.8 : f || 0.3, dashed: !f || (!!truth && part.info.cls === 'estimated'), truth }); };
+    const other = (part, lvl) => { const f = (!far && lvl > z + 4) || deep(lvl) ? 0 : 1; part.setStyle({ fill: f, line: deep(lvl) ? 0.8 : f || 0.5, dashed: !f || (!!truth && part.info.cls === 'estimated'), truth }); };
     for (const { nav: N, cx: C } of mates) {
       for (const [id, part] of C.parts.rooms) other(part, levelOf(N.byId.get(id)));
       for (const [, part] of C.parts.shells) other(part, Math.min(...part.rooms.map(id => levelOf(N.byId.get(id)))));
@@ -392,7 +392,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     const p = root.worldToLocal(hit.point.clone());
     const to = { u: p.x, v: -p.z, room: hit.object.userData.room };
     if (shift && fog.state(to.room) !== 'unknown') { teleportTo(to); return true; }
-    if (!walkTo(to)) { waves.send(p); bubble(cx.you, 'no way through', 1200); return true; }
+    if (!walkTo(to)) { waves.send(p, { on: nav.byId.get(to.room).rect }); bubble(cx.you, 'no way through', 1200); return true; }
     if (!started) { started = true; onStart(); }
     return true;
   }
@@ -410,7 +410,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   function stop() { path = null; goal?.done(); goal = null; }
   function send(to, pts, speed) {
     stop(); path = pts; pace = speed; follow = true;
-    goal = waves.send(V(to.u, to.v, nav.byId.get(to.room).z ?? nav.z(nav.byId.get(to.room), to.u, to.v)), { kind: 'go', hold: true }); goal.room = to.room;
+    goal = waves.send(V(to.u, to.v, nav.byId.get(to.room).z ?? nav.z(nav.byId.get(to.room), to.u, to.v)), { kind: 'go', hold: true, on: nav.byId.get(to.room).rect }); goal.room = to.room;
   }
   // walk there: at a walk, or as fast as it takes to be there in WALK_MAX seconds
   function walkTo(to) {
@@ -706,7 +706,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     floorAt, teleportTo,
     walkHere(room) { const r = nav.byId.get(room.id), [u, v] = midOf(r); teleportTo({ u, v, room: r.id }); },
     // a wave where you clicked, in any drawing
-    wave(at) { waves.send(at); },
+    wave(spot) { waves.send(spot.at, { on: nav.byId.get(spot.room).rect }); },
     sectionAt(room, axis) { const r = room.rect; setView('section', { axis, at: axis === 'v' ? (r[1] + r[3]) / 2 : (r[0] + r[2]) / 2, focus: axis === 'v' ? (r[0] + r[2]) / 2 : (r[1] + r[3]) / 2 }); },
     overview: { target: toWorld(VIEW.overview.u, VIEW.overview.v, VIEW.overview.z), dir: ISO.clone().applyQuaternion(root.quaternion).normalize(), span: VIEW.overview.span },
     sections: VIEW.sections,

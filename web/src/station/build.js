@@ -33,7 +33,7 @@ const shadeOf = n => n.x > 0.5 ? SHADE[0] : n.x < -0.5 ? SHADE[1] : n.y > 0.5 ? 
 const tmpC = new THREE.Color();
 
 // Level of detail for ink: as you zoom out, detail lines fade and edges thin, so the axon stays light
-// instead of piling into black. Dashes stay 5 px on screen at any zoom.
+// instead of piling into black. Dashes keep one size on screen at any zoom, short and fine: a ghost is a whisper of a pencil.
 export const PARTS = [];
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 // hover: the part under the pointer re-inks in the accent so you can see what a click will pick
@@ -50,6 +50,7 @@ export function setHot(part) {
 // below it they dither out over LOD_BAND. A train swaps whole for its map symbol (`lodMax`) at one zoom: two drawings
 // of one thing never dissolve into each other
 let PX = 2;
+const DASH = [2.4, 2.2], GHOST = 0.6; // css px: a dash and its gap; the weight of a ghost's line
 const LOD_BAND = 0.7;
 const lodFade = ({ userData: { lod, lodMax, out, car } }) => {
   if (out) return 0;
@@ -66,10 +67,11 @@ export function inkLOD(pxPerFt, view) {
   const kInk = 0.6 + 0.4 * smooth(0.4, 3, pxPerFt), thinA = smooth(0.7, 2.6, pxPerFt);
   const ftPerPx = 1 / pxPerFt;
   for (const p of PARTS) {
-    p.ink.linewidth = (p === hot ? 2 : 1.3) * kInk;
-    p.ink.visible = p === hot || p.selected || p.style.fill < 0.5 || p.style.dashed; p.thin.linewidth = 0.6 * (0.7 + 0.3 * thinA);
-    p.thin.opacity = p.style.line * thinA; p.thin.visible = thinA > 0.02;
-    for (const m of [p.ink, p.thin]) if (m.dashed) { m.dashSize = 5 * ftPerPx; m.gapSize = 4 * ftPerPx; }
+    const ghost = p.style.fill < 0.5;
+    p.ink.linewidth = p === hot ? 2 * kInk : ghost ? GHOST : 1.3 * kInk;
+    p.ink.visible = p === hot || p.selected || ghost || p.style.dashed; p.thin.linewidth = 0.6 * (0.7 + 0.3 * thinA);
+    p.thin.opacity = p.style.line * thinA; p.thin.visible = thinA > 0.02 && !ghost;
+    for (const m of [p.ink, p.thin]) if (m.dashed) { m.dashSize = DASH[0] * ftPerPx; m.gapSize = DASH[1] * ftPerPx; }
     for (const o of p.lod) {
       const f = lodFade(o);
       fadeOf(o).value = f;

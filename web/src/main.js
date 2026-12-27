@@ -306,7 +306,7 @@ renderer.domElement.addEventListener('pointerup', e => {
     if (mode === 'station' && !h?.object.userData.person && fx.click(ray, e.shiftKey)) { ui.close(); return; }
     if (mode === 'station') {
       const spot = fx.floorAt(ray);
-      if (spot) fx.wave(spot.at);
+      if (spot) fx.wave(spot);
       if (h || spot) { const d = h ? fx.describe(h.object) : fx.describe({ userData: { room: spot.room } }); d.spot = spot; fx.select(d.part, h && { object: h.object, instance: h.instanceId }); ui.open(d, anchorOf(h, spot)); } else ui.close();
       return;
     }

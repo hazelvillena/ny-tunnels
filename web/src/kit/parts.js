@@ -122,8 +122,8 @@ export function stair(r, color, { rail_h: RH, post_max, centre_rail_over }) {
   const T = 0.75, pts = [...top, [len, zLow + H - T], [plan.steps[0].a + 1, zLow - T + 0.2], [0, zLow - T]];
   const shape = new THREE.Shape(pts.map(([s, z]) => new THREE.Vector2(S(s), z)));
   const g = new THREE.ExtrudeGeometry(shape, { depth: wid, bevelEnabled: false });
-  if (axis === 'u') g.translate(u0, 0, -v1); else { g.rotateY(Math.PI / 2); g.translate(u0, 0, -v0); }
-  const pieces = [[g, color]];
+  const place = x => { if (axis === 'u') x.translate(u0, 0, -v1); else { x.rotateY(Math.PI / 2); x.translate(u0, 0, -v0); } return x; };
+  const pieces = [[place(g), color]];
   // tread height at a run position (from the low end)
   const zAt = s => zLow + treadAt(plan, H, s, len);
   // nosing line nodes per flight, landings flat, 1 ft extensions
@@ -136,6 +136,9 @@ export function stair(r, color, { rail_h: RH, post_max, centre_rail_over }) {
     if (i === plan.steps.length - 1 || plan.steps[i + 1].landing) nodes.push([st.a, zt]);
   }
   nodes.push([Math.min(len, last.b + 1), zLow + H]);
+  // its shape without the treads: what a ghost of it draws, so a flight above you is a few fine lines, not a hatch
+  const plain = [[0, zLow], ...nodes, [len, zLow + H], ...pts.slice(top.length)].filter(([s, z], i, a) => !i || Math.hypot(s - a[i - 1][0], z - a[i - 1][1]) > 0.01);
+  const body = place(new THREE.ExtrudeGeometry(new THREE.Shape(plain.map(([s, z]) => new THREE.Vector2(S(s), z))), { depth: wid, bevelEnabled: false }));
   const rails = [0.3, wid - 0.3]; if (wid > centre_rail_over) rails.push(wid / 2);
   for (const c of rails) {
     const P = (s, z) => axis === 'u' ? [u0 + S(s), v1 - c, z] : [u0 + c, v0 + S(s), z];
@@ -151,7 +154,7 @@ export function stair(r, color, { rail_h: RH, post_max, centre_rail_over }) {
       pieces.push([bar(P(s, zAt(s + 0.3)), P(s, zr), 0.045), K.handrail]);
     }
   }
-  return { mesh: solid(pieces.slice(0, 1)), rails: solid(pieces.slice(1)), body: g, plan };
+  return { mesh: solid(pieces.slice(0, 1)), rails: solid(pieces.slice(1)), body, plan };
 }
 function railZ(nodes, s) {
   for (let i = 0; i < nodes.length - 1; i++) { const [a, za] = nodes[i], [b, zb] = nodes[i + 1]; if (s <= b + 1e-6) return b - a < 1e-6 ? zb : za + (zb - za) * (s - a) / (b - a); }
