@@ -457,9 +457,9 @@ mount(here, await draw(here));
 $('loading').remove();
 resize();
 setCamera(CITY_TARGET, CITY_DIR, CITY_SPAN());
-// no address: you land in the drawing, sinking in from the whole city
-const start = (location.hash || '#station').slice(1);
-if (!localStorage.getItem('nyt-intro') && !['map', 'ride'].includes(start)) $('intro').hidden = false;
+// no address: you land on the whole city, with a peek inside its busiest stations (ui/peeks.js)
+const start = (location.hash || '#map').slice(1);
+if (!localStorage.getItem('nyt-intro') && start !== 'ride') $('intro').hidden = false;
 go(start === here.id || start === 'station' ? 'station' : ['map', 'ride'].includes(start) ? start : 'station');
 
 if (start === 'network') net.open();
