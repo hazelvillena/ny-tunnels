@@ -1,6 +1,6 @@
 # Below Ground
 
-**Every New York City subway station, drawn in 3D from public records.**
+**The entire New York City subway, cut open.**
 An inked, isometric atlas of the subway, built from public data. You can cut through it, read it, and walk it.
 
 ![The Fulton St and World Trade Center complex in axonometric](docs/img/hero.webp)
