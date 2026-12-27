@@ -53,9 +53,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .bubble{font:800 var(--t-m) var(--font-n);background:var(--surface-2);border:var(--bw) solid var(--ink);border-radius:10px;padding:2px 8px;white-space:nowrap}
 
 /* ---- layout: four corners and two centres, 16px from the edge ---- */
-#top{position:fixed;left:var(--s4);top:var(--s4);display:flex;gap:var(--s2);align-items:stretch;flex-wrap:wrap;max-width:calc(50vw - 140px)}
-#brand{display:flex;align-items:center;padding:0 10px;font:800 var(--t-l) var(--font);letter-spacing:-.01em;background:var(--accent);color:var(--accent-ink)}
-/* top right: the layers row; under it, one stack (emotes, ride, legend) docked left of the nav buttons, so none can cover another */
+#top{position:fixed;left:var(--s4);top:var(--s4);display:flex;gap:var(--s2);width:min(400px,calc(50vw - 150px))}
+#brand{display:flex;align-items:center;flex:none;padding:0 10px;font:800 var(--t-l) var(--font);letter-spacing:-.01em;border:0;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+/* top right: where to go, and the rest under More; below it one stack (menu, emotes, ride, legend) docked left of the nav buttons, so none can cover another */
 #tools{position:fixed;right:var(--s4);top:var(--s4);display:flex;flex-direction:column;gap:var(--s2);align-items:flex-end;max-width:min(380px,calc(100vw - 32px));z-index:var(--z-hud)}
 #tools > :not(:first-child){margin-right:calc(var(--hit) + var(--s3))}
 .mode-ride #tools > *{margin-right:0}
@@ -65,32 +65,24 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 #secbar{position:fixed;left:50%;top:calc(var(--s4) + var(--hit) + var(--s2));transform:translateX(-50%);z-index:var(--z-hud);align-items:center}
 #secbar span{font:600 var(--t-s) var(--font-n);padding:0 10px;color:var(--quiet)}
 body:not(.mode-station) #views,body:not(.mode-station) #secbar{display:none!important}
-#hud{position:fixed;left:var(--s4);top:calc(var(--s4) + 2 * var(--hit) + 2 * var(--s2));display:flex;flex-direction:column;gap:var(--s2);pointer-events:none}
-#where{padding:5px 9px;font:var(--t-s)/1.3 var(--font-n);max-width:min(420px,calc(100vw - 32px))}
-#where .crumb{color:var(--quiet)}#where .depth{margin-left:var(--s2);font-weight:700}#where .disc{display:block;color:var(--quiet);font-size:var(--t-xs)}
+#hud{position:fixed;left:var(--s4);top:calc(var(--s4) + var(--hit) + var(--s2));display:flex;flex-direction:column;align-items:flex-start;gap:var(--s2);pointer-events:none;z-index:var(--z-hud)}
+/* the station's name is the way into its panel (ui/place.js) */
+#where,#where-city{display:flex;align-items:center;gap:5px;white-space:nowrap;padding:5px 10px;min-height:var(--hit);font:var(--t-m)/1.3 var(--font-n);max-width:calc(50vw - 160px);text-align:left;pointer-events:auto;cursor:pointer}
+#where::after,#where-city::after{content:'Trains, stops, exits ▾';margin-left:var(--s2);color:var(--quiet);font-size:var(--t-xs);white-space:nowrap}#where-city::after{content:'About ▾'}
+:is(#where,#where-city):hover,:is(#where,#where-city)[aria-expanded=true]{background:var(--surface-2)}
+#where .crumb{color:var(--quiet);overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}#where b{overflow:hidden;text-overflow:ellipsis}#where .depth{margin-left:var(--s1);font-weight:700}#where .disc{color:var(--quiet);font-size:var(--t-xs)}
 #hub{align-self:flex-start;display:flex;flex-wrap:wrap;max-width:100%;padding:0;pointer-events:auto}#hub button{display:flex;align-items:center;border:0;border-left:1px solid var(--rule,var(--quiet));background:none;padding:0 7px;min-height:28px;cursor:pointer}#hub button:first-child{border-left:0}
 #hub i{font-style:normal}#hub button:hover,#hub button:focus-visible{background:var(--surface-2)}#hub [aria-pressed=true]{box-shadow:inset 0 -3px var(--accent)}body.touch #hub button{min-height:36px}
-#live{align-self:flex-start;padding:3px 9px;font:var(--t-xs)/1.3 var(--font-n);pointer-events:auto;display:flex;align-items:center;gap:6px}
-#live span{color:var(--quiet)}#live i{width:7px;height:7px;border-radius:50%;background:var(--quiet)}
-#live.live i{background:#00933C;animation:live-pulse 2s ease-in-out infinite}
 @keyframes live-pulse{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){#live.live i{animation:none}}
-#hint{position:fixed;left:50%;bottom:var(--s4);transform:translateX(-50%);font:var(--t-xs) var(--font-n);color:var(--quiet);text-align:center;max-width:40vw}
+#hint{position:fixed;left:50%;bottom:var(--s4);transform:translateX(-50%);font:var(--t-s) var(--font-n);color:var(--quiet);text-align:center;max-width:46vw;padding:3px 10px;background:var(--surface-a);transition:opacity .4s,visibility .4s;pointer-events:none}
+#hint.off,body:has(#intro:not([hidden])) #hint{opacity:0;visibility:hidden}
 
-/* bottom left: title block (compact) */
-#title{position:fixed;left:var(--s4);bottom:var(--s4);display:grid;grid-template-columns:1fr 1fr;max-width:min(330px,calc(100vw - 32px))}
-#title>div{padding:4px 9px;border-bottom:1px solid var(--ink)}
-#title>div:nth-child(2n):not(.name){border-right:1px solid var(--ink)}
-#title>div:nth-last-child(-n+2){border-bottom:0}
-#title .name{grid-column:1/-1;font:800 var(--t-l)/1.15 var(--font);padding:7px 9px}
-#title .name small{display:block;font:400 var(--t-xs)/1.3 var(--font);color:var(--quiet);margin-top:3px}
-#title .k{display:block;font:600 var(--t-xs) var(--font-n)}
-#title .v{font:600 var(--t-xs) var(--font-n)}
 
-/* bottom right: the key plan, then scale + north */
-#compass{position:fixed;right:var(--s4);bottom:var(--s4);display:flex;align-items:flex-end;gap:var(--s3);padding:6px 10px}
+/* bottom right: the key plan while part of the station is off screen (or a cut to drag), then scale + north, unboxed */
+#compass{position:fixed;right:var(--s4);bottom:var(--s4);display:flex;align-items:flex-end;gap:var(--s3);pointer-events:none}
 #compass svg{display:block}
 #scaletxt{font:600 var(--t-xs) var(--font-n)}
-#maps{position:fixed;right:var(--s4);bottom:84px;display:flex}
+#maps{position:fixed;right:var(--s4);bottom:76px;display:flex}body.whole #maps,body:not(.mode-station) #maps{display:none}
 #maps svg{display:block;width:200px;cursor:pointer;pointer-events:auto;touch-action:none}
 #maps .rooms rect{fill:var(--rule);stroke:var(--ink);stroke-width:.5}
 #maps .eye{fill:none;stroke:var(--ink);stroke-width:1.5}#maps .you,#maps .near{fill:var(--yellow);stroke:var(--ink);stroke-width:1.5}
@@ -118,10 +110,10 @@ body:not(.mode-station) #views,body:not(.mode-station) #secbar{display:none!impo
 body:not(.mode-station) #cut{display:none}
 
 /* find a station, near me */
-#find{position:relative;display:flex;flex-basis:100%;max-width:372px}
+#find{position:relative;display:flex;flex:1}
 #find-q{flex:1;min-width:0;height:var(--hit);padding:0 10px;border:var(--bw) solid var(--ink);border-radius:0;background:var(--surface);color:var(--ink);font:600 var(--t-m) var(--font-n)}
 #find-q::placeholder{color:var(--quiet);opacity:1}
-#near{display:flex;align-items:center;gap:6px;height:var(--hit);padding:0 10px;border:var(--bw) solid var(--ink);border-left:0;background:var(--surface);font:600 var(--t-m) var(--font-n);cursor:pointer;white-space:nowrap}
+#near{display:grid;place-items:center;width:var(--hit);height:var(--hit);padding:0;border:var(--bw) solid var(--ink);border-left:0;background:var(--surface);cursor:pointer}
 #near svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5}#near svg circle+circle{fill:currentColor}
 #near[aria-pressed=true]{background:var(--yellow)}#near.busy svg{animation:live-pulse 1s ease-in-out infinite}
 #find-list{position:absolute;left:0;right:0;top:calc(100% - var(--bw));margin:0;padding:0;list-style:none;max-height:min(420px,60dvh);overflow:auto;z-index:var(--z-tip);box-shadow:var(--shadow)}
@@ -144,10 +136,6 @@ body.touch .lab.next button{min-height:36px}
 .sname{border:0;background:none;padding:2px 4px 2px 9px;font:600 var(--t-xs)/1.1 var(--font-n);white-space:nowrap;pointer-events:auto;cursor:pointer;text-shadow:0 0 3px var(--bg),0 0 3px var(--bg),0 0 2px var(--bg)}
 .sname.drawn{font-weight:800;font-size:var(--t-s)}.sname:hover{color:var(--accent)}
 
-/* what each drawing shows */
-body[data-view=section] #title,body[data-view=walk] #title{display:none}
-/* one card at a time: the complex summary steps aside while a part's card is open */
-body:has(#detail:not([hidden])) #title{display:none}
 
 /* ---- panels ---- */
 /* the right rail belongs to the nav buttons: the detail panel and emotes dock just left of it */
@@ -195,7 +183,7 @@ body:has(#detail:not([hidden])) #title{display:none}
 #profile .read{font:600 var(--t-m) var(--font-n);display:flex;gap:14px;flex-wrap:wrap}
 #profile .read span{white-space:nowrap}
 .mode-ride #profile{display:block}
-.mode-ride #title,.mode-ride #hint{display:none!important}
+.mode-ride #hint{display:none!important}
 #drawer h2{font:800 22px/1.1 var(--font);margin:0 40px 6px 0}
 #drawer h3{font:700 var(--t-m) var(--font-n);margin:20px 0 6px;color:var(--quiet)}
 #drawer .src{border-top:1px solid var(--rule);padding:var(--s2) 0}
@@ -244,44 +232,39 @@ body:has(#detail:not([hidden])) #title{display:none}
 #coach b{font:800 var(--t-l) var(--font)}#coach p{margin:6px 0 10px}#coach .n{color:var(--quiet);font-size:var(--t-xs)}
 #coach .acts{display:flex;justify-content:space-between}
 .spot{outline:3px solid var(--accent);outline-offset:3px;position:relative;z-index:39}
-#intro{position:fixed;left:50%;bottom:calc(var(--s4) + 34px);transform:translateX(-50%);z-index:var(--z-hud);width:min(430px,calc(100vw - 32px));padding:12px 44px 12px 16px;border-top:4px solid var(--accent)}
+#intro{position:fixed;left:50%;bottom:var(--s4);transform:translateX(-50%);z-index:var(--z-hud);width:min(430px,calc(100vw - 32px));padding:12px 44px 12px 16px;border-top:4px solid var(--accent)}body:not(.mode-station) #intro{display:none}
 #intro h1{font:800 var(--t-xl)/1.1 var(--font);margin:0 0 4px}#intro p{margin:0;color:var(--quiet);font:var(--t-m)/1.4 var(--font-n)}
 #toast{max-width:calc(100vw - 32px)}
 
-/* ---- small screens ---- */
-@media(max-width:1200px){#top{max-width:calc(100vw - 32px)}#views,#secbar{top:auto;bottom:var(--s3)}#secbar{bottom:62px}#hint{display:none}#title{bottom:calc(var(--s3) * 2 + var(--hit))}
-  body.touch #hint{display:block;bottom:calc(var(--s3) * 2 + var(--hit));max-width:70vw;background:var(--surface);border:1px solid var(--rule);padding:3px 8px}
-  body.touch.mode-station #title{display:none}}
-@media(max-width:1200px){body[data-view=section] #compass{bottom:112px}body[data-view=section] #maps{bottom:180px}}
-@media(max-width:900px){body:has(#detail:not([hidden])) #cut{display:none}#profile{width:calc(100vw - 32px);bottom:96px}}
-@media(max-width:700px){
-  body:not([data-view=section]) #maps,#title,#emotes,#compass,.lab.line small{display:none!important}
-  #top{left:var(--s2);right:var(--s2);top:var(--s2);gap:6px;max-width:none}#top .row{flex:1}#top .row button{padding:0 7px;flex:1 1 auto}#brand{display:none}
-  #find{max-width:none}#t-labels,#live span{display:none}#near span{display:none}
-  #hud{top:calc(2 * var(--s2) + 2 * var(--hit) + 6px);left:var(--s2)}#where{max-width:calc(100vw - 180px)}
-  #tools{top:calc(2 * var(--s2) + 2 * var(--hit) + 6px);right:var(--s2)}
-  /* the legend shrinks to its four names; the breadcrumb gives it room */
-  #legend{width:150px;padding:6px}#legend b,#legend small,#legend .tip{display:none!important}#legend button{grid-template-columns:18px 1fr auto;padding:3px 4px}
-  .truth #hud{max-width:calc(100vw - 2 * var(--s2) - 158px)}.truth #where,.truth #live{max-width:100%}
-  /* the detail sheet is the one thing on screen while it is open */
-  body:has(#detail:not([hidden])) :is(#hud,#navc,#cut,#hint,#secbar,#tools > :not(:first-child)){display:none!important}
-  #views,#secbar{left:var(--s2);right:var(--s2);transform:none;flex-wrap:nowrap}
-  #views{bottom:var(--s2)}#views button{flex:1;min-width:0;padding:0}
-  #secbar{bottom:calc(var(--s2) + var(--hit) + 6px);overflow-x:auto}#secbar button,#secbar span{flex:none}
-  #detail{left:var(--s2);right:var(--s2);top:auto;bottom:calc(var(--s2) + var(--hit) + 6px);width:auto}#detail .in{max-height:45vh}
-  body[data-view=section] :is(#detail,#cut,#maps){bottom:calc(var(--s2) + 2 * var(--hit) + 12px)}
-  #detail.flip{left:var(--s2);right:var(--s2);top:calc(3 * var(--hit) + 4 * var(--s2));bottom:auto}
-  #routes{grid-template-columns:repeat(8,32px)}
-  #maps{right:var(--s2);padding:0}#maps svg{width:132px}
-  #intro{bottom:calc(var(--s2) + var(--hit) + 10px);left:auto;right:var(--s2);transform:none;width:calc(100vw - 112px)}#intro p{display:none}
-  #cut{left:var(--s2);top:auto;bottom:calc(var(--s2) + var(--hit) + 12px);transform:none;width:86px;display:grid;grid-template:"up" "now" "down" "list"}
-  #cut .now{display:grid;place-items:center;grid-area:now;height:var(--hit);background:var(--ink)!important;color:var(--surface)}#cut .now span{display:flex}#cut .now small{display:none}#cut [data-step="1"]{grid-area:down}#cut [data-step="-1"]{grid-area:up}
-  #cut .step{height:var(--hit)}#cut .shaft{display:none}#cut :is(input,svg,.stops small){display:none}#cut .stops button{left:0;justify-content:center;padding:0}
-  #cut.open .shaft{display:block;position:absolute;left:0;bottom:0;width:100%;background:var(--surface);outline:var(--bw) solid var(--ink)}
-  body[data-view=section] #cut{display:none}
-  body.touch #hint{left:calc(var(--s2) + 96px);right:var(--s2);transform:none;max-width:none;bottom:calc(var(--s2) + var(--hit) + 6px)}
-  body.touch[data-view=section] #hint{display:none}
-}
+/* ---- the More menu ---- */
+#menu{display:flex;flex-direction:column;min-width:190px;z-index:var(--z-tip);box-shadow:var(--shadow)}
+#menu button{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);min-height:var(--hit);padding:0 var(--s3);border:0;border-top:1px solid var(--rule);background:none;font:600 var(--t-m) var(--font-n);text-align:left;cursor:pointer}
+#menu button:first-child{border-top:0}#menu button:hover{background:var(--surface-2)}
+#menu [aria-pressed] i{width:28px;height:16px;border:var(--bw) solid var(--ink);border-radius:9px;background:var(--surface-2);position:relative}#menu [aria-pressed] i::after{content:'';position:absolute;left:2px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:var(--ink)}
+#menu [aria-pressed=true] i{background:var(--yellow)}#menu [aria-pressed=true] i::after{left:auto;right:2px}
+#bar button{min-height:calc(var(--hit) - 2 * var(--bw))}#more[aria-expanded=true]{background:var(--surface-2)}
+/* the bar offers the place you are not in */
+.mode-station [data-mode=station]:not(#x),.mode-map [data-mode=map]:not(#brand),.mode-ride [data-mode=ride]{display:none!important}
+.slim{display:none!important}
+
+/* ---- the station panel (ui/place.js) ---- */
+#place{position:fixed;left:var(--s4);top:calc(var(--s4) + 2 * var(--hit) + 2 * var(--s2));width:min(340px,calc(100vw - 32px));z-index:var(--z-panel);font:var(--t-m)/1.4 var(--font-n);border-top:4px solid var(--accent)}
+#place .in{max-height:calc(100dvh - 190px);overflow:auto;padding:var(--s3) 14px 14px;overscroll-behavior:contain}
+#place h2{font:800 var(--t-xl)/1.15 var(--font);margin:0 34px 4px 0}#place p{margin:0;color:var(--quiet)}
+#place .tabs{display:flex;border:var(--bw) solid var(--ink);margin:var(--s3) 0 var(--s2)}#place .tabs button{flex:1;min-height:var(--hit);border:0;border-left:1px solid var(--ink);background:none;font:600 var(--t-m) var(--font-n);cursor:pointer}#place .tabs button:first-child{border-left:0}#place .tabs [aria-selected=true]{background:var(--ink);color:var(--surface)}
+#place .note{display:block;margin:0 0 var(--s1);font-size:var(--t-s)}#place ul{list-style:none;margin:0;padding:0}#place small{color:var(--quiet);font-size:var(--t-s)}
+#place .x{z-index:1;background:var(--surface)}
+#place .trains li{display:grid;grid-template-columns:76px 1fr;gap:var(--s2);padding:6px 0;border-top:1px solid var(--rule)}#place .trains li:only-child:not(:has(.bul)){display:block}
+#place i{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;border-radius:50%;font:800 10.5px var(--font);font-style:normal;color:var(--surface-2);border:1px solid var(--ink);margin-right:1px}#place i.dark{color:var(--ink)}
+#place .trains em{display:block;font-style:normal;font-weight:600}#place .stops{display:flex;flex-wrap:wrap;gap:6px}#place .stops button{display:flex;align-items:center;gap:2px;min-height:var(--hit);padding:0 9px 0 6px;border:var(--bw) solid var(--ink);background:none;font:600 var(--t-m) var(--font-n);cursor:pointer}#place .stops span{margin-left:3px}
+#place .ways button{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);width:100%;min-height:var(--hit);padding:2px 0;border:0;border-top:1px solid var(--rule);background:none;font:600 var(--t-m) var(--font-n);text-align:left;cursor:pointer}#place .ways small{text-align:right;font-weight:400}
+#place :is(.stops,.ways) button:hover{background:var(--surface-2)}
+#place dl{display:grid;grid-template-columns:auto 1fr;gap:3px var(--s3);margin:var(--s4) 0 0;padding-top:var(--s2);border-top:1px solid var(--ink)}#place dt{color:var(--quiet)}#place dd{margin:0}
+#live{font:400 var(--t-xs) var(--font-n)}#live span{color:var(--quiet)}#place #live i{width:7px;height:7px;border:0;margin-right:4px;background:var(--quiet)}#place #live.live i{background:#00933C;animation:live-pulse 2s ease-in-out infinite}
+@keyframes live-pulse{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){#place #live.live i{animation:none}}
+/* the panel hangs over the lift's corner: the lift waits */
+body:has(#place:not([hidden])) #cut{display:none}
+.lab.exit{background:var(--yellow);font-weight:700;border-width:var(--bw)}
 
 /* ---------- landing pins + preview card (ui/pins.js) ---------- */
 .pin{position:relative;display:block;background:none;border:0;padding:6px;cursor:pointer;pointer-events:auto}
@@ -306,13 +289,71 @@ body:has(#detail:not([hidden])) #title{display:none}
 @media (prefers-reduced-motion:reduce){.pin .ring::after{animation:none}.pincard{transition:none}}
 
 /* ---------- view controls ---------- */
-#navc{position:fixed;right:var(--s4);top:calc(var(--s4) + var(--hit) + var(--s3));display:flex;flex-direction:column;z-index:var(--z-hud);box-shadow:var(--shadow)}
-#navc button{width:var(--hit);height:var(--hit);border:var(--bw) solid var(--ink);background:var(--surface);font:600 17px/1 var(--font);cursor:pointer;display:grid;place-items:center;padding:0}
-#navc button+button{border-top:0}
+#navc{position:fixed;right:var(--s4);top:calc(var(--s4) + var(--hit) + var(--s3));display:flex;flex-direction:column;z-index:var(--z-hud)}
+#navc{border:var(--bw) solid var(--ink);background:var(--ink);gap:1px}
+#navc button{width:calc(var(--hit) - 2px);height:calc(var(--hit) - 2px);border:0;background:var(--surface);font:600 17px/1 var(--font);cursor:pointer;display:grid;place-items:center;padding:0}
 #navc button:hover{background:var(--surface-2)}
-#navc button[aria-disabled=true]{color:var(--rule);cursor:help}
-#navc #n-rl{border-top:var(--bw) solid var(--ink);margin-top:6px}#navc #n-fit{margin-top:6px;border-top:var(--bw) solid var(--ink)}
+#navc button[aria-disabled=true]{display:none}
+
 .mode-ride #navc{display:none}
 #lost{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:var(--z-panel);min-height:var(--hit);box-shadow:var(--shadow)}
 #hint.flash{color:var(--ink);font-weight:600}
-@media(max-width:700px){#navc{top:50%;transform:translateY(-50%);right:var(--s2)}#navc #n-in,#navc #n-out{display:none}#tools > :not(:first-child){margin-right:0}}
+
+/* ---- small screens ---- */
+@media(max-width:1000px){
+  #top{width:min(400px,calc(100vw - 280px))}
+  #views,#secbar{top:auto;bottom:var(--s3)}#secbar{bottom:calc(var(--s3) + var(--hit) + var(--s2))}
+  :is(#where,#where-city){max-width:calc(100vw - 120px)}
+  #hint{bottom:calc(var(--s3) + var(--hit) + var(--s2));max-width:calc(100vw - 460px)}body[data-view=section] #hint{display:none}
+  #intro{bottom:calc(var(--s3) + var(--hit) + var(--s2));width:min(430px,calc(100vw - 470px))}
+  body[data-view=section] #compass{bottom:112px}body[data-view=section] #maps{bottom:172px}
+}
+@media(max-width:900px){body:has(#detail:not([hidden])) #cut{display:none}#profile{width:calc(100vw - 32px);bottom:96px}}
+/* a phone: search on top, the drawing, then the station's name and the four drawings under your thumb */
+@media(max-width:700px){
+  :root{--foot:calc(max(var(--s2),env(safe-area-inset-bottom)) + var(--hit))} /* the top edge of the drawing bar */
+  #compass,#keys,#bar .wide,#n-in,#n-out,#hub:empty{display:none!important}.slim{display:flex!important}
+  #top{left:var(--s2);top:var(--s2);width:calc(100vw - 3 * var(--s2) - 56px)}#brand{display:none}#find-q{font-size:16px} /* under 16px iOS zooms the page */
+  #find-list{right:calc(-56px - var(--s2));max-height:calc(100dvh - 80px)}#find-list li{min-height:52px}
+  #tools{right:var(--s2);top:var(--s2);max-width:calc(100vw - 2 * var(--s2))}#tools > :not(:first-child){margin-right:0}#more{width:54px;padding:0}
+  #menu{min-width:230px}#menu button{min-height:48px;font-size:var(--t-l)}
+  #views{left:var(--s2);right:var(--s2);bottom:calc(var(--foot) - var(--hit));transform:none;flex-wrap:nowrap}#views button{flex:1;min-width:0;padding:0}
+  #hud{left:var(--s2);right:var(--s2);top:auto;bottom:calc(var(--foot) - var(--bw));gap:0;flex-direction:column-reverse;align-items:stretch}
+  :is(#where,#where-city){display:block;width:100%;max-width:none;min-height:52px;padding:6px 88px 6px 12px;position:relative;font-size:var(--t-l);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #where .crumb{display:block;font-size:var(--t-s);overflow:hidden;text-overflow:ellipsis}#where .disc{margin-left:var(--s1)}
+  :is(#where,#where-city)::after{content:'Explore ▴';position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--ink);font:700 var(--t-m) var(--font-n)}
+  .mode-map #hud{bottom:calc(var(--foot) - var(--hit))}
+  #hub{align-self:stretch;flex-wrap:nowrap;overflow-x:auto;border-bottom:0}#hub button{min-height:var(--hit)!important;flex:none;padding:0 10px}
+  /* thumb side: up, the level, down. Other side: turn and fit */
+  #cut{left:auto;right:var(--s2);top:auto;bottom:calc(var(--foot) + 60px);transform:none;width:78px;display:grid;grid-template:"up" "now" "down"}
+  #cut .now{display:grid;place-items:center;grid-area:now;height:var(--hit);background:var(--ink)!important;color:var(--surface)}#cut .now span{display:flex}#cut .now small{display:none}#cut [data-step="1"]{grid-area:down}#cut [data-step="-1"]{grid-area:up}
+  #cut .step{height:var(--hit);font-size:12px}#cut .shaft{display:none}#cut :is(input,svg){display:none}#cut .stops button{left:0;padding:0 12px}
+  #cut.open .shaft{display:block;position:absolute;right:0;bottom:0;width:190px;background:var(--surface);outline:var(--bw) solid var(--ink)}
+  body[data-view=section] #cut{display:none}
+  #navc{left:var(--s2);right:auto;top:auto;bottom:calc(var(--foot) + 60px)}
+  .hubbed :is(#cut,#navc){bottom:calc(var(--foot) + 60px + var(--hit))}
+  #secbar{left:var(--s2);right:var(--s2);bottom:calc(var(--foot) + 60px);transform:none;flex-wrap:nowrap;overflow-x:auto}#secbar :is(button,span){flex:none}#secbar [data-slide="-1"]{position:sticky;left:0;background:var(--surface);z-index:1}#secbar [data-slide="1"]{position:sticky;right:0;background:var(--surface);border-left:1px solid var(--ink)}
+  body[data-view=section] #navc{bottom:calc(var(--foot) + 68px + var(--hit))}
+  body:not([data-view=section]) #maps{display:none}body[data-view=section] #maps{right:var(--s2);bottom:calc(var(--foot) + 68px + var(--hit))}#maps svg{width:132px}
+  .hubbed[data-view=section] #secbar{bottom:calc(var(--foot) + 60px + var(--hit))}.hubbed[data-view=section] :is(#maps,#navc){bottom:calc(var(--foot) + 68px + 2 * var(--hit))}
+  #hint{display:block!important;top:calc(2 * var(--s2) + var(--hit));bottom:auto;max-width:calc(100vw - 2 * var(--s2));width:max-content}.mode-ride #hint,body[data-view=walk] #hint{display:none!important}
+  #intro{top:calc(2 * var(--s2) + var(--hit));bottom:auto;width:calc(100vw - 2 * var(--s2))}
+  #toast{top:calc(2 * var(--s2) + var(--hit))}
+  /* the legend shrinks to its four names */
+  #legend{width:150px;padding:6px}#legend b,#legend small,#legend .tip{display:none!important}#legend button{grid-template-columns:18px 1fr auto;min-height:36px;padding:3px 4px}
+  /* a sheet is the one thing on screen while it is open */
+  #place,#detail{left:0;right:0;top:auto;bottom:0;width:auto;border-width:4px 0 0;box-shadow:0 -4px 0 var(--shadow-c);transition:transform .15s}
+  #place .in{max-height:72dvh;padding:18px 16px calc(16px + env(safe-area-inset-bottom))}
+  #place::before{content:'';position:absolute;left:50%;top:7px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--rule);z-index:1}
+  #place :is(.stops,.ways) button{min-height:44px}
+  #detail .in{max-height:45dvh}#detail .acts button{min-height:44px}#detail.flip{left:var(--s2);right:var(--s2);top:calc(2 * var(--s2) + var(--hit));bottom:auto;border-width:4px var(--bw) var(--bw)}
+  body:has(#detail:not([hidden])) :is(#cut,#navc,#hint,#secbar,#maps,#intro,#emotes),body:has(#place:not([hidden])) :is(#cut,#navc,#hint,#secbar,#maps,#intro,#emotes,#legend){display:none!important}
+  body:has(#detail:not([hidden]):not(.flip)) :is(#hud,#views),body:has(#place:not([hidden])) :is(#hud,#views){display:none!important}
+  #card{top:auto;bottom:calc(var(--foot) + var(--s4));transform:translateX(-50%);width:calc(100vw - 2 * var(--s2));max-height:50dvh;overflow:auto}#card .nexts button,#card .btn{min-height:44px}
+  #routes{grid-template-columns:repeat(8,36px)}.bullet{width:36px;height:36px}#profile{bottom:var(--s2);width:calc(100vw - 2 * var(--s2));height:auto}#profile .read{gap:2px 12px}
+  #coach{max-width:calc(100vw - 2 * var(--s2))}
+}
+/* controls step aside while the drawing moves under a finger (ui/chrome.js) */
+.touch :is(#top,#tools,#hud,#views,#secbar,#cut,#navc,#maps,#intro){transition:opacity .18s}
+.touch.moving :is(#top,#tools,#hud,#views,#secbar,#cut,#navc,#maps,#hint,#intro){opacity:0;pointer-events:none}
+@media (pointer:coarse){#menu button,#hub button{min-height:44px}#hub button{min-width:44px;justify-content:center}.x{min-width:44px;min-height:44px}}
