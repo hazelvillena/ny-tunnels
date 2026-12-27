@@ -14,7 +14,7 @@ Depth exaggeration eases from ×15 (city) to ×1 (room). A breadcrumb shows wher
 
 ## Landing
 
-A place to wander: with no address the page opens in the first station's drawing, sinking in from the whole city. A first visit adds a short caption, no tour; `?` runs the tour.
+A place to wander: the page opens on the city map. Only a drawn station's own link opens a station, and `#ride` the ride (`core/landing.js`); a page that lies over the drawing (`#library`) has the map behind it. A first visit adds a short caption, no tour; `?` runs the tour.
 
 The map (`#map`) shows borough names, full-colour lines and every station: a white dot is drawn inside, a grey one is not yet. Zoom in and stations get their names, the biggest interchanges first. Round lenses open over the busiest drawn stations on screen, each a look inside (`tools/peek.mjs`); press one to go in. More open as you zoom, pointing at a drawn station opens its own, and zooming right in on a drawn station takes you inside. A press on a dot opens its card. The flat 2D network stays at `#network`.
 
@@ -49,9 +49,11 @@ Click a person (in any view, walking too) for their card: the station's riders o
 
 ## Panels per drawing
 
-Trains and Sources open as a large modal over the drawing (a native dialog: Esc, a click outside or × closes it), so you never lose your place.
+The Library and Sources open as a large modal over the drawing (a native dialog: Esc, a click outside or × closes it), so you never lose your place.
 
-The levels are in every drawing. Labels never sit under a panel. Zooming in leans towards what is drawn, so it never ends on blank paper (`nav/steer.js`; `tools/zoom.mjs` checks it).
+The Library is a sheet per kind of thing: Illustrations, Trains, Stations, New Yorkers, Parts. An illustration opens large, saves as a print with its name and lines, or takes you inside. What hangs there is `library/illustrations.json`; `tools/illustrate.mjs` draws it.
+
+The levels are in every drawing. Labels never sit under a panel. Zooming in leans towards what is drawn, so it never ends on blank paper (`nav/steer.js`, `core/camera.js`; `tools/zoom.mjs` checks it).
 
 ## Walking
 

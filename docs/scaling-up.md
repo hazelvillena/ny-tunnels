@@ -39,8 +39,7 @@ The open id is the MTA complex id (`web/public/data/open/index.json`).
 The app takes drafts in reviewed batches, busiest stations first. `python3 pipeline/batch.py 20` drafts and builds the
 next 20 by ridership that a template takes (layout ids are the name and routes, `astoria-ditmars-blvd-nw`), skipping
 those already registered; `batch.py 611 610` drafts the complexes named, again if need be. Then lint, capture with `--complex` and the ids it prints, and look at every overview and
-section before committing the batch. The first complex in `web/public/data/complexes/index.json` is the one the app
-opens on (Fulton St); a rebuild keeps each complex in its place.
+section before committing the batch. A rebuild keeps each complex in its place.
 
 ## All at once
 
@@ -48,11 +47,7 @@ opens on (Fulton St); a rebuild keeps each complex in its place.
 (nothing in the repo changes) and prints why the rest need a hand layout. Without station files it runs on the
 rules alone, so it measures coverage, not correctness. Then
 `cd web && NYT_COMPLEXES=/tmp/drafts npx vitest run test/detail.test.js test/geometry.test.js` runs every lint on all of
-them. On Dec 26, 2026:
-457 stations of 417 complexes draft. All pass the geometry lints and one fails the reach lint; 47 miss a surveyed track
-at an open end (fix before they join). 28 complexes need a hand layout: 18 whose OpenStreetMap outlines overlap or run
-wider than an island, 7 with more platforms on a level than a template draws, 2 with no stair entrance in the data and
-1 hub with no room for a mezzanine.
+them. Every stop in the city is now drawn; the odd-shaped ones took a rule or a family of their own.
 
 ## Practices
 
@@ -67,10 +62,9 @@ wider than an island, 7 with more platforms on a level than a template draws, 2 
 - **Keep it fresh.** The weekly refresh ([data refresh](data-refresh.md)) re-runs the pipeline tests, so a changed OSM
   outline that breaks a pinned description stops the commit.
 
-## Not yet templated
+## Not yet true to life
 
-Stations with elevator-only entrances; four platforms on a level; embankments and open cuts
-(drawn as subways for now); express tracks on their own level beneath a local station (77 St and 68 St on the 6: the
+Embankments and open cuts (drawn as subways for now); express tracks on their own level beneath a local station (77 St and 68 St on the 6: the
 station file keeps the count right, the lower level is not drawn).
 
 ## The track network

@@ -8,7 +8,7 @@ Tokens live in `web/src/styles/tokens.css` (ADR 0012).
 
 | Token | Value | Use |
 |---|---|---|
-| `--bg` | #ededeb | Neutral ground, with a faint dot screen |
+| `--bg` | #ededeb | Neutral ground, a paper grain |
 | `--surface` | #f7f7f5 | Panels |
 | `--ink` | #18181a | Lines, text |
 | `--accent` | #e0362c | Signal red: active state, hover, selection, the landing pin |
@@ -32,13 +32,15 @@ Colour says what a thing is, strongest first. Each level is quieter than the one
 - Where no article gives a colour, `pipeline/rules.py` `paint` picks one, marked estimated. A guess never covers a large surface: an undescribed canopy stays bare metal.
 - In the shade a colour goes deeper and keeps its hue; only neutrals turn lavender (`toned`, `kit/geom.js`).
 
-Every cut is black poché, the drafting convention: the level cut and the section alike fill whatever they slice with one even ink, because each solid draws its own inside faces in ink (complex.js).
+Every cut is white poché edged in ink: the level cut and the section alike fill whatever they slice with one even white, because each solid draws its own inside faces (complex.js). A person is never cut: feet above the cut and they are gone, below it and they show whole.
 
 Type runs 11.5–15 px on desktop. Controls are 36 px high, 44 px on touch screens (`--hit`).
 
 ## Halftone
 
 A soft 45° dot screen darkens mid-tones only (`render/halftone.js`). Paper and ink stay clean. The same pass lays the drawing on opaque paper with the page's dot grid, so stacked translucent layers never show the page through.
+
+The water on the map is a halftone too, its dots thickest at the shore (`render/sea.js`).
 
 ## Lines
 
@@ -75,6 +77,6 @@ Flat colour, three fixed face shades (tops full, sides darker), no lighting.
 | Cars | MTA rolling stock dataset |
 | Depth | Documented where possible, else estimated |
 
-Finishes are parametric textures reused by era (Heins & LaFarge 1904–08, Vickers 1910s–30s, IND colour bands 1932–40).
+Finishes are parametric textures reused by era (Heins & LaFarge 1904–08, Vickers 1910s–30s, IND colour bands 1932–40). A floor is its material (tile, brick, terrazzo, granite, concrete) in the colour and frame its photo shows; with neither photo nor article it is concrete, marked estimated.
 
 People and props are always artistic.

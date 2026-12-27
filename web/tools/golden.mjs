@@ -44,7 +44,7 @@ function stationViews(cx, spec) {
 
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const open = async (hash, vp = DESK) => {
-  const p = await b.newPage({ viewport: vp });
+  const p = await b.newPage({ viewport: vp, reducedMotion: 'reduce' });
   p.on('pageerror', e => console.log(hash, 'ERR', e.message));
   await p.route('**', r => (KEEP.test(r.request().url()) || r.request().url().startsWith(new URL(BASE).origin) ? r.continue() : r.abort()));
   await p.addInitScript(() => { localStorage.setItem('nyt-onboarded-2', '1'); localStorage.setItem('nyt-intro', '1'); });
@@ -78,14 +78,17 @@ const webp = (page, png) => page.evaluate(async src => {
 }, png);
 const dataUrl = (buf, type) => `data:${type};base64,${buf.toString('base64')}`;
 
-const report = [];
-for (const v of views) {
-  if (ONLY && !ONLY.includes(v.name)) continue;
-  const p = await open(v.hash, v.vp);
+// at rest: no flight under way, then time for what eases in
+const settle = async (p, ms) => { await p.waitForFunction(() => !__nyt.rig.flying, null, { timeout: 60000 }); await p.waitForTimeout(ms); };
+const report = [], sets = new Map(); // one page serves every view of a station at a screen size
+for (const v of views) if (!ONLY || ONLY.includes(v.name)) { const k = `${v.hash}|${v.vp?.width}`; if (!sets.has(k)) sets.set(k, []); sets.get(k).push(v); }
+const shoot = async set => { const p = await open(set[0].hash, set[0].vp); for (const v of set) {
   const station = !['#map', '#network'].includes(v.hash);
-  await p.waitForTimeout(station ? 10000 : 3500);
+  await p.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 60000 });
+  await settle(p, v === set[0] ? 3500 : 0);
+  if (v !== set[0]) { await p.evaluate(() => { const { fx } = __nyt; fx.resetCut(); document.querySelector('[data-view=axon]').click(); fx.setView('axon', { reset: true }); }); await settle(p, 500); }
   if (station) await p.evaluate(BERTH);
-  if (v.js) { await p.evaluate(v.js); await p.waitForTimeout(6000); }
+  if (v.js) { await p.evaluate(v.js); await settle(p, 2500); }
   // a full repaint and two fresh frames, so the capture never holds a stale tile (headless software GL leaves some)
   const vp = v.vp || DESK;
   await p.setViewportSize({ ...vp, height: vp.height + 1 }); await p.setViewportSize(vp); await p.waitForTimeout(1500);
@@ -99,8 +102,8 @@ for (const v of views) {
     report.push([v.file, d]);
     console.log(`${v.file.padEnd(28)} ${fs.existsSync(gold) ? `${(d * 100).toFixed(2)}% moved` : 'new'}${d > MOVED ? '  <-' : ''}`);
   } else console.log(v.file);
-  await p.close();
-}
+} await p.close(); };
+const todo = [...sets.values()]; await Promise.all([1, 2, 3].map(async () => { for (let s; (s = todo.shift());) await shoot(s); }));
 await b.close();
 const bad = report.filter(([, d]) => d > MOVED);
 if (bad.length) console.log(`\n${bad.length} view(s) moved: look at ${OUT}, then --approve if intended`);

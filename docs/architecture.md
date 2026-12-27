@@ -52,12 +52,12 @@ depth range) so a sparse spec still draws.
 
 | Folder | Role | three.js? |
 |---|---|---|
-| `core/` | Loop, input, camera rig, html escaping | loop and input: no |
+| `core/` | Loop, pace, input, landing, camera rig, html escaping | only the rig |
 | `nav/` | Nav mesh, mover, path, fog | no |
 | `data/` | Spec defaults; heights in words (`level.js`); depth provenance (`depth.js`) | no |
 | `station/` | Spec → geometry: builder, placement, stairs, finishes, section, types, specimens | yes |
 | `kit/` | Parts drawn from typology dims: columns, track, stairs, fittings | yes |
-| `render/` | Outline pass, halftone, ordered-dither fades | yes |
+| `render/` | Outline pass, halftone, water, ordered-dither fades, prints | yes |
 | `people/`, `live/`, `modes/` | Pixel people; GTFS-realtime trains; Ride mode | partly |
 | `ui/` | Cards, modal, network, sources, library, pins, station panel and tour, search, lift, key plan, near me, map names | no |
 | `city.js`, `complex.js`, `main.js` | The map, one complex's views and HUD, the app shell | yes |
@@ -71,4 +71,5 @@ depth range) so a sparse spec still draws.
 | `python3 -m unittest discover -s pipeline` (and `-s pipeline/fetch`) | rules, templates against real stations and station files, the registry; open-data normalising |
 | `python3 pipeline/library.py` | every type sourced, every source exists |
 | `cd web && npm test` | nav, data, placement; every lint on every registered complex (`test/complexes.js`) |
-| `node web/tools/golden.mjs` | the standard views of every complex, against `docs/golden/` |
+| `node web/tools/golden.mjs` | the standard views of the complexes in `docs/golden/`, against the approved ones |
+| `node web/tools/layout.mjs`, `zoom.mjs` | no control overlaps another; no zoom ends on blank paper |
