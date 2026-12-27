@@ -1,0 +1,17 @@
+{
+ "complex": "66",
+ "name": "18 Av",
+ "src_default": "wp-18-av-d",
+ "stations": {
+  "66": {
+   "routes": [
+    "D"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3 (2 in regular service)"
+   ]
+  }
+ }
+}

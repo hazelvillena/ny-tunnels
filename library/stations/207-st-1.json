@@ -1,0 +1,17 @@
+{
+ "complex": "298",
+ "name": "207 St",
+ "src_default": "wp-207-st-1",
+ "stations": {
+  "298": {
+   "routes": [
+    "1"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3 (2 in regular service)"
+   ]
+  }
+ }
+}

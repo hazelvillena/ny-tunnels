@@ -1,0 +1,17 @@
+{
+ "complex": "190",
+ "name": "80 St",
+ "src_default": "wp-80-st-a",
+ "stations": {
+  "190": {
+   "routes": [
+    "A"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3 (2 in regular service)"
+   ]
+  }
+ }
+}

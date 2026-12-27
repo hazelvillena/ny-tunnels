@@ -1,0 +1,17 @@
+{
+ "complex": "319",
+ "name": "28 St",
+ "src_default": "wp-28-st-1",
+ "stations": {
+  "319": {
+   "routes": [
+    "1"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

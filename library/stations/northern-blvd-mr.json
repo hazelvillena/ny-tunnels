@@ -1,0 +1,18 @@
+{
+ "complex": "269",
+ "name": "Northern Blvd",
+ "src_default": "wp-northern-blvd-mr",
+ "stations": {
+  "269": {
+   "routes": [
+    "M",
+    "R"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

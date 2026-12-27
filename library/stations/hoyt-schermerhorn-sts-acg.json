@@ -1,0 +1,19 @@
+{
+ "complex": "175",
+ "name": "Hoyt-Schermerhorn Sts",
+ "src_default": "wp-hoyt-schermerhorn-sts-acg",
+ "stations": {
+  "175": {
+   "routes": [
+    "A",
+    "C",
+    "G"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "Two islands and four tracks in passenger service; the two outer islands and their tracks, closed, are not drawn"
+   ]
+  }
+ }
+}

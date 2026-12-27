@@ -1,0 +1,17 @@
+{
+ "complex": "464",
+ "name": "Vernon Blvd-Jackson Av",
+ "src_default": "wp-vernon-blvd-jackson-av-7",
+ "stations": {
+  "464": {
+   "routes": [
+    "7"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

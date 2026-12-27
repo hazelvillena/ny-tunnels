@@ -1,0 +1,17 @@
+{
+ "complex": "522",
+ "name": "Tottenville",
+ "src_default": "wp-tottenville-sir",
+ "stations": {
+  "522": {
+   "routes": [
+    "SIR"
+   ],
+   "platform": "1 island",
+   "tracks": 5,
+   "facts": [
+    "Infobox: 1 island platform; tracks 5 (3 not for passenger service)"
+   ]
+  }
+ }
+}

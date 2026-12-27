@@ -1,0 +1,18 @@
+{
+ "complex": "202",
+ "name": "Beach 105 St",
+ "src_default": "wp-beach-105-st-as",
+ "stations": {
+  "202": {
+   "routes": [
+    "A",
+    "S"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

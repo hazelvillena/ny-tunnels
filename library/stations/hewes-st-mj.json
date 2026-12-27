@@ -1,0 +1,18 @@
+{
+ "complex": "100",
+ "name": "Hewes St",
+ "src_default": "wp-hewes-st-mj",
+ "stations": {
+  "100": {
+   "routes": [
+    "M",
+    "J"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3"
+   ]
+  }
+ }
+}

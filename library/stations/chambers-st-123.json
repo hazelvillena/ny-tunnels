@@ -1,0 +1,19 @@
+{
+ "complex": "327",
+ "name": "Chambers St",
+ "src_default": "wp-chambers-st-123",
+ "stations": {
+  "327": {
+   "routes": [
+    "1",
+    "2",
+    "3"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 island platforms; cross-platform interchange; tracks 4"
+   ]
+  }
+ }
+}

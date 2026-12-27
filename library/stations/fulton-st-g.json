@@ -1,0 +1,17 @@
+{
+ "complex": "292",
+ "name": "Fulton St",
+ "src_default": "wp-fulton-st-g",
+ "stations": {
+  "292": {
+   "routes": [
+    "G"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

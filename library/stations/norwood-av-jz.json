@@ -1,0 +1,18 @@
+{
+ "complex": "88",
+ "name": "Norwood Av",
+ "src_default": "wp-norwood-av-jz",
+ "stations": {
+  "88": {
+   "routes": [
+    "J",
+    "Z"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2"
+   ]
+  }
+ }
+}

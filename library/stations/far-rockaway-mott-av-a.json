@@ -1,0 +1,17 @@
+{
+ "complex": "209",
+ "name": "Far Rockaway-Mott Av",
+ "src_default": "wp-far-rockaway-mott-av-a",
+ "stations": {
+  "209": {
+   "routes": [
+    "A"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2"
+   ]
+  }
+ }
+}

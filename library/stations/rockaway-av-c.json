@@ -1,0 +1,17 @@
+{
+ "complex": "183",
+ "name": "Rockaway Av",
+ "src_default": "wp-rockaway-av-c",
+ "stations": {
+  "183": {
+   "routes": [
+    "C"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

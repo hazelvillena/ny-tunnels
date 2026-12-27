@@ -1,0 +1,18 @@
+{
+ "complex": "103",
+ "name": "Bowery",
+ "src_default": "wp-bowery-jz",
+ "stations": {
+  "103": {
+   "routes": [
+    "J",
+    "Z"
+   ],
+   "platform": "2 island",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 island platforms (1 in regular service); tracks 3 (2 in regular service; 1 not in regular service; 1 removed)"
+   ]
+  }
+ }
+}

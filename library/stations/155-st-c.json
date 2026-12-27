@@ -1,0 +1,17 @@
+{
+ "complex": "150",
+ "name": "155 St",
+ "src_default": "wp-155-st-c",
+ "stations": {
+  "150": {
+   "routes": [
+    "C"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

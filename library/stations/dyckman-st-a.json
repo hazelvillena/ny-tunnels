@@ -1,0 +1,17 @@
+{
+ "complex": "144",
+ "name": "Dyckman St",
+ "src_default": "wp-dyckman-st-a",
+ "stations": {
+  "144": {
+   "routes": [
+    "A"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4 (2 in passenger service)"
+   ]
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "complex": "43",
+ "name": "Parkside Av",
+ "src_default": "wp-parkside-av-q",
+ "stations": {
+  "43": {
+   "routes": [
+    "Q"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

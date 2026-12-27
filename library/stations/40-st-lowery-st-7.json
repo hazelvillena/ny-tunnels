@@ -1,0 +1,17 @@
+{
+ "complex": "459",
+ "name": "40 St-Lowery St",
+ "src_default": "wp-40-st-lowery-st-7",
+ "stations": {
+  "459": {
+   "routes": [
+    "7"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3"
+   ]
+  }
+ }
+}

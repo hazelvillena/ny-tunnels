@@ -1,0 +1,17 @@
+{
+ "complex": "363",
+ "name": "Westchester Sq-E Tremont Av",
+ "src_default": "wp-westchester-sq-e-tremont-av-6",
+ "stations": {
+  "363": {
+   "routes": [
+    "6"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3 (2 in regular service)"
+   ]
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "complex": "192",
+ "name": "Rockaway Blvd",
+ "src_default": "wp-rockaway-blvd-a",
+ "stations": {
+  "192": {
+   "routes": [
+    "A"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3 (2 in regular service)"
+   ]
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "complex": "197",
+ "name": "Aqueduct-N Conduit Av",
+ "src_default": "wp-aqueduct-n-conduit-av-a",
+ "stations": {
+  "197": {
+   "routes": [
+    "A"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4 (2 in passenger service)"
+   ]
+  }
+ }
+}

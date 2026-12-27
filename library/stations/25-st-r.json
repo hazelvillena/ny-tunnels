@@ -1,0 +1,17 @@
+{
+ "complex": "31",
+ "name": "25 St",
+ "src_default": "wp-25-st-r",
+ "stations": {
+  "31": {
+   "routes": [
+    "R"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

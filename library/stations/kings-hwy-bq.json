@@ -1,0 +1,18 @@
+{
+ "complex": "51",
+ "name": "Kings Hwy",
+ "src_default": "wp-kings-hwy-bq",
+ "stations": {
+  "51": {
+   "routes": [
+    "B",
+    "Q"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 island platforms; cross-platform interchange; tracks 4"
+   ]
+  }
+ }
+}

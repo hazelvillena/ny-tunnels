@@ -1,0 +1,18 @@
+{
+ "complex": "20",
+ "name": "City Hall",
+ "src_default": "wp-city-hall-rw",
+ "stations": {
+  "20": {
+   "routes": [
+    "R",
+    "W"
+   ],
+   "platform": "2 island, stacked",
+   "tracks": 5,
+   "facts": [
+    "Infobox: 2 island platforms (1 on upper level, 1 on lower level); tracks 5 (2 on upper level, 3 on lower level)"
+   ]
+  }
+ }
+}

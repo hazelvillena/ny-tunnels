@@ -1,0 +1,17 @@
+{
+ "complex": "294",
+ "name": "238 St",
+ "src_default": "wp-238-st-1",
+ "stations": {
+  "294": {
+   "routes": [
+    "1"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3 (2 in regular service)"
+   ]
+  }
+ }
+}

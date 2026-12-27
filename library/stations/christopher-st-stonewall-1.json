@@ -1,0 +1,17 @@
+{
+ "complex": "323",
+ "name": "Christopher St-Stonewall",
+ "src_default": "wp-christopher-st-stonewall-1",
+ "stations": {
+  "323": {
+   "routes": [
+    "1"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

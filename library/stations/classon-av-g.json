@@ -1,0 +1,17 @@
+{
+ "complex": "290",
+ "name": "Classon Av",
+ "src_default": "wp-classon-av-g",
+ "stations": {
+  "290": {
+   "routes": [
+    "G"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

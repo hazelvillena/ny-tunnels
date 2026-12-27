@@ -1,0 +1,17 @@
+{
+ "complex": "307",
+ "name": "116 St-Columbia University",
+ "src_default": "wp-116-st-columbia-university-1",
+ "stations": {
+  "307": {
+   "routes": [
+    "1"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3 (2 in regular service)"
+   ]
+  }
+ }
+}

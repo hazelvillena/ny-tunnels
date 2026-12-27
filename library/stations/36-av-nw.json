@@ -1,0 +1,18 @@
+{
+ "complex": "5",
+ "name": "36 Av",
+ "src_default": "wp-36-av-nw",
+ "stations": {
+  "5": {
+   "routes": [
+    "N",
+    "W"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3 (2 in regular service)"
+   ]
+  }
+ }
+}

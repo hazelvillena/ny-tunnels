@@ -1,0 +1,18 @@
+{
+ "complex": "173",
+ "name": "High St",
+ "src_default": "wp-high-st-ac",
+ "stations": {
+  "173": {
+   "routes": [
+    "A",
+    "C"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2"
+   ]
+  }
+ }
+}

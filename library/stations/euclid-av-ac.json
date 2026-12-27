@@ -1,0 +1,18 @@
+{
+ "complex": "188",
+ "name": "Euclid Av",
+ "src_default": "wp-euclid-av-ac",
+ "stations": {
+  "188": {
+   "routes": [
+    "A",
+    "C"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 island platforms; cross-platform interchange; tracks 4"
+   ]
+  }
+ }
+}

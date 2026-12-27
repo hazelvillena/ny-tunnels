@@ -1,0 +1,18 @@
+{
+ "complex": "4",
+ "name": "Broadway",
+ "src_default": "wp-broadway-nw",
+ "stations": {
+  "4": {
+   "routes": [
+    "N",
+    "W"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3 (2 in regular service)"
+   ]
+  }
+ }
+}

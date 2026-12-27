@@ -1,0 +1,18 @@
+{
+ "complex": "203",
+ "name": "Rockaway Park-Beach 116 St",
+ "src_default": "wp-rockaway-park-beach-116-st-as",
+ "stations": {
+  "203": {
+   "routes": [
+    "A",
+    "S"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2 (excludes 8 yard tracks adjacent to the station)"
+   ]
+  }
+ }
+}

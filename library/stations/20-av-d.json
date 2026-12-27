@@ -1,0 +1,17 @@
+{
+ "complex": "67",
+ "name": "20 Av",
+ "src_default": "wp-20-av-d",
+ "stations": {
+  "67": {
+   "routes": [
+    "D"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3 (2 in regular service)"
+   ]
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "complex": "329",
+ "name": "Rector St",
+ "src_default": "wp-rector-st-1",
+ "stations": {
+  "329": {
+   "routes": [
+    "1"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

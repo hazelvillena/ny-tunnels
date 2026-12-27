@@ -1,0 +1,17 @@
+{
+ "complex": "143",
+ "name": "Inwood-207 St",
+ "src_default": "wp-inwood-207-st-a",
+ "stations": {
+  "143": {
+   "routes": [
+    "A"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2"
+   ]
+  }
+ }
+}

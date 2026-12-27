@@ -1,0 +1,17 @@
+{
+ "complex": "377",
+ "name": "3 Av-138 St",
+ "src_default": "wp-3-av-138-st-6",
+ "stations": {
+  "377": {
+   "routes": [
+    "6"
+   ],
+   "platform": "2 island",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 island platforms; cross-platform interchange; tracks 3"
+   ]
+  }
+ }
+}

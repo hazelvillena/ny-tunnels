@@ -1,0 +1,18 @@
+{
+ "complex": "99",
+ "name": "Lorimer St",
+ "src_default": "wp-lorimer-st-mj",
+ "stations": {
+  "99": {
+   "routes": [
+    "M",
+    "J"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3"
+   ]
+  }
+ }
+}

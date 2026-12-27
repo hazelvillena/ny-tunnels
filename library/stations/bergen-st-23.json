@@ -1,0 +1,18 @@
+{
+ "complex": "339",
+ "name": "Bergen St",
+ "src_default": "wp-bergen-st-23",
+ "stations": {
+  "339": {
+   "routes": [
+    "2",
+    "3"
+   ],
+   "platform": "2 side",
+   "tracks": 6,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 6"
+   ]
+  }
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "complex": "90",
+ "name": "Van Siclen Av",
+ "src_default": "wp-van-siclen-av-jz",
+ "stations": {
+  "90": {
+   "routes": [
+    "J",
+    "Z"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2"
+   ]
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "complex": "180",
+ "name": "Kingston-Throop Avs",
+ "src_default": "wp-kingston-throop-avs-c",
+ "stations": {
+  "180": {
+   "routes": [
+    "C"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

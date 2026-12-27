@@ -1,0 +1,17 @@
+{
+ "complex": "222",
+ "name": "Roosevelt Island",
+ "src_default": "wp-roosevelt-island-m",
+ "stations": {
+  "222": {
+   "routes": [
+    "M"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

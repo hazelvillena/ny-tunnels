@@ -1,0 +1,18 @@
+{
+ "complex": "358",
+ "name": "Newkirk Av-Little Haiti",
+ "src_default": "wp-newkirk-av-little-haiti-25",
+ "stations": {
+  "358": {
+   "routes": [
+    "2",
+    "5"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "complex": "271",
+ "name": "Steinway St",
+ "src_default": "wp-steinway-st-mr",
+ "stations": {
+  "271": {
+   "routes": [
+    "M",
+    "R"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

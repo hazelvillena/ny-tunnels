@@ -1,0 +1,17 @@
+{
+ "complex": "206",
+ "name": "Beach 44 St",
+ "src_default": "wp-beach-44-st-a",
+ "stations": {
+  "206": {
+   "routes": [
+    "A"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

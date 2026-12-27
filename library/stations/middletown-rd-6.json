@@ -1,0 +1,17 @@
+{
+ "complex": "362",
+ "name": "Middletown Rd",
+ "src_default": "wp-middletown-rd-6",
+ "stations": {
+  "362": {
+   "routes": [
+    "6"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3 (2 in regular service)"
+   ]
+  }
+ }
+}

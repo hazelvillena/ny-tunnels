@@ -1,0 +1,17 @@
+{
+ "complex": "409",
+ "name": "Spring St",
+ "src_default": "wp-spring-st-6",
+ "stations": {
+  "409": {
+   "routes": [
+    "6"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

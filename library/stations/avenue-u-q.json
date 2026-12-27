@@ -1,0 +1,17 @@
+{
+ "complex": "52",
+ "name": "Avenue U",
+ "src_default": "wp-avenue-u-q",
+ "stations": {
+  "52": {
+   "routes": [
+    "Q"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

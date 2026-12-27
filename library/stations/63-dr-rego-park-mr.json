@@ -1,0 +1,18 @@
+{
+ "complex": "263",
+ "name": "63 Dr-Rego Park",
+ "src_default": "wp-63-dr-rego-park-mr",
+ "stations": {
+  "263": {
+   "routes": [
+    "M",
+    "R"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

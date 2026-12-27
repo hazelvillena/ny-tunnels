@@ -1,0 +1,17 @@
+{
+ "complex": "416",
+ "name": "Wakefield-241 St",
+ "src_default": "wp-wakefield-241-st-2",
+ "stations": {
+  "416": {
+   "routes": [
+    "2"
+   ],
+   "platform": "2 side, 1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform (in service); 2 side platforms (unused); Spanish solution; tracks 2"
+   ]
+  }
+ }
+}

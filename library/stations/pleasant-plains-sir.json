@@ -1,0 +1,17 @@
+{
+ "complex": "518",
+ "name": "Pleasant Plains",
+ "src_default": "wp-pleasant-plains-sir",
+ "stations": {
+  "518": {
+   "routes": [
+    "SIR"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

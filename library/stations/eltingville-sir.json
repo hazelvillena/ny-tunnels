@@ -1,0 +1,17 @@
+{
+ "complex": "514",
+ "name": "Eltingville",
+ "src_default": "wp-eltingville-sir",
+ "stations": {
+  "514": {
+   "routes": [
+    "SIR"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "complex": "157",
+ "name": "96 St",
+ "src_default": "wp-96-st-cb",
+ "stations": {
+  "157": {
+   "routes": [
+    "C",
+    "B"
+   ],
+   "platform": "2 side, stacked",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms (1 on each level); tracks 4 (2 on each level)"
+   ]
+  }
+ }
+}

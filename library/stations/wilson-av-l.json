@@ -1,0 +1,17 @@
+{
+ "complex": "130",
+ "name": "Wilson Av",
+ "src_default": "wp-wilson-av-l",
+ "stations": {
+  "130": {
+   "routes": [
+    "L"
+   ],
+   "platform": "2 side, stacked",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 split side platforms (1 on each level); tracks 2 (1 on each level)"
+   ]
+  }
+ }
+}

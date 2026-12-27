@@ -1,0 +1,18 @@
+{
+ "complex": "156",
+ "name": "103 St",
+ "src_default": "wp-103-st-cb",
+ "stations": {
+  "156": {
+   "routes": [
+    "C",
+    "B"
+   ],
+   "platform": "2 side, stacked",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms (1 on each level); tracks 4 (2 on lower level, 1 on upper level, 1 on ramp from upper to lower level)"
+   ]
+  }
+ }
+}

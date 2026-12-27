@@ -1,0 +1,18 @@
+{
+ "complex": "238",
+ "name": "Smith-9 Sts",
+ "src_default": "wp-smith-9-sts-fg",
+ "stations": {
+  "238": {
+   "routes": [
+    "F",
+    "G"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

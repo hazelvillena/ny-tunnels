@@ -1,0 +1,17 @@
+{
+ "complex": "289",
+ "name": "Bedford-Nostrand Avs",
+ "src_default": "wp-bedford-nostrand-avs-g",
+ "stations": {
+  "289": {
+   "routes": [
+    "G"
+   ],
+   "platform": "2 island",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 island platforms; cross-platform interchange; tracks 3 (2 in regular service)"
+   ]
+  }
+ }
+}

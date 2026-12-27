@@ -1,0 +1,17 @@
+{
+ "complex": "185",
+ "name": "Liberty Av",
+ "src_default": "wp-liberty-av-c",
+ "stations": {
+  "185": {
+   "routes": [
+    "C"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

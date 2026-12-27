@@ -1,0 +1,18 @@
+{
+ "complex": "162",
+ "name": "50 St",
+ "src_default": "wp-50-st-ce",
+ "stations": {
+  "162": {
+   "routes": [
+    "C",
+    "E"
+   ],
+   "platform": "4 side, stacked",
+   "tracks": 6,
+   "facts": [
+    "Infobox: 4 side platforms (2 on each level); tracks 6 (4 on upper level, 2 on lower level)"
+   ]
+  }
+ }
+}

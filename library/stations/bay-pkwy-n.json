@@ -1,0 +1,17 @@
+{
+ "complex": "76",
+ "name": "Bay Pkwy",
+ "src_default": "wp-bay-pkwy-n",
+ "stations": {
+  "76": {
+   "routes": [
+    "N"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4 (2 in regular service)"
+   ]
+  }
+ }
+}

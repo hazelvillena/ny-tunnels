@@ -1,0 +1,18 @@
+{
+ "complex": "434",
+ "name": "3 Av-149 St",
+ "src_default": "wp-3-av-149-st-25",
+ "stations": {
+  "434": {
+   "routes": [
+    "2",
+    "5"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

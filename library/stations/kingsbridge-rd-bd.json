@@ -1,0 +1,18 @@
+{
+ "complex": "212",
+ "name": "Kingsbridge Rd",
+ "src_default": "wp-kingsbridge-rd-bd",
+ "stations": {
+  "212": {
+   "routes": [
+    "B",
+    "D"
+   ],
+   "platform": "2 island",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 island platforms; cross-platform interchange; tracks 3"
+   ]
+  }
+ }
+}

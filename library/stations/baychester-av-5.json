@@ -1,0 +1,17 @@
+{
+ "complex": "443",
+ "name": "Baychester Av",
+ "src_default": "wp-baychester-av-5",
+ "stations": {
+  "443": {
+   "routes": [
+    "5"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3 (2 in regular service; 1 not in regular service; 1 removed)"
+   ]
+  }
+ }
+}

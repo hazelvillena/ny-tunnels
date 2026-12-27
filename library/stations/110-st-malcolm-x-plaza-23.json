@@ -1,0 +1,18 @@
+{
+ "complex": "441",
+ "name": "110 St-Malcolm X Plaza",
+ "src_default": "wp-110-st-malcolm-x-plaza-23",
+ "stations": {
+  "441": {
+   "routes": [
+    "2",
+    "3"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2"
+   ]
+  }
+ }
+}

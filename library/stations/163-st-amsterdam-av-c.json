@@ -1,0 +1,17 @@
+{
+ "complex": "149",
+ "name": "163 St-Amsterdam Av",
+ "src_default": "wp-163-st-amsterdam-av-c",
+ "stations": {
+  "149": {
+   "routes": [
+    "C"
+   ],
+   "platform": "2 side, stacked",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4 (2 on each level)"
+   ]
+  }
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "complex": "353",
+ "name": "President St-Medgar Evers College",
+ "src_default": "wp-president-st-medgar-evers-college-25",
+ "stations": {
+  "353": {
+   "routes": [
+    "2",
+    "5"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2"
+   ]
+  }
+ }
+}

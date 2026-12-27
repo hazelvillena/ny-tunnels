@@ -1,0 +1,17 @@
+{
+ "complex": "207",
+ "name": "Beach 36 St",
+ "src_default": "wp-beach-36-st-a",
+ "stations": {
+  "207": {
+   "routes": [
+    "A"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

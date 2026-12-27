@@ -1,0 +1,18 @@
+{
+ "complex": "258",
+ "name": "Briarwood",
+ "src_default": "wp-briarwood-ef",
+ "stations": {
+  "258": {
+   "routes": [
+    "E",
+    "F"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

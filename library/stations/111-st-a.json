@@ -1,0 +1,17 @@
+{
+ "complex": "194",
+ "name": "111 St",
+ "src_default": "wp-111-st-a",
+ "stations": {
+  "194": {
+   "routes": [
+    "A"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3 (2 in regular service)"
+   ]
+  }
+ }
+}

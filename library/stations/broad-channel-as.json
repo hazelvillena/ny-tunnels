@@ -1,0 +1,18 @@
+{
+ "complex": "199",
+ "name": "Broad Channel",
+ "src_default": "wp-broad-channel-as",
+ "stations": {
+  "199": {
+   "routes": [
+    "A",
+    "S"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

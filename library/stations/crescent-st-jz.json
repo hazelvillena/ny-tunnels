@@ -1,0 +1,18 @@
+{
+ "complex": "87",
+ "name": "Crescent St",
+ "src_default": "wp-crescent-st-jz",
+ "stations": {
+  "87": {
+   "routes": [
+    "J",
+    "Z"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2"
+   ]
+  }
+ }
+}

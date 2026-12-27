@@ -1,0 +1,17 @@
+{
+ "complex": "382",
+ "name": "Fordham Rd",
+ "src_default": "wp-fordham-rd-4",
+ "stations": {
+  "382": {
+   "routes": [
+    "4"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3 (2 in regular service)"
+   ]
+  }
+ }
+}

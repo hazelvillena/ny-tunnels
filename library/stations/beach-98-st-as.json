@@ -1,0 +1,18 @@
+{
+ "complex": "201",
+ "name": "Beach 98 St",
+ "src_default": "wp-beach-98-st-as",
+ "stations": {
+  "201": {
+   "routes": [
+    "A",
+    "S"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

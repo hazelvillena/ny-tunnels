@@ -1,0 +1,19 @@
+{
+ "complex": "97",
+ "name": "Myrtle Av",
+ "src_default": "wp-myrtle-av-mjz",
+ "stations": {
+  "97": {
+   "routes": [
+    "M",
+    "J",
+    "Z"
+   ],
+   "platform": "2 island",
+   "tracks": 3,
+   "facts": [
+    "Two islands and three tracks; the closed upper level is not drawn"
+   ]
+  }
+ }
+}

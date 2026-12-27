@@ -1,0 +1,18 @@
+{
+ "complex": "424",
+ "name": "Pelham Pkwy",
+ "src_default": "wp-pelham-pkwy-25",
+ "stations": {
+  "424": {
+   "routes": [
+    "2",
+    "5"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3"
+   ]
+  }
+ }
+}

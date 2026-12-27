@@ -1,0 +1,17 @@
+{
+ "complex": "436",
+ "name": "Harlem-148 St",
+ "src_default": "wp-harlem-148-st-3",
+ "stations": {
+  "436": {
+   "routes": [
+    "3"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2"
+   ]
+  }
+ }
+}

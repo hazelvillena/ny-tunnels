@@ -1,0 +1,17 @@
+{
+ "complex": "384",
+ "name": "Burnside Av",
+ "src_default": "wp-burnside-av-4",
+ "stations": {
+  "384": {
+   "routes": [
+    "4"
+   ],
+   "platform": "2 island",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 island platforms; cross-platform interchange; tracks 3"
+   ]
+  }
+ }
+}

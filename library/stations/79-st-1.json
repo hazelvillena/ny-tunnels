@@ -1,0 +1,17 @@
+{
+ "complex": "312",
+ "name": "79 St",
+ "src_default": "wp-79-st-1",
+ "stations": {
+  "312": {
+   "routes": [
+    "1"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

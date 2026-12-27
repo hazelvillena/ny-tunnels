@@ -1,0 +1,19 @@
+{
+ "complex": "169",
+ "name": "Canal St",
+ "src_default": "wp-canal-st-ace",
+ "stations": {
+  "169": {
+   "routes": [
+    "A",
+    "C",
+    "E"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 island platforms; cross-platform interchange; tracks 4"
+   ]
+  }
+ }
+}

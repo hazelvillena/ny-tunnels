@@ -1,0 +1,17 @@
+{
+ "complex": "505",
+ "name": "Grasmere",
+ "src_default": "wp-grasmere-sir",
+ "stations": {
+  "505": {
+   "routes": [
+    "SIR"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2"
+   ]
+  }
+ }
+}

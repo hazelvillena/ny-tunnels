@@ -1,0 +1,17 @@
+{
+ "complex": "48",
+ "name": "Avenue H",
+ "src_default": "wp-avenue-h-q",
+ "stations": {
+  "48": {
+   "routes": [
+    "Q"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

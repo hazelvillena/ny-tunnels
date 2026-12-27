@@ -1,0 +1,20 @@
+{
+ "complex": "153",
+ "name": "125 St",
+ "src_default": "wp-125-st-acbd",
+ "stations": {
+  "153": {
+   "routes": [
+    "A",
+    "C",
+    "B",
+    "D"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 island platforms; cross-platform interchange; tracks 4"
+   ]
+  }
+ }
+}

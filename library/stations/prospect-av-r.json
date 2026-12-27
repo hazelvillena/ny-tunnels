@@ -1,0 +1,17 @@
+{
+ "complex": "30",
+ "name": "Prospect Av",
+ "src_default": "wp-prospect-av-r",
+ "stations": {
+  "30": {
+   "routes": [
+    "R"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

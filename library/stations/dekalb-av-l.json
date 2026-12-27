@@ -1,0 +1,17 @@
+{
+ "complex": "127",
+ "name": "DeKalb Av",
+ "src_default": "wp-dekalb-av-l",
+ "stations": {
+  "127": {
+   "routes": [
+    "L"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "complex": "343",
+ "name": "Nostrand Av",
+ "src_default": "wp-nostrand-av-3",
+ "stations": {
+  "343": {
+   "routes": [
+    "3"
+   ],
+   "platform": "2 side, stacked",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms (1 on each level); tracks 4 (2 on each level)"
+   ]
+  }
+ }
+}

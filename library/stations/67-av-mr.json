@@ -1,0 +1,18 @@
+{
+ "complex": "262",
+ "name": "67 Av",
+ "src_default": "wp-67-av-mr",
+ "stations": {
+  "262": {
+   "routes": [
+    "M",
+    "R"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

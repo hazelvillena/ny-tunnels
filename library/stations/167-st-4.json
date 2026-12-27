@@ -1,0 +1,17 @@
+{
+ "complex": "388",
+ "name": "167 St",
+ "src_default": "wp-167-st-4",
+ "stations": {
+  "388": {
+   "routes": [
+    "4"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3 (2 in regular service)"
+   ]
+  }
+ }
+}

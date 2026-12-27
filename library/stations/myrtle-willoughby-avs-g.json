@@ -1,0 +1,17 @@
+{
+ "complex": "288",
+ "name": "Myrtle-Willoughby Avs",
+ "src_default": "wp-myrtle-willoughby-avs-g",
+ "stations": {
+  "288": {
+   "routes": [
+    "G"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

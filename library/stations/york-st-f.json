@@ -1,0 +1,17 @@
+{
+ "complex": "235",
+ "name": "York St",
+ "src_default": "wp-york-st-f",
+ "stations": {
+  "235": {
+   "routes": [
+    "F"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2"
+   ]
+  }
+ }
+}

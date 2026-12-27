@@ -1,0 +1,19 @@
+{
+ "complex": "8",
+ "name": "5 Av/59 St",
+ "src_default": "wp-5-av-59-st-nrw",
+ "stations": {
+  "8": {
+   "routes": [
+    "N",
+    "R",
+    "W"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

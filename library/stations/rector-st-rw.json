@@ -1,0 +1,18 @@
+{
+ "complex": "22",
+ "name": "Rector St",
+ "src_default": "wp-rector-st-rw",
+ "stations": {
+  "22": {
+   "routes": [
+    "R",
+    "W"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

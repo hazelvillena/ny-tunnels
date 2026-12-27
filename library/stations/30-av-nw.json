@@ -1,0 +1,18 @@
+{
+ "complex": "3",
+ "name": "30 Av",
+ "src_default": "wp-30-av-nw",
+ "stations": {
+  "3": {
+   "routes": [
+    "N",
+    "W"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3 (2 in regular service)"
+   ]
+  }
+ }
+}

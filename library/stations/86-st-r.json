@@ -1,0 +1,17 @@
+{
+ "complex": "38",
+ "name": "86 St",
+ "src_default": "wp-86-st-r",
+ "stations": {
+  "38": {
+   "routes": [
+    "R"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2"
+   ]
+  }
+ }
+}

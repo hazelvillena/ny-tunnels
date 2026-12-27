@@ -1,0 +1,17 @@
+{
+ "complex": "253",
+ "name": "Neptune Av",
+ "src_default": "wp-neptune-av-f",
+ "stations": {
+  "253": {
+   "routes": [
+    "F"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2"
+   ]
+  }
+ }
+}

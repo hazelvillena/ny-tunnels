@@ -1,0 +1,18 @@
+{
+ "complex": "241",
+ "name": "15 St-Prospect Park",
+ "src_default": "wp-15-st-prospect-park-fg",
+ "stations": {
+  "241": {
+   "routes": [
+    "F",
+    "G"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2"
+   ]
+  }
+ }
+}

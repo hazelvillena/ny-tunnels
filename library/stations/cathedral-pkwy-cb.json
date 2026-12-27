@@ -1,0 +1,18 @@
+{
+ "complex": "155",
+ "name": "Cathedral Pkwy",
+ "src_default": "wp-cathedral-pkwy-cb",
+ "stations": {
+  "155": {
+   "routes": [
+    "C",
+    "B"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "complex": "349",
+ "name": "Junius St",
+ "src_default": "wp-junius-st-3",
+ "stations": {
+  "349": {
+   "routes": [
+    "3"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3 (1 not for passenger service)"
+   ]
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "complex": "221",
+ "name": "21 St-Queensbridge",
+ "src_default": "wp-21-st-queensbridge-m",
+ "stations": {
+  "221": {
+   "routes": [
+    "M"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

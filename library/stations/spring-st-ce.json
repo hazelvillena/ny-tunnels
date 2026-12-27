@@ -1,0 +1,18 @@
+{
+ "complex": "168",
+ "name": "Spring St",
+ "src_default": "wp-spring-st-ce",
+ "stations": {
+  "168": {
+   "routes": [
+    "C",
+    "E"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

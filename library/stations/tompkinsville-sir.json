@@ -1,0 +1,17 @@
+{
+ "complex": "502",
+ "name": "Tompkinsville",
+ "src_default": "wp-tompkinsville-sir",
+ "stations": {
+  "502": {
+   "routes": [
+    "SIR"
+   ],
+   "platform": "1 island",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 1 island platform; tracks 3 (1 not in revenue service)"
+   ]
+  }
+ }
+}

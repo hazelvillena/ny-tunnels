@@ -1,0 +1,18 @@
+{
+ "complex": "214",
+ "name": "182-183 Sts",
+ "src_default": "wp-182-183-sts-bd",
+ "stations": {
+  "214": {
+   "routes": [
+    "B",
+    "D"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3"
+   ]
+  }
+ }
+}

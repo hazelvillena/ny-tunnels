@@ -125,15 +125,13 @@ def unframe(origin, bearing_deg):
     return lambda u, v: (origin[0] + u * math.cos(b) + v * math.sin(b), origin[1] - u * math.sin(b) + v * math.cos(b))
 
 
-def surveyed(st, system, to_uv, fact, car, off):
-    """Platforms from the MTA's track survey (tracks.json) and the station file, where the mapped outlines can't be
-    used: the tracks lie where the survey has them, and the platforms the file names fill the room beside them."""
+def crossings(st, system, to_uv):
+    """Where the MTA's surveyed tracks (tracks.json) of the station's lines pass its middle at its level: their u's."""
     path = os.path.join(OPEN, "..", "tracks.json")
-    if not fact or not os.path.exists(path):
-        return None
-    colors = {r["color"] for r in system["routes"] if r["name"] in st["routes"]}
-    at = []
-    for t in json.load(open(path))["tracks"]:
+    if not os.path.exists(path):
+        return []
+    colors, at = {r["color"] for r in system["routes"] if r["name"] in st["routes"]}, []
+    for t in track_survey(path):
         if t.get("color") not in colors or not any(abs(p[0] - st["x"]) + abs(p[1] - st["y"]) < 4000 for p in t["pts"]):
             continue
         uv, hit = [(*to_uv(x, y), z) for x, y, z in t["pts"]], []
@@ -144,7 +142,21 @@ def surveyed(st, system, to_uv, fact, car, off):
                     hit.append((a[0] + (b[0] - a[0]) * k, a[2] + (b[2] - a[2]) * k))
         if hit and abs(hit[0][0]) < 90 and abs(hit[0][1] - st["z"]) < 18:
             at.append(sum(h[0] for h in hit) / len(hit))
-    at = sorted(u for i, u in enumerate(sorted(at)) if not i or u - sorted(at)[i - 1] > 8)
+    at.sort()
+    return [u for i, u in enumerate(at) if not i or u - at[i - 1] > 8]
+
+
+@functools.cache
+def track_survey(path):
+    return json.load(open(path))["tracks"]
+
+
+def surveyed(st, system, to_uv, fact, car, off):
+    """Platforms from the MTA's track survey (tracks.json) and the station file, where the mapped outlines can't be
+    used: the tracks lie where the survey has them, and the platforms the file names fill the room beside them."""
+    if not fact:
+        return None
+    at = crossings(st, system, to_uv)
     pairs = {("1 island", 2): [(0, 1)], ("2 island", 3): [(0, 1), (1, 2)], ("2 island", 4): [(0, 1), (2, 3)], ("2 side", 2): [], ("2 side", 4): [],
              ("2 side", 3): [], ("2 side, 1 island", 4): [(1, 2)]}.get((fact["platform"], fact["tracks"]))
     if pairs is None or len(at) != fact["tracks"]:
@@ -164,7 +176,7 @@ def ends(st, system, to_uv, lo, hi):
     if not os.path.exists(path):
         return True, True
     colors, past = {r["color"] for r in system["routes"] if r["name"] in st["routes"]}, [False, False]
-    for t in json.load(open(path))["tracks"]:
+    for t in track_survey(path):
         if t.get("color") in colors and any(abs(p[0] - st["x"]) + abs(p[1] - st["y"]) < 6000 for p in t["pts"]):
             uv = [to_uv(x, y) for x, y, _ in t["pts"]]
             for a, b in zip(uv, uv[1:]):
@@ -293,6 +305,9 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=()):
     if fact:
         kind = FACT_KIND.get(fact["platform"])
         want = {"island": (1, 2), "side": (2,), "express": (2,), "island-side": (2,), "stacked": (2,), "local-express": (3,), "stacked-side": (4,)}.get(kind, ())
+        if ((kind or "").startswith("stacked") != stacked or len(plats) not in want) and not why:
+            again = surveyed(st, system, to_uv, fact, car, off)
+            plats, stacked = again or plats, stacked and not again
         if (kind or "").startswith("stacked") != stacked or len(plats) not in want:
             raise SystemExit(f"{name}: the station file says {fact['platform']} and OpenStreetMap maps {len(plats)} outline(s) "
                              f"on {len(levels)} level(s); needs a hand layout")
@@ -303,9 +318,11 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=()):
     else:
         kind = {1: "island", 3: "local-express", 4: "stacked-side"}.get(len(plats)) or ("stacked" if stacked else "express" if express_stop else "side")
         islands = kind == "stacked" and express_stop
-    # tracks between two platforms: the station file's count, else as many as the gap holds, and two more where
+    # tracks between two platforms: the station file's count (less any it counts out of service that the MTA no longer
+    # surveys), else as many as the gap holds, and two more where
     # routes pass without stopping
-    between = lambda a, b, least: fact["tracks"] - {"express": 2, "island-side": 1}.get(kind, 0) if fact else \
+    beyond, laid = {"express": 2, "island-side": 1}.get(kind, 0), len(crossings(st, system, to_uv))
+    between = lambda a, b, least: (max(least, min(fact["tracks"], laid) - beyond) if laid else fact["tracks"] - beyond) if fact else \
         max(least + 2 * bool(passing), round((b["rect"][0] - a["rect"][2] - 2 * off) / SPACING) + 1)
 
     def spread(a, b, need):

@@ -1,0 +1,18 @@
+{
+ "complex": "420",
+ "name": "219 St",
+ "src_default": "wp-219-st-25",
+ "stations": {
+  "420": {
+   "routes": [
+    "2",
+    "5"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3 (2 in regular service)"
+   ]
+  }
+ }
+}

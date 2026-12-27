@@ -1,0 +1,17 @@
+{
+ "complex": "204",
+ "name": "Beach 67 St",
+ "src_default": "wp-beach-67-st-a",
+ "stations": {
+  "204": {
+   "routes": [
+    "A"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

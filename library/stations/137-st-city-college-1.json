@@ -1,0 +1,17 @@
+{
+ "complex": "305",
+ "name": "137 St-City College",
+ "src_default": "wp-137-st-city-college-1",
+ "stations": {
+  "305": {
+   "routes": [
+    "1"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3 (2 in regular service)"
+   ]
+  }
+ }
+}

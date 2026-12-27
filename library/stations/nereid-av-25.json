@@ -1,0 +1,18 @@
+{
+ "complex": "417",
+ "name": "Nereid Av",
+ "src_default": "wp-nereid-av-25",
+ "stations": {
+  "417": {
+   "routes": [
+    "2",
+    "5"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3 (2 in regular service)"
+   ]
+  }
+ }
+}

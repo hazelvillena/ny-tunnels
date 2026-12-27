@@ -1,0 +1,17 @@
+{
+ "complex": "508",
+ "name": "Jefferson Av",
+ "src_default": "wp-jefferson-av-sir",
+ "stations": {
+  "508": {
+   "routes": [
+    "SIR"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

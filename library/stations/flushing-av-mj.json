@@ -1,0 +1,18 @@
+{
+ "complex": "98",
+ "name": "Flushing Av",
+ "src_default": "wp-flushing-av-mj",
+ "stations": {
+  "98": {
+   "routes": [
+    "M",
+    "J"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3"
+   ]
+  }
+ }
+}

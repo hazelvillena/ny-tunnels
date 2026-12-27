@@ -1,0 +1,19 @@
+{
+ "complex": "273",
+ "name": "Queens Plaza",
+ "src_default": "wp-queens-plaza-efr",
+ "stations": {
+  "273": {
+   "routes": [
+    "E",
+    "F",
+    "R"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 island platforms; cross-platform interchange; tracks 4"
+   ]
+  }
+ }
+}

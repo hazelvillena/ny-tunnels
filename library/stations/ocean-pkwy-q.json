@@ -1,0 +1,17 @@
+{
+ "complex": "56",
+ "name": "Ocean Pkwy",
+ "src_default": "wp-ocean-pkwy-q",
+ "stations": {
+  "56": {
+   "routes": [
+    "Q"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 island platforms; tracks 4 (2 in regular service)"
+   ]
+  }
+ }
+}
