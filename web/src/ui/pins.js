@@ -29,7 +29,7 @@ export function createPeeks({ places, colorFor, project, onOpen, panels }) {
   function make(p) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'peek'; b.setAttribute('aria-label', `Go inside ${p.name}`);
     b.innerHTML = `<span class="lens"><img src="./img/peek/${esc(p.id)}.webp" alt="" draggable="false"></span><span class="cap"><b>${esc(p.name)}</b><span class="bul">${p.routes.slice(0, 7).map(r => bullet(r, colorFor(r))).join('')}</span></span>`;
-    b.addEventListener('click', () => onOpen(p)); b.addEventListener('pointerleave', () => { if (hot === p) hot = null; });
+    b.addEventListener('click', () => { b.classList.add('going'); setTimeout(() => b.classList.remove('going'), 2500); onOpen(p); }); b.addEventListener('pointerleave', () => { if (hot === p) hot = null; });
     root.append(b); requestAnimationFrame(() => b.classList.add('on')); return b;
   }
   return {

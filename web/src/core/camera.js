@@ -96,10 +96,10 @@ export function createRig(camera, dom, H0) {
     span: () => H0 / camera.zoom,
     dir: () => cc.getPosition(P, true).sub(cc.getTarget(T, true)).normalize(),
     // look at target from direction dir with `span` feet of view height
-    view(target, dir, span, smooth = true) {
+    view(target, dir, span, smooth = true, gait = {}) {
       const t0 = cc.getTarget(new THREE.Vector3(), true), sp0 = H0 / camera.zoom;
       const far = Math.hypot(target.x - t0.x, target.z - t0.z) > 1.5 * Math.max(span, sp0) || Math.abs(Math.log(span / sp0)) > 1.2;
-      if (smooth && far) return this.fly(target, dir, span);
+      if (smooth && far) return this.fly(target, dir, span, gait);
       flight = about = null; touch.stop();
       cc.normalizeRotations();
       const d = dir.clone().normalize().multiplyScalar(dist(span));
@@ -109,12 +109,13 @@ export function createRig(camera, dom, H0) {
       cc.zoomTo(H0 / span, smooth);
       return done;
     },
-    fly(target, dir, span) {
+    // `pace`: how much longer than usual to take; `turnBy`: how far along (0-1) any turn is done, so the rest only slides and scales
+    fly(target, dir, span, { pace = 1, turnBy = 1 } = {}) {
       const t0 = cc.getTarget(new THREE.Vector3(), true), sp0 = H0 / camera.zoom;
       const path = zoomPath(t0.x, t0.z, sp0, target.x, target.z, span);
-      const ms = THREE.MathUtils.clamp(Math.abs(path.S) * 520, 900, 2600);
+      const ms = THREE.MathUtils.clamp(Math.abs(path.S) * 520, 900, 2600) * pace;
       const a = sph(this.dir()), b = sph(dir);
-      flight = { path, ms, t: 0, y0: t0.y, y1: target.y, th0: a.th, th1: a.th + wrap(b.th - a.th), ph0: a.ph, ph1: b.ph };
+      flight = { path, ms, turnBy, t: 0, y0: t0.y, y1: target.y, th0: a.th, th1: a.th + wrap(b.th - a.th), ph0: a.ph, ph1: b.ph };
       about = null; touch.stop(); return new Promise(res => { flight.done = res; });
     },
     get flying() { return !!flight; },
@@ -141,7 +142,7 @@ export function createRig(camera, dom, H0) {
       if (flight) {
         const f = flight; f.t = Math.min(1, f.t + dt * 1000 / f.ms);
         const k = ease(f.t), [x, z, w] = f.path.at(k), y = f.y0 + (f.y1 - f.y0) * k;
-        const d = new THREE.Vector3().setFromSphericalCoords(dist(w), f.ph0 + (f.ph1 - f.ph0) * k, f.th0 + (f.th1 - f.th0) * k);
+        const q = f.turnBy < 1 ? ease(Math.min(1, f.t / f.turnBy)) : k, d = new THREE.Vector3().setFromSphericalCoords(dist(w), f.ph0 + (f.ph1 - f.ph0) * q, f.th0 + (f.th1 - f.th0) * q);
         cc.setLookAt(x + d.x, y + d.y, z + d.z, x, y, z, false); cc.zoomTo(H0 / w, false);
         if (f.t >= 1) { flight = null; f.done(); }
       }

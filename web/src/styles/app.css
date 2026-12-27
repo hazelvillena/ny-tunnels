@@ -279,6 +279,7 @@ body:has(#place:not([hidden])) #cut{display:none}
 .peek{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;padding:0;border:0;background:none;pointer-events:auto;cursor:pointer;will-change:transform}
 .peek .lens{width:var(--d);height:var(--d);border-radius:50%;overflow:hidden;border:2.5px solid var(--ink);background:var(--surface);box-shadow:var(--shadow);transform:scale(.4);opacity:0;transition:transform .22s ease-out,opacity .16s}
 .peek.on .lens{transform:none;opacity:1}
+.peek.going{z-index:3}.peek.going .lens{transform:scale(1.18);border-color:var(--accent)}.peek.going img{transform:scale(1.25)}
 .peek img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s ease-out}
 .peek:hover,.peek:focus-visible{z-index:2;outline:none}.peek:hover img,.peek:focus-visible img{transform:scale(1.14)}.peek:hover .lens,.peek:focus-visible .lens{border-color:var(--accent)}
 .peek .cap{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:-12px;max-width:calc(var(--d) + 24px);opacity:0;transition:opacity .16s}.peek.on .cap{opacity:1}
@@ -333,7 +334,7 @@ body:has(#place:not([hidden])) #cut{display:none}
   #hub{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-56px;max-width:var(--bar)}#hub button{min-height:var(--hit)!important;flex:none;padding:0 9px}
   /* thumb side: up, the level, down. Other side: turn */
   #cut{left:auto;right:var(--s3);top:auto;bottom:var(--foot);transform:none;width:58px;display:grid;grid-template:"up" "now" "down"}
-  #cut .now{display:grid;place-items:center;grid-area:now;height:var(--hit);background:var(--ink)!important;color:var(--surface)}#cut .now span{display:flex}#cut .now small{display:none}#cut [data-step="1"]{grid-area:down}#cut [data-step="-1"]{grid-area:up}
+  #cut .now{display:grid;place-items:center;grid-area:now;height:var(--hit);background:var(--ink)!important;color:var(--surface)}#cut .now span{display:flex}#cut .now :is(small,em){display:none}#cut [data-step="1"]{grid-area:down}#cut [data-step="-1"]{grid-area:up}
   #cut .step{display:block;height:40px;font-size:11px}#cut .stack{display:none}
   #cut.open .stack{display:block;position:absolute;right:0;bottom:0;width:var(--cut-w);background:var(--surface);outline:var(--bw) solid var(--ink)}
   body[data-view=section] #cut .step{display:none}body[data-view=section] :is(#cut,#navc){bottom:calc(var(--foot) + 48px + var(--s2))}

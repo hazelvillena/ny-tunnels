@@ -114,25 +114,36 @@ function hubBar(c) {
     return b;
   }));
 }
-// open a station without leaving the page: the camera travels over the city's tracks to it while its drawing is made
-let trip = 0;
+// a station's drawing, made ahead of need as you near it on the map (below): one at a time
+let kept = null;
+function make(c) {
+  if (kept?.c === c) return kept.fx;
+  drop(); kept = { c, fx: draw(c) }; return kept.fx;
+}
+function drop() { const k = kept; kept = null; k?.fx.then(x => { if (x !== fx) x.dispose(); }); }
+// open a station without leaving the page. From the map it is one flight, from where you are down to the platform;
+// `there`: you zoomed in on it yourself, and it appears under your hand, the camera untouched
+let trip = 0, warm = false;
 async function openComplex(id, { stop = null, quiet = false, there = false } = {}) {
   const c = registry.complexes.find(x => x.id === id); if (!c) return;
+  const mine = ++trip, from = mode;
   if (c.id !== here.id || !fx) {
-    const mine = ++trip, a = data.stations.find(s => s.id === (stop || c.anchor_stop)) || data.stations.find(s => c.stops.includes(s.id));
-    fetch(`./data/complexes/${c.file}`); // on its way while we travel
-    const change = mode === 'station' && mates(c).includes(here); // a transfer: the same drawing, seen from the other station
-    if (!change && !there) go('map', null, { target: new THREE.Vector3(a.x, 0, -a.y), span: 3600 });
-    say(`${change ? 'Transfer to' : 'Next:'} ${c.short}`, 6000);
-    if (!change && !there) await flown();
+    const a = data.stations.find(s => s.id === (stop || c.anchor_stop)) || data.stations.find(s => c.stops.includes(s.id)), change = from === 'station' && mates(c).includes(here); // a transfer: the same drawing, seen from the other station
+    const slow = setTimeout(() => say(`${change ? 'Transfer to' : 'Opening'} ${c.short}`, 6000), there ? 1200 : 400);
+    // from another station: up over the city's tracks to this one, while its drawing is made
+    if (from !== 'map' && !change) { go('map', null, { target: new THREE.Vector3(a.x, 0, -a.y), span: 3600 }); await flown(); }
+    const next = await make(c); clearTimeout(slow);
     if (mine !== trip) return;
-    const next = await draw(c);
-    if (mine !== trip) { next.dispose(); return; }
-    mount(c, next); $('toast').hidden = true;
-  } else trip++;
+    kept = null; mount(c, next); $('toast').hidden = true;
+  }
   if (!quiet) history.pushState(null, '', `#${c.id}`);
-  go('station'); if (stop) { fx.arrive(stop); lift.sync(); }
+  if (there) { go('station', null, { stay: true }); return; }
+  if (from === 'map') { warm = stale = true; await painted(); if (mine !== trip) return; go('station', null, { inside: stop, turnBy: Math.log(span() / 9000) / Math.log(span() / 90) }); }
+  else { go('station'); if (stop) fx.arrive(stop); }
+  lift.sync();
 }
+// its first picture, which readies everything in it, is drawn before the flight and not during it
+const painted = () => new Promise(done => { const t0 = performance.now(), wait = () => (warm && performance.now() - t0 < 1500 ? setTimeout(wait, 16) : done()); wait(); });
 const flown = () => new Promise(done => { const t0 = performance.now(), wait = () => (rig.flying && performance.now() - t0 < 4000 ? setTimeout(wait, 60) : done()); setTimeout(wait, 60); });
 // a stop anywhere in the city: its drawing if there is one, else its place on the map and what is known about it
 function visit(stopId) {
@@ -145,7 +156,7 @@ function say(text, ms = 4200) { const t = $('toast'); t.textContent = text; t.hi
 
 // ---------- the map up close ----------
 // a look inside the busiest places on screen (ui/pins.js)
-const MAP_CLOSEST = 1200, DIVE = 2400; // ft of view height: the closest the map goes; where it turns into the station under it
+const MAP_CLOSEST = 1200, DIVE = 2400, AHEAD = 9000; // ft of view height: the closest the map goes; where it turns into the station under it; where that station's drawing is made
 const onMap = (s, cam, ex = city.exag.scale.y) => new THREE.Vector3(s.x, s.z * ex, -s.y).project(cam);
 const stationBoxes = (cam, ex) => data.stations.map(s => { const p = onMap(s, cam, ex); return [p.x, p.y, p.x, p.y]; });
 // (stations a passage joins into one drawing are one place)
@@ -158,9 +169,15 @@ const over = (p, sp) => { const t = rig.over(); return Math.hypot(p.x - t.x, p.z
 // zooming in goes in: close over a drawn station, the map becomes its drawing
 let diving = null, diveAt = 0;
 function dive(sp) {
-  if (mode !== 'map' || rig.flying || sp > DIVE) { if (sp > DIVE) diving = null; return; }
+  if (mode !== 'map' || rig.flying) return;
+  if (sp > DIVE) diving = null;
+  if (sp > AHEAD) return;
   const t = rig.over(), d = p => Math.hypot(p.at.x - t.x, -p.at.y - t.z), p = drawnPlaces.reduce((a, b) => (d(b) < d(a) ? b : a));
-  if (d(p) < sp * (TOUCH ? 0.9 : 0.45) && diving !== p) { diving = p; openComplex(p.id, { there: true }); }
+  if (d(p) > sp * (TOUCH ? 0.9 : 0.45) || diving === p) return;
+  // its drawing is made while your hand is off the map, so nothing stalls under it
+  const c = registry.complexes.find(x => x.id === p.id), ready = c === here && fx || kept?.c === c;
+  if (!ready && !rig.held) make(c);
+  if (sp < DIVE && (ready || !rig.held)) { diving = p; openComplex(p.id, { there: true }); }
 }
 // and zooming out comes back up: far enough over a station, you are on the map again, where you are
 const SURFACE = 6500;
@@ -258,7 +275,8 @@ function go(m, route, at = null) {
     if (!at) showCity(1800); else if (!at.stay) flyTo(at.target, rig.dir(), at.span, 1800);
     $('hint').textContent = document.body.classList.contains('touch') ? 'Pinch to zoom · tap a station' : 'Drag to move · scroll to zoom · press a station to look inside'; chrome.hint('map');
   } else if (m === 'station') {
-    fx.setView('axon'); ui.showView('axon'); 
+    if (at?.stay) fx.setView('axon', { stay: true }); else if (at) fx.goInside(at.inside, { pace: 1.25, turnBy: THREE.MathUtils.clamp(at.turnBy, 0.2, 1) }); else fx.setView('axon');
+    ui.showView('axon');
     // the hint is the current view's (ui.showView)
   } else if (m === 'ride') {
     ride.start(route ?? ride.route?.id ?? data.routes[0].id);
@@ -449,6 +467,7 @@ function frame(now) {
   if (!everyFrame && !stale && !due) return;
   compose(now);
   if (glide) { glide.begin(camera, passes); glide.step(); glide.show(camera); } else for (const _ of passes(camera));
+  warm = false;
   overlay();
 }
 // On a phone, sliding and zooming only: true if the last picture serves for this refresh. The next one is drawn a pass at
@@ -456,7 +475,7 @@ function frame(now) {
 let nextAt = 0, begun = 0;
 addEventListener('click', () => { stale = true; }, true); // a press may change the drawing
 function slides(now, moving) {
-  if (!glide.fits(camera)) return false;
+  if (warm || !glide.fits(camera)) return false;
   let fresh = false;
   if (!glide.drawing && (stale || now >= nextAt || bare(glide.fits(camera)) && now > begun + 50)) { stale = false; begun = now; compose(now); glide.begin(camera, passes); }
   if (glide.drawing && glide.step(moving ? 1 : 2)) { const end = performance.now(); fresh = true; nextAt = moving ? end + Math.max(50, end - begun) : mode === 'map' ? end + 400 : 0; }
@@ -473,7 +492,7 @@ function compose(now) {
   // what's visible at this scale
   // the station drawing stays up until you're well zoomed out (it used to vanish at 2,600 ft)
   // on the map it shows only while you leave it: anywhere else the land and the tracks stay, however close you are
-  const NEAR = mode === 'station' ? 9000 : 2600, close = sp < NEAR && (mode === 'station' || rig.flying && !!fx && over(fx.root.position, sp));
+  const NEAR = mode === 'station' ? 9000 : 2600, close = warm && !!fx || sp < NEAR && (mode === 'station' || rig.flying && !!fx && over(fx.root.position, sp));
   const chunk = fx?.root || NONE; chunk.visible = close;
   // the land veil fades out as you sink toward the complex instead of popping
   const landK = mode === 'station' ? THREE.MathUtils.clamp((sp - 0.7 * NEAR) / NEAR, 0, 1) : close ? 0 : 1;
@@ -494,12 +513,13 @@ function compose(now) {
   if (mode === 'station') lift.sync();
   const map = !close && mode === 'map' && labelsOn;
   peekStep(now); names.step(now, sp, camera, map && !rig.flying, ex, peeks);
-  if (now - diveAt > 200 && !rig.held) { diveAt = now; dive(sp); surface(sp); }
+  if (now - diveAt > 200) { diveAt = now; dive(sp); if (!rig.held) surface(sp); }
   if (now - lostAt > 250) { lostAt = now; $('lost').hidden = TOUCH || rig.flying || rig.held || !(mode === 'station' ? chunk.visible && fx.view !== 'walk' && !fx.anyOnScreen() : mode === 'map' && !stationBoxes(camera).some(([x, y]) => Math.abs(x) < 1 && Math.abs(y) < 1)); }
   if (chunk.visible) { inkLOD(stage.clientHeight / sp, fx.view); updatePeople(camera, stage.clientHeight / sp, renderer.getPixelRatio()); }
   document.body.classList.toggle('inside', mode === 'map' && sp < wholeCity().span * 0.6);
   stepBubbles(); ride.step(dt);
   updateHud();
+  if (fx) rig.ground = mode === 'station' ? fx.root.position.y + (fx.focusZ ?? fx.spec.view.overview.z) : 0; // the floor two fingers turn about
   scene.updateMatrixWorld();
 }
 const peekStep = now => peeks.step(now, span(), mode === 'map' && labelsOn && !(rig.flying && fx?.root.visible));

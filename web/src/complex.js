@@ -103,8 +103,11 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   const placeOf = new Map(places.map(p => [p.r.id, p])), walkable = places.filter(p => p.S === stations[0]).map(p => p.r);
   const spot = ({ S }, u, v, z) => S.root.localToWorld(V(u, v, z));
   const boxOfPlat = ({ r, S }) => (S.spec.shells.find(s => s.line === r.line && r.z > s.floor && r.z < s.ceil && r.rect[0] >= s.rect[0] - 0.1 && r.rect[2] <= s.rect[2] + 0.1) || r).rect;
-  function focusRoom() {
-    camera.updateMatrixWorld(); ray.setFromCamera({ x: 0, y: 0 }, camera);
+  // on a tall screen what you zoomed in on is often above or below the middle: then the nearest of these it lies at
+  const LOOK = [[0, 0], [0, 0.35], [0, -0.35], [0.5, 0], [-0.5, 0], [0, 0.65], [0, -0.65]];
+  const focusRoom = () => { for (const at of innerWidth < innerHeight ? LOOK : LOOK.slice(0, 1)) { const r = roomUnder(...at); if (r) return r; } return null; };
+  function roomUnder(sx, sy) {
+    camera.updateMatrixWorld(); ray.setFromCamera({ x: sx, y: sy }, camera);
     const o = new THREE.Vector3(), d = new THREE.Vector3(); let best = null, in_ = null;
     for (const p of places) {
       const { r, S } = p; if (S !== in_) { in_ = S; invRoot.copy(S.root.matrixWorld).invert(); o.copy(ray.ray.origin).applyMatrix4(invRoot); d.copy(ray.ray.direction).transformDirection(invRoot); }
@@ -543,10 +546,21 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     return best.w;
   }
   // a tall screen turns the drawing until its long side runs up the page, still off square so every wall shows two faces
-  function tallDir() {
+  function tallDir(cost = dir => frameAll(dir).span) {
     const iso = isoDir(), a0 = Math.atan2(iso.x, iso.z), flat = Math.hypot(iso.x, iso.z); let best = null;
-    for (const deg of [-27, 0, 27]) { const a = a0 + deg * Math.PI / 180, dir = new THREE.Vector3(Math.sin(a) * flat, iso.y, Math.cos(a) * flat), { span } = frameAll(dir); if (!best || span < best.span) best = { dir, span }; }
+    for (const deg of [-27, 0, 27]) { const a = a0 + deg * Math.PI / 180, dir = new THREE.Vector3(Math.sin(a) * flat, iso.y, Math.cos(a) * flat), n = cost(dir); if (!best || n < best.n) best = { dir, n }; }
     return best.dir;
+  }
+  const along = w => tallDir(dir => Math.abs(w.x * dir.z - w.z * dir.x)); // the one in which `w` runs most nearly up the page
+  // down among the people: the platform with the most of them (of the line stopping at `stop`, if given), as the map's lens shows it
+  function goInside(stop = null, gait) {
+    const all = nav.rooms.filter(r => r.kind === 'platform'), own = all.filter(r => stop && spec.lines[r.line]?.stop === stop), on = new Set((own.length ? own : all).map(r => r.id));
+    const roomOf = o => o.children[0].userData.room, folk = cx.npcs.filter(o => on.has(roomOf(o))), near = o => folk.filter(p => p.position.distanceTo(o.position) < 40).length;
+    const best = folk.map(o => [near(o), o]).sort((a, b) => b[0] - a[0])[0]?.[1], r = nav.byId.get(best && roomOf(best)) || all.find(x => on.has(x.id)); if (!r) { setView('axon'); return; }
+    const phone = innerWidth < innerHeight, span = phone ? 90 : 110, [a, b, c, d] = r.rect; // ft across a phone, or up a wide screen
+    const keep = (p, lo, hi) => (hi - lo < span ? (lo + hi) / 2 : THREE.MathUtils.clamp(p, lo + span / 2, hi - span / 2)), long = c - a > d - b;
+    const u = long && best ? keep(best.position.x, a, c) : (a + c) / 2, v = !long && best ? keep(-best.position.z, b, d) : (b + d) / 2;
+    setView('axon', { target: toWorldRaw(u, v, r.z + 4), span, dir: phone ? along(toWorldRaw(c, d, 0).sub(toWorldRaw(long ? a : c, long ? d : b, 0))) : isoDir(), gait });
   }
   // straight down, keeping the current heading
   function planDir() { const d = rig.dir(), h = Math.hypot(d.x, d.z) || 1; return new THREE.Vector3(d.x / h * 0.002, 1, d.z / h * 0.002); }
@@ -590,10 +604,11 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
         const dir = from === 'section' ? worldDir(new THREE.Vector3(0, 1, 0.002)) : planDir(), all = opt.target || here ? null : frameAll(dir);
         rig.view(opt.target || here?.target || all.target, dir, opt.span || here?.span || all?.span || VIEW.spans.plan);
       } else if (name === 'axon') {
+        if (opt.stay) { applyClip(); return; } // the camera is where you brought it
         const goal = opt.target && (opt.span || 1e9) < AUTO_IN && !manualCut && roomAt(opt.target);
         if (goal) { focusId = goal.id; cutGoal = Math.min(TOP - 1, goal.z + 11); autoCut = true; }
         const dir = opt.dir || (innerWidth < innerHeight && !opt.target && !here ? tallDir() : isoDir()), all = opt.target || here ? null : frameAll(dir);
-        rig.view(opt.target || here?.target || all.target, dir, opt.span || here?.span || all?.span || VIEW.spans.axon);
+        rig.view(opt.target || here?.target || all.target, dir, opt.span || here?.span || all?.span || VIEW.spans.axon, true, opt.gait);
       } else if (name === 'walk') {
         cutZ = null; follow = true; started = true;
         rig.view(toWorld(me.state.u, me.state.v, me.state.z + 4), isoDir(), VIEW.spans.walk * (innerWidth < innerHeight ? 0.6 : 1)); // a tall screen counts its feet across
@@ -686,7 +701,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
 
   return {
     spec, nav, root, parts: cx.parts, you: cx.you, fog, bounds,
-    setView, setLevel, describe, select, boxOf, applyClip,
+    setView, goInside, setLevel, describe, select, boxOf, applyClip,
     // how many things in the drawing are known each way: every part, and every fitting with its own card
     kinds() {
       const seen = new Set(), n = {};
