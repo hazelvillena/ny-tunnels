@@ -77,14 +77,15 @@ let here = registry.complexes.find(c => c.id === location.hash.slice(1)) || regi
 const net = buildNetwork(document.getElementById('net'), data, { mapped: MAPPED, complexes: registry.complexes, colorFor, onOpen: id => { net.close(); openComplex(id); } });
 const cards = createCards($('card'), { colorFor, onOpen: id => openComplex(id), onNext: visit });
 const sources = createSources($('drawer'));
-const library = createLibrary($('lib'), { colorFor, srcLinks: cards.srcLinks });
+const library = createLibrary($('lib'), { colorFor, srcLinks: cards.srcLinks, stations: registry.complexes, routesOf: c => [...new Set(c.stops.flatMap(id => data.stations.find(s => s.id === id)?.routes || []))], onOpen: id => openComplex(id) });
 const ride = createRide({ scene, city, data, rig, flyTo, cityDir: CITY_DIR, enter: id => (mode === 'ride' ? ride.start(id) : go('ride', id)) });
 
 // ---------- the complex, placed at its real spot ----------
 const input = createInput(window);
 const mates = c => registry.complexes.filter(x => c.hub && x.hub?.id === c.hub.id);
-const draw = c => createComplex(`./data/complexes/${c.file}`, { hub: c.hub && { url: `./data/complexes/hub-${c.hub.id}.json`, others: mates(c).filter(x => x !== c).map(x => ({ id: x.id, url: `./data/complexes/${x.file}` })) },
-  scene, camera, rig, renderer, input, lines, tracks, colorFor, onNext: visit, bubble: (...a) => bubble(...a), highlight: it => outline.select(it?.object, it?.instance) });
+const PLATE = location.search.includes('plate'); // a station on its own, for its picture in the Library (tools/plates.mjs)
+const draw = c => createComplex(`./data/complexes/${c.file}`, { hub: !PLATE && c.hub && { url: `./data/complexes/hub-${c.hub.id}.json`, others: mates(c).filter(x => x !== c).map(x => ({ id: x.id, url: `./data/complexes/${x.file}` })) },
+  scene, camera, rig, renderer, input, lines, tracks: PLATE ? null : tracks, colorFor, onNext: visit, bubble: (...a) => bubble(...a), highlight: it => outline.select(it?.object, it?.instance) });
 
 // put a drawn complex on the board: every control acts on it from here on
 function mount(c, next) {
