@@ -8,7 +8,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
-import { P, lineMat, TEX } from '../ink.js';
+import { P, lineMat, floorTex } from '../ink.js';
 import { CARS, DIV } from '../trains.js';
 import { feedOf, runTrain } from './run.js';
 import { tunnelOf, TUNNEL } from './tunnels.js';
@@ -433,13 +433,15 @@ export function buildComplex(spec, nav) {
   for (const r of rooms) {
     if (r.kind === 'street') continue;
     const line = spec.lines[r.line] || {};
-    const part = new Part(r.id, infoFrom(r.name, [r.note, recordText(r.record), r.kind === 'street' ? '' : r.ramp ? `From ${levelLong(Math.max(r.ramp.z0, r.ramp.z1))} to ${levelLong(Math.min(r.ramp.z0, r.ramp.z1))}` : `Floor ${levelLong(r.z)}`].filter(Boolean).join('. ') + '.', r.src));
+    const laid = r.kind === 'platform' && line.paint_src?.floor; // how its floor is known, on the platform's own card
+    const part = new Part(r.id, infoFrom(r.name, [r.note, recordText(r.record), r.kind === 'street' ? '' : r.ramp ? `From ${levelLong(Math.max(r.ramp.z0, r.ramp.z1))} to ${levelLong(Math.min(r.ramp.z0, r.ramp.z1))}` : `Floor ${levelLong(r.z)}`].filter(Boolean).join('. ') + `.${laid ? ` ${laid.note}` : ''}`, laid ? { ...r.src, refs: [...(r.src?.refs || []), ...laid.refs] } : r.src));
     if (r.ramp) stairs(spec, part, r, r.kind === 'escalator' ? P.steelDark : P.concrete);
     else {
       // a platform is solid down to the trackbed and sits SEAT above it
       const depth = r.kind === 'platform' ? (r.z - ((shellOf(r)?.floor ?? r.z - 4.5)) - SEAT) : 1.5;
       const cut = r.holes.filter(h => { const st = rooms.find(x => x.ramp && x.rect === h); return !st || Math.abs(Math.min(st.ramp.z0, st.ramp.z1) - r.z) > 1; });
-      const f = part.mesh(slab(r.rect, cut, r.z, depth, TEX[typeOf(spec, 'floor', r.floor).look], P.concrete), 'ink', 30);
+      const floorT = typeOf(spec, 'floor', r.floor);
+      const f = part.mesh(slab(r.rect, cut, r.z, depth, floorTex(floorT.look, r.floor_color || floorT.color, r.floor_panel), P.concrete), 'ink', 30);
       f.userData.room = r.id; floors.push(f); slabs.push([r.z - depth, r.z]);
       // structure first (the column grid), then the estimated fittings in its bays; `keep` collects what's placed
       const colT = typeOf(spec, 'column', line.column), grid = r.kind === 'platform' && columnGrid(r, colT.dims.spacing), keep = [...r.holes];

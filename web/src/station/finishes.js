@@ -57,7 +57,7 @@ function nameTablet(g, x, y, w, h, t, field = '#2a4f86', ink = '#f6f3ea') {
 const FINISH = {
   // the station's own band, border and name tablet, in the colours its article gives (line.paint, library/colors.json)
   'tile_band': (g, W, H, p, name, paint) => {
-    tile(g, W, H, '#f6f1e4', '#ddd5c2');
+    tile(g, W, H, paint.field || '#f6f1e4', paint.field ? '#00000033' : '#ddd5c2');
     const y = Math.max(6, H - p - 9.4 * PX), h = 1.05 * PX, b = 0.24 * PX;
     band(g, W, y, h, paint.border); band(g, W, y + b, h - 2 * b, paint.trim);
     if (!name) return;

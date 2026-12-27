@@ -743,7 +743,7 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None):
         "anchor_stop": st["id"], "bearing_deg": bearing, **({"hub": hub} if hub else {}),
         "frame_note": f"v runs along the track (bearing {bearing}). Origin: GTFS stop {st['id']}. Feet.",
         "streets": [], "lines": {key: line, **extra}, "src": src, "shells": shells,
-        "floors": {"default": "concrete"}, "rooms": rooms,
+        "rooms": rooms,
         "tracks": [{"id": f"{key}-t{i}", "line": key, "axis": "v", **t, **({} if i in served else {"through": True})} for i, t in enumerate(tracks)] + extra_tracks,
         "equipment": [], "entrances": {"url": "https://data.ny.gov/d/i9wp-a4ja", "retrieved": cx.get("_fetched", ""), "rows": rows},
         "view": {"short": name}, **({"lint": lint} if lint else {}),

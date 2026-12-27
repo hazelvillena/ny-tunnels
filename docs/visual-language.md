@@ -22,10 +22,11 @@ Colour says what a thing is, strongest first. Each level is quieter than the one
 |---|---|---|---|
 | 1 | The shell: a station box's outside and cut top, and its tracks from afar | Its line's MTA colour, full strength | `system.json` |
 | 2 | Platform edge | Safety yellow | `--yellow` |
-| 3 | Tile band, name tablet, columns, canopy, windscreen | The station's own | `library/colors.json`, read from its article (`pipeline/station_colors.py`) |
+| 3 | Tile band, name tablet, columns, canopy, windscreen | The station's own | `library/colors.json`, read from its article (`pipeline/station_colors.py`), then `library/seen.json`, read from its photo |
 | 4 | People, posters, signs, machines | Small accents | `library/` |
-| 5 | Floors warm, track beds and cast shadows navy | One each, everywhere | `ink.js`, `--shade` |
-| 6 | Trains, stairs, bare structure | Pale steel and warm grey | `parts.js`, `ink.js` |
+| 5 | Platform and mezzanine floors | The station's own material, in a pale lit shade | `library/seen.json`, `paints.json` `floor` |
+| 6 | Track beds and cast shadows navy | One, everywhere | `ink.js`, `--shade` |
+| 7 | Trains, stairs, bare structure | Pale steel and warm grey | `parts.js`, `ink.js` |
 
 - `library/paints.json` holds the shade each colour word is drawn in, as one saturated family.
 - Where no article gives a colour, `pipeline/rules.py` `paint` picks one, marked estimated. A guess never covers a large surface: an undescribed canopy stays bare metal.

@@ -21,9 +21,10 @@ const work = async () => {
   const p = await (await b.newContext({ viewport: { width: SIZE, height: SIZE }, deviceScaleFactor: 1 })).newPage();
   await p.route('**', r => (r.request().url().startsWith(new URL(BASE).origin) ? r.continue() : r.abort()));
   await p.addInitScript(() => localStorage.setItem('nyt-intro', '1'));
+  await p.goto(BASE); await p.waitForFunction(() => window.__nyt?.fx, null, { timeout: 60000 });
+  await p.addStyleTag({ content: 'body > *:not(#stage), #stage > *:not(canvas) { visibility: hidden !important }' });
   for (let id; (id = todo.shift());) {
-    await p.goto('about:blank'); await p.goto(`${BASE}#${id}`); await p.waitForFunction(() => window.__nyt?.fx, null, { timeout: 60000 });
-    await p.addStyleTag({ content: 'body > *:not(#stage), #stage > *:not(canvas) { visibility: hidden !important }' });
+    await p.evaluate(id => __nyt.open(id, { quiet: true, there: true }), id); // the same page for every station: only the first load costs
     const err = await p.evaluate(async FT => {
       const { fx, rig } = __nyt, on = fx.nav.rooms.filter(r => r.kind === 'platform'), people = [];
       fx.root.traverse(o => { if (o.userData.person && o.userData.person !== 'you' && o.userData.room) people.push(o); });

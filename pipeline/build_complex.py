@@ -3,7 +3,7 @@ MTA entrance rows and the city system.json. Usage:
     python3 pipeline/build_complex.py fulton web/public/data/system.json web/public/data/complexes/fulton.json
 The layout file stores geometry in a local street-aligned frame (u, v in feet); this script anchors it to the
 GTFS stop position, converts entrances into that frame, resolves source tags and validates the result."""
-import csv, functools, datetime, json, math, os, sys
+import csv, functools, datetime, json, math, os, sys, urllib.parse
 import library, rules
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -170,7 +170,8 @@ def build(cid, system_path, out_path):
              for f, fam in lib["typology"]["families"].items()}
     use = library.typ  # validates an id against the typology
     # a line's finish, column and sign types: its own, else the family's default (library/typology.json)
-    for ln in lay["lines"].values():
+    laid = {}  # line -> its platforms' floor
+    for lid, ln in lay["lines"].items():
         for key, fam in (("finish", "wall"), ("column", "column"), ("sign", "sign")):
             ln[key] = ln.get(key) or lib["typology"]["families"][fam]["default"]
             use(lib, fam, ln[key])
@@ -178,9 +179,9 @@ def build(cid, system_path, out_path):
             ln["finish"] = "windscreen"
             ln["el"] = ln.get("el") or lib["typology"]["families"]["elevated"]["default"]
             use(lib, "elevated", ln["el"])
-        # its colours: the station's own where its article gives them, else by rule (pipeline/rules.py paint)
+        # its colours: the station's own where its article or photo gives them, else by rule (pipeline/rules.py paint)
         said = lib["colors"].get(ln.get("stop"), {})
-        got = rules.paint(said, ln.get("color") or "#808183", ln.get("structure") == "elevated", lib["usual"])
+        got = rules.paint(said, ln.get("color") or "#808183", ln.get("structure") == "elevated", lib["usual"], lib["seen"].get(ln.get("stop"), {}))
         hand = types["wall"][ln["finish"]].get("column")
         if hand and "columns" not in said:
             got["columns"] = (hand, "")
@@ -191,12 +192,29 @@ def build(cid, system_path, out_path):
             words = [f"{k} {v}" for k, v in said.items() if has(k)]
             ln["paint_src"][part] = {"class": "sourced" if words else "estimated", "refs": [ref(said["src"])] if words else [],
                                      "note": " ".join([f"In its article: {', '.join(words)}."] * bool(words) + [n for k, (_, n) in got.items() if n and has(k)])}
-    floors = lay.get("floors", {})
+        seen = lib["seen"].get(ln.get("stop"), {})
+        photo = [{"id": seen["photo"], "title": f"Photo: {seen['photo'][5:]}", "url": "https://commons.wikimedia.org/wiki/" + urllib.parse.quote(seen["photo"].replace(" ", "_"))}] if "photo" in seen else [ref(seen["src"])] if seen else []
+        for part in ("columns", "walls"):  # and what the photo added
+            if any(got.get(k, ("", ""))[1].startswith("In its") for k in rules.SEEN if (k == "columns") == (part == "columns")):
+                ln["paint_src"][part].update({"class": "sourced", "refs": ln["paint_src"][part]["refs"] + photo})
+        kind, color, panel, why = rules.floor(seen, ln.get("structure") != "subway")
+        use(lib, "floor", kind)
+        laid[lid] = (kind, color, panel)
+        ln["paint_src"]["floor"] = {"class": "sourced" if "floor" in seen else "estimated", "refs": photo if "floor" in seen else [], "note": why}
+    floors, shades = lay.get("floors", {}), library.PAINTS["floor"]
     for r in lay["rooms"]:
         room = {**r, "src": resolve_src(r["src"], table, lib), **({"record": record(r["code"])} if r.get("code") else {})}
         if not r.get("ramp") and r["kind"] != "street":
-            room["floor"] = r.get("floor") or floors.get(r["kind"]) or floors.get("default", "concrete")
+            ln = lay["lines"].get(r.get("line"), {})
+            kind, color, panel = laid.get(r.get("line"), (None, None, None))
+            # under the street a mezzanine is laid like the platforms it serves; a station house on an el is concrete
+            if r["kind"] != "platform" and ln.get("structure") != "subway":
+                kind = None
+            room["floor"] = r.get("floor") or floors.get(r["kind"]) or kind or "concrete"
             use(lib, "floor", room["floor"])
+            if room["floor"] == kind:
+                room["floor_color"] = shades[color]
+                room.update({"floor_panel": shades[panel]} if panel else {})
         if r.get("ramp"):
             # a stair reaching the street gets the street railing; escalators are one type
             fam = "escalator" if r["kind"] == "escalator" else "stair"

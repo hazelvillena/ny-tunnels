@@ -2,7 +2,7 @@
 // for the reference sheet (specimens.html). A family maps to a builder (type, spec) => Object3D, or null when
 // the type has no drawing yet; the sheet says so on its card.
 import * as THREE from 'three';
-import { P, TEX } from '../ink.js';
+import { P, floorTex } from '../ink.js';
 import { SHADE, solid, boxGeo } from '../kit/geom.js';
 import { columns, columnDepth, track, platformEdge, tunnelBox, bench, bin, stair, escalator, guard, threeSides } from '../kit/parts.js';
 import { columnSign, elevator, entranceMarker, fareArray } from '../kit/fittings.js';
@@ -39,8 +39,8 @@ export const SPECIMEN = {
   fare_control: t => t.look ? fareArray('u', 0, 0, Array(t.look === 'turnstile' ? 2 : 1).fill(t), 0) : null,
   floor: t => {
     const g = new THREE.BoxGeometry(SAMPLE.floor, 0.5, SAMPLE.floor); g.translate(0, -0.25, 0);
-    const k = SAMPLE.floor / TEX[t.look].cell;
-    return new THREE.Mesh(g, [0, 1, 2, 3, 4, 5].map(i => i === 2 ? texMat(TEX[t.look].tex, k, k) : flat(P.concrete, SHADE[i])));
+    const f = floorTex(t.look, t.color), k = SAMPLE.floor / f.cell;
+    return new THREE.Mesh(g, [0, 1, 2, 3, 4, 5].map(i => i === 2 ? texMat(f.tex, k, k) : flat(P.concrete, SHADE[i])));
   },
   wall: (t, spec) => wallOf(spec, t),
   wall_tile: (t, spec) => { const w = Object.values(spec.types.wall).find(w => w.tile === t.id || w.band === t.id); return w ? wallOf(spec, w, BAY) : null; },

@@ -13,4 +13,7 @@
   "caribbean": "#17a89c", "mauve": "#b083a8", "amber": "#f2a91e", "vermilion": "#e0452a", "vermillion": "#e0452a", "ochre": "#d0912c",
   "salmon": "#f0907a", "aquamarine": "#5bcdb0", "terracotta": "#cc6a45"},
  "tone": {"light": 0.32, "lighter": 0.32, "pale": 0.45, "bright": 0.05, "medium": 0.0, "deep": -0.25, "dark": -0.38, "darker": -0.38, "royal": -0.08, "burnt": -0.2},
+ "floor": {"about": "Floor colours as the drawing shows them: the hue in the photo, lit. Paler than the paints, so walls, columns and people stand off the floor.",
+  "white": "#f3f0e8", "cream": "#f8e9c4", "beige": "#ecd8b0", "tan": "#f2cd96", "grey": "#c6cddd", "dark grey": "#98a1b8", "black": "#5d637a", "rose": "#eab09f",
+  "terracotta": "#e08a62", "red": "#d06a50", "brown": "#c58f62", "dark blue": "#5b7cc0", "yellow": "#f7c948"},
  "own": ["navy", "periwinkle", "maroon", "burgundy", "buff", "turquoise", "aqua", "lavender", "lilac", "ultramarine", "cobalt", "hunter", "kelly", "lime", "prussian", "fern", "concord", "scarlet", "midnight", "raspberry", "copper", "azure", "sky", "forest", "olive", "silver", "mint", "slate", "crimson", "emerald", "peach", "rust", "bronze", "tuscan", "caribbean", "mauve", "amber", "vermilion", "vermillion", "ochre", "salmon", "aquamarine", "terracotta"]}

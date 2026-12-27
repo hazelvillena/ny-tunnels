@@ -18,13 +18,14 @@ const page = async () => {
   const p = await (await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 })).newPage();
   await p.route('**', r => (r.request().url().startsWith(new URL(BASE).origin) ? r.continue() : r.abort()));
   await p.addInitScript(() => localStorage.setItem('nyt-intro', '1'));
+  await p.goto(BASE); await p.waitForFunction(() => window.__nyt?.fx, null, { timeout: 60000 });
+  await p.addStyleTag({ content: 'body > *:not(#stage), #stage > *:not(canvas) { visibility: hidden !important }' });
   return p;
 };
 const work = async () => {
   const p = await page();
   for (let c; (c = todo.shift());) {
-    await p.goto('about:blank'); await p.goto(`${BASE}#${c.id}`); await p.waitForFunction(() => window.__nyt?.fx, null, { timeout: 60000 });
-    await p.addStyleTag({ content: 'body > *:not(#stage), #stage > *:not(canvas) { visibility: hidden !important }' });
+    await p.evaluate(id => __nyt.open(id, { quiet: true, there: true }), c.id); // the same page for every station: only the first load costs
     const err = await p.evaluate(async ([FT, WIDE]) => {
       const { fx, rig, halftone } = __nyt, rooms = fx.nav.rooms.filter(r => r.kind !== 'street'), t = fx.overview.target.clone(), d = fx.overview.dir;
       halftone.mat.uniforms.strength.value = 0; // the sheet's own paper shows round it

@@ -177,23 +177,40 @@ BETWEEN = 34.0 # and where one lies along the other, with a mezzanine between th
 MEZZ = 28.0    # ft: a platform with a mezzanine over it lies at least this deep (9 ft of headroom each, slabs, and cover)
 
 
-def paint(said, color, elevated, usual):
+SEEN = {"columns": "columns", "trim": "tile band", "tablet": "name tablet", "field": "wall"}  # what a photo adds to a station's paint
+
+
+def paint(said, color, elevated, usual, seen={}):
     """The colours a station is drawn in, {part: (colour words or hex, why)}: what its article says (library/colors.json),
-    else `usual`, the word most articles use for that part of an el, else its line's colour. A guess never covers a
-    large surface: a canopy no article describes stays bare metal."""
+    else what its photo shows (library/seen.json; an article that gives the tile band speaks for the wall), else `usual`,
+    the word most articles use for that part of an el, else its line's colour. A guess never covers a large surface: a
+    canopy no article describes stays bare metal."""
     out = {k: (v, "") for k, v in said.items() if k not in ("name", "src")}
+    for k, part in SEEN.items():
+        if k in seen and (k == "columns" or "trim" not in said):
+            out.setdefault(k, (seen[k], f"In its {'photo' if 'photo' in seen else 'article'}: {part} {seen[k]}."))
     if elevated:
         out.setdefault("canopy", ("silver", "No record of the canopy's colour: drawn as bare metal."))
         for k in ("windscreen", "frame"):
             out.setdefault(k, (usual[k], f"No record of the {k}: {usual[k]}, as most articles on elevated stations say."))
         out.setdefault("columns", (out["frame"][0], "Columns painted like the canopy frame."))
         return out
+    band = out.get("trim", (None,))[0]
     out.setdefault("trim", (color, "No record of the tile band: drawn in the line's colour."))
-    out.setdefault("border", ("black", "") if said.get("trim") else (color, ""))
+    out.setdefault("border", (color if not band else "white" if band == "white" else "black", ""))  # a white band is no band
     out.setdefault("tablet", ("black", ""))
     out.setdefault("letters", ("white", ""))
     out.setdefault("columns", (out["trim"][0], "No record of the column paint: it follows the tile band."))
     return out
+
+
+def floor(seen, elevated):
+    """(type, colour, panel or None, why): what a station's platforms are laid with. Its photo or article where one says
+    (library/seen.json); else concrete, the commonest floor in the photos: grey in the open air, warmer under lamps."""
+    if "floor" in seen:
+        what = f"{seen['color']} {seen['floor']}" + (f" framed in {seen['panel']}" if "panel" in seen else "")
+        return seen["floor"], seen["color"], seen.get("panel"), f"Platform floor: {what}, as {'its photo shows' if 'photo' in seen else 'its article says'}. The shade is approximate."
+    return "concrete", "grey" if elevated else "tan", None, "No record of the floor: drawn as concrete, the commonest."
 
 
 def settle(stations, complexes, share):

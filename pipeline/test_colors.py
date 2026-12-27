@@ -22,6 +22,15 @@ class Colors(unittest.TestCase):
     def test_a_guess_never_covers_a_canopy(self):
         self.assertEqual(rules.paint({}, "#8e5c33", True, {"windscreen": "beige", "frame": "green"})["canopy"][0], "silver")
 
+    def test_a_photo_fills_what_the_article_leaves_out(self):
+        got = rules.paint({"columns": "red"}, "#8e5c33", False, {}, {"columns": "blue", "trim": "olive"})
+        self.assertEqual((got["columns"][0], got["trim"][0], got["border"][0]), ("red", "olive", "black"))
+        self.assertEqual(rules.paint({"trim": "gold"}, "#8e5c33", False, {}, {"tablet": "blue"})["tablet"][0], "black")
+
+    def test_a_floor_is_the_station_s_own_or_concrete(self):
+        self.assertEqual(rules.floor({"floor": "tile", "color": "rose", "panel": "tan", "photo": "File:x"}, False)[:3], ("tile", "rose", "tan"))
+        self.assertEqual(rules.floor({}, True)[:2], ("concrete", "grey"))
+
 
 if __name__ == "__main__":
     unittest.main()

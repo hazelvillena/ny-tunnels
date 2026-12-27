@@ -8,7 +8,7 @@ import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 export const P = {
   ink: T.ink, paper: T.bg, cap: '#fbfbfa', cut: T.cut,
   tile: '#efe9dc', tileLine: '#d3cab8', teal: '#2f6f68', tealDark: '#24564f',
-  floor: '#f0d0a4', floorLine: '#b48f66', edge: T.yellow, concrete: '#d3cfc6', concreteDark: '#b3b3b0',
+  floor: '#f0d0a4', edge: T.yellow, concrete: '#d3cfc6', concreteDark: '#b3b3b0',
   trough: '#343c6b', tie: '#6b4f3a', rail: '#a4a9ad', cover: '#b2976c',
   soil: '#e4bd78', soilDot: '#a87f4a', rock: '#8f97b4', rockLine: '#5d6b5f',
   asphalt: '#6e6b67', road: '#b3ada2', stripe: '#f3efe6', sidewalk: '#dcdcd8', curb: '#b9b9b4',
@@ -57,35 +57,6 @@ export const TEX = {
       g.beginPath(); g.moveTo(x % w, r * 16); g.lineTo(x % w, r * 16 + 16); g.stroke();
     }
   }) },
-  // floor types (library/typology.json floor family): one texture per `look`
-  concrete: { cell: 4, tex: canvasTex(128, 128, (g, w, h) => {
-    g.fillStyle = P.floor; g.fillRect(0, 0, w, h);
-    g.strokeStyle = P.floorLine; g.lineWidth = 2;
-    for (let k = 0; k <= 2; k++) { g.beginPath(); g.moveTo(k * 64, 0); g.lineTo(k * 64, h); g.stroke(); g.beginPath(); g.moveTo(0, k * 64); g.lineTo(w, k * 64); g.stroke(); }
-  }) },
-  granite: { cell: 4, tex: canvasTex(128, 128, (g, w, h) => {
-    g.fillStyle = '#b9b8b3'; g.fillRect(0, 0, w, h);
-    const rnd = lcg(11); for (let i = 0; i < 500; i++) { g.fillStyle = rnd() < 0.5 ? '#9d9c97' : '#d3d2cc'; g.fillRect(rnd() * w, rnd() * h, 1.5, 1.5); }
-    g.strokeStyle = '#8f8e89'; g.lineWidth = 2;
-    for (let k = 0; k <= 2; k++) { g.beginPath(); g.moveTo(k * 64, 0); g.lineTo(k * 64, h); g.stroke(); g.beginPath(); g.moveTo(0, k * 64); g.lineTo(w, k * 64); g.stroke(); }
-  }) },
-  porcelain: { cell: 2, tex: canvasTex(128, 128, (g, w, h) => {
-    g.fillStyle = '#d9d6ce'; g.fillRect(0, 0, w, h);
-    g.strokeStyle = '#bdb8ad'; g.lineWidth = 2;
-    for (let k = 0; k <= 4; k++) { g.beginPath(); g.moveTo(k * 32, 0); g.lineTo(k * 32, h); g.stroke(); g.beginPath(); g.moveTo(0, k * 32); g.lineTo(w, k * 32); g.stroke(); }
-  }) },
-  terrazzo: { cell: 6, tex: canvasTex(128, 128, (g, w, h) => {
-    g.fillStyle = '#cfcac0'; g.fillRect(0, 0, w, h);
-    const rnd = lcg(5), chips = ['#8e877b', '#f1eee8', '#a89e8c', '#6f6a62'];
-    for (let i = 0; i < 260; i++) { g.fillStyle = chips[i % 4]; g.beginPath(); g.arc(rnd() * w, rnd() * h, 0.8 + rnd() * 1.4, 0, 7); g.fill(); }
-    g.strokeStyle = '#b3ada1'; g.lineWidth = 1; g.strokeRect(0.5, 0.5, w - 1, h - 1); // divider strips
-  }) },
-  marble: { cell: 6, tex: canvasTex(128, 128, (g, w, h) => {
-    g.fillStyle = '#f3f1ec'; g.fillRect(0, 0, w, h);
-    const rnd = lcg(3); g.strokeStyle = '#d9d5cc'; g.lineWidth = 1.2;
-    for (let i = 0; i < 5; i++) { let x = rnd() * w, y = 0; g.beginPath(); g.moveTo(x, y); while (y < h) { x += (rnd() - 0.5) * 18; y += 10; g.lineTo(x, y); } g.stroke(); }
-    g.strokeStyle = '#e2ded6'; g.lineWidth = 1.5; g.strokeRect(0.5, 0.5, w - 1, h - 1);
-  }) },
   soil: { cell: 6, tex: canvasTex(128, 128, (g, w, h) => {
     g.fillStyle = P.soil; g.fillRect(0, 0, w, h);
     const rnd = lcg(7); g.fillStyle = P.soilDot;
@@ -108,6 +79,45 @@ export const TEX = {
     g.strokeStyle = P.curb; g.lineWidth = 2; g.strokeRect(1, 1, w - 2, h - 2);
   }) },
 };
+
+// ---------- floors: a material (library/typology.json floor family `look`) in the station's own colours ----------
+const FT = 32; // px a foot
+const mix = (hex, k) => '#' + new THREE.Color(hex).lerp(new THREE.Color(k > 0 ? '#ffffff' : '#3a3550'), Math.abs(k)).getHexString();
+// a field of w × h ft pieces, each a hair lighter or darker than the next; `off` shifts every other row; `of` gives a piece its colour
+const pieces = (g, S, w, h, off, joint, of) => {
+  const rnd = lcg(17), nr = Math.round(S / (h * FT));
+  for (let r = 0; r < nr; r++) for (let k = -1; k * w * FT < S; k++) {
+    const x = (k + (r % 2) * off) * w * FT, c = of(k, r);
+    g.fillStyle = mix(c, (rnd() - 0.5) * 0.12); g.fillRect(x, r * h * FT, w * FT + 1, h * FT + 1);
+    g.strokeStyle = mix(c, joint); g.lineWidth = 1.5; g.strokeRect(x, r * h * FT, w * FT, h * FT);
+  }
+};
+const chips = (g, S, n, colors, r0, r1) => {
+  const rnd = lcg(5);
+  for (let i = 0; i < n; i++) { g.fillStyle = colors[i % colors.length]; g.beginPath(); g.arc(rnd() * S, rnd() * S, r0 + rnd() * (r1 - r0), 0, 7); g.fill(); }
+};
+// a `panel` colour frames the field every 8 ft, one piece wide
+const framed = (c, panel) => (k, r) => panel && (k === 0 || r === 0) ? panel : c;
+export const FLOOR = {
+  concrete: { cell: 8, draw: (g, S, c) => { pieces(g, S, 4, 4, 0, -0.32, () => c); chips(g, S, 90, [mix(c, -0.14), mix(c, 0.25)], 0.5, 1.3); } },
+  granite: { cell: 6, draw: (g, S, c) => { pieces(g, S, 2, 2, 0, -0.35, () => c); chips(g, S, 900, [mix(c, -0.28), mix(c, 0.45), mix(c, -0.14)], 0.5, 1.2); } },
+  tile: { cell: 8, draw: (g, S, c, panel) => pieces(g, S, 1, 1, 0, -0.25, framed(c, panel)) },
+  porcelain: { cell: 4, draw: (g, S, c, panel) => pieces(g, S, 0.5, 0.5, 0, -0.2, framed(c, panel)) },
+  brick: { cell: 4, draw: (g, S, c) => pieces(g, S, 2 / 3, 1 / 3, 0.5, -0.3, () => c) },
+  terrazzo: { cell: 6, draw: (g, S, c) => { g.fillStyle = c; g.fillRect(0, 0, S, S); chips(g, S, 700, [mix(c, -0.35), mix(c, 0.6), mix(c, -0.18), mix(c, 0.3)], 0.8, 2.4); g.strokeStyle = mix(c, -0.3); g.lineWidth = 2; g.strokeRect(1, 1, S - 2, S - 2); } },
+  marble: { cell: 6, draw: (g, S, c) => {
+    g.fillStyle = c; g.fillRect(0, 0, S, S);
+    const rnd = lcg(3); g.strokeStyle = mix(c, -0.14); g.lineWidth = 1.6;
+    for (let i = 0; i < 5; i++) { let x = rnd() * S, y = 0; g.beginPath(); g.moveTo(x, y); while (y < S) { x += (rnd() - 0.5) * 30; y += 15; g.lineTo(x, y); } g.stroke(); }
+    g.strokeStyle = mix(c, -0.1); g.lineWidth = 2; g.strokeRect(1, 1, S - 2, S - 2);
+  } },
+};
+const floors = new Map();
+export function floorTex(look, color, panel) {
+  const key = `${look}|${color}|${panel || ''}`, f = FLOOR[look];
+  if (!floors.has(key)) floors.set(key, { cell: f.cell, tex: canvasTex(f.cell * FT, f.cell * FT, (g, w) => f.draw(g, w, color, panel)) });
+  return floors.get(key);
+}
 
 const SHADE = [0.80, 0.80, 1.0, 0.66, 0.91, 0.91]; // +x -x +y -y +z -z
 

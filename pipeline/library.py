@@ -31,6 +31,7 @@ def load():
            "people": json.load(open(os.path.join(ROOT, "people.json")))}
     # what most articles say of an elevated station's frame and windscreen: the rule where one says nothing
     lib["colors"] = json.load(open(os.path.join(ROOT, "colors.json")))
+    lib["seen"] = json.load(open(os.path.join(ROOT, "seen.json")))
     lib["usual"] = {k: collections.Counter(c[k] for c in lib["colors"].values() if k in c).most_common(1)[0][0] for k in ("windscreen", "frame")}
     for t in TOPICS:
         doc = json.load(open(os.path.join(ROOT, f"{t}.json")))
@@ -72,6 +73,12 @@ def check(lib):
         errs += [f"typology.{f}: unknown ref {r}" for r in fam.get("ref", []) if not _entry(lib, r)]
     tiles = {t["id"] for t in lib["typology"]["families"]["wall_tile"]["types"]}
     errs += [f"typology.wall.{t['id']}: unknown tile {t['tile']}" for t in lib["typology"]["families"]["wall"]["types"] if t.get("tile") and t["tile"] not in tiles]
+    floors = {t["id"] for t in lib["typology"]["families"]["floor"]["types"]}
+    for k, c in lib["seen"].items():  # what a station's photo shows
+        errs += [f"seen.{k}: unknown floor {c.get('floor')}"] * (c.get("floor") not in (None, *floors))
+        errs += [f"seen.{k}: no floor shade for {c[f]}" for f in ("color", "panel") if f in c and c[f] not in PAINTS["floor"]]
+        errs += [f"seen.{k}: no shade for {c[f]}" for f in ("columns", "trim", "tablet", "field") if f in c and not shade(c[f])]
+        errs += [f"seen.{k}: needs a photo or a source"] * (not c.get("photo") and c.get("src") not in lib["sources"])
     errs += [f"colors.{k}: unknown source {c['src']}" for k, c in lib["colors"].items() if c["src"] not in lib["sources"]]
     # people (library/people.json): each persona says who they are, and no colour list is empty
     ps = lib["people"]["personas"]
