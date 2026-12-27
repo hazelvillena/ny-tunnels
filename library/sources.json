@@ -13,6 +13,8 @@
   "nycs-scott": {"title": "Design and Construction of the IRT: Civil Engineering (Scott, HAER)", "url": "https://nycsubway.org/wiki/Design_and_Construction_of_the_IRT:_Civil_Engineering_(Scott)", "kind": "historic"},
   "nycs-1920": {"title": "Rapid Transit Station Design (1920)", "url": "https://nycsubway.org/wiki/Rapid_Transit_Station_Design_(1920)", "kind": "historic"},
   "wp-fulton": {"title": "Fulton Street station (New York City Subway), Wikipedia", "url": "https://en.wikipedia.org/wiki/Fulton_Street_station_(New_York_City_Subway)", "kind": "secondary"},
+  "wp-145-st": {"title": "145th Street station (IND lines), Wikipedia", "url": "https://en.wikipedia.org/wiki/145th_Street_station_(IND_lines)", "kind": "secondary"},
+  "wp-queensboro-plaza": {"title": "Queensboro Plaza station, Wikipedia", "url": "https://en.wikipedia.org/wiki/Queensboro_Plaza_station", "kind": "secondary"},
   "wp-fulton-center": {"title": "Fulton Center, Wikipedia", "url": "https://en.wikipedia.org/wiki/Fulton_Center", "kind": "secondary"},
   "wp-dey": {"title": "Dey Street Passageway, Wikipedia", "url": "https://en.wikipedia.org/wiki/Dey_Street_Passageway", "kind": "secondary"},
   "wp-chambers-wtc": {"title": "Chambers Street–World Trade Center/Park Place/Cortlandt Street station, Wikipedia", "url": "https://en.wikipedia.org/wiki/Chambers_Street–World_Trade_Center/Park_Place/Cortlandt_Street_station", "kind": "secondary"},

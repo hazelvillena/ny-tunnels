@@ -22,6 +22,15 @@
    "color": "#EB6800",
    "mrn": "228",
    "structure": "subway"
+  },
+  "path": {
+   "name": "PATH",
+   "routes": [],
+   "street": "23 St",
+   "station": "23rd Street",
+   "layout": "2 tracks, side platforms",
+   "color": "#5b6770",
+   "structure": "subway"
   }
  },
  "src": {
@@ -63,6 +72,22 @@
    "ceil": -27.5,
    "src": [
     "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "path-box",
+   "line": "path",
+   "rect": [
+    -22.5,
+    -194.5,
+    23.5,
+    216.0
+   ],
+   "floor": -45.51,
+   "ceil": -27.5,
+   "src": [
     "osm",
     "est"
    ]
@@ -125,6 +150,48 @@
    ],
    "src": [
     "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "path-p0",
+   "name": "PATH platform 1",
+   "line": "path",
+   "kind": "platform",
+   "rect": [
+    -22.5,
+    -194.5,
+    -11.0,
+    216.0
+   ],
+   "z": -40.0,
+   "edge": [
+    "u1"
+   ],
+   "closed": true,
+   "src": [
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "path-p1",
+   "name": "PATH platform 2",
+   "line": "path",
+   "kind": "platform",
+   "rect": [
+    11.5,
+    -194.0,
+    23.5,
+    216.0
+   ],
+   "z": -40.0,
+   "edge": [
+    "u0"
+   ],
+   "closed": true,
+   "src": [
     "osm",
     "est"
    ]
@@ -410,6 +477,30 @@
    ],
    "rail": -43.76,
    "dir": -1
+  },
+  {
+   "id": "path-t0",
+   "line": "path",
+   "axis": "v",
+   "at": -4.5,
+   "range": [
+    -194.5,
+    216.0
+   ],
+   "rail": -43.76,
+   "dir": -1
+  },
+  {
+   "id": "path-t1",
+   "line": "path",
+   "axis": "v",
+   "at": 5.0,
+   "range": [
+    -194.0,
+    216.0
+   ],
+   "rail": -43.76,
+   "dir": 1
   }
  ],
  "equipment": [],

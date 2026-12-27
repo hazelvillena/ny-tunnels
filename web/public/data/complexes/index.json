@@ -6529,6 +6529,119 @@
    "stops": [
     "H01"
    ]
+  },
+  {
+   "id": "50-st-ce",
+   "name": "50 St",
+   "short": "50 St",
+   "file": "50-st-ce.json",
+   "anchor_stop": "A25",
+   "built": "Dec 27, 2026",
+   "template": "stacked-side",
+   "riders": 5730921,
+   "stops": [
+    "A25"
+   ]
+  },
+  {
+   "id": "145-st-ac",
+   "name": "145 St",
+   "short": "145 St A C",
+   "file": "145-st-ac.json",
+   "anchor_stop": "A12",
+   "built": "Dec 27, 2026",
+   "template": "express",
+   "hub": {
+    "id": "145-st",
+    "name": "145 St"
+   },
+   "riders": 4872694,
+   "stops": [
+    "A12"
+   ]
+  },
+  {
+   "id": "145-st-bd",
+   "name": "145 St",
+   "short": "145 St B D",
+   "file": "145-st-bd.json",
+   "anchor_stop": "D13",
+   "built": "Dec 27, 2026",
+   "template": "express",
+   "hub": {
+    "id": "145-st",
+    "name": "145 St"
+   },
+   "riders": 4872694,
+   "stops": [
+    "D13"
+   ]
+  },
+  {
+   "id": "queensboro-plaza",
+   "name": "Queensboro Plaza",
+   "short": "Queensboro Plaza",
+   "file": "queensboro-plaza.json",
+   "anchor_stop": "R09",
+   "built": "Dec 27, 2026",
+   "template": "stacked, elevated",
+   "riders": 3422964,
+   "stops": [
+    "R09",
+    "718"
+   ]
+  },
+  {
+   "id": "northern-blvd-mr",
+   "name": "Northern Blvd",
+   "short": "Northern Blvd",
+   "file": "northern-blvd-mr.json",
+   "anchor_stop": "G16",
+   "built": "Dec 27, 2026",
+   "template": "side",
+   "riders": 1437955,
+   "stops": [
+    "G16"
+   ]
+  },
+  {
+   "id": "arthur-kill-sir",
+   "name": "Arthur Kill",
+   "short": "Arthur Kill",
+   "file": "arthur-kill-sir.json",
+   "anchor_stop": "S11",
+   "built": "Dec 27, 2026",
+   "template": "side",
+   "riders": 0,
+   "stops": [
+    "S11"
+   ]
+  },
+  {
+   "id": "34-st-hudson-yards-7",
+   "name": "34 St-Hudson Yards",
+   "short": "34 St-Hudson Yards",
+   "file": "34-st-hudson-yards-7.json",
+   "anchor_stop": "726",
+   "built": "Dec 27, 2026",
+   "template": "island",
+   "riders": 6836310,
+   "stops": [
+    "726"
+   ]
+  },
+  {
+   "id": "st-george-sir",
+   "name": "St George",
+   "short": "St George",
+   "file": "st-george-sir.json",
+   "anchor_stop": "S31",
+   "built": "Dec 27, 2026",
+   "template": "islands",
+   "riders": 0,
+   "stops": [
+    "S31"
+   ]
   }
  ]
 }

@@ -50,6 +50,10 @@ def drafts(c, system):
     stations = {s["id"]: s for s in system["stations"]}
     stops = [stations[s] for s in c["stops"] if s in stations]
     name = re.sub(r"\s*\(.*$", "", c["name"])
+    files = template.hub_file(str(c["id"]))
+    shared = template.station_file(files[0]).get("shared") if files else None  # lines on two sides of the same platforms: one drawing
+    if shared:
+        return [(files[0], template.draft(str(c["id"]), files[0], shared=shared))], None
     if len(stops) == 1:
         lid = slug(f"{name} {''.join(c['routes'])}")
         return [(lid, template.draft(str(c["id"]), lid))], None

@@ -7,6 +7,7 @@ import csv, functools, datetime, json, math, os, sys
 import library, rules
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+MISFILED = 2500.0  # ft: an undrawn entrance further off than this belongs to another station (Queensboro Plaza has one 10,000 ft away)
 LAT0, LON0 = 40.7100, -74.0080
 FT_PER_DEG_LAT = 364_000.0
 FT_PER_DEG_LON = FT_PER_DEG_LAT * math.cos(math.radians(LAT0))
@@ -210,6 +211,8 @@ def build(cid, system_path, out_path):
     for i, (kind, lat, lon) in enumerate(ent["rows"]):
         u, v = to_uv(*to_xy(lat, lon))
         room = next((r["id"] for r in lay["rooms"] if r.get("entrance") == i), None)
+        if not room and math.hypot(u, v) > MISFILED:
+            continue
         spec["entrances"].append({"id": f"e{i}", "type": kind, "u": round(u, 1), "v": round(v, 1),
                                   "lat": lat, "lon": lon, "room": room,
                                   "src": {"class": "sourced", "refs": [table["ent"]]}})
@@ -247,7 +250,7 @@ def build(cid, system_path, out_path):
              "file": os.path.basename(out_path), "anchor_stop": lay["anchor_stop"], "built": spec["built"],
              **{k: lay[k] for k in ("template", "hub") if k in lay},
              **({"riders": spec["people"]["riders_12mo"]} if spec["people"] else {}),  # the map's peeks: busiest first
-             "stops": [s["stop"] for s in spec["stops"].values()]}
+             "stops": [s for k, x in spec["stops"].items() for s in (x["stop"], *lay["lines"][k].get("with", []))]}
     ix["complexes"] = register(ix["complexes"], entry)
     json.dump(ix, open(ix_path, "w"), indent=1)
     print(f"wrote {ix_path}: {len(ix['complexes'])} complexes")

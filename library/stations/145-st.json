@@ -1,0 +1,31 @@
+{
+ "complex": "151",
+ "name": "145 St",
+ "src_default": "wp-145-st",
+ "stations": {
+  "A12": {
+   "routes": [
+    "A",
+    "C"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "Upper level",
+    "Article: the upper level has four tracks and two island platforms"
+   ]
+  },
+  "D13": {
+   "routes": [
+    "B",
+    "D"
+   ],
+   "platform": "2 island",
+   "tracks": 3,
+   "facts": [
+    "Lower level",
+    "Article: the lower level has three tracks and two island platforms"
+   ]
+  }
+ }
+}

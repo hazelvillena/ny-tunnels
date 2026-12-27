@@ -7,11 +7,12 @@
    "routes": [
     "SIR"
    ],
-   "platform": "5 island",
+   "platform": "6 island",
    "tracks": 12,
    "in_use": 10,
    "facts": [
-    "Infobox: 6 island platforms (5 in regular service); tracks 12 (10 in regular service)"
+    "Infobox: 6 island platforms (5 in regular service); tracks 12 (10 in regular service)",
+    "All six are drawn: which one is out of service is not said"
    ]
   }
  }

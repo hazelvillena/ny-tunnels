@@ -114,7 +114,7 @@ describe('every platform can be walked to', () => {
   const CLOSED = { fulton: ['rw-sb'] };
   it.each(complexes)('%s', (id, s) => {
     const n = buildNav(s), at = r => ({ u: (r.rect[0] + r.rect[2]) / 2, v: (r.rect[1] + r.rect[3]) / 2, room: r.id });
-    const platforms = n.rooms.filter(r => r.kind === 'platform' && !CLOSED[id]?.includes(r.id)), street = n.rooms.find(r => r.kind === 'street');
+    const platforms = n.rooms.filter(r => r.kind === 'platform' && !r.closed && !CLOSED[id]?.includes(r.id)), street = n.rooms.find(r => r.kind === 'street');
     // a hub's station with no entrance of its own is reached through its neighbours: walk it from its first platform
     const own = platforms.some(r => findPath(n, at(r), { ...s.view.start, room: street.id })), from = own ? { u: s.view.start.u, v: s.view.start.v, room: s.view.start.room } : at(platforms[0]);
     for (const r of platforms) for (const [a, b] of [[from, at(r)], [at(r), from]]) {

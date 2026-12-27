@@ -70,7 +70,7 @@ export function approaches(spec, tracks) {
     boxes.push({ lo: at(lo), hi: at(hi), along, at: t.at, z: t.rail });
     if (!spec.lines[t.line].stop) continue;
     for (const r of near) {
-      const ends = [[lo, -1, T[0] > 0], [hi, 1, T[1] > 0]].filter(e => e[2]).map(([end, out]) => catchAt(r, at(end), t, along, out, hi - lo, spec.lines[t.line].color)).filter(Boolean);
+      const ends = [[lo, -1, T[0] > 0], [hi, 1, T[1] > 0]].filter(e => e[2]).map(([end, out]) => catchAt(r, at(end), t, along, out, hi - lo, t.color || spec.lines[t.line].color)).filter(Boolean);
       // one surveyed track that passes both ends is the track; two different ones are a crossing-over
       if (ends.length) tries.push({ t, r, ends, cost: ends.reduce((a, e) => a + e.cost, 0) / ends.length - (ends.length > 1 ? 60 : 0) });
     }
@@ -107,7 +107,7 @@ export function approaches(spec, tracks) {
     }).filter(h => h.on.length && !h.own);
     if (!holds.length) continue;
     const s0 = Math.min(...holds.map(h => h.on[0][3])) - KEEP, s1 = Math.max(...holds.map(h => h.on.at(-1)[3])) + KEEP;
-    const under = Math.min(0, ...holds.map(h => h.p.z - SLAB - HEAD - Math.max(...h.on.map(q => q[2])))), over = Math.max(0, ...holds.map(h => h.p.z + HEAD + BED - Math.min(...h.on.map(q => q[2]))));
+    const under = Math.min(0, ...holds.map(h => h.p.z - SLAB - HEAD - 0.1 - Math.max(...h.on.map(q => q[2])))), over = Math.max(0, ...holds.map(h => h.p.z + HEAD + BED - Math.min(...h.on.map(q => q[2]))));
     const dz = -under <= over ? under : over;
     if (dz) for (const q of pts) q[2] += dz * (1 - smooth(Math.max(s0 - q[3], q[3] - s1) / Math.max(EASE, Math.abs(dz) / GRADE)));
   }

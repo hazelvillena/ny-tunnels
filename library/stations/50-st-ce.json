@@ -12,6 +12,10 @@
    "tracks": 6,
    "facts": [
     "Infobox: 4 side platforms (2 on each level); tracks 6 (4 on upper level, 2 on lower level)"
+   ],
+   "per_level": [
+    4,
+    2
    ]
   }
  }

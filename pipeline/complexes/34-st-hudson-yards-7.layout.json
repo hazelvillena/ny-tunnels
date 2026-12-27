@@ -1,0 +1,322 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 471 (island); edit by hand only to art-direct",
+ "template": "island",
+ "id": "34-st-hudson-yards-7",
+ "name": "34 St-Hudson Yards",
+ "blurb": "7 · Flushing line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "726",
+ "bearing_deg": 29.1,
+ "frame_note": "v runs along the track (bearing 29.1). Origin: GTFS stop 726. Feet.",
+ "streets": [],
+ "lines": {
+  "7": {
+   "name": "7",
+   "routes": [
+    "7"
+   ],
+   "stop": "726",
+   "street": "34 St-Hudson Yards",
+   "station": "34 St-Hudson Yards",
+   "layout": "2 tracks, island platform",
+   "color": "#9A38A1",
+   "mrn": "471",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "7-box",
+   "line": "7",
+   "rect": [
+    -32.0,
+    -282.0,
+    27.0,
+    304.5
+   ],
+   "floor": -130.4,
+   "ceil": -112.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -232.0,
+    -482.0,
+    227.0,
+    504.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "7-p0",
+   "name": "7 platform",
+   "line": "7",
+   "kind": "platform",
+   "rect": [
+    -20.0,
+    -282.0,
+    15.0,
+    304.5
+   ],
+   "z": -125.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "7-mzs",
+   "name": "South mezzanine",
+   "line": "7",
+   "kind": "mezzanine",
+   "rect": [
+    -32.0,
+    -178.5,
+    27.0,
+    -142.5
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -160.5,
+     "from": -31.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 26 turnstiles at this station; drawn 13 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       13
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "7-mzs-st0",
+   "name": "Escalators down to 7 platform",
+   "line": "7",
+   "kind": "escalator",
+   "rect": [
+    -5.5,
+    -142.5,
+    0.5,
+    49.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -18.0,
+    "z1": -125.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "7",
+   "kind": "stair",
+   "rect": [
+    27.0,
+    -166.5,
+    66.0,
+    -160.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "7-mzn",
+   "name": "North mezzanine",
+   "line": "7",
+   "kind": "mezzanine",
+   "rect": [
+    -32.0,
+    170.0,
+    27.0,
+    206.0
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 188.0,
+     "from": -31.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 26 turnstiles at this station; drawn 13 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       13
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "7-mzn-st0",
+   "name": "Escalators down to 7 platform",
+   "line": "7",
+   "kind": "escalator",
+   "rect": [
+    1.5,
+    -22.0,
+    7.5,
+    170.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -125.0,
+    "z1": -18.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "7",
+   "kind": "stair",
+   "rect": [
+    27.0,
+    188.0,
+    66.0,
+    194.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  }
+ ],
+ "tracks": [
+  {
+   "id": "7-t0",
+   "line": "7",
+   "axis": "v",
+   "at": -26.0,
+   "range": [
+    -282.0,
+    304.5
+   ],
+   "rail": -128.65,
+   "dir": -1
+  },
+  {
+   "id": "7-t1",
+   "line": "7",
+   "axis": "v",
+   "at": 21.0,
+   "range": [
+    -282.0,
+    304.5
+   ],
+   "rail": -128.65,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair/Escalator",
+    40.7549612,
+    -74.0009265
+   ],
+   [
+    "Stair/Escalator",
+    40.755766,
+    -74.0002359
+   ]
+  ]
+ },
+ "view": {
+  "short": "34 St-Hudson Yards"
+ }
+}

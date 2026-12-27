@@ -268,7 +268,7 @@ export function person(part, u, v, z, opt = {}) {
 // the consist a track shows: the route's class and car count from the library (R-train); lines with two routes
 // alternate by track. A line with no library class (PATH) gets a plain estimated train.
 function consistOf(line, t, i) {
-  const c = line.consist?.[i % (line.consist.length || 1)];
+  const all = line.consist?.filter(x => !t.routes || t.routes.includes(x.route)), c = all?.[i % (all.length || 1)];
   if (c) return c;
   const k = CARS.find(x => x.id === line.car);
   return { route: '', cls: k?.id || '', cars: 0, div: k?.div || 'B', len: k?.len || 51, w: k ? DIV[k.div].w : 9, h: k ? DIV[k.div].h : 12, doors: 3, door_in: 50, conf: 'estimated', src: [] };
@@ -285,7 +285,7 @@ function train(spec, t, i) {
   // close up: the real car, with the route shown where the MTA shows it (side signs); far out, a map symbol in the
   // route colour, since the side signs are too small to read (LOD, detail rule 3)
   const wide = CARS.find(x => x.id.startsWith(c.cls))?.wide;
-  const k = cars({ n, len: c.len, w, h, doors: c.doors, doorW: (c.door_in || (wide ? 58 : 50)) / 24, id: c.cls, route: line.color }, t);
+  const k = cars({ n, len: c.len, w, h, doors: c.doors, doorW: (c.door_in || (wide ? 58 : 50)) / 24, id: c.cls, route: t.color || line.color }, t);
   for (const m of k.cars) {
     part.mesh(m.mesh, null).userData.lod = TRAIN_PX; part.mesh(m.far, null).userData.lodMax = TRAIN_PX;
     m.mesh.userData.car = m.far.userData.car = m;
