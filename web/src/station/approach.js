@@ -12,7 +12,7 @@ export const REACH = 5200; // ft from the station's middle: past the next stops 
 const CATCH = 120, ALONG = Math.cos(0.5), DEEP = 55, IN_LINE = 25, STEEP = 140; // ft, heading, ft: how far off a surveyed track may be and still be ours; one of its line's colour lying in line with ours may be off by STEEP, as its depth is a guess
 const STUB = 24, RUN = 2600; // ft: how far a drawn track runs straight past its box before it joins the survey; how far a train runs down it
 const EASE = 420, GRADE = 0.04, STEP = 45; // ft: the length a joint is eased over (longer where it climbs, at most this steep); vertex spacing
-const BED = 1.9, HEAD = 12, SLAB = 4, KEEP = 60; // ft: a tunnel's floor under its rail, its headroom, a platform's depth; how far past a platform a passing track stays clear
+const BED = 1.9, HEAD = 12, SLAB = 4, KEEP = 60, CLEAR = 120; // ft: a tunnel's floor under its rail, its headroom, a platform's depth; how far past a platform a passing track stays clear; how far past its own end a track may still run beside a longer neighbour
 const smooth = x => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 
 // the track as [u, v, z, s] every STEP ft or less, in the station's frame
@@ -98,8 +98,9 @@ export function approaches(spec, tracks) {
   }
   const runs = [];
   for (const { t, pts, joints: J } of near) {
-    // behind a joint, for the length of the drawn track, the station draws it
-    const hidden = s => J.some(j => { const d = (s - j.s) * j.sign; return d < 0 && -d < j.len - 60; });
+    // behind a joint the station draws it: as far as the same track's other joint, or for the length of the drawn track
+    const span = J.map(j => { const k = J.find(x => x.track === j.track && x.sign !== j.sign); return k ? Math.abs(k.s - j.s) : j.len - 60; });
+    const hidden = s => J.some((j, i) => { const d = (s - j.s) * j.sign; return d < 0 && -d < span[i]; });
     let run = [];
     const close = () => { if (run.length > 1) runs.push({ id: t.id, color: t.color, pts: run }); run = []; };
     const marks = J.map(j => ({ s: j.s, j })).sort((a, b2) => a.s - b2.s); let m = 0;
@@ -108,7 +109,8 @@ export function approaches(spec, tracks) {
       if (hidden(p[3])) { if (run.length > 1) close(); continue; }
       let q = [p[0], p[1], p[2]];
       for (const j of J) { const d = (p[3] - j.s) * j.sign; const E = Math.max(EASE, Math.abs(j.dz) / GRADE); if (d >= 0 && d < E) { const w = 1 - smooth(d / E); q = [q[0] + j.du * w, q[1] + j.dv * w, q[2] + j.dz * w]; } }
-      if (Math.hypot(q[0] - mu, q[1] - mv) > REACH || inside(q)) { close(); continue; }
+      const leaving = J.some(j => { const d = (p[3] - j.s) * j.sign; return d >= 0 && d < CLEAR; });
+      if (Math.hypot(q[0] - mu, q[1] - mv) > REACH || !leaving && inside(q)) { close(); continue; }
       const last = run.at(-1); if (last && Math.hypot(q[0] - last[0], q[1] - last[1]) < 0.5) continue;
       run.push(q);
     }

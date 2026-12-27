@@ -5729,6 +5729,71 @@
    "stops": [
     "S09"
    ]
+  },
+  {
+   "id": "59-st-nr",
+   "name": "59 St",
+   "short": "59 St",
+   "file": "59-st-nr.json",
+   "anchor_stop": "R41",
+   "built": "Dec 27, 2026",
+   "template": "express",
+   "riders": 3010405,
+   "stops": [
+    "R41"
+   ]
+  },
+  {
+   "id": "rockaway-blvd-a",
+   "name": "Rockaway Blvd",
+   "short": "Rockaway Blvd",
+   "file": "rockaway-blvd-a.json",
+   "anchor_stop": "A61",
+   "built": "Dec 27, 2026",
+   "template": "side, elevated",
+   "riders": 1375396,
+   "stops": [
+    "A61"
+   ]
+  },
+  {
+   "id": "138-st-grand-concourse-45",
+   "name": "138 St-Grand Concourse",
+   "short": "138 St-Grand Concourse",
+   "file": "138-st-grand-concourse-45.json",
+   "anchor_stop": "416",
+   "built": "Dec 27, 2026",
+   "template": "side",
+   "riders": 873969,
+   "stops": [
+    "416"
+   ]
+  },
+  {
+   "id": "freeman-st-25",
+   "name": "Freeman St",
+   "short": "Freeman St",
+   "file": "freeman-st-25.json",
+   "anchor_stop": "216",
+   "built": "Dec 27, 2026",
+   "template": "side, elevated",
+   "riders": 863005,
+   "stops": [
+    "216"
+   ]
+  },
+  {
+   "id": "junius-st-3",
+   "name": "Junius St",
+   "short": "Junius St",
+   "file": "junius-st-3.json",
+   "anchor_stop": "254",
+   "built": "Dec 27, 2026",
+   "template": "side, elevated",
+   "riders": 521738,
+   "stops": [
+    "254"
+   ]
   }
  ]
 }

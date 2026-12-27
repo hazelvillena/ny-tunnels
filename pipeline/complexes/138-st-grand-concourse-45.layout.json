@@ -1,0 +1,344 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 391 (side); edit by hand only to art-direct",
+ "template": "side",
+ "id": "138-st-grand-concourse-45",
+ "name": "138 St-Grand Concourse",
+ "blurb": "4 5 · Jerome Av line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "416",
+ "bearing_deg": 26.3,
+ "frame_note": "v runs along the track (bearing 26.3). Origin: GTFS stop 416. Feet.",
+ "streets": [],
+ "lines": {
+  "45": {
+   "name": "4 5",
+   "routes": [
+    "4",
+    "5"
+   ],
+   "stop": "416",
+   "street": "138 St-Grand Concourse",
+   "station": "138 St-Grand Concourse",
+   "layout": "3 tracks, side platforms",
+   "color": "#009952",
+   "mrn": "391",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "45-box",
+   "line": "45",
+   "rect": [
+    -45.0,
+    -195.5,
+    19.0,
+    319.0
+   ],
+   "floor": -30.4,
+   "ceil": -12.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -245.0,
+    -395.5,
+    219.0,
+    519.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "45-p0",
+   "name": "4 5 platform 1",
+   "line": "45",
+   "kind": "platform",
+   "rect": [
+    -45.0,
+    -195.0,
+    -32.0,
+    317.0
+   ],
+   "z": -25.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "45-p1",
+   "name": "4 5 platform 2",
+   "line": "45",
+   "kind": "platform",
+   "rect": [
+    6.0,
+    -195.5,
+    19.0,
+    319.0
+   ],
+   "z": -25.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "45-fare0",
+   "name": "Fare control",
+   "line": "45",
+   "kind": "mezzanine",
+   "rect": [
+    -61.0,
+    -0.5,
+    -45.0,
+    35.5
+   ],
+   "z": -25.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": -46.0,
+     "from": 0.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "45",
+   "kind": "escalator",
+   "rect": [
+    -58.0,
+    35.5,
+    -52.0,
+    85.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -25.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "45",
+   "kind": "escalator",
+   "rect": [
+    -51.0,
+    35.5,
+    -45.0,
+    85.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -25.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "45-fare1",
+   "name": "Fare control",
+   "line": "45",
+   "kind": "mezzanine",
+   "rect": [
+    19.0,
+    -0.5,
+    35.0,
+    35.5
+   ],
+   "z": -25.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": 20.0,
+     "from": 0.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 1 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       1
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "45",
+   "kind": "escalator",
+   "rect": [
+    35.0,
+    17.5,
+    85.0,
+    23.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -25.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  }
+ ],
+ "tracks": [
+  {
+   "id": "45-t0",
+   "line": "45",
+   "axis": "v",
+   "at": -26.0,
+   "range": [
+    -195.0,
+    317.0
+   ],
+   "rail": -28.65,
+   "dir": 1
+  },
+  {
+   "id": "45-t1",
+   "line": "45",
+   "axis": "v",
+   "at": -13.0,
+   "range": [
+    -195.0,
+    317.0
+   ],
+   "rail": -28.65,
+   "dir": 0,
+   "express": [],
+   "through": true
+  },
+  {
+   "id": "45-t2",
+   "line": "45",
+   "axis": "v",
+   "at": 0.0,
+   "range": [
+    -195.5,
+    319.0
+   ],
+   "rail": -28.65,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.8131072,
+    -73.9296843
+   ],
+   [
+    "Stair",
+    40.8133392,
+    -73.9299986
+   ],
+   [
+    "Stair",
+    40.8133808,
+    -73.9298403
+   ]
+  ]
+ },
+ "view": {
+  "short": "138 St-Grand Concourse"
+ }
+}
