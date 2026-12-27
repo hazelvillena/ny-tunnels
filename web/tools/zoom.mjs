@@ -24,7 +24,7 @@ async function run([name, hash]) {
   await p.route('**', r => (r.request().url().startsWith(new URL(BASE).origin) ? r.continue() : r.abort()));
   await p.addInitScript(() => { try { localStorage.setItem('nyt-intro', '1'); } catch { /* about:blank */ } });
   for (const [x, y] of AT) {
-    await p.goto('about:blank'); await p.goto(BASE + hash); await p.waitForFunction(() => window.__nyt?.fx, null, { timeout: 60000 });
+    await p.goto('about:blank'); await p.goto(BASE + hash); await p.waitForFunction(() => window.__nyt && !document.getElementById('loading'), null, { timeout: 60000 });
     await p.addStyleTag({ content: 'body > *:not(#stage) { opacity: 0 !important }' });
     if (hash !== '#map') await p.evaluate(v => document.querySelector(`[data-view=${v}]`).click(), name);
     await p.waitForTimeout(3000); await p.mouse.move(x * W, y * H);

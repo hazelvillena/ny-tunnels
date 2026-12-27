@@ -18,7 +18,7 @@ const page = async () => {
   const p = await (await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 })).newPage();
   await p.route('**', r => (r.request().url().startsWith(new URL(BASE).origin) ? r.continue() : r.abort()));
   await p.addInitScript(() => localStorage.setItem('nyt-intro', '1'));
-  await p.goto(BASE); await p.waitForFunction(() => window.__nyt?.fx, null, { timeout: 60000 });
+  await p.goto(BASE); await p.waitForFunction(() => window.__nyt && !document.getElementById('loading'), null, { timeout: 60000 });
   await p.addStyleTag({ content: 'body > *:not(#stage), #stage > *:not(canvas) { visibility: hidden !important }' });
   return p;
 };

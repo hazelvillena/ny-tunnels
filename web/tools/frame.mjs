@@ -6,7 +6,7 @@ export async function sheet(b, base, size, dpr = 1) {
   const p = await (await b.newContext({ viewport: { width: size, height: size }, deviceScaleFactor: dpr })).newPage();
   await p.route('**', r => (r.request().url().startsWith(new URL(base).origin) ? r.continue() : r.abort()));
   await p.addInitScript(() => localStorage.setItem('nyt-intro', '1'));
-  await p.goto(base); await p.waitForFunction(() => window.__nyt?.fx, null, { timeout: 60000 });
+  await p.goto(base); await p.waitForFunction(() => window.__nyt && !document.getElementById('loading'), null, { timeout: 60000 });
   await p.addStyleTag({ content: 'body > *:not(#stage), #stage > *:not(canvas) { visibility: hidden !important }' });
   return p;
 }
