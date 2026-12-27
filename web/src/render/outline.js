@@ -124,8 +124,7 @@ const SMOOTH_FRAG = `uniform sampler2D tInk; uniform vec2 texel; varying vec2 vU
 const LAY_FRAG = `uniform sampler2D tInk; varying vec2 vUv;
   void main() {
     vec4 c = texture2D(tInk, vUv); if (c.a <= 0.003) discard;
-    gl_FragColor = vec4(c.rgb / c.a, c.a);
-    #include <colorspace_fragment>
+    gl_FragColor = sRGBTransferOETF(vec4(c.rgb / c.a, c.a));
   }`;
 const FINE = 2, BUDGET = 12e6; // the ink is found on a finer grid than the screen's, up to this many pixels
 
@@ -163,7 +162,7 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
     return byOff.get(off);
   };
   const setId = function () { idMat.uniforms.uId.value = this.userData.sid; for (const x of idMats.values()) for (const y of x.values()) y.uniformsNeedUpdate = true; };
-  let next = 1, cast = false; // shadows are cast on every other frame: 1/30 s late is too little to see
+  let next = 1, odd = false;
 
   // the selected item alone, as a white mask (one instance of an instanced row), clipped like it is on screen
   const proxy = new THREE.Mesh(undefined, selMat), IM = new THREE.Matrix4();
@@ -187,70 +186,80 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
     const layers = camera.layers.mask; camera.layers.enableAll(); renderer.render(proxy, camera); camera.layers.mask = layers;
   }
 
+  // every mesh in its id for a pass, and back in its own clothes after it
+  let bg = null;
+  function dress(scene, camera, layer) {
+    camera.layers.set(layer);
+    scene.traverseVisible(o => {
+      if (o.isSprite && o.userData.occluder) { people.push(o); return; }
+      if (o.isLineSegments2 || o.isLine2 || o.isPoints || o.isSprite || o.isLine) { if (o.layers.test(camera.layers)) { o.visible = false; hidden.push(o); } return; }
+      if (o.userData.lightless) lightless.push(o);
+      if (o.isMesh) { o.userData.sid ??= next++ % 65535 + 1; hooks.push([o, o.onBeforeRender]); o.onBeforeRender = setId; swapped.push([o, o.material]); o.material = idMatFor([].concat(o.material)[0]); }
+    });
+    bg = scene.background; scene.background = null;
+  }
+  // people: their white silhouettes in their own ids, depth-tested against the scene, so lines behind a
+  // person stop at their edge instead of crossing them
+  function crowd(draw) {
+    for (const [o, m] of swapped) o.material = m; swapped.length = 0;
+    if (!people.length) return;
+    for (const o of people) {
+      o.userData.sid ??= next++ % 65535 + 1;
+      const m = o.userData.occluder; m.color.setRGB((o.userData.sid % 256) / 255, Math.floor(o.userData.sid / 256) / 255, 1, THREE.LinearSRGBColorSpace);
+      swapped.push([o, o.material]); o.material = m;
+    }
+    const auto = renderer.autoClear; renderer.autoClear = false; draw(); renderer.autoClear = auto;
+    for (const [o, m] of swapped) o.material = m; swapped.length = 0; people.length = 0;
+  }
+  function undress(scene, camera) {
+    scene.background = bg; camera.layers.set(0);
+    for (const o of hidden) o.visible = true; hidden.length = 0; lightless.length = 0;
+    for (const [o, f] of hooks) o.onBeforeRender = f; hooks.length = 0;
+  }
+
   return {
     edgeMat,
     fine: FINE, // core/pace.js lowers it on a device that can't keep up
     select(object, instance = null) { sel = object ? { object, instance } : null; },
-    // draws edges for everything on `layer` straight onto the canvas
-    render(scene, camera, layer = 1, pxPerFt = 2, target = new THREE.Vector3(), origin = target) {
+    // edges for everything on `layer`, in passes: call lay() after the last. `to`: the buffer it will lie on (null: the canvas)
+    *passes(scene, camera, { layer = 1, pxPerFt = 2, target = new THREE.Vector3(), origin = target, to = null, cast = odd = !odd } = {}) { // shadows on every other frame: 1/30 s late is too little to see
       edgeMat.uniforms.weight.value = THREE.MathUtils.smoothstep(pxPerFt, 0.35, 1.3); // far out a track is a few pixels wide: the pen lightens so its colour stays
       edgeMat.uniforms.detail.value = THREE.MathUtils.smoothstep(pxPerFt, 0.7, 1.6);
-      renderer.getDrawingBufferSize(size);
+      if (to) size.set(to.width, to.height); else renderer.getDrawingBufferSize(size);
       const fine = phone ? 1 : THREE.MathUtils.clamp(Math.sqrt(BUDGET / (size.x * size.y)), 1, this.fine), dpr = renderer.getPixelRatio() * fine;
       size.multiplyScalar(fine).round();
       if (rt.width !== size.x || rt.height !== size.y) { rt.setSize(size.x, size.y); inkRT.setSize(size.x, size.y); softRT.setSize(size.x, size.y); }
-      edgeMat.uniforms.texel.value.set(1 / size.x, 1 / size.y);
-      edgeMat.uniforms.pen.value.set(...PEN.width).multiplyScalar(dpr);
-      edgeMat.uniforms.range.value = camera.far - camera.near; edgeMat.uniforms.ftPx.value = 1 / (pxPerFt * dpr);
-      camera.layers.set(layer);
-      scene.traverseVisible(o => {
-        if (o.isSprite && o.userData.occluder) { people.push(o); return; }
-        if (o.isLineSegments2 || o.isLine2 || o.isPoints || o.isSprite || o.isLine) { if (o.layers.test(camera.layers)) { o.visible = false; hidden.push(o); } return; }
-        if (o.userData.lightless) lightless.push(o);
-        if (o.isMesh) { o.userData.sid ??= next++ % 65535 + 1; hooks.push([o, o.onBeforeRender]); o.onBeforeRender = setId; swapped.push([o, o.material]); o.material = idMatFor([].concat(o.material)[0]); }
-      });
-      const bg = scene.background; scene.background = null;
-      if (rt.width !== selRT.width || rt.height !== selRT.height) selRT.setSize(rt.width, rt.height);
+      const u = edgeMat.uniforms;
+      u.texel.value.set(1 / size.x, 1 / size.y);
+      u.pen.value.set(...PEN.width).multiplyScalar(dpr);
+      u.range.value = camera.far - camera.near; u.ftPx.value = 1 / (pxPerFt * dpr);
+      const { x: W, y: H } = size;
+      dress(scene, camera, layer);
+      if (sel && (W !== selRT.width || H !== selRT.height)) selRT.setSize(W, H);
       renderSel(camera, dpr);
       renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera);
-      // the same meshes, clipped the same way, seen from the light: a cut lets the light in
-      if (cast = !cast) {
-        light.aim(camera, target); light.cam.layers.mask = camera.layers.mask;
+      crowd(() => { camera.layers.set(PEOPLE_LAYER); renderer.setRenderTarget(rt); renderer.render(scene, camera); });
+      undress(scene, camera);
+      if (cast) {
+        yield;
+        // the same meshes, clipped the same way, seen from the light: a cut lets the light in
+        dress(scene, camera, layer); light.aim(camera, target); light.cam.layers.mask = camera.layers.mask;
         for (const o of lightless) o.visible = false;
-        renderer.setRenderTarget(light.rt); renderer.clear(); renderer.render(scene, light.cam);
+        renderer.setRenderTarget(light.rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, light.cam);
         for (const o of lightless) o.visible = true;
+        // and the shadow people cast (their stand-in normal faces away from the light, so none falls on themselves)
+        crowd(() => { light.cam.layers.set(PEOPLE_LAYER); renderer.setRenderTarget(light.rt); renderer.render(scene, light.cam); });
+        undress(scene, camera);
       }
-      lightless.length = 0;
-      const u = edgeMat.uniforms;
+      yield;
       u.toSun.value.multiplyMatrices(light.cam.projectionMatrix, light.cam.matrixWorldInverse).multiply(inv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).invert());
       u.sun.value.copy(light.dir).transformDirection(camera.matrixWorldInverse);
       u.sunBias.value = (0.12 + 1.5 * light.texelFt) / (light.cam.far - light.cam.near);
-      const hand = handOf(camera, origin, size, dpr, pxPerFt); u.pin.value.copy(hand.pin); u.handScale.value = hand.unit;
+      const hand = handOf(camera, origin, { x: W, y: H }, dpr, pxPerFt); u.pin.value.copy(hand.pin); u.handScale.value = hand.unit;
       u.hand.value = 0.9 * dpr * THREE.MathUtils.smoothstep(pxPerFt, 0.7, 3); // no wobble where parts are a few pixels wide
-      renderer.setRenderTarget(rt);
-      for (const [o, m] of swapped) o.material = m; swapped.length = 0;
-      // people: their white silhouettes in their own ids, depth-tested against the scene, so lines behind a
-      // person stop at their edge instead of crossing them
-      if (people.length) {
-        for (const o of people) {
-          o.userData.sid ??= next++ % 65535 + 1;
-          const m = o.userData.occluder; m.color.setRGB((o.userData.sid % 256) / 255, Math.floor(o.userData.sid / 256) / 255, 1, THREE.LinearSRGBColorSpace);
-          swapped.push([o, o.material]); o.material = m;
-        }
-        const auto0 = renderer.autoClear; renderer.autoClear = false; camera.layers.set(PEOPLE_LAYER); light.cam.layers.set(PEOPLE_LAYER);
-        renderer.render(scene, camera);
-        // and the shadow they cast (their stand-in normal faces away from the light, so none falls on themselves)
-        if (cast) { renderer.setRenderTarget(light.rt); renderer.render(scene, light.cam); renderer.setRenderTarget(rt); }
-        renderer.autoClear = auto0;
-        for (const [o, m] of swapped) o.material = m; swapped.length = 0; people.length = 0;
-      }
-      scene.background = bg; camera.layers.set(0);
-      for (const o of hidden) o.visible = true; hidden.length = 0;
-      for (const [o, f] of hooks) o.onBeforeRender = f; hooks.length = 0;
-      const auto = renderer.autoClear; renderer.autoClear = false;
       quad.material = edgeMat; renderer.setRenderTarget(inkRT); renderer.clear(); renderer.render(quad, cam);
       quad.material = smoothMat; renderer.setRenderTarget(softRT); renderer.clear(); renderer.render(quad, cam);
-      quad.material = layMat; renderer.setRenderTarget(null); renderer.render(quad, cam); renderer.autoClear = auto;
     },
+    lay(to = null) { const auto = renderer.autoClear; renderer.autoClear = false; quad.material = layMat; renderer.setRenderTarget(to); renderer.render(quad, cam); renderer.autoClear = auto; },
   };
 }

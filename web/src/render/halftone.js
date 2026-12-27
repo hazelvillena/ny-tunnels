@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { NOISE, handOf } from './noise.js';
 
-const FRAG = `uniform sampler2D tScene, tMask; uniform float useMask; uniform float unit, strength, dpr, H; uniform vec2 pin; uniform vec3 paper, ink; varying vec2 vUv;
+const FRAG = `uniform sampler2D tScene, tMask; uniform float useMask; uniform float unit, strength, dpr, H, grain; uniform vec2 pin; uniform vec3 paper, ink; varying vec2 vUv;
   ${NOISE}
   float tooth(vec2 p){ return 0.5 * vnoise(p / 2.2) + 0.3 * vnoise(p / 1.1 + 7.0) + 0.2 * vnoise(p / 9.0 + 3.0); }
   // soil: stones of a few sizes scattered in fine grit
@@ -24,17 +24,17 @@ const FRAG = `uniform sampler2D tScene, tMask; uniform float useMask; uniform fl
     if (earth > 0.0) { vec2 p = (gl_FragCoord.xy - pin) / unit; c.rgb = mix(c.rgb, ink, strength * earth * (c.r > c.b ? soil(p) : rock(p * 1.8))); }
     vec2 css = vec2(gl_FragCoord.x, H - gl_FragCoord.y) / dpr;
     // composite in display space, the way the browser did when the canvas was transparent
-    gl_FragColor = vec4(linearToOutputTexel(vec4(c.rgb, 1.0)).rgb + paper * (1.0 - c.a), 1.0);
+    gl_FragColor = vec4(sRGBTransferOETF(vec4(c.rgb, 1.0)).rgb + paper * (1.0 - c.a), 1.0);
     // paper tooth, lit from the upper left like the drawing
-    gl_FragColor.rgb *= 1.0 + 0.06 * (tooth(css) - tooth(css + 1.2));
+    if (grain > 0.0) gl_FragColor.rgb *= 1.0 + 0.06 * (tooth(css) - tooth(css + 1.2));
   }`;
 
-export function createHalftone(renderer, { strength = 0.4, paper = '#ededeb', ink = '#1f2550' } = {}) {
-  const rt = new THREE.WebGLRenderTarget(2, 2, { samples: 4, colorSpace: THREE.SRGBColorSpace });
+export function createHalftone(renderer, { samples = 4, strength = 0.4, paper = '#ededeb', ink = '#1f2550' } = {}) {
+  const rt = new THREE.WebGLRenderTarget(2, 2, { samples, colorSpace: THREE.SRGBColorSpace });
   // mask: only objects on layer 3 (earth) take the pattern when `masked` is on
-  const maskRT = new THREE.WebGLRenderTarget(2, 2, { samples: 4 }), white = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+  const maskRT = new THREE.WebGLRenderTarget(2, 2, { samples }), white = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
   const mat = new THREE.ShaderMaterial({
-    uniforms: { tScene: { value: rt.texture }, tMask: { value: maskRT.texture }, useMask: { value: 0 }, unit: { value: 1 }, pin: { value: new THREE.Vector2() }, ink: { value: new THREE.Color(ink) }, strength: { value: strength }, dpr: { value: 1 }, H: { value: 1 }, paper: { value: new THREE.Color(paper).convertLinearToSRGB() } },
+    uniforms: { tScene: { value: rt.texture }, tMask: { value: maskRT.texture }, useMask: { value: 0 }, unit: { value: 1 }, pin: { value: new THREE.Vector2() }, ink: { value: new THREE.Color(ink) }, strength: { value: strength }, dpr: { value: 1 }, grain: { value: 1 }, H: { value: 1 }, paper: { value: new THREE.Color(paper).convertLinearToSRGB() } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: FRAG, depthTest: false, depthWrite: false, blending: THREE.NoBlending,
   });
@@ -43,22 +43,22 @@ export function createHalftone(renderer, { strength = 0.4, paper = '#ededeb', in
   const size = new THREE.Vector2();
   return {
     mat,
-    // `origin`: the point its earth pattern is pinned to
-    render(scene, camera, masked = false, origin = null, pxPerFt = 1) {
-      renderer.getDrawingBufferSize(size);
+    // the scene, into a buffer the size of `to` (null: the canvas). `origin`: the point its earth pattern is pinned to
+    scene(scene, camera, { masked = false, origin = null, pxPerFt = 1, to = null } = {}) {
+      if (to) size.set(to.width, to.height); else renderer.getDrawingBufferSize(size);
       if (rt.width !== size.x || rt.height !== size.y) { rt.setSize(size.x, size.y); maskRT.setSize(size.x, size.y); }
-      mat.uniforms.useMask.value = masked ? 1 : 0;
+      const u = mat.uniforms, dpr = renderer.getPixelRatio();
+      u.useMask.value = masked ? 1 : 0; u.dpr.value = dpr; u.H.value = size.y; u.grain.value = to ? 0 : 1; // a picture on the move takes its tooth from the screen (glide.js)
       if (masked) {
         const bg = scene.background; scene.background = null; scene.overrideMaterial = white; camera.layers.set(3);
         renderer.setRenderTarget(maskRT); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, camera);
         camera.layers.set(0); scene.overrideMaterial = null; scene.background = bg;
+        const h = handOf(camera, origin, size, dpr, pxPerFt); u.pin.value.copy(h.pin); u.unit.value = h.unit;
       }
-      if (masked) { const h = handOf(camera, origin, size, renderer.getPixelRatio(), pxPerFt); mat.uniforms.pin.value.copy(h.pin); mat.uniforms.unit.value = h.unit; }
-      mat.uniforms.dpr.value = renderer.getPixelRatio(); mat.uniforms.H.value = size.y;
       renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear();
       renderer.render(scene, camera);
-      renderer.setRenderTarget(null); renderer.clear();
-      renderer.render(quad, cam);
     },
+    // that buffer laid on paper, onto `to`
+    sheet(to = null) { renderer.setRenderTarget(to); renderer.clear(); renderer.render(quad, cam); },
   };
 }

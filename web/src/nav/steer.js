@@ -13,3 +13,11 @@ export function steer(boxes, f, x, y) {
   const about = p => { const want = near(-KEEP, KEEP, p), q = p + near(-PULL, PULL, want - p); return (p * f - q) / (f - 1); };
   return [about(best.px), about(best.py)];
 }
+
+// Fingers go where they like; if they leave blank paper behind, how far the drawing slides back, in the same units: until
+// the nearest thing drawn is well on screen. null: something is.
+export function homeward(boxes) {
+  if (!boxes.length || boxes.some(b => b[2] > -0.9 && b[0] < 0.9 && b[3] > -0.9 && b[1] < 0.9)) return null;
+  const gap = (lo, hi) => (lo > KEEP ? KEEP - lo : hi < -KEEP ? -KEEP - hi : 0);
+  return boxes.map(b => [gap(b[0], b[2]), gap(b[1], b[3])]).reduce((a, c) => (Math.hypot(...c) < Math.hypot(...a) ? c : a));
+}

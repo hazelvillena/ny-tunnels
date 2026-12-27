@@ -85,7 +85,7 @@ Hover shows a tooltip and re-inks the part under the pointer in red, so you know
 The drawing is the page; controls keep to the edges and to fixed places, and only what you need now is on screen.
 
 - **Desktop**: search and the station's name top left, the four drawings top centre, City map, Ride and More top right. More holds the library, sources, How we know, labels, the tour and keys. The lift is left, zoom and turn right, scale and north bottom right.
-- **Phone**: search and More on top; the station's name (its panel is a sheet you flick away) and the four drawings at the bottom; levels at one thumb, turn and fit at the other. Controls step aside while the drawing moves under a finger. Everything a desktop has is here except the key list.
+- **Phone**: one row on top (search on the map; in a station the way back, its name and More), the four drawings in one bar under your thumb, levels above it on one side and a turn on the other. The city and every station stand tall to fill the screen. Press the drawing you are in again to see all of it. Hints show once
 - **Quiet by default**: a hint shows for seven seconds after you change drawing, then goes. A station with more than six next-stop signs, seen whole, shows only its stations' names; pick a level or a platform, or zoom in, for its signs.
 
 `node web/tools/layout.mjs` checks every drawing, with the layer off and on, at desktop, laptop, two narrow windows, tablet and phone: nothing overlaps, and on a phone every control is at least 40 px tall.
@@ -110,4 +110,4 @@ Buttons on the right: zoom in, zoom out, turn left, turn right, fit. Axon, Plan 
 | M | City map |
 | ? | Help |
 
-Phone: tap to walk, pinch to zoom, two fingers to turn. Reduced motion turns off camera flights and button motion.
+Touch (`core/touch.js`): what you touch stays under your fingers, even if they start on a name, a lens or, for the second, a control. Let go while moving and it glides to a stop; if only paper is left, the nearest thing drawn slides back in. Two taps come closer (keep the second down and slide to zoom with one thumb), two fingers tapped step back, and two that clearly turn, turn the drawing. Zoom in on a station to go in, and out of it to come back to the map. Reduced motion turns off camera flights and button motion.

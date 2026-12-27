@@ -73,13 +73,13 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   });
   // poché: wherever a cut opens a solid, you look at its inside faces; each solid carries a twin that draws only those,
   // flat white, clipped like it and offset like its faces, so everything cut reads as one even white fill edged in ink
-  const solids = [];
+  const solids = [], twins = []; // the twins are drawn only while something is cut: a whole solid hides its own inside
   root.traverse(o => { if (o.isMesh && !o.isLineSegments2 && !o.isSprite && !o.userData.poche) solids.push(o); });
   for (const o of solids) {
     const mat = new THREE.MeshBasicMaterial({ color: T.cut, side: THREE.BackSide, transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, clippingPlanes: [].concat(o.material)[0].clippingPlanes });
     const twin = o.isInstancedMesh ? Object.assign(new THREE.InstancedMesh(o.geometry, mat, o.count), { instanceMatrix: o.instanceMatrix }) : new THREE.Mesh(o.geometry, mat);
     Object.assign(twin.userData, { poche: true, cls: o.userData.cls, alpha: o.userData.alpha }); twin.raycast = () => {}; twin.frustumCulled = o.frustumCulled;
-    o.add(twin);
+    o.add(twin); if (!o.userData.planes?.length) twins.push(twin);
   }
   const toWorld = (u, v, z) => root.localToWorld(V(u, v, z));
   const VIEW = spec.view, START = VIEW.start;
@@ -183,7 +183,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   // the hub's other stations: a sign over each, to go there
   for (const m of mates) for (const [key, line] of Object.entries(m.spec.lines)) {
     const plat = m.nav.rooms.find(r => r.kind === 'platform' && r.line === key); if (!plat || !line.stop) continue;
-    const el = document.createElement('div'); el.className = 'lab next';
+    const el = document.createElement('div'); el.className = 'lab next mate';
     el.append(plate(line.routes.map(name => ({ name, color: colorFor?.(name) || line.color })), line.station || m.spec.name, () => onNext(line.stop)));
     const o = new CSS2DObject(el); o.position.copy(root.worldToLocal(m.root.localToWorld(V((plat.rect[0] + plat.rect[2]) / 2, (plat.rect[1] + plat.rect[3]) / 2, plat.z + 12))));
     Object.assign(o.userData, { scale: 'next', line: key, hub: true }); root.add(o); signs.push(o);
@@ -383,7 +383,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     if (key !== whereKey) {
       whereKey = key;
       const name = r ? r.name : view === 'section' ? 'Section' : open && !open.street ? open.name : 'Whole complex';
-      $('where').innerHTML = `<span class="crumb">${esc(spec.name)} ›</span> <b>${esc(name)}</b> ${Math.abs(dz) < 0.5 ? '' : `<span class="depth">${levelShort(dz)}</span>`}${walking ? ` <span class="disc">${found} of ${nav.rooms.length} places found</span>` : ''}`;
+      $('where').innerHTML = `<span class="crumb">${esc(spec.name)} <i>›</i></span> <b>${esc(name)}</b> ${Math.abs(dz) < 0.5 ? '' : `<span class="depth">${levelShort(dz)}</span>`}${walking ? ` <span class="disc">${found} of ${nav.rooms.length} places found</span>` : ''}`;
     }
   }
   let toastT = 0;
@@ -516,6 +516,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     let z = cutZ;
     for (let moved = on; moved;) { moved = false; for (const [a, b] of slabs) if (z > a - SEAT && z < b + SEAT) { z = b + SEAT; moved = true; } }
     for (const [lift, pl] of cuts) pl.constant = on ? z + lift + SEAT : 1e6;
+    for (const t of twins) t.layers[on || planes.length ? 'enable' : 'disable'](0);
     renderer.clippingPlanes = planes;
   }
   function dropSec() {
@@ -541,11 +542,17 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const w = worldDir(new THREE.Vector3(x, 1, z)), k = w.x * d.x + w.z * d.z; if (!best || k > best.k) best = { w, k }; }
     return best.w;
   }
+  // a tall screen turns the drawing until its long side runs up the page, still off square so every wall shows two faces
+  function tallDir() {
+    const iso = isoDir(), a0 = Math.atan2(iso.x, iso.z), flat = Math.hypot(iso.x, iso.z); let best = null;
+    for (const deg of [-27, 0, 27]) { const a = a0 + deg * Math.PI / 180, dir = new THREE.Vector3(Math.sin(a) * flat, iso.y, Math.cos(a) * flat), { span } = frameAll(dir); if (!best || span < best.span) best = { dir, span }; }
+    return best.dir;
+  }
   // straight down, keeping the current heading
   function planDir() { const d = rig.dir(), h = Math.hypot(d.x, d.z) || 1; return new THREE.Vector3(d.x / h * 0.002, 1, d.z / h * 0.002); }
   // the whole station in the part of the screen the controls leave free: where to look, and how wide
   function frameAll(dir) {
-    const W = innerWidth, H = innerHeight, phone = W <= 700, [l, r, t, b] = phone ? [12, 56, 70, 130] : [270, 70, 70, 60];
+    const W = innerWidth, H = innerHeight, phone = W <= 700, [l, r, t, b] = phone ? [12, 12, 120, 90] : [270, 70, 70, 60];
     const d = dir.clone().normalize(), right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), d).normalize(), up = new THREE.Vector3().crossVectors(d, right);
     const x = [Infinity, -Infinity], y = [Infinity, -Infinity], add = (a, v) => { a[0] = Math.min(a[0], v); a[1] = Math.max(a[1], v); };
     for (const q of places) for (const [i, j] of [[0, 1], [2, 1], [0, 3], [2, 3]]) { const p = spot(q, q.r.rect[i], q.r.rect[j], q.r.z ?? 0); add(x, p.dot(right)); add(y, p.dot(up)); }
@@ -585,11 +592,11 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       } else if (name === 'axon') {
         const goal = opt.target && (opt.span || 1e9) < AUTO_IN && !manualCut && roomAt(opt.target);
         if (goal) { focusId = goal.id; cutGoal = Math.min(TOP - 1, goal.z + 11); autoCut = true; }
-        const dir = opt.dir || isoDir(), all = opt.target || here ? null : frameAll(dir);
+        const dir = opt.dir || (innerWidth < innerHeight && !opt.target && !here ? tallDir() : isoDir()), all = opt.target || here ? null : frameAll(dir);
         rig.view(opt.target || here?.target || all.target, dir, opt.span || here?.span || all?.span || VIEW.spans.axon);
       } else if (name === 'walk') {
         cutZ = null; follow = true; started = true;
-        rig.view(toWorld(me.state.u, me.state.v, me.state.z + 4), isoDir(), VIEW.spans.walk);
+        rig.view(toWorld(me.state.u, me.state.v, me.state.z + 4), isoDir(), VIEW.spans.walk * (innerWidth < innerHeight ? 0.6 : 1)); // a tall screen counts its feet across
       }
     }
     applyClip();

@@ -1,12 +1,12 @@
 // Screen layout check: in every sheet, drawing and viewport, no two controls or panels overlap and none leaves the screen.
-// Usage: npm run build && npx vite preview --port 4173 &  node tools/layout.mjs [--complex fulton] [--only phone,slim] [--shots dir]
+// Usage: npm run build && npx vite preview --port 4173 &  node tools/layout.mjs [--complex fulton] [--only phone,slim] [--states map,plan] [--shots dir]
 // On a phone every control is also at least 40 px tall. Exits 1 and lists each collision. Each state runs with the provenance layer off and on (its legend is the tallest panel).
 import { createRequire } from 'module';
 import fs from 'fs';
 const { chromium } = createRequire(import.meta.url)('playwright'); // the preinstalled one; not a project dependency
 
 const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
-const BASE = process.env.URL || 'http://localhost:4173/?debug', SHOTS = arg('--shots'), ONLY = arg('--only')?.split(',');
+const BASE = process.env.URL || 'http://localhost:4173/?debug', SHOTS = arg('--shots'), ONLY = arg('--only')?.split(','), SOME = arg('--states')?.split(',');
 const VIEWPORTS = {
   desk: { width: 1280, height: 860 }, laptop: { width: 1024, height: 700 },
   narrow: { width: 800, height: 760 }, slim: { width: 740, height: 700 }, // a browser window beside another
@@ -65,7 +65,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const bad = [];
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
-  for (const [vpName, vp] of Object.entries(VIEWPORTS).filter(([n]) => !ONLY || ONLY.includes(n))) for (const cx of CX) for (const [name, js, hash = `#${cx}`] of STATES) {
+  for (const [vpName, vp] of Object.entries(VIEWPORTS).filter(([n]) => !ONLY || ONLY.includes(n))) for (const cx of CX) for (const [name, js, hash = `#${cx}`] of STATES.filter(([n]) => !SOME || SOME.includes(n))) {
     const { isMobile, hasTouch, ...size } = vp;
     const p = await b.newPage({ viewport: size, isMobile, hasTouch });
     p.on('pageerror', e => bad.push(`${vpName} ${name}: script error ${e.message}`));

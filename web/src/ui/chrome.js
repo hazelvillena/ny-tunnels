@@ -1,9 +1,8 @@
-// What keeps the screen calm: the More menu, a hint that shows and goes, and controls that step aside on a touch screen
-// while the drawing moves under your finger.
+// What keeps the screen calm: the More menu, and a hint that shows and goes (once for each drawing, on a touch screen).
 const $ = id => document.getElementById(id);
-const HINT_MS = 7000, BACK_MS = 350;
+const HINT_MS = 7000;
 
-export function createChrome({ rig, onTour }) {
+export function createChrome({ onTour }) {
   const more = $('more'), menu = $('menu');
   const set = on => { menu.hidden = !on; more.setAttribute('aria-expanded', String(on)); };
   more.addEventListener('click', () => set(menu.hidden));
@@ -12,12 +11,14 @@ export function createChrome({ rig, onTour }) {
   $('tour').addEventListener('click', onTour);
   $('keys').addEventListener('click', () => { $('help').hidden = false; });
 
-  let hintT = 0, backT = 0;
-  const hint = () => { $('hint').classList.remove('off'); clearTimeout(hintT); hintT = setTimeout(() => $('hint').classList.add('off'), HINT_MS); };
-  if (document.body.classList.contains('touch')) {
-    const back = ms => { clearTimeout(backT); backT = setTimeout(() => document.body.classList.remove('moving'), ms); };
-    rig.cc.addEventListener('control', () => { document.body.classList.add('moving'); back(4 * BACK_MS); });
-    rig.cc.addEventListener('controlend', () => back(BACK_MS));
+  // what a drawing's name leaves out on a phone goes in the menu
+  if (matchMedia('(max-width:700px)').matches) menu.append($('emotes'));
+
+  const touch = document.body.classList.contains('touch'); let hintT = 0;
+  function hint(key = null) {
+    const el = $('hint'); clearTimeout(hintT);
+    if (touch && key) { if (localStorage.getItem(`nyt-hint-${key}`)) { el.classList.add('off'); return; } localStorage.setItem(`nyt-hint-${key}`, '1'); }
+    el.classList.remove('off'); hintT = setTimeout(() => el.classList.add('off'), HINT_MS);
   }
   return { hint, closeMenu: () => set(false) };
 }

@@ -31,7 +31,7 @@ export function createPlates(W, H, { dpr = 2, paper = T.bg } = {}) {
     Object.assign(cam, { left: cx - half, right: cx + half, top: cy + half * H / W, bottom: cy - half * H / W, near: 0.1, far: r * 12 });
     cam.updateProjectionMatrix();
     renderer.setClearColor(paper, 1); renderer.render(scene, cam);
-    outline.render(scene, cam, 1, W / (2 * half));
+    for (const _ of outline.passes(scene, cam, { pxPerFt: W / (2 * half) })); outline.lay();
     const url = renderer.domElement.toDataURL('image/png');
     scene.remove(obj); obj.traverse(o => o.geometry?.dispose());
     lineMats.forEach((m, i) => saved[i] && m.resolution.copy(saved[i]));

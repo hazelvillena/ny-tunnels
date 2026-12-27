@@ -29,7 +29,7 @@ export function createStationUI({ colorFor, refLinks, onView, onPick, onOpen }) 
     $('hint').textContent = (TOUCH ? HINT_TOUCH : HINT)[name];
     onView?.(name);
   }
-  views.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fx.setView(b.dataset.view); showView(b.dataset.view); });
+  views.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const again = fx.view === b.dataset.view; if (again) fx.resetCut(); fx.setView(b.dataset.view, { reset: again }); showView(b.dataset.view); }); // pressed again, it frames the whole drawing
   // the station the controls act on. Cut lines come from its data (streets that cross its boxes, or the layout's own
   // list); the arrows slide the cut through the ground between them
   function bind(next) {

@@ -2,6 +2,7 @@
 // smooth flights, and a camera distance that follows zoom so float precision never runs out (ADR 0006).
 import * as THREE from 'three';
 import CameraControls from 'camera-controls';
+import { createTouch } from './touch.js';
 
 CameraControls.install({ THREE });
 const A = CameraControls.ACTION, SUNK = 400; // ft the target may leave the street by
@@ -25,23 +26,25 @@ export function createRig(camera, dom, H0) {
   cc.minZoom = 0.6; cc.maxZoom = H0 / 30;
   cc.minPolarAngle = 0; cc.maxPolarAngle = Math.PI / 2 - 0.05;
   cc.mouseButtons.left = A.TRUCK; cc.mouseButtons.right = A.ROTATE; cc.mouseButtons.middle = A.ZOOM; cc.mouseButtons.wheel = A.ZOOM;
-  cc.touches.one = A.TOUCH_TRUCK; cc.touches.two = A.TOUCH_TRUCK; cc.touches.three = A.TOUCH_ROTATE;
-  // pinch: scale follows the finger spread exactly (camera-controls' pinch gave 1.2x for a 2.5x spread),
-  // about the midpoint of the fingers
-  const touches = new Map(); let pinchD = 0, pinchA = 0;
-  const spread = () => { const [a, b] = [...touches.values()]; return { a: Math.atan2(b.y - a.y, b.x - a.x), d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
-  dom.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; touches.set(e.pointerId, { x: e.clientX, y: e.clientY }); pinchD = touches.size === 2 ? spread().d : 0; if (pinchD) pinchA = spread().a; });
-  dom.addEventListener('pointermove', e => {
-    if (!touches.has(e.pointerId)) return; touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (touches.size !== 2 || !pinchD) return;
-    const s = spread(), r = dom.getBoundingClientRect();
-    if (s.d > 0 && Math.abs(s.d / pinchD - 1) > 0.002) { rigRef.zoomAt(s.d / pinchD, (s.x - r.left) / r.width * 2 - 1, -((s.y - r.top) / r.height) * 2 + 1, true); pinchD = s.d; }
-    // two fingers turning turn the drawing with them (not in Section, which looks square at its cut)
-    const turn = Math.atan2(Math.sin(s.a - pinchA), Math.cos(s.a - pinchA));
-    if (cc.mouseButtons.right !== A.NONE && Math.abs(turn) > 0.004) { cc.rotate(turn, 0, false); pinchA = s.a; }
+  cc.touches.one = cc.touches.two = cc.touches.three = A.NONE; // fingers have their own hand (core/touch.js)
+  const G = new THREE.Vector3(), Q = new THREE.Vector3();
+  const spot = (x, y) => { const r = dom.getBoundingClientRect(); return [(x - r.left) / r.width * 2 - 1, 1 - (y - r.top) / r.height * 2, r]; };
+  const touch = createTouch(dom, {
+    // a hand on the drawing stops whatever it was doing, where it is
+    grab() { cc.dispatchEvent({ type: 'controlstart' }); cc.getTarget(T, false); cc.getPosition(P, false); cc.setLookAt(P.x, P.y, P.z, T.x, T.y, T.z, false); cc.zoomTo(camera.zoom, false); },
+    pan(dx, dy) { const k = (camera.right - camera.left) / camera.zoom / dom.getBoundingClientRect().width; cc.truck(-dx * k, -dy * k, false); settle(); },
+    zoom(f, x, y) { const [nx, ny] = spot(x, y); cc.zoomTo(held(cc._zoomEnd * f), false); about = [nx, ny]; settle(); },
+    step(f, x, y) { const [nx, ny] = spot(x, y); rigRef.zoomAt(f, nx, ny); },
+    turns: () => cc.mouseButtons.right !== A.NONE,
+    // about the ground between the two fingers
+    turn(a, x, y) {
+      const [nx, ny, r] = spot(x, y), d = rigRef.dir(); camera.updateMatrixWorld(); G.set(nx, ny, 0).unproject(camera).addScaledVector(d, d.y > 0.1 ? (rigRef.ground - G.y) / d.y : 0);
+      cc.rotate(a, 0, false); settle(); camera.updateMatrixWorld(); Q.copy(G).project(camera); this.pan((nx - Q.x) * r.width / 2, (Q.y - ny) * r.height / 2);
+    },
+    tap: e => rigRef.onTap?.(e), eager: e => !!rigRef.eager?.(e), idle: () => rigRef.onIdle?.(),
   });
-  const lift = e => { touches.delete(e.pointerId); pinchD = touches.size === 2 ? spread().d : 0; };
-  dom.addEventListener('pointerup', lift); dom.addEventListener('pointercancel', lift);
+  // the camera takes up a finger's move at once, so the next is measured from where the drawing really is
+  const settle = () => { const z0 = camera.zoom; cc.update(0); slide(z0); };
   let rigRef = null;
   // the zoom a step may reach; already closer than `closest` (a flight out of a station), it can only go out
   const held = z => THREE.MathUtils.clamp(z, cc.minZoom, Math.max(cc._zoomEnd, Math.min(cc.maxZoom, H0 / rigRef.closest)));
@@ -83,6 +86,10 @@ export function createRig(camera, dom, H0) {
     cc,
     closest: 30, // ft of view height the hand can zoom in to
     steer: null, // (factor, x, y, camera) => the screen point to zoom about, so a zoom never ends on blank paper (nav/steer.js)
+    ground: 0, // ft: the height of the floor under your fingers, which two fingers turn about
+    onTap: null, eager: null, onIdle: null, // a tap; does this one act without waiting for a second; the hand is off and the drawing has come to rest
+    through(el) { touch.over(el); }, // something lying on the drawing that fingers may start from
+    get held() { return touch.busy; }, get down() { return touch.down; },
     target: () => cc.getTarget(T, true).clone(),
     // what the middle of the screen shows at height y (Section, which looks level, has none: its target)
     over(y = 0) { const t = this.target(), d = this.dir(); return d.y > 0.1 ? t.addScaledVector(d, (y - t.y) / d.y) : t; },
@@ -93,7 +100,7 @@ export function createRig(camera, dom, H0) {
       const t0 = cc.getTarget(new THREE.Vector3(), true), sp0 = H0 / camera.zoom;
       const far = Math.hypot(target.x - t0.x, target.z - t0.z) > 1.5 * Math.max(span, sp0) || Math.abs(Math.log(span / sp0)) > 1.2;
       if (smooth && far) return this.fly(target, dir, span);
-      flight = about = null;
+      flight = about = null; touch.stop();
       cc.normalizeRotations();
       const d = dir.clone().normalize().multiplyScalar(dist(span));
       const done = cc.setLookAt(target.x + d.x, target.y + d.y, target.z + d.z, target.x, target.y, target.z, smooth);
@@ -108,7 +115,7 @@ export function createRig(camera, dom, H0) {
       const ms = THREE.MathUtils.clamp(Math.abs(path.S) * 520, 900, 2600);
       const a = sph(this.dir()), b = sph(dir);
       flight = { path, ms, t: 0, y0: t0.y, y1: target.y, th0: a.th, th1: a.th + wrap(b.th - a.th), ph0: a.ph, ph1: b.ph };
-      about = null; return new Promise(res => { flight.done = res; });
+      about = null; touch.stop(); return new Promise(res => { flight.done = res; });
     },
     get flying() { return !!flight; },
     // frame a box from the current direction (camera-controls' fitToBox snaps the view to 90° steps, which spun it)
@@ -124,10 +131,13 @@ export function createRig(camera, dom, H0) {
     },
     moveBy(v) { const t = cc.getTarget(T, false); cc.moveTo(t.x + v.x, t.y + v.y, t.z + v.z, false); },
     rotate90(sgn) { flight = null; return cc.rotate(sgn * Math.PI / 2, 0, true); },
+    // slide the picture by a part of the screen (ndc)
+    slideBy(x, y) { cc.truck(-x * camera.right / camera.zoom, y * camera.top / camera.zoom, true); },
     zoomBy(f) { flight = about = null; return cc.zoomTo(held(cc._zoomEnd * f), true); },
     // zoom by f keeping the point at screen ndc (x, y) still
     zoomAt(f, x, y, instant = false) { cc._zoomInternal(Math.log(f) / (Math.log(0.95) * cc.dollySpeed), x, y, instant); },
     update(dt) {
+      touch.step(dt);
       if (flight) {
         const f = flight; f.t = Math.min(1, f.t + dt * 1000 / f.ms);
         const k = ease(f.t), [x, z, w] = f.path.at(k), y = f.y0 + (f.y1 - f.y0) * k;
@@ -135,7 +145,7 @@ export function createRig(camera, dom, H0) {
         cc.setLookAt(x + d.x, y + d.y, z + d.z, x, y, z, false); cc.zoomTo(H0 / w, false);
         if (f.t >= 1) { flight = null; f.done(); }
       }
-      const z0 = camera.zoom, changed = cc.update(dt); slide(z0);
+      const z0 = camera.zoom, changed = cc.update(dt) || touch.busy; slide(z0);
       // Zooming and panning slide the target in the picture's plane, so far across the city it ends miles under the ground
       // and the ground falls outside near and far: a white screen. Bring it back along the line of sight, which an
       // orthographic picture can't show.

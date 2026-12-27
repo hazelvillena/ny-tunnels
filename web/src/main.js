@@ -4,6 +4,7 @@ import { T, DARK_TEXT } from './theme.js';
 import { esc } from './core/html.js';
 import { createRig } from './core/camera.js';
 import { createHalftone } from './render/halftone.js';
+import { createGlide, bare } from './render/glide.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { lineMats } from './ink.js';
 import { createComplex } from './complex.js';
@@ -13,7 +14,7 @@ import { updatePeople } from './people/sprites.js';
 import { createProvenance } from './ui/provenance.js';
 import { createStationUI } from './ui/station.js';
 import { createPeeks } from './ui/pins.js';
-import { steer } from './nav/steer.js';
+import { steer, homeward } from './nav/steer.js';
 import { createLift } from './ui/lift.js';
 import { createPlace } from './ui/place.js';
 import { createChrome } from './ui/chrome.js';
@@ -39,14 +40,15 @@ const $ = id => document.getElementById(id);
 
 // ---------- renderer ----------
 const stage = $('stage');
-if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch');
+const TOUCH = matchMedia('(pointer:coarse)').matches;
+if (TOUCH) document.body.classList.add('touch');
 // every scene pass renders into its own MSAA target; the canvas only gets full-screen quads, so no canvas MSAA. Keep the
 // drawing buffer only for ?debug screenshots: both cost a lot of GPU memory on phones.
 const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, preserveDrawingBuffer: location.search.includes('debug') });
 renderer.localClippingEnabled = true; // the level cut and train ends clip per material (complex.js)
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 stage.appendChild(renderer.domElement);
-const halftone = createHalftone(renderer, { paper: T.bg });
+const halftone = createHalftone(renderer, { paper: T.bg, samples: TOUCH && devicePixelRatio > 2 ? 2 : 4 });
+const glide = TOUCH ? createGlide(renderer, { paper: T.bg }) : null; // under fingers, the last picture moves while the next is drawn
 // screen-space outlines (detail system, render/outline.js)
 const outline = createOutline(renderer, { ink: T.ink, accent: T.accent, shade: T.shade });
 const labelRenderer = new CSS2DRenderer({ element: $('labels') });
@@ -151,32 +153,40 @@ const drawnPlaces = index.filter((e, i) => e.id && index.findIndex(x => x.id ===
 const peeks = createPeeks({ places: drawnPlaces, colorFor, onOpen: p => openComplex(p.id),
   project: p => { const q = onMap(p.at, camera); return [(q.x + 1) / 2 * innerWidth, (1 - q.y) / 2 * innerHeight]; },
   panels: () => [...document.querySelectorAll('#top>*,#tools>*,#hud>*,#place,#compass,#navc,#hint,#card')].map(el => el.getBoundingClientRect()).filter(r => r.width).map(r => [r.left, r.top, r.right, r.bottom]) });
+for (const id of ['labels', 'peeks']) rig.through($(id));
 const over = (p, sp) => { const t = rig.over(); return Math.hypot(p.x - t.x, p.z - t.z) < sp; };
 // zooming in goes in: close over a drawn station, the map becomes its drawing
 let diving = null, diveAt = 0;
 function dive(sp) {
   if (mode !== 'map' || rig.flying || sp > DIVE) { if (sp > DIVE) diving = null; return; }
   const t = rig.over(), d = p => Math.hypot(p.at.x - t.x, -p.at.y - t.z), p = drawnPlaces.reduce((a, b) => (d(b) < d(a) ? b : a));
-  if (d(p) < sp * 0.45 && diving !== p) { diving = p; openComplex(p.id, { there: true }); }
+  if (d(p) < sp * (TOUCH ? 0.9 : 0.45) && diving !== p) { diving = p; openComplex(p.id, { there: true }); }
 }
+// and zooming out comes back up: far enough over a station, you are on the map again, where you are
+const SURFACE = 6500;
+function surface(sp) { if (mode === 'station' && !rig.flying && fx.view !== 'walk' && fx.view !== 'section' && sp > SURFACE) { diving = null; history.pushState(null, '', '#map'); go('map', null, { stay: true }); } }
 // a zoom leans towards what is drawn, so it never ends on blank paper
 rig.steer = (f, x, y, cam) => (mode === 'station' && fx.view === 'walk' ? [x, y] : steer(mode === 'station' ? fx.boxesOn(cam) : stationBoxes(cam, exagFor(H0 / cam.zoom / f)), f, x, y)); // the map flattens to true depth on the way in
 
+rig.onIdle = () => { if (mode === 'station' && fx.view === 'walk') return; camera.updateMatrixWorld(); const by = homeward(mode === 'station' ? fx.boxesOn(camera) : stationBoxes(camera)); if (by) rig.slideBy(...by); };
+
 // ---------- layout + HUD ----------
 // how sharp each level of the pace (core/pace.js) is: px drawn per css px, and the ink's finer grid over that
-const SHARP = [[2, 2], [2, 1], [1.5, 1], [1.25, 1]].filter(([px, fine], i) => !i || px < devicePixelRatio || fine < 2 && px === 2 && !matchMedia('(pointer:coarse)').matches);
-const pace = createPace({ steps: SHARP.length, apply(i) { renderer.setPixelRatio(Math.min(devicePixelRatio, SHARP[i][0])); outline.fine = SHARP[i][1]; stale = true; } });
+const SHARP = (TOUCH ? [[2.5, 1], [2, 1], [1.5, 1], [1.25, 1]] : [[2, 2], [2, 1], [1.5, 1], [1.25, 1]]).filter(([px], i, all) => !i || px < devicePixelRatio || all[i][1] < all[i - 1][1]);
+const sharpen = i => { renderer.setPixelRatio(Math.min(devicePixelRatio, SHARP[i][0])); outline.fine = SHARP[i][1]; glide?.drop(); stale = true; };
+const pace = createPace({ steps: SHARP.length, apply: sharpen });
 const covered = () => $('lib').open || $('net').open; // a full page lies over the drawing: it waits
 const everyFrame = /debug/.test(location.search) && !/pace/.test(location.search); // pictures taken for checks are always the full drawing
 let stale = true; // the canvas was just resized, which clears it: draw now, whatever the pace says
 function resize() {
-  stale = true;
+  stale = true; glide?.drop();
   const w = stage.clientWidth, h = stage.clientHeight, a = w / h;
   renderer.setSize(w, h); labelRenderer.setSize(w, h);
   const s = a < 1 ? H0 / a : H0;
   camera.left = -s * a / 2; camera.right = s * a / 2; camera.top = s / 2; camera.bottom = -s / 2;
   camera.updateProjectionMatrix();
   for (const m of lineMats) m.resolution.set(w, h);
+  if (TOUCH) rig.cc.minZoom = H0 / wholeCity().span / 1.3; // no farther out than the city with some sea round it
   ride.drawProfile();
 }
 window.addEventListener('resize', resize);
@@ -210,8 +220,20 @@ function flyTo(target, dir, sp, ms = 1600) {
   rig.view(target, dir, sp, !reduce);
   setTimeout(() => { rig.cc.smoothTime = 0.35; }, ms);
 }
-const CITY_TARGET = new THREE.Vector3(12000, 0, -1000); // centres the five boroughs on screen
-const CITY_SPAN = () => 100000 * (innerWidth < innerHeight ? 1.5 : 1);
+const CITY_TARGET = new THREE.Vector3(12000, 0, -1000), CITY_WIDE = 100000; // centres the five boroughs on a wide screen
+// a tall screen turns the city until it stands as tall as the screen does, north still up the page
+const tall = () => innerWidth < innerHeight;
+const upright = (() => {
+  const at = data.stations.map(s => new THREE.Vector3(s.x, 0, -s.y)), tip = CITY_DIR.y, flat = Math.hypot(CITY_DIR.x, CITY_DIR.z), up = new THREE.Vector3(0, 1, 0); let best = null;
+  for (let deg = -60; deg <= 60; deg += 5) {
+    const a = deg * Math.PI / 180, dir = new THREE.Vector3(Math.sin(a) * flat, tip, Math.cos(a) * flat), R = new THREE.Vector3().crossVectors(up, dir).normalize(), U = new THREE.Vector3().crossVectors(dir, R);
+    const x = at.map(p => p.dot(R)).sort((a, b) => a - b), y = at.map(p => p.dot(U)).sort((a, b) => a - b), w = x.at(-1) - x[0], h = y.at(-1) - y[0], ft = Math.max(w / 0.86, h / 1.5); // ft across a phone's width
+    if (!best || ft < best.span) best = { dir, span: ft, target: R.multiplyScalar((x[0] + x.at(-1)) / 2).addScaledVector(U, (y[0] + y.at(-1)) / 2) };
+  }
+  return best;
+})();
+const wholeCity = () => (tall() ? upright : { target: CITY_TARGET, dir: CITY_DIR, span: CITY_WIDE });
+const showCity = ms => { const c = wholeCity(); flyTo(c.target, c.dir, c.span, ms); };
 
 // how the drawn platforms' depths are known, from each stop's depth source ("documented, from MTA records; the rest estimated")
 function depthsOf(spec) {
@@ -233,8 +255,8 @@ function go(m, route, at = null) {
   cards.hide(); place.close(); chrome.closeMenu();
   if (m !== 'station') { fx?.clearClip(); ui.close(); delete document.body.dataset.view; }
   if (m === 'map') {
-    flyTo(at?.target || CITY_TARGET, at ? rig.dir() : CITY_DIR, at?.span || CITY_SPAN(), 1800);
-    $('hint').textContent = document.body.classList.contains('touch') ? 'Pinch to zoom · tap a station' : 'Drag to move · scroll to zoom · press a station to look inside'; chrome.hint();
+    if (!at) showCity(1800); else if (!at.stay) flyTo(at.target, rig.dir(), at.span, 1800);
+    $('hint').textContent = document.body.classList.contains('touch') ? 'Pinch to zoom · tap a station' : 'Drag to move · scroll to zoom · press a station to look inside'; chrome.hint('map');
   } else if (m === 'station') {
     fx.setView('axon'); ui.showView('axon'); 
     // the hint is the current view's (ui.showView)
@@ -277,6 +299,7 @@ function pick(r) {
 }
 const ndcOf = e => { const b = renderer.domElement.getBoundingClientRect(); return new THREE.Vector2(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); };
 renderer.domElement.addEventListener('dblclick', e => {
+  if (TOUCH) return; // two taps zoom (core/touch.js)
   if (mode !== 'station' || fx.view === 'walk') return;
   ray.setFromCamera(ndcOf(e), camera);
   const h = pick(ray); if (!h) return;
@@ -310,8 +333,11 @@ function markerAt(e, px) {
 }
 let down = null;
 renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
-renderer.domElement.addEventListener('pointerup', e => {
-  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+renderer.domElement.addEventListener('pointerup', e => { if (e.pointerType !== 'touch' && down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) <= 5) press(e); });
+rig.onTap = press;
+rig.eager = () => mode === 'station' && fx.view === 'walk';
+// what a click or a tap on the drawing does
+function press(e) {
   const r = renderer.domElement.getBoundingClientRect();
   const ndc = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
@@ -326,9 +352,9 @@ renderer.domElement.addEventListener('pointerup', e => {
     }
     if (h) { cards.infoCard(h.object.userData.info); return; }
   }
-  const s = mode === 'map' && markerAt(e, 12);
+  const s = mode === 'map' && markerAt(e, TOUCH ? 24 : 12);
   if (s) cards.stationCard(s, lines.neighbours(s.id)); else cards.hide();
-});
+}
 
 // ---------- speech bubbles + emotes ----------
 const bubbles = [], BUBBLE_Z = '1000000';
@@ -347,9 +373,9 @@ $('e-check').addEventListener('click', () => fx.shoulderCheck());
 const place = createPlace($('place'), { data, colorFor, neighbours: id => lines.neighbours(id), onNext: visit, onOpenPanel: () => { ui.close(); cards.hide(); chrome.closeMenu(); }, onView: v => ui.showView(v),
   city: () => ({ facts: [['Routes', String(city.stats.routes)], ['Stations', String(city.stats.stations)], ['Drawn inside', `${placesOf(registry.complexes).length} places, ${Object.keys(MAPPED).length} stations`], ['Depths', `${city.stats.doc} documented, the rest estimated`], ['Track and stations', 'MTA GTFS, MTA Stations']] }),
   station: () => [['Entrances', `${fx.spec.entrances.length} from MTA data`], ['Depths', depthsOf(fx.spec)]] });
-const chrome = createChrome({ rig, onTour: () => { if (mode !== 'station') go('station'); ui.onboard(true); } });
+const chrome = createChrome({ onTour: () => { if (mode !== 'station') go('station'); ui.onboard(true); } });
 const lift = createLift($('cut'), { onView: v => ui.showView(v), onSection: () => ui.syncSection() });
-const ui = createStationUI({ colorFor, onPick: d => layer.mark(d?.cls), onOpen: () => { place.close(); chrome.closeMenu(); }, refLinks: r => cards.refLinks(r), onView: () => { lift.sync(true); syncNav(); chrome.hint(); } });
+const ui = createStationUI({ colorFor, onPick: d => layer.mark(d?.cls), onOpen: () => { place.close(); chrome.closeMenu(); }, refLinks: r => cards.refLinks(r), onView: () => { lift.sync(true); syncNav(); chrome.hint(fx.view); } });
 const named = e => { if (e.id) openComplex(e.id); else visit(e.stops[0].id); };
 const search = createSearch($('find-q'), $('find-list'), { index, colorFor, onPick: named, suggest: () => index.filter(e => e.id).sort((a, b) => b.routes.length - a.routes.length).slice(0, 7) });
 const names = createNames(city.exag, { index, onPick: named });
@@ -388,7 +414,7 @@ const zoomStep = f => { const c = mode === 'station' && f > 1 ? fx.contentNear()
 onKey('zoomIn', () => zoomStep(1.4));
 onKey('zoomOut', () => zoomStep(1 / 1.4));
 const fit = () => {
-  if (mode === 'map') flyTo(CITY_TARGET, CITY_DIR, CITY_SPAN(), 1200);
+  if (mode === 'map') showCity(1200);
   else if (mode === 'station' && fx.view === 'walk') { fx.follow(); flyTo(fx.playerWorld(), rig.dir(), 130, 800); }
   else if (mode === 'station') { if (fx.view !== 'section') fx.resetCut(); fx.setView(fx.view, { reset: true }); }
 };
@@ -418,7 +444,27 @@ function frame(now) {
   if (mode === 'station' && fx.view !== 'walk') { const k = input.intent(); if (k.x || k.y) rig.cc.truck(k.x * span() * step * (k.run ? 1.2 : 0.6), -k.y * span() * step * (k.run ? 1.2 : 0.6), false); }
   const moving = rig.update(step) || mode === 'ride' || input.active();
   const due = pace.due(now, moving);
-  if (!everyFrame && !stale && (covered() || !due)) return;
+  if (!everyFrame && covered()) return;
+  if (glide && !everyFrame && mode !== 'ride' && !(mode === 'station' && fx.view === 'walk') && slides(now, moving)) return;
+  if (!everyFrame && !stale && !due) return;
+  compose(now);
+  if (glide) { glide.begin(camera, passes); glide.step(); glide.show(camera); } else for (const _ of passes(camera));
+  overlay();
+}
+// On a phone, sliding and zooming only: true if the last picture serves for this refresh. The next one is drawn a pass at
+// a time, so no refresh waits for a whole drawing; a map nobody touches is drawn now and then.
+let nextAt = 0, begun = 0;
+addEventListener('click', () => { stale = true; }, true); // a press may change the drawing
+function slides(now, moving) {
+  if (!glide.fits(camera)) return false;
+  let fresh = false;
+  if (!glide.drawing && (stale || now >= nextAt || bare(glide.fits(camera)) && now > begun + 50)) { stale = false; begun = now; compose(now); glide.begin(camera, passes); }
+  if (glide.drawing && glide.step(moving ? 1 : 2)) { const end = performance.now(); fresh = true; nextAt = moving ? end + Math.max(50, end - begun) : mode === 'map' ? end + 400 : 0; }
+  if (moving || fresh) { glide.show(camera); overlay(); peekStep(now); }
+  return true;
+}
+// everything in the drawing moved to where it is now
+function compose(now) {
   stale = false;
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   const sp = span();
@@ -447,15 +493,25 @@ function frame(now) {
   if (chunk.visible) fx.frame(dt, acc / DT, sp, truth, labelsOn && !document.body.classList.contains('hide-labels'));
   if (mode === 'station') lift.sync();
   const map = !close && mode === 'map' && labelsOn;
-  peeks.step(now, sp, map); names.step(now, sp, camera, map && !rig.flying, ex, peeks);
-  if (now - diveAt > 200) { diveAt = now; dive(sp); }
-  if (now - lostAt > 250) { lostAt = now; $('lost').hidden = rig.flying || !(mode === 'station' ? chunk.visible && fx.view !== 'walk' && !fx.anyOnScreen() : mode === 'map' && !stationBoxes(camera).some(([x, y]) => Math.abs(x) < 1 && Math.abs(y) < 1)); }
+  peekStep(now); names.step(now, sp, camera, map && !rig.flying, ex, peeks);
+  if (now - diveAt > 200 && !rig.held) { diveAt = now; dive(sp); surface(sp); }
+  if (now - lostAt > 250) { lostAt = now; $('lost').hidden = TOUCH || rig.flying || rig.held || !(mode === 'station' ? chunk.visible && fx.view !== 'walk' && !fx.anyOnScreen() : mode === 'map' && !stationBoxes(camera).some(([x, y]) => Math.abs(x) < 1 && Math.abs(y) < 1)); }
   if (chunk.visible) { inkLOD(stage.clientHeight / sp, fx.view); updatePeople(camera, stage.clientHeight / sp, renderer.getPixelRatio()); }
+  document.body.classList.toggle('inside', mode === 'map' && sp < wholeCity().span * 0.6);
   stepBubbles(); ride.step(dt);
   updateHud();
   scene.updateMatrixWorld();
-  halftone.render(scene, camera, mode === 'station' && chunk.visible, chunk.position, stage.clientHeight / sp);
-  if (chunk.visible) outline.render(scene, camera, 1, stage.clientHeight / sp, rig.target(), chunk.position);
+}
+const peekStep = now => peeks.step(now, span(), mode === 'map' && labelsOn && !(rig.flying && fx?.root.visible));
+// the drawing as `cam` sees it, a pass at a time, onto the canvas or the buffer `to`
+function* passes(cam, to = null) {
+  const inside = !!fx?.root.visible, origin = (fx?.root || NONE).position.clone(), pxPerFt = stage.clientHeight / span();
+  halftone.scene(scene, cam, { masked: mode === 'station' && inside, origin, pxPerFt, to });
+  if (inside) { yield; yield* outline.passes(scene, cam, { pxPerFt, target: rig.target(), origin, to, ...(to && { cast: true }) }); }
+  yield; halftone.sheet(to); if (inside) outline.lay(to);
+}
+// names, signs and cards over it
+function overlay() {
   labelRenderer.render(scene, camera);
   if (mode === 'station') ui.follow();
   for (const b of bubbles) b.o.element.style.zIndex = BUBBLE_Z; // the label renderer depth-sorts; speech always on top
@@ -463,8 +519,8 @@ function frame(now) {
 if (import.meta.env.DEV || location.search.includes('debug')) window.__nyt = { rig, scene, camera, halftone, setSpan: sp => rig.cc.zoomTo(H0 / sp, false), open: openComplex };
 if (landing(location.hash, DRAWN) === 'station') mount(here, await draw(here));
 $('loading').remove();
-resize();
-setCamera(CITY_TARGET, CITY_DIR, CITY_SPAN());
+sharpen(0); resize();
+{ const c = wholeCity(); setCamera(c.target, c.dir, c.span); }
 // no address: you land on the whole city, with a peek inside its busiest stations (ui/peeks.js)
 const start = location.hash.slice(1);
 if (!localStorage.getItem('nyt-intro') && start !== 'ride') $('intro').hidden = false;

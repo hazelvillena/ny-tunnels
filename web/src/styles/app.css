@@ -5,10 +5,12 @@
 html,body{margin:0;height:100%;overflow:hidden;color:var(--ink);font:var(--t-l)/1.45 var(--font);background:var(--bg-pattern),var(--bg)}
 button{font:inherit;color:inherit}
 a{color:var(--ink)}
+.touch{touch-action:manipulation;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 [hidden]{display:none!important}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--yellow);outline-offset:-3px}
 #stage{position:fixed;inset:0}
 #stage canvas{display:block;touch-action:none}
+:is(#labels,#peeks) *{touch-action:none}
 #loading{position:fixed;inset:0;display:grid;place-items:center;font:600 var(--t-l) var(--font-n)}
 
 /* ---- primitives ---- */
@@ -305,35 +307,47 @@ body:has(#place:not([hidden])) #cut{display:none}
   body[data-view=section] #compass{bottom:112px}
 }
 @media(max-width:900px){body:has(#detail:not([hidden])) #cut{display:none}#profile{width:calc(100vw - 32px);bottom:96px}}
-/* a phone: search on top, the drawing, then the station's name and the four drawings under your thumb */
+/* a phone: one row on top (on the map, search; in a station, the way back and its name), the drawing, then the four drawings under your thumb */
 @media(max-width:700px){
-  :root{--foot:calc(max(var(--s2),env(safe-area-inset-bottom)) + var(--hit) + var(--s2))} /* the top edge of the drawing bar */
-  #compass,#keys,#bar .wide,#n-in,#n-out,#hub:empty{display:none!important}.slim{display:flex!important}
-  #top{left:var(--s2);top:var(--s2);width:calc(100vw - 3 * var(--s2) - 56px)}#brand{display:none}#find-q{font-size:16px} /* under 16px iOS zooms the page */
-  #find-list{right:calc(-56px - var(--s2));max-height:calc(100dvh - 80px)}#find-list li{min-height:52px}
-  #tools{right:var(--s2);top:var(--s2);max-width:calc(100vw - 2 * var(--s2))}#tools > :not(:first-child){margin-right:0}#more{width:54px;padding:0}
+  :root{--edge:max(10px,env(safe-area-inset-bottom));--foot:calc(var(--edge) + 48px + var(--s3));--bar:calc(100vw - 2 * var(--s3))} /* --foot: clear of the drawing bar */
+  #compass,#keys,#bar .wide,#n-in,#n-out,#n-rl,#where-city,#hub:empty{display:none!important}.slim{display:flex!important}
+  #top{left:var(--s3);top:max(10px,env(safe-area-inset-top));width:calc(var(--bar) - 56px)}#brand{display:none}.mode-station #top{display:none}
+  #find{border:var(--bw) solid var(--ink);background:var(--surface);box-shadow:calc(-1 * var(--drop)) var(--drop) 0 var(--ink)}
+  #find-q{height:45px;border:0;font-size:16px;outline-offset:-2px} /* under 16px iOS zooms the page */
+  #near{margin:0;width:45px;height:45px;border:0;box-shadow:none;background:none}
+  #find-list{left:-1.5px;right:calc(-56px - 1.5px);max-height:calc(100dvh - 90px)}#find-list li{min-height:52px}
+  #tools{right:var(--s3);top:max(10px,env(safe-area-inset-top));max-width:var(--bar)}#tools > :not(:first-child){margin-right:0}
+  #more{width:48px;height:48px;padding:0;font-size:0}#more::before{content:'';display:block;margin:auto;width:18px;height:12px;background:linear-gradient(var(--ink) 2px,transparent 2px 5px,var(--ink) 5px 7px,transparent 7px 10px,var(--ink) 10px)}
   #menu{min-width:230px}#menu button{min-height:48px;font-size:var(--t-l)}
-  #views{left:var(--s2);right:var(--s2);bottom:max(var(--s2),env(safe-area-inset-bottom));transform:none;flex-wrap:nowrap}#views button{flex:1;min-width:0;padding:0}
-  #hud{left:var(--s2);right:var(--s2);top:auto;bottom:var(--foot);gap:0;flex-direction:column-reverse;align-items:stretch}
-  body :is(#where,#where-city){display:block;width:100%;max-width:none!important;min-height:52px;padding:6px 88px 6px 12px;position:relative;font-size:var(--t-l);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  #where .crumb{display:block;font-size:var(--t-s);overflow:hidden;text-overflow:ellipsis}#where .disc{margin-left:var(--s1)}
-  :is(#where,#where-city)::after{content:'Explore ▴';position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--ink);font:700 var(--t-m) var(--font-n)}
-  .mode-map #hud{bottom:max(var(--s2),env(safe-area-inset-bottom))}
-  #hub{align-self:stretch;flex-wrap:nowrap;overflow-x:auto;border-bottom:0}#hub button{min-height:var(--hit)!important;flex:none;padding:0 10px}
-  /* thumb side: up, the level, down. Other side: turn and fit */
-  #cut{left:auto;right:var(--s2);top:auto;bottom:calc(var(--foot) + 60px);transform:none;width:78px;display:grid;grid-template:"up" "now" "down"}
+  /* the way back to the map */
+  .mode-station #bar [data-mode=map]{display:grid!important;place-items:center;position:fixed;left:var(--s3);top:max(10px,env(safe-area-inset-top));width:48px;height:48px;padding:0;font-size:0}
+  .mode-station #bar [data-mode=map]::before{content:'';width:10px;height:10px;margin-left:4px;border:solid var(--ink);border-width:0 0 2px 2px;rotate:45deg}
+  /* the four drawings, one bar */
+  #views{left:var(--s3);right:var(--s3);bottom:var(--edge);transform:none;flex-wrap:nowrap;gap:0;border:var(--bw) solid var(--ink);background:var(--surface);box-shadow:calc(-1 * var(--drop)) var(--drop) 0 var(--ink)}
+  #views button{flex:1;min-width:0;min-height:45px;padding:0;border:0;box-shadow:none;translate:none!important;font-size:var(--t-l)}#views button+button{border-left:1px solid var(--ink)}
+  /* the station's name, and its lines under it */
+  #hud{left:calc(var(--s3) + 56px);right:calc(var(--s3) + 56px);top:max(10px,env(safe-area-inset-top));gap:var(--s2)}
+  body #where{display:block;width:100%;max-width:none!important;height:48px;padding:5px 26px 5px 12px;position:relative;font-size:var(--t-m);line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #where .crumb{display:block;color:var(--ink);font:700 var(--t-l)/1.2 var(--font-n)}#where .crumb i{display:none}#where b{font-weight:500;color:var(--quiet)}#where .depth{font-weight:500;color:var(--quiet)}#where .disc{margin-left:var(--s1)}
+  #where::after{content:'';position:absolute;right:12px;top:50%;width:7px;height:7px;margin:-6px 0 0;border:solid var(--ink);border-width:0 2px 2px 0;rotate:45deg}
+  #hub{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-56px;max-width:var(--bar)}#hub button{min-height:var(--hit)!important;flex:none;padding:0 9px}
+  /* thumb side: up, the level, down. Other side: turn */
+  #cut{left:auto;right:var(--s3);top:auto;bottom:var(--foot);transform:none;width:58px;display:grid;grid-template:"up" "now" "down"}
   #cut .now{display:grid;place-items:center;grid-area:now;height:var(--hit);background:var(--ink)!important;color:var(--surface)}#cut .now span{display:flex}#cut .now small{display:none}#cut [data-step="1"]{grid-area:down}#cut [data-step="-1"]{grid-area:up}
-  #cut .step{display:block;height:var(--hit);font-size:12px}#cut .stack{display:none}
+  #cut .step{display:block;height:40px;font-size:11px}#cut .stack{display:none}
   #cut.open .stack{display:block;position:absolute;right:0;bottom:0;width:var(--cut-w);background:var(--surface);outline:var(--bw) solid var(--ink)}
-  body[data-view=section] #cut .step{display:none}body[data-view=section] #cut{bottom:calc(var(--foot) + 68px + var(--hit))}.hubbed[data-view=section] #cut{bottom:calc(var(--foot) + 68px + 2 * var(--hit))}
-  #navc{left:var(--s2);right:auto;top:auto;bottom:calc(var(--foot) + 60px)}
-  .hubbed :is(#cut,#navc){bottom:calc(var(--foot) + 60px + var(--hit))}
-  #secbar{left:var(--s1);right:var(--s2);padding:0 0 4px 4px;bottom:calc(var(--foot) + 60px);transform:none;flex-wrap:nowrap;overflow-x:auto}#secbar :is(button,span){flex:none}#secbar [data-slide="-1"]{position:sticky;left:0;background:var(--surface);z-index:1}#secbar [data-slide="1"]{position:sticky;right:0;background:var(--surface);border-left:1px solid var(--ink)}
-  body[data-view=section] #navc{bottom:calc(var(--foot) + 68px + var(--hit))}
-  .hubbed[data-view=section] #secbar{bottom:calc(var(--foot) + 60px + var(--hit))}.hubbed[data-view=section] #navc{bottom:calc(var(--foot) + 68px + 2 * var(--hit))}
-  #hint{display:block!important;top:calc(2 * var(--s2) + var(--hit));bottom:auto;max-width:calc(100vw - 2 * var(--s2));width:max-content}.mode-ride #hint,body[data-view=walk] #hint,.truth #hint,body:has(#menu:not([hidden])) #hint{display:none!important}
-  #intro{top:calc(2 * var(--s2) + var(--hit));bottom:auto;width:calc(100vw - 2 * var(--s2))}
-  #toast{top:calc(2 * var(--s2) + var(--hit))}
+  body[data-view=section] #cut .step{display:none}body[data-view=section] :is(#cut,#navc){bottom:calc(var(--foot) + 48px + var(--s2))}
+  #navc{left:var(--s3);right:auto;top:auto;bottom:var(--foot)}.mode-map #navc{bottom:var(--edge)}
+  .mode-station #n-fit,.mode-map:not(.inside) #n-fit,.mode-map #n-rr{display:none!important} /* a second press on a drawing's name frames it; the map offers the whole city once you are in it */
+  .mode-map #n-fit{width:auto;padding:0 14px;font-size:0}.mode-map #n-fit::before{content:'Whole city';font:600 var(--t-m) var(--font-n)}
+  #secbar{left:var(--s3);right:var(--s3);padding:0 0 4px 4px;margin-left:-4px;bottom:var(--foot);transform:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#secbar :is(button,span){flex:none}#secbar [data-slide="-1"]{position:sticky;left:0;background:var(--surface);z-index:1}#secbar [data-slide="1"]{position:sticky;right:0;background:var(--surface);border-left:1px solid var(--ink)}
+  #hint{display:block!important;top:auto;bottom:var(--foot);max-width:calc(100vw - 160px);width:max-content}.mode-map #hint{bottom:calc(var(--edge) + 8px)}.mode-ride #hint,body[data-view=section] #hint,.truth #hint,body:has(#menu:not([hidden])) #hint{display:none!important}
+  #intro{top:calc(max(10px,env(safe-area-inset-top)) + 60px);bottom:auto;width:var(--bar)}
+  #toast{top:calc(max(10px,env(safe-area-inset-top)) + 60px)}.hubbed.mode-station #toast{top:calc(max(10px,env(safe-area-inset-top)) + 112px)}
+  /* signs in the drawing are smaller, and a hub's own lines are in its row of bullets */
+  .lab.next button{min-height:30px!important;font-size:var(--t-xs);padding:2px 7px 2px 4px}.lab.next.mate{display:none}.lab.next span::after{content:none}
+  .peek .bul{display:none}.peek .cap{max-width:calc(var(--d) + 6px)}
+  #emotes button{width:100%}
   /* the legend shrinks to its four names */
   #legend{width:150px;padding:6px}#legend b,#legend small,#legend .tip{display:none!important}#legend button{grid-template-columns:18px 1fr auto;min-height:44px;padding:3px 4px}
   /* a sheet is the one thing on screen while it is open */
@@ -341,14 +355,12 @@ body:has(#place:not([hidden])) #cut{display:none}
   #place .in{max-height:72dvh;padding:18px 16px calc(16px + env(safe-area-inset-bottom))}
   #place::before{content:'';position:absolute;left:50%;top:7px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--rule);z-index:1}
   #place :is(.stops,.ways) button{min-height:44px}
-  #detail .in{max-height:45dvh}#detail .acts button{min-height:44px}#detail.flip{left:var(--s2);right:var(--s2);top:calc(2 * var(--s2) + var(--hit));bottom:auto;border-width:4px var(--bw) var(--bw)}
+  #detail .in{max-height:45dvh}#detail .acts button{min-height:44px}#detail.flip{left:var(--s3);right:var(--s3);top:calc(max(10px,env(safe-area-inset-top)) + 60px);bottom:auto;border-width:4px var(--bw) var(--bw)}
   body:has(#detail:not([hidden])) :is(#cut,#navc,#hint,#secbar,#intro,#emotes,#legend),body:has(#place:not([hidden])) :is(#cut,#navc,#hint,#secbar,#intro,#emotes,#legend){display:none!important}
   body:has(#detail:not([hidden]):not(.flip)) :is(#hud,#views),body:has(#place:not([hidden])) :is(#hud,#views){display:none!important}
-  #card{top:auto;bottom:calc(var(--foot) + var(--s4));transform:translateX(-50%);width:calc(100vw - 2 * var(--s2));max-height:50dvh;overflow:auto}#card .nexts button,#card .btn{min-height:44px}
-  #routes{grid-template-columns:repeat(7,42px)}.bullet{width:42px;height:42px}.speed .btn{min-height:42px;padding:0 14px;align-items:center}.speed input{height:42px}#profile{bottom:var(--s2);width:calc(100vw - 2 * var(--s2));height:auto}#profile .read{gap:2px 12px}
+  #card{top:auto;bottom:calc(var(--edge) + var(--s2));transform:translateX(-50%);width:calc(100vw - 2 * var(--s2));max-height:50dvh;overflow:auto}#card .nexts button,#card .btn{min-height:44px}
+  /* the lines to ride, one row to swipe */
+  #ridebox{width:var(--bar)}#routes{display:flex;overflow-x:auto;scrollbar-width:none;padding:10px}#routes .bullet{flex:none}.bullet{width:42px;height:42px}.speed .btn{min-height:42px;padding:0 14px;align-items:center}.speed input{height:42px}#profile{bottom:var(--s2);width:calc(100vw - 2 * var(--s2));height:auto}#profile .read{gap:2px 12px}
   #coach{max-width:calc(100vw - 2 * var(--s2))}
 }
-/* controls step aside while the drawing moves under a finger (ui/chrome.js) */
-.touch :is(#top,#tools,#hud,#views,#secbar,#cut,#navc,#intro){transition:opacity .18s}
-.touch.moving :is(#top,#tools,#hud,#views,#secbar,#cut,#navc,#hint,#intro){opacity:0;pointer-events:none}
 @media (pointer:coarse){#menu button,#hub button{min-height:44px}#hub button{min-width:44px;justify-content:center}.x{min-width:44px;min-height:44px}}

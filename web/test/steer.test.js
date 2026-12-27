@@ -1,6 +1,6 @@
 // Zooming in keeps something drawn on screen (src/nav/steer.js).
 import { describe, it, expect } from 'vitest';
-import { steer } from '../src/nav/steer.js';
+import { steer, homeward } from '../src/nav/steer.js';
 
 const run = (boxes, x, y, n = 80, f = 1.08) => {
   let B = boxes;
@@ -15,4 +15,9 @@ describe('zoom steering', () => {
     for (const x of [-0.9, 0, 0.9]) for (const y of [-0.9, 0.5]) expect(seen(run([[-0.1, -0.05, 0.1, 0.05]], x, y))).toBe(true);
   });
   it('comes back from paper with nothing on screen', () => expect(seen(run([[2.5, 0, 2.6, 0.1]], 0, 0, 30))).toBe(true));
+});
+it('fingers that leave blank paper see the nearest thing slide back in', () => {
+  expect(homeward([[-0.2, 0, 0.1, 0.1]])).toBe(null);
+  const boxes = [[2, -0.1, 3, 0.1], [-6, 4, -5, 5]], [x, y] = homeward(boxes); expect(x).toBeCloseTo(-1.5); expect(y).toBe(0);
+  expect(seen(boxes.map(b => [b[0] + x, b[1] + y, b[2] + x, b[3] + y]))).toBe(true);
 });
