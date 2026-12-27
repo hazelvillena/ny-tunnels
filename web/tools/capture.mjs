@@ -62,6 +62,7 @@ const SPANS = [2600, 1750, 1000, 600, 350, 200, 120, 70, 40, 25];
 const span = (p, s) => p.evaluate(s => __nyt.setSpan(s), s);
 const cut = (p, z) => p.evaluate(z => { const r = document.getElementById('cut-r'); r.value = -z; r.dispatchEvent(new Event('input')); }, z);
 const view = (p, v) => p.click(`#views [data-view=${v}]`);
+const more = async (p, sel) => { await p.click('#more'); await p.click(sel); }; // a switch or screen in the More menu
 const clickRoom = async (p, id) => { const xy = await p.evaluate(id => __px(id), id); if (xy) await p.mouse.click(xy[0], xy[1]); return xy; };
 
 await group('first', D, async (p, shot, w) => {
@@ -78,13 +79,13 @@ await group('first', D, async (p, shot, w) => {
 await group('map', D, async (p, shot, w) => {
   for (const s of [100000, 40000, 15000, 6000, 2500]) { await span(p, s); await w(2500); await shot(`span-${s}`); }
   await p.evaluate(() => __nyt.setSpan(40000)); await w(1500);
-  await p.click('#t-labels'); await w(1200); await shot('labels-toggled'); await p.click('#t-labels'); await w(500);
-  await p.click('#t-truth'); await w(1500); await shot('truth-toggled'); await p.click('#t-truth'); await w(500);
+  await more(p, '#t-labels'); await w(1200); await shot('labels-toggled'); await more(p, '#t-labels'); await w(500);
+  await more(p, '#t-truth'); await w(1500); await shot('truth-toggled'); await more(p, '#t-truth'); await w(500);
   await p.mouse.click(720, 450); await w(1200); await shot('click-centre');
   await p.keyboard.press('?'); await w(800); await shot('help'); await p.keyboard.press('Escape'); await w(400);
-  await p.click('[data-mode=ride]'); await w(6000); await shot('ride'); await w(4000); await shot('ride-later');
-  await p.click('[data-mode=trains]'); await w(2000); await shot('trains-library'); await p.keyboard.press('Escape'); await w(600);
-  await p.click('[data-mode=sources]'); await w(2000); await shot('sources'); await p.keyboard.press('Escape'); await w(600);
+  await p.click('#bar [data-mode=ride]'); await w(6000); await shot('ride'); await w(4000); await shot('ride-later');
+  await more(p, '#menu [data-mode=trains]'); await w(2000); await shot('trains-library'); await p.keyboard.press('Escape'); await w(600);
+  await more(p, '#menu [data-mode=sources]'); await w(2000); await shot('sources'); await p.keyboard.press('Escape'); await w(600);
 }, { hash: '#map' });
 
 await group('axon', D, async (p, shot, w) => {
@@ -158,8 +159,8 @@ await group('motion', D, async (p, shot, w) => {
   await film('plan-to-axon', () => view(p, 'axon'));
   await film('rotate-right', () => p.click('#n-rr'));
   await film('fit', () => p.click('#n-fit'));
-  await film('to-map', () => p.click('[data-mode=map]'));
-  await film('to-station', () => p.click("[data-mode=station]"));
+  await film('to-map', () => p.click('#brand'));
+  await film('to-station', () => p.click("#bar [data-mode=station]"));
 });
 
 const mobileSet = async (p, shot, w) => {
@@ -170,7 +171,7 @@ const mobileSet = async (p, shot, w) => {
   await p.keyboard.press('Escape'); await w(400);
   await cut(p, -41); await w(2000); await shot('cut41');
   for (const v of ['section', 'plan', 'walk', 'axon']) { await p.tap(`#views [data-view=${v}]`); await w(5000); await shot(v); }
-  await p.tap('[data-mode=map]'); await w(4000); await shot('map');
+  await p.tap('#more'); await p.tap('#menu [data-mode=map]'); await w(4000); await shot('map');
   const pin = p.locator('.pin'); if (await pin.count()) { await pin.first().tap(); await w(1000); await shot('map-pin'); }
 };
 await group('phone', PHONE, mobileSet, { mobile: true });

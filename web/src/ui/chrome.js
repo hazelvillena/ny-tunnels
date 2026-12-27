@@ -15,9 +15,9 @@ export function createChrome({ rig, onTour }) {
   let hintT = 0, backT = 0;
   const hint = () => { $('hint').classList.remove('off'); clearTimeout(hintT); hintT = setTimeout(() => $('hint').classList.add('off'), HINT_MS); };
   if (document.body.classList.contains('touch')) {
-    const back = () => { clearTimeout(backT); backT = setTimeout(() => document.body.classList.remove('moving'), BACK_MS); };
-    rig.cc.addEventListener('control', () => { document.body.classList.add('moving'); back(); });
-    rig.cc.addEventListener('controlend', back);
+    const back = ms => { clearTimeout(backT); backT = setTimeout(() => document.body.classList.remove('moving'), ms); };
+    rig.cc.addEventListener('control', () => { document.body.classList.add('moving'); back(4 * BACK_MS); });
+    rig.cc.addEventListener('controlend', () => back(BACK_MS));
   }
   return { hint, closeMenu: () => set(false) };
 }
