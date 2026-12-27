@@ -1,6 +1,6 @@
-# NY Tunnels
+# Below Ground
 
-**What's under New York, drawn at true depth.**
+**Every New York City subway station, drawn in 3D from public records.**
 An inked, isometric atlas of the subway, built from public data. You can cut through it, read it, and walk it.
 
 ![The Fulton St and World Trade Center complex in axonometric](docs/img/hero.webp)

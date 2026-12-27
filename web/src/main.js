@@ -1,4 +1,4 @@
-// NY Tunnels prototype: city map, walkable Fulton complex, ride mode, train library, sources.
+// Below Ground: the city map, a walkable drawing of every station, ride mode, the Library, sources.
 import * as THREE from 'three';
 import { T, DARK_TEXT } from './theme.js';
 import { esc } from './core/html.js';
