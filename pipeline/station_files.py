@@ -61,6 +61,12 @@ def tracks(text):
     return int(m[1]) if m and not re.search(r"\babove\b|\bbelow\b", text) else None  # (a track on a level of its own: not these platforms')
 
 
+def in_use(text):
+    """How many of the tracks trains stop or pass on, where the infobox counts others too: "4 (2 in regular service)"."""
+    m = re.search(r"\((\d+) in (?:regular|passenger|revenue) service", text)
+    return {"in_use": int(m[1])} if m else {}
+
+
 def articles(pages):
     for title, text in pages.items():
         box = text[text.find("{{Infobox"):] if "{{Infobox" in text else ""
@@ -111,7 +117,7 @@ def main(path, write):
             continue
         sources.setdefault(key, {"title": f"{a['title']}, Wikipedia", "url": "https://en.wikipedia.org/wiki/" + urllib.parse.quote(a["title"].replace(" ", "_"), safe="_,()–"), "kind": "secondary"})
         doc = {"complex": str(c["id"]), "name": name, "src_default": key,
-               "stations": {str(mrn): {"routes": s["routes"], "platform": p, "tracks": t, "facts": [says]}}}
+               "stations": {str(mrn): {"routes": s["routes"], "platform": p, "tracks": t, **in_use(a["tracks"]), "facts": [says]}}}
         with open(os.path.join(library.ROOT, "stations", f"{lid}.json"), "w") as f:
             json.dump(doc, f, ensure_ascii=False, indent=1)
             f.write("\n")

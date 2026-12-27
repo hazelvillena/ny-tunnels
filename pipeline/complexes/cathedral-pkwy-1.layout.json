@@ -1,0 +1,343 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 308 (side); edit by hand only to art-direct",
+ "template": "side",
+ "id": "cathedral-pkwy-1",
+ "name": "Cathedral Pkwy (110 St)",
+ "blurb": "1 · Broadway - 7Av line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "118",
+ "bearing_deg": 29.2,
+ "frame_note": "v runs along the track (bearing 29.2). Origin: GTFS stop 118. Feet.",
+ "streets": [],
+ "lines": {
+  "1": {
+   "name": "1",
+   "routes": [
+    "1"
+   ],
+   "stop": "118",
+   "street": "Cathedral Pkwy (110 St)",
+   "station": "Cathedral Pkwy (110 St)",
+   "layout": "3 tracks, side platforms",
+   "color": "#D82233",
+   "mrn": "308",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "1-box",
+   "line": "1",
+   "rect": [
+    -48.0,
+    -160.5,
+    41.0,
+    378.5
+   ],
+   "floor": -30.4,
+   "ceil": -12.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -248.0,
+    -360.5,
+    241.0,
+    578.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "1-p0",
+   "name": "1 platform 1",
+   "line": "1",
+   "kind": "platform",
+   "rect": [
+    -48.0,
+    -160.5,
+    -23.0,
+    377.5
+   ],
+   "z": -25.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "1-p1",
+   "name": "1 platform 2",
+   "line": "1",
+   "kind": "platform",
+   "rect": [
+    16.5,
+    -159.0,
+    41.0,
+    378.5
+   ],
+   "z": -25.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "1-fare0",
+   "name": "Fare control",
+   "line": "1",
+   "kind": "mezzanine",
+   "rect": [
+    -64.0,
+    92.5,
+    -48.0,
+    128.5
+   ],
+   "z": -25.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": -49.0,
+     "from": 93.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 7 turnstiles at this station; drawn 4 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       4
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "1",
+   "kind": "escalator",
+   "rect": [
+    -64.0,
+    128.5,
+    -58.0,
+    178.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -25.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "1-fare1",
+   "name": "Fare control",
+   "line": "1",
+   "kind": "mezzanine",
+   "rect": [
+    41.0,
+    92.5,
+    57.0,
+    128.5
+   ],
+   "z": -25.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": 42.0,
+     "from": 93.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 7 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       3
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "1",
+   "kind": "escalator",
+   "rect": [
+    48.5,
+    128.5,
+    54.5,
+    178.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -25.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "1",
+   "kind": "escalator",
+   "rect": [
+    57.0,
+    122.5,
+    107.0,
+    128.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -25.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  }
+ ],
+ "tracks": [
+  {
+   "id": "1-t0",
+   "line": "1",
+   "axis": "v",
+   "at": -17.0,
+   "range": [
+    -160.5,
+    377.5
+   ],
+   "rail": -28.65,
+   "dir": 1
+  },
+  {
+   "id": "1-t1",
+   "line": "1",
+   "axis": "v",
+   "at": -3.5,
+   "range": [
+    -160.5,
+    377.5
+   ],
+   "rail": -28.65,
+   "dir": 0,
+   "express": [],
+   "through": true
+  },
+  {
+   "id": "1-t2",
+   "line": "1",
+   "axis": "v",
+   "at": 10.5,
+   "range": [
+    -159.0,
+    378.5
+   ],
+   "rail": -28.65,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.8039646,
+    -73.9666339
+   ],
+   [
+    "Stair",
+    40.8042714,
+    -73.966413
+   ],
+   [
+    "Stair",
+    40.8044061,
+    -73.966777
+   ]
+  ]
+ },
+ "view": {
+  "short": "Cathedral Pkwy (110 St)"
+ }
+}

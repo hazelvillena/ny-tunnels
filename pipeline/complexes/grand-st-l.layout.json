@@ -1,0 +1,356 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 123 (side); edit by hand only to art-direct",
+ "template": "side",
+ "id": "grand-st-l",
+ "name": "Grand St",
+ "blurb": "L · Canarsie line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "L12",
+ "bearing_deg": 339.6,
+ "frame_note": "v runs along the track (bearing 339.6). Origin: GTFS stop L12. Feet.",
+ "streets": [],
+ "lines": {
+  "l": {
+   "name": "L",
+   "routes": [
+    "L"
+   ],
+   "stop": "L12",
+   "street": "Grand St",
+   "station": "Grand St",
+   "layout": "2 tracks, side platforms",
+   "color": "#7C858C",
+   "mrn": "123",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "l-box",
+   "line": "l",
+   "rect": [
+    -40.0,
+    -234.5,
+    39.5,
+    271.5
+   ],
+   "floor": -26.11,
+   "ceil": -8.1,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -240.0,
+    -434.5,
+    239.5,
+    471.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "l-p0",
+   "name": "L platform 1",
+   "line": "l",
+   "kind": "platform",
+   "rect": [
+    -40.0,
+    -225.5,
+    -13.5,
+    271.5
+   ],
+   "z": -20.6,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "l-p1",
+   "name": "L platform 2",
+   "line": "l",
+   "kind": "platform",
+   "rect": [
+    12.0,
+    -234.5,
+    39.5,
+    271.0
+   ],
+   "z": -20.6,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "l-fare0",
+   "name": "Fare control",
+   "line": "l",
+   "kind": "mezzanine",
+   "rect": [
+    -56.0,
+    12.5,
+    -40.0,
+    48.5
+   ],
+   "z": -20.6,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": -41.0,
+     "from": 13.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 8 turnstiles at this station; drawn 4 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       4
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "l",
+   "kind": "stair",
+   "rect": [
+    -99.0,
+    30.5,
+    -56.0,
+    36.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -20.6
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "l",
+   "kind": "stair",
+   "rect": [
+    -54.0,
+    48.5,
+    -48.0,
+    91.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -20.6,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "l-fare1",
+   "name": "Fare control",
+   "line": "l",
+   "kind": "mezzanine",
+   "rect": [
+    39.5,
+    12.5,
+    55.5,
+    48.5
+   ],
+   "z": -20.6,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": 40.5,
+     "from": 13.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 8 turnstiles at this station; drawn 4 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       4
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "l",
+   "kind": "stair",
+   "rect": [
+    55.5,
+    30.5,
+    98.5,
+    36.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -20.6,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "l",
+   "kind": "stair",
+   "rect": [
+    39.5,
+    48.5,
+    45.5,
+    91.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -20.6,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  }
+ ],
+ "tracks": [
+  {
+   "id": "l-t0",
+   "line": "l",
+   "axis": "v",
+   "at": -7.0,
+   "range": [
+    -225.5,
+    271.5
+   ],
+   "rail": -24.36,
+   "dir": 1
+  },
+  {
+   "id": "l-t1",
+   "line": "l",
+   "axis": "v",
+   "at": 5.5,
+   "range": [
+    -234.5,
+    271.0
+   ],
+   "rail": -24.36,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.71184,
+    -73.940866
+   ],
+   [
+    "Stair",
+    40.7119284,
+    -73.9404224
+   ],
+   [
+    "Stair",
+    40.7120373,
+    -73.9409211
+   ],
+   [
+    "Stair",
+    40.7121964,
+    -73.9406655
+   ]
+  ]
+ },
+ "view": {
+  "short": "Grand St"
+ }
+}

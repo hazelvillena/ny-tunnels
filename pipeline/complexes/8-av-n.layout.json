@@ -1,0 +1,354 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 71 (side); edit by hand only to art-direct",
+ "template": "side",
+ "id": "8-av-n",
+ "name": "8 Av",
+ "blurb": "N · Sea Beach line, open cut. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "N02",
+ "bearing_deg": 301.4,
+ "frame_note": "v runs along the track (bearing 301.4). Origin: GTFS stop N02. Feet.",
+ "streets": [],
+ "lines": {
+  "n": {
+   "name": "N",
+   "routes": [
+    "N"
+   ],
+   "stop": "N02",
+   "street": "8 Av",
+   "station": "8 Av",
+   "layout": "3 tracks, side platforms",
+   "color": "#F6BC26",
+   "mrn": "71",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "n-box",
+   "line": "n",
+   "rect": [
+    -60.5,
+    -237.0,
+    42.0,
+    314.0
+   ],
+   "floor": -25.51,
+   "ceil": -7.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -260.5,
+    -437.0,
+    242.0,
+    514.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "n-p0",
+   "name": "N platform 1",
+   "line": "n",
+   "kind": "platform",
+   "rect": [
+    -60.5,
+    -229.0,
+    -29.0,
+    305.5
+   ],
+   "z": -20.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "n-p1",
+   "name": "N platform 2",
+   "line": "n",
+   "kind": "platform",
+   "rect": [
+    10.0,
+    -237.0,
+    42.0,
+    314.0
+   ],
+   "z": -20.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "n-houses",
+   "name": "South station house",
+   "line": "n",
+   "kind": "mezzanine",
+   "rect": [
+    -60.5,
+    -237.0,
+    42.0,
+    -201.0
+   ],
+   "z": 0,
+   "ceil": 12.0,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "entrance": 0,
+   "fare": [
+    {
+     "axis": "u",
+     "at": -219.0,
+     "from": -59.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 12 turnstiles at this station; drawn 6 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       6
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "n-houses-st0",
+   "name": "Stair down to N platform 1",
+   "line": "n",
+   "kind": "stair",
+   "rect": [
+    -48.0,
+    -201.0,
+    -42.0,
+    -159.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 0,
+    "z1": -20.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "n-houses-st1",
+   "name": "Stair down to N platform 2",
+   "line": "n",
+   "kind": "stair",
+   "rect": [
+    23.0,
+    -201.0,
+    29.0,
+    -159.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 0,
+    "z1": -20.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "n-housen",
+   "name": "North station house",
+   "line": "n",
+   "kind": "mezzanine",
+   "rect": [
+    -60.5,
+    278.0,
+    42.0,
+    314.0
+   ],
+   "z": 0,
+   "ceil": 12.0,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "entrance": 1,
+   "fare": [
+    {
+     "axis": "u",
+     "at": 296.0,
+     "from": -59.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 12 turnstiles at this station; drawn 6 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       6
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "n-housen-st0",
+   "name": "Stair down to N platform 1",
+   "line": "n",
+   "kind": "stair",
+   "rect": [
+    -48.0,
+    236.0,
+    -42.0,
+    278.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -20.0,
+    "z1": 0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "n-housen-st1",
+   "name": "Stair down to N platform 2",
+   "line": "n",
+   "kind": "stair",
+   "rect": [
+    23.0,
+    236.0,
+    29.0,
+    278.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -20.0,
+    "z1": 0
+   },
+   "src": [
+    "est"
+   ]
+  }
+ ],
+ "tracks": [
+  {
+   "id": "n-t0",
+   "line": "n",
+   "axis": "v",
+   "at": -22.5,
+   "range": [
+    -229.0,
+    305.5
+   ],
+   "rail": -23.76,
+   "dir": 1
+  },
+  {
+   "id": "n-t1",
+   "line": "n",
+   "axis": "v",
+   "at": -9.5,
+   "range": [
+    -229.0,
+    305.5
+   ],
+   "rail": -23.76,
+   "dir": 0,
+   "express": [],
+   "through": true
+  },
+  {
+   "id": "n-t2",
+   "line": "n",
+   "axis": "v",
+   "at": 3.5,
+   "range": [
+    -237.0,
+    314.0
+   ],
+   "rail": -23.76,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Station House",
+    40.634552,
+    -74.010726
+   ],
+   [
+    "Station House",
+    40.6355523,
+    -74.0126802
+   ]
+  ]
+ },
+ "view": {
+  "short": "8 Av"
+ }
+}

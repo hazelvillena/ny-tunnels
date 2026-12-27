@@ -1,0 +1,318 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 97 (express, elevated); edit by hand only to art-direct",
+ "template": "express, elevated",
+ "id": "myrtle-av-mjz",
+ "name": "Myrtle Av",
+ "blurb": "M J Z · Jamaica line, elevated. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "M11",
+ "bearing_deg": 306.5,
+ "frame_note": "v runs along the track (bearing 306.5). Origin: GTFS stop M11. Feet.",
+ "streets": [],
+ "lines": {
+  "mjz": {
+   "name": "M J Z",
+   "routes": [
+    "M",
+    "J",
+    "Z"
+   ],
+   "stop": "M11",
+   "street": "Myrtle Av",
+   "station": "Myrtle Av",
+   "layout": "3 tracks, two island platforms, elevated",
+   "color": "#EB6800",
+   "mrn": "97",
+   "structure": "elevated"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "mjz-box",
+   "line": "mjz",
+   "rect": [
+    -34.5,
+    -260.5,
+    34.5,
+    284.0
+   ],
+   "floor": 24.49,
+   "ceil": 41.0,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -234.5,
+    -460.5,
+    234.5,
+    484.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "mjz-p0",
+   "name": "M J Z platform 1",
+   "line": "mjz",
+   "kind": "platform",
+   "rect": [
+    -21.5,
+    -244.5,
+    -5.0,
+    282.5
+   ],
+   "z": 30.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "mjz-p1",
+   "name": "M J Z platform 2",
+   "line": "mjz",
+   "kind": "platform",
+   "rect": [
+    8.0,
+    -260.5,
+    21.5,
+    284.0
+   ],
+   "z": 30.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "mjz-mz",
+   "name": "Mezzanine",
+   "line": "mjz",
+   "kind": "mezzanine",
+   "rect": [
+    -34.5,
+    -100.5,
+    34.5,
+    -64.5
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -82.5,
+     "from": -33.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 4 turnstiles at this station; drawn 4 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       4
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mjz-mz-st0",
+   "name": "Stair up to M J Z platform 1",
+   "line": "mjz",
+   "kind": "stair",
+   "rect": [
+    -16.0,
+    -64.5,
+    -10.0,
+    -33.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 14.0,
+    "z1": 30.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "mjz-mz-st1",
+   "name": "Stair up to M J Z platform 2",
+   "line": "mjz",
+   "kind": "stair",
+   "rect": [
+    12.0,
+    -64.5,
+    18.0,
+    -33.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 14.0,
+    "z1": 30.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "mjz",
+   "kind": "stair",
+   "rect": [
+    -62.5,
+    -100.5,
+    -34.5,
+    -94.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "mjz",
+   "kind": "stair",
+   "rect": [
+    -62.5,
+    -88.5,
+    -34.5,
+    -82.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  }
+ ],
+ "tracks": [
+  {
+   "id": "mjz-t0",
+   "line": "mjz",
+   "axis": "v",
+   "at": -28.0,
+   "range": [
+    -244.5,
+    282.5
+   ],
+   "rail": 26.24,
+   "dir": -1
+  },
+  {
+   "id": "mjz-t1",
+   "line": "mjz",
+   "axis": "v",
+   "at": 1.5,
+   "range": [
+    -244.5,
+    282.5
+   ],
+   "rail": 26.24,
+   "dir": -1
+  },
+  {
+   "id": "mjz-t2",
+   "line": "mjz",
+   "axis": "v",
+   "at": 28.0,
+   "range": [
+    -260.5,
+    284.0
+   ],
+   "rail": 26.24,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.6969112,
+    -73.9354484
+   ],
+   [
+    "Stair",
+    40.6970278,
+    -73.9355833
+   ]
+  ]
+ },
+ "view": {
+  "short": "Myrtle Av"
+ }
+}

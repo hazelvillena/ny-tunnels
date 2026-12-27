@@ -173,7 +173,8 @@ def lint(lib, lay, station):
             continue
         n, plats = sum(t["line"] == k for t in lay["tracks"]), sum(r.get("line") == k and r.get("kind") == "platform" for r in lay["rooms"])
         want = sum(int(n) for n in re.findall(r"\d+", f["platform"]))
-        if n != f["tracks"] or plats != want:
+        # (a track out of use may be gone: the MTA's survey says, pipeline/template.py)
+        if not f.get("in_use", f["tracks"]) <= n <= f["tracks"] or plats != want:
             out.append(f"tracks: {k} draws {n} tracks and {plats} platforms, source says {f['tracks']} and {f['platform']}")
     # R-train: the longest consist must fit its platform
     for k, ln in lay["lines"].items():

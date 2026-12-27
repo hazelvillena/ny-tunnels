@@ -1,0 +1,303 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 41 (side); edit by hand only to art-direct",
+ "template": "side",
+ "id": "7-av-bq",
+ "name": "7 Av",
+ "blurb": "B Q · Broadway - Brighton line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "D25",
+ "bearing_deg": 331.2,
+ "frame_note": "v runs along the track (bearing 331.2). Origin: GTFS stop D25. Feet.",
+ "streets": [],
+ "lines": {
+  "bq": {
+   "name": "B Q",
+   "routes": [
+    "B",
+    "Q"
+   ],
+   "stop": "D25",
+   "street": "7 Av",
+   "station": "7 Av",
+   "layout": "2 tracks, side platforms",
+   "color": "#EB6800",
+   "mrn": "41",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "bq-box",
+   "line": "bq",
+   "rect": [
+    -25.5,
+    -137.0,
+    27.0,
+    468.5
+   ],
+   "floor": -35.51,
+   "ceil": -17.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -225.5,
+    -337.0,
+    227.0,
+    668.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "bq-p0",
+   "name": "B Q platform 1",
+   "line": "bq",
+   "kind": "platform",
+   "rect": [
+    -25.5,
+    -136.5,
+    -11.5,
+    468.5
+   ],
+   "z": -30.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "bq-p1",
+   "name": "B Q platform 2",
+   "line": "bq",
+   "kind": "platform",
+   "rect": [
+    14.5,
+    -137.0,
+    27.0,
+    468.0
+   ],
+   "z": -30.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "bq-mz",
+   "name": "Mezzanine",
+   "line": "bq",
+   "kind": "mezzanine",
+   "rect": [
+    -25.5,
+    94.5,
+    27.0,
+    130.5
+   ],
+   "z": -17.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 112.5,
+     "from": -24.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 4 turnstiles at this station; drawn 4 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       4
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bq-mz-st0",
+   "name": "Stair down to B Q platform 1",
+   "line": "bq",
+   "kind": "stair",
+   "rect": [
+    -21.5,
+    130.5,
+    -15.5,
+    156.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -17.0,
+    "z1": -30.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "bq-mz-st1",
+   "name": "Stair down to B Q platform 2",
+   "line": "bq",
+   "kind": "stair",
+   "rect": [
+    18.0,
+    130.5,
+    24.0,
+    156.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -17.0,
+    "z1": -30.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "bq",
+   "kind": "stair",
+   "rect": [
+    27.0,
+    94.5,
+    65.0,
+    100.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -17.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "bq",
+   "kind": "stair",
+   "rect": [
+    -63.5,
+    106.5,
+    -25.5,
+    112.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -17.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  }
+ ],
+ "tracks": [
+  {
+   "id": "bq-t0",
+   "line": "bq",
+   "axis": "v",
+   "at": -5.0,
+   "range": [
+    -136.5,
+    468.5
+   ],
+   "rail": -33.76,
+   "dir": 1
+  },
+  {
+   "id": "bq-t1",
+   "line": "bq",
+   "axis": "v",
+   "at": 8.0,
+   "range": [
+    -137.0,
+    468.0
+   ],
+   "rail": -33.76,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.6773368,
+    -73.9721942
+   ],
+   [
+    "Stair",
+    40.677365,
+    -73.972788
+   ]
+  ]
+ },
+ "view": {
+  "short": "7 Av"
+ }
+}

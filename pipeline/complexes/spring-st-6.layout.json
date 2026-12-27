@@ -1,0 +1,390 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 409 (side); edit by hand only to art-direct",
+ "template": "side",
+ "id": "spring-st-6",
+ "name": "Spring St",
+ "blurb": "6 · Lexington Av line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "638",
+ "bearing_deg": 29.8,
+ "frame_note": "v runs along the track (bearing 29.8). Origin: GTFS stop 638. Feet.",
+ "streets": [],
+ "lines": {
+  "6": {
+   "name": "6",
+   "routes": [
+    "6"
+   ],
+   "stop": "638",
+   "street": "Spring St",
+   "station": "Spring St",
+   "layout": "4 tracks, side platforms",
+   "color": "#009952",
+   "mrn": "409",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "6-box",
+   "line": "6",
+   "rect": [
+    -82.0,
+    -403.0,
+    29.0,
+    396.0
+   ],
+   "floor": -30.4,
+   "ceil": -12.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -282.0,
+    -603.0,
+    229.0,
+    596.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "6-p0",
+   "name": "6 platform 1",
+   "line": "6",
+   "kind": "platform",
+   "rect": [
+    -82.0,
+    -403.0,
+    -54.0,
+    112.5
+   ],
+   "z": -25.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "6-p1",
+   "name": "6 platform 2",
+   "line": "6",
+   "kind": "platform",
+   "rect": [
+    -3.5,
+    -95.5,
+    29.0,
+    396.0
+   ],
+   "z": -25.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "6-fare0",
+   "name": "Fare control",
+   "line": "6",
+   "kind": "mezzanine",
+   "rect": [
+    -98.0,
+    -15.0,
+    -82.0,
+    21.0
+   ],
+   "z": -25.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": -83.0,
+     "from": -14.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 6 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       3
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "6",
+   "kind": "escalator",
+   "rect": [
+    -148.0,
+    3.0,
+    -98.0,
+    9.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -25.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "6",
+   "kind": "escalator",
+   "rect": [
+    -148.0,
+    14.5,
+    -98.0,
+    20.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -25.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "6-fare1",
+   "name": "Fare control",
+   "line": "6",
+   "kind": "mezzanine",
+   "rect": [
+    29.0,
+    -15.0,
+    45.0,
+    21.0
+   ],
+   "z": -25.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": 30.0,
+     "from": -14.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 6 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       3
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "6",
+   "kind": "escalator",
+   "rect": [
+    45.0,
+    3.0,
+    95.0,
+    9.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -25.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "6",
+   "kind": "escalator",
+   "rect": [
+    45.0,
+    15.0,
+    95.0,
+    21.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -25.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  }
+ ],
+ "tracks": [
+  {
+   "id": "6-t0",
+   "line": "6",
+   "axis": "v",
+   "at": -48.0,
+   "range": [
+    -403.0,
+    112.5
+   ],
+   "rail": -28.65,
+   "dir": 1
+  },
+  {
+   "id": "6-t1",
+   "line": "6",
+   "axis": "v",
+   "at": -35.0,
+   "range": [
+    -403.0,
+    112.5
+   ],
+   "rail": -28.65,
+   "dir": 0,
+   "express": [
+    "4",
+    "5"
+   ],
+   "through": true
+  },
+  {
+   "id": "6-t2",
+   "line": "6",
+   "axis": "v",
+   "at": -22.5,
+   "range": [
+    -95.5,
+    396.0
+   ],
+   "rail": -28.65,
+   "dir": 0,
+   "express": [
+    "4",
+    "5"
+   ],
+   "through": true
+  },
+  {
+   "id": "6-t3",
+   "line": "6",
+   "axis": "v",
+   "at": -9.5,
+   "range": [
+    -95.5,
+    396.0
+   ],
+   "rail": -28.65,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Easement - Street",
+    40.7221032,
+    -73.9968123
+   ],
+   [
+    "Stair",
+    40.7222255,
+    -73.9967904
+   ],
+   [
+    "Stair",
+    40.722408,
+    -73.9974768
+   ],
+   [
+    "Stair",
+    40.7224774,
+    -73.9974188
+   ]
+  ]
+ },
+ "view": {
+  "short": "Spring St"
+ }
+}

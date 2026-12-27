@@ -40,7 +40,8 @@ EDGE = 1.6            # platform edge to car side
 LEVEL_DROP = 18.0     # stacked levels: platform to platform (Nassau St J Z: 19)
 BOX_HEAD = 12.5       # platform to roof of a subway box
 MEZZ_OVER = 13.0      # subway: platform to mezzanine floor
-MEZZ_UNDER = 16.0     # elevated: station house floor to platform
+MEZZ_UNDER = 16.0     # elevated: station house floor to platform,
+MEZZ_SNUG = 14.0      # ... or as little as this where a lower deck would leave no clearance over the street
 MEZZ_MIN = 14.0       # cover a mezzanine needs (9 ft headroom, roof, 3 ft of ground), or the street clearance under it (elevated)
 MEZZ_DEPTH = 36.0     # mezzanine length along the tracks
 STAIR_W = 6.0
@@ -133,7 +134,7 @@ def crossings(st, system, to_uv, spare=False):
         return []
     colors, at = {r["color"] for r in system["routes"] if r["name"] in st["routes"]}, []
     for t in track_survey(path):
-        if not (t.get("color") in colors or spare and not t.get("color")) or not any(abs(p[0] - st["x"]) + abs(p[1] - st["y"]) < 4000 for p in t["pts"]):
+        if not (t.get("color") in colors or spare and not t.get("color")):
             continue
         uv, hit = [(*to_uv(x, y), z) for x, y, z in t["pts"]], []
         for a, b in zip(uv, uv[1:]):
@@ -180,11 +181,11 @@ def ends(st, system, to_uv, lo, hi):
         return True, True
     colors, past = {r["color"] for r in system["routes"] if r["name"] in st["routes"]}, [False, False]
     for t in track_survey(path):
-        if t.get("color") in colors and any(abs(p[0] - st["x"]) + abs(p[1] - st["y"]) < 6000 for p in t["pts"]):
+        if t.get("color") in colors:
             uv = [to_uv(x, y) for x, y, _ in t["pts"]]
             for a, b in zip(uv, uv[1:]):
                 for k, v in enumerate((lo - TAIL, hi + TAIL)):
-                    past[k] |= (a[1] - v) * (b[1] - v) <= 0 and min(abs(a[0]), abs(b[0])) < 200
+                    past[k] |= (a[1] - v) * (b[1] - v) <= 0 and a[1] != b[1] and abs(a[0] + (b[0] - a[0]) * (v - a[1]) / (b[1] - a[1])) < 200
     return tuple(past)
 
 
@@ -360,14 +361,19 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=()):
     elif kind == "local-express":
         # a side platform for the local each way, one island between the express tracks
         a, mid, b = plats
-        gap, w, c = 2 * off + SPACING, mid["rect"][2] - mid["rect"][0], (mid["rect"][0] + mid["rect"][2]) / 2
+        w, c = mid["rect"][2] - mid["rect"][0], (mid["rect"][0] + mid["rect"][2]) / 2
+        # three tracks: on the side where the survey lays one, the island and the side platform share it
+        at = crossings(st, system, to_uv, spare=True)
+        lone = (1 if sum(u > c for u in at) < sum(u < c for u in at) else -1) if fact and fact["tracks"] == 3 else 0
         for p, s in ((a, -1), (b, 1)):  # the sides stand clear of the island
-            wide, near_ = p["rect"][2] - p["rect"][0], c + s * (w / 2 + gap)
-            if s * ((p["rect"][0] if s > 0 else p["rect"][2]) - near_) < 0:
+            wide, near_ = p["rect"][2] - p["rect"][0], c + s * (w / 2 + 2 * off + SPACING * (s != lone))
+            if s == lone or s * ((p["rect"][0] if s > 0 else p["rect"][2]) - near_) < 0:
                 p["rect"][0], p["rect"][2] = (q(near_), q(near_ + wide)) if s > 0 else (q(near_ - wide), q(near_))
         track(a["rect"][2] + off, a, -1)
-        track(mid["rect"][0] - off, mid, -1)
-        track(mid["rect"][2] + off, mid, 1)
+        if lone != -1:
+            track(mid["rect"][0] - off, mid, -1)
+        if lone != 1:
+            track(mid["rect"][2] + off, mid, 1)
         track(b["rect"][0] - off, b, 1)
     elif kind == "stacked-side":
         for a, b in rows_:  # the same two side platforms on each level: locals over expresses
@@ -434,7 +440,7 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=()):
     top_z = (max if not up else min)(p["z"] for p in plats)
     tops = [r for r in rooms if r["kind"] == "platform" and r["z"] == top_z]
     lows = [r for r in rooms if r["kind"] == "platform" and r["z"] != top_z]
-    mz_z = round(top_z + (MEZZ_UNDER * -1 if up else MEZZ_OVER), 2) if up or -top_z < DEEP else -SHALLOW
+    mz_z = round(max(top_z - MEZZ_UNDER, min(MEZZ_MIN, top_z - MEZZ_SNUG)) if up else top_z + MEZZ_OVER, 2) if up or -top_z < DEEP else -SHALLOW
     has_mz = mz_z >= MEZZ_MIN if up else mz_z <= -MEZZ_MIN
     box = [min(s["rect"][0] for s in shells), min(s["rect"][1] for s in shells), max(s["rect"][2] for s in shells), max(s["rect"][3] for s in shells)]
     off = lambda u, v: math.hypot(max(box[0] - u, 0, u - box[2]), max(box[1] - v, 0, v - box[3]))
