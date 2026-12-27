@@ -14,7 +14,7 @@ const VIEWPORTS = {
 };
 // every fixed control or panel; a panel's own children are checked when they float on their own
 export const BOXES = ['#top > *', '#tools > *', '#views', '#secbar', '#hud > *', '#place', '#intro', '#compass',
-  '#navc', '#cut', '#detail', '#card', '.peek', '#hint', '#profile', '#lost'];
+  '#navc', '#cut', '#detail', '#card', '.peek.on', '#hint', '#profile', '#lost'];
 
 const view = v => `(() => { document.querySelector('[data-view=${v}]').click(); })()`;
 const mode = m => `document.querySelector('[data-mode=${m}]').click()`;
