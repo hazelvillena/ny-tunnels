@@ -45,13 +45,12 @@ Screen-space ink (`PEN`, `render/outline.js`), in css px:
 
 | Weight | Use |
 |---|---|
-| 1.2, full ink | The drawing against the paper |
-| 0.8, 95% | A thing standing more than 4 ft clear of what is behind it |
-| 0.5, 72% | Two parts that touch, a step in one part |
-| 0.5, 50% | A crease in one part: the colour shows through |
+| 1.1, full ink | The drawing against the paper |
+| 0.65, 85% | The edge of a part, or a step in one, whatever is behind it |
+| 0.65, 50% | A crease in one part: the colour shows through |
 | None | Anything thinner than the pen (handrails, pickets, running rails): it is a line in its own colour (kit `fine`) |
 
-A line lies on the far side of its edge, never on the thing in front, so a column keeps its paint at any zoom.
+A line lies on the far side of its edge, never on the thing in front, so a column keeps its paint at any zoom. An edge keeps one weight along its whole length: the hand drifts its position, and its width by a tenth at most.
 
 | Other lines | Use |
 |---|---|

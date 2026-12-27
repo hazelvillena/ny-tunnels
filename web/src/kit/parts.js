@@ -9,7 +9,7 @@ import { P } from '../ink.js';
 export const K = {
   castIron: '#4f5d57', steel: '#5d6670', railSteel: '#8f969c', railHead: '#c9ced2', tie: '#5b4636', invert: '#77716a',
   cover: '#b39a6e', edge: '#e4b420', rub: '#2f2f31', wood: '#a8733f', stone: '#cfcac0',
-  handrail: '#9aa3a8', escalator: '#7f878d',
+  handrail: '#5f6a76', escalator: '#7f878d',
 };
 
 // ---------- columns ----------

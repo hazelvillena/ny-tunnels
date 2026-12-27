@@ -1,4 +1,4 @@
-// Pixel people in the scene: camera-facing sprites always drawn at true size, so zooming scales them smoothly.
+// Pixel people in the scene: camera-facing sprites always drawn to the scale of the room, so zooming scales them smoothly.
 // Texels stay crisp at any scale through sharp-bilinear sampling (nearest inside a texel, a one-pixel blend at its
 // edge), and people dissolve pixel by pixel (ordered dither) as they get too small to read, instead of popping.
 // Facing comes from heading against the camera; walking swaps stride frames.
@@ -58,16 +58,19 @@ export function pixelPerson(look) {
 
 const fwd = new THREE.Vector3(), cam = new THREE.Vector3(), right = new THREE.Vector3(), wp = new THREE.Vector3(), q = new THREE.Quaternion();
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+// a person faces the camera, but everything upright around them is seen from above and foreshortened: at full height they
+// stand taller than the columns say. So they shrink with the view, down to what the axon asks (true isometric, 35.26°)
+export const upright = dirY => Math.max(Math.sqrt(2 / 3), Math.sqrt(Math.max(0, 1 - dirY * dirY)));
 // per frame: fade, facing, stride frame, visibility
 export function updatePeople(camera, pxPerFt, dpr) {
   const zoomFade = smooth(...FADE_PX, pxPerFt * dpr);
-  camera.getWorldDirection(cam); cam.y = 0; cam.normalize(); right.set(-cam.z, 0, cam.x);
+  camera.getWorldDirection(cam); const k = upright(cam.y); cam.y = 0; cam.normalize(); right.set(-cam.z, 0, cam.x);
   for (const s of people) {
     const g = s.parent, part = s.userData.part;
     const fade = g ? zoomFade * (part ? smooth(0.3, 0.7, part.style.fill) : 1) : 0;
     s.userData.fade.value = fade; s.userData.solid.value = fade >= 1 ? 1 : 0; s.visible = fade > 0;
     if (!s.visible) continue;
-    s.scale.set(W / PX_PER_FT, TRUE_FT, 1);
+    s.scale.set(k * W / PX_PER_FT, k * TRUE_FT, 1);
     g.getWorldQuaternion(q); fwd.set(0, 0, 1).applyQuaternion(q); fwd.y = 0;
     const toViewer = fwd.dot(cam) < 0, toRight = fwd.dot(right) > 0;
     const facing = toViewer ? (toRight ? 'se' : 'sw') : (toRight ? 'ne' : 'nw');

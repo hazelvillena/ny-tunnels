@@ -1,5 +1,7 @@
+import './canvas-stub.js';
 import { describe, it, expect } from 'vitest';
 import { drawFrame, W, H, GROUND, PX_PER_FT, FACINGS, FRAMES } from '../src/people/pixel.js';
+import { upright } from '../src/people/sprites.js';
 import { PERSONAS, dress, lookFor } from '../src/people/cast.js';
 
 const alpha = (px, x, y) => px[(y * W + x) * 4 + 3];
@@ -19,5 +21,9 @@ describe('people', () => {
     const crowd = Array.from({ length: 60 }, (_, i) => lookFor(i));
     expect(new Set(crowd.map(l => l.id)).size).toBeGreaterThan(20);
     for (const { id } of PERSONAS) expect(new Set(Array.from({ length: 40 }, (_, i) => dress(id, i).skin)).size, id).toBeGreaterThan(4);
+  });
+  it('stands to the scale of the room: shortened in the axon as columns are, full height seen level', () => {
+    expect(upright(-Math.sin(Math.atan(Math.SQRT1_2)))).toBeCloseTo(Math.sqrt(2 / 3), 5);
+    expect(upright(0)).toBe(1);
   });
 });

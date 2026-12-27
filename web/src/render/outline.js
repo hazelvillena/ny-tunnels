@@ -29,7 +29,7 @@ const ID_FRAG = `uniform float uId;
     if (n.z < 0.0) o = (1.0 - abs(o.yx)) * vec2(o.x >= 0.0 ? 1.0 : -1.0, o.y >= 0.0 ? 1.0 : -1.0);
     gl_FragColor = vec4(mod(uId, 256.0) / 255.0, floor(uId / 256.0) / 255.0, o * 0.5 + 0.5);
   }`;
-const EDGE_FRAG = `uniform sampler2D tId, tDepth, tSel; uniform vec2 texel; uniform float range, ftPx, detail, selW, weight; uniform vec3 pen; uniform vec4 tone; uniform vec3 ink, accent, shade, sun; varying vec2 vUv;
+const EDGE_FRAG = `uniform sampler2D tId, tDepth, tSel; uniform vec2 texel; uniform float range, ftPx, detail, selW, weight; uniform vec2 pen; uniform vec3 tone; uniform vec3 ink, accent, shade, sun; varying vec2 vUv;
   uniform sampler2D tSun; uniform mat4 toSun; uniform vec2 sunTexel, pin; uniform float sunBias, handScale, hand;
   ${NOISE}
   vec2 idOf(vec4 c) { return c.rg; }
@@ -57,33 +57,33 @@ const EDGE_FRAG = `uniform sampler2D tId, tDepth, tSel; uniform vec2 texel; unif
     if (selRing() > 0.0) { gl_FragColor = vec4(accent, 1.0); return; }
     vec2 at = (vUv / texel - pin) / handScale;
     vec2 uv = vUv + (vec2(vnoise(at), vnoise(at + 71.0)) - 0.5) * hand * texel;
-    float press = 1.0 + 0.45 * hand * (vnoise(at * 1.4 + 9.0) - 0.4);
+    float press = 1.0 + 0.2 * (vnoise(at * 1.4 + 9.0) - 0.5); // the hand's pressure: a hint, never a change of weight
     vec4 c = texture2D(tId, uv); float d = texture2D(tDepth, uv).r;
     // a lone pixel unlike all four around it is a hairline crack between two faces, not a thing: it takes no ink, and
     // neither do the pixels beside it (they look one step further before believing it)
     vec4 e = texture2D(tId, uv + vec2(texel.x, 0.0)), wst = texture2D(tId, uv - vec2(texel.x, 0.0)), nth = texture2D(tId, uv + vec2(0.0, texel.y)), sth = texture2D(tId, uv - vec2(0.0, texel.y));
     if (alike(e, wst) && alike(nth, sth) && alike(e, nth) && !alike(c, e)) c = e;
-    // the pen has three widths (PEN, below). A line lies on the far side of its edge, never on the thing in front, so a
+    // the pen has two widths (PEN, below). A line lies on the far side of its edge, never on the thing in front, so a
     // post or a rail keeps its colour however thin it is; an edge between two touching faces is inked on one side only
     float a = 0.0; bool bgC = c == vec4(0.0);
-    for (int k = 0; k < 3; k++) {
-      if (k == 2 && !bgC) break; // the widest pen is the paper's edge only
-      float r = max(1.0, pen[k] * press);
+    for (int k = 0; k < 2; k++) {
+      if (k == 1 && !bgC) break; // the wider pen is the paper's edge only
+      float r = max(1.0, (k == 0 ? pen.x : pen.y) * press);
       for (int i = 0; i < 4; i++) {
         vec2 dir = i == 0 ? vec2(1, 0) : i == 1 ? vec2(0, 1) : i == 2 ? vec2(-1, 0) : vec2(0, -1);
         vec4 q = texture2D(tId, uv + dir * texel * r);
-        if (q == vec4(0.0) || alike(c, q) && k > 0) continue;
+        if (q == vec4(0.0)) continue;
         if (!alike(c, q) && alike(c, texture2D(tId, uv + dir * texel * (r + 1.0)))) continue;
         if (bgC) { a = max(a, tone.x * mix(0.35, 1.0, weight)); continue; }
         float dq = texture2D(tDepth, uv + dir * texel * r).r, gap = (d - dq) * range - 2.0 * r * ftPx; // ft this lies behind it
         if (distance(idOf(c), idOf(q)) > 0.001) {
-          if (gap > 4.0 && k < 2) a = max(a, tone.y * mix(0.35, 1.0, weight));
-          else if (k == 0 && (gap > 0.4 || i < 2 && (dq - d) * range - 2.0 * r * ftPx < 0.4)) a = max(a, tone.z * mix(0.35, 1.0, weight));
-        } else if (k == 0) {
-          float dq2 = texture2D(tDepth, uv - dir * texel * r).r;
-          if (gap > 1.5 && abs(dq + dq2 - 2.0 * d) * range > 1.5) a = max(a, tone.z * detail);
-          else if (i < 2 && dot(nOf(c), nOf(q)) < 0.94) a = max(a, tone.w * detail); // a crease in one thing
+          // one weight all along an edge, however far off what is behind it
+          if (gap > 0.4 || i < 2 && (dq - d) * range - 2.0 * r * ftPx < 0.4) a = max(a, tone.y * mix(0.35, 1.0, weight));
+          continue;
         }
+        float dq2 = texture2D(tDepth, uv - dir * texel * r).r;
+        if (gap > 1.5 && abs(dq + dq2 - 2.0 * d) * range > 1.5) a = max(a, tone.y * detail);
+        else if (i < 2 && dot(nOf(c), nOf(q)) < 0.94) a = max(a, tone.z * detail); // a crease in one thing
       }
     }
     vec4 here = texture2D(tId, vUv);
@@ -129,9 +129,9 @@ const LAY_FRAG = `uniform sampler2D tInk; varying vec2 vUv;
   }`;
 const FINE = 2, BUDGET = 12e6; // the ink is found on a finer grid than the screen's, up to this many pixels
 
-// Line hierarchy (docs/visual-language.md). Widths in css px: a seam or crease, a thing standing clear of what is behind it,
-// the drawing against the paper. Tones: silhouette, clear edge, seam, crease; the lighter ones let the colour through.
-const PEN = { width: [0.5, 0.8, 1.2], tone: [1, 0.95, 0.72, 0.5] };
+// Line hierarchy (docs/visual-language.md). Widths in css px: an edge inside the drawing, the drawing against the paper.
+// Tones: silhouette, edge, crease; the lighter ones let the colour through.
+const PEN = { width: [0.65, 1.1], tone: [1, 0.85, 0.5] };
 
 export const PEOPLE_LAYER = 5; // pixel people (people/sprites.js) join the id pass on this layer
 
@@ -142,7 +142,7 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
   const rt = new THREE.WebGLRenderTarget(2, 2, { depthTexture: new THREE.DepthTexture(2, 2, THREE.FloatType), magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter });
   const idMat = new THREE.ShaderMaterial({ uniforms: { uId: { value: 0 } }, vertexShader: ID_VERT, fragmentShader: ID_FRAG, clipping: true, side: THREE.DoubleSide });
   const edgeMat = new THREE.ShaderMaterial({
-    uniforms: { tId: { value: rt.texture }, tDepth: { value: rt.depthTexture }, tSel: { value: selRT.texture }, tSun: { value: light.rt.depthTexture }, toSun: { value: new THREE.Matrix4() }, sunTexel: { value: new THREE.Vector2(1 / light.rt.width, 1 / light.rt.height) }, sunBias: { value: 0 }, sun: { value: new THREE.Vector3() }, shade: { value: new THREE.Color(shade) }, pin: { value: new THREE.Vector2() }, handScale: { value: 60 }, hand: { value: 1 }, texel: { value: new THREE.Vector2() }, pen: { value: new THREE.Vector3() }, tone: { value: new THREE.Vector4(...PEN.tone) }, range: { value: 1 }, ftPx: { value: 1 }, weight: { value: 1 }, detail: { value: 1 }, selW: { value: 0 }, ink: { value: new THREE.Color(ink) }, accent: { value: new THREE.Color(accent) } },
+    uniforms: { tId: { value: rt.texture }, tDepth: { value: rt.depthTexture }, tSel: { value: selRT.texture }, tSun: { value: light.rt.depthTexture }, toSun: { value: new THREE.Matrix4() }, sunTexel: { value: new THREE.Vector2(1 / light.rt.width, 1 / light.rt.height) }, sunBias: { value: 0 }, sun: { value: new THREE.Vector3() }, shade: { value: new THREE.Color(shade) }, pin: { value: new THREE.Vector2() }, handScale: { value: 60 }, hand: { value: 1 }, texel: { value: new THREE.Vector2() }, pen: { value: new THREE.Vector2() }, tone: { value: new THREE.Vector3(...PEN.tone) }, range: { value: 1 }, ftPx: { value: 1 }, weight: { value: 1 }, detail: { value: 1 }, selW: { value: 0 }, ink: { value: new THREE.Color(ink) }, accent: { value: new THREE.Color(accent) } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: EDGE_FRAG, blending: THREE.NoBlending, depthTest: false, depthWrite: false,
   });
@@ -222,7 +222,7 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
       u.sun.value.copy(light.dir).transformDirection(camera.matrixWorldInverse);
       u.sunBias.value = (0.12 + 1.5 * light.texelFt) / (light.cam.far - light.cam.near);
       const hand = handOf(camera, origin, size, dpr, pxPerFt); u.pin.value.copy(hand.pin); u.handScale.value = hand.unit;
-      u.hand.value = 1.5 * dpr * THREE.MathUtils.smoothstep(pxPerFt, 0.7, 3); // no wobble where parts are a few pixels wide
+      u.hand.value = 0.9 * dpr * THREE.MathUtils.smoothstep(pxPerFt, 0.7, 3); // no wobble where parts are a few pixels wide
       renderer.setRenderTarget(rt);
       for (const [o, m] of swapped) o.material = m; swapped.length = 0;
       // people: their white silhouettes in their own ids, depth-tested against the scene, so lines behind a
