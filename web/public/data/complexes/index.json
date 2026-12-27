@@ -6117,6 +6117,418 @@
    "stops": [
     "222"
    ]
+  },
+  {
+   "id": "23-st-fm",
+   "name": "23 St",
+   "short": "23 St",
+   "file": "23-st-fm.json",
+   "anchor_stop": "D18",
+   "built": "Dec 27, 2026",
+   "template": "side",
+   "riders": 6380971,
+   "stops": [
+    "D18"
+   ]
+  },
+  {
+   "id": "borough-hall-court-st-r",
+   "name": "Court St",
+   "short": "Court St R",
+   "file": "borough-hall-court-st-r.json",
+   "anchor_stop": "R28",
+   "built": "Dec 27, 2026",
+   "template": "island",
+   "hub": {
+    "id": "borough-hall-court-st",
+    "name": "Borough Hall/Court St"
+   },
+   "riders": 6213132,
+   "stops": [
+    "R28"
+   ]
+  },
+  {
+   "id": "borough-hall-court-st-45",
+   "name": "Borough Hall",
+   "short": "Borough Hall 4 5",
+   "file": "borough-hall-court-st-45.json",
+   "anchor_stop": "423",
+   "built": "Dec 27, 2026",
+   "template": "side",
+   "hub": {
+    "id": "borough-hall-court-st",
+    "name": "Borough Hall/Court St"
+   },
+   "riders": 6213132,
+   "stops": [
+    "423"
+   ]
+  },
+  {
+   "id": "borough-hall-court-st-23",
+   "name": "Borough Hall",
+   "short": "Borough Hall 2 3",
+   "file": "borough-hall-court-st-23.json",
+   "anchor_stop": "232",
+   "built": "Dec 27, 2026",
+   "template": "stacked",
+   "hub": {
+    "id": "borough-hall-court-st",
+    "name": "Borough Hall/Court St"
+   },
+   "riders": 6213132,
+   "stops": [
+    "232"
+   ]
+  },
+  {
+   "id": "brooklyn-bridge-city-hall-chambers-st-456",
+   "name": "Brooklyn Bridge-City Hall",
+   "short": "Brooklyn Bridge-City Hall 4 5 6",
+   "file": "brooklyn-bridge-city-hall-chambers-st-456.json",
+   "anchor_stop": "640",
+   "built": "Dec 27, 2026",
+   "template": "express",
+   "hub": {
+    "id": "brooklyn-bridge-city-hall-chambers-st",
+    "name": "Brooklyn Bridge-City Hall/Chambers St"
+   },
+   "riders": 5877979,
+   "stops": [
+    "640"
+   ]
+  },
+  {
+   "id": "brooklyn-bridge-city-hall-chambers-st-jz",
+   "name": "Chambers St",
+   "short": "Chambers St J Z",
+   "file": "brooklyn-bridge-city-hall-chambers-st-jz.json",
+   "anchor_stop": "M21",
+   "built": "Dec 27, 2026",
+   "template": "express",
+   "hub": {
+    "id": "brooklyn-bridge-city-hall-chambers-st",
+    "name": "Brooklyn Bridge-City Hall/Chambers St"
+   },
+   "riders": 5877979,
+   "stops": [
+    "M21"
+   ]
+  },
+  {
+   "id": "coney-island-stillwell-av-dfnq",
+   "name": "Coney Island-Stillwell Av",
+   "short": "Coney Island-Stillwell Av",
+   "file": "coney-island-stillwell-av-dfnq.json",
+   "anchor_stop": "D43",
+   "built": "Dec 27, 2026",
+   "template": "islands, elevated",
+   "riders": 3355520,
+   "stops": [
+    "D43"
+   ]
+  },
+  {
+   "id": "bergen-st-fg",
+   "name": "Bergen St",
+   "short": "Bergen St",
+   "file": "bergen-st-fg.json",
+   "anchor_stop": "F20",
+   "built": "Dec 27, 2026",
+   "template": "side",
+   "riders": 2883475,
+   "stops": [
+    "F20"
+   ]
+  },
+  {
+   "id": "broadway-junction-jz",
+   "name": "Broadway Junction",
+   "short": "Broadway Junction J Z",
+   "file": "broadway-junction-jz.json",
+   "anchor_stop": "J27",
+   "built": "Dec 27, 2026",
+   "template": "express, elevated",
+   "hub": {
+    "id": "broadway-junction",
+    "name": "Broadway Junction"
+   },
+   "riders": 2027197,
+   "stops": [
+    "J27"
+   ]
+  },
+  {
+   "id": "broadway-junction-l",
+   "name": "Broadway Junction",
+   "short": "Broadway Junction L",
+   "file": "broadway-junction-l.json",
+   "anchor_stop": "L22",
+   "built": "Dec 27, 2026",
+   "template": "island-side, elevated",
+   "hub": {
+    "id": "broadway-junction",
+    "name": "Broadway Junction"
+   },
+   "riders": 2027197,
+   "stops": [
+    "L22"
+   ]
+  },
+  {
+   "id": "broadway-junction-ac",
+   "name": "Broadway Junction",
+   "short": "Broadway Junction A C",
+   "file": "broadway-junction-ac.json",
+   "anchor_stop": "A51",
+   "built": "Dec 27, 2026",
+   "template": "express",
+   "hub": {
+    "id": "broadway-junction",
+    "name": "Broadway Junction"
+   },
+   "riders": 2027197,
+   "stops": [
+    "A51"
+   ]
+  },
+  {
+   "id": "franklin-av-s",
+   "name": "Franklin Av",
+   "short": "Franklin Av S",
+   "file": "franklin-av-s.json",
+   "anchor_stop": "S01",
+   "built": "Dec 27, 2026",
+   "template": "one-side, elevated",
+   "hub": {
+    "id": "franklin-av",
+    "name": "Franklin Av"
+   },
+   "riders": 1320019,
+   "stops": [
+    "S01"
+   ]
+  },
+  {
+   "id": "franklin-av-c",
+   "name": "Franklin Av",
+   "short": "Franklin Av C",
+   "file": "franklin-av-c.json",
+   "anchor_stop": "A45",
+   "built": "Dec 27, 2026",
+   "template": "side",
+   "hub": {
+    "id": "franklin-av",
+    "name": "Franklin Av"
+   },
+   "riders": 1320019,
+   "stops": [
+    "A45"
+   ]
+  },
+  {
+   "id": "city-hall-rw",
+   "name": "City Hall",
+   "short": "City Hall",
+   "file": "city-hall-rw.json",
+   "anchor_stop": "R24",
+   "built": "Dec 27, 2026",
+   "template": "island",
+   "riders": 1195127,
+   "stops": [
+    "R24"
+   ]
+  },
+  {
+   "id": "pelham-bay-park-6",
+   "name": "Pelham Bay Park",
+   "short": "Pelham Bay Park",
+   "file": "pelham-bay-park-6.json",
+   "anchor_stop": "601",
+   "built": "Dec 27, 2026",
+   "template": "island, elevated",
+   "riders": 1131292,
+   "stops": [
+    "601"
+   ]
+  },
+  {
+   "id": "eastern-pkwy-brooklyn-museum-23",
+   "name": "Eastern Pkwy-Brooklyn Museum",
+   "short": "Eastern Pkwy-Brooklyn Museum",
+   "file": "eastern-pkwy-brooklyn-museum-23.json",
+   "anchor_stop": "238",
+   "built": "Dec 27, 2026",
+   "template": "side",
+   "riders": 1130630,
+   "stops": [
+    "238"
+   ]
+  },
+  {
+   "id": "62-st-new-utrecht-av-n",
+   "name": "New Utrecht Av",
+   "short": "New Utrecht Av N",
+   "file": "62-st-new-utrecht-av-n.json",
+   "anchor_stop": "N04",
+   "built": "Dec 27, 2026",
+   "template": "side",
+   "hub": {
+    "id": "62-st-new-utrecht-av",
+    "name": "62 St/New Utrecht Av"
+   },
+   "riders": 1126225,
+   "stops": [
+    "N04"
+   ]
+  },
+  {
+   "id": "62-st-new-utrecht-av-d",
+   "name": "62 St",
+   "short": "62 St D",
+   "file": "62-st-new-utrecht-av-d.json",
+   "anchor_stop": "B16",
+   "built": "Dec 27, 2026",
+   "template": "express, elevated",
+   "hub": {
+    "id": "62-st-new-utrecht-av",
+    "name": "62 St/New Utrecht Av"
+   },
+   "riders": 1126225,
+   "stops": [
+    "B16"
+   ]
+  },
+  {
+   "id": "woodlawn-4",
+   "name": "Woodlawn",
+   "short": "Woodlawn",
+   "file": "woodlawn-4.json",
+   "anchor_stop": "401",
+   "built": "Dec 27, 2026",
+   "template": "island, elevated",
+   "riders": 1062002,
+   "stops": [
+    "401"
+   ]
+  },
+  {
+   "id": "smith-9-sts-fg",
+   "name": "Smith-9 Sts",
+   "short": "Smith-9 Sts",
+   "file": "smith-9-sts-fg.json",
+   "anchor_stop": "F22",
+   "built": "Dec 27, 2026",
+   "template": "side, elevated",
+   "riders": 1060846,
+   "stops": [
+    "F22"
+   ]
+  },
+  {
+   "id": "van-cortlandt-park-242-st-1",
+   "name": "Van Cortlandt Park-242 St",
+   "short": "Van Cortlandt Park-242 St",
+   "file": "van-cortlandt-park-242-st-1.json",
+   "anchor_stop": "101",
+   "built": "Dec 27, 2026",
+   "template": "island, elevated",
+   "riders": 971174,
+   "stops": [
+    "101"
+   ]
+  },
+  {
+   "id": "howard-beach-jfk-airport-a",
+   "name": "Howard Beach-JFK Airport",
+   "short": "Howard Beach-JFK Airport",
+   "file": "howard-beach-jfk-airport-a.json",
+   "anchor_stop": "H03",
+   "built": "Dec 27, 2026",
+   "template": "side",
+   "riders": 955312,
+   "stops": [
+    "H03"
+   ]
+  },
+  {
+   "id": "163-st-amsterdam-av-c",
+   "name": "163 St-Amsterdam Av",
+   "short": "163 St-Amsterdam Av",
+   "file": "163-st-amsterdam-av-c.json",
+   "anchor_stop": "A10",
+   "built": "Dec 27, 2026",
+   "template": "side",
+   "riders": 890931,
+   "stops": [
+    "A10"
+   ]
+  },
+  {
+   "id": "wakefield-241-st-2",
+   "name": "Wakefield-241 St",
+   "short": "Wakefield-241 St",
+   "file": "wakefield-241-st-2.json",
+   "anchor_stop": "201",
+   "built": "Dec 27, 2026",
+   "template": "island, elevated",
+   "riders": 880309,
+   "stops": [
+    "201"
+   ]
+  },
+  {
+   "id": "ocean-pkwy-q",
+   "name": "Ocean Pkwy",
+   "short": "Ocean Pkwy",
+   "file": "ocean-pkwy-q.json",
+   "anchor_stop": "D41",
+   "built": "Dec 27, 2026",
+   "template": "express, elevated",
+   "riders": 608019,
+   "stops": [
+    "D41"
+   ]
+  },
+  {
+   "id": "atlantic-av-l",
+   "name": "Atlantic Av",
+   "short": "Atlantic Av",
+   "file": "atlantic-av-l.json",
+   "anchor_stop": "L24",
+   "built": "Dec 27, 2026",
+   "template": "island, elevated",
+   "riders": 556450,
+   "stops": [
+    "L24"
+   ]
+  },
+  {
+   "id": "park-pl-s",
+   "name": "Park Pl",
+   "short": "Park Pl",
+   "file": "park-pl-s.json",
+   "anchor_stop": "S03",
+   "built": "Dec 27, 2026",
+   "template": "one-side",
+   "riders": 398060,
+   "stops": [
+    "S03"
+   ]
+  },
+  {
+   "id": "aqueduct-racetrack-a",
+   "name": "Aqueduct Racetrack",
+   "short": "Aqueduct Racetrack",
+   "file": "aqueduct-racetrack-a.json",
+   "anchor_stop": "H01",
+   "built": "Dec 27, 2026",
+   "template": "one-side",
+   "riders": 167490,
+   "stops": [
+    "H01"
+   ]
   }
  ]
 }

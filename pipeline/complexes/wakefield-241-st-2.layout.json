@@ -1,0 +1,293 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 416 (island, elevated); edit by hand only to art-direct",
+ "template": "island, elevated",
+ "id": "wakefield-241-st-2",
+ "name": "Wakefield-241 St",
+ "blurb": "2 · Lenox - White Plains Rd line, elevated. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "201",
+ "bearing_deg": 32.4,
+ "frame_note": "v runs along the track (bearing 32.4). Origin: GTFS stop 201. Feet.",
+ "streets": [],
+ "lines": {
+  "2": {
+   "name": "2",
+   "routes": [
+    "2"
+   ],
+   "stop": "201",
+   "street": "Wakefield-241 St",
+   "station": "Wakefield-241 St",
+   "layout": "2 tracks, island platform, elevated",
+   "color": "#D82233",
+   "mrn": "416",
+   "structure": "elevated",
+   "tunnel": [
+    300,
+    0
+   ]
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "2-box",
+   "line": "2",
+   "rect": [
+    -20.0,
+    -318.0,
+    17.5,
+    215.5
+   ],
+   "floor": 24.6,
+   "ceil": 41.0,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -220.0,
+    -518.0,
+    217.5,
+    415.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "2-p0",
+   "name": "2 platform",
+   "line": "2",
+   "kind": "platform",
+   "rect": [
+    -8.0,
+    -318.0,
+    5.5,
+    215.5
+   ],
+   "z": 30.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "2-mz",
+   "name": "Mezzanine",
+   "line": "2",
+   "kind": "mezzanine",
+   "rect": [
+    -20.0,
+    142.5,
+    17.5,
+    178.5
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 160.5,
+     "from": -19.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 5 turnstiles at this station; drawn 5 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       5
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "2-mz-st0",
+   "name": "Stair up to 2 platform",
+   "line": "2",
+   "kind": "stair",
+   "rect": [
+    -4.0,
+    111.5,
+    2.0,
+    142.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "2",
+   "kind": "stair",
+   "rect": [
+    17.5,
+    160.5,
+    45.5,
+    166.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "2",
+   "kind": "stair",
+   "rect": [
+    -48.0,
+    172.5,
+    -20.0,
+    178.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "2",
+   "kind": "stair",
+   "rect": [
+    17.5,
+    172.5,
+    45.5,
+    178.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  }
+ ],
+ "tracks": [
+  {
+   "id": "2-t0",
+   "line": "2",
+   "axis": "v",
+   "at": -14.0,
+   "range": [
+    -318.0,
+    215.5
+   ],
+   "rail": 26.35,
+   "dir": -1
+  },
+  {
+   "id": "2-t1",
+   "line": "2",
+   "axis": "v",
+   "at": 11.5,
+   "range": [
+    -318.0,
+    215.5
+   ],
+   "rail": 26.35,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.9032151,
+    -73.8504013
+   ],
+   [
+    "Stair",
+    40.9035779,
+    -73.8500894
+   ],
+   [
+    "Stair",
+    40.9036489,
+    -73.8503198
+   ]
+  ]
+ },
+ "view": {
+  "short": "Wakefield-241 St"
+ }
+}

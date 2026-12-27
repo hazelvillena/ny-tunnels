@@ -7,11 +7,12 @@
    "routes": [
     "A"
    ],
-   "platform": "2 side, 1 island",
+   "platform": "2 side",
    "tracks": 4,
    "facts": [
     "Infobox: 2 side platforms (subway station); 1 island platform (AirTrain JFK station); tracks 4; 2 in regular service (subway station); 2 (AirTrain JFK station)"
-   ]
+   ],
+   "in_use": 2
   }
  }
 }

@@ -17,7 +17,7 @@ The open id is the MTA complex id (`web/public/data/open/index.json`).
 ## Draft, check, build
 
 1. **Draft.** `python3 pipeline/template.py 344 kingston-av-3` writes `pipeline/complexes/kingston-av-3.layout.json`.
-   The families are island, side, express (two islands), local-express, island-side, stacked and stacked-side, below ground
+   The families are island, side, express (two islands), local-express, island-side, one-side, islands (a terminal of many), stacked and stacked-side, below ground
    or elevated; the module docstring has the rules. `python3 pipeline/hub.py <open id>` prints a hub's draft.
 2. **Check against a description.** Read the station's Wikipedia article and write its station file,
    `library/stations/<id>.json`: the infobox's platforms (`1 island`, `2 side`, `2 island`, `2 island, stacked`, ...)

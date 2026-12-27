@@ -8,10 +8,11 @@
     "F",
     "G"
    ],
-   "platform": "4 side, stacked",
-   "tracks": 4,
+   "platform": "2 side",
+   "tracks": 2,
    "facts": [
-    "Infobox: 4 side platforms (2 on each level; 2 on upper level in regular service); tracks 4"
+    "Infobox: 4 side platforms (2 on each level; 2 on upper level in regular service); tracks 4",
+    "OpenStreetMap maps both side platforms riders use on one level: two tracks there; the rest run on the other"
    ]
   }
  }

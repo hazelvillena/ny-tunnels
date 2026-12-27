@@ -1,0 +1,487 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 620 (side); edit by hand only to art-direct",
+ "template": "side",
+ "id": "borough-hall-court-st-45",
+ "name": "Borough Hall",
+ "blurb": "4 5 · Eastern Pky line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "423",
+ "bearing_deg": 281.5,
+ "hub": {
+  "id": "borough-hall-court-st",
+  "name": "Borough Hall/Court St"
+ },
+ "frame_note": "v runs along the track (bearing 281.5). Origin: GTFS stop 423. Feet.",
+ "streets": [],
+ "lines": {
+  "45": {
+   "name": "4 5",
+   "routes": [
+    "4",
+    "5"
+   ],
+   "stop": "423",
+   "street": "Borough Hall",
+   "station": "Borough Hall",
+   "layout": "2 tracks, side platforms",
+   "color": "#009952",
+   "mrn": "415",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "45-box",
+   "line": "45",
+   "rect": [
+    -17.5,
+    -287.0,
+    35.5,
+    240.5
+   ],
+   "floor": -36.7,
+   "ceil": -18.8,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -217.5,
+    -487.0,
+    235.5,
+    440.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "45-p0",
+   "name": "4 5 platform 1",
+   "line": "45",
+   "kind": "platform",
+   "rect": [
+    -17.5,
+    -287.0,
+    -5.0,
+    237.0
+   ],
+   "z": -31.3,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "45-p1",
+   "name": "4 5 platform 2",
+   "line": "45",
+   "kind": "platform",
+   "rect": [
+    19.5,
+    -286.0,
+    35.5,
+    240.5
+   ],
+   "z": -31.3,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "45-mzs",
+   "name": "South mezzanine",
+   "line": "45",
+   "kind": "mezzanine",
+   "rect": [
+    -17.5,
+    47.0,
+    35.5,
+    83.0
+   ],
+   "z": -18.3,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 65.0,
+     "from": -16.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 18 turnstiles at this station; drawn 9 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       9
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "45-mzs-st0",
+   "name": "Stair down to 4 5 platform 1",
+   "line": "45",
+   "kind": "stair",
+   "rect": [
+    -14.0,
+    21.0,
+    -8.0,
+    47.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -31.3,
+    "z1": -18.3
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "45-mzs-st1",
+   "name": "Stair down to 4 5 platform 2",
+   "line": "45",
+   "kind": "stair",
+   "rect": [
+    24.5,
+    21.0,
+    30.5,
+    47.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -31.3,
+    "z1": -18.3
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "45",
+   "kind": "stair",
+   "rect": [
+    35.5,
+    65.0,
+    74.5,
+    71.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -18.3,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "45",
+   "kind": "stair",
+   "rect": [
+    -56.5,
+    65.0,
+    -17.5,
+    71.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.3
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "45",
+   "kind": "stair",
+   "rect": [
+    -56.5,
+    77.0,
+    -17.5,
+    83.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.3
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e4",
+   "name": "Street stair 5",
+   "line": "45",
+   "kind": "stair",
+   "rect": [
+    35.5,
+    77.0,
+    74.5,
+    83.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -18.3,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 4
+  },
+  {
+   "id": "45-mzn",
+   "name": "North mezzanine",
+   "line": "45",
+   "kind": "mezzanine",
+   "rect": [
+    -17.5,
+    204.5,
+    35.5,
+    240.5
+   ],
+   "z": -18.3,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 222.5,
+     "from": -16.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 18 turnstiles at this station; drawn 9 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       9
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "45-mzn-st0",
+   "name": "Stair down to 4 5 platform 1",
+   "line": "45",
+   "kind": "stair",
+   "rect": [
+    -14.0,
+    178.5,
+    -8.0,
+    204.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -31.3,
+    "z1": -18.3
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "45-mzn-st1",
+   "name": "Stair down to 4 5 platform 2",
+   "line": "45",
+   "kind": "stair",
+   "rect": [
+    24.5,
+    178.5,
+    30.5,
+    204.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -31.3,
+    "z1": -18.3
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "45",
+   "kind": "stair",
+   "rect": [
+    -56.5,
+    234.5,
+    -17.5,
+    240.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.3
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "45-to-23",
+   "name": "Transfer to the 2 3",
+   "line": "45",
+   "kind": "passage",
+   "rect": [
+    35.5,
+    208.5,
+    43.5,
+    218.5
+   ],
+   "z": -18.3,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "transfer": "borough-hall-court-st-23"
+  }
+ ],
+ "tracks": [
+  {
+   "id": "45-t0",
+   "line": "45",
+   "axis": "v",
+   "at": 1.0,
+   "range": [
+    -287.0,
+    237.0
+   ],
+   "rail": -34.95,
+   "dir": 1
+  },
+  {
+   "id": "45-t1",
+   "line": "45",
+   "axis": "v",
+   "at": 13.5,
+   "range": [
+    -286.0,
+    240.5
+   ],
+   "rail": -34.95,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Easement - Street",
+    40.692299,
+    -73.990301
+   ],
+   [
+    "Easement - Street",
+    40.69234,
+    -73.99056
+   ],
+   [
+    "Stair",
+    40.6925156,
+    -73.9912429
+   ],
+   [
+    "Stair",
+    40.6925551,
+    -73.9901084
+   ],
+   [
+    "Stair",
+    40.692601,
+    -73.9905449
+   ]
+  ]
+ },
+ "view": {
+  "short": "Borough Hall 4 5"
+ }
+}

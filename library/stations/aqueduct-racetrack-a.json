@@ -1,0 +1,18 @@
+{
+ "complex": "196",
+ "name": "Aqueduct Racetrack",
+ "src_default": "wp-aqueduct-racetrack-a",
+ "stations": {
+  "196": {
+   "routes": [
+    "A"
+   ],
+   "platform": "1 side",
+   "tracks": 4,
+   "in_use": 2,
+   "facts": [
+    "Infobox: 1 side platform; tracks 4 (2 in passenger service)"
+   ]
+  }
+ }
+}

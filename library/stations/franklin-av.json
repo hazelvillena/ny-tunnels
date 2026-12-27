@@ -1,0 +1,27 @@
+{
+ "complex": "627",
+ "name": "Franklin Av",
+ "src_default": "wp-franklin-av",
+ "stations": {
+  "139": {
+   "routes": [
+    "S"
+   ],
+   "platform": "1 side",
+   "tracks": 1,
+   "facts": [
+    "Infobox: 1 side platform; tracks 1"
+   ]
+  },
+  "178": {
+   "routes": [
+    "C"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

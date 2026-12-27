@@ -1,0 +1,312 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 620 (island); edit by hand only to art-direct",
+ "template": "island",
+ "id": "borough-hall-court-st-r",
+ "name": "Court St",
+ "blurb": "R · Broadway line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "R28",
+ "bearing_deg": 289.9,
+ "hub": {
+  "id": "borough-hall-court-st",
+  "name": "Borough Hall/Court St"
+ },
+ "frame_note": "v runs along the track (bearing 289.9). Origin: GTFS stop R28. Feet.",
+ "streets": [],
+ "lines": {
+  "r": {
+   "name": "R",
+   "routes": [
+    "R"
+   ],
+   "stop": "R28",
+   "street": "Court St",
+   "station": "Court St",
+   "layout": "2 tracks, island platform",
+   "color": "#F6BC26",
+   "mrn": "24",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "r-box",
+   "line": "r",
+   "rect": [
+    -20.5,
+    -255.0,
+    25.5,
+    309.5
+   ],
+   "floor": -35.51,
+   "ceil": -17.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -220.5,
+    -455.0,
+    225.5,
+    509.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "r-p0",
+   "name": "R platform",
+   "line": "r",
+   "kind": "platform",
+   "rect": [
+    -7.5,
+    -255.0,
+    12.5,
+    309.5
+   ],
+   "z": -30.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "r-mz",
+   "name": "Mezzanine",
+   "line": "r",
+   "kind": "mezzanine",
+   "rect": [
+    -20.5,
+    253.5,
+    25.5,
+    289.5
+   ],
+   "z": -17.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 271.5,
+     "from": -19.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       3
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r-mz-st0",
+   "name": "Stair down to R platform",
+   "line": "r",
+   "kind": "stair",
+   "rect": [
+    -0.5,
+    227.5,
+    5.5,
+    253.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -30.0,
+    "z1": -17.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "r",
+   "kind": "stair",
+   "rect": [
+    -58.5,
+    271.5,
+    -20.5,
+    277.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -17.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "r",
+   "kind": "stair",
+   "rect": [
+    25.5,
+    271.5,
+    63.5,
+    277.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -17.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "r",
+   "kind": "stair",
+   "rect": [
+    25.5,
+    283.5,
+    63.5,
+    289.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -17.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "r-to-23",
+   "name": "Transfer to the 2 3",
+   "line": "r",
+   "kind": "passage",
+   "rect": [
+    25.5,
+    257.5,
+    33.5,
+    267.5
+   ],
+   "z": -17.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "transfer": "borough-hall-court-st-23"
+  }
+ ],
+ "tracks": [
+  {
+   "id": "r-t0",
+   "line": "r",
+   "axis": "v",
+   "at": -14.0,
+   "range": [
+    -255.0,
+    309.5
+   ],
+   "rail": -33.76,
+   "dir": -1
+  },
+  {
+   "id": "r-t1",
+   "line": "r",
+   "axis": "v",
+   "at": 19.0,
+   "range": [
+    -255.0,
+    309.5
+   ],
+   "rail": -33.76,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.694232,
+    -73.992635
+   ],
+   [
+    "Stair",
+    40.6944216,
+    -73.9926103
+   ],
+   [
+    "Stair",
+    40.6944821,
+    -73.9928266
+   ]
+  ]
+ },
+ "view": {
+  "short": "Court St R"
+ }
+}

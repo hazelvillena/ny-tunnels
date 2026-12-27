@@ -1,0 +1,471 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 58 (islands, elevated); edit by hand only to art-direct",
+ "template": "islands, elevated",
+ "id": "coney-island-stillwell-av-dfnq",
+ "name": "Coney Island-Stillwell Av",
+ "blurb": "D F N Q · Sea Beach / West End / Culver / Brighton line, viaduct. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "D43",
+ "bearing_deg": 171.2,
+ "frame_note": "v runs along the track (bearing 171.2). Origin: GTFS stop D43. Feet.",
+ "streets": [],
+ "lines": {
+  "dfnq": {
+   "name": "D F N Q",
+   "routes": [
+    "D",
+    "F",
+    "N",
+    "Q"
+   ],
+   "stop": "D43",
+   "street": "Coney Island-Stillwell Av",
+   "station": "Coney Island-Stillwell Av",
+   "layout": "8 tracks, 4 island platforms, elevated",
+   "color": "#EB6800",
+   "mrn": "58",
+   "structure": "elevated"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "dfnq-box",
+   "line": "dfnq",
+   "rect": [
+    -100.5,
+    -354.0,
+    101.5,
+    343.0
+   ],
+   "floor": 39.49,
+   "ceil": 56.0,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -300.5,
+    -554.0,
+    301.5,
+    543.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "dfnq-p0",
+   "name": "D F N Q platform 1",
+   "line": "dfnq",
+   "kind": "platform",
+   "rect": [
+    -87.5,
+    -352.0,
+    -58.5,
+    290.5
+   ],
+   "z": 45.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "dfnq-p1",
+   "name": "D F N Q platform 2",
+   "line": "dfnq",
+   "kind": "platform",
+   "rect": [
+    -32.5,
+    -353.5,
+    -9.5,
+    287.0
+   ],
+   "z": 45.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "dfnq-p2",
+   "name": "D F N Q platform 3",
+   "line": "dfnq",
+   "kind": "platform",
+   "rect": [
+    16.5,
+    -354.0,
+    39.0,
+    289.5
+   ],
+   "z": 45.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "dfnq-p3",
+   "name": "D F N Q platform 4",
+   "line": "dfnq",
+   "kind": "platform",
+   "rect": [
+    65.0,
+    -280.5,
+    88.5,
+    343.0
+   ],
+   "z": 45.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "dfnq-mz",
+   "name": "Mezzanine",
+   "line": "dfnq",
+   "kind": "mezzanine",
+   "rect": [
+    -100.5,
+    258.0,
+    101.5,
+    294.0
+   ],
+   "z": 29.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 276.0,
+     "from": -99.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 15 turnstiles at this station; drawn 15 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       15
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dfnq-mz-st0",
+   "name": "Stair up to D F N Q platform 1",
+   "line": "dfnq",
+   "kind": "stair",
+   "rect": [
+    -76.0,
+    227.0,
+    -70.0,
+    258.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 45.0,
+    "z1": 29.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "dfnq-mz-st1",
+   "name": "Stair up to D F N Q platform 2",
+   "line": "dfnq",
+   "kind": "stair",
+   "rect": [
+    -24.0,
+    227.0,
+    -18.0,
+    258.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 45.0,
+    "z1": 29.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "dfnq-mz-st2",
+   "name": "Stair up to D F N Q platform 3",
+   "line": "dfnq",
+   "kind": "stair",
+   "rect": [
+    25.0,
+    227.0,
+    31.0,
+    258.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 45.0,
+    "z1": 29.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "dfnq-mz-st3",
+   "name": "Stair up to D F N Q platform 4",
+   "line": "dfnq",
+   "kind": "stair",
+   "rect": [
+    74.0,
+    227.0,
+    80.0,
+    258.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 45.0,
+    "z1": 29.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "dfnq",
+   "kind": "escalator",
+   "rect": [
+    -157.5,
+    276.0,
+    -100.5,
+    282.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 29.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "dfnq",
+   "kind": "escalator",
+   "rect": [
+    101.5,
+    288.0,
+    158.5,
+    294.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 29.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  }
+ ],
+ "tracks": [
+  {
+   "id": "dfnq-t0",
+   "line": "dfnq",
+   "axis": "v",
+   "at": -94.0,
+   "range": [
+    -352.0,
+    290.5
+   ],
+   "rail": 41.24,
+   "dir": -1
+  },
+  {
+   "id": "dfnq-t1",
+   "line": "dfnq",
+   "axis": "v",
+   "at": -52.0,
+   "range": [
+    -352.0,
+    290.5
+   ],
+   "rail": 41.24,
+   "dir": 1
+  },
+  {
+   "id": "dfnq-t2",
+   "line": "dfnq",
+   "axis": "v",
+   "at": -39.0,
+   "range": [
+    -353.5,
+    287.0
+   ],
+   "rail": 41.24,
+   "dir": -1
+  },
+  {
+   "id": "dfnq-t3",
+   "line": "dfnq",
+   "axis": "v",
+   "at": -3.0,
+   "range": [
+    -353.5,
+    287.0
+   ],
+   "rail": 41.24,
+   "dir": 1
+  },
+  {
+   "id": "dfnq-t4",
+   "line": "dfnq",
+   "axis": "v",
+   "at": 10.0,
+   "range": [
+    -354.0,
+    289.5
+   ],
+   "rail": 41.24,
+   "dir": -1
+  },
+  {
+   "id": "dfnq-t5",
+   "line": "dfnq",
+   "axis": "v",
+   "at": 45.5,
+   "range": [
+    -354.0,
+    289.5
+   ],
+   "rail": 41.24,
+   "dir": 1
+  },
+  {
+   "id": "dfnq-t6",
+   "line": "dfnq",
+   "axis": "v",
+   "at": 58.5,
+   "range": [
+    -280.5,
+    343.0
+   ],
+   "rail": 41.24,
+   "dir": -1
+  },
+  {
+   "id": "dfnq-t7",
+   "line": "dfnq",
+   "axis": "v",
+   "at": 95.0,
+   "range": [
+    -280.5,
+    343.0
+   ],
+   "rail": 41.24,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Station House",
+    40.575798,
+    -73.9809268
+   ],
+   [
+    "Station House",
+    40.5764558,
+    -73.9812435
+   ],
+   [
+    "Stair",
+    40.5769,
+    -73.980846
+   ]
+  ]
+ },
+ "view": {
+  "short": "Coney Island-Stillwell Av"
+ },
+ "lint": [
+  "entrance 1: the MTA point lies 254 ft from the platforms (a passage, or a misfiled record); not drawn"
+ ]
+}

@@ -1,0 +1,516 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 56 (express, elevated); edit by hand only to art-direct",
+ "template": "express, elevated",
+ "id": "ocean-pkwy-q",
+ "name": "Ocean Pkwy",
+ "blurb": "Q · Broadway - Brighton line, elevated. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "D41",
+ "bearing_deg": 91.1,
+ "frame_note": "v runs along the track (bearing 91.1). Origin: GTFS stop D41. Feet.",
+ "streets": [],
+ "lines": {
+  "q": {
+   "name": "Q",
+   "routes": [
+    "Q"
+   ],
+   "stop": "D41",
+   "street": "Ocean Pkwy",
+   "station": "Ocean Pkwy",
+   "layout": "4 tracks, two island platforms, elevated",
+   "color": "#F6BC26",
+   "mrn": "56",
+   "structure": "elevated"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "q-box",
+   "line": "q",
+   "rect": [
+    -54.5,
+    -300.0,
+    30.0,
+    318.0
+   ],
+   "floor": 24.49,
+   "ceil": 41.0,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -254.5,
+    -500.0,
+    230.0,
+    518.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "q-p0",
+   "name": "Q platform 1",
+   "line": "q",
+   "kind": "platform",
+   "rect": [
+    -41.5,
+    -300.0,
+    -25.0,
+    309.5
+   ],
+   "z": 30.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "q-p1",
+   "name": "Q platform 2",
+   "line": "q",
+   "kind": "platform",
+   "rect": [
+    1.0,
+    -274.0,
+    17.0,
+    318.0
+   ],
+   "z": 30.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "q-mzs",
+   "name": "South mezzanine",
+   "line": "q",
+   "kind": "mezzanine",
+   "rect": [
+    -54.5,
+    -297.5,
+    30.0,
+    -261.5
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -279.5,
+     "from": -53.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "q-mzs-st0",
+   "name": "Stair up to Q platform 1",
+   "line": "q",
+   "kind": "stair",
+   "rect": [
+    -36.0,
+    -261.5,
+    -30.0,
+    -230.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 14.0,
+    "z1": 30.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "q-mzs-st1",
+   "name": "Stair up to Q platform 2",
+   "line": "q",
+   "kind": "stair",
+   "rect": [
+    6.0,
+    -261.5,
+    12.0,
+    -230.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 14.0,
+    "z1": 30.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e5",
+   "name": "Street stair 6",
+   "line": "q",
+   "kind": "stair",
+   "rect": [
+    -82.5,
+    -297.5,
+    -54.5,
+    -291.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 5
+  },
+  {
+   "id": "e4",
+   "name": "Street stair 5",
+   "line": "q",
+   "kind": "stair",
+   "rect": [
+    -82.5,
+    -285.5,
+    -54.5,
+    -279.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 4
+  },
+  {
+   "id": "q-mzn",
+   "name": "North mezzanine",
+   "line": "q",
+   "kind": "mezzanine",
+   "rect": [
+    -54.5,
+    189.5,
+    30.0,
+    225.5
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 207.5,
+     "from": -53.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 1 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       1
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "q-mzn-st0",
+   "name": "Stair up to Q platform 1",
+   "line": "q",
+   "kind": "stair",
+   "rect": [
+    -36.0,
+    158.5,
+    -30.0,
+    189.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "q-mzn-st1",
+   "name": "Stair up to Q platform 2",
+   "line": "q",
+   "kind": "stair",
+   "rect": [
+    6.0,
+    158.5,
+    12.0,
+    189.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "q",
+   "kind": "stair",
+   "rect": [
+    -82.5,
+    207.5,
+    -54.5,
+    213.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "q",
+   "kind": "stair",
+   "rect": [
+    30.0,
+    207.5,
+    58.0,
+    213.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "q",
+   "kind": "stair",
+   "rect": [
+    -82.5,
+    219.5,
+    -54.5,
+    225.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "q",
+   "kind": "stair",
+   "rect": [
+    30.0,
+    219.5,
+    58.0,
+    225.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  }
+ ],
+ "tracks": [
+  {
+   "id": "q-t0",
+   "line": "q",
+   "axis": "v",
+   "at": -48.0,
+   "range": [
+    -300.0,
+    309.5
+   ],
+   "rail": 26.24,
+   "dir": -1
+  },
+  {
+   "id": "q-t1",
+   "line": "q",
+   "axis": "v",
+   "at": -18.5,
+   "range": [
+    -300.0,
+    309.5
+   ],
+   "rail": 26.24,
+   "dir": -1
+  },
+  {
+   "id": "q-t2",
+   "line": "q",
+   "axis": "v",
+   "at": -5.5,
+   "range": [
+    -274.0,
+    318.0
+   ],
+   "rail": 26.24,
+   "dir": 1
+  },
+  {
+   "id": "q-t3",
+   "line": "q",
+   "axis": "v",
+   "at": 23.5,
+   "range": [
+    -274.0,
+    318.0
+   ],
+   "rail": 26.24,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.5762228,
+    -73.967881
+   ],
+   [
+    "Stair",
+    40.5762457,
+    -73.9675929
+   ],
+   [
+    "Stair",
+    40.576423,
+    -73.967894
+   ],
+   [
+    "Stair",
+    40.576444,
+    -73.9676189
+   ],
+   [
+    "Stair",
+    40.5765226,
+    -73.969391
+   ],
+   [
+    "Stair",
+    40.5765342,
+    -73.9696213
+   ]
+  ]
+ },
+ "view": {
+  "short": "Ocean Pkwy"
+ }
+}

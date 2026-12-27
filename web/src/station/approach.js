@@ -75,12 +75,27 @@ export function approaches(spec, tracks) {
       if (ends.length) tries.push({ t, r, ends, cost: ends.reduce((a, e) => a + e.cost, 0) / ends.length - (ends.length > 1 ? 60 : 0) });
     }
   }
-  const held = new Set();
-  for (const { t, r, ends } of tries.sort((a, b2) => a.cost - b2.cost)) for (const { j } of ends) {
-    const end = `${t.id}|${j.out}`, spot = r.joints.some(k => k.t !== t && k.t.axis === t.axis && (Math.abs(k.s - j.s) < 200 || beside(k.t, t))); // one surveyed track is not two drawn side by side
-    if (held.has(end) || spot) continue;
-    held.add(end); j.id = r.t.id; r.joints.push(j); joints.push(j); t.stub[j.out > 0 ? 1 : 0] = STUB;
+  const settle = () => {
+    const held = new Set(); joints.length = 0; for (const r of near) r.joints = [];
+    for (const { t, r, ends } of tries.sort((a, b2) => a.cost - b2.cost)) for (const { j } of ends) {
+      const end = `${t.id}|${j.out}`, spot = r.joints.some(k => k.t !== t && k.t.axis === t.axis && (Math.abs(k.s - j.s) < 200 || beside(k.t, t))); // one surveyed track is not two drawn side by side
+      if (held.has(end) || spot) continue;
+      held.add(end); j.id = r.t.id; r.joints.push(j); joints.push(j);
+    }
+  };
+  settle();
+  // two tracks side by side keep their order: where the survey lies off to one side, the nearest pairs can cross over
+  const lies = j => j.t.at - (j.along ? j.du : j.dv), swaps = [];
+  for (const a of joints) for (const b of joints) if (a.out === b.out && a.t.at < b.t.at && a.t.axis === b.t.axis && a.t.line === b.t.line && Math.abs(a.t.rail - b.t.rail) < 8 && beside(a.t, b.t) && lies(a) > lies(b) + 3) {
+    const pair = [[a.t, b.id], [b.t, a.id]].map(([t, id]) => tries.find(x => x.t === t && x.r.t.id === id));
+    if (pair[0] && pair[1]) swaps.push(...pair);
   }
+  if (swaps.length) { // and only where every end still joins
+    const n = joints.length, was = swaps.map(x => x.cost);
+    for (const x of swaps) x.cost = -1e3; settle();
+    if (joints.length < n) { swaps.forEach((x, i) => { x.cost = was[i]; }); settle(); }
+  }
+  for (const j of joints) j.t.stub[j.out > 0 ? 1 : 0] = STUB;
   const inside = p => boxes.some(x => { const s = p[x.along ? 1 : 0], a = p[x.along ? 0 : 1], lo = x.lo[x.along ? 1 : 0], hi = x.hi[x.along ? 1 : 0]; return s > lo + 3 && s < hi - 3 && Math.abs(a - x.at) < 10 && Math.abs(p[2] - x.z) < 13; });
   // depths between stations are estimates: a track that only passes, and would cut through a platform, goes under it or over
   // it, whichever is nearer, on the same grade as a joint

@@ -1,0 +1,288 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 198 (side); edit by hand only to art-direct",
+ "template": "side",
+ "id": "howard-beach-jfk-airport-a",
+ "name": "Howard Beach-JFK Airport",
+ "blurb": "A · Rockaway line, at grade. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "H03",
+ "bearing_deg": 340.0,
+ "frame_note": "v runs along the track (bearing 340.0). Origin: GTFS stop H03. Feet.",
+ "streets": [],
+ "lines": {
+  "a": {
+   "name": "A",
+   "routes": [
+    "A"
+   ],
+   "stop": "H03",
+   "street": "Howard Beach-JFK Airport",
+   "station": "Howard Beach-JFK Airport",
+   "layout": "4 tracks, side platforms",
+   "color": "#0062CF",
+   "mrn": "198",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "a-box",
+   "line": "a",
+   "rect": [
+    -38.5,
+    -432.0,
+    39.5,
+    467.5
+   ],
+   "floor": -5.51,
+   "ceil": 12.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -238.5,
+    -632.0,
+    239.5,
+    667.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "a-p0",
+   "name": "A platform 1",
+   "line": "a",
+   "kind": "platform",
+   "rect": [
+    -38.5,
+    -221.0,
+    -24.5,
+    467.5
+   ],
+   "z": 0.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "a-p1",
+   "name": "A platform 2",
+   "line": "a",
+   "kind": "platform",
+   "rect": [
+    27.5,
+    -432.0,
+    39.5,
+    258.0
+   ],
+   "z": 0.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "a-fare0",
+   "name": "Fare control",
+   "line": "a",
+   "kind": "mezzanine",
+   "rect": [
+    -54.5,
+    -62.5,
+    -38.5,
+    -26.5
+   ],
+   "z": 0.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "entrance": 0,
+   "fare": [
+    {
+     "axis": "v",
+     "at": -39.5,
+     "from": -61.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 6 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       3
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a-fare1",
+   "name": "Fare control",
+   "line": "a",
+   "kind": "mezzanine",
+   "rect": [
+    39.5,
+    -62.5,
+    55.5,
+    -26.5
+   ],
+   "z": 0.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "entrance": 1,
+   "fare": [
+    {
+     "axis": "v",
+     "at": 40.5,
+     "from": -61.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 6 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       3
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "tracks": [
+  {
+   "id": "a-t0",
+   "line": "a",
+   "axis": "v",
+   "at": -18.0,
+   "range": [
+    -221.0,
+    467.5
+   ],
+   "rail": -3.76,
+   "dir": 1
+  },
+  {
+   "id": "a-t1",
+   "line": "a",
+   "axis": "v",
+   "at": -5.0,
+   "range": [
+    -221.0,
+    467.5
+   ],
+   "rail": -3.76,
+   "dir": 0,
+   "express": [],
+   "through": true
+  },
+  {
+   "id": "a-t2",
+   "line": "a",
+   "axis": "v",
+   "at": 8.0,
+   "range": [
+    -432.0,
+    258.0
+   ],
+   "rail": -3.76,
+   "dir": 0,
+   "express": [],
+   "through": true
+  },
+  {
+   "id": "a-t3",
+   "line": "a",
+   "axis": "v",
+   "at": 21.0,
+   "range": [
+    -432.0,
+    258.0
+   ],
+   "rail": -3.76,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.6601692,
+    -73.8303928
+   ],
+   [
+    "Stair",
+    40.6604352,
+    -73.8305163
+   ]
+  ]
+ },
+ "view": {
+  "short": "Howard Beach-JFK Airport"
+ }
+}

@@ -44,9 +44,23 @@ def coordinates(text):
     return float(p[0]), float(p[1])
 
 
+def for_riders(text):
+    """A platforms field without those riders can't use: "3 island platforms (1 disused)", "2 side platforms (unused)"."""
+    out = []
+    for part in re.split(r"[;,]\s*(?![^()]*\))", text):
+        n, note = re.search(r"\d+", part), " ".join(re.findall(r"\(([^)]*)\)", part))
+        run = re.search(r"(\d+) (on (?:upper|lower) level )?in (?:regular |passenger |revenue )?service", note)
+        gone = re.findall(r"(\d+) (?:disused|abandoned|unused|demolished|closed)", note)
+        left = int(run[1]) if run else int(n[0]) - sum(map(int, gone)) if n and gone else 0 if re.search(r"disused|abandoned|unused|demolished|closed|presently used for|airtrain", note) else None
+        if left != 0:
+            out.append(part if left is None else re.sub(r"\([^)]*\)", "", re.sub(r"\d+", str(left), part, count=1)) if n else part)
+    return "; ".join(out)
+
+
 def platforms(text, rails=""):
     """"2 side", "1 island", "2 island, stacked", ... in the template's words, or None."""
     t = re.sub(r"\b(one|two|three|four)\b", lambda m: str(WORDS[m[1].lower()]), text, flags=re.I).lower()
+    t = for_riders(t)
     head = re.sub(r"\([^)]*\)", " ", t)
     n = {k: sum(int(x) for x in re.findall(rf"(\d+)\s+(?:[a-z-]+\s+)*?{k}\b", head)) for k in ("side", "island")}
     if not any(n.values()):

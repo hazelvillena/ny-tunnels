@@ -1,0 +1,31 @@
+{
+ "complex": "622",
+ "name": "Brooklyn Bridge-City Hall/Chambers St",
+ "src_default": "wp-brooklyn-bridge-city-hall-chambers-st",
+ "stations": {
+  "105": {
+   "routes": [
+    "J",
+    "Z"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "in_use": 2,
+   "facts": [
+    "Infobox: 3 island platforms (1 disused), 2 side platforms (1 demolished, 1 disused); tracks 4 (2 in regular service)"
+   ]
+  },
+  "411": {
+   "routes": [
+    "4",
+    "5",
+    "6"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 island platforms (in service); cross-platform interchange; 2 side platforms (abandoned); tracks 4"
+   ]
+  }
+ }
+}
