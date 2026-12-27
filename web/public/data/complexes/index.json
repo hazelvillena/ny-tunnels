@@ -5794,6 +5794,329 @@
    "stops": [
     "254"
    ]
+  },
+  {
+   "id": "whitehall-st-south-ferry-rw",
+   "name": "Whitehall St-South Ferry",
+   "short": "Whitehall St-South Ferry R W",
+   "file": "whitehall-st-south-ferry-rw.json",
+   "anchor_stop": "R27",
+   "built": "Dec 27, 2026",
+   "template": "express",
+   "hub": {
+    "id": "whitehall-st-south-ferry",
+    "name": "Whitehall St-South Ferry"
+   },
+   "riders": 6533663,
+   "stops": [
+    "R27"
+   ]
+  },
+  {
+   "id": "whitehall-st-south-ferry-1",
+   "name": "South Ferry",
+   "short": "South Ferry 1",
+   "file": "whitehall-st-south-ferry-1.json",
+   "anchor_stop": "142",
+   "built": "Dec 27, 2026",
+   "template": "island",
+   "hub": {
+    "id": "whitehall-st-south-ferry",
+    "name": "Whitehall St-South Ferry"
+   },
+   "riders": 6533663,
+   "stops": [
+    "142"
+   ]
+  },
+  {
+   "id": "court-sq-23-st-7",
+   "name": "Court Sq",
+   "short": "Court Sq 7",
+   "file": "court-sq-23-st-7.json",
+   "anchor_stop": "719",
+   "built": "Dec 27, 2026",
+   "template": "side, elevated",
+   "hub": {
+    "id": "court-sq-23-st",
+    "name": "Court Sq-23 St"
+   },
+   "riders": 6454078,
+   "stops": [
+    "719"
+   ]
+  },
+  {
+   "id": "court-sq-23-st-g",
+   "name": "Court Sq",
+   "short": "Court Sq G",
+   "file": "court-sq-23-st-g.json",
+   "anchor_stop": "G22",
+   "built": "Dec 27, 2026",
+   "template": "island",
+   "hub": {
+    "id": "court-sq-23-st",
+    "name": "Court Sq-23 St"
+   },
+   "riders": 6454078,
+   "stops": [
+    "G22"
+   ]
+  },
+  {
+   "id": "court-sq-23-st-ef",
+   "name": "Court Sq-23 St",
+   "short": "Court Sq-23 St E F",
+   "file": "court-sq-23-st-ef.json",
+   "anchor_stop": "F09",
+   "built": "Dec 27, 2026",
+   "template": "side",
+   "hub": {
+    "id": "court-sq-23-st",
+    "name": "Court Sq-23 St"
+   },
+   "riders": 6454078,
+   "stops": [
+    "F09"
+   ]
+  },
+  {
+   "id": "161-st-yankee-stadium-4",
+   "name": "161 St-Yankee Stadium",
+   "short": "161 St-Yankee Stadium 4",
+   "file": "161-st-yankee-stadium-4.json",
+   "anchor_stop": "414",
+   "built": "Dec 27, 2026",
+   "template": "side, elevated",
+   "hub": {
+    "id": "161-st-yankee-stadium",
+    "name": "161 St-Yankee Stadium"
+   },
+   "riders": 5567653,
+   "stops": [
+    "414"
+   ]
+  },
+  {
+   "id": "161-st-yankee-stadium-bd",
+   "name": "161 St-Yankee Stadium",
+   "short": "161 St-Yankee Stadium B D",
+   "file": "161-st-yankee-stadium-bd.json",
+   "anchor_stop": "D11",
+   "built": "Dec 27, 2026",
+   "template": "side",
+   "hub": {
+    "id": "161-st-yankee-stadium",
+    "name": "161 St-Yankee Stadium"
+   },
+   "riders": 5567653,
+   "stops": [
+    "D11"
+   ]
+  },
+  {
+   "id": "myrtle-wyckoff-avs-m",
+   "name": "Myrtle-Wyckoff Avs",
+   "short": "Myrtle-Wyckoff Avs M",
+   "file": "myrtle-wyckoff-avs-m.json",
+   "anchor_stop": "M08",
+   "built": "Dec 27, 2026",
+   "template": "island, elevated",
+   "hub": {
+    "id": "myrtle-wyckoff-avs",
+    "name": "Myrtle-Wyckoff Avs"
+   },
+   "riders": 5121893,
+   "stops": [
+    "M08"
+   ]
+  },
+  {
+   "id": "myrtle-wyckoff-avs-l",
+   "name": "Myrtle-Wyckoff Avs",
+   "short": "Myrtle-Wyckoff Avs L",
+   "file": "myrtle-wyckoff-avs-l.json",
+   "anchor_stop": "L17",
+   "built": "Dec 27, 2026",
+   "template": "island",
+   "hub": {
+    "id": "myrtle-wyckoff-avs",
+    "name": "Myrtle-Wyckoff Avs"
+   },
+   "riders": 5121893,
+   "stops": [
+    "L17"
+   ]
+  },
+  {
+   "id": "168-st-washington-hts-ac",
+   "name": "168 St",
+   "short": "168 St A C",
+   "file": "168-st-washington-hts-ac.json",
+   "anchor_stop": "A09",
+   "built": "Dec 27, 2026",
+   "template": "express",
+   "hub": {
+    "id": "168-st-washington-hts",
+    "name": "168 St-Washington Hts"
+   },
+   "riders": 4886245,
+   "stops": [
+    "A09"
+   ]
+  },
+  {
+   "id": "168-st-washington-hts-1",
+   "name": "168 St-Washington Hts",
+   "short": "168 St-Washington Hts 1",
+   "file": "168-st-washington-hts-1.json",
+   "anchor_stop": "112",
+   "built": "Dec 27, 2026",
+   "template": "side",
+   "hub": {
+    "id": "168-st-washington-hts",
+    "name": "168 St-Washington Hts"
+   },
+   "riders": 4886245,
+   "stops": [
+    "112"
+   ]
+  },
+  {
+   "id": "metropolitan-av-lorimer-st-l",
+   "name": "Lorimer St",
+   "short": "Lorimer St L",
+   "file": "metropolitan-av-lorimer-st-l.json",
+   "anchor_stop": "L10",
+   "built": "Dec 27, 2026",
+   "template": "side",
+   "hub": {
+    "id": "metropolitan-av-lorimer-st",
+    "name": "Metropolitan Av/Lorimer St"
+   },
+   "riders": 4443504,
+   "stops": [
+    "L10"
+   ]
+  },
+  {
+   "id": "metropolitan-av-lorimer-st-g",
+   "name": "Metropolitan Av",
+   "short": "Metropolitan Av G",
+   "file": "metropolitan-av-lorimer-st-g.json",
+   "anchor_stop": "G29",
+   "built": "Dec 27, 2026",
+   "template": "side",
+   "hub": {
+    "id": "metropolitan-av-lorimer-st",
+    "name": "Metropolitan Av/Lorimer St"
+   },
+   "riders": 4443504,
+   "stops": [
+    "G29"
+   ]
+  },
+  {
+   "id": "franklin-av-medgar-evers-college-botanic-garden-s",
+   "name": "Botanic Garden",
+   "short": "Botanic Garden S",
+   "file": "franklin-av-medgar-evers-college-botanic-garden-s.json",
+   "anchor_stop": "S04",
+   "built": "Dec 27, 2026",
+   "template": "side",
+   "hub": {
+    "id": "franklin-av-medgar-evers-college-botanic-garden",
+    "name": "Franklin Av-Medgar Evers College/Botanic Garden"
+   },
+   "riders": 3499508,
+   "stops": [
+    "S04"
+   ]
+  },
+  {
+   "id": "franklin-av-medgar-evers-college-botanic-garden-2345",
+   "name": "Franklin Av-Medgar Evers College",
+   "short": "Franklin Av-Medgar Evers College 2 3 4 5",
+   "file": "franklin-av-medgar-evers-college-botanic-garden-2345.json",
+   "anchor_stop": "239",
+   "built": "Dec 27, 2026",
+   "template": "express",
+   "hub": {
+    "id": "franklin-av-medgar-evers-college-botanic-garden",
+    "name": "Franklin Av-Medgar Evers College/Botanic Garden"
+   },
+   "riders": 3499508,
+   "stops": [
+    "239"
+   ]
+  },
+  {
+   "id": "4-av-9-st-r",
+   "name": "4 Av-9 St",
+   "short": "4 Av-9 St R",
+   "file": "4-av-9-st-r.json",
+   "anchor_stop": "R33",
+   "built": "Dec 27, 2026",
+   "template": "side",
+   "hub": {
+    "id": "4-av-9-st",
+    "name": "4 Av-9 St"
+   },
+   "riders": 3044502,
+   "stops": [
+    "R33"
+   ]
+  },
+  {
+   "id": "4-av-9-st-fg",
+   "name": "4 Av-9 St",
+   "short": "4 Av-9 St F G",
+   "file": "4-av-9-st-fg.json",
+   "anchor_stop": "F23",
+   "built": "Dec 27, 2026",
+   "template": "side, elevated",
+   "hub": {
+    "id": "4-av-9-st",
+    "name": "4 Av-9 St"
+   },
+   "riders": 3044502,
+   "stops": [
+    "F23"
+   ]
+  },
+  {
+   "id": "149-st-hostos-4",
+   "name": "149 St-Hostos",
+   "short": "149 St-Hostos 4",
+   "file": "149-st-hostos-4.json",
+   "anchor_stop": "415",
+   "built": "Dec 27, 2026",
+   "template": "express",
+   "hub": {
+    "id": "149-st-hostos",
+    "name": "149 St-Hostos"
+   },
+   "riders": 2388828,
+   "stops": [
+    "415"
+   ]
+  },
+  {
+   "id": "149-st-hostos-25",
+   "name": "149 St-Hostos",
+   "short": "149 St-Hostos 2 5",
+   "file": "149-st-hostos-25.json",
+   "anchor_stop": "222",
+   "built": "Dec 27, 2026",
+   "template": "side",
+   "hub": {
+    "id": "149-st-hostos",
+    "name": "149 St-Hostos"
+   },
+   "riders": 2388828,
+   "stops": [
+    "222"
+   ]
   }
  ]
 }

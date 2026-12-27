@@ -1,0 +1,29 @@
+{
+ "complex": "615",
+ "name": "62 St/New Utrecht Av",
+ "src_default": "wp-62-st-new-utrecht-av",
+ "stations": {
+  "73": {
+   "routes": [
+    "N"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "in_use": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4 (2 in regular service)"
+   ]
+  },
+  "63": {
+   "routes": [
+    "D"
+   ],
+   "platform": "2 island",
+   "tracks": 3,
+   "in_use": 2,
+   "facts": [
+    "Infobox: 2 island platforms; cross-platform interchange; tracks 3 (2 in regular service)"
+   ]
+  }
+ }
+}

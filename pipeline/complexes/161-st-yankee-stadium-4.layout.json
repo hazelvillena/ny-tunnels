@@ -1,0 +1,502 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 604 (side, elevated); edit by hand only to art-direct",
+ "template": "side, elevated",
+ "id": "161-st-yankee-stadium-4",
+ "name": "161 St-Yankee Stadium",
+ "blurb": "4 · Jerome Av line, elevated. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "414",
+ "bearing_deg": 24.0,
+ "hub": {
+  "id": "161-st-yankee-stadium",
+  "name": "161 St-Yankee Stadium"
+ },
+ "frame_note": "v runs along the track (bearing 24.0). Origin: GTFS stop 414. Feet.",
+ "streets": [],
+ "lines": {
+  "4": {
+   "name": "4",
+   "routes": [
+    "4"
+   ],
+   "stop": "414",
+   "street": "161 St-Yankee Stadium",
+   "station": "161 St-Yankee Stadium",
+   "layout": "3 tracks, side platforms, elevated",
+   "color": "#009952",
+   "mrn": "389",
+   "structure": "elevated"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "4-box",
+   "line": "4",
+   "rect": [
+    -44.0,
+    -330.0,
+    31.0,
+    312.5
+   ],
+   "floor": 24.6,
+   "ceil": 41.0,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -244.0,
+    -530.0,
+    231.0,
+    512.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "4-p0",
+   "name": "4 platform 1",
+   "line": "4",
+   "kind": "platform",
+   "rect": [
+    -44.0,
+    -330.0,
+    -20.5,
+    312.5
+   ],
+   "z": 30.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "4-p1",
+   "name": "4 platform 2",
+   "line": "4",
+   "kind": "platform",
+   "rect": [
+    17.0,
+    -267.5,
+    31.0,
+    310.0
+   ],
+   "z": 30.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "4-mzs",
+   "name": "South mezzanine",
+   "line": "4",
+   "kind": "mezzanine",
+   "rect": [
+    -44.0,
+    -230.5,
+    31.0,
+    -194.5
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -212.5,
+     "from": -43.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 18 turnstiles at this station; drawn 9 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       9
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "4-mzs-st0",
+   "name": "Stair up to 4 platform 1",
+   "line": "4",
+   "kind": "stair",
+   "rect": [
+    -35.0,
+    -194.5,
+    -29.0,
+    -163.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 14.0,
+    "z1": 30.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "4-mzs-st1",
+   "name": "Stair up to 4 platform 2",
+   "line": "4",
+   "kind": "stair",
+   "rect": [
+    21.0,
+    -194.5,
+    27.0,
+    -163.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 14.0,
+    "z1": 30.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "4",
+   "kind": "stair",
+   "rect": [
+    -72.0,
+    -230.5,
+    -44.0,
+    -224.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "4",
+   "kind": "stair",
+   "rect": [
+    -72.0,
+    -223.5,
+    -44.0,
+    -217.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e4",
+   "name": "Street stair 5",
+   "line": "4",
+   "kind": "stair",
+   "rect": [
+    31.0,
+    -224.0,
+    59.0,
+    -218.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 4
+  },
+  {
+   "id": "4-mzn",
+   "name": "North mezzanine",
+   "line": "4",
+   "kind": "mezzanine",
+   "rect": [
+    -44.0,
+    15.0,
+    31.0,
+    51.0
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 33.0,
+     "from": -43.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 18 turnstiles at this station; drawn 9 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       9
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "4-mzn-st0",
+   "name": "Stair up to 4 platform 1",
+   "line": "4",
+   "kind": "stair",
+   "rect": [
+    -35.0,
+    -16.0,
+    -29.0,
+    15.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "4-mzn-st1",
+   "name": "Stair up to 4 platform 2",
+   "line": "4",
+   "kind": "stair",
+   "rect": [
+    21.0,
+    -16.0,
+    27.0,
+    15.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e7",
+   "name": "Street stair 8",
+   "line": "4",
+   "kind": "stair",
+   "rect": [
+    31.0,
+    33.0,
+    59.0,
+    39.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 7
+  },
+  {
+   "id": "4-to-bd",
+   "name": "Transfer to the B D",
+   "line": "4",
+   "kind": "passage",
+   "rect": [
+    31.0,
+    19.0,
+    39.0,
+    29.0
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "transfer": "161-st-yankee-stadium-bd"
+  }
+ ],
+ "tracks": [
+  {
+   "id": "4-t0",
+   "line": "4",
+   "axis": "v",
+   "at": -14.5,
+   "range": [
+    -330.0,
+    312.5
+   ],
+   "rail": 26.35,
+   "dir": 1
+  },
+  {
+   "id": "4-t1",
+   "line": "4",
+   "axis": "v",
+   "at": -2.0,
+   "range": [
+    -330.0,
+    312.5
+   ],
+   "rail": 26.35,
+   "dir": 0,
+   "express": [
+    "B",
+    "D"
+   ],
+   "through": true
+  },
+  {
+   "id": "4-t2",
+   "line": "4",
+   "axis": "v",
+   "at": 11.0,
+   "range": [
+    -267.5,
+    310.0
+   ],
+   "rail": 26.35,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.827399,
+    -73.926394
+   ],
+   [
+    "Stair",
+    40.827461,
+    -73.926362
+   ],
+   [
+    "Stair",
+    40.827529,
+    -73.926322
+   ],
+   [
+    "Stair",
+    40.827605,
+    -73.926282
+   ],
+   [
+    "Stair",
+    40.827471,
+    -73.92625
+   ],
+   [
+    "Stair",
+    40.827488,
+    -73.926004
+   ],
+   [
+    "Stair",
+    40.827545,
+    -73.926202
+   ],
+   [
+    "Stair",
+    40.828011,
+    -73.925588
+   ]
+  ]
+ },
+ "view": {
+  "short": "161 St-Yankee Stadium 4"
+ },
+ "lint": [
+  "entrance 3: no room left for its stair at the south mezzanine; not drawn",
+  "entrance 7: no room left for its stair at the south mezzanine; not drawn",
+  "entrance 6: no room left for its stair at the south mezzanine; not drawn",
+  "entrance 4: no room left for its stair at the south mezzanine; not drawn"
+ ]
+}

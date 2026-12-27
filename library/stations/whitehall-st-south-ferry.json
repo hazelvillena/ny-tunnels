@@ -1,0 +1,28 @@
+{
+ "complex": "635",
+ "name": "Whitehall St-South Ferry",
+ "src_default": "wp-whitehall-st-south-ferry",
+ "stations": {
+  "23": {
+   "routes": [
+    "R",
+    "W"
+   ],
+   "platform": "2 island",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 island platforms; cross-platform interchange; tracks 3"
+   ]
+  },
+  "330": {
+   "routes": [
+    "1"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2"
+   ]
+  }
+ }
+}

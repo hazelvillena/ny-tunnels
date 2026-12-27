@@ -1,0 +1,349 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 635 (island); edit by hand only to art-direct",
+ "template": "island",
+ "id": "whitehall-st-south-ferry-1",
+ "name": "South Ferry",
+ "blurb": "1 · Broadway - 7Av line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "142",
+ "bearing_deg": 312.8,
+ "hub": {
+  "id": "whitehall-st-south-ferry",
+  "name": "Whitehall St-South Ferry"
+ },
+ "frame_note": "v runs along the track (bearing 312.8). Origin: GTFS stop 142. Feet.",
+ "streets": [],
+ "lines": {
+  "1": {
+   "name": "1",
+   "routes": [
+    "1"
+   ],
+   "stop": "142",
+   "street": "South Ferry",
+   "station": "South Ferry",
+   "layout": "2 tracks, island platform",
+   "color": "#D82233",
+   "mrn": "330",
+   "structure": "subway",
+   "tunnel": [
+    0,
+    300
+   ]
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "1-box",
+   "line": "1",
+   "rect": [
+    -34.0,
+    -217.5,
+    18.5,
+    320.0
+   ],
+   "floor": -55.4,
+   "ceil": -37.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -234.0,
+    -417.5,
+    218.5,
+    520.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "1-p0",
+   "name": "1 platform",
+   "line": "1",
+   "kind": "platform",
+   "rect": [
+    -22.0,
+    -217.5,
+    6.5,
+    320.0
+   ],
+   "z": -50.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "1-mzs",
+   "name": "South mezzanine",
+   "line": "1",
+   "kind": "mezzanine",
+   "rect": [
+    -34.0,
+    -217.5,
+    18.5,
+    -181.5
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -199.5,
+     "from": -33.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 9 turnstiles at this station; drawn 5 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       5
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "1-mzs-st0",
+   "name": "Escalators down to 1 platform",
+   "line": "1",
+   "kind": "escalator",
+   "rect": [
+    -11.0,
+    -181.5,
+    -5.0,
+    -119.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -18.0,
+    "z1": -50.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "1",
+   "kind": "stair",
+   "rect": [
+    18.5,
+    -217.5,
+    57.5,
+    -211.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "1-mzn",
+   "name": "North mezzanine",
+   "line": "1",
+   "kind": "mezzanine",
+   "rect": [
+    -34.0,
+    284.0,
+    18.5,
+    320.0
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 302.0,
+     "from": -33.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 9 turnstiles at this station; drawn 4 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       4
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "1-mzn-st0",
+   "name": "Escalators down to 1 platform",
+   "line": "1",
+   "kind": "escalator",
+   "rect": [
+    -11.0,
+    222.0,
+    -5.0,
+    284.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -50.0,
+    "z1": -18.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "1",
+   "kind": "stair",
+   "rect": [
+    18.5,
+    314.0,
+    57.5,
+    320.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "1-to-rw",
+   "name": "Transfer to the R W",
+   "line": "1",
+   "kind": "passage",
+   "rect": [
+    18.5,
+    -195.5,
+    26.5,
+    -185.5
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "transfer": "whitehall-st-south-ferry-rw"
+  }
+ ],
+ "tracks": [
+  {
+   "id": "1-t0",
+   "line": "1",
+   "axis": "v",
+   "at": -28.0,
+   "range": [
+    -217.5,
+    320.0
+   ],
+   "rail": -53.65,
+   "dir": -1
+  },
+  {
+   "id": "1-t1",
+   "line": "1",
+   "axis": "v",
+   "at": 12.5,
+   "range": [
+    -217.5,
+    320.0
+   ],
+   "rail": -53.65,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.7027994,
+    -74.0145006
+   ],
+   [
+    "Stair",
+    40.7019334,
+    -74.0125934
+   ]
+  ]
+ },
+ "view": {
+  "short": "South Ferry 1"
+ }
+}

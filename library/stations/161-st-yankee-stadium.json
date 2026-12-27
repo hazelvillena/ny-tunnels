@@ -1,0 +1,29 @@
+{
+ "complex": "604",
+ "name": "161 St-Yankee Stadium",
+ "src_default": "wp-161-st-yankee-stadium",
+ "stations": {
+  "389": {
+   "routes": [
+    "4"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "in_use": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3 (2 in regular service)"
+   ]
+  },
+  "219": {
+   "routes": [
+    "B",
+    "D"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3"
+   ]
+  }
+ }
+}

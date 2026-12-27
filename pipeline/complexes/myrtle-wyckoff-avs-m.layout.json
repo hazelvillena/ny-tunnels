@@ -1,0 +1,208 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 630 (island, elevated); edit by hand only to art-direct",
+ "template": "island, elevated",
+ "id": "myrtle-wyckoff-avs-m",
+ "name": "Myrtle-Wyckoff Avs",
+ "blurb": "M · Myrtle Av line, elevated. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "M08",
+ "bearing_deg": 262.2,
+ "hub": {
+  "id": "myrtle-wyckoff-avs",
+  "name": "Myrtle-Wyckoff Avs"
+ },
+ "frame_note": "v runs along the track (bearing 262.2). Origin: GTFS stop M08. Feet.",
+ "streets": [],
+ "lines": {
+  "m": {
+   "name": "M",
+   "routes": [
+    "M"
+   ],
+   "stop": "M08",
+   "street": "Myrtle-Wyckoff Avs",
+   "station": "Myrtle-Wyckoff Avs",
+   "layout": "2 tracks, island platform, elevated",
+   "color": "#EB6800",
+   "mrn": "112",
+   "structure": "elevated"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "m-box",
+   "line": "m",
+   "rect": [
+    -28.5,
+    -272.5,
+    33.0,
+    271.0
+   ],
+   "floor": 24.49,
+   "ceil": 41.0,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -228.5,
+    -472.5,
+    233.0,
+    471.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "m-p0",
+   "name": "M platform",
+   "line": "m",
+   "kind": "platform",
+   "rect": [
+    -15.5,
+    -272.5,
+    20.0,
+    271.0
+   ],
+   "z": 30.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "m-mz",
+   "name": "Mezzanine",
+   "line": "m",
+   "kind": "mezzanine",
+   "rect": [
+    -28.5,
+    -272.5,
+    33.0,
+    -236.5
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "m-mz-st0",
+   "name": "Stair up to M platform",
+   "line": "m",
+   "kind": "stair",
+   "rect": [
+    -1.0,
+    -236.5,
+    5.0,
+    -205.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 14.0,
+    "z1": 30.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "m-to-l",
+   "name": "Transfer to the L",
+   "line": "m",
+   "kind": "passage",
+   "rect": [
+    -36.5,
+    -250.5,
+    -28.5,
+    -240.5
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "transfer": "myrtle-wyckoff-avs-l"
+  }
+ ],
+ "tracks": [
+  {
+   "id": "m-t0",
+   "line": "m",
+   "axis": "v",
+   "at": -22.0,
+   "range": [
+    -272.5,
+    271.0
+   ],
+   "rail": 26.24,
+   "dir": -1
+  },
+  {
+   "id": "m-t1",
+   "line": "m",
+   "axis": "v",
+   "at": 26.5,
+   "range": [
+    -272.5,
+    271.0
+   ],
+   "rail": 26.24,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": []
+ },
+ "view": {
+  "short": "Myrtle-Wyckoff Avs M"
+ }
+}

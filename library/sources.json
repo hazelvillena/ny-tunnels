@@ -507,5 +507,17 @@
   "wp-14th-street-union-square-station": {"title": "14th Street–Union Square station, Wikipedia", "url": "https://en.wikipedia.org/wiki/14th_Street%E2%80%93Union_Square_station", "kind": "secondary"},
   "wp-brooklyn-bridge-city-hall-chambers-street-station": {"title": "Brooklyn Bridge–City Hall/Chambers Street station, Wikipedia", "url": "https://en.wikipedia.org/wiki/Brooklyn_Bridge%E2%80%93City_Hall%2FChambers_Street_station", "kind": "secondary"},
   "wp-borough-hall-court-street-station": {"title": "Borough Hall/Court Street station, Wikipedia", "url": "https://en.wikipedia.org/wiki/Borough_Hall%2FCourt_Street_station", "kind": "secondary"},
-  "wp-times-square-42nd-street-station": {"title": "Times Square–42nd Street station, Wikipedia", "url": "https://en.wikipedia.org/wiki/Times_Square%E2%80%9342nd_Street_station", "kind": "secondary"}
+  "wp-times-square-42nd-street-station": {"title": "Times Square–42nd Street station, Wikipedia", "url": "https://en.wikipedia.org/wiki/Times_Square%E2%80%9342nd_Street_station", "kind": "secondary"},
+  "wp-whitehall-st-south-ferry": {"title": "South Ferry/Whitehall Street station, Wikipedia", "url": "https://en.wikipedia.org/wiki/South_Ferry%2FWhitehall_Street_station", "kind": "secondary"},
+  "wp-court-sq-23-st": {"title": "Court Square–23rd Street station, Wikipedia", "url": "https://en.wikipedia.org/wiki/Court_Square%E2%80%9323rd_Street_station", "kind": "secondary"},
+  "wp-borough-hall-court-st": {"title": "Borough Hall/Court Street station, Wikipedia", "url": "https://en.wikipedia.org/wiki/Borough_Hall%2FCourt_Street_station", "kind": "secondary"},
+  "wp-161-st-yankee-stadium": {"title": "161st Street–Yankee Stadium station, Wikipedia", "url": "https://en.wikipedia.org/wiki/161st_Street%E2%80%93Yankee_Stadium_station", "kind": "secondary"},
+  "wp-myrtle-wyckoff-avs": {"title": "Myrtle–Wyckoff Avenues station, Wikipedia", "url": "https://en.wikipedia.org/wiki/Myrtle%E2%80%93Wyckoff_Avenues_station", "kind": "secondary"},
+  "wp-168-st-washington-hts": {"title": "168th Street station (New York City Subway), Wikipedia", "url": "https://en.wikipedia.org/wiki/168th_Street_station_(New_York_City_Subway)", "kind": "secondary"},
+  "wp-metropolitan-av-lorimer-st": {"title": "Metropolitan Avenue/Lorimer Street station, Wikipedia", "url": "https://en.wikipedia.org/wiki/Metropolitan_Avenue%2FLorimer_Street_station", "kind": "secondary"},
+  "wp-franklin-av-medgar-evers-college-botanic-garden": {"title": "Franklin Avenue/Botanic Garden station, Wikipedia", "url": "https://en.wikipedia.org/wiki/Franklin_Avenue%2FBotanic_Garden_station", "kind": "secondary"},
+  "wp-4-av-9-st": {"title": "Fourth Avenue/Ninth Street station, Wikipedia", "url": "https://en.wikipedia.org/wiki/Fourth_Avenue%2FNinth_Street_station", "kind": "secondary"},
+  "wp-149-st-hostos": {"title": "149th Street–Hostos station, Wikipedia", "url": "https://en.wikipedia.org/wiki/149th_Street%E2%80%93Hostos_station", "kind": "secondary"},
+  "wp-broadway-junction": {"title": "Broadway Junction station, Wikipedia", "url": "https://en.wikipedia.org/wiki/Broadway_Junction_station", "kind": "secondary"},
+  "wp-62-st-new-utrecht-av": {"title": "62nd Street/New Utrecht Avenue station, Wikipedia", "url": "https://en.wikipedia.org/wiki/62nd_Street%2FNew_Utrecht_Avenue_station", "kind": "secondary"}
 }

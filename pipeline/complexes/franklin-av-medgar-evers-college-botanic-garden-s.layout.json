@@ -1,0 +1,316 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 626 (side); edit by hand only to art-direct",
+ "template": "side",
+ "id": "franklin-av-medgar-evers-college-botanic-garden-s",
+ "name": "Botanic Garden",
+ "blurb": "S · Franklin Shuttle line, open cut. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "S04",
+ "bearing_deg": 15.5,
+ "hub": {
+  "id": "franklin-av-medgar-evers-college-botanic-garden",
+  "name": "Franklin Av-Medgar Evers College/Botanic Garden"
+ },
+ "frame_note": "v runs along the track (bearing 15.5). Origin: GTFS stop S04. Feet.",
+ "streets": [],
+ "lines": {
+  "s": {
+   "name": "S",
+   "routes": [
+    "S"
+   ],
+   "stop": "S04",
+   "street": "Botanic Garden",
+   "station": "Botanic Garden",
+   "layout": "2 tracks, side platforms",
+   "color": "#7C858C",
+   "mrn": "142",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "s-box",
+   "line": "s",
+   "rect": [
+    -28.5,
+    16.5,
+    26.0,
+    231.0
+   ],
+   "floor": -25.51,
+   "ceil": -7.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -228.5,
+    -183.5,
+    226.0,
+    431.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "s-p0",
+   "name": "S platform 1",
+   "line": "s",
+   "kind": "platform",
+   "rect": [
+    -28.5,
+    16.5,
+    -14.5,
+    229.5
+   ],
+   "z": -20.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "s-p1",
+   "name": "S platform 2",
+   "line": "s",
+   "kind": "platform",
+   "rect": [
+    11.5,
+    17.5,
+    26.0,
+    231.0
+   ],
+   "z": -20.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "s-fare1",
+   "name": "Fare control",
+   "line": "s",
+   "kind": "mezzanine",
+   "rect": [
+    26.0,
+    86.0,
+    42.0,
+    122.0
+   ],
+   "z": -20.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": 27.0,
+     "from": 87.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "s",
+   "kind": "stair",
+   "rect": [
+    26.0,
+    122.0,
+    32.0,
+    164.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -20.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "s-under",
+   "name": "Passage under the tracks",
+   "line": "s",
+   "kind": "passage",
+   "rect": [
+    -28.5,
+    146.5,
+    26.0,
+    160.5
+   ],
+   "z": -36.01,
+   "ceil": 8,
+   "shell": true,
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "s-under-st0",
+   "name": "Stair up to S platform 1",
+   "line": "s",
+   "kind": "stair",
+   "rect": [
+    -24.5,
+    160.5,
+    -18.5,
+    191.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -36.01,
+    "z1": -20.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "s-under-st1",
+   "name": "Stair up to S platform 2",
+   "line": "s",
+   "kind": "stair",
+   "rect": [
+    16.0,
+    160.5,
+    22.0,
+    191.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -36.01,
+    "z1": -20.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "s-to-2345",
+   "name": "Transfer to the 2 3 4 5",
+   "line": "s",
+   "kind": "passage",
+   "rect": [
+    26.0,
+    148.5,
+    34.0,
+    158.5
+   ],
+   "z": -36.01,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "transfer": "franklin-av-medgar-evers-college-botanic-garden-2345"
+  }
+ ],
+ "tracks": [
+  {
+   "id": "s-t0",
+   "line": "s",
+   "axis": "v",
+   "at": -8.0,
+   "range": [
+    16.5,
+    229.5
+   ],
+   "rail": -23.76,
+   "dir": 1
+  },
+  {
+   "id": "s-t1",
+   "line": "s",
+   "axis": "v",
+   "at": 5.0,
+   "range": [
+    17.5,
+    231.0
+   ],
+   "rail": -23.76,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.6706111,
+    -73.9591111
+   ]
+  ]
+ },
+ "view": {
+  "short": "Botanic Garden S"
+ }
+}

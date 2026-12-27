@@ -31,7 +31,9 @@ const work = async () => {
       const near = q => people.filter(o => o.position.distanceTo(q.position) < 40).length;
       const best = people.filter(o => on.some(r => r.id === o.userData.room)).sort((a, c) => near(c) - near(a))[0], r = on.find(x => x.id === best?.userData.room) || on[0];
       const t = fx.overview.target.clone().set((r.rect[0] + r.rect[2]) / 2, r.z + 4, -(r.rect[1] + r.rect[3]) / 2);
-      if (best) { if (r.rect[2] - r.rect[0] > r.rect[3] - r.rect[1]) t.x = best.position.x; else t.z = best.position.z; }
+      // never off the end of a platform: a short one is seen at its middle
+      const inside = (p, a, b) => (b - a < 2 * FT ? (a + b) / 2 : Math.min(b - FT, Math.max(a + FT, p)));
+      if (best) { if (r.rect[2] - r.rect[0] > r.rect[3] - r.rect[1]) t.x = inside(best.position.x, r.rect[0], r.rect[2]); else t.z = inside(best.position.z, -r.rect[3], -r.rect[1]); }
       for (const x of fx.parts.trains) Object.assign(x.train, { phase: 'dwell', low: x.train.stop, timer: 1e9 });
       fx.root.traverse(o => { if (o.isCSS2DObject) o.visible = false; });
       fx.setCut(r.z + (r.z > 0 ? 9 : 13)); // under the canopy of an elevated platform, else over the walls

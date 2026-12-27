@@ -1,10 +1,11 @@
-"""Station files from Wikipedia infoboxes: the platforms and tracks of every one-stop station that has none yet.
+"""Station files from Wikipedia infoboxes: the platforms and tracks of every station or complex that has none yet.
 
     python3 pipeline/station_files.py <pages.json>            what it would write, and what it can't read
     python3 pipeline/station_files.py <pages.json> --write    library/stations/<id>.json and library/sources.json
 
 pages.json is {article title: wikitext}, as the MediaWiki API gives them (action=query, prop=revisions, 25 titles a
-request). An article belongs to the station it names whose MTA coordinates its own come closest to. A station whose
+request). An infobox belongs to the station it is most like
+in name and line, near the MTA's coordinates. A station whose
 infobox can't be read into platforms and tracks is listed, never guessed: write its file by hand.
 """
 import json, math, os, re, sys, urllib.parse
@@ -69,17 +70,40 @@ def in_use(text, tracks=0):
 
 
 def articles(pages):
+    """Every infobox with platforms: an article on a transfer complex has one a station, placed where the article is."""
     for title, text in pages.items():
-        box = text[text.find("{{Infobox"):] if "{{Infobox" in text else ""
-        xy = coordinates(field_raw(box)) if box else None
-        if xy:
-            yield {"title": title, "lat": xy[0], "lon": xy[1], "platforms": field(box, "platforms"), "tracks": field(box, "tracks"),
-                   "line": field(box, "line"), "depth": field(box, "depth")}
+        boxes = ["{{Infobox" + b for b in text.split("{{Infobox")[1:]]
+        xy = next(filter(None, (coordinates(field_raw(b)) for b in boxes)), None)
+        for box in boxes:
+            if field(box, "platforms"):
+                yield {"title": title, "at": xy, "name": field(box, "name"), "platforms": field(box, "platforms"), "tracks": field(box, "tracks"),
+                       "line": field(box, "line"), "depth": field(box, "depth")}
 
 
 def field_raw(box):
     m = re.search(r"^\s*\|\s*coordinates\s*=(.*)$", box, re.M)
     return m[1] if m else ""
+
+
+def alike(a, b):
+    return len(a & b) / len(a | b) if a and b else 0
+
+
+def match(stops, name, arts):
+    """Each stop's infobox: the pairs most alike in name and line first, each box used once."""
+    line = lambda t: {NTH.get(w, w) for w in re.findall(r"[a-z]+|\d+", re.sub(r"(\d)(st|nd|rd|th|av)\b", r"\1", t.lower()))} - PLAIN - {"irt", "bmt", "ind", "rd", "road", "blvd", "boulevard"}
+    pairs = []
+    for s in stops:
+        for i, a in enumerate(arts):
+            ft = math.hypot((a["at"][0] - s["lat"]) * 364600, (a["at"][1] - s["lon"]) * 276500) if a["at"] else 0 if said(name) == said(a["title"]) else NEAR + 1
+            if ft <= NEAR and (said(s["name"]) | said(name)) & said(a["title"]):
+                pairs.append((2 * alike(said(s["name"]), said(a["name"])) + alike(line(s["line"]), line(a["line"])) - ft / NEAR / 2, s["id"], i))
+    got, used, title = {}, set(), arts[max(pairs)[2]]["title"] if pairs else None  # one article for the whole complex
+    for _, s, i in sorted(pairs, reverse=True):
+        if arts[i]["title"] == title and s not in got and i not in used:
+            got[s] = arts[i]
+            used.add(i)
+    return got
 
 
 def main(path, write):
@@ -90,37 +114,32 @@ def main(path, write):
     src_path = os.path.join(library.ROOT, "sources.json")
     sources, bad, n = json.load(open(src_path)), [], 0
     for c in sorted(index, key=lambda c: -(c.get("riders_12mo") or 0)):
-        if len(c["stops"]) != 1 or c["stops"][0] in drawn or c["stops"][0] not in system or template.hub_file(str(c["id"])):
+        stops = [system[s] for s in c["stops"] if s in system]
+        if not stops or set(c["stops"]) & drawn or template.hub_file(str(c["id"])):
             continue
-        s, name = system[c["stops"][0]], re.sub(r"\s*\(.*$", "", c["name"])
-        lid = hub.slug(f"{name} {''.join(c['routes'])}")
-        ft = lambda a: math.hypot((a["lat"] - s["lat"]) * 364600, (a["lon"] - s["lon"]) * 276500)
-        # where two lines' stations share a corner, the article that names this one's line
-        line = set(re.findall(r"[a-z0-9]+", s["line"].lower())) - {"line", "av", "st"}
-        alike = [a for a in arts if said(name) & said(a["title"])]
-        if not alike:
-            bad.append(f"{lid}: no article")
+        name = re.sub(r"\s*\(.*$", "", c["name"])
+        lid = hub.slug(name if len(stops) > 1 else f"{name} {''.join(c['routes'])}")
+        got, facts = match(stops, name, arts), {}
+        mrn = {x["gtfs_stop_id"]: str(x["station_mrn"]) for x in json.load(open(os.path.join(template.OPEN, "complexes", f"{c['id']}.json")))["stops"]}
+        for s in stops:
+            a = got.get(s["id"])
+            p, t = (platforms(a["platforms"], a["tracks"]), tracks(a["tracks"])) if a else (None, None)
+            if p not in template.FACT_KIND or not t:
+                bad.append(f"{lid}, {s['name']} ({s['line']}): " + (f"{a['title']}: platforms \"{a['platforms']}\", tracks \"{a['tracks']}\"" if a else "no article"))
+                continue
+            says = f"Infobox: {a['platforms']}; tracks {a['tracks']}" + (f"; depth {a['depth']}" if a["depth"] else "")
+            facts[mrn[s["id"]]] = {"routes": s["routes"], "platform": p, "tracks": t, **in_use(a["tracks"], t), "facts": [says]}
+            if not write:
+                print(f"{lid}, {s['name']} ({s['line']}): {a['title']}, {a['line']}: {p}, {t} | {says}")
+        if len(facts) < len(stops):
             continue
-        a = min(alike, key=lambda a: ft(a) - NEAR * bool(line & set(re.findall(r"[a-z0-9]+", a["line"].lower()))))
-        if ft(a) > NEAR:
-            bad.append(f"{lid}: no article (nearest {a['title']}, {ft(a):.0f} ft)")
-            continue
-        p, t = platforms(a["platforms"], a["tracks"]), tracks(a["tracks"])
-        if p not in template.FACT_KIND or not t:
-            bad.append(f"{lid}: {a['title']}: platforms \"{a['platforms']}\", tracks \"{a['tracks']}\"")
-            continue
-        mrn = next(x["station_mrn"] for x in json.load(open(os.path.join(template.OPEN, "complexes", f"{c['id']}.json")))["stops"] if x["gtfs_stop_id"] == s["id"])
-        says = f"Infobox: {a['platforms']}; tracks {a['tracks']}" + (f"; depth {a['depth']}" if a["depth"] else "")
-        key = f"wp-{lid}"
         n += 1
         if not write:
-            print(f"{lid}: {a['title']} ({ft(a):.0f} ft): {p}, {t} | {says}")
             continue
-        sources.setdefault(key, {"title": f"{a['title']}, Wikipedia", "url": "https://en.wikipedia.org/wiki/" + urllib.parse.quote(a["title"].replace(" ", "_"), safe="_,()–"), "kind": "secondary"})
-        doc = {"complex": str(c["id"]), "name": name, "src_default": key,
-               "stations": {str(mrn): {"routes": s["routes"], "platform": p, "tracks": t, **in_use(a["tracks"], t), "facts": [says]}}}
+        key, title = f"wp-{lid}", got[stops[0]["id"]]["title"]
+        sources.setdefault(key, {"title": f"{title}, Wikipedia", "url": "https://en.wikipedia.org/wiki/" + urllib.parse.quote(title.replace(" ", "_"), safe="_,()–"), "kind": "secondary"})
         with open(os.path.join(library.ROOT, "stations", f"{lid}.json"), "w") as f:
-            json.dump(doc, f, ensure_ascii=False, indent=1)
+            json.dump({"complex": str(c["id"]), "name": name, "src_default": key, "stations": facts}, f, ensure_ascii=False, indent=1)
             f.write("\n")
     if write:  # one source a line, as the file is kept
         with open(src_path, "w") as f:

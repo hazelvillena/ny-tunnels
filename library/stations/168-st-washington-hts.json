@@ -1,0 +1,28 @@
+{
+ "complex": "605",
+ "name": "168 St-Washington Hts",
+ "src_default": "wp-168-st-washington-hts",
+ "stations": {
+  "302": {
+   "routes": [
+    "1"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  },
+  "148": {
+   "routes": [
+    "A",
+    "C"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 island platforms; cross-platform interchange; tracks 4"
+   ]
+  }
+ }
+}

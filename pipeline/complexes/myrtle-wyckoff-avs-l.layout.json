@@ -1,0 +1,312 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 630 (island); edit by hand only to art-direct",
+ "template": "island",
+ "id": "myrtle-wyckoff-avs-l",
+ "name": "Myrtle-Wyckoff Avs",
+ "blurb": "L · Canarsie line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "L17",
+ "bearing_deg": 306.5,
+ "hub": {
+  "id": "myrtle-wyckoff-avs",
+  "name": "Myrtle-Wyckoff Avs"
+ },
+ "frame_note": "v runs along the track (bearing 306.5). Origin: GTFS stop L17. Feet.",
+ "streets": [],
+ "lines": {
+  "l": {
+   "name": "L",
+   "routes": [
+    "L"
+   ],
+   "stop": "L17",
+   "street": "Myrtle-Wyckoff Avs",
+   "station": "Myrtle-Wyckoff Avs",
+   "layout": "2 tracks, island platform",
+   "color": "#7C858C",
+   "mrn": "128",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "l-box",
+   "line": "l",
+   "rect": [
+    -21.0,
+    -417.0,
+    26.5,
+    64.0
+   ],
+   "floor": -35.51,
+   "ceil": -17.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -221.0,
+    -617.0,
+    226.5,
+    264.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "l-p0",
+   "name": "L platform",
+   "line": "l",
+   "kind": "platform",
+   "rect": [
+    -8.0,
+    -417.0,
+    13.5,
+    64.0
+   ],
+   "z": -30.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "l-mz",
+   "name": "Mezzanine",
+   "line": "l",
+   "kind": "mezzanine",
+   "rect": [
+    -21.0,
+    -171.0,
+    26.5,
+    -135.0
+   ],
+   "z": -17.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -153.0,
+     "from": -20.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       3
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "l-mz-st0",
+   "name": "Stair down to L platform",
+   "line": "l",
+   "kind": "stair",
+   "rect": [
+    0.0,
+    -197.0,
+    6.0,
+    -171.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -30.0,
+    "z1": -17.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "l",
+   "kind": "stair",
+   "rect": [
+    26.5,
+    -153.0,
+    64.5,
+    -147.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -17.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "l",
+   "kind": "stair",
+   "rect": [
+    26.5,
+    -143.5,
+    64.5,
+    -137.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -17.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "l",
+   "kind": "stair",
+   "rect": [
+    -59.0,
+    -141.0,
+    -21.0,
+    -135.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -17.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "l-to-m",
+   "name": "Transfer to the M",
+   "line": "l",
+   "kind": "passage",
+   "rect": [
+    -29.0,
+    -167.0,
+    -21.0,
+    -157.0
+   ],
+   "z": -17.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "transfer": "myrtle-wyckoff-avs-m"
+  }
+ ],
+ "tracks": [
+  {
+   "id": "l-t0",
+   "line": "l",
+   "axis": "v",
+   "at": -14.5,
+   "range": [
+    -417.0,
+    64.0
+   ],
+   "rail": -33.76,
+   "dir": -1
+  },
+  {
+   "id": "l-t1",
+   "line": "l",
+   "axis": "v",
+   "at": 20.0,
+   "range": [
+    -417.0,
+    64.0
+   ],
+   "rail": -33.76,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.699529,
+    -73.910711
+   ],
+   [
+    "Station House",
+    40.699735,
+    -73.910998
+   ],
+   [
+    "Stair",
+    40.6997979,
+    -73.9113533
+   ]
+  ]
+ },
+ "view": {
+  "short": "Myrtle-Wyckoff Avs L"
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "complex": "620",
+ "name": "Borough Hall/Court St",
+ "src_default": "wp-borough-hall-court-st",
+ "stations": {
+  "415": {
+   "routes": [
+    "4",
+    "5"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  },
+  "335": {
+   "routes": [
+    "2",
+    "3"
+   ],
+   "platform": "2 side, stacked",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 split side platforms (1 on each level); tracks 2 (1 on each level)"
+   ]
+  },
+  "24": {
+   "routes": [
+    "R"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2"
+   ]
+  }
+ }
+}
