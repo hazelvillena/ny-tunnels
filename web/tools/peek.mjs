@@ -34,7 +34,8 @@ const work = async () => {
       if (best) { if (r.rect[2] - r.rect[0] > r.rect[3] - r.rect[1]) t.x = best.position.x; else t.z = best.position.z; }
       for (const x of fx.parts.trains) Object.assign(x.train, { phase: 'dwell', low: x.train.stop, timer: 1e9 });
       fx.root.traverse(o => { if (o.isCSS2DObject) o.visible = false; });
-      fx.setCut(r.z + 13); rig.view(fx.root.localToWorld(t), fx.overview.dir, FT, false);
+      fx.setCut(r.z + (r.z > 0 ? 9 : 13)); // under the canopy of an elevated platform, else over the walls
+      rig.view(fx.root.localToWorld(t), fx.overview.dir, FT, false);
       await new Promise(done => setTimeout(done, 900)); for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
     }, FT).then(() => null, e => e.message);
     if (err) { console.log(id, err.split('\n')[0]); continue; }
