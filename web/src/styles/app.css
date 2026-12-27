@@ -295,7 +295,7 @@ body:has(#place:not([hidden])) #cut{display:none}
 #hint.flash{color:var(--ink);font-weight:600}
 
 /* ---- small screens ---- */
-@media(max-width:1200px){:is(#where,#where-city){max-width:calc(50vw - 170px)}body[data-view=section] #where{max-width:calc(50vw - 250px)}#where::after{content:'▾'}}
+@media(max-width:1200px){#top{width:min(400px,calc(50vw - 170px))}#secbar{gap:var(--s1)}#secbar button{padding:0 9px}:is(#where,#where-city){max-width:calc(50vw - 170px)}body[data-view=section] #where{max-width:calc(50vw - 250px)}#where::after{content:'▾'}}
 @media(max-width:1000px){
   #top{width:min(400px,calc(100vw - 280px))}
   #views,#secbar{top:auto;bottom:var(--s3)}#secbar{bottom:calc(var(--s3) + var(--hit) + var(--s2))}
