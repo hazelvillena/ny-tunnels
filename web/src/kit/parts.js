@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { shaded, solid, solidMat, boxGeo, extrude, bar, SEAT } from './geom.js';
-import { stairPlan } from '../station/stairs.js';
+import { stairPlan, treadAt } from '../station/stairs.js';
 import { P } from '../ink.js';
 
 export const K = {
@@ -125,7 +125,7 @@ export function stair(r, color, { rail_h: RH, post_max, centre_rail_over }) {
   if (axis === 'u') g.translate(u0, 0, -v1); else { g.rotateY(Math.PI / 2); g.translate(u0, 0, -v0); }
   const pieces = [[g, color]];
   // tread height at a run position (from the low end)
-  const zAt = s => { let z = zLow; for (const st of plan.steps) if (s >= st.a - 1e-6) z = zLow + st.k * rise; return s >= len - 0.01 ? zLow + H : z; };
+  const zAt = s => zLow + treadAt(plan, H, s, len);
   // nosing line nodes per flight, landings flat, 1 ft extensions
   const nodes = [], first = plan.steps[0], last = plan.steps.at(-1);
   nodes.push([Math.max(0, first.a - 1), zLow + rise]);

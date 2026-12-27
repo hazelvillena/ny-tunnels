@@ -1,6 +1,6 @@
 // Presence client. Only the local mock exists so far: wandering anonymous ghosts (docs/live-server.md).
-import { createMover } from '../nav/move.js';
-import { findPath, steer } from '../nav/path.js';
+import { createMover, WALK } from '../nav/move.js';
+import { findPath } from '../nav/path.js';
 
 const SHOUTS = ['HEY', 'yo', 'mind the gap', 'it’s showtime', 'excuse me', '…'];
 const LOOKS = ['#e07a5f', '#3d5a80', '#7a8450', '#8e5572', '#c44536', '#4a4e69'];
@@ -26,7 +26,7 @@ export function createPresence(nav, { count = 6, seed = 7 } = {}) {
           p.wait -= dt;
           if (p.wait <= 0) { p.path = findPath(nav, p.mover.state, spot()); p.wait = 2 + rnd() * 6; }
           p.mover.tick({ u: 0, v: 0 }, dt);
-        } else p.mover.tick({ ...steer(p.path, p.mover.state), run: false }, dt);
+        } else p.mover.along(p.path, WALK, dt);
       }
     },
   };

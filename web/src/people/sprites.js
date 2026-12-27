@@ -74,7 +74,7 @@ export function updatePeople(camera, pxPerFt, dpr) {
     // stride: frames swap every STRIDE ft walked; idle when still
     const P = s.userData.pixel; g.getWorldPosition(wp);
     const d = P.last ? Math.hypot(wp.x - P.last.x, wp.z - P.last.z) : 0; P.last = (P.last || new THREE.Vector3()).copy(wp);
-    if (d > 0.005) { P.walked += d; P.idle = 0; } else P.idle = (P.idle || 0) + 1;
+    if (d > 0.005 && !g.userData.still) { P.walked += Math.min(d, STRIDE / 3); P.idle = 0; } else P.idle = (P.idle || 0) + 1;
     const fr = P.idle > 6 ? 0 : 1 + Math.floor(P.walked / STRIDE) % (FRAMES.length - 1);
     s.material.map.offset.set((FACINGS.indexOf(facing) * FRAMES.length + fr) / (FACINGS.length * FRAMES.length), 0);
     s.userData.occluder.map.offset.copy(s.material.map.offset); s.userData.occluder.rotation = g.rotation.z;

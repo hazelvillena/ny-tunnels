@@ -1,12 +1,12 @@
 // Kinematic walker on the nav mesh: acceleration, friction, wall sliding, stairs change height. No three.js.
-export const WALK = 10, RUN = 24, ACCEL = 60, FRICTION = 14;
+export const WALK = 10, RUN = 24, ACCEL = 60, FRICTION = 14, STAIR = 2.5; // stairs take this many times longer on a found walk, so you see the climb
 
 export function createMover(nav, start) {
   const room0 = nav.byId.get(start.room) || nav.locate(start.u, start.v, start.z ?? 0);
   const s = { u: start.u, v: start.v, z: nav.z(room0, start.u, start.v), room: room0.id, vu: 0, vv: 0, heading: 0, moving: false };
 
   function tryMove(u, v) {
-    const r = nav.locate(u, v, s.z, s.room);
+    const r = nav.locate(u, v, s.z);
     if (!r) return false;
     s.u = u; s.v = v; s.room = r.id; s.z = nav.z(r, u, v);
     return true;
@@ -39,5 +39,18 @@ export function createMover(nav, start) {
     if (!okV) s.vv = 0;
     return s;
   }
-  return { state: s, tick, teleport: (u, v, room) => { const r = nav.byId.get(room); s.u = u; s.v = v; s.room = room; s.z = nav.z(r, u, v); s.vu = s.vv = 0; } };
+  // walk `pace` ft/s along a found path (nav/path.js), taking the points off it as they are reached
+  function along(path, pace, dt) {
+    let left = pace * dt; s.vu = s.vv = 0; s.moving = path.length > 0;
+    while (path.length && left > 0) {
+      const p = path[0], r = nav.byId.get(p.room), du = p.u - s.u, dv = p.v - s.v, d = Math.hypot(du, dv), go = left / (r.ramp ? STAIR : 1);
+      if (d > 1e-6) s.heading = Math.atan2(dv, du);
+      const k = d > go ? go / d : 1;
+      s.u += du * k; s.v += dv * k; s.room = p.room; s.z = nav.z(r, s.u, s.v);
+      if (k < 1) return s;
+      left -= d * (r.ramp ? STAIR : 1); path.shift();
+    }
+    return s;
+  }
+  return { state: s, tick, along, teleport: (u, v, room) => { const r = nav.byId.get(room); s.u = u; s.v = v; s.room = room; s.z = nav.z(r, u, v); s.vu = s.vv = 0; } };
 }

@@ -58,7 +58,11 @@ Lift and key plan in every drawing. Title block in Axon and Plan. Labels never s
 - WASD/arrows are screen-relative. Shift runs.
 - You walk on rooms only. Platform edges are walls. Stairs and escalators change level.
 - Passages connect stations, so you can walk from the 4/5 to the A/C without leaving the drawing.
-- Click or tap to walk somewhere (pathfinding).
+- Click or tap to walk somewhere: the shortest way over the mesh (`nav/path.js`), at a walk, faster when it is far. Every
+  platform in every drawing can be walked to (`test/nav.test.js`).
+- Teleport here: from nearby you run all the way; from farther you land at the stair nearest the spot and take it. Your
+  feet follow the drawn treads; on an escalator you stand and ride.
+- A wave spreads over the floor where you click, and beats where you are going until you are there. You stand in a red ring.
 
 ## Seeing inside
 

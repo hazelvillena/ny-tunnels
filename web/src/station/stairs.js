@@ -15,3 +15,17 @@ export function stairPlan(drop, len) {
   }
   return { risers, flights, steps, fit: k, length: need };
 }
+// how far up a stair of `rise` ft the tread at `s` stands, for a run of `len` ft measured from its low end
+export function treadAt(plan, rise, s, len) {
+  if (s >= len - 0.01) return rise;
+  let k = 0; for (const st of plan.steps) if (s >= st.a - 1e-6) k = st.k;
+  return k * rise / plan.risers;
+}
+// where a foot stands on a ramp room at (u, v): on the drawn tread, or on an escalator's incline between its flat ends
+export function footZ(r, u, v, flat = 0) {
+  const { axis, z0, z1 } = r.ramp, [a, b] = axis === 'u' ? [r.rect[0], r.rect[2]] : [r.rect[1], r.rect[3]], len = b - a;
+  const x = Math.min(len, Math.max(0, (axis === 'u' ? u : v) - a)), s = z1 > z0 ? x : len - x, low = Math.min(z0, z1), rise = Math.abs(z1 - z0);
+  if (r.kind !== 'escalator') return low + treadAt(stairPlan(rise, len), rise, s, len);
+  const f = Math.min(flat, len * 0.2);
+  return low + rise * Math.min(1, Math.max(0, (s - f) / (len - 2 * f)));
+}
