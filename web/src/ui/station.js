@@ -13,10 +13,10 @@ const TOUCH = matchMedia('(pointer:coarse)').matches;
 const HINT_TOUCH = {
   axon: 'Drag to move · pinch to zoom · two fingers to turn · tap anything to read it',
   section: 'Drag sideways to travel along the cut · hold ◂ ▸ to move it',
-  plan: 'One level from above · pinch to zoom · pick a level on the left',
+  plan: 'One level from above · pinch to zoom · ▲ ▼ change level',
   walk: 'Tap a floor to walk there',
 };
-export function createStationUI({ refLinks, onView, onPick }) {
+export function createStationUI({ refLinks, onView, onPick, onOpen }) {
   let fx = null;
   const views = $('views');
   function showView(name) {
@@ -60,7 +60,7 @@ export function createStationUI({ refLinks, onView, onPick }) {
   const PHONE = matchMedia('(max-width:700px)');
   let anchor = null, picked = null;
   function open(d, at = null) {
-    picked = d.cls; onPick?.(picked);
+    onOpen?.(); picked = d.cls; onPick?.(picked);
     const facts = d.facts.filter(([, v]) => v !== d.title).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join(''); // the title already names it
     const refs = d.refs.length ? `<div class="refs"><span>Sources</span> ${refLinks(d.refs)}</div>` : '';
     // where "Teleport here" lands: the clicked floor, else the room, else a station box's platform
@@ -93,7 +93,7 @@ export function createStationUI({ refLinks, onView, onPick }) {
     });
   }
   // the callout takes the free spot nearest the pick: beside it, else slid up or down, clear of every control
-  const CONTROLS = '#top>*,#tools>*,#views,#secbar,#hud>*,#maps,#compass,#navc,#cut,#hint,#profile';
+  const CONTROLS = '#top>*,#tools>*,#views,#secbar,#hud>*,#place,#maps,#compass,#navc,#cut,#hint,#profile';
   let rects = [], rectsAt = -1e9;
   function follow() {
     if (panel.hidden || !anchor || PHONE.matches) return;
@@ -137,7 +137,7 @@ export function createStationUI({ refLinks, onView, onPick }) {
     ['cut', 'Every level', 'Press a level to open the ground there, or slide the handle to cut at any height.'],
     TOUCH ? ['stage', 'Tap anything', 'You’ll see what it is, how deep it is and where the data comes from. Pinch to zoom in on it.']
       : ['stage', 'Click anything', 'You’ll see what it is, how deep it is and where the data comes from. Double-click to zoom to it.'],
-    ['t-truth', 'How do we know?', 'Colour every part by where it comes from: a public record, a rule, our guess or atmosphere. Pick a kind in its legend to find all of it.'],
+    ['more', 'How do we know?', 'Under More, “How we know” colours every part by where it comes from: a public record, a rule, our guess or atmosphere. Pick a kind in its legend to find all of it.'],
   ];
   // a step sits beside its control, never over it or the drawing it explains: a tall control (the cut slider) gets it
   // to one side, a bar above or below; the first side that fits on screen wins. No control: the middle of the screen

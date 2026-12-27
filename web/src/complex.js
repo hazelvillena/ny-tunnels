@@ -20,6 +20,7 @@ import { buildSection, ACCENT } from './station/section.js';
 import { lookFor } from './people/cast.js';
 import { ISO, SEAT } from './kit/geom.js';
 import { wash, kindOf } from './render/wash.js';
+import { ROUTE_ALIAS } from './data/routes.js';
 import { ftIn, levelShort, levelLong, levelSpan } from './data/level.js';
 
 const $ = id => document.getElementById(id);
@@ -51,9 +52,9 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   fetch('./data/system.json').then(r => r.json()).then(d => { names = new Map(d.stations.map(s2 => [s2.id, s2.name])); }).catch(() => {});
   if (!noLive) live.start();
   function liveBadge() {
-    const el = document.getElementById('live'); if (!el) return;
+    const el = document.getElementById('live'); if (!el) return; // in the station panel, while it is open (ui/place.js)
     el.hidden = live.status === 'connecting';
-    el.className = `panel ${live.status}`;
+    el.className = live.status;
     el.innerHTML = live.status === 'live' ? '<i></i> Live trains <span>MTA real-time</span>' : '<i></i> Simulated trains <span>live feed unavailable</span>';
     el.title = live.status === 'live' ? `Trains arrive and leave on the MTA's real-time predictions, polled every 30 s.${live.error ? ` (${live.error})` : ''}` : `Couldn't reach the MTA real-time feed${live.error ? `: ${live.error}` : ''}. Trains run on a simulated timetable.`;
   }
@@ -153,7 +154,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   function toWorldRaw(u, v, z) { return root.localToWorld(V(u, v, z)); }
 
   // ----- next stops: at each end of a line's tracks, a sign for the station those tracks run to; pick it to go there
-  const signs = [];
+  const signs = [], CALM = 6; // more next-stop signs than this at once is noise
   const plate = (list, name, go) => {
     const b = document.createElement('button'); b.type = 'button'; b.title = `Go to ${name}`;
     b.innerHTML = `${list.slice(0, 4).map(r => `<i style="background:${esc(r.color)}"${DARK_TEXT.has(r.name) ? ' class="dark"' : ''}>${esc(r.name)}</i>`).join('')}<span>${esc(name)}</span>`;
@@ -185,6 +186,8 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     Object.assign(o.userData, { scale: 'next', line: key, hub: true }); root.add(o); signs.push(o);
   }
   function invDir([x, y]) { const p = root.worldToLocal(new THREE.Vector3(x, 0, -y).add(root.position)); return { u: p.x, v: -p.z }; }
+
+  const exitPin = new CSS2DObject(Object.assign(document.createElement('div'), { className: 'lab exit' })); exitPin.visible = false; exitPin.center.set(0.5, 1); root.add(exitPin);
 
   // ghosts (mock presence)
   const { createPresence } = await import('./net/presence.js');
@@ -334,8 +337,10 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
 
   function labels(sp, on, z) {
     // the signs of the level you look at, or of every line from farther out
-    const fl = placeOf.get(focusId)?.r.line;
-    for (const o of signs) o.visible = on && view !== 'section' && sp > 60 && sp < 2600 && !(cutZ !== null && o.position.y - 7 > cutZ) && !(view === 'plan' && cutZ !== null && o.position.y < cutZ - 26) && (o.userData.hub ? sp > 160 && fl !== o.userData.line : !fl || sp > 700 || o.userData.line === fl);
+    const fl = placeOf.get(focusId)?.r.line, want = fl || pinned?.line, busy = signs.filter(o => !o.userData.hub).length > CALM && sp > 700;
+    // a big interchange seen whole keeps to its stations' names: the next stops show for the line or level you pick
+    const quiet = o => busy && !o.userData.hub && o.userData.line !== want && !(cutZ !== null && o.position.y > cutZ - 10);
+    for (const o of signs) o.visible = on && !quiet(o) && view !== 'section' && sp > 60 && sp < 2600 && !(cutZ !== null && o.position.y - 7 > cutZ) && !(view === 'plan' && cutZ !== null && o.position.y < cutZ - 26) && (o.userData.hub ? sp > 160 && fl !== o.userData.line : !fl || sp > 700 || o.userData.line === fl);
     for (const m of mates) for (const o of m.cx.labels) o.visible = false; // their signs name them
     for (const o of cx.labels) {
       const sc = o.userData.scale, part = o.userData.part;
@@ -482,7 +487,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     const now = Date.now() / 1000, out = [];
     for (const [d, label] of [['N', 'Next uptown'], ['S', line.street === 'Fulton St' ? 'Next to Brooklyn' : 'Next downtown']]) {
       const l = (live.board.get(line.stop + d) || []).filter(e => !e.end && e.dep > now).slice(0, 3);
-      if (l.length) out.push([label, l.map(e => `${e.route} · ${e.at <= now ? 'now' : `${Math.max(1, Math.round((e.at - now) / 60))} min`}`).join(', ')]);
+      if (l.length) out.push([label, l.map(e => `${ROUTE_ALIAS[e.route] || e.route} · ${e.at <= now ? 'now' : `${Math.max(1, Math.round((e.at - now) / 60))} min`}`).join(', ')]);
     }
     return out.length ? out : [['Next trains', 'none due in the next 2 hours']];
   }
@@ -536,7 +541,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   function planDir() { const d = rig.dir(), h = Math.hypot(d.x, d.z) || 1; return new THREE.Vector3(d.x / h * 0.002, 1, d.z / h * 0.002); }
   // the whole station in the part of the screen the controls leave free: where to look, and how wide
   function frameAll(dir) {
-    const W = innerWidth, H = innerHeight, phone = W <= 700, [l, r, t, b] = phone ? [12, 56, 150, 130] : [170, 70, 70, 60];
+    const W = innerWidth, H = innerHeight, phone = W <= 700, [l, r, t, b] = phone ? [12, 56, 70, 130] : [170, 70, 70, 60];
     const d = dir.clone().normalize(), right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), d).normalize(), up = new THREE.Vector3().crossVectors(d, right);
     const x = [Infinity, -Infinity], y = [Infinity, -Infinity], add = (a, v) => { a[0] = Math.min(a[0], v); a[1] = Math.max(a[1], v); };
     for (const q of places) for (const [i, j] of [[0, 1], [2, 1], [0, 3], [2, 3]]) { const p = spot(q, q.r.rect[i], q.r.rect[j], q.r.z ?? 0); add(x, p.dot(right)); add(y, p.dot(up)); }
@@ -631,11 +636,11 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     const now = performance.now();
     if (now - panelsAt > 250) {
       panelsAt = now;
-      panels = [...document.querySelectorAll('#top,#tools,#views,#secbar,#hud>*,#title,#maps,#compass,#detail,#navc,#cut,#hint')]
+      panels = [...document.querySelectorAll('#top>*,#tools>*,#views,#secbar,#hud>*,#place,#maps,#compass,#detail,#navc,#cut,#hint')]
         .map(el => el.getBoundingClientRect()).filter(b => b.width).map(b => [b.left, b.top, b.right, b.bottom]);
     }
     boxes.push(...panels);
-    const order = [...cx.labels, ...signs, ...(section ? section.labels.filter(o => o.element.className !== 'tick') : [])].filter(o => o.visible).sort((a, b) => (b.userData.scale === 'complex') - (a.userData.scale === 'complex'));
+    const order = [exitPin, ...cx.labels, ...signs, ...(section ? section.labels.filter(o => o.element.className !== 'tick') : [])].filter(o => o.visible).sort((a, b) => (b === exitPin) - (a === exitPin) || (b.userData.scale === 'complex') - (a.userData.scale === 'complex'));
     for (const o of order) {
       o.getWorldPosition(tmpV).project(camera);
       const x = (tmpV.x + 1) / 2 * W, y = (1 - tmpV.y) / 2 * H;
@@ -643,7 +648,8 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       if (!o.userData.w && o.element.offsetWidth) { o.userData.w = o.element.offsetWidth; o.userData.h = o.element.offsetHeight; }
       const w = o.userData.w || 120, h = o.userData.h || 30;
       const r = [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
-      if (boxes.some(b => r[0] < b[2] && b[0] < r[2] && r[1] < b[3] && b[1] < r[3])) { o.visible = false; continue; }
+      const cutOff = W <= 700 && o !== exitPin && (r[0] < 0 || r[2] > W); // half a name at a phone's edge says nothing
+      if (cutOff || boxes.some(b => r[0] < b[2] && b[0] < r[2] && r[1] < b[3] && b[1] < r[3])) { o.visible = false; continue; }
       boxes.push(r);
     }
   }
@@ -681,6 +687,10 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     get focusZ() { return cutZ === null ? null : placeOf.get(focusId)?.r.z ?? null; },
     playerAt: () => [me.state.u, me.state.v], playerZ: () => me.state.z,
     get near() { return near; }, set near(p) { if (!p) { near = null; return; } const l = root.worldToLocal(new THREE.Vector3(p[0], 0, -p[1])); near = [l.x, -l.z]; },
+    // what the station panel lists (ui/place.js): the board now, and a way out marked in the drawing
+    lines, liveBadge, departures: () => (live.active() ? lines.map(line => ({ line, rows: nextTrains(line) })) : null),
+    showExit(e, name) { exitPin.element.textContent = name; exitPin.position.copy(V(e.u, e.v, 4)); exitPin.visible = true; setView('axon', { target: toWorld(e.u, e.v, -8), span: 260 }); },
+    hideExit() { exitPin.visible = false; },
     clearClip() { renderer.clippingPlanes = []; },
     // back to the landing drawing: no cut of yours, auto cut free to follow zoom
     resetCut() { manualCut = false; autoCut = false; planCut = false; pinned = null; focusId = null; cutZ = null; applyClip(); },
@@ -692,6 +702,11 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
         const { r } = p0, ps = [[0, 1], [2, 1], [0, 3], [2, 3]].map(([a, b]) => spot(p0, r.rect[a], r.rect[b], r.z ?? 0).project(camera));
         return Math.max(...ps.map(p => p.x)) > -1 && Math.min(...ps.map(p => p.x)) < 1 && Math.max(...ps.map(p => p.y)) > -1 && Math.min(...ps.map(p => p.y)) < 1;
       });
+    },
+    // the whole station on screen? then the key plan has nothing to add
+    allOnScreen() {
+      camera.updateMatrixWorld();
+      return places.every(p0 => [[0, 1], [2, 3]].every(([a, b]) => { const p = spot(p0, p0.r.rect[a], p0.r.rect[b], p0.r.z ?? 0).project(camera); return Math.abs(p.x) < 1 && Math.abs(p.y) < 1; }));
     },
     contentNear() {
       camera.updateMatrixWorld(); let best = null;

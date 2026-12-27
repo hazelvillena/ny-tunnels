@@ -22,8 +22,9 @@ The map (`#map`) shows borough names, full-colour lines and every station: a red
 
 - **Find a station** (`/`): type a name, a street or a line ("42 st", "union sq", "fulton 4"). `data/find.js`.
 - **Next stop**: signs at the ends of the tracks name the station they run to. Press one and the camera travels there over the city's tracks while the next drawing is made; the page never reloads, and Back works. Neighbours and headings come from the routes' own tracks (`data/lines.js`).
-- **The lift** (left): every level at its true height, with its lines. Press one, or Page Up and Page Down, to open the ground there and frame it. The red handle cuts at any height. Walking, the lift takes you to that level; in Section it looks at that depth. On a phone it folds to three buttons.
-- **The key plan** (bottom right): the station small, where you are looking, and a click to go there. In Section it carries the cut line: drag it, hold ◂ ▸ or press `[` `]`, and the cut slides through the station.
+- **The lift** (left): every level at its true height, with its lines. Press one, or Page Up and Page Down, to open the ground there and frame it. The red handle cuts at any height. Walking, the lift takes you to that level; in Section it looks at that depth. On a phone it folds to three buttons at the thumb: up, the level (press for the list), down.
+- **The station panel**: press the station's name for its next trains (live), next stops and exits, each one press away. An exit flies you to it and flags it. Exits come from the MTA's entrance records, named by street where the layout has streets (`data/exits.js`). On the map it says what the city drawing holds.
+- **The key plan** (bottom right, once part of the station is off screen): the station small, where you are looking, and a click to go there. In Section it carries the cut line: drag it, hold ◂ ▸ or press `[` `]`, and the cut slides through the station.
 - **Near me**: asks for your position only when pressed. It shows you on the map, the drawing and the key plan with a ring for how sure the phone is, and opens the station you are at. The position never leaves the page and is not stored.
 
 Long moves fly like a map (van Wijk and Nuij's zoom-pan path, as in d3.interpolateZoom): out a little, across, then in, so you never lose your place. The land veil fades as you sink toward the complex.
@@ -51,7 +52,7 @@ Click a person (in any view, walking too) for their card: the station's riders o
 
 Trains and Sources open as a large modal over the drawing (a native dialog: Esc, a click outside or × closes it), so you never lose your place.
 
-Lift and key plan in every drawing. Title block in Axon and Plan. Labels never sit under a panel. On phones the drawing bar moves to the bottom and side panels hide.
+The lift is in every drawing; the key plan shows when it adds something. Labels never sit under a panel.
 
 ## Walking
 
@@ -80,11 +81,17 @@ Hover shows a tooltip and re-inks the part under the pointer in red, so you know
 
 ## Screen layout
 
-Controls keep to fixed places and never overlap: sheets top left, view bar top centre, layers top right with their stack (emotes, ride, legend) docked left of the nav buttons, lift left. `node web/tools/layout.mjs` checks every drawing, with the layer off and on, at desktop, laptop, two narrow windows, tablet and phone.
+The drawing is the page; controls keep to the edges and to fixed places, and only what you need now is on screen.
+
+- **Desktop**: search and the station's name top left, the four drawings top centre, City map, Ride and More top right. More holds the library, sources, How we know, labels, the tour and keys. The lift is left, zoom and turn right, scale and north bottom right.
+- **Phone**: search and More on top; the station's name (its panel is a sheet you flick away) and the four drawings at the bottom; levels at one thumb, turn and fit at the other. Controls step aside while the drawing moves under a finger. Everything a desktop has is here except the key list.
+- **Quiet by default**: a hint shows for seven seconds after you change drawing, then goes. A station with more than six next-stop signs, seen whole, shows only its stations' names; pick a level or a platform, or zoom in, for its signs.
+
+`node web/tools/layout.mjs` checks every drawing, with the layer off and on, at desktop, laptop, two narrow windows, tablet and phone: nothing overlaps, and on a phone every control is at least 40 px tall.
 
 ## Turning and zooming
 
-Buttons on the right: zoom in, zoom out, turn left, turn right, fit. Axon, Plan and Walk turn in 90° steps; right-drag, or two fingers, turn freely. Section can't turn because it looks square-on at the cut; the turn buttons grey out and say so, and you change the view by picking another cut line.
+Buttons on the right: zoom in, zoom out, turn left, turn right, fit. Axon, Plan and Walk turn in 90° steps; right-drag, or two fingers, turn freely. Section can't turn because it looks square-on at the cut, so its turn buttons go; you change the view by picking another cut line. A phone has no zoom buttons: pinch, or double-tap a part.
 
 ## Controls
 

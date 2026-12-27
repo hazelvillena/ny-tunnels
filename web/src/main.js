@@ -14,6 +14,8 @@ import { createProvenance } from './ui/provenance.js';
 import { createStationUI } from './ui/station.js';
 import { createPin } from './ui/pins.js';
 import { createLift } from './ui/lift.js';
+import { createPlace } from './ui/place.js';
+import { createChrome } from './ui/chrome.js';
 import { createKeyplan } from './ui/keyplan.js';
 import { createSearch } from './ui/search.js';
 import { createNear } from './ui/near.js';
@@ -91,14 +93,14 @@ const draw = c => createComplex(`./data/complexes/${c.file}`, { hub: !PLATE && c
 function mount(c, next) {
   const old = fx; here = c; fx = next;
   old?.dispose(); if (stationPin) { scene.remove(stationPin.obj); stationPin.card.remove(); }
-  document.querySelector('[data-mode=station]').textContent = c.short;
+  document.querySelectorAll('[data-mode=station]').forEach(b => { b.textContent = c.short; });
   stationPin = createStationPin(); fx.near = near.spot && [near.spot.x, near.spot.y];
-  ui.bind(fx); lift.bind(fx); keyplan.bind(fx); hubBar(c);
+  ui.bind(fx); lift.bind(fx); keyplan.bind(fx); place.bind(fx); hubBar(c);
   if (window.__nyt) window.__nyt.fx = fx;
 }
 // the lines of a transfer complex, as one row of bullets: press one to change to it
 function hubBar(c) {
-  const all = mates(c), el = $('hub'); el.hidden = all.length < 2;
+  const all = mates(c), el = $('hub'); el.hidden = all.length < 2; document.body.classList.toggle('hubbed', all.length > 1);
   el.replaceChildren(...all.map(x => {
     const s = data.stations.find(y => y.id === x.anchor_stop), b = document.createElement('button'); b.type = 'button';
     b.setAttribute('aria-pressed', String(x === c)); b.title = x === c ? `${x.short}: you are here` : `Change to ${x.short}`;
@@ -185,11 +187,6 @@ function exagFor(sp) {
   return 1 + 14 * e * e * (3 - 2 * e);
 }
 
-function titleBlock(name, sub, kv) {
-  $('title').innerHTML = `<div class="name">${esc(name)}<small>${esc(sub)}</small></div>` +
-    kv.map(([k, v]) => `<div><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span></div>`).join('');
-}
-
 // ---------- modes ----------
 let mode = 'map';
 function flyTo(target, dir, sp, ms = 1600) {
@@ -200,38 +197,29 @@ function flyTo(target, dir, sp, ms = 1600) {
 const CITY_TARGET = new THREE.Vector3(12000, 0, -1000); // centres the five boroughs on screen
 const CITY_SPAN = () => 100000 * (innerWidth < innerHeight ? 1.5 : 1);
 
+// how the drawn platforms' depths are known, from each stop's depth source ("documented, from MTA records; the rest estimated")
+function depthsOf(spec) {
+  const byId = new Map(data.stations.map(s => [s.id, s]));
+  const known = [...new Set(Object.values(spec.stops || {}).map(st => byId.get(st.stop)).filter(Boolean).map(depthOf).filter(d => d.cls !== 'estimated').map(d => d.word))];
+  return known.length ? `${known.join(', ')}; the rest estimated` : 'Estimated';
+}
 function go(m, route, at = null) {
   if (m === 'network') { net.open(); return; }
   if (m === 'trains') { library.open(); return; }
   if (m === 'sources') { sources.open(); return; }
   mode = m;
   document.body.className = document.body.className.replace(/mode-\w+/, '') + ' mode-' + m;
-  // how the drawn platforms' depths are known, from each stop's depth source ("documented, from MTA records; the rest estimated")
-function depthsOf(spec) {
-  const byId = new Map(data.stations.map(s => [s.id, s]));
-  const known = [...new Set(Object.values(spec.stops || {}).map(st => byId.get(st.stop)).filter(Boolean).map(depthOf).filter(d => d.cls !== 'estimated').map(d => d.word))];
-  return known.length ? `${known.join(', ')}; the rest estimated` : 'Estimated';
-}
-document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
   layer.count();
-  $('hud').hidden = m !== 'station'; $('cut').hidden = m !== 'station'; syncNav(); $('emotes').hidden = m !== 'station' || fx.view !== 'walk'; $('ridebox').hidden = m !== 'ride';
+  $('hud').hidden = m === 'ride'; $('where').hidden = m !== 'station'; $('where-city').hidden = m !== 'map'; $('hub').hidden = m !== 'station' || mates(here).length < 2; $('cut').hidden = m !== 'station'; syncNav(); $('emotes').hidden = m !== 'station' || fx.view !== 'walk'; $('ridebox').hidden = m !== 'ride';
   if (m !== 'ride') ride.stop();
-  cards.hide();
+  cards.hide(); place.close(); chrome.closeMenu();
   if (m !== 'station') { fx.clearClip(); ui.close(); delete document.body.dataset.view; }
   if (m === 'map') {
     flyTo(at?.target || CITY_TARGET, at ? rig.dir() : CITY_DIR, at?.span || CITY_SPAN(), 1800);
-    titleBlock('New York, underground', `${city.stats.routes} routes, ${city.stats.stations} stations, at estimated depth`, [
-      ['Drawn in detail', `${placesOf(registry.complexes).length} complexes, ${Object.keys(MAPPED).length} stations`],
-      ['Depth', `${city.stats.doc} documented, the rest estimated`],
-      ['Track and stations', 'MTA GTFS, MTA Stations'],
-      ['Drawn', registry.complexes.map(c => c.built).filter(Boolean).sort((a, b) => Date.parse(b) - Date.parse(a))[0] || ''],
-    ]);
-    $('hint').textContent = document.body.classList.contains('touch') ? 'Pinch to zoom · tap a station' : 'Drag to move · scroll to zoom · press a station; the red ones are drawn inside';
+    $('hint').textContent = document.body.classList.contains('touch') ? 'Pinch to zoom · tap a station' : 'Drag to move · scroll to zoom · press a station; the red ones are drawn inside'; chrome.hint();
   } else if (m === 'station') {
     fx.setView('axon'); ui.showView('axon'); 
-    titleBlock(fx.spec.name, fx.spec.blurb || '', [
-      ['Entrances', `${fx.spec.entrances.length} from MTA data`], ['Depths', depthsOf(fx.spec)],
-    ]);
     // the hint is the current view's (ui.showView)
   } else if (m === 'ride') {
     ride.start(route ?? ride.route?.id ?? data.routes[0].id);
@@ -340,9 +328,13 @@ function stepBubbles() {
 $('e-yell').addEventListener('click', () => fx.yell());
 $('e-toss').addEventListener('click', () => fx.toss());
 $('e-check').addEventListener('click', () => fx.shoulderCheck());
+const place = createPlace($('place'), { data, colorFor, neighbours: id => lines.neighbours(id), onNext: visit, onOpenPanel: () => { ui.close(); cards.hide(); chrome.closeMenu(); }, onView: v => ui.showView(v),
+  city: () => ({ facts: [['Routes', String(city.stats.routes)], ['Stations', String(city.stats.stations)], ['Drawn inside', `${placesOf(registry.complexes).length} places, ${Object.keys(MAPPED).length} stations`], ['Depths', `${city.stats.doc} documented, the rest estimated`], ['Track and stations', 'MTA GTFS, MTA Stations']] }),
+  station: () => [['Entrances', `${fx.spec.entrances.length} from MTA data`], ['Depths', depthsOf(fx.spec)]] });
+const chrome = createChrome({ rig, onTour: () => { if (mode !== 'station') go('station'); ui.onboard(true); } });
 const lift = createLift($('cut'), { onView: v => ui.showView(v) });
 const keyplan = createKeyplan($('maps'), { onSection: () => ui.syncSection() });
-const ui = createStationUI({ onPick: d => layer.mark(d?.cls), refLinks: r => cards.refLinks(r), onView: () => { lift.sync(true); syncNav(); } });
+const ui = createStationUI({ onPick: d => layer.mark(d?.cls), onOpen: () => { place.close(); chrome.closeMenu(); }, refLinks: r => cards.refLinks(r), onView: () => { lift.sync(true); syncNav(); chrome.hint(); } });
 const named = e => { if (e.id) openComplex(e.id); else visit(e.stops[0].id); };
 const search = createSearch($('find-q'), $('find-list'), { index, colorFor, onPick: named, suggest: () => index.filter(e => e.id).sort((a, b) => b.routes.length - a.routes.length).slice(0, 7) });
 const names = createNames(city.exag, { index, onPick: named });
@@ -363,7 +355,8 @@ onKey('v3', () => { if (mode === 'station') { fx.setView('plan'); ui.showView('p
 onKey('v4', () => { if (mode === 'station') { fx.setView('walk'); ui.showView('walk'); } });
 // first visit: a caption under the drawing, gone once you close it or start moving down
 const introDone = () => { localStorage.setItem('nyt-intro', '1'); $('intro').hidden = true; };
-$('intro-x').onclick = introDone; $('cut').addEventListener('click', introDone);
+$('intro-x').onclick = introDone; for (const id of ['cut', 'views', 'where']) $(id).addEventListener('click', introDone);
+rig.cc.addEventListener('control', () => { if (!$('intro').hidden) introDone(); });
 rig.cc.addEventListener('controlstart', () => { if (mode === 'station') fx.stopFollow(); });
 
 // keyboard
@@ -391,7 +384,7 @@ const rotate = sgn => {
   if (canRotate()) rig.rotate90(sgn);
   else if (mode === 'station') bubbleHint('Section looks straight at the cut. Pick another cut line to see it from a new side.');
 };
-function bubbleHint(t) { const h = $('hint'), old = h.dataset.base || h.textContent; h.dataset.base = old; h.textContent = t; h.classList.add('flash'); clearTimeout(bubbleHint.t); bubbleHint.t = setTimeout(() => { h.textContent = old; h.classList.remove('flash'); delete h.dataset.base; }, 3200); }
+function bubbleHint(t) { const h = $('hint'), old = h.dataset.base || h.textContent; h.dataset.base = old; h.textContent = t; h.classList.add('flash'); chrome.hint(); clearTimeout(bubbleHint.t); bubbleHint.t = setTimeout(() => { h.textContent = old; h.classList.remove('flash'); delete h.dataset.base; }, 3200); }
 $('n-in').onclick = () => zoomStep(1.4); $('n-out').onclick = () => zoomStep(1 / 1.4);
 $('lost').onclick = () => { $('lost').hidden = true; fit(); };
 $('n-rl').onclick = () => rotate(-1); $('n-rr').onclick = () => rotate(1); $('n-fit').onclick = fit;
@@ -400,7 +393,7 @@ onKey('rotL', () => rotate(-1));
 onKey('rotR', () => rotate(1));
 $('help-x').addEventListener('click', () => { $('help').hidden = true; });
 
-onKey('back', () => { ui.close(); cards.hide(); $('help').hidden = true; }); // open modals close themselves on Esc
+onKey('back', () => { place.close(); chrome.closeMenu(); ui.close(); cards.hide(); $('help').hidden = true; }); // open modals close themselves on Esc
 
 // ---------- frame loop ----------
 let last = performance.now(), acc = 0, lostAt = 0;
@@ -432,7 +425,7 @@ function frame(now) {
   if (chunk.visible) fx.frame(dt, acc / DT, sp, truth, labelsOn && !document.body.classList.contains('hide-labels'));
   if (mode === 'station') { lift.sync(); keyplan.sync(); }
   names.step(now, sp, camera, !close && mode === 'map' && !rig.flying && labelsOn, ex);
-  if (now - lostAt > 250) { lostAt = now; $('lost').hidden = !(mode === 'station' && chunk.visible && fx.view !== 'walk' && !rig.flying && !fx.anyOnScreen()); }
+  if (now - lostAt > 250) { lostAt = now; $('lost').hidden = !(mode === 'station' && chunk.visible && fx.view !== 'walk' && !rig.flying && !fx.anyOnScreen()); document.body.classList.toggle('whole', mode === 'station' && ['axon', 'plan'].includes(fx.view) && fx.allOnScreen()); }
   if (chunk.visible) { inkLOD(stage.clientHeight / sp, fx.view); updatePeople(camera, stage.clientHeight / sp, renderer.getPixelRatio()); }
   stepBubbles(); ride.step(dt);
   updateHud();

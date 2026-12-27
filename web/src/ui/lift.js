@@ -7,6 +7,8 @@ import { spread } from '../nav/levels.js';
 
 const GAP = matchMedia('(pointer:coarse)').matches ? 40 : 26, R = GAP / 2;
 
+const PHONE = matchMedia('(max-width:700px)'); // there the levels are a plain list
+
 export function createLift(el, { onView }) {
   let fx = null, H = 0, shown;
   el.innerHTML = `<button class="now" aria-expanded="false" aria-label="Pick a level"></button><button class="step" data-step="-1" aria-label="Up a level" title="Up a level (Page Up)">▲</button>
@@ -19,7 +21,7 @@ export function createLift(el, { onView }) {
 
   function draw() {
     const L = fx.levels;
-    H = Math.max(L.length * GAP, Math.min(290, innerHeight - 570));
+    H = Math.max(L.length * GAP, PHONE.matches ? 0 : Math.min(290, innerHeight - 570));
     const ys = spread(L.map(l => at(l.z)), GAP, H - R);
     shaft.style.height = `${H}px`;
     stops.innerHTML = L.map((l, i) => {
@@ -65,5 +67,6 @@ export function createLift(el, { onView }) {
     const was = fx.view; fx.setCut(z); if (fx.view !== was) onView(fx.view); sync(true);
   });
   addEventListener('resize', () => fx && draw());
-  return { bind(next) { fx = next; draw(); }, sync, step };
+  addEventListener('pointerdown', e => { if (!el.contains(e.target)) fold(false); }, true);
+  return { bind(next) { fx = next; fold(false); draw(); }, sync, step };
 }
