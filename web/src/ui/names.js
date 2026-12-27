@@ -12,12 +12,13 @@ export function createNames(parent, { index, onPick }) {
   });
   const p = new THREE.Vector3(); let last = 0;
   return {
-    step(now, sp, camera, on, exag) {
+    step(now, sp, camera, on, exag, peeks) { // a place with a peek open has its name there
       if (!on || sp > FAR) { if (last) for (const o of pool) o.visible = false; last = 0; return; }
       if (now - last < 220) return; last = now;
-      const boxes = [], W = innerWidth, H = innerHeight; let n = 0;
+      const boxes = [...peeks.rects()], W = innerWidth, H = innerHeight; let n = 0;
       for (const [i, e] of order.entries()) {
         if (n >= POOL) break;
+        if (peeks.shows(e.id)) continue;
         const s = at[i]; p.set(s.x, s.z * exag, -s.y).project(camera);
         const x = (p.x + 1) / 2 * W, y = (1 - p.y) / 2 * H; if (x < 0 || x > W || y < 0 || y > H) continue;
         const w = 14 + e.name.length * 6.4, b = [x - 6, y - 10, x + w, y + 10];

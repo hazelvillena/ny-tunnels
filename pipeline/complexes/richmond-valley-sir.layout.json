@@ -1,0 +1,440 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 519 (side); edit by hand only to art-direct",
+ "template": "side",
+ "id": "richmond-valley-sir",
+ "name": "Richmond Valley",
+ "blurb": "SIR · Staten Island line, open cut. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "S13",
+ "bearing_deg": 75.3,
+ "frame_note": "v runs along the track (bearing 75.3). Origin: GTFS stop S13. Feet.",
+ "streets": [],
+ "lines": {
+  "sir": {
+   "name": "SIR",
+   "routes": [
+    "SIR"
+   ],
+   "stop": "S13",
+   "street": "Richmond Valley",
+   "station": "Richmond Valley",
+   "layout": "2 tracks, side platforms",
+   "color": "#08179C",
+   "mrn": "519",
+   "structure": "subway",
+   "tunnel": [
+    0,
+    0
+   ]
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "sir-box",
+   "line": "sir",
+   "rect": [
+    -24.5,
+    -105.0,
+    18.5,
+    167.0
+   ],
+   "floor": -25.51,
+   "ceil": -7.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -224.5,
+    -305.0,
+    218.5,
+    367.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "sir-p0",
+   "name": "SIR platform 1",
+   "line": "sir",
+   "kind": "platform",
+   "rect": [
+    -24.5,
+    -105.0,
+    -16.5,
+    165.0
+   ],
+   "z": -20.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "sir-p1",
+   "name": "SIR platform 2",
+   "line": "sir",
+   "kind": "platform",
+   "rect": [
+    10.0,
+    -103.0,
+    18.5,
+    167.0
+   ],
+   "z": -20.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "sir-fares0",
+   "name": "South fare control",
+   "line": "sir",
+   "kind": "mezzanine",
+   "rect": [
+    -40.5,
+    -105.0,
+    -24.5,
+    -69.0
+   ],
+   "z": -20.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": -25.5,
+     "from": -104.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "sir",
+   "kind": "stair",
+   "rect": [
+    -30.5,
+    -147.0,
+    -24.5,
+    -105.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 0,
+    "z1": -20.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "sir-fares1",
+   "name": "South fare control",
+   "line": "sir",
+   "kind": "mezzanine",
+   "rect": [
+    18.5,
+    -105.0,
+    34.5,
+    -69.0
+   ],
+   "z": -20.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": 19.5,
+     "from": -104.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "sir",
+   "kind": "stair",
+   "rect": [
+    28.0,
+    -147.0,
+    34.0,
+    -105.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 0,
+    "z1": -20.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "sir-faren0",
+   "name": "North fare control",
+   "line": "sir",
+   "kind": "mezzanine",
+   "rect": [
+    -40.5,
+    81.0,
+    -24.5,
+    117.0
+   ],
+   "z": -20.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": -25.5,
+     "from": 82.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "sir",
+   "kind": "stair",
+   "rect": [
+    -33.5,
+    117.0,
+    -27.5,
+    159.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -20.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "sir-faren1",
+   "name": "North fare control",
+   "line": "sir",
+   "kind": "mezzanine",
+   "rect": [
+    18.5,
+    81.0,
+    34.5,
+    117.0
+   ],
+   "z": -20.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": 19.5,
+     "from": 82.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "sir",
+   "kind": "stair",
+   "rect": [
+    18.5,
+    117.0,
+    24.5,
+    159.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -20.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  }
+ ],
+ "tracks": [
+  {
+   "id": "sir-t0",
+   "line": "sir",
+   "axis": "v",
+   "at": -10.0,
+   "range": [
+    -105.0,
+    165.0
+   ],
+   "rail": -23.76,
+   "dir": 1
+  },
+  {
+   "id": "sir-t1",
+   "line": "sir",
+   "axis": "v",
+   "at": 3.5,
+   "range": [
+    -103.0,
+    167.0
+   ],
+   "rail": -23.76,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.5194737,
+    -74.2294915
+   ],
+   [
+    "Stair",
+    40.5196294,
+    -74.2295408
+   ],
+   [
+    "Stair",
+    40.5196676,
+    -74.2286845
+   ],
+   [
+    "Stair",
+    40.5197629,
+    -74.2289145
+   ]
+  ]
+ },
+ "view": {
+  "short": "Richmond Valley"
+ }
+}

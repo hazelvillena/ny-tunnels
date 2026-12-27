@@ -1,0 +1,559 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 272 (side); edit by hand only to art-direct",
+ "template": "side",
+ "id": "36-st-mr",
+ "name": "36 St",
+ "blurb": "M R · Queens Blvd line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "G20",
+ "bearing_deg": 88.7,
+ "frame_note": "v runs along the track (bearing 88.7). Origin: GTFS stop G20. Feet.",
+ "streets": [],
+ "lines": {
+  "mr": {
+   "name": "M R",
+   "routes": [
+    "M",
+    "R"
+   ],
+   "stop": "G20",
+   "street": "36 St",
+   "station": "36 St",
+   "layout": "4 tracks, side platforms",
+   "color": "#EB6800",
+   "mrn": "272",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "mr-box",
+   "line": "mr",
+   "rect": [
+    -39.5,
+    -478.0,
+    36.0,
+    221.5
+   ],
+   "floor": -45.51,
+   "ceil": -27.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -239.5,
+    -678.0,
+    236.0,
+    421.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "mr-p0",
+   "name": "M R platform 1",
+   "line": "mr",
+   "kind": "platform",
+   "rect": [
+    -39.5,
+    -476.5,
+    -27.5,
+    221.5
+   ],
+   "z": -40.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "mr-p1",
+   "name": "M R platform 2",
+   "line": "mr",
+   "kind": "platform",
+   "rect": [
+    24.0,
+    -478.0,
+    36.0,
+    221.5
+   ],
+   "z": -40.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "mr-mz1",
+   "name": "Entrance 1 mezzanine",
+   "line": "mr",
+   "kind": "mezzanine",
+   "rect": [
+    -39.5,
+    -478.0,
+    36.0,
+    -442.0
+   ],
+   "z": -27.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -460.0,
+     "from": -38.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 6 turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mr-mz1-st0",
+   "name": "Stair down to M R platform 1",
+   "line": "mr",
+   "kind": "stair",
+   "rect": [
+    -36.5,
+    -442.0,
+    -30.5,
+    -416.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -27.0,
+    "z1": -40.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "mr-mz1-st1",
+   "name": "Stair down to M R platform 2",
+   "line": "mr",
+   "kind": "stair",
+   "rect": [
+    27.0,
+    -442.0,
+    33.0,
+    -416.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -27.0,
+    "z1": -40.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "mr",
+   "kind": "escalator",
+   "rect": [
+    36.0,
+    -476.0,
+    89.0,
+    -470.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -27.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "mr-mz2",
+   "name": "Entrance 2 mezzanine",
+   "line": "mr",
+   "kind": "mezzanine",
+   "rect": [
+    -39.5,
+    -81.0,
+    36.0,
+    -45.0
+   ],
+   "z": -27.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -63.0,
+     "from": -38.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 6 turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mr-mz2-st0",
+   "name": "Stair down to M R platform 1",
+   "line": "mr",
+   "kind": "stair",
+   "rect": [
+    -36.5,
+    -107.0,
+    -30.5,
+    -81.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -40.0,
+    "z1": -27.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "mr-mz2-st1",
+   "name": "Stair down to M R platform 2",
+   "line": "mr",
+   "kind": "stair",
+   "rect": [
+    27.0,
+    -107.0,
+    33.0,
+    -81.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -40.0,
+    "z1": -27.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "mr",
+   "kind": "escalator",
+   "rect": [
+    -92.5,
+    -63.0,
+    -39.5,
+    -57.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -27.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "mr",
+   "kind": "escalator",
+   "rect": [
+    -92.5,
+    -51.0,
+    -39.5,
+    -45.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -27.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "mr-mz3",
+   "name": "Entrance 3 mezzanine",
+   "line": "mr",
+   "kind": "mezzanine",
+   "rect": [
+    -39.5,
+    185.5,
+    36.0,
+    221.5
+   ],
+   "z": -27.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 203.5,
+     "from": -38.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 6 turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mr-mz3-st0",
+   "name": "Stair down to M R platform 1",
+   "line": "mr",
+   "kind": "stair",
+   "rect": [
+    -36.5,
+    159.5,
+    -30.5,
+    185.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -40.0,
+    "z1": -27.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "mr-mz3-st1",
+   "name": "Stair down to M R platform 2",
+   "line": "mr",
+   "kind": "stair",
+   "rect": [
+    27.0,
+    159.5,
+    33.0,
+    185.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -40.0,
+    "z1": -27.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e4",
+   "name": "Street stair 5",
+   "line": "mr",
+   "kind": "escalator",
+   "rect": [
+    -92.5,
+    215.5,
+    -39.5,
+    221.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -27.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 4
+  }
+ ],
+ "tracks": [
+  {
+   "id": "mr-t0",
+   "line": "mr",
+   "axis": "v",
+   "at": -21.0,
+   "range": [
+    -476.5,
+    221.5
+   ],
+   "rail": -43.76,
+   "dir": 1
+  },
+  {
+   "id": "mr-t1",
+   "line": "mr",
+   "axis": "v",
+   "at": -8.0,
+   "range": [
+    -476.5,
+    221.5
+   ],
+   "rail": -43.76,
+   "dir": 0,
+   "express": [
+    "E",
+    "F"
+   ],
+   "through": true
+  },
+  {
+   "id": "mr-t2",
+   "line": "mr",
+   "axis": "v",
+   "at": 4.5,
+   "range": [
+    -478.0,
+    221.5
+   ],
+   "rail": -43.76,
+   "dir": 0,
+   "express": [
+    "E",
+    "F"
+   ],
+   "through": true
+  },
+  {
+   "id": "mr-t3",
+   "line": "mr",
+   "axis": "v",
+   "at": 17.5,
+   "range": [
+    -478.0,
+    221.5
+   ],
+   "rail": -43.76,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.7518701,
+    -73.9304904
+   ],
+   [
+    "Stair",
+    40.7519304,
+    -73.9270977
+   ],
+   [
+    "Stair",
+    40.752211,
+    -73.9292685
+   ],
+   [
+    "Stair",
+    40.7522442,
+    -73.9287628
+   ],
+   [
+    "Stair",
+    40.7522459,
+    -73.92766
+   ]
+  ]
+ },
+ "view": {
+  "short": "36 St"
+ },
+ "lint": [
+  "entrance 2: the MTA point lies 242 ft from the platforms (a passage, or a misfiled record); not drawn"
+ ]
+}

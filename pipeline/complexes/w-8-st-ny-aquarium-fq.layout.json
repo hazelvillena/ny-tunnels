@@ -1,0 +1,573 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 57 (stacked-side, elevated); edit by hand only to art-direct",
+ "template": "stacked-side, elevated",
+ "id": "w-8-st-ny-aquarium-fq",
+ "name": "W 8 St-NY Aquarium",
+ "blurb": "F Q · Broadway - Brighton line, elevated. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "D42",
+ "bearing_deg": 67.3,
+ "frame_note": "v runs along the track (bearing 67.3). Origin: GTFS stop D42. Feet.",
+ "streets": [],
+ "lines": {
+  "fq": {
+   "name": "F Q",
+   "routes": [
+    "F",
+    "Q"
+   ],
+   "stop": "D42",
+   "street": "W 8 St-NY Aquarium",
+   "station": "W 8 St-NY Aquarium",
+   "layout": "4 tracks, side platforms on two levels, locals over expresses, elevated",
+   "color": "#EB6800",
+   "mrn": "57",
+   "structure": "elevated"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "fq-box",
+   "line": "fq",
+   "rect": [
+    -34.0,
+    -321.0,
+    31.0,
+    324.0
+   ],
+   "floor": 42.49,
+   "ceil": 59.0,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "fq-box1",
+   "line": "fq",
+   "rect": [
+    -34.5,
+    -321.0,
+    31.0,
+    324.0
+   ],
+   "floor": 24.49,
+   "ceil": 41.0,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -234.5,
+    -521.0,
+    231.0,
+    524.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "fq-p0",
+   "name": "F Q platform 1",
+   "line": "fq",
+   "kind": "platform",
+   "rect": [
+    -34.0,
+    -321.0,
+    -15.0,
+    291.5
+   ],
+   "z": 48.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "fq-p1",
+   "name": "F Q platform 2",
+   "line": "fq",
+   "kind": "platform",
+   "rect": [
+    11.0,
+    -288.0,
+    31.0,
+    324.0
+   ],
+   "z": 48.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "fq-p2",
+   "name": "F Q platform 3",
+   "line": "fq",
+   "kind": "platform",
+   "rect": [
+    -34.5,
+    -321.0,
+    -15.0,
+    292.0
+   ],
+   "z": 30.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "fq-p3",
+   "name": "F Q platform 4",
+   "line": "fq",
+   "kind": "platform",
+   "rect": [
+    11.0,
+    -288.0,
+    31.0,
+    324.0
+   ],
+   "z": 30.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "fq-mzs",
+   "name": "South mezzanine",
+   "line": "fq",
+   "kind": "mezzanine",
+   "rect": [
+    -34.5,
+    -269.5,
+    31.0,
+    -233.5
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -251.5,
+     "from": -33.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 4 turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fq-mzs-st0",
+   "name": "Stair up to F Q platform 3",
+   "line": "fq",
+   "kind": "stair",
+   "rect": [
+    -28.0,
+    -233.5,
+    -22.0,
+    -202.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 14.0,
+    "z1": 30.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "fq-mzs-st1",
+   "name": "Stair up to F Q platform 4",
+   "line": "fq",
+   "kind": "stair",
+   "rect": [
+    18.0,
+    -233.5,
+    24.0,
+    -202.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 14.0,
+    "z1": 30.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "fq",
+   "kind": "stair",
+   "rect": [
+    31.0,
+    -269.5,
+    59.0,
+    -263.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "fq",
+   "kind": "stair",
+   "rect": [
+    -62.5,
+    -257.5,
+    -34.5,
+    -251.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "fq-lvs01",
+   "name": "Stair to F Q platform 1",
+   "line": "fq",
+   "kind": "stair",
+   "rect": [
+    -27.5,
+    -198.5,
+    -21.5,
+    -159.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 48.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "fq-lvs11",
+   "name": "Stair to F Q platform 2",
+   "line": "fq",
+   "kind": "stair",
+   "rect": [
+    18.0,
+    -198.5,
+    24.0,
+    -159.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 48.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "fq-mzn",
+   "name": "North mezzanine",
+   "line": "fq",
+   "kind": "mezzanine",
+   "rect": [
+    -34.5,
+    288.0,
+    31.0,
+    324.0
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 306.0,
+     "from": -33.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 4 turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fq-mzn-st0",
+   "name": "Stair up to F Q platform 3",
+   "line": "fq",
+   "kind": "stair",
+   "rect": [
+    -28.0,
+    257.0,
+    -22.0,
+    288.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "fq-mzn-st1",
+   "name": "Stair up to F Q platform 4",
+   "line": "fq",
+   "kind": "stair",
+   "rect": [
+    18.0,
+    257.0,
+    24.0,
+    288.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "fq",
+   "kind": "stair",
+   "rect": [
+    -1.5,
+    324.0,
+    4.5,
+    352.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "fq-lvn00",
+   "name": "Stair to F Q platform 1",
+   "line": "fq",
+   "kind": "stair",
+   "rect": [
+    -27.5,
+    214.0,
+    -21.5,
+    253.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 48.0,
+    "z1": 30.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "fq-lvn10",
+   "name": "Stair to F Q platform 2",
+   "line": "fq",
+   "kind": "stair",
+   "rect": [
+    18.0,
+    214.0,
+    24.0,
+    253.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 48.0,
+    "z1": 30.0
+   },
+   "src": [
+    "est"
+   ]
+  }
+ ],
+ "tracks": [
+  {
+   "id": "fq-t0",
+   "line": "fq",
+   "axis": "v",
+   "at": -8.5,
+   "range": [
+    -321.0,
+    291.5
+   ],
+   "rail": 44.24,
+   "dir": -1
+  },
+  {
+   "id": "fq-t1",
+   "line": "fq",
+   "axis": "v",
+   "at": 4.5,
+   "range": [
+    -288.0,
+    324.0
+   ],
+   "rail": 44.24,
+   "dir": 1
+  },
+  {
+   "id": "fq-t2",
+   "line": "fq",
+   "axis": "v",
+   "at": -8.5,
+   "range": [
+    -321.0,
+    292.0
+   ],
+   "rail": 26.24,
+   "dir": -1
+  },
+  {
+   "id": "fq-t3",
+   "line": "fq",
+   "axis": "v",
+   "at": 4.5,
+   "range": [
+    -288.0,
+    324.0
+   ],
+   "rail": 26.24,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.5757138,
+    -73.976792
+   ],
+   [
+    "Stair",
+    40.5759722,
+    -73.97675
+   ],
+   [
+    "Stair",
+    40.576464,
+    -73.974862
+   ]
+  ]
+ },
+ "view": {
+  "short": "W 8 St-NY Aquarium"
+ }
+}

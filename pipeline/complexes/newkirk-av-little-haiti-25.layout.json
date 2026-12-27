@@ -1,0 +1,370 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 358 (side); edit by hand only to art-direct",
+ "template": "side",
+ "id": "newkirk-av-little-haiti-25",
+ "name": "Newkirk Av-Little Haiti",
+ "blurb": "2 5 · Nostrand line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "246",
+ "bearing_deg": 355.3,
+ "frame_note": "v runs along the track (bearing 355.3). Origin: GTFS stop 246. Feet.",
+ "streets": [],
+ "lines": {
+  "25": {
+   "name": "2 5",
+   "routes": [
+    "2",
+    "5"
+   ],
+   "stop": "246",
+   "street": "Newkirk Av-Little Haiti",
+   "station": "Newkirk Av-Little Haiti",
+   "layout": "2 tracks, side platforms",
+   "color": "#D82233",
+   "mrn": "358",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "25-box",
+   "line": "25",
+   "rect": [
+    -27.0,
+    -256.5,
+    19.0,
+    258.0
+   ],
+   "floor": -30.4,
+   "ceil": -12.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -227.0,
+    -456.5,
+    219.0,
+    458.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "25-p0",
+   "name": "2 5 platform 1",
+   "line": "25",
+   "kind": "platform",
+   "rect": [
+    -27.0,
+    -255.5,
+    -16.0,
+    258.0
+   ],
+   "z": -25.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "25-p1",
+   "name": "2 5 platform 2",
+   "line": "25",
+   "kind": "platform",
+   "rect": [
+    9.0,
+    -256.5,
+    19.0,
+    257.5
+   ],
+   "z": -25.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "25-fares0",
+   "name": "South fare control",
+   "line": "25",
+   "kind": "mezzanine",
+   "rect": [
+    -43.0,
+    -38.0,
+    -27.0,
+    -2.0
+   ],
+   "z": -25.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": -28.0,
+     "from": -37.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 7 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       3
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "25",
+   "kind": "escalator",
+   "rect": [
+    -93.0,
+    -20.0,
+    -43.0,
+    -14.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -25.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "25-fares1",
+   "name": "South fare control",
+   "line": "25",
+   "kind": "mezzanine",
+   "rect": [
+    19.0,
+    -38.0,
+    35.0,
+    -2.0
+   ],
+   "z": -25.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": 20.0,
+     "from": -37.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 7 turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "25",
+   "kind": "escalator",
+   "rect": [
+    35.0,
+    -20.0,
+    85.0,
+    -14.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -25.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "25-faren0",
+   "name": "North fare control",
+   "line": "25",
+   "kind": "mezzanine",
+   "rect": [
+    -43.0,
+    222.0,
+    -27.0,
+    258.0
+   ],
+   "z": -25.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": -28.0,
+     "from": 223.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 7 turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "25",
+   "kind": "escalator",
+   "rect": [
+    -33.0,
+    258.0,
+    -27.0,
+    308.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -25.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  }
+ ],
+ "tracks": [
+  {
+   "id": "25-t0",
+   "line": "25",
+   "axis": "v",
+   "at": -10.0,
+   "range": [
+    -255.5,
+    258.0
+   ],
+   "rail": -28.65,
+   "dir": 1
+  },
+  {
+   "id": "25-t1",
+   "line": "25",
+   "axis": "v",
+   "at": 3.0,
+   "range": [
+    -256.5,
+    257.5
+   ],
+   "rail": -28.65,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.6398937,
+    -73.9486759
+   ],
+   [
+    "Stair",
+    40.6399281,
+    -73.948163
+   ],
+   [
+    "Stair",
+    40.640743,
+    -73.948597
+   ]
+  ]
+ },
+ "view": {
+  "short": "Newkirk Av-Little Haiti"
+ }
+}

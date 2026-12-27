@@ -1,0 +1,316 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 252 (side, elevated); edit by hand only to art-direct",
+ "template": "side, elevated",
+ "id": "avenue-x-f",
+ "name": "Avenue X",
+ "blurb": "F · 6th Av - Culver line, elevated. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "F38",
+ "bearing_deg": 2.5,
+ "frame_note": "v runs along the track (bearing 2.5). Origin: GTFS stop F38. Feet.",
+ "streets": [],
+ "lines": {
+  "f": {
+   "name": "F",
+   "routes": [
+    "F"
+   ],
+   "stop": "F38",
+   "street": "Avenue X",
+   "station": "Avenue X",
+   "layout": "3 tracks, side platforms, elevated",
+   "color": "#EB6800",
+   "mrn": "252",
+   "structure": "elevated"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "f-box",
+   "line": "f",
+   "rect": [
+    -34.5,
+    -349.5,
+    37.0,
+    301.5
+   ],
+   "floor": 24.49,
+   "ceil": 41.0,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -234.5,
+    -549.5,
+    237.0,
+    501.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "f-p0",
+   "name": "F platform 1",
+   "line": "f",
+   "kind": "platform",
+   "rect": [
+    -34.5,
+    -349.5,
+    -17.5,
+    259.5
+   ],
+   "z": 30.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "f-p1",
+   "name": "F platform 2",
+   "line": "f",
+   "kind": "platform",
+   "rect": [
+    21.5,
+    -307.5,
+    37.0,
+    301.5
+   ],
+   "z": 30.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "f-mz",
+   "name": "Mezzanine",
+   "line": "f",
+   "kind": "mezzanine",
+   "rect": [
+    -34.5,
+    265.5,
+    37.0,
+    301.5
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 283.5,
+     "from": -33.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       3
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "f-mz-st0",
+   "name": "Stair up to F platform 1",
+   "line": "f",
+   "kind": "stair",
+   "rect": [
+    -29.0,
+    234.5,
+    -23.0,
+    265.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "f-mz-st1",
+   "name": "Stair up to F platform 2",
+   "line": "f",
+   "kind": "stair",
+   "rect": [
+    26.0,
+    234.5,
+    32.0,
+    265.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "f",
+   "kind": "stair",
+   "rect": [
+    37.0,
+    283.5,
+    65.0,
+    289.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "f",
+   "kind": "stair",
+   "rect": [
+    -23.0,
+    301.5,
+    -17.0,
+    329.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  }
+ ],
+ "tracks": [
+  {
+   "id": "f-t0",
+   "line": "f",
+   "axis": "v",
+   "at": -11.0,
+   "range": [
+    -349.5,
+    259.5
+   ],
+   "rail": 26.24,
+   "dir": 1
+  },
+  {
+   "id": "f-t1",
+   "line": "f",
+   "axis": "v",
+   "at": 2.0,
+   "range": [
+    -349.5,
+    259.5
+   ],
+   "rail": 26.24,
+   "dir": 0,
+   "express": [],
+   "through": true
+  },
+  {
+   "id": "f-t2",
+   "line": "f",
+   "axis": "v",
+   "at": 15.0,
+   "range": [
+    -307.5,
+    301.5
+   ],
+   "rail": 26.24,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.590266,
+    -73.974051
+   ],
+   [
+    "Stair",
+    40.5905319,
+    -73.9742703
+   ]
+  ]
+ },
+ "view": {
+  "short": "Avenue X"
+ }
+}

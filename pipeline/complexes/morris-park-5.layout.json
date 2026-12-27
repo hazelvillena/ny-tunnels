@@ -1,0 +1,282 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 446 (side); edit by hand only to art-direct",
+ "template": "side",
+ "id": "morris-park-5",
+ "name": "Morris Park",
+ "blurb": "5 · Dyre Av line, open cut. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "505",
+ "bearing_deg": 43.1,
+ "frame_note": "v runs along the track (bearing 43.1). Origin: GTFS stop 505. Feet.",
+ "streets": [],
+ "lines": {
+  "5": {
+   "name": "5",
+   "routes": [
+    "5"
+   ],
+   "stop": "505",
+   "street": "Morris Park",
+   "station": "Morris Park",
+   "layout": "4 tracks, side platforms",
+   "color": "#009952",
+   "mrn": "446",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "5-box",
+   "line": "5",
+   "rect": [
+    -41.5,
+    -262.0,
+    40.0,
+    262.0
+   ],
+   "floor": -25.4,
+   "ceil": -7.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -241.5,
+    -462.0,
+    240.0,
+    462.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "5-p0",
+   "name": "5 platform 1",
+   "line": "5",
+   "kind": "platform",
+   "rect": [
+    -41.5,
+    -262.0,
+    -29.5,
+    262.0
+   ],
+   "z": -20,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "5-p1",
+   "name": "5 platform 2",
+   "line": "5",
+   "kind": "platform",
+   "rect": [
+    28.0,
+    -262.0,
+    40.0,
+    262.0
+   ],
+   "z": -20,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "5-house",
+   "name": "Station house",
+   "line": "5",
+   "kind": "mezzanine",
+   "rect": [
+    -41.5,
+    76.5,
+    40.0,
+    112.5
+   ],
+   "z": 0,
+   "ceil": 12.0,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "entrance": 0,
+   "fare": [
+    {
+     "axis": "u",
+     "at": 94.5,
+     "from": -40.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       3
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "5-house-st0",
+   "name": "Stair down to 5 platform 1",
+   "line": "5",
+   "kind": "stair",
+   "rect": [
+    -38.5,
+    34.5,
+    -32.5,
+    76.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -20,
+    "z1": 0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "5-house-st1",
+   "name": "Stair down to 5 platform 2",
+   "line": "5",
+   "kind": "stair",
+   "rect": [
+    31.0,
+    34.5,
+    37.0,
+    76.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -20,
+    "z1": 0
+   },
+   "src": [
+    "est"
+   ]
+  }
+ ],
+ "tracks": [
+  {
+   "id": "5-t0",
+   "line": "5",
+   "axis": "v",
+   "at": -23.5,
+   "range": [
+    -262.0,
+    262.0
+   ],
+   "rail": -23.65,
+   "dir": 1
+  },
+  {
+   "id": "5-t1",
+   "line": "5",
+   "axis": "v",
+   "at": -8.5,
+   "range": [
+    -262.0,
+    262.0
+   ],
+   "rail": -23.65,
+   "dir": 0,
+   "express": [],
+   "through": true
+  },
+  {
+   "id": "5-t2",
+   "line": "5",
+   "axis": "v",
+   "at": 7.0,
+   "range": [
+    -262.0,
+    262.0
+   ],
+   "rail": -23.65,
+   "dir": 0,
+   "express": [],
+   "through": true
+  },
+  {
+   "id": "5-t3",
+   "line": "5",
+   "axis": "v",
+   "at": 22.0,
+   "range": [
+    -262.0,
+    262.0
+   ],
+   "rail": -23.65,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Station House",
+    40.854544,
+    -73.860248
+   ]
+  ]
+ },
+ "view": {
+  "short": "Morris Park"
+ }
+}

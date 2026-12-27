@@ -1,0 +1,333 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 506 (side, elevated); edit by hand only to art-direct",
+ "template": "side, elevated",
+ "id": "old-town-sir",
+ "name": "Old Town",
+ "blurb": "SIR · Staten Island line, embankment. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "S26",
+ "bearing_deg": 21.5,
+ "frame_note": "v runs along the track (bearing 21.5). Origin: GTFS stop S26. Feet.",
+ "streets": [],
+ "lines": {
+  "sir": {
+   "name": "SIR",
+   "routes": [
+    "SIR"
+   ],
+   "stop": "S26",
+   "street": "Old Town",
+   "station": "Old Town",
+   "layout": "2 tracks, side platforms, elevated",
+   "color": "#08179C",
+   "mrn": "506",
+   "structure": "elevated",
+   "tunnel": [
+    0,
+    0
+   ]
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "sir-box",
+   "line": "sir",
+   "rect": [
+    -29.0,
+    -191.0,
+    32.0,
+    201.0
+   ],
+   "floor": 6.49,
+   "ceil": 23.0,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -229.0,
+    -391.0,
+    232.0,
+    401.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "sir-p0",
+   "name": "SIR platform 1",
+   "line": "sir",
+   "kind": "platform",
+   "rect": [
+    -29.0,
+    -191.0,
+    -17.0,
+    191.5
+   ],
+   "z": 12.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "sir-p1",
+   "name": "SIR platform 2",
+   "line": "sir",
+   "kind": "platform",
+   "rect": [
+    9.0,
+    -161.5,
+    32.0,
+    201.0
+   ],
+   "z": 12.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "sir-fare0",
+   "name": "Fare control",
+   "line": "sir",
+   "kind": "mezzanine",
+   "rect": [
+    -45.0,
+    -188.5,
+    -29.0,
+    -152.5
+   ],
+   "z": 12.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": -30.0,
+     "from": -187.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "sir",
+   "kind": "stair",
+   "rect": [
+    -70.0,
+    -170.5,
+    -45.0,
+    -164.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 12.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "sir-fare1",
+   "name": "Fare control",
+   "line": "sir",
+   "kind": "mezzanine",
+   "rect": [
+    32.0,
+    -188.5,
+    48.0,
+    -152.5
+   ],
+   "z": 12.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": 33.0,
+     "from": -187.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "sir",
+   "kind": "stair",
+   "rect": [
+    32.0,
+    -152.5,
+    38.0,
+    -127.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 12.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "sir",
+   "kind": "stair",
+   "rect": [
+    39.0,
+    -152.5,
+    45.0,
+    -127.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 12.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  }
+ ],
+ "tracks": [
+  {
+   "id": "sir-t0",
+   "line": "sir",
+   "axis": "v",
+   "at": -10.5,
+   "range": [
+    -191.0,
+    191.5
+   ],
+   "rail": 8.24,
+   "dir": 1
+  },
+  {
+   "id": "sir-t1",
+   "line": "sir",
+   "axis": "v",
+   "at": 2.5,
+   "range": [
+    -161.5,
+    201.0
+   ],
+   "rail": 8.24,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.5960874,
+    -74.0875644
+   ],
+   [
+    "Stair",
+    40.5961168,
+    -74.087835
+   ],
+   [
+    "Stair",
+    40.5963353,
+    -74.0874145
+   ]
+  ]
+ },
+ "view": {
+  "short": "Old Town"
+ }
+}

@@ -1,0 +1,451 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 212 (express); edit by hand only to art-direct",
+ "template": "express",
+ "id": "kingsbridge-rd-bd",
+ "name": "Kingsbridge Rd",
+ "blurb": "B D · Concourse line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "D04",
+ "bearing_deg": 30.3,
+ "frame_note": "v runs along the track (bearing 30.3). Origin: GTFS stop D04. Feet.",
+ "streets": [],
+ "lines": {
+  "bd": {
+   "name": "B D",
+   "routes": [
+    "B",
+    "D"
+   ],
+   "stop": "D04",
+   "street": "Kingsbridge Rd",
+   "station": "Kingsbridge Rd",
+   "layout": "3 tracks, two island platforms",
+   "color": "#EB6800",
+   "mrn": "212",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "bd-box",
+   "line": "bd",
+   "rect": [
+    -90.5,
+    -275.0,
+    -12.0,
+    368.5
+   ],
+   "floor": -45.51,
+   "ceil": -27.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -290.5,
+    -475.0,
+    188.0,
+    568.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "bd-p0",
+   "name": "B D platform 1",
+   "line": "bd",
+   "kind": "platform",
+   "rect": [
+    -77.5,
+    -274.5,
+    -58.0,
+    368.5
+   ],
+   "z": -40.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "bd-p1",
+   "name": "B D platform 2",
+   "line": "bd",
+   "kind": "platform",
+   "rect": [
+    -44.5,
+    -275.0,
+    -25.0,
+    368.5
+   ],
+   "z": -40.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "bd-mzs",
+   "name": "South mezzanine",
+   "line": "bd",
+   "kind": "mezzanine",
+   "rect": [
+    -90.5,
+    -275.0,
+    -12.0,
+    -239.0
+   ],
+   "z": -27.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -257.0,
+     "from": -89.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 5 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       3
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bd-mzs-st0",
+   "name": "Stair down to B D platform 1",
+   "line": "bd",
+   "kind": "stair",
+   "rect": [
+    -71.0,
+    -239.0,
+    -65.0,
+    -213.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -27.0,
+    "z1": -40.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "bd-mzs-st1",
+   "name": "Stair down to B D platform 2",
+   "line": "bd",
+   "kind": "stair",
+   "rect": [
+    -38.0,
+    -239.0,
+    -32.0,
+    -213.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -27.0,
+    "z1": -40.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "bd",
+   "kind": "escalator",
+   "rect": [
+    -12.0,
+    -275.0,
+    41.0,
+    -269.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -27.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "bd",
+   "kind": "escalator",
+   "rect": [
+    -143.5,
+    -275.0,
+    -90.5,
+    -269.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -27.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "bd-mzn",
+   "name": "North mezzanine",
+   "line": "bd",
+   "kind": "mezzanine",
+   "rect": [
+    -90.5,
+    332.5,
+    -12.0,
+    368.5
+   ],
+   "z": -27.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 350.5,
+     "from": -89.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 5 turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bd-mzn-st0",
+   "name": "Stair down to B D platform 1",
+   "line": "bd",
+   "kind": "stair",
+   "rect": [
+    -71.0,
+    306.5,
+    -65.0,
+    332.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -40.0,
+    "z1": -27.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "bd-mzn-st1",
+   "name": "Stair down to B D platform 2",
+   "line": "bd",
+   "kind": "stair",
+   "rect": [
+    -38.0,
+    306.5,
+    -32.0,
+    332.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -40.0,
+    "z1": -27.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "bd",
+   "kind": "escalator",
+   "rect": [
+    -12.0,
+    350.5,
+    41.0,
+    356.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -27.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "bd",
+   "kind": "escalator",
+   "rect": [
+    -143.5,
+    362.5,
+    -90.5,
+    368.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -27.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  }
+ ],
+ "tracks": [
+  {
+   "id": "bd-t0",
+   "line": "bd",
+   "axis": "v",
+   "at": -84.0,
+   "range": [
+    -274.5,
+    368.5
+   ],
+   "rail": -43.76,
+   "dir": -1
+  },
+  {
+   "id": "bd-t1",
+   "line": "bd",
+   "axis": "v",
+   "at": -51.0,
+   "range": [
+    -274.5,
+    368.5
+   ],
+   "rail": -43.76,
+   "dir": -1
+  },
+  {
+   "id": "bd-t2",
+   "line": "bd",
+   "axis": "v",
+   "at": -18.5,
+   "range": [
+    -275.0,
+    368.5
+   ],
+   "rail": -43.76,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.866127,
+    -73.893982
+   ],
+   [
+    "Stair",
+    40.866369,
+    -73.894521
+   ],
+   [
+    "Stair",
+    40.867688,
+    -73.892739
+   ],
+   [
+    "Stair",
+    40.868114,
+    -73.893195
+   ]
+  ]
+ },
+ "view": {
+  "short": "Kingsbridge Rd"
+ }
+}

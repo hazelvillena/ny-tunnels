@@ -1,0 +1,316 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 364 (side, elevated); edit by hand only to art-direct",
+ "template": "side, elevated",
+ "id": "zerega-av-6",
+ "name": "Zerega Av",
+ "blurb": "6 · Pelham line, elevated. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "606",
+ "bearing_deg": 42.3,
+ "frame_note": "v runs along the track (bearing 42.3). Origin: GTFS stop 606. Feet.",
+ "streets": [],
+ "lines": {
+  "6": {
+   "name": "6",
+   "routes": [
+    "6"
+   ],
+   "stop": "606",
+   "street": "Zerega Av",
+   "station": "Zerega Av",
+   "layout": "3 tracks, side platforms, elevated",
+   "color": "#009952",
+   "mrn": "364",
+   "structure": "elevated"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "6-box",
+   "line": "6",
+   "rect": [
+    -33.0,
+    -284.0,
+    29.0,
+    275.5
+   ],
+   "floor": 24.6,
+   "ceil": 41.0,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -233.0,
+    -484.0,
+    229.0,
+    475.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "6-p0",
+   "name": "6 platform 1",
+   "line": "6",
+   "kind": "platform",
+   "rect": [
+    -33.0,
+    -249.5,
+    -20.0,
+    275.5
+   ],
+   "z": 30.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "6-p1",
+   "name": "6 platform 2",
+   "line": "6",
+   "kind": "platform",
+   "rect": [
+    18.0,
+    -284.0,
+    29.0,
+    239.0
+   ],
+   "z": 30.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "6-mz",
+   "name": "Mezzanine",
+   "line": "6",
+   "kind": "mezzanine",
+   "rect": [
+    -33.0,
+    130.5,
+    29.0,
+    166.5
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 148.5,
+     "from": -32.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 4 turnstiles at this station; drawn 4 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       4
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "6-mz-st0",
+   "name": "Stair up to 6 platform 1",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    -29.5,
+    99.5,
+    -23.5,
+    130.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "6-mz-st1",
+   "name": "Stair up to 6 platform 2",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    20.5,
+    99.5,
+    26.5,
+    130.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    29.0,
+    148.5,
+    57.0,
+    154.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    -61.0,
+    160.5,
+    -33.0,
+    166.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  }
+ ],
+ "tracks": [
+  {
+   "id": "6-t0",
+   "line": "6",
+   "axis": "v",
+   "at": -14.0,
+   "range": [
+    -249.5,
+    275.5
+   ],
+   "rail": 26.35,
+   "dir": 1
+  },
+  {
+   "id": "6-t1",
+   "line": "6",
+   "axis": "v",
+   "at": -1.0,
+   "range": [
+    -249.5,
+    275.5
+   ],
+   "rail": 26.35,
+   "dir": 0,
+   "express": [],
+   "through": true
+  },
+  {
+   "id": "6-t2",
+   "line": "6",
+   "axis": "v",
+   "at": 12.0,
+   "range": [
+    -284.0,
+    239.0
+   ],
+   "rail": 26.35,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.8366399,
+    -73.8467133
+   ],
+   [
+    "Stair",
+    40.836954,
+    -73.846653
+   ]
+  ]
+ },
+ "view": {
+  "short": "Zerega Av"
+ }
+}

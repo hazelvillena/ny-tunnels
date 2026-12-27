@@ -1,0 +1,424 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 424 (side, elevated); edit by hand only to art-direct",
+ "template": "side, elevated",
+ "id": "pelham-pkwy-25",
+ "name": "Pelham Pkwy",
+ "blurb": "2 5 · Lenox - White Plains Rd line, elevated. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "211",
+ "bearing_deg": 1.4,
+ "frame_note": "v runs along the track (bearing 1.4). Origin: GTFS stop 211. Feet.",
+ "streets": [],
+ "lines": {
+  "25": {
+   "name": "2 5",
+   "routes": [
+    "2",
+    "5"
+   ],
+   "stop": "211",
+   "street": "Pelham Pkwy",
+   "station": "Pelham Pkwy",
+   "layout": "3 tracks, side platforms, elevated",
+   "color": "#D82233",
+   "mrn": "424",
+   "structure": "elevated"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "25-box",
+   "line": "25",
+   "rect": [
+    -34.5,
+    -240.0,
+    31.0,
+    275.0
+   ],
+   "floor": 24.6,
+   "ceil": 41.0,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -234.5,
+    -440.0,
+    231.0,
+    475.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "25-p0",
+   "name": "2 5 platform 1",
+   "line": "25",
+   "kind": "platform",
+   "rect": [
+    -34.5,
+    -240.0,
+    -19.5,
+    274.5
+   ],
+   "z": 30.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "25-p1",
+   "name": "2 5 platform 2",
+   "line": "25",
+   "kind": "platform",
+   "rect": [
+    18.0,
+    -239.5,
+    31.0,
+    275.0
+   ],
+   "z": 30.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "25-mzs",
+   "name": "South mezzanine",
+   "line": "25",
+   "kind": "mezzanine",
+   "rect": [
+    -34.5,
+    -240.0,
+    31.0,
+    -204.0
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -222.0,
+     "from": -33.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "25-mzs-st0",
+   "name": "Stair up to 2 5 platform 1",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    -30.0,
+    -204.0,
+    -24.0,
+    -173.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 14.0,
+    "z1": 30.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "25-mzs-st1",
+   "name": "Stair up to 2 5 platform 2",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    21.5,
+    -204.0,
+    27.5,
+    -173.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 14.0,
+    "z1": 30.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    -32.0,
+    -268.0,
+    -26.0,
+    -240.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "25-mzn",
+   "name": "North mezzanine",
+   "line": "25",
+   "kind": "mezzanine",
+   "rect": [
+    -34.5,
+    239.0,
+    31.0,
+    275.0
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 257.0,
+     "from": -33.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 1 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       1
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "25-mzn-st0",
+   "name": "Stair up to 2 5 platform 1",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    -30.0,
+    208.0,
+    -24.0,
+    239.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "25-mzn-st1",
+   "name": "Stair up to 2 5 platform 2",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    21.5,
+    208.0,
+    27.5,
+    239.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    31.0,
+    269.0,
+    59.0,
+    275.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    -62.5,
+    269.0,
+    -34.5,
+    275.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  }
+ ],
+ "tracks": [
+  {
+   "id": "25-t0",
+   "line": "25",
+   "axis": "v",
+   "at": -13.5,
+   "range": [
+    -240.0,
+    274.5
+   ],
+   "rail": 26.35,
+   "dir": 1
+  },
+  {
+   "id": "25-t1",
+   "line": "25",
+   "axis": "v",
+   "at": -1.0,
+   "range": [
+    -240.0,
+    274.5
+   ],
+   "rail": 26.35,
+   "dir": 0,
+   "express": [],
+   "through": true
+  },
+  {
+   "id": "25-t2",
+   "line": "25",
+   "axis": "v",
+   "at": 12.0,
+   "range": [
+    -239.5,
+    275.0
+   ],
+   "rail": 26.35,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.8564295,
+    -73.8677451
+   ],
+   [
+    "Stair",
+    40.8580412,
+    -73.8674743
+   ],
+   [
+    "Stair",
+    40.8580461,
+    -73.867718
+   ]
+  ]
+ },
+ "view": {
+  "short": "Pelham Pkwy"
+ }
+}

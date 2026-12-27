@@ -1,0 +1,199 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 137 (island); edit by hand only to art-direct",
+ "template": "island",
+ "id": "east-105-st-l",
+ "name": "East 105 St",
+ "blurb": "L · Canarsie line, at grade. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "L28",
+ "bearing_deg": 24.6,
+ "frame_note": "v runs along the track (bearing 24.6). Origin: GTFS stop L28. Feet.",
+ "streets": [],
+ "lines": {
+  "l": {
+   "name": "L",
+   "routes": [
+    "L"
+   ],
+   "stop": "L28",
+   "street": "East 105 St",
+   "station": "East 105 St",
+   "layout": "2 tracks, island platform",
+   "color": "#7C858C",
+   "mrn": "137",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "l-box",
+   "line": "l",
+   "rect": [
+    -18.5,
+    -281.0,
+    16.0,
+    324.0
+   ],
+   "floor": -5.51,
+   "ceil": 12.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -218.5,
+    -481.0,
+    216.0,
+    524.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "l-p0",
+   "name": "L platform",
+   "line": "l",
+   "kind": "platform",
+   "rect": [
+    -5.5,
+    -281.0,
+    3.0,
+    324.0
+   ],
+   "z": 0.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "l-fare",
+   "name": "Fare control",
+   "line": "l",
+   "kind": "mezzanine",
+   "rect": [
+    -5.5,
+    324.0,
+    3.0,
+    360.0
+   ],
+   "z": 0.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "entrance": 1,
+   "fare": [
+    {
+     "axis": "u",
+     "at": 342.0,
+     "from": -4.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 4 turnstiles at this station; drawn 1 here (as many as the drawn room holds; split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       1
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "tracks": [
+  {
+   "id": "l-t0",
+   "line": "l",
+   "axis": "v",
+   "at": -12.0,
+   "range": [
+    -281.0,
+    324.0
+   ],
+   "rail": -3.76,
+   "dir": -1
+  },
+  {
+   "id": "l-t1",
+   "line": "l",
+   "axis": "v",
+   "at": 9.5,
+   "range": [
+    -281.0,
+    324.0
+   ],
+   "rail": -3.76,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.6513481,
+    -73.8988596
+   ],
+   [
+    "Stair",
+    40.651462,
+    -73.899191
+   ]
+  ]
+ },
+ "view": {
+  "short": "East 105 St"
+ }
+}

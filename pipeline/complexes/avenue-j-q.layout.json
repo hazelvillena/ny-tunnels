@@ -1,0 +1,301 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 49 (side); edit by hand only to art-direct",
+ "template": "side",
+ "id": "avenue-j-q",
+ "name": "Avenue J",
+ "blurb": "Q · Broadway - Brighton line, open cut. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "D33",
+ "bearing_deg": 350.0,
+ "frame_note": "v runs along the track (bearing 350.0). Origin: GTFS stop D33. Feet.",
+ "streets": [],
+ "lines": {
+  "q": {
+   "name": "Q",
+   "routes": [
+    "Q"
+   ],
+   "stop": "D33",
+   "street": "Avenue J",
+   "station": "Avenue J",
+   "layout": "4 tracks, side platforms",
+   "color": "#F6BC26",
+   "mrn": "49",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "q-box",
+   "line": "q",
+   "rect": [
+    -36.0,
+    -313.0,
+    31.5,
+    303.0
+   ],
+   "floor": -25.51,
+   "ceil": -7.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -236.0,
+    -513.0,
+    231.5,
+    503.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "q-p0",
+   "name": "Q platform 1",
+   "line": "q",
+   "kind": "platform",
+   "rect": [
+    -36.0,
+    -301.5,
+    -27.0,
+    303.0
+   ],
+   "z": -20.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "q-p1",
+   "name": "Q platform 2",
+   "line": "q",
+   "kind": "platform",
+   "rect": [
+    25.5,
+    -313.0,
+    31.5,
+    287.0
+   ],
+   "z": -20.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "q-house",
+   "name": "Station house",
+   "line": "q",
+   "kind": "mezzanine",
+   "rect": [
+    -55.0,
+    57.5,
+    93.5,
+    93.5
+   ],
+   "z": 0,
+   "ceil": 12.0,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "entrance": 1,
+   "fare": [
+    {
+     "axis": "u",
+     "at": 75.5,
+     "from": -54.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 11 turnstiles at this station; drawn 11 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       11
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "q-house-st0",
+   "name": "Stair down to Q platform 1",
+   "line": "q",
+   "kind": "stair",
+   "rect": [
+    -34.5,
+    15.5,
+    -28.5,
+    57.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -20.0,
+    "z1": 0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "q-house-st1",
+   "name": "Stair down to Q platform 2",
+   "line": "q",
+   "kind": "stair",
+   "rect": [
+    25.5,
+    15.5,
+    31.5,
+    57.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -20.0,
+    "z1": 0
+   },
+   "src": [
+    "est"
+   ]
+  }
+ ],
+ "tracks": [
+  {
+   "id": "q-t0",
+   "line": "q",
+   "axis": "v",
+   "at": -20.5,
+   "range": [
+    -301.5,
+    303.0
+   ],
+   "rail": -23.76,
+   "dir": 1
+  },
+  {
+   "id": "q-t1",
+   "line": "q",
+   "axis": "v",
+   "at": -7.5,
+   "range": [
+    -301.5,
+    303.0
+   ],
+   "rail": -23.76,
+   "dir": 0,
+   "express": [
+    "B"
+   ],
+   "through": true
+  },
+  {
+   "id": "q-t2",
+   "line": "q",
+   "axis": "v",
+   "at": 6.0,
+   "range": [
+    -313.0,
+    287.0
+   ],
+   "rail": -23.76,
+   "dir": 0,
+   "express": [
+    "B"
+   ],
+   "through": true
+  },
+  {
+   "id": "q-t3",
+   "line": "q",
+   "axis": "v",
+   "at": 19.0,
+   "range": [
+    -313.0,
+    287.0
+   ],
+   "rail": -23.76,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Station House",
+    40.6251287,
+    -73.9609694
+   ],
+   [
+    "Station House",
+    40.6251468,
+    -73.9607947
+   ],
+   [
+    "Stair",
+    40.6253471,
+    -73.9610073
+   ],
+   [
+    "Stair",
+    40.625352,
+    -73.9605856
+   ]
+  ]
+ },
+ "view": {
+  "short": "Avenue J"
+ }
+}

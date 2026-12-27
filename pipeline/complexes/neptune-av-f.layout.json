@@ -1,0 +1,262 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 253 (island, elevated); edit by hand only to art-direct",
+ "template": "island, elevated",
+ "id": "neptune-av-f",
+ "name": "Neptune Av",
+ "blurb": "F · 6th Av - Culver line, elevated. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "F39",
+ "bearing_deg": 2.8,
+ "frame_note": "v runs along the track (bearing 2.8). Origin: GTFS stop F39. Feet.",
+ "streets": [],
+ "lines": {
+  "f": {
+   "name": "F",
+   "routes": [
+    "F"
+   ],
+   "stop": "F39",
+   "street": "Neptune Av",
+   "station": "Neptune Av",
+   "layout": "2 tracks, island platform, elevated",
+   "color": "#EB6800",
+   "mrn": "253",
+   "structure": "elevated"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "f-box",
+   "line": "f",
+   "rect": [
+    -21.5,
+    -314.0,
+    21.0,
+    297.0
+   ],
+   "floor": 24.49,
+   "ceil": 41.0,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -221.5,
+    -514.0,
+    221.0,
+    497.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "f-p0",
+   "name": "F platform",
+   "line": "f",
+   "kind": "platform",
+   "rect": [
+    -8.5,
+    -314.0,
+    8.0,
+    297.0
+   ],
+   "z": 30.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "f-mz",
+   "name": "Mezzanine",
+   "line": "f",
+   "kind": "mezzanine",
+   "rect": [
+    -21.5,
+    -53.0,
+    21.0,
+    -17.0
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -35.0,
+     "from": -20.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       3
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "f-mz-st0",
+   "name": "Stair up to F platform",
+   "line": "f",
+   "kind": "stair",
+   "rect": [
+    -3.0,
+    -17.0,
+    3.0,
+    14.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 14.0,
+    "z1": 30.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "f",
+   "kind": "stair",
+   "rect": [
+    21.0,
+    -41.0,
+    49.0,
+    -35.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "f",
+   "kind": "stair",
+   "rect": [
+    -49.5,
+    -41.0,
+    -21.5,
+    -35.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  }
+ ],
+ "tracks": [
+  {
+   "id": "f-t0",
+   "line": "f",
+   "axis": "v",
+   "at": -15.0,
+   "range": [
+    -314.0,
+    297.0
+   ],
+   "rail": 26.24,
+   "dir": -1
+  },
+  {
+   "id": "f-t1",
+   "line": "f",
+   "axis": "v",
+   "at": 14.5,
+   "range": [
+    -314.0,
+    297.0
+   ],
+   "rail": 26.24,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.5809125,
+    -73.9745086
+   ],
+   [
+    "Stair",
+    40.5809192,
+    -73.9746771
+   ]
+  ]
+ },
+ "view": {
+  "short": "Neptune Av"
+ }
+}

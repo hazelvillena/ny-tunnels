@@ -60,7 +60,7 @@ async function group(name, vp, steps, { mobile = false, hash = '#' + CX, intro =
 const D = { width: 1440, height: 900 }, PHONE = { width: 390, height: 844 }, TAB = { width: 820, height: 1180 };
 const SPANS = [2600, 1750, 1000, 600, 350, 200, 120, 70, 40, 25];
 const span = (p, s) => p.evaluate(s => __nyt.setSpan(s), s);
-const cut = (p, z) => p.evaluate(z => { const r = document.getElementById('cut-r'); r.value = -z; r.dispatchEvent(new Event('input')); }, z);
+const cut = (p, z) => p.evaluate(z => __nyt.fx.setCut(z), z);
 const view = (p, v) => p.click(`#views [data-view=${v}]`);
 const more = async (p, sel) => { await p.click('#more'); await p.click(sel); }; // a switch or screen in the More menu
 const clickRoom = async (p, id) => { const xy = await p.evaluate(id => __px(id), id); if (xy) await p.mouse.click(xy[0], xy[1]); return xy; };

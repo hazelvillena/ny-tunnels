@@ -1,0 +1,286 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 45 (side); edit by hand only to art-direct",
+ "template": "side",
+ "id": "beverley-rd-q",
+ "name": "Beverley Rd",
+ "blurb": "Q · Broadway - Brighton line, open cut. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "D29",
+ "bearing_deg": 354.8,
+ "frame_note": "v runs along the track (bearing 354.8). Origin: GTFS stop D29. Feet.",
+ "streets": [],
+ "lines": {
+  "q": {
+   "name": "Q",
+   "routes": [
+    "Q"
+   ],
+   "stop": "D29",
+   "street": "Beverley Rd",
+   "station": "Beverley Rd",
+   "layout": "4 tracks, side platforms",
+   "color": "#F6BC26",
+   "mrn": "45",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "q-box",
+   "line": "q",
+   "rect": [
+    -48.5,
+    -321.0,
+    60.5,
+    379.5
+   ],
+   "floor": -25.51,
+   "ceil": -7.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -248.5,
+    -521.0,
+    260.5,
+    579.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "q-p0",
+   "name": "Q platform 1",
+   "line": "q",
+   "kind": "platform",
+   "rect": [
+    -48.5,
+    -321.0,
+    -20.0,
+    379.5
+   ],
+   "z": -20.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "q-p1",
+   "name": "Q platform 2",
+   "line": "q",
+   "kind": "platform",
+   "rect": [
+    32.0,
+    -318.0,
+    60.5,
+    365.0
+   ],
+   "z": -20.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "q-house",
+   "name": "Station house",
+   "line": "q",
+   "kind": "mezzanine",
+   "rect": [
+    -48.5,
+    70.5,
+    60.5,
+    106.5
+   ],
+   "z": 0,
+   "ceil": 12.0,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "entrance": 0,
+   "fare": [
+    {
+     "axis": "u",
+     "at": 88.5,
+     "from": -47.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       3
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "q-house-st0",
+   "name": "Stair down to Q platform 1",
+   "line": "q",
+   "kind": "stair",
+   "rect": [
+    -37.0,
+    28.5,
+    -31.0,
+    70.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -20.0,
+    "z1": 0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "q-house-st1",
+   "name": "Stair down to Q platform 2",
+   "line": "q",
+   "kind": "stair",
+   "rect": [
+    43.0,
+    28.5,
+    49.0,
+    70.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -20.0,
+    "z1": 0
+   },
+   "src": [
+    "est"
+   ]
+  }
+ ],
+ "tracks": [
+  {
+   "id": "q-t0",
+   "line": "q",
+   "axis": "v",
+   "at": -13.5,
+   "range": [
+    -321.0,
+    379.5
+   ],
+   "rail": -23.76,
+   "dir": 1
+  },
+  {
+   "id": "q-t1",
+   "line": "q",
+   "axis": "v",
+   "at": -0.5,
+   "range": [
+    -321.0,
+    379.5
+   ],
+   "rail": -23.76,
+   "dir": 0,
+   "express": [
+    "B"
+   ],
+   "through": true
+  },
+  {
+   "id": "q-t2",
+   "line": "q",
+   "axis": "v",
+   "at": 12.5,
+   "range": [
+    -318.0,
+    365.0
+   ],
+   "rail": -23.76,
+   "dir": 0,
+   "express": [
+    "B"
+   ],
+   "through": true
+  },
+  {
+   "id": "q-t3",
+   "line": "q",
+   "axis": "v",
+   "at": 25.5,
+   "range": [
+    -318.0,
+    365.0
+   ],
+   "rail": -23.76,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Station House",
+    40.644272,
+    -73.964528
+   ]
+  ]
+ },
+ "view": {
+  "short": "Beverley Rd"
+ }
+}

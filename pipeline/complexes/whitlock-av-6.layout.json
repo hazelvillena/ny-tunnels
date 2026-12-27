@@ -1,0 +1,316 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 370 (side, elevated); edit by hand only to art-direct",
+ "template": "side, elevated",
+ "id": "whitlock-av-6",
+ "name": "Whitlock Av",
+ "blurb": "6 · Pelham line, elevated. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "612",
+ "bearing_deg": 6.9,
+ "frame_note": "v runs along the track (bearing 6.9). Origin: GTFS stop 612. Feet.",
+ "streets": [],
+ "lines": {
+  "6": {
+   "name": "6",
+   "routes": [
+    "6"
+   ],
+   "stop": "612",
+   "street": "Whitlock Av",
+   "station": "Whitlock Av",
+   "layout": "3 tracks, side platforms, elevated",
+   "color": "#009952",
+   "mrn": "370",
+   "structure": "elevated"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "6-box",
+   "line": "6",
+   "rect": [
+    -32.0,
+    -315.0,
+    32.0,
+    219.0
+   ],
+   "floor": 24.6,
+   "ceil": 41.0,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -232.0,
+    -515.0,
+    232.0,
+    419.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "6-p0",
+   "name": "6 platform 1",
+   "line": "6",
+   "kind": "platform",
+   "rect": [
+    -32.0,
+    -314.5,
+    -19.0,
+    219.0
+   ],
+   "z": 30.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "6-p1",
+   "name": "6 platform 2",
+   "line": "6",
+   "kind": "platform",
+   "rect": [
+    19.0,
+    -315.0,
+    32.0,
+    218.5
+   ],
+   "z": 30.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "6-mz",
+   "name": "Mezzanine",
+   "line": "6",
+   "kind": "mezzanine",
+   "rect": [
+    -32.0,
+    183.0,
+    32.0,
+    219.0
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 201.0,
+     "from": -31.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 4 turnstiles at this station; drawn 4 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       4
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "6-mz-st0",
+   "name": "Stair up to 6 platform 1",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    -28.5,
+    152.0,
+    -22.5,
+    183.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "6-mz-st1",
+   "name": "Stair up to 6 platform 2",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    22.5,
+    152.0,
+    28.5,
+    183.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    -29.5,
+    219.0,
+    -23.5,
+    247.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    18.5,
+    219.0,
+    24.5,
+    247.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  }
+ ],
+ "tracks": [
+  {
+   "id": "6-t0",
+   "line": "6",
+   "axis": "v",
+   "at": -13.0,
+   "range": [
+    -314.5,
+    219.0
+   ],
+   "rail": 26.35,
+   "dir": 1
+  },
+  {
+   "id": "6-t1",
+   "line": "6",
+   "axis": "v",
+   "at": 0.0,
+   "range": [
+    -314.5,
+    219.0
+   ],
+   "rail": 26.35,
+   "dir": 0,
+   "express": [],
+   "through": true
+  },
+  {
+   "id": "6-t2",
+   "line": "6",
+   "axis": "v",
+   "at": 13.0,
+   "range": [
+    -315.0,
+    218.5
+   ],
+   "rail": 26.35,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.827295,
+    -73.886082
+   ],
+   [
+    "Stair",
+    40.827298,
+    -73.886256
+   ]
+  ]
+ },
+ "view": {
+  "short": "Whitlock Av"
+ }
+}

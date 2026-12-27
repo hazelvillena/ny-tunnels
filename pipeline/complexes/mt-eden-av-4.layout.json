@@ -1,0 +1,316 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 386 (side, elevated); edit by hand only to art-direct",
+ "template": "side, elevated",
+ "id": "mt-eden-av-4",
+ "name": "Mt Eden Av",
+ "blurb": "4 · Jerome Av line, elevated. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "411",
+ "bearing_deg": 28.5,
+ "frame_note": "v runs along the track (bearing 28.5). Origin: GTFS stop 411. Feet.",
+ "streets": [],
+ "lines": {
+  "4": {
+   "name": "4",
+   "routes": [
+    "4"
+   ],
+   "stop": "411",
+   "street": "Mt Eden Av",
+   "station": "Mt Eden Av",
+   "layout": "3 tracks, side platforms, elevated",
+   "color": "#009952",
+   "mrn": "386",
+   "structure": "elevated"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "4-box",
+   "line": "4",
+   "rect": [
+    -33.5,
+    -265.0,
+    30.0,
+    295.0
+   ],
+   "floor": 24.6,
+   "ceil": 41.0,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -233.5,
+    -465.0,
+    230.0,
+    495.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "4-p0",
+   "name": "4 platform 1",
+   "line": "4",
+   "kind": "platform",
+   "rect": [
+    -33.5,
+    -222.5,
+    -20.0,
+    295.0
+   ],
+   "z": 30.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "4-p1",
+   "name": "4 platform 2",
+   "line": "4",
+   "kind": "platform",
+   "rect": [
+    18.0,
+    -265.0,
+    30.0,
+    257.5
+   ],
+   "z": 30.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "4-mz",
+   "name": "Mezzanine",
+   "line": "4",
+   "kind": "mezzanine",
+   "rect": [
+    -33.5,
+    33.0,
+    30.0,
+    69.0
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 51.0,
+     "from": -32.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 4 turnstiles at this station; drawn 4 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       4
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "4-mz-st0",
+   "name": "Stair up to 4 platform 1",
+   "line": "4",
+   "kind": "stair",
+   "rect": [
+    -30.0,
+    2.0,
+    -24.0,
+    33.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "4-mz-st1",
+   "name": "Stair up to 4 platform 2",
+   "line": "4",
+   "kind": "stair",
+   "rect": [
+    21.0,
+    2.0,
+    27.0,
+    33.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "4",
+   "kind": "stair",
+   "rect": [
+    30.0,
+    51.0,
+    58.0,
+    57.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "4",
+   "kind": "stair",
+   "rect": [
+    -61.5,
+    63.0,
+    -33.5,
+    69.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  }
+ ],
+ "tracks": [
+  {
+   "id": "4-t0",
+   "line": "4",
+   "axis": "v",
+   "at": -14.0,
+   "range": [
+    -222.5,
+    295.0
+   ],
+   "rail": 26.35,
+   "dir": 1
+  },
+  {
+   "id": "4-t1",
+   "line": "4",
+   "axis": "v",
+   "at": -1.0,
+   "range": [
+    -222.5,
+    295.0
+   ],
+   "rail": 26.35,
+   "dir": 0,
+   "express": [],
+   "through": true
+  },
+  {
+   "id": "4-t2",
+   "line": "4",
+   "axis": "v",
+   "at": 12.0,
+   "range": [
+    -265.0,
+    257.5
+   ],
+   "rail": 26.35,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.8444213,
+    -73.9145649
+   ],
+   [
+    "Stair",
+    40.844702,
+    -73.91465
+   ]
+  ]
+ },
+ "view": {
+  "short": "Mt Eden Av"
+ }
+}

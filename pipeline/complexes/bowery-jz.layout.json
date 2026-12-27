@@ -1,0 +1,317 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 103 (express); edit by hand only to art-direct",
+ "template": "express",
+ "id": "bowery-jz",
+ "name": "Bowery",
+ "blurb": "J Z · Jamaica line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "M19",
+ "bearing_deg": 113.8,
+ "frame_note": "v runs along the track (bearing 113.8). Origin: GTFS stop M19. Feet.",
+ "streets": [],
+ "lines": {
+  "jz": {
+   "name": "J Z",
+   "routes": [
+    "J",
+    "Z"
+   ],
+   "stop": "M19",
+   "street": "Bowery",
+   "station": "Bowery",
+   "layout": "3 tracks, two island platforms",
+   "color": "#8E5C33",
+   "mrn": "103",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "jz-box",
+   "line": "jz",
+   "rect": [
+    -41.0,
+    -246.0,
+    45.5,
+    246.0
+   ],
+   "floor": -35.51,
+   "ceil": -17.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -241.0,
+    -446.0,
+    245.5,
+    446.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "jz-p0",
+   "name": "J Z platform 1",
+   "line": "jz",
+   "kind": "platform",
+   "rect": [
+    -28.0,
+    -246.0,
+    -11.5,
+    246.0
+   ],
+   "z": -30,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "jz-p1",
+   "name": "J Z platform 2",
+   "line": "jz",
+   "kind": "platform",
+   "rect": [
+    1.5,
+    -246.0,
+    32.5,
+    246.0
+   ],
+   "z": -30,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "jz-mz",
+   "name": "Mezzanine",
+   "line": "jz",
+   "kind": "mezzanine",
+   "rect": [
+    -41.0,
+    111.5,
+    45.5,
+    147.5
+   ],
+   "z": -17.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 129.5,
+     "from": -40.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       3
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "jz-mz-st0",
+   "name": "Stair down to J Z platform 1",
+   "line": "jz",
+   "kind": "stair",
+   "rect": [
+    -23.0,
+    85.5,
+    -17.0,
+    111.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -30,
+    "z1": -17.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "jz-mz-st1",
+   "name": "Stair down to J Z platform 2",
+   "line": "jz",
+   "kind": "stair",
+   "rect": [
+    14.0,
+    85.5,
+    20.0,
+    111.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -30,
+    "z1": -17.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "jz",
+   "kind": "stair",
+   "rect": [
+    -79.0,
+    129.5,
+    -41.0,
+    135.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -17.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "jz",
+   "kind": "stair",
+   "rect": [
+    45.5,
+    131.5,
+    83.5,
+    137.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -17.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  }
+ ],
+ "tracks": [
+  {
+   "id": "jz-t0",
+   "line": "jz",
+   "axis": "v",
+   "at": -34.5,
+   "range": [
+    -246.0,
+    246.0
+   ],
+   "rail": -33.76,
+   "dir": -1
+  },
+  {
+   "id": "jz-t1",
+   "line": "jz",
+   "axis": "v",
+   "at": -5.0,
+   "range": [
+    -246.0,
+    246.0
+   ],
+   "rail": -33.76,
+   "dir": -1
+  },
+  {
+   "id": "jz-t2",
+   "line": "jz",
+   "axis": "v",
+   "at": 39.0,
+   "range": [
+    -246.0,
+    246.0
+   ],
+   "rail": -33.76,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.7199997,
+    -73.9935462
+   ],
+   [
+    "Stair",
+    40.7203022,
+    -73.9934097
+   ]
+  ]
+ },
+ "view": {
+  "short": "Bowery"
+ }
+}

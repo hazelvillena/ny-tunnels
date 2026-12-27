@@ -1,0 +1,219 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 505 (island); edit by hand only to art-direct",
+ "template": "island",
+ "id": "grasmere-sir",
+ "name": "Grasmere",
+ "blurb": "SIR · Staten Island line, open cut. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "S27",
+ "bearing_deg": 29.4,
+ "frame_note": "v runs along the track (bearing 29.4). Origin: GTFS stop S27. Feet.",
+ "streets": [],
+ "lines": {
+  "sir": {
+   "name": "SIR",
+   "routes": [
+    "SIR"
+   ],
+   "stop": "S27",
+   "street": "Grasmere",
+   "station": "Grasmere",
+   "layout": "2 tracks, island platform",
+   "color": "#08179C",
+   "mrn": "505",
+   "structure": "subway",
+   "tunnel": [
+    0,
+    0
+   ]
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "sir-box",
+   "line": "sir",
+   "rect": [
+    -19.5,
+    -190.5,
+    17.0,
+    194.0
+   ],
+   "floor": -25.51,
+   "ceil": -7.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -219.5,
+    -390.5,
+    217.0,
+    394.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "sir-p0",
+   "name": "SIR platform",
+   "line": "sir",
+   "kind": "platform",
+   "rect": [
+    -6.5,
+    -190.5,
+    4.0,
+    194.0
+   ],
+   "z": -20.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "sir-fare",
+   "name": "Fare control",
+   "line": "sir",
+   "kind": "mezzanine",
+   "rect": [
+    -6.5,
+    194.0,
+    4.0,
+    230.0
+   ],
+   "z": -20.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 212.0,
+     "from": -5.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts no turnstiles at this station; drawn 1 here (as many as the drawn room holds; split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       1
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "sir",
+   "kind": "stair",
+   "rect": [
+    -2.0,
+    230.0,
+    4.0,
+    272.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -20.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  }
+ ],
+ "tracks": [
+  {
+   "id": "sir-t0",
+   "line": "sir",
+   "axis": "v",
+   "at": -13.0,
+   "range": [
+    -190.5,
+    194.0
+   ],
+   "rail": -23.76,
+   "dir": -1
+  },
+  {
+   "id": "sir-t1",
+   "line": "sir",
+   "axis": "v",
+   "at": 10.5,
+   "range": [
+    -190.5,
+    194.0
+   ],
+   "rail": -23.76,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.6036771,
+    -74.0836629
+   ]
+  ]
+ },
+ "view": {
+  "short": "Grasmere"
+ }
+}

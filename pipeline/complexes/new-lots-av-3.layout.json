@@ -1,0 +1,266 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 352 (island, elevated); edit by hand only to art-direct",
+ "template": "island, elevated",
+ "id": "new-lots-av-3",
+ "name": "New Lots Av",
+ "blurb": "3 · Eastern Pky line, elevated. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "257",
+ "bearing_deg": 259.0,
+ "frame_note": "v runs along the track (bearing 259.0). Origin: GTFS stop 257. Feet.",
+ "streets": [],
+ "lines": {
+  "3": {
+   "name": "3",
+   "routes": [
+    "3"
+   ],
+   "stop": "257",
+   "street": "New Lots Av",
+   "station": "New Lots Av",
+   "layout": "2 tracks, island platform, elevated",
+   "color": "#D82233",
+   "mrn": "352",
+   "structure": "elevated",
+   "tunnel": [
+    0,
+    300
+   ]
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "3-box",
+   "line": "3",
+   "rect": [
+    -17.0,
+    -260.0,
+    23.0,
+    249.5
+   ],
+   "floor": 24.6,
+   "ceil": 41.0,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -217.0,
+    -460.0,
+    223.0,
+    449.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "3-p0",
+   "name": "3 platform",
+   "line": "3",
+   "kind": "platform",
+   "rect": [
+    -5.0,
+    -260.0,
+    11.0,
+    249.5
+   ],
+   "z": 30.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "3-mz",
+   "name": "Mezzanine",
+   "line": "3",
+   "kind": "mezzanine",
+   "rect": [
+    -17.0,
+    -243.0,
+    23.0,
+    -207.0
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -225.0,
+     "from": -16.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 8 turnstiles at this station; drawn 8 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       8
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "3-mz-st0",
+   "name": "Stair up to 3 platform",
+   "line": "3",
+   "kind": "stair",
+   "rect": [
+    0.0,
+    -207.0,
+    6.0,
+    -176.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 14.0,
+    "z1": 30.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "3",
+   "kind": "stair",
+   "rect": [
+    23.0,
+    -231.0,
+    51.0,
+    -225.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "3",
+   "kind": "stair",
+   "rect": [
+    -45.0,
+    -231.0,
+    -17.0,
+    -225.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  }
+ ],
+ "tracks": [
+  {
+   "id": "3-t0",
+   "line": "3",
+   "axis": "v",
+   "at": -11.0,
+   "range": [
+    -260.0,
+    249.5
+   ],
+   "rail": 26.35,
+   "dir": -1
+  },
+  {
+   "id": "3-t1",
+   "line": "3",
+   "axis": "v",
+   "at": 17.0,
+   "range": [
+    -260.0,
+    249.5
+   ],
+   "rail": 26.35,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.6663094,
+    -73.8832691
+   ],
+   [
+    "Stair",
+    40.6664379,
+    -73.8833001
+   ]
+  ]
+ },
+ "view": {
+  "short": "New Lots Av"
+ }
+}

@@ -1,0 +1,317 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 422 (side, elevated); edit by hand only to art-direct",
+ "template": "side, elevated",
+ "id": "burke-av-25",
+ "name": "Burke Av",
+ "blurb": "2 5 · Lenox - White Plains Rd line, elevated. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "209",
+ "bearing_deg": 1.4,
+ "frame_note": "v runs along the track (bearing 1.4). Origin: GTFS stop 209. Feet.",
+ "streets": [],
+ "lines": {
+  "25": {
+   "name": "2 5",
+   "routes": [
+    "2",
+    "5"
+   ],
+   "stop": "209",
+   "street": "Burke Av",
+   "station": "Burke Av",
+   "layout": "3 tracks, side platforms, elevated",
+   "color": "#D82233",
+   "mrn": "422",
+   "structure": "elevated"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "25-box",
+   "line": "25",
+   "rect": [
+    -32.0,
+    -241.5,
+    30.0,
+    281.5
+   ],
+   "floor": 24.6,
+   "ceil": 41.0,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -232.0,
+    -441.5,
+    230.0,
+    481.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "25-p0",
+   "name": "2 5 platform 1",
+   "line": "25",
+   "kind": "platform",
+   "rect": [
+    -32.0,
+    -240.5,
+    -20.0,
+    281.5
+   ],
+   "z": 30.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "25-p1",
+   "name": "2 5 platform 2",
+   "line": "25",
+   "kind": "platform",
+   "rect": [
+    18.0,
+    -241.5,
+    30.0,
+    277.0
+   ],
+   "z": 30.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "25-mz",
+   "name": "Mezzanine",
+   "line": "25",
+   "kind": "mezzanine",
+   "rect": [
+    -32.0,
+    14.0,
+    30.0,
+    50.0
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 32.0,
+     "from": -31.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       3
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "25-mz-st0",
+   "name": "Stair up to 2 5 platform 1",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    -29.0,
+    -17.0,
+    -23.0,
+    14.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "25-mz-st1",
+   "name": "Stair up to 2 5 platform 2",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    21.0,
+    -17.0,
+    27.0,
+    14.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    30.0,
+    32.0,
+    58.0,
+    38.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    -60.0,
+    44.0,
+    -32.0,
+    50.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  }
+ ],
+ "tracks": [
+  {
+   "id": "25-t0",
+   "line": "25",
+   "axis": "v",
+   "at": -14.0,
+   "range": [
+    -240.5,
+    281.5
+   ],
+   "rail": 26.35,
+   "dir": 1
+  },
+  {
+   "id": "25-t1",
+   "line": "25",
+   "axis": "v",
+   "at": -1.0,
+   "range": [
+    -240.5,
+    281.5
+   ],
+   "rail": 26.35,
+   "dir": 0,
+   "express": [],
+   "through": true
+  },
+  {
+   "id": "25-t2",
+   "line": "25",
+   "axis": "v",
+   "at": 12.0,
+   "range": [
+    -241.5,
+    277.0
+   ],
+   "rail": 26.35,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.8712596,
+    -73.8670431
+   ],
+   [
+    "Stair",
+    40.871631,
+    -73.867283
+   ]
+  ]
+ },
+ "view": {
+  "short": "Burke Av"
+ }
+}

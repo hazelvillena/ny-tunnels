@@ -16,16 +16,15 @@ Depth exaggeration eases from ×15 (city) to ×1 (room). A breadcrumb shows wher
 
 A place to wander: with no address the page opens in the first station's drawing, sinking in from the whole city. A first visit adds a short caption, no tour; `?` runs the tour.
 
-The map (`#map`) shows borough names, full-colour lines and every station: a red dot is drawn inside, a white one is not yet. Zoom in and stations get their names, the biggest interchanges first. A press opens the drawing, or the station's card with its depth, source and next stops. The flat 2D network stays at `#network`.
+The map (`#map`) shows borough names, full-colour lines and every station: a red dot is drawn inside, a white one is not yet. Zoom in and stations get their names, the biggest interchanges first. Round lenses open over the busiest drawn stations on screen, each a look inside (`tools/peek.mjs`); press one to go in. More open as you zoom, pointing at a red dot opens its own, and zooming right in on a drawn station takes you inside. A press on a dot opens its card. The flat 2D network stays at `#network`.
 
 ## Getting around
 
 - **Find a station** (`/`): type a name, a street or a line ("42 st", "union sq", "fulton 4"). `data/find.js`.
 - **Next stop**: signs at the ends of the tracks name the station they run to. Press one and the camera travels there over the city's tracks while the next drawing is made; the page never reloads, and Back works. Neighbours and headings come from the routes' own tracks (`data/lines.js`).
-- **The lift** (left): every level at its true height, with its lines. Press one, or Page Up and Page Down, to open the ground there and frame it. The red handle cuts at any height. Walking, the lift takes you to that level; in Section it looks at that depth. On a phone it folds to three buttons at the thumb: up, the level (press for the list), down.
+- **The levels** (left): depth and plan in one panel. The station as a stack of small plans at the drawing's own angle, each level with its platforms in their lines' colours, its bullets and its depth. Press a level, or Page Up and Page Down, to open the ground there; press a spot on a plan to go to it. A yellow dot is where you look, or where you stand. In Section a red line crosses every plan: drag it, hold ◂ ▸ or press `[` `]`, and the cut slides through the station. On a phone it folds to three buttons at the thumb: up, the level (press for the stack), down.
 - **The station panel**: press the station's name for its next trains (live), next stops and exits, each one press away. An exit flies you to it and flags it. Exits come from the MTA's entrance records, named by street where the layout has streets (`data/exits.js`). On the map it says what the city drawing holds.
-- **The key plan** (bottom right, once part of the station is off screen): the station small, where you are looking, and a click to go there. In Section it carries the cut line: drag it, hold ◂ ▸ or press `[` `]`, and the cut slides through the station.
-- **Near me**: asks for your position only when pressed. It shows you on the map, the drawing and the key plan with a ring for how sure the phone is, and opens the station you are at. The position never leaves the page and is not stored.
+- **Near me**: asks for your position only when pressed. It shows you on the map, the drawing and the levels with a ring for how sure the phone is, and opens the station you are at. The position never leaves the page and is not stored.
 
 Long moves fly like a map (van Wijk and Nuij's zoom-pan path, as in d3.interpolateZoom): out a little, across, then in, so you never lose your place. The land veil fades as you sink toward the complex.
 
@@ -38,11 +37,11 @@ Long moves fly like a map (van Wijk and Nuij's zoom-pan path, as in d3.interpola
 | Plan | One level from above | Pick a level on the lift |
 | Walk | You, inside | WASD or tap |
 
-The lift's handle clips the model at any height from the top of the drawing (the street, or an elevated station's canopy) to the deepest tunnel, settling on levels. Depths read as plain feet and heights above the street with a plus ("25 ft", "+30 ft"). Zoom in on the Axon without setting a cut and it cuts for you, just above the station at the centre of the screen; zoom back out and the cut lifts. Moving the handle yourself turns this off until you zoom far out. In the Axon the street is drawn as dashed lines, so it never hides the stations. Axon, Plan and Walk cut in place; Section already is a cut (a vertical one), so moving the handle there takes you to the Axon at that height.
+Picking a level clips the model just above it. Depths read as plain feet and heights above the street with a plus ("25 ft", "+30 ft"). Zoom in on the Axon without setting a cut and it cuts for you, just above the station at the centre of the screen; zoom back out and the cut lifts. Picking a level yourself turns this off until you zoom far out. In the Axon the street is drawn as dashed lines, so it never hides the stations. Axon, Plan and Walk cut in place; Section already is a cut (a vertical one), so picking a level there looks at that depth.
 
 Zoom into the paper between stations and a button offers the way back to the station.
 
-Click anything (a person too) to outline it in red and open its card: facts, sources, and actions (walk here, cut a section, plan this level). The card is a callout beside what you clicked, its pointer on it, and follows it as the view or the person moves; on a phone it is a sheet at the bottom that moves to the top when it would cover it. `?` runs a short tour; each step sits beside the control it explains.
+Click anything (a person too) to outline it in red and open its card: what it is, where, the next trains and a fact or two, then the actions (walk here, section, plan). Everything else, and how it is known, is under Details and sources. The card is a callout beside what you clicked, its pointer on it, and follows it as the view or the person moves; on a phone it is a sheet at the bottom that moves to the top when it would cover it. `?` runs a short tour; each step sits beside the control it explains.
 
 Section offers the streets that cross the station; a station with none (most drafts) gets a cut along its longest platform and one across the line.
 
@@ -52,7 +51,7 @@ Click a person (in any view, walking too) for their card: the station's riders o
 
 Trains and Sources open as a large modal over the drawing (a native dialog: Esc, a click outside or × closes it), so you never lose your place.
 
-The lift is in every drawing; the key plan shows when it adds something. Labels never sit under a panel.
+The levels are in every drawing. Labels never sit under a panel. Zooming in leans towards what is drawn, so it never ends on blank paper (`nav/steer.js`; `tools/zoom.mjs` checks it).
 
 ## Walking
 
@@ -109,4 +108,4 @@ Buttons on the right: zoom in, zoom out, turn left, turn right, fit. Axon, Plan 
 | M | City map |
 | ? | Help |
 
-Phone: tap to walk, pinch to zoom, two fingers to turn. Reduced motion turns off camera flights and the pin pulse.
+Phone: tap to walk, pinch to zoom, two fingers to turn. Reduced motion turns off camera flights and button motion.

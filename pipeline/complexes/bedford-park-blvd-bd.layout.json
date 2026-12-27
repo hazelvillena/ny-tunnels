@@ -1,0 +1,451 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 211 (express); edit by hand only to art-direct",
+ "template": "express",
+ "id": "bedford-park-blvd-bd",
+ "name": "Bedford Park Blvd",
+ "blurb": "B D · Concourse line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "D03",
+ "bearing_deg": 21.5,
+ "frame_note": "v runs along the track (bearing 21.5). Origin: GTFS stop D03. Feet.",
+ "streets": [],
+ "lines": {
+  "bd": {
+   "name": "B D",
+   "routes": [
+    "B",
+    "D"
+   ],
+   "stop": "D03",
+   "street": "Bedford Park Blvd",
+   "station": "Bedford Park Blvd",
+   "layout": "3 tracks, two island platforms",
+   "color": "#EB6800",
+   "mrn": "211",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "bd-box",
+   "line": "bd",
+   "rect": [
+    -45.5,
+    -306.5,
+    27.5,
+    306.5
+   ],
+   "floor": -41.21,
+   "ceil": -23.2,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -245.5,
+    -506.5,
+    227.5,
+    506.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "bd-p0",
+   "name": "B D platform 1",
+   "line": "bd",
+   "kind": "platform",
+   "rect": [
+    -32.5,
+    -306.5,
+    -16.0,
+    306.5
+   ],
+   "z": -35.7,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "bd-p1",
+   "name": "B D platform 2",
+   "line": "bd",
+   "kind": "platform",
+   "rect": [
+    -3.0,
+    -306.5,
+    14.5,
+    306.5
+   ],
+   "z": -35.7,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "bd-mzs",
+   "name": "South mezzanine",
+   "line": "bd",
+   "kind": "mezzanine",
+   "rect": [
+    -45.5,
+    -306.5,
+    27.5,
+    -270.5
+   ],
+   "z": -22.7,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -288.5,
+     "from": -44.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bd-mzs-st0",
+   "name": "Stair down to B D platform 1",
+   "line": "bd",
+   "kind": "stair",
+   "rect": [
+    -27.0,
+    -270.5,
+    -21.0,
+    -244.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -22.7,
+    "z1": -35.7
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "bd-mzs-st1",
+   "name": "Stair down to B D platform 2",
+   "line": "bd",
+   "kind": "stair",
+   "rect": [
+    3.0,
+    -270.5,
+    9.0,
+    -244.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -22.7,
+    "z1": -35.7
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "bd",
+   "kind": "stair",
+   "rect": [
+    27.5,
+    -306.5,
+    74.5,
+    -300.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -22.7,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "bd",
+   "kind": "stair",
+   "rect": [
+    -92.5,
+    -306.5,
+    -45.5,
+    -300.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -22.7
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "bd-mzn",
+   "name": "North mezzanine",
+   "line": "bd",
+   "kind": "mezzanine",
+   "rect": [
+    -45.5,
+    270.5,
+    27.5,
+    306.5
+   ],
+   "z": -22.7,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 288.5,
+     "from": -44.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bd-mzn-st0",
+   "name": "Stair down to B D platform 1",
+   "line": "bd",
+   "kind": "stair",
+   "rect": [
+    -27.0,
+    244.5,
+    -21.0,
+    270.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -35.7,
+    "z1": -22.7
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "bd-mzn-st1",
+   "name": "Stair down to B D platform 2",
+   "line": "bd",
+   "kind": "stair",
+   "rect": [
+    3.0,
+    244.5,
+    9.0,
+    270.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -35.7,
+    "z1": -22.7
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "bd",
+   "kind": "stair",
+   "rect": [
+    -92.5,
+    288.5,
+    -45.5,
+    294.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -22.7
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "bd",
+   "kind": "stair",
+   "rect": [
+    27.5,
+    300.5,
+    74.5,
+    306.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -22.7,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  }
+ ],
+ "tracks": [
+  {
+   "id": "bd-t0",
+   "line": "bd",
+   "axis": "v",
+   "at": -39.0,
+   "range": [
+    -306.5,
+    306.5
+   ],
+   "rail": -39.46,
+   "dir": -1
+  },
+  {
+   "id": "bd-t1",
+   "line": "bd",
+   "axis": "v",
+   "at": -9.5,
+   "range": [
+    -306.5,
+    306.5
+   ],
+   "rail": -39.46,
+   "dir": -1
+  },
+  {
+   "id": "bd-t2",
+   "line": "bd",
+   "axis": "v",
+   "at": 21.0,
+   "range": [
+    -306.5,
+    306.5
+   ],
+   "rail": -39.46,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.872135,
+    -73.887459
+   ],
+   [
+    "Stair",
+    40.8724884,
+    -73.8879163
+   ],
+   [
+    "Stair",
+    40.8740562,
+    -73.886459
+   ],
+   [
+    "Stair",
+    40.874084,
+    -73.887112
+   ]
+  ]
+ },
+ "view": {
+  "short": "Bedford Park Blvd"
+ }
+}

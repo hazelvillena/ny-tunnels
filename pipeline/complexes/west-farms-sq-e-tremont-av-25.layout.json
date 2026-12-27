@@ -1,0 +1,371 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 427 (side, elevated); edit by hand only to art-direct",
+ "template": "side, elevated",
+ "id": "west-farms-sq-e-tremont-av-25",
+ "name": "West Farms Sq-E Tremont Av",
+ "blurb": "2 5 · Lenox - White Plains Rd line, elevated. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "214",
+ "bearing_deg": 50.1,
+ "frame_note": "v runs along the track (bearing 50.1). Origin: GTFS stop 214. Feet.",
+ "streets": [],
+ "lines": {
+  "25": {
+   "name": "2 5",
+   "routes": [
+    "2",
+    "5"
+   ],
+   "stop": "214",
+   "street": "West Farms Sq-E Tremont Av",
+   "station": "West Farms Sq-E Tremont Av",
+   "layout": "3 tracks, side platforms, elevated",
+   "color": "#D82233",
+   "mrn": "427",
+   "structure": "elevated"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "25-box",
+   "line": "25",
+   "rect": [
+    -45.0,
+    -262.0,
+    16.5,
+    262.0
+   ],
+   "floor": 24.6,
+   "ceil": 41,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -245.0,
+    -462.0,
+    216.5,
+    462.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "25-p0",
+   "name": "2 5 platform 1",
+   "line": "25",
+   "kind": "platform",
+   "rect": [
+    -45.0,
+    -262.0,
+    -33.0,
+    262.0
+   ],
+   "z": 30,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "25-p1",
+   "name": "2 5 platform 2",
+   "line": "25",
+   "kind": "platform",
+   "rect": [
+    4.5,
+    -262.0,
+    16.5,
+    262.0
+   ],
+   "z": 30,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "25-mz",
+   "name": "Mezzanine",
+   "line": "25",
+   "kind": "mezzanine",
+   "rect": [
+    -45.0,
+    143.0,
+    16.5,
+    179.0
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 161.0,
+     "from": -44.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 5 turnstiles at this station; drawn 5 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       5
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "25-mz-st0",
+   "name": "Stair up to 2 5 platform 1",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    -42.0,
+    112.0,
+    -36.0,
+    143.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "25-mz-st1",
+   "name": "Stair up to 2 5 platform 2",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    7.5,
+    112.0,
+    13.5,
+    143.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    -73.0,
+    161.0,
+    -45.0,
+    167.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    16.5,
+    161.0,
+    44.5,
+    167.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    -73.0,
+    173.0,
+    -45.0,
+    179.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    16.5,
+    173.0,
+    44.5,
+    179.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  }
+ ],
+ "tracks": [
+  {
+   "id": "25-t0",
+   "line": "25",
+   "axis": "v",
+   "at": -27.0,
+   "range": [
+    -262.0,
+    262.0
+   ],
+   "rail": 26.35,
+   "dir": 1
+  },
+  {
+   "id": "25-t1",
+   "line": "25",
+   "axis": "v",
+   "at": -14.5,
+   "range": [
+    -262.0,
+    262.0
+   ],
+   "rail": 26.35,
+   "dir": 0,
+   "express": [],
+   "through": true
+  },
+  {
+   "id": "25-t2",
+   "line": "25",
+   "axis": "v",
+   "at": -1.5,
+   "range": [
+    -262.0,
+    262.0
+   ],
+   "rail": 26.35,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.840368,
+    -73.879856
+   ],
+   [
+    "Stair",
+    40.8404556,
+    -73.8800035
+   ],
+   [
+    "Stair",
+    40.8406728,
+    -73.8795642
+   ],
+   [
+    "Stair",
+    40.841139,
+    -73.8793394
+   ]
+  ]
+ },
+ "view": {
+  "short": "West Farms Sq-E Tremont Av"
+ }
+}

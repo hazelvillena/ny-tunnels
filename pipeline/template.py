@@ -128,13 +128,14 @@ def unframe(origin, bearing_deg):
 
 def crossings(st, system, to_uv, spare=False):
     """Where the MTA's surveyed tracks (tracks.json) of the station's lines pass its middle at its level: their u's.
-    `spare` counts every track laid there: ones no route runs on, and at any depth, as a station's own may be a guess."""
+    `spare` counts every track laid there: another line's, ones no route runs on, and at any depth, as a station's own may be a guess;
+    but never one a level away from the line's own."""
     path = os.path.join(OPEN, "..", "tracks.json")
     if not os.path.exists(path):
         return []
     colors, at = {r["color"] for r in system["routes"] if r["name"] in st["routes"]}, []
     for t in track_survey(path):
-        if not (t.get("color") in colors or spare and not t.get("color")):
+        if not (spare or t.get("color") in colors):
             continue
         uv, hit = [(*to_uv(x, y), z) for x, y, z in t["pts"]], []
         for a, b in zip(uv, uv[1:]):
@@ -145,9 +146,10 @@ def crossings(st, system, to_uv, spare=False):
                     if abs(u) < 90 and (spare or abs(z - st["z"]) < 18): # a long line meets the same v again miles off
                         hit.append((u, z))
         if hit:
-            at.append(sum(h[0] for h in hit) / len(hit))
-    at.sort()
-    return [u for i, u in enumerate(at) if not i or u - at[i - 1] > 8]
+            at.append((sum(h[0] for h in hit) / len(hit), hit[0][1], t.get("color") in colors))
+    own = [z for _, z, ours in at if ours]
+    at = sorted(u for u, z, ours in at if ours or not own or min(abs(z - o) for o in own) < 10)
+    return [u for i, u in enumerate(at) if not i or u - at[i - 1] > 4]
 
 
 @functools.cache

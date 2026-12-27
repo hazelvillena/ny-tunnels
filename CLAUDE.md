@@ -29,6 +29,8 @@ python3 pipeline/track_coverage.py                 # OSM tracks against the stat
 cd web && npm test                                 # NYT_COMPLEXES=/tmp/drafts to lint the scratch registry
 cd web && npm run build && npx vite preview --port 4173 & node tools/golden.mjs   # --complex <ids>; --approve to accept
 cd web && node tools/plates.mjs                    # a picture of each new station for the Library; --all to redraw
+cd web && node tools/peek.mjs                      # the look inside each station the map's lenses show; --all to redraw
+cd web && node tools/zoom.mjs                      # zooming in never ends on blank paper
 cd web && node tools/layout.mjs                    # no control overlaps another, every drawing and screen size
 ```
 

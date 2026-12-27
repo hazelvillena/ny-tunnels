@@ -29,6 +29,8 @@ const CUT = new THREE.Color(T.cut);
 const WALK_MAX = 14, DASH = 400, DASH_S = 4; // s: the longest walk; ft: a teleport you run all the way; s: the longest run
 const OUCH = ['oof!', 'watch it!', 'hey!', 'excuse YOU', 'ow', 'rude.'];
 
+const PIECE = 40; // ft: how finely a floor is told from the paper beside it
+
 export async function createComplex(url, { scene, camera, rig, renderer, input, bubble, highlight, lines: network = null, tracks = null, hub = null, colorFor = null, onNext = () => {}, noLive = false }) {
   // a hub's other stations stand round this one (station/hub.js); `hub` = { url, others: [{ id, url, short }] }
   const get = u => fetch(u).then(r => r.json());
@@ -375,12 +377,12 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   function hud(z) {
     // walking: where you are; otherwise: what the view is looking at
     const walking = view === 'walk', found = fog.count();
-    const r = walking ? nav.byId.get(me.state.room) : placeOf.get(focusId)?.r || null;
-    const dz = walking ? z : r ? r.z ?? 0 : cutZ ?? 0;
+    const r = walking ? nav.byId.get(me.state.room) : placeOf.get(focusId)?.r || null, open = !r && view !== 'section' && cutZ !== null && levels.find(l => l.z <= cutZ - 2); // the level the cut opens
+    const dz = walking ? z : r ? r.z ?? 0 : open?.z ?? 0;
     const key = `${view}|${r?.id}|${Math.round(dz)}|${found}`;
     if (key !== whereKey) {
       whereKey = key;
-      const name = r ? r.name : view === 'section' ? 'Section' : 'Whole complex';
+      const name = r ? r.name : view === 'section' ? 'Section' : open && !open.street ? open.name : 'Whole complex';
       $('where').innerHTML = `<span class="crumb">${esc(spec.name)} ›</span> <b>${esc(name)}</b> ${Math.abs(dz) < 0.5 ? '' : `<span class="depth">${levelShort(dz)}</span>`}${walking ? ` <span class="disc">${found} of ${nav.rooms.length} places found</span>` : ''}`;
     }
   }
@@ -482,7 +484,8 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       facts.push(['Room holds', `about ${n((c - a) * (d - b) / P.area_per_person)} standing, at ${P.area_per_person} sq ft each (drawn size)`]);
     }
     return { title: look.name, cls: 'artistic', refs: P?.refs || [], facts, room: null, line, part: null,
-      text: you ? 'You, walking the station. Click a floor to walk there.' : `${look.note} A made-up New Yorker, standing where the drawing put them. The numbers are real.` };
+      person: true, aside: you ? '' : 'A made-up New Yorker, standing where the drawing put them. The numbers are real.',
+      text: you ? 'You, walking the station. Click a floor to walk there.' : look.note };
   }
   function nextTrains(line) {
     const now = Date.now() / 1000, out = [];
@@ -542,7 +545,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   function planDir() { const d = rig.dir(), h = Math.hypot(d.x, d.z) || 1; return new THREE.Vector3(d.x / h * 0.002, 1, d.z / h * 0.002); }
   // the whole station in the part of the screen the controls leave free: where to look, and how wide
   function frameAll(dir) {
-    const W = innerWidth, H = innerHeight, phone = W <= 700, [l, r, t, b] = phone ? [12, 56, 70, 130] : [170, 70, 70, 60];
+    const W = innerWidth, H = innerHeight, phone = W <= 700, [l, r, t, b] = phone ? [12, 56, 70, 130] : [270, 70, 70, 60];
     const d = dir.clone().normalize(), right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), d).normalize(), up = new THREE.Vector3().crossVectors(d, right);
     const x = [Infinity, -Infinity], y = [Infinity, -Infinity], add = (a, v) => { a[0] = Math.min(a[0], v); a[1] = Math.max(a[1], v); };
     for (const q of places) for (const [i, j] of [[0, 1], [2, 1], [0, 3], [2, 3]]) { const p = spot(q, q.r.rect[i], q.r.rect[j], q.r.z ?? 0); add(x, p.dot(right)); add(y, p.dot(up)); }
@@ -637,7 +640,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     const now = performance.now();
     if (now - panelsAt > 250) {
       panelsAt = now;
-      panels = [...document.querySelectorAll('#top>*,#tools>*,#views,#secbar,#hud>*,#place,#maps,#compass,#detail,#navc,#cut,#hint')]
+      panels = [...document.querySelectorAll('#top>*,#tools>*,#views,#secbar,#hud>*,#place,#compass,#detail,#navc,#cut,#hint')]
         .map(el => el.getBoundingClientRect()).filter(b => b.width).map(b => [b.left, b.top, b.right, b.bottom]);
     }
     boxes.push(...panels);
@@ -684,7 +687,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       return n;
     },
     get view() { return view; }, get cutZ() { return cutZ; }, sec, setCut, deepest, top: TOP, levels, goLevel, goTo, moveSection, arrive, dispose,
-    lookingAt() { const l = root.worldToLocal(rig.target()); return [l.x, -l.z]; },
+    lookingAt() { const l = root.worldToLocal(rig.over(root.position.y + (cutZ === null ? VIEW.overview.z : cutZ - 6))); return [l.x, -l.z]; },
     get focusZ() { return cutZ === null ? null : placeOf.get(focusId)?.r.z ?? null; },
     playerAt: () => [me.state.u, me.state.v], playerZ: () => me.state.z,
     get near() { return near; }, set near(p) { if (!p) { near = null; return; } const l = root.worldToLocal(new THREE.Vector3(p[0], 0, -p[1])); near = [l.x, -l.z]; },
@@ -695,20 +698,30 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     clearClip() { renderer.clippingPlanes = []; },
     // back to the landing drawing: no cut of yours, auto cut free to follow zoom
     resetCut() { manualCut = false; autoCut = false; planCut = false; pinned = null; focusId = null; cutZ = null; applyClip(); },
-    // ndc of the drawn place nearest the screen centre (platforms first), for zoom buttons
     // is any walkable place on screen? (zoomed into the paper between stations, the drawing offers a way back)
     anyOnScreen() {
       camera.updateMatrixWorld();
-      return places.some(p0 => {
-        const { r } = p0, ps = [[0, 1], [2, 1], [0, 3], [2, 3]].map(([a, b]) => spot(p0, r.rect[a], r.rect[b], r.z ?? 0).project(camera));
-        return Math.max(...ps.map(p => p.x)) > -1 && Math.min(...ps.map(p => p.x)) < 1 && Math.max(...ps.map(p => p.y)) > -1 && Math.min(...ps.map(p => p.y)) < 1;
-      });
+      return this.boxesOn(camera).some(b => b[2] > -1 && b[0] < 1 && b[3] > -1 && b[1] < 1);
     },
-    // the whole station on screen? then the key plan has nothing to add
-    allOnScreen() {
-      camera.updateMatrixWorld();
-      return places.every(p0 => [[0, 1], [2, 3]].every(([a, b]) => { const p = spot(p0, p0.r.rect[a], p0.r.rect[b], p0.r.z ?? 0).project(camera); return Math.abs(p.x) < 1 && Math.abs(p.y) < 1; }));
+    // where the floors still drawn sit on a camera's screen, in PIECE-long pieces (one box round a long platform would
+    // take in the paper on both sides of it): [x0, y0, x1, y1]
+    boxesOn(cam) {
+      const out = [];
+      for (const at of places) {
+        const { r, S } = at; if (view !== 'section' && cutZ !== null && r.z >= cutZ) continue;
+        let [a, b, c, d] = r.rect;
+        if (view === 'section' && S === stations[0]) { if (sec.axis === 'v') b = Math.max(b, sec.at); else c = Math.min(c, sec.at); if (a >= c || b >= d) continue; } // in front of the cut nothing is drawn
+        const nu = Math.ceil((c - a) / PIECE), nv = Math.ceil((d - b) / PIECE), pt = []; // the corners of the pieces
+        for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) pt.push(spot(at, a + (c - a) * i / nu, b + (d - b) * j / nv, r.z ?? 0).project(cam));
+        for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
+          const q = [pt[i * (nv + 1) + j], pt[i * (nv + 1) + j + 1], pt[(i + 1) * (nv + 1) + j], pt[(i + 1) * (nv + 1) + j + 1]], x = q.map(p => p.x), y = q.map(p => p.y);
+          out.push([Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)]);
+        }
+      }
+      return out;
     },
+    axes: camAxes, exits: spec.entrances,
+    // ndc of the drawn place nearest the screen centre (platforms first), for zoom buttons
     contentNear() {
       camera.updateMatrixWorld(); let best = null;
       for (const at of places) {

@@ -1,0 +1,239 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 108 (island, elevated); edit by hand only to art-direct",
+ "template": "island, elevated",
+ "id": "middle-village-metropolitan-av-m",
+ "name": "Middle Village-Metropolitan Av",
+ "blurb": "M · Myrtle Av line, elevated. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "M01",
+ "bearing_deg": 197.3,
+ "frame_note": "v runs along the track (bearing 197.3). Origin: GTFS stop M01. Feet.",
+ "streets": [],
+ "lines": {
+  "m": {
+   "name": "M",
+   "routes": [
+    "M"
+   ],
+   "stop": "M01",
+   "street": "Middle Village-Metropolitan Av",
+   "station": "Middle Village-Metropolitan Av",
+   "layout": "2 tracks, island platform, elevated",
+   "color": "#EB6800",
+   "mrn": "108",
+   "structure": "elevated",
+   "tunnel": [
+    0,
+    300
+   ]
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "m-box",
+   "line": "m",
+   "rect": [
+    -26.0,
+    -263.5,
+    24.5,
+    248.5
+   ],
+   "floor": 24.49,
+   "ceil": 41.0,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -226.0,
+    -463.5,
+    224.5,
+    448.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "m-p0",
+   "name": "M platform",
+   "line": "m",
+   "kind": "platform",
+   "rect": [
+    -13.0,
+    -263.5,
+    11.5,
+    248.5
+   ],
+   "z": 30.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "m-mz",
+   "name": "Mezzanine",
+   "line": "m",
+   "kind": "mezzanine",
+   "rect": [
+    -26.0,
+    -263.5,
+    24.5,
+    -227.5
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -245.5,
+     "from": -25.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 5 turnstiles at this station; drawn 5 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       5
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m-mz-st0",
+   "name": "Stair up to M platform",
+   "line": "m",
+   "kind": "stair",
+   "rect": [
+    -4.0,
+    -227.5,
+    2.0,
+    -196.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 14.0,
+    "z1": 30.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "m",
+   "kind": "stair",
+   "rect": [
+    -12.0,
+    -291.5,
+    -6.0,
+    -263.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  }
+ ],
+ "tracks": [
+  {
+   "id": "m-t0",
+   "line": "m",
+   "axis": "v",
+   "at": -19.5,
+   "range": [
+    -263.5,
+    248.5
+   ],
+   "rail": 26.24,
+   "dir": -1
+  },
+  {
+   "id": "m-t1",
+   "line": "m",
+   "axis": "v",
+   "at": 18.0,
+   "range": [
+    -263.5,
+    248.5
+   ],
+   "rail": 26.24,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Station House",
+    40.7122137,
+    -73.8892288
+   ]
+  ]
+ },
+ "view": {
+  "short": "Middle Village-Metropolitan Av"
+ }
+}

@@ -1,0 +1,306 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 508 (side, elevated); edit by hand only to art-direct",
+ "template": "side, elevated",
+ "id": "jefferson-av-sir",
+ "name": "Jefferson Av",
+ "blurb": "SIR · Staten Island line, embankment. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "S24",
+ "bearing_deg": 46.2,
+ "frame_note": "v runs along the track (bearing 46.2). Origin: GTFS stop S24. Feet.",
+ "streets": [],
+ "lines": {
+  "sir": {
+   "name": "SIR",
+   "routes": [
+    "SIR"
+   ],
+   "stop": "S24",
+   "street": "Jefferson Av",
+   "station": "Jefferson Av",
+   "layout": "2 tracks, side platforms, elevated",
+   "color": "#08179C",
+   "mrn": "508",
+   "structure": "elevated",
+   "tunnel": [
+    0,
+    0
+   ]
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "sir-box",
+   "line": "sir",
+   "rect": [
+    -24.5,
+    -188.5,
+    20.0,
+    189.5
+   ],
+   "floor": 6.49,
+   "ceil": 23.0,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -224.5,
+    -388.5,
+    220.0,
+    389.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "sir-p0",
+   "name": "SIR platform 1",
+   "line": "sir",
+   "kind": "platform",
+   "rect": [
+    -24.5,
+    -188.5,
+    -16.0,
+    189.5
+   ],
+   "z": 12.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "sir-p1",
+   "name": "SIR platform 2",
+   "line": "sir",
+   "kind": "platform",
+   "rect": [
+    10.5,
+    -188.5,
+    20.0,
+    189.0
+   ],
+   "z": 12.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "sir-fare0",
+   "name": "Fare control",
+   "line": "sir",
+   "kind": "mezzanine",
+   "rect": [
+    -40.5,
+    153.5,
+    -24.5,
+    189.5
+   ],
+   "z": 12.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": -25.5,
+     "from": 154.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "sir",
+   "kind": "stair",
+   "rect": [
+    -65.5,
+    183.5,
+    -40.5,
+    189.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 12.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "sir-fare1",
+   "name": "Fare control",
+   "line": "sir",
+   "kind": "mezzanine",
+   "rect": [
+    20.0,
+    153.5,
+    36.0,
+    189.5
+   ],
+   "z": 12.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": 21.0,
+     "from": 154.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "sir",
+   "kind": "stair",
+   "rect": [
+    22.5,
+    189.5,
+    28.5,
+    214.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 12.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  }
+ ],
+ "tracks": [
+  {
+   "id": "sir-t0",
+   "line": "sir",
+   "axis": "v",
+   "at": -9.5,
+   "range": [
+    -188.5,
+    189.5
+   ],
+   "rail": 8.24,
+   "dir": 1
+  },
+  {
+   "id": "sir-t1",
+   "line": "sir",
+   "axis": "v",
+   "at": 4.0,
+   "range": [
+    -188.5,
+    189.0
+   ],
+   "rail": 8.24,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.5839541,
+    -74.1027069
+   ],
+   [
+    "Stair",
+    40.5840621,
+    -74.1029119
+   ]
+  ]
+ },
+ "view": {
+  "short": "Jefferson Av"
+ }
+}

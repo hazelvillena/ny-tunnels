@@ -1,0 +1,422 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 339 (side); edit by hand only to art-direct",
+ "template": "side",
+ "id": "bergen-st-23",
+ "name": "Bergen St",
+ "blurb": "2 3 · Eastern Pky line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "236",
+ "bearing_deg": 331.2,
+ "frame_note": "v runs along the track (bearing 331.2). Origin: GTFS stop 236. Feet.",
+ "streets": [],
+ "lines": {
+  "23": {
+   "name": "2 3",
+   "routes": [
+    "2",
+    "3"
+   ],
+   "stop": "236",
+   "street": "Bergen St",
+   "station": "Bergen St",
+   "layout": "4 tracks, side platforms",
+   "color": "#D82233",
+   "mrn": "339",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "23-box",
+   "line": "23",
+   "rect": [
+    -43.0,
+    -229.5,
+    43.0,
+    285.5
+   ],
+   "floor": -30.4,
+   "ceil": -12.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -243.0,
+    -429.5,
+    243.0,
+    485.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "23-p0",
+   "name": "2 3 platform 1",
+   "line": "23",
+   "kind": "platform",
+   "rect": [
+    -43.0,
+    -229.5,
+    -34.0,
+    285.5
+   ],
+   "z": -25.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "23-p1",
+   "name": "2 3 platform 2",
+   "line": "23",
+   "kind": "platform",
+   "rect": [
+    35.0,
+    -228.0,
+    43.0,
+    284.5
+   ],
+   "z": -25.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "23-fare0",
+   "name": "Fare control",
+   "line": "23",
+   "kind": "mezzanine",
+   "rect": [
+    -59.0,
+    8.5,
+    -43.0,
+    44.5
+   ],
+   "z": -25.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": -44.0,
+     "from": 9.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 6 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       3
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "23",
+   "kind": "escalator",
+   "rect": [
+    -109.0,
+    38.5,
+    -59.0,
+    44.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -25.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "23",
+   "kind": "escalator",
+   "rect": [
+    -109.0,
+    31.5,
+    -59.0,
+    37.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -25.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e4",
+   "name": "Street stair 5",
+   "line": "23",
+   "kind": "escalator",
+   "rect": [
+    -59.0,
+    44.5,
+    -53.0,
+    94.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -25.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 4
+  },
+  {
+   "id": "23-fare1",
+   "name": "Fare control",
+   "line": "23",
+   "kind": "mezzanine",
+   "rect": [
+    43.0,
+    8.5,
+    59.0,
+    44.5
+   ],
+   "z": -25.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": 44.0,
+     "from": 9.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 6 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       3
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "23",
+   "kind": "escalator",
+   "rect": [
+    59.0,
+    26.5,
+    109.0,
+    32.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -25.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "23",
+   "kind": "escalator",
+   "rect": [
+    45.5,
+    44.5,
+    51.5,
+    94.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -25.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  }
+ ],
+ "tracks": [
+  {
+   "id": "23-t0",
+   "line": "23",
+   "axis": "v",
+   "at": -28.0,
+   "range": [
+    -229.5,
+    285.5
+   ],
+   "rail": -28.65,
+   "dir": 1
+  },
+  {
+   "id": "23-t1",
+   "line": "23",
+   "axis": "v",
+   "at": -9.0,
+   "range": [
+    -229.5,
+    285.5
+   ],
+   "rail": -28.65,
+   "dir": 0,
+   "express": [
+    "4",
+    "5",
+    "B",
+    "Q"
+   ],
+   "through": true
+  },
+  {
+   "id": "23-t2",
+   "line": "23",
+   "axis": "v",
+   "at": 10.0,
+   "range": [
+    -228.0,
+    284.5
+   ],
+   "rail": -28.65,
+   "dir": 0,
+   "express": [
+    "4",
+    "5",
+    "B",
+    "Q"
+   ],
+   "through": true
+  },
+  {
+   "id": "23-t3",
+   "line": "23",
+   "axis": "v",
+   "at": 29.0,
+   "range": [
+    -228.0,
+    284.5
+   ],
+   "rail": -28.65,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.680695,
+    -73.974748
+   ],
+   [
+    "Stair",
+    40.680832,
+    -73.975534
+   ],
+   [
+    "Stair",
+    40.6808416,
+    -73.9755665
+   ],
+   [
+    "Stair",
+    40.6809217,
+    -73.9749654
+   ],
+   [
+    "Stair",
+    40.680951,
+    -73.975448
+   ]
+  ]
+ },
+ "view": {
+  "short": "Bergen St"
+ }
+}

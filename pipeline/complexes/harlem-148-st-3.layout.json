@@ -1,0 +1,218 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 436 (island); edit by hand only to art-direct",
+ "template": "island",
+ "id": "harlem-148-st-3",
+ "name": "Harlem-148 St",
+ "blurb": "3 · Lenox - White Plains Rd line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "301",
+ "bearing_deg": 298.8,
+ "frame_note": "v runs along the track (bearing 298.8). Origin: GTFS stop 301. Feet.",
+ "streets": [],
+ "lines": {
+  "3": {
+   "name": "3",
+   "routes": [
+    "3"
+   ],
+   "stop": "301",
+   "street": "Harlem-148 St",
+   "station": "Harlem-148 St",
+   "layout": "2 tracks, island platform",
+   "color": "#D82233",
+   "mrn": "436",
+   "structure": "subway",
+   "tunnel": [
+    300,
+    0
+   ]
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "3-box",
+   "line": "3",
+   "rect": [
+    -32.0,
+    -401.5,
+    15.5,
+    111.5
+   ],
+   "floor": -30.4,
+   "ceil": -12.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -232.0,
+    -601.5,
+    215.5,
+    311.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "3-p0",
+   "name": "3 platform",
+   "line": "3",
+   "kind": "platform",
+   "rect": [
+    -20.0,
+    -401.5,
+    3.5,
+    111.5
+   ],
+   "z": -25.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "3-house",
+   "name": "Station house",
+   "line": "3",
+   "kind": "mezzanine",
+   "rect": [
+    -32.0,
+    75.5,
+    15.5,
+    111.5
+   ],
+   "z": 0,
+   "ceil": 12.0,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "entrance": 0,
+   "fare": [
+    {
+     "axis": "u",
+     "at": 93.5,
+     "from": -31.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       3
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "3-house-st0",
+   "name": "Escalators down to 3 platform",
+   "line": "3",
+   "kind": "escalator",
+   "rect": [
+    -11.0,
+    25.5,
+    -5.0,
+    75.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -25.0,
+    "z1": 0
+   },
+   "src": [
+    "est"
+   ]
+  }
+ ],
+ "tracks": [
+  {
+   "id": "3-t0",
+   "line": "3",
+   "axis": "v",
+   "at": -26.0,
+   "range": [
+    -401.5,
+    111.5
+   ],
+   "rail": -28.65,
+   "dir": -1
+  },
+  {
+   "id": "3-t1",
+   "line": "3",
+   "axis": "v",
+   "at": 9.5,
+   "range": [
+    -401.5,
+    111.5
+   ],
+   "rail": -28.65,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Station House",
+    40.8240843,
+    -73.936986
+   ]
+  ]
+ },
+ "view": {
+  "short": "Harlem-148 St"
+ }
+}

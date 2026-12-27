@@ -1,0 +1,262 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 111 (island, elevated); edit by hand only to art-direct",
+ "template": "island, elevated",
+ "id": "seneca-av-m",
+ "name": "Seneca Av",
+ "blurb": "M · Myrtle Av line, elevated. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "M06",
+ "bearing_deg": 217.7,
+ "frame_note": "v runs along the track (bearing 217.7). Origin: GTFS stop M06. Feet.",
+ "streets": [],
+ "lines": {
+  "m": {
+   "name": "M",
+   "routes": [
+    "M"
+   ],
+   "stop": "M06",
+   "street": "Seneca Av",
+   "station": "Seneca Av",
+   "layout": "2 tracks, island platform, elevated",
+   "color": "#EB6800",
+   "mrn": "111",
+   "structure": "elevated"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "m-box",
+   "line": "m",
+   "rect": [
+    -19.5,
+    -255.5,
+    23.5,
+    316.0
+   ],
+   "floor": 24.49,
+   "ceil": 41.0,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -219.5,
+    -455.5,
+    223.5,
+    516.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "m-p0",
+   "name": "M platform",
+   "line": "m",
+   "kind": "platform",
+   "rect": [
+    -6.5,
+    -255.5,
+    10.5,
+    316.0
+   ],
+   "z": 30.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "m-mz",
+   "name": "Mezzanine",
+   "line": "m",
+   "kind": "mezzanine",
+   "rect": [
+    -19.5,
+    -42.0,
+    23.5,
+    -6.0
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -24.0,
+     "from": -18.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 4 turnstiles at this station; drawn 4 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       4
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m-mz-st0",
+   "name": "Stair up to M platform",
+   "line": "m",
+   "kind": "stair",
+   "rect": [
+    -1.0,
+    -6.0,
+    5.0,
+    25.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 14.0,
+    "z1": 30.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "m",
+   "kind": "stair",
+   "rect": [
+    -47.5,
+    -42.0,
+    -19.5,
+    -36.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "m",
+   "kind": "stair",
+   "rect": [
+    23.5,
+    -30.0,
+    51.5,
+    -24.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  }
+ ],
+ "tracks": [
+  {
+   "id": "m-t0",
+   "line": "m",
+   "axis": "v",
+   "at": -13.0,
+   "range": [
+    -255.5,
+    316.0
+   ],
+   "rail": 26.24,
+   "dir": -1
+  },
+  {
+   "id": "m-t1",
+   "line": "m",
+   "axis": "v",
+   "at": 17.0,
+   "range": [
+    -255.5,
+    316.0
+   ],
+   "rail": 26.24,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.7027905,
+    -73.9075098
+   ],
+   [
+    "Stair",
+    40.702856,
+    -73.907898
+   ]
+  ]
+ },
+ "view": {
+  "short": "Seneca Av"
+ }
+}

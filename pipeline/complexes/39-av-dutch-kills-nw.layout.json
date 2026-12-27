@@ -1,0 +1,317 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 6 (side, elevated); edit by hand only to art-direct",
+ "template": "side, elevated",
+ "id": "39-av-dutch-kills-nw",
+ "name": "39 Av-Dutch Kills",
+ "blurb": "N W · Astoria line, elevated. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "R08",
+ "bearing_deg": 31.7,
+ "frame_note": "v runs along the track (bearing 31.7). Origin: GTFS stop R08. Feet.",
+ "streets": [],
+ "lines": {
+  "nw": {
+   "name": "N W",
+   "routes": [
+    "N",
+    "W"
+   ],
+   "stop": "R08",
+   "street": "39 Av-Dutch Kills",
+   "station": "39 Av-Dutch Kills",
+   "layout": "3 tracks, side platforms, elevated",
+   "color": "#F6BC26",
+   "mrn": "6",
+   "structure": "elevated"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "nw-box",
+   "line": "nw",
+   "rect": [
+    -33.5,
+    -319.5,
+    29.0,
+    301.5
+   ],
+   "floor": 24.49,
+   "ceil": 41.0,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -233.5,
+    -519.5,
+    229.0,
+    501.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "nw-p0",
+   "name": "N W platform 1",
+   "line": "nw",
+   "kind": "platform",
+   "rect": [
+    -33.5,
+    -319.5,
+    -21.0,
+    301.5
+   ],
+   "z": 30.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "nw-p1",
+   "name": "N W platform 2",
+   "line": "nw",
+   "kind": "platform",
+   "rect": [
+    17.5,
+    -313.5,
+    29.0,
+    301.0
+   ],
+   "z": 30.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "nw-mz",
+   "name": "Mezzanine",
+   "line": "nw",
+   "kind": "mezzanine",
+   "rect": [
+    -33.5,
+    -100.0,
+    29.0,
+    -64.0
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -82.0,
+     "from": -32.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 6 turnstiles at this station; drawn 6 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       6
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nw-mz-st0",
+   "name": "Stair up to N W platform 1",
+   "line": "nw",
+   "kind": "stair",
+   "rect": [
+    -30.0,
+    -64.0,
+    -24.0,
+    -33.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 14.0,
+    "z1": 30.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "nw-mz-st1",
+   "name": "Stair up to N W platform 2",
+   "line": "nw",
+   "kind": "stair",
+   "rect": [
+    20.0,
+    -64.0,
+    26.0,
+    -33.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 14.0,
+    "z1": 30.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "nw",
+   "kind": "stair",
+   "rect": [
+    29.0,
+    -100.0,
+    57.0,
+    -94.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "nw",
+   "kind": "stair",
+   "rect": [
+    -61.5,
+    -88.0,
+    -33.5,
+    -82.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  }
+ ],
+ "tracks": [
+  {
+   "id": "nw-t0",
+   "line": "nw",
+   "axis": "v",
+   "at": -14.5,
+   "range": [
+    -319.5,
+    301.5
+   ],
+   "rail": 26.24,
+   "dir": 1
+  },
+  {
+   "id": "nw-t1",
+   "line": "nw",
+   "axis": "v",
+   "at": -2.0,
+   "range": [
+    -319.5,
+    301.5
+   ],
+   "rail": 26.24,
+   "dir": 0,
+   "express": [],
+   "through": true
+  },
+  {
+   "id": "nw-t2",
+   "line": "nw",
+   "axis": "v",
+   "at": 11.0,
+   "range": [
+    -313.5,
+    301.0
+   ],
+   "rail": 26.24,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.7525155,
+    -73.9329258
+   ],
+   [
+    "Stair",
+    40.7528785,
+    -73.9329192
+   ]
+  ]
+ },
+ "view": {
+  "short": "39 Av-Dutch Kills"
+ }
+}

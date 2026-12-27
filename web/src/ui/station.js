@@ -1,9 +1,10 @@
 // Station UI: drawing modes, section controls, detail panel, hover tooltip, onboarding.
-import { esc, classLabel } from '../core/html.js';
+import { esc } from '../core/html.js';
+import { sheet, known, direction } from './facts.js';
 const $ = id => document.getElementById(id);
 const HINT = {
   axon: 'Drag to move · right-drag to turn · scroll to zoom · click anything to read it · Page Up and Down change level',
-  section: 'A cut through the ground. Drag the red line on the key plan, or press [ and ], to move it through the station',
+  section: 'A cut through the ground. Drag the red line on the levels, or press [ and ], to move it through the station',
   plan: 'One level from above. Pick a level on the left · Page Up and Down step between them',
   walk: 'WASD or arrows to walk · Shift runs · click a floor to go there · Shift-click a found place to jump',
 };
@@ -16,7 +17,7 @@ const HINT_TOUCH = {
   plan: 'One level from above · pinch to zoom · ▲ ▼ change level',
   walk: 'Tap a floor to walk there',
 };
-export function createStationUI({ refLinks, onView, onPick, onOpen }) {
+export function createStationUI({ colorFor, refLinks, onView, onPick, onOpen }) {
   let fx = null;
   const views = $('views');
   function showView(name) {
@@ -61,16 +62,11 @@ export function createStationUI({ refLinks, onView, onPick, onOpen }) {
   let anchor = null, picked = null;
   function open(d, at = null) {
     onOpen?.(); picked = d.cls; onPick?.(picked);
-    const facts = d.facts.filter(([, v]) => v !== d.title).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join(''); // the title already names it
-    const refs = d.refs.length ? `<div class="refs"><span>Sources</span> ${refLinks(d.refs)}</div>` : '';
-    // where "Teleport here" lands: the clicked floor, else the room, else a station box's platform
+    // where "Walk here" lands: the clicked floor, else the room, else a station box's platform
     const land = d.room || (d.part?.rooms || []).map(id => fx.nav.byId.get(id)).find(r => r?.kind === 'platform');
-    const tp = d.spot || land ? '<button data-act="walk">Teleport here</button>' : '';
-    const acts = d.go ? '<div class="acts"><button data-act="go">Go to this station</button></div>' : tp || d.room ? `<div class="acts">${tp}${d.room ? `<button data-act="secv">Section across</button><button data-act="secu">Section along</button>${d.room.ramp ? '' : '<button data-act="plan">Plan of this level</button>'}` : ''}</div>` : '';
-    panel.innerHTML = `<div class="in"><button class="x" aria-label="Close">×</button>
-      ${d.line?.routes?.length ? `<div class="bul">${d.line.routes.map(r => `<span class="chip" style="background:${esc(d.line.color)}">${esc(r)}</span>`).join('')}</div>` : ''}
-      <h3>${esc(d.title)}</h3><span class="cls ${esc(d.cls)}">${classLabel(d.cls)}</span>
-      ${d.text ? `<p>${esc(d.text)}</p>` : ''}${facts ? `<dl>${facts}</dl>` : ''}${refs}${acts}</div>`;
+    const acts = d.go ? [['go', 'Go to this station']] : [...(d.spot || land ? [['walk', 'Walk here']] : []), ...(d.room ? [['sec', 'Section'], ...(d.room.ramp ? [] : [['plan', 'Plan']])] : [])];
+    panel.innerHTML = `<div class="in"><button class="x" aria-label="Close">×</button>${sheet({ ...d, routes: d.line?.routes, color: d.line?.color, refs: refLinks(d.refs),
+      acts: acts.length ? `<div class="acts">${acts.map(([k, t]) => `<button data-act="${k}">${t}</button>`).join('')}</div>` : '' }, colorFor)}</div>`;
     panel.hidden = false; panel.classList.remove('flip', 'callout'); panel.style.left = panel.style.top = '';
     anchor = at;
     const p = at?.();
@@ -81,10 +77,10 @@ export function createStationUI({ refLinks, onView, onPick, onOpen }) {
       const a = b.dataset.act;
       if (a === 'go') { close(); d.go(); return; }
       if (a === 'walk') { if (d.spot) fx.teleportTo(d.spot); else fx.walkHere(land); showView('walk'); close(); }
-      if (a === 'secv' || a === 'secu') {
-        // "across" cuts perpendicular to the room's long side
+      if (a === 'sec') {
+        // across the room: perpendicular to its long side
         const r = d.room.rect, longU = r[2] - r[0] > r[3] - r[1];
-        const axis = (a === 'secv') === longU ? 'u' : 'v';
+        const axis = longU ? 'u' : 'v';
         fx.sectionAt(d.room, axis); showView('section');
         syncSection();
       }
@@ -93,11 +89,11 @@ export function createStationUI({ refLinks, onView, onPick, onOpen }) {
     });
   }
   // the callout takes the free spot nearest the pick: beside it, else slid up or down, clear of every control
-  const CONTROLS = '#top>*,#tools>*,#views,#secbar,#hud>*,#place,#maps,#compass,#navc,#cut,#hint,#profile';
+  const CONTROLS = '#top>*,#tools>*,#views,#secbar,#hud>*,#place,#compass,#navc,#cut,#hint,#profile';
   let rects = [], rectsAt = -1e9;
   function follow() {
     if (panel.hidden || !anchor || PHONE.matches) return;
-    const p = anchor(), G = 18, M = 12, clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+    const p = anchor(), G = Math.min(120, 18 + (p?.w || 0)), M = 12, clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
     panel.classList.add('callout'); panel.classList.toggle('off', !p);
     if (!p) return;
     const now = performance.now();
@@ -126,15 +122,15 @@ export function createStationUI({ refLinks, onView, onPick, onOpen }) {
   function hover(d, x, y) {
     onPick?.(d ? d.cls : picked);
     if (!d) { tip.hidden = true; return; }
-    const f = d.facts.find(([, v]) => v !== d.title);
-    tip.innerHTML = `<b>${esc(d.title)}</b>${f ? ` <span>${esc(f[1])}</span>` : ''}`;
+    const f = d.facts.find(([k, v]) => k === 'In') || d.facts.find(([k, v]) => /^Next /.test(k)) || d.facts.find(([, v]) => v !== d.title && known(v));
+    tip.innerHTML = `<b>${esc(d.title)}</b>${f ? ` <span>${esc(/^Next /.test(f[0]) ? `${direction(f[0])}: ${f[1]}` : f[1])}</span>` : ''}`;
     tip.style.left = `${x + 14}px`; tip.style.top = `${y + 14}px`; tip.hidden = false;
   }
 
   // onboarding: four short steps, once (v2: the cut slider)
   const STEPS = [
     ['views', 'Four drawings of one place', 'Axon to see it all, Section to cut through the ground, Plan for one level, Walk to go inside.'],
-    ['cut', 'Every level', 'Press a level to open the ground there, or slide the handle to cut at any height.'],
+    ['cut', 'Every level', 'The station as a stack of floors, with its lines and depth. Press one to open the drawing there.'],
     TOUCH ? ['stage', 'Tap anything', 'You’ll see what it is, how deep it is and where the data comes from. Pinch to zoom in on it.']
       : ['stage', 'Click anything', 'You’ll see what it is, how deep it is and where the data comes from. Double-click to zoom to it.'],
     ['more', 'How do we know?', 'Under More, “How we know” colours every part by where it comes from: a public record, a rule, our guess or atmosphere. Pick a kind in its legend to find all of it.'],
