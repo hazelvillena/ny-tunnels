@@ -174,8 +174,22 @@ def build(cid, system_path, out_path):
             ln[key] = ln.get(key) or lib["typology"]["families"][fam]["default"]
             use(lib, fam, ln[key])
         if ln.get("structure") == "elevated":  # the steel el it stands on
+            ln["finish"] = "windscreen"
             ln["el"] = ln.get("el") or lib["typology"]["families"]["elevated"]["default"]
             use(lib, "elevated", ln["el"])
+        # its colours: the station's own where its article gives them, else by rule (pipeline/rules.py paint)
+        said = lib["colors"].get(ln.get("stop"), {})
+        got = rules.paint(said, ln.get("color") or "#808183", ln.get("structure") == "elevated", lib["usual"])
+        hand = types["wall"][ln["finish"]].get("column")
+        if hand and "columns" not in said:
+            got["columns"] = (hand, "")
+        ln["paint"] = {k: v if v.startswith("#") else library.shade(v) for k, (v, _) in got.items()}
+        ln["paint_src"] = {}
+        for part in ("walls", "columns"):  # each wall and column card says how its own colours are known
+            has = lambda k: (k == "columns") == (part == "columns") and k not in ("name", "src", "letters")
+            words = [f"{k} {v}" for k, v in said.items() if has(k)]
+            ln["paint_src"][part] = {"class": "sourced" if words else "estimated", "refs": [ref(said["src"])] if words else [],
+                                     "note": " ".join([f"In its article: {', '.join(words)}."] * bool(words) + [n for k, (_, n) in got.items() if n and has(k)])}
     floors = lay.get("floors", {})
     for r in lay["rooms"]:
         room = {**r, "src": resolve_src(r["src"], table, lib), **({"record": record(r["code"])} if r.get("code") else {})}

@@ -21,11 +21,14 @@ Standing rules for anyone (person or agent) changing this repo. The why is in `d
 python3 pipeline/template.py <open id> <id>        # draft a simple station (docs/scaling-up.md)
 python3 pipeline/build_complex.py <id> web/public/data/system.json web/public/data/complexes/<id>.json
 python3 pipeline/batch.py 20                       # the next 20 busiest drafts, into the app's registry
+python3 pipeline/station_files.py <pages.json>     # station files from Wikipedia infoboxes; --write to save
+python3 pipeline/station_colors.py <pages.json>    # library/colors.json: each stop's real colours
 python3 pipeline/draft_all.py /tmp/drafts          # every station a template takes, into a scratch registry
 python3 -m unittest discover -s pipeline && python3 pipeline/library.py
 python3 pipeline/track_coverage.py                 # OSM tracks against the station files (after a refresh)
 cd web && npm test                                 # NYT_COMPLEXES=/tmp/drafts to lint the scratch registry
 cd web && npm run build && npx vite preview --port 4173 & node tools/golden.mjs   # --complex <ids>; --approve to accept
+cd web && node tools/plates.mjs                    # a picture of each new station for the Library; --all to redraw
 cd web && node tools/layout.mjs                    # no control overlaps another, every drawing and screen size
 ```
 

@@ -19,8 +19,8 @@ const SAMPLE = { run: 2 * BAY, wall_h: 12, opening_w: 6, climb: MAX_RISERS * RIS
 const lines = spec => Object.values(spec.lines);
 const lineWith = (spec, key, id) => lines(spec).find(l => l[key] === id) || lines(spec)[0];
 const wallType = (spec, id) => spec.types.wall[id];
-// the wall finish whose paint a column takes: the one its photo shows (`photo.shows`), else its line's
-const finishOf = (spec, t, l) => wallType(spec, t.photo?.shows || l.finish);
+// the paint a column takes: its photo's wall finish's (`photo.shows`), else its line's
+const columnPaint = (spec, t, l) => wallType(spec, t.photo?.shows)?.column || l.paint?.columns || P.steelDark;
 
 // a stair or escalator opening that climbs SAMPLE.climb along v
 const opening = (run) => ({ rect: [0, 0, SAMPLE.opening_w, run], ramp: { axis: 'v', z0: 0, z1: SAMPLE.climb } });
@@ -30,7 +30,7 @@ const flight = () => SAMPLE.climb / RISE * TREAD + 2;
 function wallOf(spec, w, len = SAMPLE.run, h = SAMPLE.wall_h) {
   const tile = w.tile && spec.types.wall_tile[w.tile];
   const line = lineWith(spec, 'finish', w.id);
-  const mats = [0, 1, 2, 3, 4, 5].map(i => i === 4 ? texMat(finishTexture(w.id, tile?.dims, h, 0, line.station || ''), len / BAY, 1, SHADE[i]) : flat(P.concrete, SHADE[i]));
+  const mats = [0, 1, 2, 3, 4, 5].map(i => i === 4 ? texMat(finishTexture(w.id, tile?.dims, h, 0, line.station || '', line.paint), len / BAY, 1, SHADE[i]) : flat(P.concrete, SHADE[i]));
   const g = new THREE.BoxGeometry(len, h, 1.2); g.translate(len / 2, h / 2, 0);
   return new THREE.Mesh(g, mats);
 }
@@ -52,7 +52,7 @@ export const SPECIMEN = {
   },
   escalator: t => escalator(opening(flight() * 1.4), t.dims, t.color).mesh,
   elevator: t => elevator(0, 0, 0, SAMPLE.climb, t.dims, t.color),
-  column: (t, spec) => columns([[0, 0]], 0, SAMPLE.wall_h, t.look, t.dims.w, finishOf(spec, t, lineWith(spec, 'column', t.id)).column),
+  column: (t, spec) => columns([[0, 0]], 0, SAMPLE.wall_h, t.look, t.dims.w, columnPaint(spec, t, lineWith(spec, 'column', t.id))),
   platform_edge: t => platformEdge([0, 0, 6, SAMPLE.run / 2], 'u1', 0, t.dims),
   track: t => { const g = new THREE.Group(), k = track({ axis: 'v', at: 0, range: [0, SAMPLE.run / 2], rail: 0, dir: 1 }, t.dims); g.add(k.rails, k.ties); return g; },
   tunnel_box: (t, spec) => { const g = new THREE.Group(), tr = { axis: 'v', at: 0, range: [0, SAMPLE.run / 2], rail: 0, dir: 1 }, k = track(tr, Object.values(spec.types.track)[0].dims); g.add(tunnelBox(tr, t.dims), k.rails, k.ties); return g; },
@@ -69,7 +69,7 @@ export const SPECIMEN = {
   sign: (t, spec) => {
     const l = lineWith(spec, 'sign', t.id), c = spec.types.column[l.column], g = new THREE.Group(), D = t.dims;
     const band = t.band && { z0: D.bottom - D.band, z1: D.bottom + D.h + D.band, color: t.band };
-    g.add(columns([[0, 0]], 0, SAMPLE.wall_h, c.look, c.dims.w, finishOf(spec, t, l).column, 'v', band), columnSign(0, 0, D.bottom, 'u', l.station, D, columnDepth(c.look, c.dims.w)));
+    g.add(columns([[0, 0]], 0, SAMPLE.wall_h, c.look, c.dims.w, columnPaint(spec, t, l), 'v', band), columnSign(0, 0, D.bottom, 'u', l.station, D, columnDepth(c.look, c.dims.w)));
     return g;
   },
   entrance_globe: t => entranceMarker(t),

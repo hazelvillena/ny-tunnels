@@ -8,8 +8,8 @@ import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 export const P = {
   ink: T.ink, paper: T.bg, cap: '#fbfbfa', cut: T.cut,
   tile: '#efe9dc', tileLine: '#d3cab8', teal: '#2f6f68', tealDark: '#24564f',
-  floor: '#e6d2b5', floorLine: '#8d7760', edge: T.yellow, concrete: '#c4bdb1', concreteDark: '#a7a6a0',
-  trough: '#55536a', tie: '#6b4f3a', rail: '#a4a9ad', cover: '#b2976c',
+  floor: '#f0d0a4', floorLine: '#b48f66', edge: T.yellow, concrete: '#d3cfc6', concreteDark: '#b3b3b0',
+  trough: '#343c6b', tie: '#6b4f3a', rail: '#a4a9ad', cover: '#b2976c',
   soil: '#e4bd78', soilDot: '#a87f4a', rock: '#8f97b4', rockLine: '#5d6b5f',
   asphalt: '#6e6b67', road: '#b3ada2', stripe: '#f3efe6', sidewalk: '#dcdcd8', curb: '#b9b9b4',
   steel: '#d6d9db', steelDark: '#b4b9bd', glass: '#33424d',

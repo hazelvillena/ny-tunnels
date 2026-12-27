@@ -25,7 +25,7 @@ const ART = { 'marine-grill': MARINE_GRILL };
 import { columns, columnDepth, track, invert, cars, platformEdge, tunnelBox, bench, bin, stair as kitStair, escalator as kitEscalator, guard, threeSides } from '../kit/parts.js';
 
 // three-tone faces and the spec frame from the kit (kit/geom.js)
-import { LAV, SEAT, SHADE, V } from '../kit/geom.js';
+import { SEAT, SHADE, V, toned } from '../kit/geom.js';
 import { ditherFade } from '../render/dither.js';
 import { wash, layerAlpha, kindOf } from '../render/wash.js';
 import { ftIn, levelShort, levelLong, levelList } from '../data/level.js';
@@ -97,7 +97,7 @@ export class Part {
     const g = new THREE.BoxGeometry(u1 - u0, z1 - z0, v1 - v0);
     g.translate((u0 + u1) / 2, (z0 + z1) / 2, -(v0 + v1) / 2);
     const c = new THREE.Color(color), n = g.attributes.normal, col = new Float32Array(n.count * 3), t = new THREE.Vector3();
-    for (let i = 0; i < n.count; i++) { const [k, l] = shadeOf(t.fromBufferAttribute(n, i)); tmpC.copy(c).lerp(LAV, l).multiplyScalar(k); col.set([tmpC.r, tmpC.g, tmpC.b], i * 3); }
+    for (let i = 0; i < n.count; i++) { toned(c, shadeOf(t.fromBufferAttribute(n, i)), tmpC); col.set([tmpC.r, tmpC.g, tmpC.b], i * 3); }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     g.deleteAttribute('uv');
     this.geo.push(g);
@@ -154,7 +154,7 @@ export class Part {
       // a ghost keeps its edge lines: the mesh stays in the scene but writes no colour
       const ghost = a <= 0.01 && line > 0.01 && o.children.some(c => c.isLineSegments2);
       for (const mt of [].concat(o.material)) { mt.opacity = a; mt.transparent = true; mt.depthWrite = a > 0.95; mt.colorWrite = !ghost; if (!o.userData.poche) wash(mt, cls, truth); }
-      o.userData.styled = a > 0.01 || ghost; o.userData.inked = a > 0.6 && !o.userData.poche; // poché stays out of the outline pass
+      o.userData.styled = a > 0.01 || ghost; o.userData.inked = a > 0.6 && !o.userData.poche && !o.userData.fine; // poché and what is thinner than the pen (kit `fine`) stay out of the outline pass
       const f = o.userData.lod || o.userData.lodMax ? lodFade(o) : 1;
       o.visible = o.userData.styled && f > 0.01;
       o.layers[o.userData.inked && f >= 1 ? 'enable' : 'disable'](1);
@@ -163,11 +163,11 @@ export class Part {
 }
 
 // shade is a brightness or a SHADE entry [brightness, lavender mix]
-const tone = (color, shade) => { const [k, l] = Array.isArray(shade) ? shade : [shade, 0]; return new THREE.Color(color).lerp(LAV, l).multiplyScalar(k); };
+const tone = (color, shade) => toned(color, Array.isArray(shade) ? shade : [shade, 0]);
 export const texMat = (tex, ru, rv, shade = 1, ou = 0) => {
   const t = tex.clone(); t.needsUpdate = true; t.repeat.set(ru, rv); t.offset.x = ou;
-  // finishes keep their own colours: only brightness, a light lavender cast
-  return new THREE.MeshBasicMaterial({ map: t, color: tone('#ffffff', Array.isArray(shade) ? [shade[0], shade[1] * 0.35] : shade), transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+  // finishes keep their own colours: half the shade a plain face takes, a light lavender cast
+  return new THREE.MeshBasicMaterial({ map: t, color: tone('#ffffff', Array.isArray(shade) ? [Math.sqrt(shade[0]), shade[1] * 0.35] : shade), transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
 };
 export const flat = (color, shade = 1) => new THREE.MeshBasicMaterial({ color: tone(color, shade), transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
 
@@ -185,7 +185,7 @@ function slab(rect, holes, z, depth, topTex, sideColor) {
 // walls around a rect, cut where a walkable room continues outside (doorways), finish {id, tile} on the inside
 // `bay` {axis, origin}: walls along that axis start their finish BAY on the column lines (origin + BAY·k), so
 // pilasters meet columns and tablets sit centred between them (LPC LP-1096)
-function buildWalls(part, rect, floor, top, finish, platH, rooms, self, cap = P.cap, bay = null, lift = 0, name = '') {
+function buildWalls(part, rect, floor, top, finish, platH, rooms, self, cap = P.cap, bay = null, lift = 0, name = '', outer = P.concrete) {
   // `lift` raises a box's wall tops a hair so neighbouring boxes' coplanar caps never z-fight into specks
   const [u0, v0, u1, v1] = rect, T = 1.2, H = top - floor + lift, out = [];
   const sides = [
@@ -213,7 +213,7 @@ function buildWalls(part, rect, floor, top, finish, platH, rooms, self, cap = P.
       // face uv runs from s0 in direction d (BoxGeometry winding): u0 and v1 faces from a upward, u1 and v0 from b downward
       const d = sd.key === 'u0' || sd.key === 'v1' ? 1 : -1, s0 = d > 0 ? a : b;
       const ou = bay && bay.axis === (horiz ? 'u' : 'v') ? (((-d * (bay.origin - s0) / BAY) % 1) + 1) % 1 : 0;
-      const mats = [0, 1, 2, 3, 4, 5].map(i => i === inner ? texMat(finishTexture(finish.id, finish.tile, H, platH, name), len / BAY, 1, SHADE[i], ou) : flat(P.concrete, SHADE[i]));
+      const mats = [0, 1, 2, 3, 4, 5].map(i => i === inner ? texMat(finishTexture(finish.id, finish.tile, H, platH, name, finish.paint), len / BAY, 1, SHADE[i], ou) : flat(outer, SHADE[i]));
       mats[2] = flat(cap);
       const m = new THREE.Mesh(g, mats);
       const cu = horiz ? (a + b) / 2 : sd.key === 'u0' ? u0 - T / 2 : u1 + T / 2;
@@ -331,11 +331,11 @@ const infoFrom = (t, s, src) => ({ t, s, cls: src?.class || 'estimated', refs: s
 
 // ----- elevated structure (library typology: elevated) -----
 // a canopy over the middle of each platform, at the deck's roof line
-function canopies(part, plats, top, el, slabs) {
+function canopies(part, plats, top, el, slabs, paint) {
   const { canopy_t: t, canopy_cover: c } = el.dims;
   for (const p of plats) {
     const [u0, v0, u1, v1] = p.rect, al = v1 - v0 >= u1 - u0, inset = ((al ? v1 - v0 : u1 - u0) * (1 - c)) / 2;
-    if (al) part.box(u0, u1, v0 + inset, v1 - inset, top - t, top, P.steelDark, 'ink'); else part.box(u0 + inset, u1 - inset, v0, v1, top - t, top, P.steelDark, 'ink');
+    if (al) part.box(u0, u1, v0 + inset, v1 - inset, top - t, top, paint.canopy, 'ink'); else part.box(u0 + inset, u1 - inset, v0, v1, top - t, top, paint.canopy, 'ink');
   }
   slabs.push([top - t, top]);
 }
@@ -364,11 +364,11 @@ export function buildComplex(spec, nav) {
   const trackT = typeOf(spec, 'track', 'ballastless_ties'), boxT = typeOf(spec, 'tunnel_box', 'cut_and_cover');
   // bands the level cut must not slice in plan (complex.js lifts it to their top): every track, invert to third-rail cover
   for (const t of spec.tracks) slabs.push([t.rail - 1, t.rail + 0.7]);
-  const wallOf = line => typeOf(spec, 'wall', line.finish);
   // a wall finish: its id, its field tile's size for the texture, and the card every wall mesh of it carries
-  const finishOf = (id, where) => {
+  const finishOf = (id, line, where) => {
     const w = typeOf(spec, 'wall', id), tile = w.tile && typeOf(spec, 'wall_tile', w.tile);
-    return { id, tile: tile?.dims, type: w, extra: [where, tile && `Field tile: ${tile.name}.`].filter(Boolean).join(' ') };
+    const p = /^(tile_band|windscreen)$/.test(id) ? line.paint_src?.walls : null;
+    return { id, tile: tile?.dims, type: w, paint: line.paint, extra: [where, p?.note, tile && `Field tile: ${tile.name}.`].filter(Boolean).join(' '), over: p ? { cls: p.class, refs: p.refs } : {} };
   };
   // ----- shells: track bed, walls, roof line, tracks -----
   for (const [si, s] of spec.shells.entries()) {
@@ -384,13 +384,13 @@ export function buildComplex(spec, nav) {
     slabs.push([s.floor - 1.5, s.floor]);
     const plat = rooms.find(r => r.kind === 'platform' && shellOf(r) === s);
     const bay = plat && (() => { const [pu0, pv0, pu1, pv1] = plat.rect, al = pv1 - pv0 > pu1 - pu0; return { axis: al ? 'v' : 'u', origin: (al ? pv0 : pu0) + 7.5 }; })();
-    // wall caps carry the route colour, so a box reads as its line from far away (visual-language.md)
-    const fin = finishOf(s.finish || line.finish);
+    // the shell wears its line's colour outside and along its cut top, so a box reads as its line (visual-language.md)
+    const fin = finishOf(s.finish || line.finish, line);
     // an elevated platform is open above its windscreens, under a canopy; a subway box is walled to its roof
-    const walls = buildWalls(part, s.rect, s.floor, el && plat ? plat.z + el.dims.windscreen_h : s.ceil, fin, plat ? plat.z - s.floor : 0, rooms, null, line.color || P.cap, bay, (si % 7) * 0.06, line.tablet ?? (line.station || '').toUpperCase());
-    for (const m of walls) typed(m, fin.type, fin.extra);
+    const walls = buildWalls(part, s.rect, s.floor, el && plat ? plat.z + el.dims.windscreen_h : s.ceil, fin, plat ? plat.z - s.floor : 0, rooms, null, line.color || P.cap, bay, (si % 7) * 0.06, line.tablet ?? (line.station || '').toUpperCase(), line.color || P.concrete);
+    for (const m of walls) typed(m, fin.type, fin.extra, fin.over);
     wallMeshes.push(...walls);
-    if (el) canopies(part, rooms.filter(r => r.kind === 'platform' && shellOf(r) === s), s.ceil, el, slabs);
+    if (el) canopies(part, rooms.filter(r => r.kind === 'platform' && shellOf(r) === s), s.ceil, el, slabs, line.paint);
     else for (const [a, b] of [[V(u0, v0, s.ceil), V(u1, v0, s.ceil)], [V(u1, v0, s.ceil), V(u1, v1, s.ceil)], [V(u1, v1, s.ceil), V(u0, v1, s.ceil)], [V(u0, v1, s.ceil), V(u0, v0, s.ceil)]]) part.seg(a, b, 'thin');
     for (const t of spec.tracks.filter(t => t.line === s.line && t.rail > s.floor && t.rail < s.ceil)) {
       // where the track runs is its own claim (pipeline/rules.py track_src): derived from GTFS or placed by hand
@@ -420,7 +420,7 @@ export function buildComplex(spec, nav) {
       const bent = typeOf(spec, 'column', 'steel_bent'), step = bent.dims.spacing;
       const mid = (tk[0].at + tk[1].at) / 2, [a, b] = tk[0].range, pts = [];
       for (let x = a + step / 2; x < b; x += step) pts.push(tk[0].axis === 'v' ? [mid, x] : [x, mid]);
-      typed(part.mesh(columns(pts, s.floor, s.ceil, bent.look, bent.dims.w, wallOf(line).column, tk[0].axis), null), bent).userData.lod = 2;
+      typed(part.mesh(columns(pts, s.floor, s.ceil, bent.look, bent.dims.w, line.paint?.columns || P.steelDark, tk[0].axis), null), bent).userData.lod = 2;
     }
     part.finish(); root.add(part.group); parts.shells.set(s.id, part);
     part.rooms = rooms.filter(r => shellOf(r) === s).map(r => r.id);
@@ -454,7 +454,7 @@ export function buildComplex(spec, nav) {
         m.userData.info = { t: 'Fare control', s: `${what}. ${fc.why}${fc.moved ? ' Set between two columns.' : ''}`, cls: fc.cls || 'estimated', refs, facts };
         keep.push(footprint(m));
       }
-      if (grid) platformDetails(spec, part, r, line, npcs, shellOf(r), wallOf(line), colT, grid, keep);
+      if (grid) platformDetails(spec, part, r, line, npcs, shellOf(r), colT, grid, keep);
       keeps.set(r.id, keep);
       for (const a of r.art || []) { const pm = part.mesh(wallPanel(ART[a.id], a.axis, r.rect[{ u0: 0, v0: 1, u1: 2, v1: 3 }[a.wall]], a.wall.endsWith('1') ? -1 : 1, a.at, a.at + a.w, r.z + 1.5, r.z + 1.5 + a.h), null); pm.userData.wallN = a.axis === 'v' ? [0, a.wall.endsWith('1') ? 1 : -1] : [a.wall.endsWith('1') ? 1 : -1, 0]; panels.push(pm); pm.userData.info = { ...infoFrom(a.name, a.note, r.src), facts: [['Artwork', a.name]] }; }
       // guards where a stair opens through this floor: three sides, open at the stair's arrival end
@@ -467,13 +467,13 @@ export function buildComplex(spec, nav) {
         if (sides.length) { const it = typeOf(spec, 'stair', 'internal_stair'); whole(typed(part.mesh(guard(sides, r.z, it.dims.guard_h), null), it, 'Guard rail around the opening.'), it.dims.guard_h).userData.lod = RAIL_PX; }
       }
       if (r.shell) {
-        const fin = finishOf(line.finish || 'fulton-center', `In ${r.name}.`);
+        const fin = finishOf(!line.finish || line.finish === 'windscreen' ? 'fulton-center' : line.finish, line, `In ${r.name}.`);
         const walls = buildWalls(part, r.rect, r.z, r.z + (r.ceil || 10), fin, 0, rooms, r, P.cap, null, 0.03 + (rooms.indexOf(r) % 7) * 0.06);
-        for (const m of walls) typed(m, fin.type, fin.extra);
+        for (const m of walls) typed(m, fin.type, fin.extra, fin.over);
         wallMeshes.push(...walls);
         // furnished from the walls in: columns, then what stands or hangs there, then people in what is left
         const pts = roomColumns(r, colT.dims.spacing, keep), top = r.z + (r.ceil || 10), cw = colT.dims.w / 2;
-        if (pts.length) { typed(part.mesh(columns(pts, r.z, top, colT.look, colT.dims.w, wallOf(line).column, 'u'), null), colT, 'Placed by rule in a wide room; positions estimated.').userData.lod = 1.6; keep.push(...pts.map(([u, v]) => [u - cw, v - cw, u + cw, v + cw])); }
+        if (pts.length) { typed(part.mesh(columns(pts, r.z, top, colT.look, colT.dims.w, line.paint?.columns || P.steelDark, 'u'), null), colT, 'Placed by rule in a wide room; positions estimated.').userData.lod = 1.6; keep.push(...pts.map(([u, v]) => [u - cw, v - cw, u + cw, v + cw])); }
         const runs = walls.map(m => { const { width: w, depth: d } = m.geometry.parameters, [nu, nv] = m.userData.wall.n, L = Math.max(nu ? d : w, 0), u = m.position.x, v = -m.position.z; return nu ? { axis: 'v', n: -nu, at: nu < 0 ? r.rect[0] : r.rect[2], a: v - L / 2, b: v + L / 2 } : { axis: 'u', n: -nv, at: nv < 0 ? r.rect[1] : r.rect[3], a: u - L / 2, b: u + L / 2 }; });
         fill(spec, part, r, line, { keep, top, walls: runs });
       }
@@ -567,7 +567,7 @@ export function buildComplex(spec, nav) {
   const youPart = new Part('you', { t: 'You', cls: 'artistic', s: 'Walk with WASD or click a floor.', refs: [] });
   const you = person(youPart, 0, 0, 0, { shirt: T.yellow, pants: '#2b2d42', hood: true }); youPart.finish(); root.add(youPart.group);
 
-  root.traverse(o => { if (o.isMesh) o.layers.enable(1); });
+  root.traverse(o => { if (o.isMesh && !o.userData.fine) o.layers.enable(1); });
   return { root, parts, floors, slabs, walls: wallMeshes, panels, labels, npcs, you, youPart, V };
 }
 
@@ -593,16 +593,17 @@ const mergeSolids = ms => { const m = ms[0]; m.geometry = mergeGeometries(ms.map
 
 // a mesh's plan footprint [u0, v0, u1, v1] (spec u, v from three x, -z)
 const footprint = m => { m.geometry.computeBoundingBox(); m.updateMatrix(); const b = m.geometry.boundingBox.clone().applyMatrix4(m.matrix); return [b.min.x, -b.max.z, b.max.x, -b.min.z]; };
-function platformDetails(spec, part, r, line, npcs, shell, wallT, colT, grid, keep) {
+function platformDetails(spec, part, r, line, npcs, shell, colT, grid, keep) {
   const T = (f, id) => typeOf(spec, f, id), edgeT = T('platform_edge', 'tactile_24');
   const signT = T('sign', line.sign), binT = T('bin', 'platform_bin'), benchT = T('bench', 'oak_1973');
   const [u0, v0, u1, v1] = r.rect, { along, back } = grid, z = r.z, run = along ? 'v' : 'u';
-  const top = shell ? shell.ceil : z + 12, cols = grid.pts;
+  // columns stop under what they carry: a canopy's top is its own
+  const top = shell ? shell.ceil - (line.el ? T('elevated', line.el).dims.canopy_t : 0) : z + 12, cols = grid.pts;
   // `mounted`: part of the surface it sits on (an edge strip in the floor, a plate on a column), never an overlap
   for (const e of r.edge || []) whole(typed(part.mesh(platformEdge(r.rect, e, z, edgeT.dims), null), edgeT), 0.5).userData.mounted = true;
   // a sign type with a `band` paints the column behind its plates (IRT: a cream band round the shaft)
   const band = signT.band && line.station && { z0: signT.dims.bottom - signT.dims.band, z1: signT.dims.bottom + signT.dims.h + signT.dims.band, color: signT.band };
-  if (cols.length) typed(part.mesh(columns(cols, z, top, colT.look, colT.dims.w, wallT.column, run, band), null), colT, `Painted to match ${wallT.name}.`).userData.lod = 1.6;
+  if (cols.length) typed(part.mesh(columns(cols, z, top, colT.look, colT.dims.w, line.paint?.columns || P.steelDark, run, band), null), colT, line.paint_src?.columns.note).userData.lod = 1.6;
   const cw = colT.dims.w / 2; keep.push(...cols.map(([u, v]) => [u - cw, v - cw, u + cw, v + cw]));
   // station-name plates on every `every`th column, both faces across the platform, at the sign type's height
   const signName = line.station, every = signT.dims.every;

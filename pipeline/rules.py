@@ -177,6 +177,25 @@ BETWEEN = 34.0 # and where one lies along the other, with a mezzanine between th
 MEZZ = 28.0    # ft: a platform with a mezzanine over it lies at least this deep (9 ft of headroom each, slabs, and cover)
 
 
+def paint(said, color, elevated, usual):
+    """The colours a station is drawn in, {part: (colour words or hex, why)}: what its article says (library/colors.json),
+    else `usual`, the word most articles use for that part of an el, else its line's colour. A guess never covers a
+    large surface: a canopy no article describes stays bare metal."""
+    out = {k: (v, "") for k, v in said.items() if k not in ("name", "src")}
+    if elevated:
+        out.setdefault("canopy", ("silver", "No record of the canopy's colour: drawn as bare metal."))
+        for k in ("windscreen", "frame"):
+            out.setdefault(k, (usual[k], f"No record of the {k}: {usual[k]}, as most articles on elevated stations say."))
+        out.setdefault("columns", (out["frame"][0], "Columns painted like the canopy frame."))
+        return out
+    out.setdefault("trim", (color, "No record of the tile band: drawn in the line's colour."))
+    out.setdefault("border", ("black", "") if said.get("trim") else (color, ""))
+    out.setdefault("tablet", ("black", ""))
+    out.setdefault("letters", ("white", ""))
+    out.setdefault("columns", (out["trim"][0], "No record of the column paint: it follows the tile band."))
+    return out
+
+
 def settle(stations, complexes, share):
     """Depths nobody has published, made to fit together. A platform whose elevator records name a mezzanine over it lies
     deep enough for one; and where two lines of a complex cross, the one OpenStreetMap maps lower passes under the other.

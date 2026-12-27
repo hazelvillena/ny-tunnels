@@ -173,7 +173,7 @@ export function approachParts(runs, Part, { track: tk, box, el }) {
     }
     part.mesh(merged(bed), null);
     if (walls.length) part.mesh(merged(walls), null).userData.lod = 1;
-    part.mesh(merged(rails), null).userData.lod = 1.2;
+    Object.assign(part.mesh(merged(rails), null).userData, { lod: 1.2, fine: true });
     if (stripe.length) part.mesh(merged(stripe), null).userData.lodMax = 2; // until you are close, a track is its line's colour
     if (posts.length) part.mesh(merged(posts.flatMap(p => [boxGeo(p[0] - h, p[0] - h + el.column_w, p[1] - 0.75, p[1] + 0.75, 0, p[2] + base), boxGeo(p[0] + h - el.column_w, p[0] + h, p[1] - 0.75, p[1] + 0.75, 0, p[2] + base)]).map(g => shaded(g, P.steelDark))), null);
     part.finish(); part.z = mean;

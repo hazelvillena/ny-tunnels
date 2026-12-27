@@ -1,17 +1,37 @@
 """Load the reference library (library/) and lint a complex against it.
     python3 pipeline/library.py            # check the library itself
 Lint findings are warnings: they flag where a layout disagrees with records or standards."""
-import json, os, re, sys
+import collections, json, os, re, sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "library")
 CONF = ("record", "source", "standard", "historic", "vendor", "inferred")
 TOPICS = ("track", "tunnel", "platform", "cars", "circulation", "fittings", "entrances")
+
+PAINTS = json.load(open(os.path.join(ROOT, "paints.json")))
+
+
+def shade(words):
+    """The hex a colour name is drawn in: its named paints mixed, then lightened or deepened by its tone words."""
+    names = re.findall(r"[a-z]+", words.lower())
+    paints, tones = [PAINTS["paint"][n] for n in names if n in PAINTS["paint"]], [PAINTS["tone"][n] for n in names if n in PAINTS["tone"]]
+    named = [n for n in names if n in PAINTS["own"]]  # "hunter green" is hunter
+    if named:
+        paints = [PAINTS["paint"][named[-1]]]
+    if not paints:
+        return None
+    rgb = [sum(int(p[i:i + 2], 16) for p in paints) / len(paints) for i in (1, 3, 5)]
+    for t in tones:
+        rgb = [c + (255 - c) * t if t > 0 else c * (1 + t) for c in rgb]
+    return "#" + "".join(f"{round(c):02x}" for c in rgb)
 
 
 def load():
     lib = {"sources": json.load(open(os.path.join(ROOT, "sources.json"))),
            "typology": json.load(open(os.path.join(ROOT, "typology.json"))),
            "people": json.load(open(os.path.join(ROOT, "people.json")))}
+    # what most articles say of an elevated station's frame and windscreen: the rule where one says nothing
+    lib["colors"] = json.load(open(os.path.join(ROOT, "colors.json")))
+    lib["usual"] = {k: collections.Counter(c[k] for c in lib["colors"].values() if k in c).most_common(1)[0][0] for k in ("windscreen", "frame")}
     for t in TOPICS:
         doc = json.load(open(os.path.join(ROOT, f"{t}.json")))
         lib[t] = doc
@@ -52,6 +72,7 @@ def check(lib):
         errs += [f"typology.{f}: unknown ref {r}" for r in fam.get("ref", []) if not _entry(lib, r)]
     tiles = {t["id"] for t in lib["typology"]["families"]["wall_tile"]["types"]}
     errs += [f"typology.wall.{t['id']}: unknown tile {t['tile']}" for t in lib["typology"]["families"]["wall"]["types"] if t.get("tile") and t["tile"] not in tiles]
+    errs += [f"colors.{k}: unknown source {c['src']}" for k, c in lib["colors"].items() if c["src"] not in lib["sources"]]
     # people (library/people.json): each persona says who they are, and no colour list is empty
     ps = lib["people"]["personas"]
     errs += [f"people.{p['id']}: needs a name, a note, a height in ft and a share" for p in ps if not (p.get("name") and p.get("note") and 3 < p.get("h", 0) < 7 and "share" in p)]

@@ -2,7 +2,7 @@
 // Units: feet. Spec frame (u, v, z); a run axis 'u' or 'v' says which way a linear part runs.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { shaded, solid, solidMat, boxGeo, extrude, bar, SEAT } from './geom.js';
+import { shaded, solid, fine, solidMat, boxGeo, extrude, bar, SEAT } from './geom.js';
 import { stairPlan, treadAt } from '../station/stairs.js';
 import { P } from '../ink.js';
 
@@ -59,7 +59,7 @@ export function track(t, { gauge: G, third_rail_off, tie_pitch, tie_len, tie_w, 
   pieces.push([extrude([[-0.15, 0], [0.15, 0], [0.15, 0.45], [-0.15, 0.45]], len, t.axis, u3, v3, top - 0.25), K.railSteel]);
   const [uc, vc] = at(s3 + (t.dir > 0 ? 0.15 : -0.15));
   pieces.push([extrude([[-0.45, 0], [0.45, 0], [0.45, 0.08], [-0.45, 0.08]], len, t.axis, uc, vc, top + 0.55), K.cover]);
-  const rails = solid(pieces);
+  const rails = fine(pieces);
   const L = tie_len / 2, W = tie_w / 2;
   const tieGeo = shaded(t.axis === 'v' ? boxGeo(-L, L, -W, W, 0, tie_h) : boxGeo(-W, W, -L, L, 0, tie_h), K.tie);
   const n = Math.floor(len / tie_pitch), ties = new THREE.InstancedMesh(tieGeo, solidMat(), n), M = new THREE.Matrix4();
@@ -154,7 +154,7 @@ export function stair(r, color, { rail_h: RH, post_max, centre_rail_over }) {
       pieces.push([bar(P(s, zAt(s + 0.3)), P(s, zr), 0.045), K.handrail]);
     }
   }
-  return { mesh: solid(pieces.slice(0, 1)), rails: solid(pieces.slice(1)), body, plan };
+  return { mesh: solid(pieces.slice(0, 1)), rails: fine(pieces.slice(1)), body, plan };
 }
 function railZ(nodes, s) {
   for (let i = 0; i < nodes.length - 1; i++) { const [a, za] = nodes[i], [b, zb] = nodes[i + 1]; if (s <= b + 1e-6) return b - a < 1e-6 ? zb : za + (zb - za) * (s - a) / (b - a); }
@@ -209,7 +209,7 @@ export function guard(sides, z, H, color = K.handrail, picket = 0) {
       for (let i = 1; i < m; i++) { const [a, b] = at(i / m); p.push([bar([a, b, z + 0.3], [a, b, z + H], 0.025, 4), color]); }
     }
   }
-  return solid(p);
+  return fine(p);
 }
 // the three closed sides of a stair or hole rect, leaving open the end at `open` ('u0' | 'u1' | 'v0' | 'v1')
 export function threeSides([u0, v0, u1, v1], open) {
@@ -230,7 +230,7 @@ export function invert(t, floor) {
 // rail (level boarding), door pairs evenly spaced, two trucks, roof air units seated on the roof. Liveries are the
 // real ones: plain stainless with a black window band, except the R211's blue stripe with gold (MTA).
 export const LIVERY = {
-  steel: '#c5cace', rib: '#b2b8c0', band: '#2c3036', door: '#b9bfc6', truck: '#2a2b2e', wheel: '#5d626c', roof: '#aab0b6', cab: '#2c3036', lit: '#f7e3ae', rider: '#4b4f75', lamp: '#fff6d8', tail: '#d8392c',
+  steel: '#dde3e8', rib: '#c3cad3', band: '#2c3036', door: '#ced5dc', truck: '#2a2b2e', wheel: '#5d626c', roof: '#c6cdd4', cab: '#2c3036', lit: '#f7e3ae', rider: '#4b4f75', lamp: '#fff6d8', tail: '#d8392c',
   R211: { stripe: '#2a5aa8', trim: '#d7a52a' },
 };
 // the shape of a car's shell, in feet off the rail: sill, window band and door head (visual; the size is the class's)

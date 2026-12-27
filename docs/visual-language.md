@@ -14,9 +14,24 @@ Tokens live in `web/src/styles/tokens.css` (ADR 0012).
 | `--accent` | #e0362c | Signal red: active state, hover, selection, the landing pin |
 | `--yellow` | #e4b420 | Platform edges, focus ring |
 
-Line colours are the MTA's own, at full strength: on the map they draw above the land veil, and in a station each box's wall caps carry its route colour with the track bed tinted toward it.
+### What gets which colour
 
-Every cut is black poché, the drafting convention: the level cut and the section alike fill whatever they slice with one even ink, because each solid draws its own inside faces in ink (complex.js). Side faces lean toward a soft lavender shade, a step darker than tops.
+Colour says what a thing is, strongest first. Each level is quieter than the one above it.
+
+| Level | What | Colour | From |
+|---|---|---|---|
+| 1 | The shell: a station box's outside and cut top, and its tracks from afar | Its line's MTA colour, full strength | `system.json` |
+| 2 | Platform edge | Safety yellow | `--yellow` |
+| 3 | Tile band, name tablet, columns, canopy, windscreen | The station's own | `library/colors.json`, read from its article (`pipeline/station_colors.py`) |
+| 4 | People, posters, signs, machines | Small accents | `library/` |
+| 5 | Floors warm, track beds and cast shadows navy | One each, everywhere | `ink.js`, `--shade` |
+| 6 | Trains, stairs, bare structure | Pale steel and warm grey | `parts.js`, `ink.js` |
+
+- `library/paints.json` holds the shade each colour word is drawn in, as one saturated family.
+- Where no article gives a colour, `pipeline/rules.py` `paint` picks one, marked estimated. A guess never covers a large surface: an undescribed canopy stays bare metal.
+- In the shade a colour goes deeper and keeps its hue; only neutrals turn lavender (`toned`, `kit/geom.js`).
+
+Every cut is black poché, the drafting convention: the level cut and the section alike fill whatever they slice with one even ink, because each solid draws its own inside faces in ink (complex.js).
 
 Type runs 11.5–15 px on desktop. Controls are 36 px high, 44 px on touch screens (`--hit`).
 
@@ -26,11 +41,20 @@ A soft 45° dot screen darkens mid-tones only (`render/halftone.js`). Paper and 
 
 ## Lines
 
+Screen-space ink (`PEN`, `render/outline.js`), in css px:
+
 | Weight | Use |
 |---|---|
-| Silhouette (~1.3 px) | Outer outline of the drawing only |
-| Ink 1.1–1.3 | Object edges |
-| Thin 0.55–0.6 | Detail: tiles, rails, steps, people |
+| 1.2, full ink | The drawing against the paper |
+| 0.8, 95% | A thing standing more than 4 ft clear of what is behind it |
+| 0.5, 72% | Two parts that touch, a step in one part |
+| 0.5, 50% | A crease in one part: the colour shows through |
+| None | Anything thinner than the pen (handrails, pickets, running rails): it is a line in its own colour (kit `fine`) |
+
+A line lies on the far side of its edge, never on the thing in front, so a column keeps its paint at any zoom.
+
+| Other lines | Use |
+|---|---|
 | Dash | Estimated geometry, levels above you. Fine and short on screen at any zoom: 2.4 px on, 2.2 px off, 0.6 px thick; a stair is its slope, without treads |
 | Faint | Unknown rooms |
 
@@ -38,7 +62,7 @@ Weights scale with zoom (`inkLOD` in `station/build.js`): zoomed out, edges thin
 
 ## Fill
 
-Flat colour, three fixed face shades (tops full, sides darker and slightly lavender), no lighting.
+Flat colour, three fixed face shades (tops full, sides darker), no lighting.
 
 ## True details
 
