@@ -1,4 +1,5 @@
-// The Library: everything the drawings are made of, each kind in one grid on one sheet of paper. Trains at one scale;
+// The Library: what the app draws and what it draws with, each kind in one grid on one sheet of paper. Illustrations,
+// hung like prints: press one to see it large, keep it or go inside (pictures from tools/illustrate.mjs). Trains at one scale;
 // stations at one scale (pictures from tools/plates.mjs); New Yorkers, who walk when you point at them; and the parts,
 // drawn by the station's own kit. Press a thing to see it large with its facts; press a station to go there.
 import { DARK_TEXT } from '../theme.js';
@@ -13,13 +14,18 @@ const CAR_SPAN = 72, STEP = 150; // ft across a car's picture; ms a walking fram
 const ftIn = h => `${Math.floor(h)} ft ${Math.round((h % 1) * 12)} in`;
 
 export function createLibrary(el, { colorFor, srcLinks, stations, routesOf, onOpen }) {
-  const m = modal(el), built = new Map(); let plates = null, spec = null, tab = 'trains', walking = null;
+  const m = modal(el), built = new Map(); let plates = null, spec = null, tab = 'art', walking = null, art = [], shown = 0;
   const chip = (n, sure = true) => `<i class="chip${sure ? '' : ' todo'}${sure && DARK_TEXT.has(n) ? ' dark' : ''}" style="${sure ? 'background' : '--c'}:${esc(colorFor(n))}"${sure ? '' : ' title="Typical, still to verify"'}>${esc(n)}</i>`;
-  const item = ({ pic, name, line = '', facts = [], note = '', id = '' }) => `<button type="button" class="it" aria-expanded="false" data-id="${esc(id)}"><span class="pic">${pic}</span><b>${esc(name)}</b><span class="by">${line}</span>
+  const item = ({ pic, name, line = '', facts = [], note = '', id = '', under = '' }) => `<button type="button" class="it" aria-expanded="false" data-id="${esc(id)}"><span class="pic">${pic}</span><b>${esc(name)}</b><span class="by">${line}</span>${under ? `<span class="under">${esc(under)}</span>` : ''}
     ${facts.length || note ? `<span class="more">${note ? `<em>${esc(note)}</em>` : ''}${facts.map(([k, v]) => `<span><u>${esc(k)}</u>${esc(v)}</span>`).join('')}</span>` : ''}</button>`;
   const drawer = async () => (plates ??= (await import('../render/plate.js')).createPlates(480, 340));
 
   const TABS = {
+    art: { name: 'Illustrations', sub: 'Stations drawn large, each in its own floor, walls and columns. Press one to look closer or keep it.', async fill(put) {
+      art = await fetch('./data/illustrations.json').then(r => r.json());
+      for (const a of art) await put(item({ id: a.id, pic: `<img src="./img/illustrations/small/${esc(a.id)}.webp" alt="" loading="lazy" width="640" height="640">`, name: a.name, line: a.routes.map(n => chip(n)).join(''), under: a.shows }));
+      return 'Drawn by the app from each station’s record. Floors, walls and columns are as read from a photo or article; the people are made up.';
+    } },
     trains: { name: 'Trains', sub: `The ${CARS.length} kinds of car in service, all at one scale. A dashed bullet is a usual line, still to be checked.`, async fill(put) {
       const [{ cars }, { draw }] = await Promise.all([import('../kit/parts.js'), drawer()]);
       for (const c of CARS) {
@@ -59,6 +65,29 @@ export function createLibrary(el, { colorFor, srcLinks, stations, routesOf, onOp
     walking = { it, c, i, t: setInterval(() => { n++; stand(c, i, FACINGS[[0, 1, 3, 2][Math.floor(n / 12) % 4]], `w${n % 4}`); }, STEP) }; // once round, a few steps each way
   }
 
+  // ----- one illustration, large -----
+  const big = document.createElement('dialog'), b = modal(big); el.after(big);
+  big.className = 'print';
+  big.innerHTML = `<img alt=""><div class="cap"><b></b><span class="by"></span><p></p><div class="acts"><button type="button" class="btn pri" data-do="go">Go inside</button><button type="button" class="btn" data-do="save">Save the picture</button></div></div>
+    <button type="button" class="turn" data-do="-1" aria-label="The one before">‹</button><button type="button" class="turn" data-do="1" aria-label="The next one">›</button><button type="button" class="x" data-do="x" aria-label="Close">×</button>`;
+  function hang(i) {
+    const a = art[shown = (i + art.length) % art.length], pic = big.querySelector('img'), full = `./img/illustrations/${a.id}.webp`;
+    pic.src = `./img/illustrations/small/${a.id}.webp`; pic.alt = `${a.name}: ${a.shows}`; // at once, then sharp
+    const large = new Image(); large.src = full; large.decode().then(() => { if (art[shown] === a) pic.src = full; }, () => {});
+    big.querySelector('b').textContent = a.name; big.querySelector('.by').innerHTML = a.routes.map(n => chip(n)).join(''); big.querySelector('p').textContent = a.shows;
+    b.open();
+  }
+  async function save() {
+    const a = art[shown], k = await (await import('../render/print.js')).print(`./img/illustrations/${a.id}.webp`, a, colorFor);
+    const url = URL.createObjectURL(await new Promise(r => k.toBlob(r, 'image/png')));
+    Object.assign(document.createElement('a'), { href: url, download: `${a.id}.png` }).click(); setTimeout(() => URL.revokeObjectURL(url), 1e4);
+  }
+  big.addEventListener('click', e => {
+    const d = e.target.closest('[data-do]')?.dataset.do; if (!d) return;
+    if (d === 'x') b.close(); else if (d === 'save') save(); else if (d === 'go') { b.close(); m.close(); onOpen(art[shown].id); } else hang(shown + +d);
+  });
+  big.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); hang(shown + d); } });
+
   // ----- the sheet -----
   el.classList.add('sheet');
   el.innerHTML = `<div class="tabs" role="tablist" aria-label="Library">${Object.entries(TABS).map(([k, t]) => `<button type="button" role="tab" data-tab="${k}" aria-controls="lib-${k}">${t.name}</button>`).join('')}<button class="x" aria-label="Close">×</button></div>
@@ -77,6 +106,7 @@ export function createLibrary(el, { colorFor, srcLinks, stations, routesOf, onOp
   el.addEventListener('click', e => {
     const b = e.target.closest('[data-tab]'); if (b) { show(b.dataset.tab); return; }
     const it = e.target.closest('.it'); if (!it) return;
+    if (tab === 'art') { hang(art.findIndex(a => a.id === it.dataset.id)); return; }
     if (tab === 'stations') { m.close(); onOpen(it.dataset.id); return; }
     const open = it.getAttribute('aria-expanded') === 'true';
     el.querySelectorAll('.it[aria-expanded=true]').forEach(x => x.setAttribute('aria-expanded', 'false'));

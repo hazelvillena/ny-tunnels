@@ -1,7 +1,7 @@
 import './canvas-stub.js';
 import { describe, it, expect } from 'vitest';
 import { drawFrame, W, H, GROUND, PX_PER_FT, FACINGS, FRAMES } from '../src/people/pixel.js';
-import { upright } from '../src/people/sprites.js';
+import { upright, overCut } from '../src/people/sprites.js';
 import { PERSONAS, dress, lookFor } from '../src/people/cast.js';
 
 const alpha = (px, x, y) => px[(y * W + x) * 4 + 3];
@@ -25,5 +25,11 @@ describe('people', () => {
   it('stands to the scale of the room: shortened in the axon as columns are, full height seen level', () => {
     expect(upright(-Math.sin(Math.atan(Math.SQRT1_2)))).toBeCloseTo(Math.sqrt(2 / 3), 5);
     expect(upright(0)).toBe(1);
+  });
+  it('a cut never leaves half a person: feet above it, gone; below it, whole', () => {
+    const cut = 1, lift = 6, planes = [{ normal: { y: -1 }, constant: cut + lift }];
+    expect(overCut(0, planes, lift)).toBe(false);
+    expect(overCut(3, planes, lift)).toBe(true);
+    expect(overCut(99, [], lift)).toBe(false);
   });
 });

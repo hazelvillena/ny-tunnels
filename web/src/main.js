@@ -465,6 +465,7 @@ if (!localStorage.getItem('nyt-intro') && start !== 'ride') $('intro').hidden = 
 go(start === here.id || start === 'station' ? 'station' : ['map', 'ride'].includes(start) ? start : 'station');
 
 if (start === 'network') net.open();
-if (start === 'trains') library.open();
+if (start === 'trains') library.open('trains');
+if (start === 'library') library.open();
 if (start === 'sources') sources.open();
 requestAnimationFrame(frame);

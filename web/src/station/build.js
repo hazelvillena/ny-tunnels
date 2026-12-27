@@ -370,7 +370,7 @@ export function buildComplex(spec, nav) {
     const p = /^(tile_band|windscreen)$/.test(id) ? line.paint_src?.walls : null;
     return { id, tile: tile?.dims, type: w, paint: line.paint, extra: [where, p?.note, tile && `Field tile: ${tile.name}.`].filter(Boolean).join(' '), over: p ? { cls: p.class, refs: p.refs } : {} };
   };
-  // ----- shells: track bed, walls, roof line, tracks -----
+  // ----- shells: track bed, walls, tracks (no roof is drawn, so no line stands for one: it would float across the trains) -----
   for (const [si, s] of spec.shells.entries()) {
     const line = spec.lines[s.line];
     const el = line.el && typeOf(spec, 'elevated', line.el);
@@ -391,7 +391,6 @@ export function buildComplex(spec, nav) {
     for (const m of walls) typed(m, fin.type, fin.extra, fin.over);
     wallMeshes.push(...walls);
     if (el) canopies(part, rooms.filter(r => r.kind === 'platform' && shellOf(r) === s), s.ceil, el, slabs, line.paint);
-    else for (const [a, b] of [[V(u0, v0, s.ceil), V(u1, v0, s.ceil)], [V(u1, v0, s.ceil), V(u1, v1, s.ceil)], [V(u1, v1, s.ceil), V(u0, v1, s.ceil)], [V(u0, v1, s.ceil), V(u0, v0, s.ceil)]]) part.seg(a, b, 'thin');
     for (const t of spec.tracks.filter(t => t.line === s.line && t.rail > s.floor && t.rail < s.ceil)) {
       // where the track runs is its own claim (pipeline/rules.py track_src): derived from GTFS or placed by hand
       const k = track(t, trackT.dims), where = t.src && { cls: t.src.class, refs: t.src.refs };
