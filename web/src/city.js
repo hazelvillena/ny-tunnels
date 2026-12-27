@@ -5,6 +5,7 @@ import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js';
 import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { P, lineMat, segLines, L, canvasTex } from './ink.js';
 import { T } from './theme.js';
+import { createSea } from './render/sea.js';
 import { depthKnown } from './data/depth.js';
 import { ROUTE_ALIAS } from './data/routes.js';
 
@@ -48,6 +49,17 @@ export function buildCity(data) {
     const coast = segLines(pts, coastMat);
     coast.renderOrder = 6;
     land.add(coast);
+  }
+  // the water, and the ground across it: bare paper with a quiet coast, so only water carries the dots
+  const across = data.neighbors || [], sea = createSea(data.land, across, T.shade);
+  land.add(sea.mesh);
+  const farMat = new THREE.MeshBasicMaterial({ color: T.bg, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  const farCoast = lineMat(0.7, { color: P.curb });
+  for (const { pts } of across) {
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)))).rotateX(-Math.PI / 2), farMat);
+    m.renderOrder = 4.2; land.add(m);
+    const c = segLines(pts.slice(1).flatMap(([x, y], i) => [new THREE.Vector3(pts[i][0], 0, -pts[i][1]), new THREE.Vector3(x, 0, -y)]), farCoast);
+    c.renderOrder = 4.4; land.add(c);
   }
   const boroLabels = { Manhattan: [9000, 30000], Brooklyn: [20000, -25000], Queens: [52000, 12000], Bronx: [30000, 62000], 'Staten Island': [-45000, -45000] };
   for (const [name, [x, y]] of Object.entries(boroLabels)) {
@@ -105,5 +117,5 @@ export function buildCity(data) {
   const sizes = markers.map(m => m.material.size), CROWD = 160; // ft a px
   const dots = ftPerPx => markers.forEach((m, i) => { m.material.size = sizes[i] * Math.min(1, Math.max(0.4, CROWD / ftPerPx)); });
   const complexes = new Set(data.stations.map(s => s.complex)).size;
-  return { root, exag, land, fillMat, coastMat, labels, trackMats, markers, dots, routeById, stats: { complexes, stations: data.stations.length, routes: data.routes.length, doc: sets.doc.length } };
+  return { root, exag, land, sea, fillMat, coastMat, farMats: [farMat, farCoast], labels, trackMats, markers, dots, routeById, stats: { complexes, stations: data.stations.length, routes: data.routes.length, doc: sets.doc.length } };
 }

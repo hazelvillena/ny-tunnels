@@ -427,6 +427,8 @@ function frame(now) {
   const landK = mode === 'station' ? THREE.MathUtils.clamp((sp - 0.7 * NEAR) / NEAR, 0, 1) : close ? 0 : 1;
   city.land.visible = landK > 0.01;
   city.fillMat.opacity = (mode === 'ride' ? 0.5 : 0.9) * landK; city.coastMat.opacity = landK;
+  for (const m of city.farMats) m.opacity = landK;
+  city.sea.set(sp / stage.clientHeight, renderer.getPixelRatio(), landK * (mode === 'ride' ? 0.6 : 1));
   const fade = mode === 'station' ? THREE.MathUtils.clamp((sp - NEAR) / 900, 0, 1) : close ? 0 : 1;
   for (const m of city.trackMats) m.opacity = fade;
   city.exag.visible = fade > 0.01;

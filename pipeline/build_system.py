@@ -278,10 +278,12 @@ for s in stations:
     s["bearing"] = bearing(s, out_routes)
 rules.settle(stations, rules.open_complexes(), share)  # which platforms cross is known once each has its bearing
 out_routes = trace()
+old = json.load(open(OUT)) if os.path.exists(OUT) else {}
 
 json.dump({
     "frame": {"lat0": LAT0, "lon0": LON0, "units": "ft", "axes": "x=east y=north z=up"},
     "routes": out_routes, "stations": stations, "land": land_lines,
+    **{k: old[k] for k in ("neighbors",) if k in old},  # build_land.py
 }, open(OUT, "w"), separators=(",", ":"))
 print("routes", len(out_routes), "lines", sum(len(r["lines"]) for r in out_routes),
       "pts", sum(len(l) for r in out_routes for l in r["lines"]), "stations", len(stations),
