@@ -17,7 +17,7 @@ const HINT_TOUCH = {
   plan: 'One level from above · pinch to zoom · ▲ ▼ change level',
   walk: 'Tap a floor to walk there',
 };
-export function createStationUI({ colorFor, refLinks, onView, onPick, onOpen }) {
+export function createStationUI({ colorFor, refLinks, onView, onPick, onPoint, onOpen }) {
   let fx = null;
   const views = $('views');
   function showView(name) {
@@ -119,7 +119,7 @@ export function createStationUI({ colorFor, refLinks, onView, onPick, onOpen }) 
   // hover tooltip
   const tip = $('tip');
   function hover(d, x, y) {
-    onPick?.(d ? d.cls : picked);
+    onPoint?.(d?.cls);
     if (!d) { tip.hidden = true; return; }
     const f = d.facts.find(([k, v]) => k === 'In') || d.facts.find(([k, v]) => /^Next /.test(k)) || d.facts.find(([, v]) => v !== d.title && known(v));
     tip.innerHTML = `<b>${esc(d.title)}</b>${f ? ` <span>${esc(/^Next /.test(f[0]) ? `${direction(f[0])}: ${f[1]}` : f[1])}</span>` : ''}`;

@@ -29,7 +29,7 @@ const ID_FRAG = `uniform float uId;
     if (n.z < 0.0) o = (1.0 - abs(o.yx)) * vec2(o.x >= 0.0 ? 1.0 : -1.0, o.y >= 0.0 ? 1.0 : -1.0);
     gl_FragColor = vec4(mod(uId, 256.0) / 255.0, floor(uId / 256.0) / 255.0, o * 0.5 + 0.5);
   }`;
-const EDGE_FRAG = `uniform sampler2D tId, tDepth, tSel; uniform vec2 texel; uniform float range, ftPx, detail, selW, weight; uniform vec2 pen; uniform vec3 tone; uniform vec3 ink, accent, shade, sun; varying vec2 vUv;
+const EDGE_FRAG = `uniform sampler2D tId, tDepth, tSel; uniform vec2 texel; uniform float range, ftPx, detail, selW, weight; uniform vec2 pen; uniform vec3 tone; uniform vec3 ink, accent, ring, shade, sun; varying vec2 vUv;
   uniform sampler2D tSun; uniform mat4 toSun; uniform vec2 sunTexel, pin; uniform float sunBias, handScale, hand;
   ${NOISE}
   vec2 idOf(vec4 c) { return c.rg; }
@@ -44,7 +44,7 @@ const EDGE_FRAG = `uniform sampler2D tId, tDepth, tSel; uniform vec2 texel; unif
     for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) s += texture2D(tSun, q.xy + vec2(i, j) * sunTexel * 0.7).r + sunBias < q.z ? 1.0 : 0.0;
     return smoothstep(0.3, 0.7, s / 9.0);
   }
-  // selection: a bold accent stroke just outside the selected item's silhouette (tSel), drawn over everything
+  // a bold stroke just outside a silhouette (tSel): the selected item's, over everything, or that of all things of a kind, where they show
   float selRing() {
     if (selW <= 0.0 || texture2D(tSel, vUv).r > 0.5) return 0.0;
     for (int i = 0; i < 16; i++) {
@@ -54,7 +54,7 @@ const EDGE_FRAG = `uniform sampler2D tId, tDepth, tSel; uniform vec2 texel; unif
     return 0.0;
   }
   void main() {
-    if (selRing() > 0.0) { gl_FragColor = vec4(accent, 1.0); return; }
+    if (selRing() > 0.0) { gl_FragColor = vec4(ring, 1.0); return; }
     vec2 at = (vUv / texel - pin) / handScale;
     vec2 uv = vUv + (vec2(vnoise(at), vnoise(at + 71.0)) - 0.5) * hand * texel;
     float press = 1.0 + 0.2 * (vnoise(at * 1.4 + 9.0) - 0.5); // the hand's pressure: a hint, never a change of weight
@@ -138,10 +138,13 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
   const light = createLight(matchMedia('(pointer:coarse)').matches ? 2048 : 4096), inv = new THREE.Matrix4();
   const selRT = new THREE.WebGLRenderTarget(2, 2), selMat = new THREE.MeshBasicMaterial({ color: '#ffffff', depthTest: false, side: THREE.DoubleSide });
   let sel = null; // { object, instance } the item a click picked
+  let kin = null, masking = false; // mesh => is it of the kind shown (How we know)
+  const RED = new THREE.Color(accent), BLACK = new THREE.Color(ink);
+  const codeOf = o => (masking ? (kin(o) ? 255 : 0) : o.userData.sid);
   const rt = new THREE.WebGLRenderTarget(2, 2, { depthTexture: new THREE.DepthTexture(2, 2, THREE.FloatType), magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter });
   const idMat = new THREE.ShaderMaterial({ uniforms: { uId: { value: 0 } }, vertexShader: ID_VERT, fragmentShader: ID_FRAG, clipping: true, side: THREE.DoubleSide });
   const edgeMat = new THREE.ShaderMaterial({
-    uniforms: { tId: { value: rt.texture }, tDepth: { value: rt.depthTexture }, tSel: { value: selRT.texture }, tSun: { value: light.rt.depthTexture }, toSun: { value: new THREE.Matrix4() }, sunTexel: { value: new THREE.Vector2(1 / light.rt.width, 1 / light.rt.height) }, sunBias: { value: 0 }, sun: { value: new THREE.Vector3() }, shade: { value: new THREE.Color(shade) }, pin: { value: new THREE.Vector2() }, handScale: { value: 60 }, hand: { value: 1 }, texel: { value: new THREE.Vector2() }, pen: { value: new THREE.Vector2() }, tone: { value: new THREE.Vector3(...PEN.tone) }, range: { value: 1 }, ftPx: { value: 1 }, weight: { value: 1 }, detail: { value: 1 }, selW: { value: 0 }, ink: { value: new THREE.Color(ink) }, accent: { value: new THREE.Color(accent) } },
+    uniforms: { tId: { value: rt.texture }, tDepth: { value: rt.depthTexture }, tSel: { value: selRT.texture }, tSun: { value: light.rt.depthTexture }, toSun: { value: new THREE.Matrix4() }, sunTexel: { value: new THREE.Vector2(1 / light.rt.width, 1 / light.rt.height) }, sunBias: { value: 0 }, sun: { value: new THREE.Vector3() }, shade: { value: new THREE.Color(shade) }, pin: { value: new THREE.Vector2() }, handScale: { value: 60 }, hand: { value: 1 }, texel: { value: new THREE.Vector2() }, pen: { value: new THREE.Vector2() }, tone: { value: new THREE.Vector3(...PEN.tone) }, range: { value: 1 }, ftPx: { value: 1 }, weight: { value: 1 }, detail: { value: 1 }, selW: { value: 0 }, ink: { value: new THREE.Color(ink) }, ring: { value: new THREE.Color(accent) } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: EDGE_FRAG, blending: THREE.NoBlending, depthTest: false, depthWrite: false,
   });
@@ -161,7 +164,7 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
     if (!byOff.has(off)) { const x = idMat.clone(); x.uniforms = idMat.uniforms; x.clippingPlanes = m.clippingPlanes || null; Object.assign(x, { polygonOffset: off, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }); byOff.set(off, x); }
     return byOff.get(off);
   };
-  const setId = function () { idMat.uniforms.uId.value = this.userData.sid; for (const x of idMats.values()) for (const y of x.values()) y.uniformsNeedUpdate = true; };
+  const setId = function () { idMat.uniforms.uId.value = codeOf(this); for (const x of idMats.values()) for (const y of x.values()) y.uniformsNeedUpdate = true; };
   let next = 1, odd = false;
 
   // the selected item alone, as a white mask (one instance of an instanced row), clipped like it is on screen
@@ -205,7 +208,7 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
     if (!people.length) return;
     for (const o of people) {
       o.userData.sid ??= next++ % 65535 + 1;
-      const m = o.userData.occluder; m.color.setRGB((o.userData.sid % 256) / 255, Math.floor(o.userData.sid / 256) / 255, 1, THREE.LinearSRGBColorSpace);
+      const m = o.userData.occluder, id = codeOf(o); m.color.setRGB((id % 256) / 255, Math.floor(id / 256) / 255, 1, THREE.LinearSRGBColorSpace);
       swapped.push([o, o.material]); o.material = m;
     }
     const auto = renderer.autoClear; renderer.autoClear = false; draw(); renderer.autoClear = auto;
@@ -220,6 +223,8 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
   return {
     edgeMat,
     fine: FINE, // core/pace.js lowers it on a device that can't keep up
+    // ring every thing `of(mesh)` is true for; null: none
+    kind(of) { kin = of; },
     select(object, instance = null) { sel = object ? { object, instance } : null; },
     // edges for everything on `layer`, in passes: call lay() after the last. `to`: the buffer it will lie on (null: the canvas)
     *passes(scene, camera, { layer = 1, pxPerFt = 2, target = new THREE.Vector3(), origin = target, to = null, cast = odd = !odd } = {}) { // shadows on every other frame: 1/30 s late is too little to see
@@ -235,11 +240,17 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
       u.range.value = camera.far - camera.near; u.ftPx.value = 1 / (pxPerFt * dpr);
       const { x: W, y: H } = size;
       dress(scene, camera, layer);
-      if (sel && (W !== selRT.width || H !== selRT.height)) selRT.setSize(W, H);
-      renderSel(camera, dpr);
+      if ((sel || kin) && (W !== selRT.width || H !== selRT.height)) selRT.setSize(W, H);
+      u.ring.value = kin ? BLACK : RED; if (!kin) renderSel(camera, dpr);
       renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera);
       crowd(() => { camera.layers.set(PEOPLE_LAYER); renderer.setRenderTarget(rt); renderer.render(scene, camera); });
       undress(scene, camera);
+      if (kin) {
+        masking = true; dress(scene, camera, layer); u.selW.value = 3 * dpr;
+        renderer.setRenderTarget(selRT); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera);
+        crowd(() => { camera.layers.set(PEOPLE_LAYER); renderer.setRenderTarget(selRT); renderer.render(scene, camera); });
+        undress(scene, camera); masking = false;
+      }
       if (cast) {
         yield;
         // the same meshes, clipped the same way, seen from the light: a cut lets the light in

@@ -8,7 +8,7 @@ const HUE = Object.fromEntries(PROVENANCE.map(c => [c, new THREE.Color(T[c])]));
 const MUTE = new THREE.Color(T.rule); // everything outside the kind you picked
 
 // strength of the wash: the whole layer, the kind you picked, the rest while one is picked
-const ALL = 0.5, PICKED = 0.68, REST = 0.72;
+const ALL = 0.5, PICKED = 0.68, REST = 0.86;
 
 // the uniform of a material, patched in once (and chained after any patch it already has, like the dither fade)
 function uniformOf(mt) {

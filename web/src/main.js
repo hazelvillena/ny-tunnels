@@ -10,6 +10,7 @@ import { lineMats } from './ink.js';
 import { createComplex } from './complex.js';
 import { inkLOD, setHot } from './station/build.js';
 import { createOutline } from './render/outline.js';
+import { kindOf } from './render/wash.js';
 import { updatePeople } from './people/sprites.js';
 import { createProvenance } from './ui/provenance.js';
 import { createStationUI } from './ui/station.js';
@@ -325,7 +326,7 @@ $('t-labels').addEventListener('click', e => {
 let truth = null;
 const layer = createProvenance({
   kinds: () => (mode === 'station' ? fx.kinds() : null),
-  onChange: k => { truth = k; city.markers[0].material.opacity = k ? 0.35 : 1; }, // city: only documented stations stay bold
+  onChange: k => { truth = k; outline.kind(k && k !== 'all' ? o => kindOf(o, o.userData.part) === k : null); city.markers[0].material.opacity = k ? 0.35 : 1; }, // city: only documented stations stay bold
 });
 let labelsOn = true;
 
@@ -395,7 +396,7 @@ function press(e) {
     if (mode === 'station') {
       const spot = fx.floorAt(ray);
       if (spot) fx.wave(spot);
-      if (h || spot) { const d = h ? fx.describe(h.object) : fx.describe({ userData: { room: spot.room } }); d.spot = spot; fx.select(d.part, h && { object: h.object, instance: h.instanceId }); ui.open(d, anchorOf(h, spot)); } else ui.close();
+      if (h || spot) { const d = h ? fx.describe(h.object) : fx.describe({ userData: { room: spot.room } }); d.spot = spot; fx.select(d.part, h && { object: h.object, instance: h.instanceId }); ui.open(d, anchorOf(h, spot)); } else { ui.close(); layer.clear(); }
       return;
     }
     if (h) { cards.infoCard(h.object.userData.info); return; }
@@ -420,7 +421,7 @@ const place = createPlace($('place'), { data, colorFor, neighbours: id => lines.
   station: () => [['Entrances', `${fx.spec.entrances.length} from MTA data`], ['Depths', depthsOf(fx.spec)]] });
 const chrome = createChrome({ onTour: () => { if (mode !== 'station') go('station'); ui.onboard(true); } });
 const lift = createLift($('cut'), { onView: v => ui.showView(v), onSection: () => ui.syncSection() });
-const ui = createStationUI({ colorFor, onPick: d => layer.mark(d?.cls), onOpen: () => { place.close(); chrome.closeMenu(); }, refLinks: r => cards.refLinks(r), onView: () => { lift.sync(true); syncNav(); chrome.hint(fx.view); } });
+const ui = createStationUI({ colorFor, onPick: c => layer.pick(c), onPoint: c => layer.point(c), onOpen: () => { place.close(); chrome.closeMenu(); }, refLinks: r => cards.refLinks(r), onView: () => { lift.sync(true); syncNav(); chrome.hint(fx.view); } });
 const named = e => { if (e.id) openComplex(e.id); else visit(e.stops[0].id); };
 const search = createSearch($('find-q'), $('find-list'), { index, colorFor, onPick: named, suggest: () => index.filter(e => e.id).sort((a, b) => b.routes.length - a.routes.length).slice(0, 7) });
 const names = createNames(city.exag, { index, onPick: named, hoods: () => city.ground.hoods });

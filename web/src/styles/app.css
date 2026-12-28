@@ -187,7 +187,7 @@ body.touch .lab.next button{min-height:36px}
 #legend button small{display:block;font-weight:400;font-size:var(--t-xs);color:var(--quiet)}
 #legend button:hover,#legend button.hit{border-color:var(--ink)}
 #legend button[aria-pressed=true]{background:var(--ink);color:var(--surface)}#legend button[aria-pressed=true] small{color:var(--rule)}
-#legend.picking button[aria-pressed=false]{opacity:.55}
+#legend.picking button[aria-pressed=false]:not(.hit){opacity:.55}
 #legend .n{font:600 var(--t-xs) var(--font-n);font-style:normal;color:var(--quiet)}#legend button[aria-pressed=true] .n{color:var(--surface)}
 .mode-map #legend .n{display:none}
 #legend .tip{margin:4px 6px 0;font-size:var(--t-xs);color:var(--quiet)}
