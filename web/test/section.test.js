@@ -6,13 +6,20 @@ import { normalizeSpec } from '../src/data/spec.js';
 import { buildNav } from '../src/nav/navmesh.js';
 import { profile, AIR, EARTH, SOLID, OPEN } from '../src/station/profile.js';
 import { shown } from '../src/station/build.js';
-import { WEIGHT, buildSection } from '../src/station/section.js';
+import { WEIGHT, buildSection, carsAt } from '../src/station/section.js';
 
 const FAR = 2000, BOTTOM = -260;
 const cutsOf = s => { const nav = buildNav(s); return s.view.sections.map(c => profile(s, nav, c.axis, c.at, [-FAR, FAR], BOTTOM)); };
 const kindAt = (p, x, z) => p.kindAt(x, z);
 
 it('the heaviest line is where the structure meets the ground', () => expect(WEIGHT.edge > WEIGHT.cut && WEIGHT.cut > 3 * WEIGHT.fine).toBe(true));
+
+it('a car met square or side on shows whole, one at a slant is left out, and none is sliced', () => {
+  expect(carsAt([])).toEqual({ move: 0, out: [] });
+  expect(carsAt([[-20, 31, 1], [32, 80, 1]])).toEqual({ move: 20.1, out: [false, false] });
+  expect(carsAt([[-4, 5, 0], [-6, -3, 0.05]]).move).toBeCloseTo(6.1);
+  expect(carsAt([[-20, 31, 0.97], [30, 80, 0.95]])).toEqual({ move: 0, out: [true, false] });
+});
 
 it('what hangs on a wall cut low is not drawn', () => expect(shown({ userData: { off: true } })).toBe(false));
 

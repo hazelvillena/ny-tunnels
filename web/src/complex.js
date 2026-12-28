@@ -18,7 +18,7 @@ import { tunnelOf } from './station/tunnels.js';
 import { forget } from './people/sprites.js';
 import { levelsOf, openAt } from './nav/levels.js';
 import { createLive } from './live/feed.js';
-import { buildSection, ACCENT } from './station/section.js';
+import { buildSection, carsAt, ACCENT } from './station/section.js';
 import { lookFor } from './people/cast.js';
 import { ISO, SEAT, FLOOR_T } from './kit/geom.js';
 import { wash, kindOf } from './render/wash.js';
@@ -536,24 +536,26 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     let z = cutZ;
     for (let moved = on && cutZ !== snug; moved;) { moved = false; for (const [a, b] of slabs) if (z > a - SEAT && z < b + SEAT) { z = b + SEAT; moved = true; } }
     for (const { lift, base, plane } of cuts.values()) { plane.normal.set(0, -1, 0); plane.constant = !on ? 1e6 : base > z - FOOT ? Math.min(z + SEAT, base - SEAT) : z + lift + SEAT; }
+    if (!planes.length) for (const { train } of cuts.values()) for (const c of train?.train.cars || []) c.mesh.userData.off = false;
     sectionPlanes(planes[0]);
     for (const t of twins) t.layers[on || planes.length ? 'enable' : 'disable'](0);
   }
   // everything is sliced at the section, a train of this station at the near end of the car the cut runs through (another
   // station's runs in ground this section does not open, so one the cut meets is left out)
   function sectionPlanes(at, trainsOnly = false) {
-    if (at) for (const { train, plane } of cuts.values()) if (train || !trainsOnly) { plane.copy(at); const reach = train && carReach(train, at); if (reach) plane.constant = cx.parts.trains.includes(train) ? plane.constant + reach : -1e6; }
+    if (at) for (const { train, plane } of cuts.values()) if (train || !trainsOnly) { plane.copy(at); if (!train) continue; const mine = cx.parts.trains.includes(train), { move, out } = carsAt(carsMet(train, at)); plane.constant = mine ? plane.constant + move : move || out.includes(true) ? -1e6 : plane.constant; train.train.cars.forEach((c, i) => { c.mesh.userData.off = out[i]; }); }
   }
   const carBox = new THREE.Box3(), corner = new THREE.Vector3();
-  function carReach(part, at) {
-    let reach = 0;
+  function carsMet(part, at) {
+    const cars = [];
     for (const { mesh } of part.train.cars) {
       if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
       carBox.copy(mesh.geometry.boundingBox); mesh.updateWorldMatrix(true, false); let lo = Infinity, hi = -Infinity;
       for (let i = 0; i < 8; i++) { const d = at.distanceToPoint(corner.set(i & 1 ? carBox.max.x : carBox.min.x, i & 2 ? carBox.max.y : carBox.min.y, i & 4 ? carBox.max.z : carBox.min.z).applyMatrix4(mesh.matrixWorld)); lo = Math.min(lo, d); hi = Math.max(hi, d); }
-      if (lo < 0 && hi > 0) reach = Math.max(reach, 0.1 - lo);
+      const { min, max } = carBox, long = corner.set(max.x - min.x > max.z - min.z ? 1 : 0, 0, max.x - min.x > max.z - min.z ? 0 : 1).transformDirection(mesh.matrixWorld);
+      cars.push([lo, hi, Math.abs(long.dot(at.normal))]);
     }
-    return reach;
+    return cars;
   }
   function dropSec() {
     if (!section) return;

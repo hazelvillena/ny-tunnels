@@ -21,6 +21,17 @@ export const WEIGHT = { edge: 2.5, cut: 1.9, part: 0.9, fine: 0.5 };
 const bold = lineMat(WEIGHT.edge), ink = lineMat(WEIGHT.cut), seen = lineMat(WEIGHT.part), thin = lineMat(WEIGHT.fine);
 const HOLLOW_FILL = '#a5a3b3', SOFFIT = '#e3dfd3', BEAM = '#cdc8ba'; // under a platform, in its own shade; the underside of a roof; the next beam, facing you
 
+// how a section shows a train: `move`, how far the train's own plane goes toward the viewer so that it slices no car, and
+// `out`, the cars left out. Each car: [nearest, farthest ft from the cut, cosine of its angle to square]. A car met square,
+// or side on, shows whole; one at a slant (on a curve) would slide sideways through the wall, so it goes and the next shows
+const SLANT = 4 * Math.PI / 180;
+export function carsAt(cars) {
+  const met = m => cars.filter(([lo, hi]) => lo < m && hi > m), first = met(0);
+  if (first.some(([, , c]) => c < Math.cos(SLANT) && c > Math.sin(SLANT))) return { move: 0, out: cars.map(c => first.includes(c)) };
+  let m = 0; for (let on = first; on.length; on = met(m)) m = Math.min(...on.map(([lo]) => lo)) - 0.1;
+  return { move: 0 - m, out: cars.map(() => false) };
+}
+
 // axis 'v': plane v = at, viewer looks toward +v.  axis 'u': plane u = at, viewer looks toward -u.
 export function buildSection(spec, nav, axis, at) {
   const BOTTOM = Math.min(-100, Math.floor((spec.view?.zRange?.[0] ?? -80) / 10) * 10 - 20), DEEP = BOTTOM - 300; // the depth ruler ends below the deepest box; the ground runs on past the foot of a tall screen
@@ -92,6 +103,8 @@ export function buildSection(spec, nav, axis, at) {
     const edges = rooms.filter(r => r.kind === 'platform' && r.line === s.line).flatMap(through).flat(), lo = k => Math.max(k.x - tunnel.w / 2, ...edges.filter(e => e < k.x)), hi = k => Math.min(k.x + tunnel.w / 2, ...edges.filter(e => e > k.x));
     for (const k of go) mouths.push([lo(k), k.bed, hi(k), Math.min(k.t.rail + tunnel.clear_h, s.ceil - 0.8), -away]);
   }
+  // a station on a curve turns out of sight: behind all of it is the dark, not the page
+  if (sp) for (const s of spec.shells) for (const [x0, x1] of through(s)) { const m = [], far = axis === 'v' ? Math.max(...laid(ringOf(s), sp).map(p => p[1])) - at : at - Math.min(...laid(ringOf(s), sp).map(p => p[0])); quad(m, x0, s.floor, x1, s.ceil); mesh(m, P.trough, -far - 5); }
   // neighbours share one mouth, as they share one tunnel
   for (let i = 1; i < mouths.length; i++) { const a = mouths[i - 1], b = mouths[i]; if (b[0] < a[2] + 0.01 && a[4] === b[4]) { mouths.splice(i - 1, 2, [a[0], Math.min(a[1], b[1]), b[2], Math.max(a[3], b[3]), a[4]]); i--; } }
   for (const [x0, z0, x1, z1, eps] of mouths) { const m = []; quad(m, x0, z0, x1, z1); mesh(m, P.trough, eps); for (const e of [[x0, z0, x0, z1], [x0, z1, x1, z1], [x1, z1, x1, z0]]) L2(fine, ...e, eps + 0.05); }

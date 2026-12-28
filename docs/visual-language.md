@@ -48,7 +48,7 @@ What the knife meets is worked out once (`station/profile.js`), so a line falls 
 - A stair, escalator or elevator is cut as its shaft: a slope with 8 ft clear over the steps (estimated), in its own concrete. The ground round it is whole.
 - An elevated platform is a deck on steel girders.
 - What hangs on a wall goes when the wall is cut low; what stands on a floor goes when the cut reaches that floor. Trains of the complex's other lines stay behind the ground.
-- A train is never sliced: the car the cut runs through shows whole. The cut steps up to 4 ft aside to pass between columns, bins and benches.
+- A train is never sliced: the car the cut runs through shows whole. On a curve it would slide through the wall, so it is left out and the next car shows; where the station turns out of sight it is dark, not paper. The cut steps up to 4 ft aside to pass between columns, bins and benches.
 
 Type runs 11.5–15 px on desktop. Controls are 36 px high, 44 px on touch screens (`--hit`).
 
