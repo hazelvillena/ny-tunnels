@@ -252,6 +252,7 @@ body.touch .lab.next button{min-height:36px}
 #menu > b{padding:10px var(--s3) 5px;font:600 var(--t-xs) var(--font-n);color:var(--quiet)}#menu button + b{border-top:var(--bw) solid var(--ink)}#menu b + button{border-top:0}#menu button:hover{background:var(--surface-2)}
 #menu [aria-pressed] i{width:28px;height:16px;border:var(--bw) solid var(--ink);border-radius:9px;background:var(--surface-2);position:relative}#menu [aria-pressed] i::after{content:'';position:absolute;left:2px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:var(--ink)}
 #menu [aria-pressed=true] i{background:var(--yellow)}#menu [aria-pressed=true] i::after{left:auto;right:2px}
+body:has(#menu:not([hidden])) :is(#ridebox,#legend),body:has(#coach:not([hidden])) :is(#hint,#legend,#intro){display:none!important} /* one thing at a time */
 #more[aria-expanded=true]{background:var(--surface-2)}
 /* the bar never changes places: where you are is inked, and pressing it again shows all of it */
 .mode-station #again,#back{display:none}
@@ -310,7 +311,7 @@ body:has(#place:not([hidden])) #cut{display:none}
   #intro{bottom:calc(var(--s3) + var(--hit) + var(--s2));width:min(430px,calc(100vw - 470px))}
   body[data-view=section] #compass{bottom:112px}
 }
-@media(max-width:900px){body:has(#detail:not([hidden])) #cut{display:none}#profile{width:calc(100vw - 32px);bottom:96px}}
+@media(max-width:900px){body:has(#detail:not([hidden])) #cut,body:has(#coach:not([hidden])) #cut:not(.spot){display:none}#profile{width:calc(100vw - 32px);bottom:96px}}
 /* a phone: one row on top (on the map, search; in a station, the way back and its name), the drawing, then the four drawings under your thumb */
 @media(max-width:700px){
   :root{--edge:max(10px,env(safe-area-inset-bottom));--foot:calc(var(--edge) + 48px + var(--s3));--bar:calc(100vw - 2 * var(--s3))} /* --foot: clear of the drawing bar */
@@ -346,7 +347,7 @@ body:has(#place:not([hidden])) #cut{display:none}
   .mode-map #navc{display:none}
   #secbar{left:var(--s3);right:var(--s3);padding:0 0 4px 4px;margin-left:-4px;bottom:var(--foot);transform:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#secbar :is(button,span){flex:none}#secbar [data-slide="-1"]{position:sticky;left:0;background:var(--surface);z-index:1}#secbar [data-slide="1"]{position:sticky;right:0;background:var(--surface);border-left:1px solid var(--ink)}
   #hint{display:block!important;top:auto;bottom:var(--foot);max-width:calc(100vw - 160px);width:max-content}.mode-ride #hint,body[data-view=section] #hint,.truth #hint,body:has(#menu:not([hidden])) #hint{display:none!important}
-  #intro{top:calc(max(10px,env(safe-area-inset-top)) + 60px);bottom:auto;width:var(--bar)}.hubbed #intro{top:calc(max(10px,env(safe-area-inset-top)) + 116px)}
+  #intro{top:calc(max(10px,env(safe-area-inset-top)) + 60px);bottom:auto;width:var(--bar)}.hubbed #intro{top:calc(max(10px,env(safe-area-inset-top)) + 116px)}.truth #intro{display:none}
   #toast{top:calc(max(10px,env(safe-area-inset-top)) + 60px)}.hubbed.mode-station #toast{top:calc(max(10px,env(safe-area-inset-top)) + 112px)}
   /* signs in the drawing are smaller, and a hub's own lines are in its row of bullets */
   .lab.next button{min-height:30px!important;font-size:var(--t-xs);padding:2px 7px 2px 4px}.lab.next.mate{display:none}.lab.next span::after{content:none}
@@ -364,6 +365,6 @@ body:has(#place:not([hidden])) #cut{display:none}
   #card{top:auto;bottom:calc(var(--edge) + var(--s2));transform:translateX(-50%);width:calc(100vw - 2 * var(--s2));max-height:50dvh;overflow:auto}#card .nexts button,#card .btn{min-height:44px}
   /* the lines to ride, one row to swipe */
   #ridebox{width:var(--bar)}#routes{display:flex;overflow-x:auto;scrollbar-width:none;padding:10px}#routes .bullet{flex:none}.bullet{width:42px;height:42px}.speed .btn{min-height:42px;padding:0 14px;align-items:center}.speed input{height:42px}#profile{bottom:var(--foot);width:var(--bar);height:auto}#profile .read{gap:2px 12px}
-  #coach{width:var(--bar)}body:has(#coach:not([hidden])) :is(#navc,#hint,#cut:not(.spot)){display:none!important} /* a step has the screen, and what it points at */
+  #coach{width:var(--bar)}body:has(#coach:not([hidden])) :is(#navc,#cut:not(.spot)){display:none!important} /* a step has the screen, and what it points at */
 }
-@media (pointer:coarse){#menu button,#hub button{min-height:44px}#hub button{min-width:44px;justify-content:center}.x{min-width:44px;min-height:44px}}
+@media (pointer:coarse){#menu button,#hub button,#coach button{min-height:44px}#hub button{min-width:44px;justify-content:center}.x{min-width:44px;min-height:44px}}

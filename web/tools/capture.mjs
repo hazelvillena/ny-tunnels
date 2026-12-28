@@ -84,7 +84,7 @@ await group('map', D, async (p, shot, w) => {
   await p.mouse.click(720, 450); await w(1200); await shot('click-centre');
   await p.keyboard.press('?'); await w(800); await shot('help'); await p.keyboard.press('Escape'); await w(400);
   await p.click('#bar [data-mode=ride]'); await w(6000); await shot('ride'); await w(4000); await shot('ride-later');
-  await more(p, '#menu [data-mode=trains]'); await w(2000); await shot('trains-library'); await p.keyboard.press('Escape'); await w(600);
+  await p.click('#bar [data-mode=trains]'); await w(2000); await shot('trains-library'); await p.keyboard.press('Escape'); await w(600);
   await more(p, '#menu [data-mode=sources]'); await w(2000); await shot('sources'); await p.keyboard.press('Escape'); await w(600);
 }, { hash: '#map' });
 
@@ -130,7 +130,6 @@ await group('walk', D, async (p, shot, w) => {
   await p.keyboard.down('KeyW'); await w(2500); await p.keyboard.up('KeyW'); await w(800); await shot('moved');
   await p.keyboard.down('KeyD'); await w(1500); await p.keyboard.up('KeyD'); await w(800); await shot('strafed');
   await p.mouse.click(900, 500); await w(4000); await shot('click-to-go');
-  await p.click('#e-yell'); await w(600); await shot('yell');
   await view(p, 'axon'); await w(4000); await shot('back-to-axon');
 });
 
@@ -160,7 +159,7 @@ await group('motion', D, async (p, shot, w) => {
   await film('rotate-right', () => p.click('#n-rr'));
   await film('fit', () => p.click('#n-fit'));
   await film('to-map', () => p.click('#brand'));
-  await film('to-station', () => p.click("#bar [data-mode=station]"));
+  await film('to-station', () => p.click("#again"));
 });
 
 const mobileSet = async (p, shot, w) => {
@@ -171,7 +170,7 @@ const mobileSet = async (p, shot, w) => {
   await p.keyboard.press('Escape'); await w(400);
   await cut(p, -41); await w(2000); await shot('cut41');
   for (const v of ['section', 'plan', 'walk', 'axon']) { await p.tap(`#views [data-view=${v}]`); await w(5000); await shot(v); }
-  await p.tap('#more'); await p.tap('#menu [data-mode=map]'); await w(4000); await shot('map');
+  await p.tap('#back'); await w(4000); await shot('map');
   const pin = p.locator('.pin'); if (await pin.count()) { await pin.first().tap(); await w(1000); await shot('map-pin'); }
 };
 await group('phone', PHONE, mobileSet, { mobile: true });
