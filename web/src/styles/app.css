@@ -26,7 +26,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .row{display:flex;flex-wrap:wrap;gap:var(--s2)}
 .row button,.btn,#brand,#near,#where,#where-city,#navc button,#detail .acts button,#card .acts button,#coach button,#card .nexts button,#place .stops button{border:var(--bw) solid var(--ink);background-color:var(--surface);font:600 var(--t-m) var(--font-n);cursor:pointer;
   box-shadow:calc(-1 * var(--drop)) var(--drop) 0 var(--ink);transition:translate .28s cubic-bezier(.3,1.7,.5,1),box-shadow .28s cubic-bezier(.3,1.7,.5,1),background-color .15s;
-  &:hover{background-color:var(--surface-2)}
+  &:hover:not([aria-pressed=true]){background-color:var(--surface-2)}
   &:active{translate:calc(-1 * var(--drop)) var(--drop);box-shadow:0 0 0 var(--ink);transition-duration:.06s}
   @media (prefers-reduced-motion:reduce){transition:none}
 }

@@ -92,7 +92,8 @@ export function createRig(camera, dom, H0) {
     zoomed: 0, // which way the hand last zoomed, until something takes it up (main.js): 1 in, -1 out
     pace: null, // (dir, x, y) => true: a step of the zoom that goes to a framing of its own (core/stops.js)
     onTap: null, eager: null, onIdle: null, // a tap; does this one act without waiting for a second; the hand is off and the drawing has come to rest
-    through(el) { touch.over(el); }, // something lying on the drawing that fingers may start from
+    // something lying on the drawing: fingers may start from it, and a wheel over it still zooms
+    through(el) { touch.over(el); el.addEventListener('wheel', e => { e.preventDefault(); dom.dispatchEvent(new e.constructor(e.type, e)); }, { passive: false }); },
     get held() { return touch.busy; }, get down() { return touch.down; },
     target: () => cc.getTarget(T, true).clone(),
     // what the middle of the screen shows at height y (Section, which looks level, has none: its target)

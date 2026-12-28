@@ -24,3 +24,11 @@ it('a zoom while the camera turns and travels stays where it was going', () => {
   for (let i = 0; i < 100; i++) rig.update(0.05);
   expect(rig.over(20).distanceTo(goal)).toBeLessThan(20);
 });
+it('a wheel over a name or a lens reaches the drawing', () => {
+  class Wheel { constructor(type, init) { this.type = type; this.deltaY = init.deltaY; this.clientX = init.clientX; } preventDefault() { this.stopped = true; } }
+  const sent = [], heard = {}, cam = new THREE.OrthographicCamera(-1, 1, 1, -1);
+  const rig = createRig(cam, { ...page, ownerDocument: page, setAttribute() {}, style: {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 600, height: 420 }), dispatchEvent: e => sent.push(e) }, H0);
+  rig.through({ addEventListener: (k, f) => { heard[k] = f; } });
+  const e = new Wheel('wheel', { deltaY: -100, clientX: 40 }); heard.wheel(e);
+  expect(e.stopped).toBe(true); expect(sent).toHaveLength(1); expect(sent[0]).toMatchObject({ type: 'wheel', deltaY: -100, clientX: 40 });
+});
