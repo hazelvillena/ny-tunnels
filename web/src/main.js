@@ -526,7 +526,7 @@ const peekStep = now => peeks.step(now, span(), mode === 'map' && labelsOn && !(
 // the drawing as `cam` sees it, a pass at a time, onto the canvas or the buffer `to`
 function* passes(cam, to = null) {
   const inside = !!fx?.root.visible, origin = (fx?.root || NONE).position.clone(), pxPerFt = stage.clientHeight / span();
-  halftone.scene(scene, cam, { masked: mode === 'station' && inside, origin, pxPerFt, to });
+  halftone.scene(scene, cam, { masked: mode === 'station' && inside, marks: inside, origin, pxPerFt, to });
   if (inside) { yield; yield* outline.passes(scene, cam, { pxPerFt, target: rig.target(), origin, to, ...(to && { cast: true }) }); }
   yield; halftone.sheet(to); if (inside) outline.lay(to);
 }

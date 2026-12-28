@@ -28,7 +28,7 @@ const work = async () => {
     await p.evaluate(id => __nyt.open(id, { quiet: true, there: true }), c.id); // the same page for every station: only the first load costs
     const err = await p.evaluate(async ([FT, WIDE]) => {
       const { fx, rig, halftone } = __nyt, rooms = fx.nav.rooms.filter(r => r.kind !== 'street' && !r.mate), t = fx.overview.target.clone(), d = fx.overview.dir;
-      halftone.mat.uniforms.strength.value = 0; // the sheet's own paper shows round it
+      halftone.mat.uniforms.strength.value = 0; // no patterns: the page's own paper shows round it
       const right = t.clone().set(d.z, 0, -d.x).normalize(), up = d.clone().cross(right), lo = [1e9, 1e9], hi = [-1e9, -1e9];
       for (const r of rooms) for (const u of [r.rect[0], r.rect[2]]) for (const v of [r.rect[1], r.rect[3]]) for (const z of r.ramp ? [r.ramp.z0, r.ramp.z1] : [r.z, r.z + 10]) {
         const q = fx.root.localToWorld(t.clone().set(u, z, -v)); [q.dot(right), q.dot(up)].forEach((x, i) => { lo[i] = Math.min(lo[i], x); hi[i] = Math.max(hi[i], x); });

@@ -8,7 +8,7 @@ Tokens live in `web/src/styles/tokens.css` (ADR 0012).
 
 | Token | Value | Use |
 |---|---|---|
-| `--bg` | #ededeb | Neutral ground, a paper grain |
+| `--bg` | #ededeb | Neutral ground: a drafting sheet with small faint crosses round a station, plain round the map |
 | `--surface` | #f7f7f5 | Panels |
 | `--ink` | #18181a | Lines, text |
 | `--accent` | #e0362c | Signal red: active state, hover, selection, the landing pin |
@@ -39,7 +39,7 @@ Every cut is white poché edged in ink: the level cut and the section alike fill
 What the knife meets is worked out once (`station/profile.js`), so a line falls only where one thing meets another.
 
 - Weights, in css px (`WEIGHT`, `station/section.js`): 2.5 where structure meets the ground, 1.9 where it meets open space, the pen (1.1) for what is seen beyond, 0.9 for a cut track, 0.5 for the finest. Change them together.
-- Earth is an even ruled hatch, no dots (`render/halftone.js`): soil leans one way, rock the other and closer. Lines swell beside the structure and under the street. New lines grow in between as you zoom, so the spacing on screen stays fine at any scale.
+- Earth is an even ruled hatch, no dots (`render/halftone.js`): maroon soil leans one way, blue-grey rock the other and closer. Lines swell beside the structure and under the street. New lines grow in between as you zoom, so the spacing on screen stays fine at any scale.
 - Tracks are cut as built (`library/track.json`): rails on plates and wood blocks in concrete, the drain between, the third rail under its board. Beyond the box, the tunnel is a dark mouth.
 - Names stand beside the station on a short leader, never over the drawing.
 - It opens close, on the platforms and the halls next to them; on a tall screen a wide station runs off the sides sooner than shrink.
@@ -54,7 +54,7 @@ Type runs 11.5–15 px on desktop. Controls are 36 px high, 44 px on touch scree
 
 ## Halftone
 
-`render/halftone.js` draws the earth of a section (above) and lays the drawing on opaque paper with a faint tooth, so stacked translucent layers never show the page through.
+`render/halftone.js` draws the earth of a section (above) and lays the drawing on opaque paper, so stacked translucent layers never show the page through.
 
 The water on the map is a halftone too, its dots thickest at the shore (`render/sea.js`).
 

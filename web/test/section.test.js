@@ -7,12 +7,18 @@ import { buildNav } from '../src/nav/navmesh.js';
 import { profile, AIR, EARTH, SOLID, OPEN } from '../src/station/profile.js';
 import { shown } from '../src/station/build.js';
 import { WEIGHT, buildSection, carsAt } from '../src/station/section.js';
+import { P } from '../src/ink.js';
 
 const FAR = 2000, BOTTOM = -260;
 const cutsOf = s => { const nav = buildNav(s); return s.view.sections.map(c => profile(s, nav, c.axis, c.at, [-FAR, FAR], BOTTOM)); };
 const kindAt = (p, x, z) => p.kindAt(x, z);
 
 it('the heaviest line is where the structure meets the ground', () => expect(WEIGHT.edge > WEIGHT.cut && WEIGHT.cut > 3 * WEIGHT.fine).toBe(true));
+
+it('soil is warm and rock cool: the hatch tells them apart by it (render/halftone.js)', () => {
+  const [soil, rock] = [P.soil, P.rock].map(c => parseInt(c.slice(1, 3), 16) - parseInt(c.slice(5), 16));
+  expect(soil > 40 && rock < -20).toBe(true);
+});
 
 it('a car met square or side on shows whole, one at a slant is left out, and none is sliced', () => {
   expect(carsAt([])).toEqual({ move: 0, out: [] });

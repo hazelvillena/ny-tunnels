@@ -1,18 +1,17 @@
 // Moving a picture instead of drawing it again. A flat (orthographic) drawing slid or scaled is the same drawing slid or
 // scaled, so while your fingers move it a phone shows the last picture under them, every refresh, and draws the next one
 // a pass at a time in between. A picture reaches MARGIN past the screen's edges, so there is something there to slide in.
-// The paper's tooth stays with the screen.
+// The paper's marks stay with the screen: the picture's alpha says where it is bare.
 import * as THREE from 'three';
-import { NOISE } from './noise.js';
+import { PAPER } from './noise.js';
 
 const MARGIN = 72; // css px
 const SHOW = `uniform sampler2D tSheet; uniform vec4 at; uniform float dpr, H; uniform vec3 paper; varying vec2 vUv;
-  ${NOISE}
-  float tooth(vec2 p){ return 0.5 * vnoise(p / 2.2) + 0.3 * vnoise(p / 1.1 + 7.0) + 0.2 * vnoise(p / 9.0 + 3.0); }
+  ${PAPER}
   void main(){
     vec2 uv = (vUv * 2.0 - 1.0) * at.xy + at.zw, off = step(1.0, abs(uv)), css = vec2(gl_FragCoord.x, H - gl_FragCoord.y) / dpr;
-    gl_FragColor = vec4(max(off.x, off.y) > 0.5 ? paper : texture2D(tSheet, uv * 0.5 + 0.5).rgb, 1.0);
-    gl_FragColor.rgb *= 1.0 + 0.06 * (tooth(css) - tooth(css + 1.2));
+    vec4 c = max(off.x, off.y) > 0.5 ? vec4(paper, 1.0) : texture2D(tSheet, uv * 0.5 + 0.5);
+    gl_FragColor = vec4(marked(c.rgb, css, dpr, 1.0 - c.a), 1.0);
   }`;
 
 // where a screen point of `now` lies in a picture taken by `shot`: ndc * [sx, sy] + [tx, ty]; null once the view has turned
