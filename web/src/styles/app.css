@@ -309,9 +309,9 @@ body:has(#place:not([hidden])) #cut{display:none}
   :is(#where,#where-city){max-width:calc(100vw - 340px)}
   #hint{bottom:calc(var(--s3) + var(--hit) + var(--s2));max-width:calc(100vw - 460px)}body[data-view=section] #hint{display:none}
   #intro{bottom:calc(var(--s3) + var(--hit) + var(--s2));width:min(430px,calc(100vw - 470px))}
-  body[data-view=section] #compass{bottom:112px}
+  body[data-view=section] #compass{bottom:136px}
 }
-@media(max-width:900px){body:has(#detail:not([hidden])) #cut,body:has(#coach:not([hidden])) #cut:not(.spot){display:none}#profile{width:calc(100vw - 32px);bottom:96px}}
+@media(max-width:900px){body:has(#detail:not([hidden])) #cut,body:has(:is(#coach,#intro):not([hidden])) #cut:not(.spot){display:none}#profile{width:calc(100vw - 32px);bottom:96px}}
 /* a phone: one row on top (on the map, search; in a station, the way back and its name), the drawing, then the four drawings under your thumb */
 @media(max-width:700px){
   :root{--edge:max(10px,env(safe-area-inset-bottom));--foot:calc(var(--edge) + 48px + var(--s3));--bar:calc(100vw - 2 * var(--s3))} /* --foot: clear of the drawing bar */
