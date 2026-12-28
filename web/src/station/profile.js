@@ -19,18 +19,24 @@ export function profile(spec, nav, axis, at, [a0, a1], bottom) {
   // the sizes of the structure (library/typology.json tunnel_box)
   const { w: CLEAR, clear_h: HIGH, wall_t: WALL, floor_t: FLOOR, roof_t: ROOF, roof_cover: COVER, deck_t: DECK, pier_t: PIER, pier_pitch: PIERS, beam_flange: FLANGE } = Object.values(spec.types.tunnel_box)[0].dims;
   const sp = spec.frame?.bend || null, through = r => slice(laid(ringOf(r), sp), axis, at);
-  const open = [], solid = [[a0, -2, a1, 0]], slabs = [], hollow = [], boxes = [];
+  const open = [], solid = [[a0, -2, a1, 0]], slabs = [], hollow = [], boxes = [], flights = [], girders = [], stages = [];
   const rooms = nav.rooms.filter(r => !r.mate && r.kind !== 'street'), tracks = tracksAt(spec, axis, at);
   for (const { x, bed, dims: d, open: el } of tracks) if (!el) open.push([x - d.trough_w / 2, bed - d.trough_d, x + d.trough_w / 2, bed]); // the drain between the rails
   for (const r of rooms) for (const [x0, x1] of through(r)) {
     if (r.shell) { const top = r.z + (r.ceil || 10); open.push([x0, r.z, x1, top]); solid.push([x0 - WALL, r.z - ROOF, x1 + WALL, r.z]); boxes.push({ r: [x0, r.z, x1, top], roof: null, room: r }); }
-    if (r.ramp && !r.turn && r.ramp.axis !== axis) open.push([x0, Math.min(r.ramp.z0, r.ramp.z1), x1, Math.max(r.ramp.z0, r.ramp.z1) + HEADROOM]);
+    if (r.ramp && !r.turn && r.ramp.axis !== axis && x1 - x0 > 0.5) flights.push(shaft(x0, r.ramp.z0, x1, r.ramp.z1, ROOF));
     // a flight that crosses the cut is met at one height, in its own shaft
     if (r.ramp && !r.turn && r.ramp.axis === axis) { const k = axis === 'v' ? 1 : 0, f = (at - r.rect[k]) / (r.rect[k + 2] - r.rect[k]), z = r.ramp.z0 + (r.ramp.z1 - r.ramp.z0) * f; if (z < 0) { open.push([x0, z, x1, z + HEADROOM]); solid.push([x0 - WALL, z - DECK, x1 + WALL, Math.min(z + HEADROOM + ROOF, 0)]); } }
   }
   for (const s of spec.shells) if (s.roof || spec.lines[s.line].structure === 'subway' || !spec.lines[s.line].structure) for (const [x0, x1] of through(s)) {
     const bed = Math.min(...tracks.filter(k => k.t.line === s.line && k.t.rail > s.floor && k.t.rail < s.ceil && k.x > x0 && k.x < x1).map(k => k.bed)), z0 = Number.isFinite(bed) ? bed : s.floor - BED; // tracks lie in concrete
     open.push([x0, z0, x1, s.ceil]); solid.push([x0 - WALL, s.floor - 2 * BED, x1 + WALL, Math.max(s.floor, z0)]); boxes.push({ r: [x0, s.floor - BED, x1, s.ceil], roof: s.roof, shell: s });
+  }
+  // an elevator's shaft
+  const lift = Object.values(spec.types.elevator || {})[0]?.dims.w / 2;
+  if (lift && !sp) for (const e of spec.equipment || []) if (e.kind === 'elevator') {
+    const [x, y] = axis === 'v' ? [e.u, e.v] : [e.v, e.u]; if (Math.abs(at - y) > lift || e.z0 >= 0) continue;
+    const top = Math.min(e.z1 + HEADROOM, 0); open.push([x - lift, e.z0, x + lift, top]); solid.push([x - lift - WALL, e.z0 - ROOF, x + lift + WALL, Math.min(top + ROOF, 0)]);
   }
   // running tunnels: one box per line and end, around all its tracks (a curved track leaves the cut)
   const tun = new Map();
@@ -43,12 +49,14 @@ export function profile(spec, nav, axis, at, [a0, a1], bottom) {
     }
   }
   for (const b of tun.values()) if (at > b.c0 && at < b.c1 && b.z0 < 0) { open.push([b.x0, b.z0, b.x1, b.z1]); solid.push([b.x0, b.z0 - FLOOR, b.x1, b.z1 + WALL]); }
-  // a platform is a slab on piers over a hollow, not a block
+  // a platform is a slab on piers over a hollow, not a block; over a street, a deck on steel girders
   for (const r of rooms) if (r.kind === 'platform') for (const [x0, x1] of through(r)) {
-    const sh = spec.shells.find(s => through(s).length && r.z > s.floor && r.z < s.ceil), z0 = sh ? sh.floor : r.z - 3 * BED;
+    const sh = spec.shells.find(s => through(s).length && r.z > s.floor && r.z < s.ceil), z0 = sh ? sh.floor : r.z - 3 * BED, el = spec.lines[r.line]?.structure === 'elevated';
     slabs.push([x0, z0 - BED, x1, r.z]);
     const n = Math.max(1, Math.round((x1 - x0) / PIERS)), w = (x1 - x0 - PIER) / n;
-    if (r.z - z0 > 2) for (let i = 0; i < n; i++) hollow.push([x0 + PIER + i * w, z0, x0 + (i + 1) * w, r.z - DECK]);
+    if (sh) stages.push(...through(sh).filter(([p, q]) => p < x1 && q > x0).map(([p, q]) => [p, sh.floor - BED, q, sh.ceil]));
+    if (el && r.z - z0 > 2) { hollow.push([x0, z0, x1, r.z - DECK]); for (let i = 0; i <= n; i++) girders.push([x0 + 0.6 + i * (x1 - x0 - 1.2) / n, z0, r.z - DECK]); }
+    else if (r.z - z0 > 2) for (let i = 0; i < n; i++) hollow.push([x0 + PIER + i * w, z0, x0 + (i + 1) * w, r.z - DECK]);
   }
   // roofs: the arch springs where the box ends, or lower where a floor lies close over it
   const main = spec.shells.find(s => s.roof?.kind === 'jack' && through(s).length) || spec.shells.find(s => s.roof?.kind === 'jack'), roofs = [];
@@ -59,6 +67,7 @@ export function profile(spec, nav, axis, at, [a0, a1], bottom) {
     // where the roof is open: a stair up through it
     let runs = [[b.r[0], b.r[2]]];
     for (const o of open) if (o[1] < crown - 0.5 && o[3] > top && over(o, b.r)) runs = runs.flatMap(([x0, x1]) => [[x0, Math.min(x1, o[0])], [Math.max(x0, o[2]), x1]].filter(([p, q]) => q - p > 0.1));
+    for (const f of flights) { const [o0, o1] = f.span(ceil, top); if (o1 > o0) runs = runs.flatMap(([x0, x1]) => [[x0, Math.min(x1, o0)], [Math.max(x0, o1), x1]].filter(([p, q]) => q - p > 0.1)); }
     solid.push([b.r[0] - WALL, b.r[1], b.r[2] + WALL, top]);
     roofs.push({ kind: roof.kind, rise, bay: roof.bay, spring: crown - rise, crown, ceil, top, steel: Math.min(top - 0.15, lid - 0.1), runs, box: b.r, along: !tr || tr.axis !== axis, phase: tr ? tr.range[0] + (roof.bay || 0) / 2 : 0, src: roof });
   }
@@ -66,8 +75,8 @@ export function profile(spec, nav, axis, at, [a0, a1], bottom) {
   const all = [...open, ...solid, ...slabs, ...hollow], uniq = a => [...new Set(a.map(x => Math.round(x * 1000) / 1000))].sort((p, q) => p - q);
   const xs = uniq([a0, a1, ...all.flatMap(v => [v[0], v[2]]).filter(x => x > a0 && x < a1)]), zs = uniq([0, bottom, ...roofs.map(R => R.spring), ...all.flatMap(v => [v[1], v[3]])].filter(z => z >= bottom));
   const has = (list, x, z) => list.some(v => x > v[0] && x < v[2] && z > v[1] && z < v[3]);
-  const kind = (x, z) => has(hollow, x, z) ? HOLLOW : has(slabs, x, z) ? SOLID : has(open, x, z) ? OPEN : has(solid, x, z) ? SOLID : z < 0 ? EARTH : AIR;
-  const cells = xs.slice(1).map((x1, i) => zs.slice(1).map((z1, j) => ({ x0: xs[i], z0: zs[j], x1, z1, kind: kind((xs[i] + x1) / 2, (zs[j] + z1) / 2) })));
+  const flat = (x, z) => has(hollow, x, z) ? HOLLOW : has(slabs, x, z) ? SOLID : has(open, x, z) ? OPEN : has(solid, x, z) ? SOLID : z < 0 ? EARTH : AIR;
+  const cells = xs.slice(1).map((x1, i) => zs.slice(1).map((z1, j) => ({ x0: xs[i], z0: zs[j], x1, z1, kind: flat((xs[i] + x1) / 2, (zs[j] + z1) / 2) })));
   // roofs in the plane: the solid over each arch, the soffit seen above the box, the steel, and the line of the cut
   const vaults = roofs.map(R => arches(R, FLANGE));
   // the lines: `cut` where structure meets open space, `edge` where it meets the ground. An arch draws its own
@@ -84,7 +93,63 @@ export function profile(spec, nav, axis, at, [a0, a1], bottom) {
     if (u) mark(c.kind, u.kind, [c.x0, c.z1, c.x1, c.z1], (c.x0 + c.x1) / 2, c.z1);
     else if (c.kind === SOLID) edge.push([c.x0, c.z1, c.x1, c.z1]);
   }));
-  return { tracks, cells: cells.flat(), cut, edge, vaults, roofs, open, solid };
+  const sloped = flights.length ? carve(cells.flat(), flights, flat, xs, zs, cut, edge) : { cells: cells.flat(), pieces: [], cut, edge };
+  const kindAt = (x, z) => { const k = flat(x, z); return flights.some(f => f.inner(x, z)) ? OPEN : k === EARTH && flights.some(f => f.outer(x, z)) ? SOLID : k; };
+  return { tracks, ...sloped, kindAt, vaults, roofs, open, solid, girders, stages, flights };
+}
+
+// a stair or escalator cut along its length: a sloping shaft with clear height over the steps, in its own concrete
+function shaft(x0, z0, x1, z1, thick) {
+  const k = (z1 - z0) / (x1 - x0), f = x => z0 + (x - x0) * k, band = (lo, hi) => ({ x0, x1, lo: x => f(x) + lo, hi: x => f(x) + hi });
+  const within = b => (x, z) => x > x0 && x < x1 && z > b.lo(x) && z < b.hi(x), clear = band(0, HEADROOM), whole = band(-thick, HEADROOM + thick);
+  // where it passes through a floor or roof between two heights: [from, to] along the cut
+  const span = (p, q) => { const at = z => (Math.abs(k) < 1e-6 ? NaN : x0 + (z - z0) / k), [a, b] = [at(p - HEADROOM), at(q - 0.1)].sort((m, n) => m - n); return Number.isNaN(a) ? [0, -1] : [Math.max(x0, a), Math.min(x1, b)]; };
+  return { x0, x1, f, clear, whole, inner: within(clear), outer: within(whole), span };
+}
+
+// the part of a convex shape where `side` is at least 0
+export function clip(poly, side) {
+  const out = [];
+  poly.forEach((p, i) => { const q = poly[(i + 1) % poly.length], a = side(p), b = side(q); if (a >= 0) out.push(p); if (a * b < 0) { const t = a / (a - b); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } });
+  return out.length > 2 ? out : null;
+}
+// a convex shape split by a sloping band: [what lies in it, [what is left]]
+function split(poly, { x0, x1, lo, hi }) {
+  const rest = []; let p = poly;
+  for (const side of [([x]) => x - x0, ([x]) => x1 - x, ([x, z]) => z - lo(x), ([x, z]) => hi(x) - z]) { const out = clip(p, v => -side(v)); if (out) rest.push(out); p = clip(p, side); if (!p) return [null, rest]; }
+  return [p, rest];
+}
+// the shafts taken out of the grid: `pieces` are the cells they cross, as shapes with sloping sides
+function carve(cells, flights, flat, xs, zs, cut, edge) {
+  const pieces = [], whole = [], open = (x, z) => flights.some(f => f.inner(x, z)), near = (c, f) => c.x0 < f.x1 && c.x1 > f.x0 && c.z0 < Math.max(f.whole.hi(f.x0), f.whole.hi(f.x1)) && c.z1 > Math.min(f.whole.lo(f.x0), f.whole.lo(f.x1));
+  for (const c of cells) {
+    const by = [SOLID, EARTH, HOLLOW].includes(c.kind) ? flights.filter(f => near(c, f)) : []; if (!by.length) { whole.push(c); continue; }
+    let left = [[[c.x0, c.z0], [c.x1, c.z0], [c.x1, c.z1], [c.x0, c.z1]]];
+    for (const f of by) left = left.flatMap(p => split(p, f.clear)[1]);
+    if (c.kind === EARTH) for (const f of by) left = left.flatMap(p => { const [band, rest] = split(p, f.whole); if (band) pieces.push({ kind: SOLID, poly: band }); return rest; });
+    for (const poly of left) pieces.push({ kind: c.kind, poly });
+  }
+  // the grid's lines stop at the shaft, and its outline is drawn along the slope
+  const outside = (list, bands) => bands.reduce((segs, b) => segs.flatMap(([x0, z0, x1, z1]) => {
+    let t0 = 0, t1 = 1; const at = t => [x0 + (x1 - x0) * t, z0 + (z1 - z0) * t], ends = [at(0), at(1)];
+    for (const side of [([x]) => x - b.x0, ([x]) => b.x1 - x, ([x, z]) => z - b.lo(x), ([x, z]) => b.hi(x) - z]) { const [p, q] = ends.map(side); if (p <= 1e-6 && q <= 1e-6) return [[x0, z0, x1, z1]]; const t = p / (p - q); if (p < 0) t0 = Math.max(t0, t); else if (q < 0) t1 = Math.min(t1, t); }
+    return t1 - t0 < 1e-6 ? [[x0, z0, x1, z1]] : [[0, t0], [t1, 1]].filter(([p, q]) => q - p > 1e-6).map(([p, q]) => [...at(p), ...at(q)]);
+  }), list);
+  const lines = { cut: outside(cut, flights.map(f => f.clear)), edge: outside(edge, flights.map(f => f.whole)) };
+  const kind = (x, z) => { const k = flat(x, z); return open(x, z) ? OPEN : k === EARTH && flights.some(f => f.outer(x, z)) ? SOLID : k; };
+  const trace = (p, q, [nx, nz], draw) => { // along one side, broken wherever it crosses the grid or another shaft
+    const ts = new Set([0, 1]), len = Math.hypot(q[0] - p[0], q[1] - p[1]), put = (g, a, b) => { if (Math.abs(b - a) > 1e-6) for (const v of g) { const t = (v - a) / (b - a); if (t > 0 && t < 1) ts.add(t); } };
+    put(xs, p[0], q[0]); put(zs, p[1], q[1]); put(flights.flatMap(f => [f.x0, f.x1]), p[0], q[0]); if (flights.length > 1) for (let i = 1; i < len; i++) ts.add(i / len);
+    const s = [...ts].sort((a, b) => a - b), at = t => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+    for (let i = 1; i < s.length; i++) { const [x, z] = at((s[i - 1] + s[i]) / 2), e = 0.02; draw(kind(x + nx * e, z + nz * e), kind(x - nx * e, z - nz * e), [...at(s[i - 1]), ...at(s[i])]); }
+  };
+  for (const f of flights) for (const [b, inner] of [[f.clear, true], [f.whole, false]]) {
+    const c = [[f.x0, b.lo(f.x0)], [f.x1, b.lo(f.x1)], [f.x1, b.hi(f.x1)], [f.x0, b.hi(f.x0)]];
+    [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach((n, i) => trace(c[i], c[(i + 1) % 4], n, (out, into, seg) => {
+      if (inner && [SOLID, EARTH, HOLLOW].includes(out)) lines.cut.push(seg); else if (!inner && out === EARTH && into === SOLID) lines.edge.push(seg);
+    }));
+  }
+  return { cells: whole, pieces, ...lines };
 }
 
 // one roof: `fill` the structure over the opening (quads [x0,z0a,z0b,x1,z1] with a sloping underside), `soffit` the

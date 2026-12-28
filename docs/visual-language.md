@@ -42,9 +42,12 @@ What the knife meets is worked out once (`station/profile.js`), so a line falls 
 - Earth is an even ruled hatch, no dots (`render/halftone.js`): soil leans one way, rock the other and closer. Lines swell beside the structure and under the street. New lines grow in between as you zoom, so the spacing on screen stays fine at any scale.
 - Tracks are cut as built (`library/track.json`): rails on plates and wood blocks in concrete, the drain between, the third rail under its board. Beyond the box, the tunnel is a dark mouth.
 - Names stand beside the station on a short leader, never over the drawing.
-- It opens close, on the box the cut runs through; on a tall screen a wide station runs off the sides sooner than shrink.
+- It opens close, on the platforms and the halls next to them; on a tall screen a wide station runs off the sides sooner than shrink.
 - A roof is drawn as it was built (`library/tunnel.json` `roof.*`): jack arches between steel beams every 5 ft, one vault, or flat. Along the tracks you see the row of arches; across them, the next beam. The rise is an estimate.
 - A platform is a slab on piers over a hollow (estimated). Sizes come from the types `cut_and_cover` and `ballastless_ties` (`library/typology.json`).
+- A stair, escalator or elevator is cut as its shaft: a slope with 8 ft clear over the steps (estimated), in its own concrete. The ground round it is whole.
+- An elevated platform is a deck on steel girders.
+- What hangs on a wall goes when the wall is cut low; what stands on a floor goes when the cut reaches that floor. Trains of the complex's other lines stay behind the ground.
 - A train is never sliced: the car the cut runs through shows whole. The cut steps up to 4 ft aside to pass between columns, bins and benches.
 
 Type runs 11.5–15 px on desktop. Controls are 36 px high, 44 px on touch screens (`--hit`).

@@ -66,13 +66,13 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   // the level cut, per material: structure is sliced at the cut; a fitting `clipLift` ft tall is sliced at cut + clipLift,
   // so a railing, gate or person on a floor below the cut shows whole and one above it is gone (no floating stubs)
   const cuts = new Map();
-  // `base`: the floor of a shared hall, which can lie so close over a platform that the cut passes just under it: then its fittings go too
+  // `base`: the floor a fitting stands on, which can lie so close over a platform that the cut passes at it: then the fitting goes too
   // a train keeps its own plane: a section never slices one, it shows the car it meets whole (sectionPlanes)
   const cutAt = (lift, base, train) => { const k = `${lift}|${base}|${train?.id || ''}`; if (!cuts.has(k)) cuts.set(k, { lift, base, train, plane: new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e6) }); return cuts.get(k).plane; };
   const trainOf = o => stations.flatMap(S => S.cx.parts.trains).find(p => p.train.cars.includes(o.userData.car));
   const sets = new Map(); // one array per (own planes, lift): the outline pass keys its id materials on it
   root.traverse(o => {
-    const own = o.userData.planes || [], train = o.userData.car && trainOf(o), lift = o.userData.clipLift || 0, hall = lift && nav.byId.get(o.userData.part?.id), base = hall?.shared && hall.z !== undefined ? hall.z : -Infinity, key = `${own.map(p => p.uuid ?? (p.uuid = THREE.MathUtils.generateUUID())).join()}|${lift}|${base}|${train?.id || ''}`;
+    const own = o.userData.planes || [], train = o.userData.car && trainOf(o), lift = o.userData.clipLift || 0, hall = lift && nav.byId.get(o.userData.part?.id), base = hall?.z ?? -Infinity, key = `${own.map(p => p.uuid ?? (p.uuid = THREE.MathUtils.generateUUID())).join()}|${lift}|${base}|${train?.id || ''}`;
     if (!sets.has(key)) sets.set(key, [...own, cutAt(lift, base, train)]);
     for (const m of [o.material, o.userData.occluder].flat()) if (m) m.clippingPlanes = sets.get(key);
   });
@@ -354,7 +354,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
         w.material[2].color.copy(low ? CUT : cap); // a wall cut low shows its cut, poché like every other cut
       }
       // art and posters on a wall that's cut low hide with it, instead of floating
-      for (const p of C.panels) { const n = p.userData.wallN; p.visible = !(n[0] * du + n[1] * dv > 0) && shown(p); }
+      for (const p of C.panels) { const n = p.userData.wallN; p.userData.off = n[0] * du + n[1] * dv > 0; p.visible = shown(p); }
     }
   }
 
@@ -527,6 +527,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     highlight?.(selected || item?.object ? item : null);
   }
   function boxOf(part) { return new THREE.Box3().setFromObject(part.group); }
+  const FOOT = 1.5; // a cut resting on a floor shows none of what stands on it, or posters would hang in the air
   function applyClip() {
     const planes = view === 'section' && section ? [section.plane.clone().applyMatrix4(root.matrixWorld)] : [];
     const on = view !== 'section' && cutZ !== null;
@@ -534,13 +535,14 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     // it never slices a slab in plan (a whole track bed would read as one black band): inside one, it rises to its top
     let z = cutZ;
     for (let moved = on && cutZ !== snug; moved;) { moved = false; for (const [a, b] of slabs) if (z > a - SEAT && z < b + SEAT) { z = b + SEAT; moved = true; } }
-    for (const { lift, base, plane } of cuts.values()) { plane.normal.set(0, -1, 0); plane.constant = on ? z + (base > z ? 0 : lift) + SEAT : 1e6; }
+    for (const { lift, base, plane } of cuts.values()) { plane.normal.set(0, -1, 0); plane.constant = !on ? 1e6 : base > z - FOOT ? Math.min(z + SEAT, base - SEAT) : z + lift + SEAT; }
     sectionPlanes(planes[0]);
     for (const t of twins) t.layers[on || planes.length ? 'enable' : 'disable'](0);
   }
-  // everything is sliced at the section, a train at the near end of the car the cut runs through
+  // everything is sliced at the section, a train of this station at the near end of the car the cut runs through (another
+  // station's runs in ground this section does not open)
   function sectionPlanes(at, trainsOnly = false) {
-    if (at) for (const { train, plane } of cuts.values()) if (train || !trainsOnly) { plane.copy(at); if (train) plane.constant += carReach(train, at); }
+    if (at) for (const { train, plane } of cuts.values()) if (train || !trainsOnly) { plane.copy(at); if (train && cx.parts.trains.includes(train)) plane.constant += carReach(train, at); }
   }
   const carBox = new THREE.Box3(), corner = new THREE.Vector3();
   function carReach(part, at) {
@@ -570,10 +572,11 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   }
   // a section is taken between the columns, bins and benches, not through them: the nearest clear place to `at`
   const BESIDE = 4, LONG = 160, PANEL = 280, TALL = 3.4; // on a tall screen a wide station runs off the sides sooner than shrink
+  const liftW = (Object.values(spec.types.elevator || {})[0]?.dims.w || 0) / 2; // nor along the wall of an elevator's shaft
   let small = null;
   function between(axis, at) {
     if (!small) {
-      small = []; const box = new THREE.Box3(), M = new THREE.Matrix4(), inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+      small = (spec.equipment || []).filter(e => e.kind === 'elevator').flatMap(e => [-1, 1].map(s => ({ u: [e.u + s * liftW - 0.4, e.u + s * liftW + 0.4], v: [e.v + s * liftW - 0.4, e.v + s * liftW + 0.4] }))); const box = new THREE.Box3(), M = new THREE.Matrix4(), inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
       root.traverse(o => {
         if (!o.isMesh || o.isLineSegments2 || o.userData.poche || o.userData.car) return;
         o.geometry.computeBoundingBox(); const n = o.isInstancedMesh ? o.count : 1;
@@ -649,7 +652,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       buildSec();
       const F = VIEW.section_focus || {}, mid = opt.focus ?? F[sec.axis] ?? (sec.axis === 'v' ? (bu0 + bu1) / 2 : (bv0 + bv1) / 2), f = section.frame(mid), wide = innerWidth / innerHeight;
       // it opens close, on the box the cut runs through: all of its width, or its height where it runs on past the screen
-      const box = f && f.w < LONG, side = innerWidth > 700 ? PANEL : 0, span = f ? Math.max(f.h * 1.7, box ? Math.min(f.w * 1.35 / wide * innerWidth / (innerWidth - side), f.h * TALL) : 0) : VIEW.spans.section * Math.min(1, wide);
+      const box = f && f.w < LONG, side = innerWidth > 700 ? PANEL : 0, span = f ? Math.max(f.h * 1.7, box ? Math.min(f.w * 1.35 / wide * innerWidth / (innerWidth - side), f.h * (wide < 1 ? TALL : Infinity)) : 0) : VIEW.spans.section * Math.min(1, wide);
       const x = box ? f.x - side / 2 * span / innerHeight : mid, fz = f ? f.z : F.z ?? VIEW.overview.z; // clear of the panel of levels on the left
       const p = root.localToWorld(cx.V(...(sec.axis === 'v' ? [x, sec.at] : [sec.at, x]), fz)); // a cut is a flat plane, whatever the track does
       rig.view(p, worldDir(section.viewDir), opt.span || span);

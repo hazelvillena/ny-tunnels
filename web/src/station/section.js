@@ -8,7 +8,7 @@ import { lineMat, P } from '../ink.js';
 import { T } from '../theme.js';
 import { esc } from '../core/html.js';
 import { tunnelOf } from './tunnels.js';
-import { profile, AIR, EARTH, SOLID, HOLLOW } from './profile.js';
+import { profile, clip, AIR, EARTH, SOLID, HOLLOW } from './profile.js';
 import { ringOf, boundsOf, laid, slice } from '../core/shape.js';
 import { levelTick } from '../data/level.js';
 
@@ -38,6 +38,12 @@ export function buildSection(spec, nav, axis, at) {
     if (c.kind === SOLID) quad(white, c.x0, c.z0, c.x1, c.z1);
     if (c.kind === HOLLOW) quad(dark, c.x0, c.z0, c.x1, c.z1);
   }
+  const fan = (arr, p) => { for (let i = 2; i < p.length; i++) arr.push(...p[0], ...p[i - 1], ...p[i]); };
+  for (const { kind, poly } of cut.pieces) {
+    if (kind === EARTH) for (const [arr, side] of [[rock, ([, z]) => ROCK_Z - z], [soil, ([, z]) => z - ROCK_Z]]) { const p = clip(poly, side); if (p) fan(arr, p); }
+    else fan(kind === HOLLOW ? dark : white, poly);
+  }
+  for (const [x, z0, z1] of cut.girders) { quad(steel, x - 0.5, z0, x + 0.5, z0 + 0.2); quad(steel, x - 0.5, z1 - 0.2, x + 0.5, z1); quad(steel, x - 0.08, z0, x + 0.08, z1); }
   // place 2D profile coords (x along, y = z) onto the cut plane, nudged toward the viewer
   const place = (x, z, eps) => axis === 'v' ? new THREE.Vector3(x, z, -(at - eps)) : new THREE.Vector3(at + eps, z, -x);
   const mesh = (flat, color, eps, opacity = 1) => {
@@ -111,7 +117,7 @@ export function buildSection(spec, nav, axis, at) {
   lab(`rock line, est.`, a0 + 8, ROCK_Z - 3, 'tick');
   // names stand in the ground beside what they name, on a short leader, never over the drawing; one per line and level.
   // Along a platform there is no side, so the line's name goes in the hollow under it
-  const kindAt = (x, z) => cut.cells.find(c => x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1)?.kind ?? AIR, free = (x, z) => [EARTH, AIR].includes(kindAt(x, z));
+  const { kindAt } = cut, free = (x, z) => [EARTH, AIR].includes(kindAt(x, z));
   const beside = (html, [x0, x1], z) => {
     const right = free(x1 + 3, z) && free(x1 + 9, z); if (!right && !(free(x0 - 3, z) && free(x0 - 9, z))) return;
     lab(`<span class="lab sec">${html}</span>`, right ? x1 + 1.2 : x0 - 1.2, z, '', [right ? 0 : 1, 0.5]);
@@ -137,11 +143,13 @@ export function buildSection(spec, nav, axis, at) {
   // what to look at first: the station box the cut runs through nearest `x`, with the halls over and under it, and the street when it is near
   const NEAR = 30;
   const frame = x => {
-    const boxes = cut.roofs.map(r => r.box), off = b => Math.max(b[0] - x, x - b[2], 0), main = boxes.reduce((a, b) => (!a || off(b) < off(a) || off(b) === off(a) && b[2] - b[0] > a[2] - a[0] ? b : a), null);
+    const boxes = [...cut.roofs.map(r => r.box), ...cut.stages], off = b => Math.max(b[0] - x, x - b[2], 0), main = (cut.stages.length ? cut.stages : boxes).reduce((a, b) => (!a || off(b) < off(a) || off(b) === off(a) && b[2] - b[0] > a[2] - a[0] ? b : a), null);
     if (!main) return null;
     const near = boxes.filter(b => b[0] < main[2] && b[2] > main[0]).sort((a, b) => b[3] - a[3]).reduce((s, b) => (Math.max(b[1] - s[1], s[0] - b[3]) < NEAR ? [Math.min(s[0], b[1]), Math.max(s[1], b[3])] : s), [main[1], main[3]]);
     const top = Math.abs(near[1]) < NEAR ? Math.max(near[1], 0) : near[1], bottom = near[0] > 0 && near[0] < NEAR ? 0 : near[0];
-    return { x: (main[0] + main[2]) / 2, w: main[2] - main[0], z: (top + bottom) / 2, h: top - bottom };
+    // as wide as all it shows, unless a hall runs on too far to fit
+    const seen = boxes.filter(b => b[1] < near[1] && b[3] > near[0] && b[0] < main[2] && b[2] > main[0]), l = Math.min(...seen.map(b => b[0])), r = Math.max(...seen.map(b => b[2])), [p, q] = r - l < 1.6 * (main[2] - main[0]) ? [l, r] : [main[0], main[2]];
+    return { x: (p + q) / 2, w: q - p, z: (top + bottom) / 2, h: top - bottom };
   };
   return { group: g, plane, kindAt, frame, labels, setRuler, along: [a0, a1], viewDir: axis === 'v' ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(1, 0, 0) };
 }

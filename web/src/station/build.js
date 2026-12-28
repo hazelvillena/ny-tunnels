@@ -64,8 +64,8 @@ function fadeOf(o) {
   if (!o.userData.fade) { o.userData.fade = { value: 1 }; o.traverse(m => { if (m.isMesh && !m.isLineSegments2) for (const mt of [].concat(m.material)) ditherFade(mt, o.userData.fade); }); }
   return o.userData.fade;
 }
-// drawn at this zoom and in this style, whatever wall it hangs on
-export const shown = o => o.userData.styled !== false && lodFade(o) > 0.01;
+// drawn at this zoom and in this style; `off`: the wall it hangs on is cut low (complex.js walls)
+export const shown = o => !o.userData.off && o.userData.styled !== false && lodFade(o) > 0.01;
 export function inkLOD(pxPerFt, view) {
   PX = pxPerFt;
   const kInk = 0.6 + 0.4 * smooth(0.4, 3, pxPerFt), thinA = smooth(0.7, 2.6, pxPerFt);
@@ -79,7 +79,7 @@ export function inkLOD(pxPerFt, view) {
     for (const o of p.lod) {
       const f = lodFade(o);
       fadeOf(o).value = f;
-      o.visible = f > 0.01 && o.userData.styled !== false && (o.userData.only ?? view) === view;
+      o.visible = f > 0.01 && o.userData.styled !== false && !o.userData.off && (o.userData.only ?? view) === view;
       o.traverse(m => { if (m.isMesh && !m.isLineSegments2) m.layers[f >= 1 && m.userData.inked ? 'enable' : 'disable'](1); });
     }
   }
@@ -160,7 +160,7 @@ export class Part {
       for (const mt of [].concat(o.material)) { mt.opacity = a; mt.transparent = true; mt.depthWrite = a > 0.95; mt.colorWrite = !ghost; if (!o.userData.poche) wash(mt, cls, truth); }
       o.userData.styled = a > 0.01 || ghost; o.userData.inked = a > 0.6 && !o.userData.poche && !o.userData.fine; // poché and what is thinner than the pen (kit `fine`) stay out of the outline pass
       const f = o.userData.lod || o.userData.lodMax ? lodFade(o) : 1;
-      o.visible = o.userData.styled && f > 0.01;
+      o.visible = o.userData.styled && !o.userData.off && f > 0.01;
       o.layers[o.userData.inked && f >= 1 ? 'enable' : 'disable'](1);
     });
   }

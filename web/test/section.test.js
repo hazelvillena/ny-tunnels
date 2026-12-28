@@ -5,13 +5,20 @@ import { complexes } from './complexes.js';
 import { normalizeSpec } from '../src/data/spec.js';
 import { buildNav } from '../src/nav/navmesh.js';
 import { profile, AIR, EARTH, SOLID, OPEN } from '../src/station/profile.js';
+import { shown } from '../src/station/build.js';
 import { WEIGHT, buildSection } from '../src/station/section.js';
 
 const FAR = 2000, BOTTOM = -260;
 const cutsOf = s => { const nav = buildNav(s); return s.view.sections.map(c => profile(s, nav, c.axis, c.at, [-FAR, FAR], BOTTOM)); };
-const kindAt = (p, x, z) => p.cells.find(c => x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1)?.kind;
+const kindAt = (p, x, z) => p.kindAt(x, z);
 
 it('the heaviest line is where the structure meets the ground', () => expect(WEIGHT.edge > WEIGHT.cut && WEIGHT.cut > 3 * WEIGHT.fine).toBe(true));
+
+it('what hangs on a wall cut low is not drawn', () => expect(shown({ userData: { off: true } })).toBe(false));
+
+it('an elevated platform is a deck on steel, an underground one a slab on piers', () => {
+  for (const [, c] of complexes.slice(0, 200)) { const s = normalizeSpec(structuredClone(c)), r = s.rooms.find(x => x.kind === 'platform'), p = profile(s, buildNav(s), 'v', (r.rect[1] + r.rect[3]) / 2, [-FAR, FAR], BOTTOM); if (p.girders.length) expect(Object.values(s.lines).some(l => l.structure === 'elevated')).toBe(true); }
+});
 
 describe.each(complexes)('%s: the cut', (id, spec) => {
   const s = normalizeSpec(structuredClone(spec)), cuts = cutsOf(s);
@@ -34,6 +41,32 @@ describe.each(complexes)('%s: the cut', (id, spec) => {
   it('names stand beside the station, in the ground or the air, never over the drawing', () => {
     const nav = buildNav(s), bad = [];
     for (const c of s.view.sections) { const S = buildSection(s, nav, c.axis, c.at); for (const l of S.labels) if (l.userData.over && ![EARTH, AIR].includes(S.kindAt(...l.userData.over))) bad.push(l.userData.over); }
+    expect(bad).toEqual([]);
+  });
+  it('a stair cut lengthwise is a sloping shaft: under it and over it the ground is whole', () => {
+    const bad = [];
+    for (const p of cuts) for (const f of p.flights) for (const k of [0.1, 0.5, 0.9]) {
+      const x = f.x0 + (f.x1 - f.x0) * k, z = f.f(x); if (kindAt(p, x, z + 4) !== OPEN) bad.push([x, 'shut']);
+      const room = q => p.open.some(o => x > o[0] - 2 && x < o[2] + 2 && q > o[1] - 2 && q < o[3] + 2) || p.flights.some(g => g !== f && g.outer(x, q));
+      for (const q of [z - 3, z + 12]) if (q < -2 && !room(q) && kindAt(p, x, q) === OPEN) bad.push([x, q, 'hole']);
+    }
+    expect(bad).toEqual([]);
+  });
+  it('the picture covers the cut once: no hole in the ground but the station itself', () => {
+    const bad = [];
+    for (const p of cuts) if (p.flights.length) {
+      const inPoly = (poly, x, z) => poly.every((a, i) => { const b = poly[(i + 1) % poly.length]; return (b[0] - a[0]) * (z - a[1]) - (b[1] - a[1]) * (x - a[0]) >= 0; });
+      for (const f of p.flights) for (let i = 1; i < 12; i++) for (const d of [-9.13, -1.07, 3.31, 8.77, 15.21]) {
+        const x = f.x0 + (f.x1 - f.x0) * i / 12.03, z = f.f(x) + d; if (z > -0.1) continue;
+        const k = kindAt(p, x, z), n = p.cells.filter(c => ![AIR, OPEN].includes(c.kind) && x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1).length + p.pieces.filter(q => q.kind === k && inPoly(q.poly, x, z)).length;
+        if (n !== ([AIR, OPEN].includes(k) ? 0 : 1)) bad.push([x, z, k, n]);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+  it('a cut through the platforms opens on the platforms, not on a hall over them', () => {
+    const nav = buildNav(s), r = s.rooms.find(q => q.kind === 'platform'), bad = [];
+    for (const [axis, k] of [['v', 1], ['u', 0]]) { const S = buildSection(s, nav, axis, (r.rect[k] + r.rect[k + 2]) / 2), f = S.frame((r.rect[1 - k] + r.rect[3 - k]) / 2); if (!s.frame?.bend && !r.poly && (!f || r.z < f.z - f.h / 2 - 2 || r.z > f.z + f.h / 2)) bad.push([axis, f, r.z]); }
     expect(bad).toEqual([]);
   });
   it('a track cut across lies in its concrete, with the drain open between its rails', () => {
