@@ -24,7 +24,6 @@ export function createStationUI({ colorFor, refLinks, onView, onPick, onOpen }) 
     hover(null);
     views.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === name)));
     $('secbar').hidden = name !== 'section';
-    $('emotes').hidden = name !== 'walk';
     document.body.dataset.view = name;
     $('hint').textContent = (TOUCH ? HINT_TOUCH : HINT)[name];
     onView?.(name);
@@ -133,7 +132,7 @@ export function createStationUI({ colorFor, refLinks, onView, onPick, onOpen }) 
     ['cut', 'Every level', 'The station as a stack of floors, with its lines and depth. Press one to open the drawing there.'],
     TOUCH ? ['stage', 'Tap anything', 'You’ll see what it is, how deep it is and where the data comes from. Pinch to zoom in on it.']
       : ['stage', 'Click anything', 'You’ll see what it is, how deep it is and where the data comes from. Double-click to zoom to it.'],
-    ['more', 'How do we know?', 'Under More, “How we know” colours every part by where it comes from: a public record, a rule, our guess or atmosphere. Pick a kind in its legend to find all of it.'],
+    ['more', 'How do we know?', 'Under More, “How we know” colours every part by where it comes from: a public record, a rule, our guess or atmosphere.'],
   ];
   // a step sits beside its control, never over it or the drawing it explains: a tall control (the cut slider) gets it
   // to one side, a bar above or below; the first side that fits on screen wins. No control: the middle of the screen

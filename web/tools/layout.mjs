@@ -1,4 +1,5 @@
-// Screen layout check: in every sheet, drawing and viewport, no two controls or panels overlap and none leaves the screen.
+// Screen layout check: in every sheet, drawing and viewport, no two controls or panels overlap, none leaves the screen and
+// what hangs from a control is as wide as it.
 // Usage: npm run build && npx vite preview --port 4173 &  node tools/layout.mjs [--complex fulton] [--only phone,slim] [--states map,plan] [--shots dir]
 // On a phone every control is also at least 40 px tall. Exits 1 and lists each collision. Each state runs with the provenance layer off and on (its legend is the tallest panel).
 import { createRequire } from 'module';
@@ -13,8 +14,8 @@ const VIEWPORTS = {
   tablet: { width: 820, height: 1180 }, phone: { width: 390, height: 844, isMobile: true, hasTouch: true },
 };
 // every fixed control or panel; a panel's own children are checked when they float on their own
-export const BOXES = ['#top > *', '#tools > *', '#views', '#secbar', '#hud > *', '#place', '#intro', '#compass',
-  '#navc', '#cut', '#detail', '#card', '.peek.on', '#hint', '#profile', '#lost'];
+export const BOXES = ['#top > *', '#tools > .panel', '#bar', '#more', '#views', '#secbar', '#hud > *', '#place', '#intro', '#compass',
+  '#navc', '#cut', '#detail', '#card', '.peek.on', '#hint', '#profile', '#lost', '#back', '#help', '#coach'];
 
 const view = v => `(() => { document.querySelector('[data-view=${v}]').click(); })()`;
 const mode = m => `document.querySelector('[data-mode=${m}]').click()`;
@@ -26,6 +27,15 @@ const PICK = `(() => { const fx = __nyt.fx, r = fx.nav.rooms.find(r => r.kind ==
 const STATES = [
   ['map', null, '#map'],
   ['ride', mode('ride'), '#map'],
+  ['map-near', '__nyt.setSpan(9000)', '#map'],
+  ['map-menu', press('more'), '#map'],
+  ['map-first', null, '#map', 'first'],
+  ['search', `document.getElementById('find-q').focus()`, '#map'],
+  ['ride-menu', [mode('ride'), press('more')], '#map'],
+  ['first', null, undefined, 'first'],
+  ['tour', press('tour')],
+  ['keys', press('keys')],
+  ['walk-menu', [view('walk'), press('more')]],
   ['axon', null],
   ['axon-pick', 'pick'],
   ['cut', '__nyt.fx.setCut(-30)'],
@@ -39,10 +49,17 @@ const STATES = [
   ['city-place', press('where-city'), '#map'],
 ];
 
+// what a state lays over the rest on purpose: a menu, a list or a dialog you close to go on
+const OVER = { keys: /help/, 'map-menu': /peek|lab/, search: /find-list|peek/ };
+
 // rects of every visible box, from the page
 const measure = sels => [...document.querySelectorAll(sels.join(','))].filter(el => el.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
   .map(el => { const r = el.getBoundingClientRect(); return { id: '#' + (el.id || el.className), r: [r.left, r.top, r.right, r.bottom] }; })
   .filter(b => b.r[2] - b.r[0] > 1 && b.r[3] - b.r[1] > 1);
+
+// what drops from a control lines up with it: [what hangs, what from]
+const HANGS = [['#find-list', '#find']];
+const ragged = pairs => pairs.flatMap(([a, b]) => { const [x, y] = [a, b].map(s => document.querySelector(s)); if (!x.checkVisibility()) return []; const p = x.getBoundingClientRect(), q = y.getBoundingClientRect(); return Math.abs(p.left - q.left) > 1 || Math.abs(p.right - q.right) > 1 ? [`${a} is not as wide as ${b}`] : []; });
 
 // controls too small for a finger (signs and names inside the drawing are not controls)
 const small = sels => [...document.querySelectorAll(sels.join(','))].flatMap(el => [...el.querySelectorAll('button'), ...(el.matches('button') ? [el] : [])])
@@ -65,12 +82,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const bad = [];
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
-  for (const [vpName, vp] of Object.entries(VIEWPORTS).filter(([n]) => !ONLY || ONLY.includes(n))) for (const cx of CX) for (const [name, js, hash = `#${cx}`] of STATES.filter(([n]) => !SOME || SOME.includes(n))) {
+  for (const [vpName, vp] of Object.entries(VIEWPORTS).filter(([n]) => !ONLY || ONLY.includes(n))) for (const cx of CX) for (const [name, js, hash = `#${cx}`, first] of STATES.filter(([n]) => !SOME || SOME.includes(n))) {
     const { isMobile, hasTouch, ...size } = vp;
     const p = await b.newPage({ viewport: size, isMobile, hasTouch });
     p.on('pageerror', e => bad.push(`${vpName} ${name}: script error ${e.message}`));
     await p.route('**', r => (/^https:\/\/fonts\./.test(r.request().url()) || r.request().url().startsWith(new URL(BASE).origin) ? r.continue() : r.abort()));
-    await p.addInitScript(() => { localStorage.setItem('nyt-onboarded-2', '1'); localStorage.setItem('nyt-intro', '1'); });
+    await p.addInitScript(first => { localStorage.setItem('nyt-onboarded-2', '1'); if (!first) localStorage.setItem('nyt-intro', '1'); }, !!first);
     await p.goto(BASE + hash);
     await p.waitForFunction(() => window.__nyt && document.getElementById('loading')?.hidden !== false, null, { timeout: 60000 }).catch(() => {});
     await p.waitForTimeout(hash === '#map' ? 2500 : 5000);
@@ -83,7 +100,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       if (truth) { await p.evaluate(() => document.getElementById('t-truth').click()); await p.waitForTimeout(600); }
       await p.evaluate(() => document.fonts.ready);
       const boxes = await p.evaluate(measure, BOXES);
-      const found = [...collisions(boxes, size.width, size.height), ...(vpName === 'phone' ? await p.evaluate(small, BOXES) : [])];
+      const found = [...collisions(boxes.filter(b => !OVER[name]?.test(b.id)), size.width, size.height), ...await p.evaluate(ragged, HANGS), ...(vpName === 'phone' ? await p.evaluate(small, BOXES) : [])];
       const tag = `${vpName.padEnd(6)} ${cx} ${name}${truth ? ' +layer' : ''}`;
       for (const f of found) bad.push(`${tag}: ${f}`);
       console.log(`${tag.padEnd(40)} ${found.length ? found.length + ' problem(s)' : 'ok'}`);

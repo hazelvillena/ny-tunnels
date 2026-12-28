@@ -66,8 +66,10 @@ export function createRig(camera, dom, H0) {
   // ("Smooth and efficient zooming and panning", 2003; same as d3.interpolateZoom), so you never lose your place.
   let flight = null;
   // any input ends a flight and carries on from where the camera is
-  cc.addEventListener('controlstart', () => { flight = null; });
-  dom.addEventListener('wheel', () => { flight = null; }, { passive: true });
+  // (one that was changing scale still counts as a zoom, so it comes to rest somewhere good)
+  const land = () => { if (flight) { rigRef.zoomed = flight.in_; flight = null; } };
+  cc.addEventListener('controlstart', land);
+  dom.addEventListener('wheel', land, { passive: true });
   const RHO = 1.4;
   function zoomPath(x0, y0, w0, x1, y1, w1) {
     const dx = x1 - x0, dy = y1 - y0, d2 = dx * dx + dy * dy, R2 = RHO * RHO;
@@ -117,7 +119,7 @@ export function createRig(camera, dom, H0) {
       const path = zoomPath(t0.x, t0.z, sp0, target.x, target.z, span);
       const ms = THREE.MathUtils.clamp(Math.abs(path.S) * 520, 900, 2600) * pace;
       const a = sph(this.dir()), b = sph(dir);
-      flight = { path, ms, turnBy, t: 0, y0: t0.y, y1: target.y, th0: a.th, th1: a.th + wrap(b.th - a.th), ph0: a.ph, ph1: b.ph };
+      flight = { in_: Math.sign(sp0 - span), path, ms, turnBy, t: 0, y0: t0.y, y1: target.y, th0: a.th, th1: a.th + wrap(b.th - a.th), ph0: a.ph, ph1: b.ph };
       about = null; this.zoomed = 0; touch.stop(); return new Promise(res => { flight.done = res; });
     },
     get flying() { return !!flight; },

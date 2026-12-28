@@ -24,6 +24,7 @@ The layer's colours are tokens (`--sourced` …) and the wash is `web/src/render
 | wikipedia | Layouts, sizes, finishes | CC BY-SA (facts, cited) |
 | usgs-dr1176 | Bedrock surface | Public domain |
 | mta-amenities, mta-ridership-monthly, mta-elevator-availability, mta-station-envelopes | Fare arrays, riders, machine availability, station outlines | NY Open Data |
+| nyc-streets, nyc-parks, nyc-nta | Every street at its recorded width, parks and neighbourhood names on the map: all sourced, a street with no width drawn 30 ft (`pipeline/build_ground.py`) | NYC Open Data |
 | nyc-planimetric-curbs, nyc-planimetric-sidewalks | Streets around drawn complexes | NYC Open Data |
 
 The full list, with refresh intervals and checksums, is `data/sources.yaml` (generated from `pipeline/fetch/sources.json`).

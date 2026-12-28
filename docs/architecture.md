@@ -14,6 +14,7 @@ GitHub Action ─► data_raw/ ─► pipeline/fetch/normalize ─► web/public
  (MTA, OSM,                   pipeline/build_system    ─► system.json             (every route and stop, depth)
   NYC, Wikipedia)             pipeline/template, batch ─► complexes/<id>.layout.json  (a draft, from open/)
 MTA track survey (by hand) ─► pipeline/build_tracks    ─► tracks.json             (every real track, depth estimated)
+NYC Open Data (by hand)    ─► pipeline/build_ground    ─► ground.json             (streets, parks, neighbourhood names)
                               pipeline/build_complex   ─► complexes/<id>.json + index.json (the registry)
 library/ (typology, sources, standards, stations/) ───┘
 ```

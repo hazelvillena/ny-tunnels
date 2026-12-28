@@ -41,6 +41,15 @@ pip install pyogrio
 python3 pipeline/build_tracks.py <Subways_Track_LRS.gdb>
 ```
 
+### The streets
+
+`ground.json` (streets, parks, neighbourhood names) is built by hand too; `web/test/ground.test.js` checks it against the stops:
+
+```sh
+pip install shapely
+python3 pipeline/build_ground.py <folder>    # downloads what the folder lacks from NYC Open Data
+```
+
 ### Change how often
 
 - **How often the job looks:** the `cron` line in `.github/workflows/refresh-data.yml`.

@@ -63,9 +63,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 /* ---- layout: four corners and two centres, 16px from the edge ---- */
 #top{position:fixed;left:var(--s4);top:var(--s4);display:flex;gap:var(--s2);width:min(400px,calc(50vw - 150px))}
 #brand{display:flex;align-items:center;flex:none;padding:0 10px;font:800 var(--t-l) var(--font);letter-spacing:-.01em;background:var(--accent)!important;color:var(--accent-ink)}
-/* top right: where to go, and the rest under More; below it one stack (menu, emotes, ride, legend) docked left of the nav buttons, so none can cover another */
-#tools{position:fixed;right:var(--s4);top:var(--s4);display:flex;flex-direction:column;gap:var(--s2);align-items:flex-end;max-width:min(380px,calc(100vw - 32px));z-index:var(--z-hud)}
-#tools > :not(:first-child){margin-right:calc(var(--hit) + var(--s3))}
+/* top right: where to go, and the rest under More; below it one stack (menu, ride, legend) docked left of the nav buttons, so none can cover another */
+#tools{position:fixed;right:var(--s4);top:var(--s4);display:flex;flex-direction:column;align-items:flex-end;gap:var(--s2);max-width:min(460px,calc(100vw - 32px));z-index:var(--z-hud);pointer-events:none}#tools > *{pointer-events:auto}
+#more{min-height:var(--hit);padding:0 12px}#tools > :not(:first-child){margin-right:calc(var(--hit) + var(--s3))}
+#again{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#again::before{content:'‹ '}
 .mode-ride #tools > *{margin-right:0}
 #views{position:fixed;left:50%;top:var(--s4);transform:translateX(-50%);z-index:var(--z-hud)}
 #views button{min-width:64px}
@@ -146,7 +147,7 @@ body.touch .lab.next button{min-height:36px}
 
 
 /* ---- panels ---- */
-/* the right rail belongs to the nav buttons: the detail panel and emotes dock just left of it */
+/* the right rail belongs to the nav buttons: the detail panel docks just left of it */
 #detail{position:fixed;right:calc(var(--s4) + var(--hit) + var(--s3));top:calc(var(--s4) + var(--hit) + var(--s3));width:min(300px,calc(100vw - 32px));padding:var(--s3) 14px;z-index:var(--z-panel);font:var(--t-s)/1.45 var(--font-n);border-top:4px solid var(--accent)}
 #detail .in{max-height:calc(100dvh - 320px);overflow:auto}
 /* a callout beside the picked spot: a sharp pointer, inked like the card, on the side facing it at height --ty */
@@ -248,13 +249,13 @@ body.touch .lab.next button{min-height:36px}
 /* ---- the More menu ---- */
 #menu{display:flex;flex-direction:column;min-width:190px;z-index:var(--z-tip);box-shadow:var(--shadow)}
 #menu button{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);min-height:var(--hit);padding:0 var(--s3);border:0;border-top:1px solid var(--rule);background:none;font:600 var(--t-m) var(--font-n);text-align:left;cursor:pointer}
-#menu button:first-child{border-top:0}#menu button:hover{background:var(--surface-2)}
+#menu > b{padding:10px var(--s3) 5px;font:600 var(--t-xs) var(--font-n);color:var(--quiet)}#menu button + b{border-top:var(--bw) solid var(--ink)}#menu b + button{border-top:0}#menu button:hover{background:var(--surface-2)}
 #menu [aria-pressed] i{width:28px;height:16px;border:var(--bw) solid var(--ink);border-radius:9px;background:var(--surface-2);position:relative}#menu [aria-pressed] i::after{content:'';position:absolute;left:2px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:var(--ink)}
 #menu [aria-pressed=true] i{background:var(--yellow)}#menu [aria-pressed=true] i::after{left:auto;right:2px}
 #more[aria-expanded=true]{background:var(--surface-2)}
-/* the bar offers the place you are not in */
-.mode-station [data-mode=station]:not(#x),.mode-map [data-mode=map]:not(#brand),.mode-ride [data-mode=ride]{display:none!important}
-.slim{display:none!important}
+/* the bar never changes places: where you are is inked, and pressing it again shows all of it */
+.mode-station #again,#back{display:none}
+@media (pointer:coarse){#keys{display:none!important}}
 
 /* ---- the station panel (ui/place.js) ---- */
 #place{position:fixed;left:var(--s4);top:calc(var(--s4) + 2 * var(--hit) + 2 * var(--s2));width:min(340px,calc(100vw - 32px));z-index:var(--z-panel);font:var(--t-m)/1.4 var(--font-n);border-top:4px solid var(--accent)}
@@ -301,8 +302,8 @@ body:has(#place:not([hidden])) #cut{display:none}
 
 /* ---- small screens ---- */
 @media(max-width:1200px){#top{width:min(400px,calc(50vw - 170px))}#secbar{gap:var(--s1)}#secbar button{padding:0 9px}:is(#where,#where-city){max-width:calc(50vw - 170px)}body[data-view=section] #where{max-width:calc(50vw - 250px)}#where::after{content:'▾'}}
-@media(max-width:1000px){
-  #top{width:min(400px,calc(100vw - 280px))}
+@media(max-width:1130px){
+  #top{width:min(400px,calc(100vw - 370px))}
   #views,#secbar{top:auto;bottom:var(--s3)}#secbar{bottom:calc(var(--s3) + var(--hit) + var(--s2))}
   :is(#where,#where-city){max-width:calc(100vw - 340px)}
   #hint{bottom:calc(var(--s3) + var(--hit) + var(--s2));max-width:calc(100vw - 460px)}body[data-view=section] #hint{display:none}
@@ -313,21 +314,22 @@ body:has(#place:not([hidden])) #cut{display:none}
 /* a phone: one row on top (on the map, search; in a station, the way back and its name), the drawing, then the four drawings under your thumb */
 @media(max-width:700px){
   :root{--edge:max(10px,env(safe-area-inset-bottom));--foot:calc(var(--edge) + 48px + var(--s3));--bar:calc(100vw - 2 * var(--s3))} /* --foot: clear of the drawing bar */
-  #compass,#keys,#bar .wide,#n-in,#n-out,#n-rl,#where-city,#hub:empty{display:none!important}.slim{display:flex!important}
+  #compass,#keys,#again,#n-in,#n-out,#n-rl,#n-fit,#where-city,#hub:empty{display:none!important}
   #top{left:var(--s3);top:max(10px,env(safe-area-inset-top));width:calc(var(--bar) - 56px)}#brand{display:none}.mode-station #top{display:none}
   #find{border:var(--bw) solid var(--ink);background:var(--surface);box-shadow:calc(-1 * var(--drop)) var(--drop) 0 var(--ink)}
   #find-q{height:45px;border:0;font-size:16px;outline-offset:-2px} /* under 16px iOS zooms the page */
-  #near{margin:0;width:45px;height:45px;border:0;box-shadow:none;background:none}
-  #find-list{left:-1.5px;right:calc(-56px - 1.5px);max-height:calc(100dvh - 90px)}#find-list li{min-height:52px}
+  #find-list{left:calc(-1 * var(--bw));right:calc(-1 * var(--bw));max-height:calc(100dvh - 90px)}#find-list li{min-height:52px}
   #tools{right:var(--s3);top:max(10px,env(safe-area-inset-top));max-width:var(--bar)}#tools > :not(:first-child){margin-right:0}
   #more{width:48px;height:48px;padding:0;font-size:0}#more::before{content:'';display:block;margin:auto;width:18px;height:12px;background:linear-gradient(var(--ink) 2px,transparent 2px 5px,var(--ink) 5px 7px,transparent 7px 10px,var(--ink) 10px)}
   #menu{min-width:230px}#menu button{min-height:48px;font-size:var(--t-l)}
   /* the way back to the map */
-  .mode-station #bar [data-mode=map]{display:grid!important;place-items:center;position:fixed;left:var(--s3);top:max(10px,env(safe-area-inset-top));width:48px;height:48px;padding:0;font-size:0}
-  .mode-station #bar [data-mode=map]::before{content:'';width:10px;height:10px;margin-left:4px;border:solid var(--ink);border-width:0 0 2px 2px;rotate:45deg}
-  /* the four drawings, one bar */
-  #views{left:var(--s3);right:var(--s3);bottom:var(--edge);transform:none;flex-wrap:nowrap;gap:0;border:var(--bw) solid var(--ink);background:var(--surface);box-shadow:calc(-1 * var(--drop)) var(--drop) 0 var(--ink)}
-  #views button{flex:1;min-width:0;min-height:45px;padding:0;border:0;box-shadow:none;translate:none!important;font-size:var(--t-l)}#views button+button{border-left:1px solid var(--ink)}
+  .mode-station #back{display:grid;place-items:center;position:fixed;left:var(--s3);top:max(10px,env(safe-area-inset-top));width:48px;height:48px;padding:0;z-index:var(--z-hud)}
+  #back::before{content:'';width:10px;height:10px;margin-left:4px;border:solid var(--ink);border-width:0 0 2px 2px;rotate:45deg}
+  /* one bar under your thumb, always in the same place: where to go, and in a station its four drawings */
+  :is(#bar,#views){position:fixed;left:var(--s3);right:var(--s3);top:auto;bottom:var(--edge);transform:none;flex-wrap:nowrap;gap:0;border:var(--bw) solid var(--ink);background:var(--surface);box-shadow:calc(-1 * var(--drop)) var(--drop) 0 var(--ink)}
+  .mode-station #bar{display:none}
+  #near{width:auto;height:auto;margin:0;background:none}#near svg{display:none}#near::after{content:'Near me'}#near[aria-pressed=true]{background:var(--yellow)}
+  :is(#bar,#views) button{flex:1;min-width:0;min-height:45px;padding:0;border:0;box-shadow:none;translate:none!important;font-size:var(--t-l)}:is(#bar,#views) button+button{border-left:1px solid var(--ink)}
   /* the station's name, and its lines under it */
   #hud{left:calc(var(--s3) + 56px);right:calc(var(--s3) + 56px);top:max(10px,env(safe-area-inset-top));gap:var(--s2)}
   body #where{display:block;width:100%;max-width:none!important;height:48px;padding:5px 26px 5px 12px;position:relative;font-size:var(--t-m);line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -340,17 +342,15 @@ body:has(#place:not([hidden])) #cut{display:none}
   #cut .step{display:block;height:40px;font-size:11px}#cut .stack{display:none}
   #cut.open .stack{display:block;position:absolute;right:0;bottom:0;width:var(--cut-w);background:var(--surface);outline:var(--bw) solid var(--ink)}
   body[data-view=section] #cut .step{display:none}body[data-view=section] :is(#cut,#navc){bottom:calc(var(--foot) + 48px + var(--s2))}
-  #navc{left:var(--s3);right:auto;top:auto;bottom:var(--foot)}.mode-map #navc{bottom:var(--edge)}
-  .mode-station #n-fit,.mode-map:not(.inside) #n-fit,.mode-map #n-rr{display:none!important} /* a second press on a drawing's name frames it; the map offers the whole city once you are in it */
-  .mode-map #n-fit{width:auto;padding:0 14px;font-size:0}.mode-map #n-fit::before{content:'Whole city';font:600 var(--t-m) var(--font-n)}
+  #navc{left:var(--s3);right:auto;top:auto;bottom:var(--foot)}
+  .mode-map #navc{display:none}
   #secbar{left:var(--s3);right:var(--s3);padding:0 0 4px 4px;margin-left:-4px;bottom:var(--foot);transform:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#secbar :is(button,span){flex:none}#secbar [data-slide="-1"]{position:sticky;left:0;background:var(--surface);z-index:1}#secbar [data-slide="1"]{position:sticky;right:0;background:var(--surface);border-left:1px solid var(--ink)}
-  #hint{display:block!important;top:auto;bottom:var(--foot);max-width:calc(100vw - 160px);width:max-content}.mode-map #hint{bottom:calc(var(--edge) + 8px)}.mode-ride #hint,body[data-view=section] #hint,.truth #hint,body:has(#menu:not([hidden])) #hint{display:none!important}
-  #intro{top:calc(max(10px,env(safe-area-inset-top)) + 60px);bottom:auto;width:var(--bar)}
+  #hint{display:block!important;top:auto;bottom:var(--foot);max-width:calc(100vw - 160px);width:max-content}.mode-ride #hint,body[data-view=section] #hint,.truth #hint,body:has(#menu:not([hidden])) #hint{display:none!important}
+  #intro{top:calc(max(10px,env(safe-area-inset-top)) + 60px);bottom:auto;width:var(--bar)}.hubbed #intro{top:calc(max(10px,env(safe-area-inset-top)) + 116px)}
   #toast{top:calc(max(10px,env(safe-area-inset-top)) + 60px)}.hubbed.mode-station #toast{top:calc(max(10px,env(safe-area-inset-top)) + 112px)}
   /* signs in the drawing are smaller, and a hub's own lines are in its row of bullets */
   .lab.next button{min-height:30px!important;font-size:var(--t-xs);padding:2px 7px 2px 4px}.lab.next.mate{display:none}.lab.next span::after{content:none}
   .peek .bul{display:none}.peek .cap{max-width:calc(var(--d) + 6px)}
-  #emotes button{width:100%}
   /* the legend shrinks to its four names */
   #legend{width:150px;padding:6px}#legend b,#legend small,#legend .tip{display:none!important}#legend button{grid-template-columns:18px 1fr auto;min-height:44px;padding:3px 4px}
   /* a sheet is the one thing on screen while it is open */
@@ -359,11 +359,11 @@ body:has(#place:not([hidden])) #cut{display:none}
   #place::before{content:'';position:absolute;left:50%;top:7px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--rule);z-index:1}
   #place :is(.stops,.ways) button{min-height:44px}
   #detail .in{max-height:45dvh}#detail .acts button{min-height:44px}#detail.flip{left:var(--s3);right:var(--s3);top:calc(max(10px,env(safe-area-inset-top)) + 60px);bottom:auto;border-width:4px var(--bw) var(--bw)}
-  body:has(#detail:not([hidden])) :is(#cut,#navc,#hint,#secbar,#intro,#emotes,#legend),body:has(#place:not([hidden])) :is(#cut,#navc,#hint,#secbar,#intro,#emotes,#legend){display:none!important}
-  body:has(#detail:not([hidden]):not(.flip)) :is(#hud,#views),body:has(#place:not([hidden])) :is(#hud,#views){display:none!important}
+  body:has(#detail:not([hidden])) :is(#cut,#navc,#hint,#secbar,#intro,#legend),body:has(#place:not([hidden])) :is(#cut,#navc,#hint,#secbar,#intro,#legend){display:none!important}
+  body:has(#detail:not([hidden]):not(.flip)) :is(#hud,#views,#back,#more),body:has(#place:not([hidden])) :is(#hud,#views,#back,#bar),body:has(#card[style*=block]) #bar{display:none!important}
   #card{top:auto;bottom:calc(var(--edge) + var(--s2));transform:translateX(-50%);width:calc(100vw - 2 * var(--s2));max-height:50dvh;overflow:auto}#card .nexts button,#card .btn{min-height:44px}
   /* the lines to ride, one row to swipe */
-  #ridebox{width:var(--bar)}#routes{display:flex;overflow-x:auto;scrollbar-width:none;padding:10px}#routes .bullet{flex:none}.bullet{width:42px;height:42px}.speed .btn{min-height:42px;padding:0 14px;align-items:center}.speed input{height:42px}#profile{bottom:var(--s2);width:calc(100vw - 2 * var(--s2));height:auto}#profile .read{gap:2px 12px}
-  #coach{max-width:calc(100vw - 2 * var(--s2))}
+  #ridebox{width:var(--bar)}#routes{display:flex;overflow-x:auto;scrollbar-width:none;padding:10px}#routes .bullet{flex:none}.bullet{width:42px;height:42px}.speed .btn{min-height:42px;padding:0 14px;align-items:center}.speed input{height:42px}#profile{bottom:var(--foot);width:var(--bar);height:auto}#profile .read{gap:2px 12px}
+  #coach{width:var(--bar)}body:has(#coach:not([hidden])) :is(#navc,#hint,#cut:not(.spot)){display:none!important} /* a step has the screen, and what it points at */
 }
 @media (pointer:coarse){#menu button,#hub button{min-height:44px}#hub button{min-width:44px;justify-content:center}.x{min-width:44px;min-height:44px}}

@@ -20,7 +20,7 @@ export function createNames(parent, { index, onPick, hoods = () => [] }) {
   const areas = [...Array(SOME)].map(() => { const el = document.createElement('div'); el.className = 'hood'; const o = new CSS2DObject(el); o.visible = false; parent.add(o); return o; });
   const p = new THREE.Vector3(); let last = 0;
   return {
-    step(now, sp, camera, on, exag, peeks) { // a place with a peek open has its name there
+    step(now, sp, camera, on, exag, peeks, stops = true) { // `stops`: the stations' names too // a place with a peek open has its name there
       if (!on || sp > FAR) { if (last) for (const o of [...pool, ...areas]) o.visible = false; last = 0; return; }
       if (now - last < 220) return; last = now;
       const boxes = [...peeks.rects()], W = innerWidth, H = innerHeight; let n = 0, m = 0;
@@ -34,7 +34,7 @@ export function createNames(parent, { index, onPick, hoods = () => [] }) {
       }
       for (; m < SOME; m++) areas[m].visible = false;
       for (const [i, e] of order.entries()) {
-        if (n >= POOL) break;
+        if (n >= POOL || !stops) break;
         if (peeks.shows(e.id)) continue;
         const s = at[i]; p.set(s.x, s.z * exag, -s.y).project(camera);
         const x = (p.x + 1) / 2 * W, y = (1 - p.y) / 2 * H; if (x < 0 || x > W || y < 0 || y > H) continue;

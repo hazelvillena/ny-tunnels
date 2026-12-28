@@ -11,8 +11,10 @@ export function createChrome({ onTour }) {
   $('tour').addEventListener('click', onTour);
   $('keys').addEventListener('click', () => { $('help').hidden = false; });
 
-  // what a drawing's name leaves out on a phone goes in the menu
-  if (matchMedia('(max-width:700px)').matches) menu.append($('emotes'));
+  // under your thumb on a phone, beside the search anywhere else
+  const phone = matchMedia('(max-width:700px)'), near = $('near'), ride = document.querySelector('#bar [data-mode=ride]');
+  const dock = () => (phone.matches ? ride.before(near) : $('find-q').after(near));
+  dock(); phone.addEventListener('change', dock);
 
   const touch = document.body.classList.contains('touch'); let hintT = 0;
   function hint(key = null) {

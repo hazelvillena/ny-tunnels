@@ -14,7 +14,7 @@ Depth exaggeration eases from ×15 (city) to ×1 (room). A breadcrumb shows wher
 
 ## Landing
 
-A place to wander: the page opens on the city map. Only a drawn station's own link opens a station, and `#ride` the ride (`core/landing.js`); a page that lies over the drawing (`#library`) has the map behind it. A first visit adds a short caption, no tour; `?` runs the tour.
+A place to wander: the page opens on the city map. Only a drawn station's own link opens a station, and `#ride` the ride (`core/landing.js`); a page that lies over the drawing (`#library`) has the map behind it. A first visit adds a short caption, no tour; More has the tour.
 
 The map (`#map`) shows borough names, full-colour lines and every station: a white dot is drawn inside, a grey one is not yet. Zoom in and stations get their names, the biggest interchanges first. Round lenses open over the busiest drawn stations on screen, each a look inside (`tools/peek.mjs`); press one to go in. More open as you zoom, pointing at a drawn station opens its own, and zooming right in on a drawn station takes you inside. A press on a dot opens its card. The flat 2D network stays at `#network`.
 
@@ -41,7 +41,7 @@ Picking a level clips the model just above it. Depths read as plain feet and hei
 
 Zoom into the paper between stations and a button offers the way back to the station.
 
-Click anything (a person too) to outline it in red and open its card: what it is, where, the next trains and a fact or two, then the actions (walk here, section, plan). Everything else, and how it is known, is under Details and sources. The card is a callout beside what you clicked, its pointer on it, and follows it as the view or the person moves; on a phone it is a sheet at the bottom that moves to the top when it would cover it. `?` runs a short tour; each step sits beside the control it explains.
+Click anything (a person too) to outline it in red and open its card: what it is, where, the next trains and a fact or two, then the actions (walk here, section, plan). Everything else, and how it is known, is under Details and sources. The card is a callout beside what you clicked, its pointer on it, and follows it as the view or the person moves; on a phone it is a sheet at the bottom that moves to the top when it would cover it. The quick tour, in More, has four steps; each step sits beside the control it explains.
 
 Section offers the streets that cross the station; a station with none (most drafts) gets a cut along its longest platform and one across the line.
 
@@ -80,34 +80,65 @@ Rooms you visit are known. Rooms next to them are glimpsed. The rest stay faint.
 
 Hover shows a tooltip and re-inks the part under the pointer in red, so you know what a click will pick. Click for the source card. **How we know** (T) is a layer over the model: every part takes a colour wash by its truth class (sourced, derived, estimated, artistic), estimates also dash and atmosphere steps back. Its legend works both ways: pick a class to find every part known that way while the rest mutes, and pick or hover a part to see its class lit in the legend.
 
-## Screen layout
+## Screen layout: the rulebook
 
-The drawing is the page; controls keep to the edges and to fixed places, and only what you need now is on screen.
+Who comes and what they need is in [direction](direction.md); this is where it goes. `node web/tools/layout.mjs` holds
+every screen to it.
 
-- **Desktop**: search and the station's name top left, the four drawings top centre, City map, Ride and More top right. More holds the library, sources, How we know, labels, the tour and keys. The lift is left, zoom and turn right, scale and north bottom right.
-- **Phone**: one row on top (search on the map; in a station the way back, its name and More), the four drawings in one bar under your thumb, levels above it on one side and a turn on the other. The city and every station stand tall to fill the screen. Press the drawing you are in again to see all of it. Hints show once
-- **Quiet by default**: a hint shows for seven seconds after you change drawing, then goes. A station with more than six next-stop signs, seen whole, shows only its stations' names; pick a level or a platform, or zoom in, for its signs.
+**Everywhere**
 
-`node web/tools/layout.mjs` checks every drawing, with the layer off and on, at desktop, laptop, two narrow windows, tablet and phone: nothing overlaps, and on a phone every control is at least 40 px tall.
+1. The drawing is the page. Controls keep to the edges, and nothing overlaps: not a panel, a menu, a caption or a first visit.
+2. A control never moves or changes its meaning. Where you are is inked; press it again to see all of it.
+3. What hangs from a control is exactly as wide as it, or lined up with its edge.
+4. One thing opens at a time: a panel, a menu and a card close each other.
+5. A thing you do has a button or a gesture. A key is only ever a shortcut.
+6. More holds two short groups: what shows in the drawing (Names, How we know), and what it is about.
+7. A hint shows for seven seconds after you change drawing, then goes.
 
-## Turning and zooming
+| | Desktop (a pointer) | Phone (a thumb) |
+|---|---|---|
+| Where to go | Top right: City, Ride, Library, More | One bar at the bottom: City, Near me, Ride, Library |
+| In a station | The four drawings, top centre | The same bar holds the four drawings; the way back is top left |
+| Find a station | Top left, Near me beside it | Across the top, More beside it |
+| Levels | A panel, left | One button, right, above the bar |
+| Zoom | Wheel, + and − (framing to framing) | Pinch, or two taps (framing to framing) |
+| Turn | Buttons, right-drag | Two fingers, or one button |
+| Read a part | Hover names it, a click opens a card beside it | A tap opens a sheet at the bottom |
+| Keys | A short list, under More | None, and none are mentioned |
+| Size | 36 px controls | 44 px or more, all within a thumb's reach but search and back |
 
-Buttons on the right: zoom in, zoom out, turn left, turn right, fit. Axon, Plan and Walk turn in 90° steps; right-drag, or two fingers, turn freely. Section can't turn because it looks square-on at the cut, so its turn buttons go; you change the view by picking another cut line. A phone has no zoom buttons: pinch, or double-tap a part.
+A window narrower than 1,130 px moves the four drawings to the bottom; under 700 px it is the phone's layout.
 
-## Controls
+A station with more than six next-stop signs, seen whole, shows only its stations' names; pick a level or a platform, or
+zoom in, for its signs.
+
+## Zooming
+
+The map draws more as you come near (`render/ground.js`, `city.js` `bold`): boroughs, then parks, wide streets and
+neighbourhoods, then every street; lines grow from a thread to a band and stops from a dot to a ring. Over a station the
+ground opens and its drawing comes up through it, the lens closing onto the place it showed; the streets stay behind it,
+faint. Zoom out and it closes again.
+
+A wheel or a pinch goes anywhere, but nothing rests between the map and a station (`core/stops.js`): let go there and the
+drawing finishes the move, in to the whole station or out to the map. + and −, their keys and a double tap go from one good
+framing to the next: the city, a borough, a neighbourhood, a few stations, the whole station, a platform, the people on it.
+
+Axon, Plan and Walk turn in 90° steps; right-drag, or two fingers, turn freely. Section can't turn because it looks
+square-on at the cut; you change the view by picking another cut line.
+
+## Keys (desktop)
 
 | Key | Action |
 |---|---|
+| / | Find a station |
 | 1–4 | Axon, Section, Plan, Walk |
-| WASD / arrows | Walk (pan in other drawings) |
-| Shift | Run |
-| Q / R | Rotate 90° |
-| + / − | Zoom |
-| F | Fit the drawing |
-| C | Shoulder-check |
-| Y / X | Yell / toss trash |
-| T / L | How we know (provenance layer) / labels |
+| Arrows (or WASD) | Walk; in other drawings, move the drawing |
+| + / − | Closer, farther |
+| Page Up / Down | Level above, below |
+| Q / R | Turn |
+| F | See all of it |
 | M | City map |
-| ? | Help |
+
+Also there, and named only where they are used: Shift runs, `[` `]` move the section cut, T and L are How we know and Names.
 
 Touch (`core/touch.js`): what you touch stays under your fingers, even if they start on a name, a lens or, for the second, a control. Let go while moving and it glides to a stop; if only paper is left, the nearest thing drawn slides back in. Two taps come closer (keep the second down and slide to zoom with one thumb), two fingers tapped step back, and two that clearly turn, turn the drawing. City to platform is one zoom, never a step back out: pinch (or scroll) in and the station appears where you are, its drawing made while your hand is off the map; press a bubble and one flight goes down to the platform it shows. Zoom out and you are back on the map. Reduced motion turns off camera flights and button motion.

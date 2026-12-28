@@ -40,7 +40,7 @@ Type runs 11.5–15 px on desktop. Controls are 36 px high, 44 px on touch scree
 
 A soft 45° dot screen darkens mid-tones only (`render/halftone.js`). Paper and ink stay clean. The same pass lays the drawing on opaque paper with the page's dot grid, so stacked translucent layers never show the page through.
 
-The water on the map is a halftone too, its dots thickest at the shore (`render/sea.js`).
+The water on the map is a halftone too (`render/sea.js`): darkest at the shore, paling to open sea in waterlines, the rings an engraver draws along a coast, each wider than the last so there are some to see at every zoom. Parks carry the same dots in green. Dots stay round and the same size on screen however the map is turned or scaled.
 
 ## Lines
 
