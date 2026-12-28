@@ -47,7 +47,7 @@ const open = async (hash, vp = DESK) => {
   const p = await b.newPage({ viewport: vp, reducedMotion: 'reduce' });
   p.on('pageerror', e => console.log(hash, 'ERR', e.message));
   await p.route('**', r => (KEEP.test(r.request().url()) || r.request().url().startsWith(new URL(BASE).origin) ? r.continue() : r.abort()));
-  await p.addInitScript(() => { localStorage.setItem('nyt-onboarded-2', '1'); localStorage.setItem('nyt-intro', '1'); });
+  await p.addInitScript(() => { localStorage.setItem('nyt-onboarded-2', '1'); for (const k of ['nyt-intro', 'nyt-welcome']) localStorage.setItem(k, '1'); });
   await p.goto(BASE + hash);
   return p;
 };

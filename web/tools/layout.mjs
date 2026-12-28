@@ -14,7 +14,7 @@ const VIEWPORTS = {
   tablet: { width: 820, height: 1180 }, phone: { width: 390, height: 844, isMobile: true, hasTouch: true },
 };
 // every fixed control or panel; a panel's own children are checked when they float on their own
-export const BOXES = ['#top > *', '#tools > .panel', '#bar', '#more', '#views', '#secbar', '#hud > *', '#place', '#intro', '#compass',
+export const BOXES = ['#top > *', '#tools > .panel', '#bar', '#more', '#views', '#secbar', '#hud > *', '#place', '#intro', '#welcome', '#compass',
   '#navc', '#cut', '#slice', '#detail', '#card', '.peek.on', '#hint', '#profile', '#lost', '#back', '#help', '#coach'];
 
 const view = v => `(() => { document.querySelector('[data-view=${v}]').click(); })()`;
@@ -87,7 +87,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const p = await b.newPage({ viewport: size, isMobile, hasTouch });
     p.on('pageerror', e => bad.push(`${vpName} ${name}: script error ${e.message}`));
     await p.route('**', r => (/^https:\/\/fonts\./.test(r.request().url()) || r.request().url().startsWith(new URL(BASE).origin) ? r.continue() : r.abort()));
-    await p.addInitScript(first => { localStorage.setItem('nyt-onboarded-2', '1'); if (!first) localStorage.setItem('nyt-intro', '1'); }, !!first);
+    await p.addInitScript(first => { localStorage.setItem('nyt-onboarded-2', '1'); if (!first) for (const k of ['nyt-intro', 'nyt-welcome']) localStorage.setItem(k, '1'); }, !!first);
     await p.goto(BASE + hash);
     await p.waitForFunction(() => window.__nyt && document.getElementById('loading')?.hidden !== false, null, { timeout: 60000 }).catch(() => {});
     await p.waitForTimeout(hash === '#map' ? 2500 : 5000);

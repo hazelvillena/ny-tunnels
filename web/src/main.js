@@ -35,7 +35,7 @@ import { buildCity, MAPPED, ROUTE_ALIAS } from './city.js';
 import { buildNetwork } from './ui/network.js';
 import { createCards } from './ui/cards.js';
 import { createSources } from './ui/sources.js';
-import { landing } from './core/landing.js';
+import { landing, opening } from './core/landing.js';
 import { createLibrary } from './ui/library.js';
 import { createRide } from './modes/ride.js';
 import { depthOf } from './data/depth.js';
@@ -166,7 +166,7 @@ const stationBoxes = (cam, ex) => data.stations.map(s => { const p = onMap(s, ca
 const drawnPlaces = index.filter((e, i) => e.id && index.findIndex(x => x.id === e.id) === i).map(e => ({ id: e.id, name: e.name, ...(all => ({ routes: [...new Set(all.flatMap(x => x.routes))].sort((a, b) => a.localeCompare(b, 'en', { numeric: true })), ids: all.flatMap(x => x.stops.map(s => s.id)) }))(index.filter(x => x.id === e.id)), at: e.stops.find(s => MAPPED[s.id] === e.id), rank: registry.complexes.find(c => c.id === e.id).riders || 0 }));
 const peeks = createPeeks({ places: drawnPlaces, colorFor, onOpen: p => openComplex(p.id),
   project: p => { const q = onMap(p.at, camera); return [(q.x + 1) / 2 * innerWidth, (1 - q.y) / 2 * innerHeight]; },
-  panels: () => [...document.querySelectorAll('#top>*,#tools>*,#hud>*,#place,#compass,#navc,#hint,#card')].map(el => el.getBoundingClientRect()).filter(r => r.width).map(r => [r.left, r.top, r.right, r.bottom]) });
+  panels: () => [...document.querySelectorAll('#top>*,#tools>*,#hud>*,#place,#compass,#navc,#hint,#card,#bar,#welcome')].map(el => el.getBoundingClientRect()).filter(r => r.width).map(r => [r.left, r.top, r.right, r.bottom]) });
 for (const id of ['labels', 'peeks']) rig.through($(id));
 const over = (p, sp) => { const t = rig.over(); return Math.hypot(p.x - t.x, p.z - t.z) < sp; };
 // the drawn station nearest the middle of the screen, and how far off it is
@@ -296,7 +296,7 @@ function go(m, route, at = null) {
   if (m === 'trains') { library.open(); return; }
   if (m === 'sources') { sources.open(); return; }
   if (m === 'station' && !fx) { openComplex(here.id); return; } // the map was landed on: nothing is drawn until it is asked for
-  mode = m; rig.closest = m === 'station' ? 30 : MAP_CLOSEST;
+  if (mode !== m) welcomed(); mode = m; rig.closest = m === 'station' ? 30 : MAP_CLOSEST;
   document.body.className = document.body.className.replace(/mode-\w+/, '') + ' mode-' + m;
   document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
   layer.count();
@@ -452,7 +452,21 @@ onKey('v1', () => { if (mode === 'station') { fx.setView('axon'); ui.showView('a
 onKey('v2', () => { if (mode === 'station') { fx.setView('section'); ui.showView('section'); } });
 onKey('v3', () => { if (mode === 'station') { fx.setView('plan'); ui.showView('plan'); } });
 onKey('v4', () => { if (mode === 'station') { fx.setView('walk'); ui.showView('walk'); } });
-// first visit: a caption under the drawing, gone once you close it or start moving down
+// first visit: what you can do here, once (index.html); any first move of your own closes it
+const FIRST = ['nyt-welcome', 'nyt-intro', 'nyt-onboarded-2'], busiest = drawnPlaces.toSorted((a, b) => b.rank - a.rank).slice(0, 5);
+const welcomed = () => { if ($('welcome').hidden) return; for (const k of FIRST) localStorage.setItem(k, '1'); $('welcome').hidden = true; };
+$('w-in').textContent = `Go inside ${busiest[0].name}`; $('w-in').onclick = () => { welcomed(); openComplex(busiest[0].id); };
+for (const b of [$('w-look'), $('welcome').firstChild]) b.onclick = welcomed;
+rig.cc.addEventListener('control', welcomed);
+// the first picture: the five busiest stations, as large as the free part of the screen lets them stand
+function firstPicture() {
+  const { dir, target } = wholeCity(), R = new THREE.Vector3().crossVectors(camera.up, dir).normalize(), U = new THREE.Vector3().crossVectors(dir, R), w = innerWidth, h = innerHeight, phone = w <= 700;
+  const box = id => { const r = $(id)?.getBoundingClientRect(); return r?.width ? r : null; }, card = box('welcome'), foot = box('bar');
+  const free = [phone || !card ? 0 : card.right, (box('top')?.bottom || 60) + 8, w - (phone ? 0 : 64), phone ? Math.min(h, card?.top ?? h, foot?.top ?? h) - 8 : h - 24];
+  const { span, at } = opening(busiest.map(p => new THREE.Vector3(p.at.x, 0, -p.at.y)).map(p => [p.dot(R), p.dot(U)]), { w, h, free, pad: phone ? 74 : 150 });
+  return { span, target: R.multiplyScalar(at[0]).addScaledVector(U, at[1]).addScaledVector(dir, target.dot(dir)) };
+}
+// inside, a caption under the drawing, gone once you close it or start moving down
 const introDone = () => { localStorage.setItem('nyt-intro', '1'); $('intro').hidden = true; };
 $('intro-x').onclick = introDone; for (const id of ['cut', 'views', 'where']) $(id).addEventListener('click', introDone);
 rig.cc.addEventListener('control', () => { if (!$('intro').hidden) introDone(); });
@@ -583,10 +597,10 @@ if (landing(location.hash, DRAWN) === 'station') mount(here, await draw(here));
 $('loading').remove();
 sharpen(0); resize();
 { const c = wholeCity(); setCamera(c.target, c.dir, c.span); }
-// no address: you land on the whole city, with a peek inside its busiest stations (ui/peeks.js)
+// no address: you land on the whole city and close in on its five busiest stations, a look inside each (ui/pins.js)
 const start = location.hash.slice(1);
 if (!localStorage.getItem('nyt-intro') && start !== 'ride') $('intro').hidden = false;
-go(landing(start, DRAWN));
+{ const to = landing(start, DRAWN); if (to === 'map' && !localStorage.getItem('nyt-welcome')) $('welcome').hidden = false; go(to, undefined, to === 'map' ? firstPicture() : null); }
 
 if (start === 'network') net.open();
 if (start === 'trains') library.open('trains');

@@ -22,7 +22,7 @@ const drawn = async (p, png) => p.evaluate(async png => {
 async function run([name, hash]) {
   const p = await (await b.newContext({ viewport: { width: W, height: H } })).newPage();
   await p.route('**', r => (r.request().url().startsWith(new URL(BASE).origin) ? r.continue() : r.abort()));
-  await p.addInitScript(() => { try { localStorage.setItem('nyt-intro', '1'); } catch { /* about:blank */ } });
+  await p.addInitScript(() => { try { for (const k of ['nyt-intro', 'nyt-welcome']) localStorage.setItem(k, '1'); } catch { /* about:blank */ } });
   for (const [x, y] of AT) {
     await p.goto('about:blank'); await p.goto(BASE + hash); await p.waitForFunction(() => window.__nyt && !document.getElementById('loading'), null, { timeout: 60000 });
     await p.addStyleTag({ content: 'body > *:not(#stage) { opacity: 0 !important }' });

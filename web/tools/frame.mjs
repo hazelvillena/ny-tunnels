@@ -5,7 +5,7 @@ export const GL = { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enabl
 export async function sheet(b, base, size, dpr = 1, h = size) {
   const p = await (await b.newContext({ viewport: { width: size, height: h }, deviceScaleFactor: dpr })).newPage();
   await p.route('**', r => (r.request().url().startsWith(new URL(base).origin) ? r.continue() : r.abort()));
-  await p.addInitScript(() => localStorage.setItem('nyt-intro', '1'));
+  await p.addInitScript(() => { for (const k of ['nyt-intro', 'nyt-welcome']) localStorage.setItem(k, '1'); });
   await p.goto(base); await p.waitForFunction(() => window.__nyt && !document.getElementById('loading'), null, { timeout: 60000 });
   await p.addStyleTag({ content: 'body > *:not(#stage), #stage > *:not(canvas) { visibility: hidden !important }' });
   return p;

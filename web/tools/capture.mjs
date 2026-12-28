@@ -46,7 +46,7 @@ async function group(name, vp, steps, { mobile = false, hash = '#' + CX, intro =
   const p = await ctx.newPage();
   p.on('pageerror', e => errs.push(`${name}: ${e.message}`));
   p.on('console', m => { if (m.type() === 'error') errs.push(`${name} console: ${m.text()}`); });
-  await p.addInitScript(([intro, tour]) => { if (!intro) localStorage.setItem('nyt-intro', '1'); if (!tour) localStorage.setItem('nyt-onboarded-2', '1'); }, [intro, tour]);
+  await p.addInitScript(([intro, tour]) => { if (!intro) for (const k of ['nyt-intro', 'nyt-welcome']) localStorage.setItem(k, '1'); if (!tour) localStorage.setItem('nyt-onboarded-2', '1'); }, [intro, tour]);
   await p.addInitScript(HELP);
   await p.goto(URL + hash); await p.waitForTimeout(hash === '#map' || intro ? 4000 : 9000);
   let i = 0;

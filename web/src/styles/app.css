@@ -265,6 +265,13 @@ body.touch .lab.next button{min-height:36px}
 #coach b{font:800 var(--t-l) var(--font)}#coach p{margin:6px 0 10px}#coach .n{color:var(--quiet);font-size:var(--t-xs)}
 #coach .acts{display:flex;justify-content:space-between}
 .spot{outline:3px solid var(--accent);outline-offset:3px;position:relative;z-index:39}
+/* the first visit (index.html #welcome): what you can do here, in three small drawings */
+#welcome{position:fixed;left:var(--s4);bottom:var(--s4);z-index:var(--z-hud);width:340px;padding:20px 20px 18px;border-top:4px solid var(--accent);animation:rise .5s ease-out both}@keyframes rise{from{translate:0 24px;opacity:0}}
+#welcome h1{font:800 34px/1 var(--font);letter-spacing:-.02em;margin:0 32px 8px 0}#welcome p{margin:0;color:var(--quiet);font:var(--t-m)/1.4 var(--font-n)}
+#welcome ul{list-style:none;margin:16px 0;padding:0;border-top:var(--bw) solid var(--ink)}#welcome li{display:grid;grid-template-columns:44px 1fr;column-gap:var(--s3);align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+#welcome li svg{grid-row:1/3;width:44px;height:44px;fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round}#welcome .p{fill:var(--bg)}#welcome .y{fill:#fccc0a}#welcome .r{stroke:var(--accent);stroke-width:3}#welcome .f{fill:var(--accent)}
+#welcome b{font:700 var(--t-l)/1.2 var(--font);align-self:end}#welcome li span{font:var(--t-m)/1.3 var(--font-n);color:var(--quiet);align-self:start}#welcome .acts{display:flex;gap:var(--s2)}#welcome .pri{flex:1}
+body:not(.mode-map) #welcome,body:has(:is(#place,#menu):not([hidden])) #welcome{display:none}body:has(#welcome:not([hidden])) #hint{display:none!important}
 #intro{position:fixed;left:50%;bottom:var(--s4);transform:translateX(-50%);z-index:var(--z-hud);width:min(430px,calc(100vw - 32px));padding:12px 44px 12px 16px;border-top:4px solid var(--accent)}body:not(.mode-station) #intro{display:none}
 #intro h1{font:800 var(--t-xl)/1.1 var(--font);margin:0 0 4px}#intro p{margin:0;color:var(--quiet);font:var(--t-m)/1.4 var(--font-n)}
 #toast{max-width:calc(100vw - 32px)}
@@ -372,6 +379,8 @@ body:has(#place:not([hidden])) #cut{display:none}
   .mode-map #navc{display:none}
   #secbar{left:var(--s3);right:var(--s3);padding:0 0 4px 4px;margin-left:-4px;bottom:var(--foot);transform:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#secbar :is(button,span){flex:none}#secbar [data-slide="-1"]{position:sticky;left:0;background:var(--surface);z-index:1}#secbar [data-slide="1"]{position:sticky;right:0;background:var(--surface);border-left:1px solid var(--ink)}
   #hint{display:block!important;top:auto;bottom:var(--foot);max-width:calc(100vw - 160px);width:max-content}.mode-ride #hint,body[data-view=section] #hint,.truth #hint,body:has(#menu:not([hidden])) #hint{display:none!important}
+  #welcome{left:var(--s3);right:var(--s3);bottom:var(--foot);width:auto;padding:14px 14px 12px}#welcome h1{font-size:23px;margin:0 28px 0 0;white-space:nowrap}#welcome p{display:none}
+  #welcome ul{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2);margin:12px 0}#welcome li{display:block;border:0;padding:10px 0 0}#welcome b{display:block;font-size:var(--t-m);margin-top:4px}#welcome li span{font-size:var(--t-s)}
   #intro{top:calc(max(10px,env(safe-area-inset-top)) + 60px);bottom:auto;width:var(--bar)}.hubbed #intro{top:calc(max(10px,env(safe-area-inset-top)) + 116px)}.truth #intro{display:none}
   #toast{top:calc(max(10px,env(safe-area-inset-top)) + 60px)}.hubbed.mode-station #toast{top:calc(max(10px,env(safe-area-inset-top)) + 112px)}
   /* signs in the drawing are smaller, and a hub's own lines are in its row of bullets */
