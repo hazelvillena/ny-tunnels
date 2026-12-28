@@ -24,3 +24,13 @@ export function unbend(sp, U, V) {
   const [x, y, h] = at(sp, v);
   return [(U - x) * Math.cos(h) - (V - y) * Math.sin(h), v];
 }
+// distance along a track that stands `u` off the spine: shorter than v on the inside of the curve, longer outside.
+// [true distance at v, v at a true distance], the same at v = `from`
+export function along(sp, u, from = 0) {
+  if (!sp) return [v => v, d => d];
+  const rows = []; let d = 0;
+  for (const [i, p] of sp.entries()) { const [x, y] = bent(sp, u, p[0]), q = rows[i - 1]; if (q) d += Math.hypot(x - q[2], y - q[3]); rows.push([p[0], d, x, y]); }
+  const read = (a, b) => x => { let i = 1; while (i < rows.length - 1 && x > rows[i][a]) i++; const p = rows[i - 1], q = rows[i], n = rows.length - 1; return x < rows[0][a] ? rows[0][b] + x - rows[0][a] : x > rows[n][a] ? rows[n][b] + x - rows[n][a] : p[b] + (x - p[a]) * (q[b] - p[b]) / (q[a] - p[a]); };
+  const len = read(0, 1), at = read(1, 0), off = len(from) - from;
+  return [v => len(v) - off, d => at(d + off)];
+}

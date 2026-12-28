@@ -9,7 +9,7 @@ import { placeStations } from '../src/station/hub.js';
 import { approaches } from '../src/station/approach.js';
 import { buildSection } from '../src/station/section.js';
 import { stepTrain } from '../src/station/build.js';
-import { bent } from '../src/core/bend.js';
+import { bent, unbend } from '../src/core/bend.js';
 import { inRing, laid, ringOf } from '../src/core/shape.js';
 
 const R = 700, bend = Array.from({ length: 25 }, (_, i) => { const h = (i - 12) * 25 / R; return [(i - 12) * 25, R - R * Math.cos(h), R * Math.sin(h), h]; });
@@ -29,7 +29,11 @@ describe('a station on a curve', () => {
   it('runs its trains along it', () => {
     for (const p of S.cx.parts.trains) {
       const { t } = p.train; p.train.phase = 'dwell'; p.train.low = t.range[0]; stepTrain(p, 0);
-      for (const c of p.train.cars) { const mid = (c.a + c.b) / 2, [x, y] = bent(bend, t.at, p.train.low + mid), at = new THREE.Vector3(t.at, 0, -mid).applyEuler(c.mesh.rotation).add(c.mesh.position).add(p.group.position); expect(Math.hypot(at.x - x, at.z + y)).toBeLessThan(0.5); }
+      // every car on its rail, and one car's length and gap from the next, on the inside of the curve as on the outside
+      const mids = p.train.cars.map(c => { const mid = (c.a + c.b) / 2, at = new THREE.Vector3(t.at, 0, -mid).applyEuler(c.mesh.rotation).add(c.mesh.position).add(p.group.position); return [at.x, -at.z]; });
+      for (const m of mids) expect(Math.abs(unbend(bend, ...m)[0] - t.at)).toBeLessThan(0.5);
+      const pitch = p.train.cars[1].a - p.train.cars[0].a;
+      for (let i = 1; i < mids.length; i++) expect(Math.abs(Math.hypot(mids[i][0] - mids[i - 1][0], mids[i][1] - mids[i - 1][1]) - pitch)).toBeLessThan(0.2);
     }
   });
   it('stands its fittings on it, none left where the straight station had them', () => {

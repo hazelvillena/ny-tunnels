@@ -36,7 +36,7 @@ def aisle(devices, dims):
 
 def frame(f):
     """(a point the row's measure starts from, the way it runs)."""
-    if isinstance(f.get("line"), list):
+    if "line" in f:
         a, b, c, d = f["line"]
         n = math.dist((a, b), (c, d))
         return (a, b), ((c - a) / n, (d - b) / n)
@@ -45,7 +45,7 @@ def frame(f):
 
 def stand(f, dims):
     """[from, to] of its devices along the row."""
-    a = 0 if isinstance(f.get("line"), list) else f["from"]
+    a = 0 if "line" in f else f["from"]
     return [a, a + width(f["devices"], dims)]
 
 

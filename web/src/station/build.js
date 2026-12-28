@@ -14,7 +14,7 @@ import { feedOf, runTrain } from './run.js';
 import { banks } from './bank.js';
 import { tunnelOf, TUNNEL, inBox } from './tunnels.js';
 import { along } from './approach.js';
-import { bent, unbend } from '../core/bend.js';
+import { bent, unbend, along as measure } from '../core/bend.js';
 import { middleOf, turnedOut, runOf, ringOf, inside, inRing, cornersOf, sidesOf, area, areaOf, rowAt } from '../core/shape.js';
 import { typeOf, typeInfo, typed } from './types.js';
 import { columnGrid, fareInBay, inBays, overlap, clearShift, clearOf, furnish, roomColumns } from './place.js';
@@ -176,6 +176,23 @@ export const texMat = (tex, ru, rv, shade = 1, ou = 0) => {
 };
 export const flat = (color, shade = 1) => new THREE.MeshBasicMaterial({ color: tone(color, shade), transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
 
+// a wall face shows only whole bays: where the finish is cut off mid-bay at either end, that part goes to material `blank`,
+// the same finish without the station's name, so no name runs off the end of a wall
+function wholeBays(g, face, blank, bays, from) {
+  const cuts = [Math.ceil(from - 0.02) - from, Math.floor(from + bays + 0.02) - from].map(x => Math.min(1, Math.max(0, x / bays)));
+  const { start, count } = g.groups.find(x => x.materialIndex === face), index = [...g.index.array], uv = g.attributes.uv, own = index.slice(start, start + count);
+  const [x0, x1] = cuts[1] > cuts[0] ? cuts : [1, 1], names = Object.keys(g.attributes), data = names.map(n => [...g.attributes[n].array]), size = names.map(n => g.attributes[n].itemSize);
+  const v = [...new Set(own)], pair = y => [0, 1].map(x => v.find(i => Math.round(uv.getX(i)) === x && Math.round(uv.getY(i)) === y)), rows = [pair(0), pair(1)];
+  let n = g.attributes.position.count;
+  const put = (row, x) => { if (x < 1e-4) return row[0]; if (x > 1 - 1e-4) return row[1]; names.forEach((_, k) => { for (let j = 0; j < size[k]; j++) data[k].push(data[k][row[0] * size[k] + j] * (1 - x) + data[k][row[1] * size[k] + j] * x); }); return n++; };
+  const quad = (a, b) => { const [p, q, r, s] = [put(rows[0], a), put(rows[0], b), put(rows[1], b), put(rows[1], a)]; return [p, q, r, p, r, s]; };
+  const rest = g.groups.filter(x => x.materialIndex !== face).map(x => [x.materialIndex, index.slice(x.start, x.start + x.count)]);
+  const parts = [...rest, [face, x1 - x0 > 1e-4 ? quad(x0, x1) : []], [blank, [...(x0 > 1e-4 ? quad(0, x0) : []), ...(x1 < 1 - 1e-4 ? quad(x1, 1) : [])]]].filter(([, i]) => i.length);
+  names.forEach((a, k) => g.setAttribute(a, new THREE.Float32BufferAttribute(data[k], size[k])));
+  g.setIndex(parts.flatMap(([, i]) => i)); g.clearGroups(); let at = 0;
+  for (const [m, i] of parts) { g.addGroup(at, i.length, m); at += i.length; }
+}
+
 // floor slab with holes, top at z, `depth` thick, textured top
 function slab(ring, holes, z, depth, topTex, sideColor) {
   const at = ([u, v]) => new THREE.Vector2(u, v), sh = new THREE.Shape(ring.map(at));
@@ -244,6 +261,7 @@ function buildWalls(part, rect, floor, top, finish, platH, rooms, self, cap = P.
         mitre(g, 'x', 1, a < 0.01 && before.runs.at(-1)?.[1] > before.len - 0.01 ? T * tanHalf(before.d, d) : 0, b > L - 0.01 && after.runs[0]?.[0] < 0.01 ? T * tanHalf(d, after.d) : 0);
         const mats = [0, 1, 2, 3, 4, 5].map(i => i === 5 ? texMat(finishTexture(finish.id, finish.tile, H, platH, name, finish.paint), len / BAY, 1, SHADE[Math.abs(d[0]) > 0.7 ? 5 : 0]) : flat(outer, SHADE[i]));
         mats[2] = flat(cap);
+        if (name) { mats.push(texMat(finishTexture(finish.id, finish.tile, H, platH, '', finish.paint), len / BAY, 1, SHADE[Math.abs(d[0]) > 0.7 ? 5 : 0])); wholeBays(g, 5, 6, len / BAY, 0); }
         const m = new THREE.Mesh(g, mats), k = (a + b) / 2;
         m.position.copy(V(p[0] + d[0] * k + n[0] * T / 2, p[1] + d[1] * k + n[1] * T / 2, floor)); m.rotation.y = Math.atan2(d[1], d[0]);
         const sq = Math.abs(d[0]) > 0.999 ? 'u' : Math.abs(d[1]) > 0.999 ? 'v' : null, i = sq === 'u' ? 0 : 1, e = [p[i] + d[i] * a, p[i] + d[i] * b];
@@ -279,6 +297,7 @@ function buildWalls(part, rect, floor, top, finish, platH, rooms, self, cap = P.
       const ou = bay && bay.axis === (horiz ? 'u' : 'v') ? (((-d * (bay.origin - s0) / BAY) % 1) + 1) % 1 : 0;
       const mats = [0, 1, 2, 3, 4, 5].map(i => i === inner ? texMat(finishTexture(finish.id, finish.tile, H, platH, name, finish.paint), len / BAY, 1, SHADE[i], ou) : flat(outer, SHADE[i]));
       mats[2] = flat(cap);
+      if (name) { mats.push(texMat(finishTexture(finish.id, finish.tile, H, platH, '', finish.paint), len / BAY, 1, SHADE[inner], ou)); wholeBays(g, inner, 6, len / BAY, ou); }
       const m = new THREE.Mesh(g, mats);
       const cu = horiz ? (a + b) / 2 : sd.key === 'u0' ? u0 - T / 2 : u1 + T / 2;
       const cv = horiz ? (sd.key === 'v0' ? v0 - T / 2 : v1 + T / 2) : (a + b) / 2;
@@ -372,7 +391,7 @@ function train(spec, t, i) {
   const stop = din > 0 ? t.range[1] - 6 - k.L : t.range[0] + 6; // low end of the train when berthed
   // half the trains start berthed, so a station is never empty on arrival; the rest arrive within a few seconds
   const berthed = Math.random() < 0.5;
-  part.train = { t, bend: spec.frame?.bend, stub: tunnelOf(spec, t), L: k.L, T, din, dout, stop, low: berthed ? stop : -1e9, phase: berthed ? 'dwell' : 'gone', timer: berthed ? 5 + Math.random() * 25 : 1 + Math.random() * 8, car: c.cls, n, cars: k.cars,
+  part.train = { t, bend: spec.frame?.bend, rail: measure(spec.frame?.bend, t.at, (t.range[0] + t.range[1]) / 2), stub: tunnelOf(spec, t), L: k.L, T, din, dout, stop, low: berthed ? stop : -1e9, phase: berthed ? 'dwell' : 'gone', timer: berthed ? 5 + Math.random() * 25 : 1 + Math.random() * 8, car: c.cls, n, cars: k.cars,
     feed: feedOf(spec, t, T), base: { t: part.info.t, s: part.info.s }, done: [] };
   part.group.userData.axis = t.axis;
   return part;
@@ -386,10 +405,10 @@ export function stepTrain(part, dt, live = null, names = null) {
   // a car shows only inside the box or its tunnel: never running out over the street (rule 1)
   for (const c of tr.cars) c.mesh.userData.out = c.far.userData.out = tr.low + c.a < a - 1 || tr.low + c.b > b + 1;
   if (t.axis === 'v') part.group.position.set(0, 0, -tr.low); else part.group.position.set(tr.low, 0, 0);
-  // past the straight, each car follows the real track
+  // past the straight, each car follows the real track; round a curve the cars keep their spacing along their own rail
   const stub = tr.stub, lo = t.range[0] - stub[0], hi = t.range[1] + stub[1], ax = t.axis === 'v';
   for (const c of tr.cars) {
-    const mid = (c.a + c.b) / 2, s = tr.low + mid, end = s > hi ? 1 : s < lo ? 0 : -1, way = end < 0 ? null : t.path?.[end];
+    const mid = (c.a + c.b) / 2, s = tr.rail[1](tr.rail[0](tr.low + tr.L / 2) + mid - tr.L / 2), end = s > hi ? 1 : s < lo ? 0 : -1, way = end < 0 ? null : t.path?.[end];
     let x = 0, y = 0, z = 0, turn = 0;
     if (way || tr.bend) {
       const [bu, bv, bh] = way ? [] : bent(tr.bend, t.at, s);

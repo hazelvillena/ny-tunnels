@@ -208,7 +208,7 @@ def lint(lib, lay, station):
                 continue
             drawn = {}
             # an array counts for its room's line, or the line it names (an A C array in a shared concourse)
-            fares = [fc for room in lay["rooms"] for fc in room.get("fare", []) if fc.get("line", room.get("line")) == k]
+            fares = [fc for room in lay["rooms"] for fc in room.get("fare", []) if fc.get("serves", room.get("line")) == k]
             for fc in fares:
                 for tid, n in fc["devices"]:
                     key = typ(lib, "fare_control", tid).get("record_key")

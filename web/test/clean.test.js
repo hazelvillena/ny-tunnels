@@ -30,6 +30,18 @@ const cross = (a, b, u, v, k = foot(a, b, u, v)) => Math.hypot(a[0] + (b[0] - a[
 describe.each(complexes)('clean: %s', (id, raw) => {
   const spec = normalizeSpec(raw), { runs, joints } = approaches(spec, tracks), cx = buildComplex(spec, buildNav(spec), runs), walls = cx.walls.map(wallOf);
   const box = Object.values(spec.types.tunnel_box)[0].dims, stands = (w, rail) => w.z[0] < rail + TALL[1] && w.z[1] > rail + TALL[0];
+  it('every shape has a place', () => {
+    const lost = new Set(); cx.root.traverse(o => { if (o.geometry?.attributes.position?.array.some(x => !Number.isFinite(x))) lost.add(o.userData.info?.t || o.parent.userData.part?.id); });
+    expect([...lost]).toEqual([]);
+  });
+  it('no station name runs off the end of its wall', () => {
+    const cut = [];
+    for (const m of cx.walls) for (const g of m.geometry.groups) if (m.material[g.materialIndex].map && m.material.length === 7 && g.materialIndex !== 6) {
+      const { repeat, offset } = m.material[g.materialIndex].map, uv = m.geometry.attributes.uv, x = Array.from({ length: g.count }, (_, i) => uv.getX(m.geometry.index ? m.geometry.index.getX(g.start + i) : g.start + i) * repeat.x + offset.x);
+      for (const e of [Math.min(...x), Math.max(...x)]) if (Math.abs(e - Math.round(e)) > 0.03) cut.push(e);
+    }
+    expect(cut).toEqual([]);
+  });
   it('no wall stands across a track', () => {
     const hit = new Set();
     for (const w of walls) {
