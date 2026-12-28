@@ -23,7 +23,7 @@ export function shareTracks(arounds) {
 export function placeStations(specs, city) {
   const arounds = specs.map(spec => city && approaches(spec, city)), runs = shareTracks(arounds);
   return specs.map((spec, i) => {
-    const nav = buildNav(spec), cx = buildComplex(spec, nav), { root } = cx, sp = spec.frame.bend || null;
+    const nav = buildNav(spec), cx = buildComplex(spec, nav, arounds[i]?.runs), { root } = cx, sp = spec.frame.bend || null;
     warp(root, sp, new Set([...cx.parts.trains.map(t => t.group), cx.youPart.group]));
     const el = spec.types.elevated && (spec.types.elevated[Object.values(spec.lines).find(l => l.el)?.el] || Object.values(spec.types.elevated)[0])?.dims;
     if (city) for (const p of approachParts(runs[i], Part, { track: Object.values(spec.types.track)[0].dims, box: Object.values(spec.types.tunnel_box)[0].dims, el: el || { bent_spacing: 50, column_w: 1.5 } })) { cx.parts.tunnels.push(p); root.add(p.group); }

@@ -144,7 +144,7 @@ export function buildSection(spec, nav, axis, at) {
   }
   for (const r of rooms.filter(r => ['concourse', 'mezzanine', 'passage'].includes(r.kind) && r.name && !/landing/i.test(r.name) && through(r).length)) {
     const [x0, x1] = through(r).sort((a, b) => b[1] - b[0] - a[1] + a[0])[0];
-    if (x1 - x0 > 30) beside(`${esc(r.name)} ${depth(r)}`, [x0, x1], r.z + (r.ceil || 10) / 2);
+    if (x1 - x0 > 30) beside(`${esc(r.name)} ${depth(r)}`, [x0, x1], r.z + r.ceil / 2);
   }
   for (const st of spec.streets) {
     const [, , c0, c1] = span(st.rect); const [x0, x1] = span(st.rect);

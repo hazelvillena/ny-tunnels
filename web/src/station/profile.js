@@ -24,7 +24,7 @@ export function profile(spec, nav, axis, at, [a0, a1], bottom) {
   const rooms = nav.rooms.filter(r => !r.mate && r.kind !== 'street'), tracks = tracksAt(spec, axis, at);
   for (const { x, bed, dims: d, open: el } of tracks) if (!el) open.push([x - d.trough_w / 2, bed - d.trough_d, x + d.trough_w / 2, bed]); // the drain between the rails
   for (const r of rooms) for (const [x0, x1] of through(r)) {
-    if (r.shell) { const top = r.z + (r.ceil || 10); open.push([x0, r.z, x1, top]); solid.push([x0 - WALL, r.z - ROOF, x1 + WALL, r.z]); boxes.push({ r: [x0, r.z, x1, top], roof: null, room: r }); }
+    if (r.shell) { const top = r.z + r.ceil; open.push([x0, r.z, x1, top]); solid.push([x0 - WALL, r.z - ROOF, x1 + WALL, r.z]); boxes.push({ r: [x0, r.z, x1, top], roof: null, room: r }); }
     if (r.ramp && !r.turn && r.ramp.axis !== axis && x1 - x0 > 0.5) flights.push(shaft(x0, r.ramp.z0, x1, r.ramp.z1, ROOF));
     // a flight that crosses the cut is met at one height, in its own shaft
     if (r.ramp && !r.turn && r.ramp.axis === axis) { const k = axis === 'v' ? 1 : 0, f = (at - r.rect[k]) / (r.rect[k + 2] - r.rect[k]), z = r.ramp.z0 + (r.ramp.z1 - r.ramp.z0) * f; if (z < 0) { open.push([x0, z, x1, z + HEADROOM]); solid.push([x0 - WALL, z - DECK, x1 + WALL, Math.min(z + HEADROOM + ROOF, 0)]); } }
