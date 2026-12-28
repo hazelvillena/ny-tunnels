@@ -1,4 +1,5 @@
 // Station spec checks shared by the loader and tests (ADR 0004).
+import { runOf, turnedOut } from '../core/shape.js';
 const CLASSES = new Set(['sourced', 'derived', 'estimated', 'artistic']);
 export function validateSpec(spec) {
   const errs = [];
@@ -36,8 +37,8 @@ export function normalizeSpec(spec) {
   const st = s.rooms.find(r => r.ramp && r.entrance !== undefined && Math.max(r.ramp.z0, r.ramp.z1) >= 0);
   let start = { u: (street.rect[0] + street.rect[2]) / 2, v: (street.rect[1] + street.rect[3]) / 2, room: 'street' };
   if (st) {
-    const hi = st.ramp.z1 > st.ramp.z0, [u0, v0, u1, v1] = st.rect;
-    start = st.ramp.axis === 'u' ? { u: hi ? u1 + 3 : u0 - 3, v: (v0 + v1) / 2, room: 'street' } : { u: (u0 + u1) / 2, v: hi ? v1 + 3 : v0 - 3, room: 'street' };
+    const hi = st.ramp.z1 > st.ramp.z0, [u0, v0, u1, v1] = runOf(st), [u, v] = turnedOut(st, ...(st.ramp.axis === 'u' ? [hi ? u1 + 3 : u0 - 3, (v0 + v1) / 2] : [(u0 + u1) / 2, hi ? v1 + 3 : v0 - 3]));
+    start = { u, v, room: 'street' };
   }
   // section cuts: every street that crosses a station box, cut down its middle, longest first
   const crosses = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];

@@ -4,6 +4,7 @@ import { T, DARK_TEXT } from './theme.js';
 import { esc } from './core/html.js';
 import { load } from './data/load.js';
 import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
+import { middleOf, inside, plain, areaOf } from './core/shape.js';
 import { createMover, WALK, RUN, STAIR } from './nav/move.js';
 import { findPath, lengthOf, byStair, onFloor } from './nav/path.js';
 import { footZ } from './station/stairs.js';
@@ -38,7 +39,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   const specs = [raw, ...rest].map(normalizeSpec), [spec] = specs;
   for (const x of specs) { const errs = validateSpec(x); if (errs.length) console.warn('spec problems', x.id, errs); }
   // the city's tracks on from the stations' own, to the next stops (station/approach.js)
-  const stations = placeStations(specs, await tracks), [{ nav, cx, root }] = stations, mates = stations.slice(1);
+  const stations = placeStations(specs, await tracks), [{ nav, cx, root, at: V, uv, turn }] = stations, mates = stations.slice(1);
   const links = joined ? passages(joined, spec, id => specs.find(x => x.id === id)?.view.short || id) : [];
   for (const p of links) root.add(p.group);
   for (const m of mates) { root.attach(m.root); m.cx.youPart.group.visible = false; }
@@ -46,7 +47,6 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   scene.add(root);
   root.updateMatrixWorld(true);
 
-  const V = cx.V;
   // live trains: MTA real-time arrivals at every stop drawn here (src/live/feed.js); the simulation runs until
   // the first poll lands, and again whenever the feed goes quiet
   const lines = specs.flatMap(x => Object.values(x.lines)).filter(l => l.stop);
@@ -101,7 +101,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   // every floor of every station here, each in its own station's frame
   const places = stations.flatMap(S => S.nav.rooms.filter(r => !r.ramp && r.kind !== 'street').map(r => ({ r, S })));
   const placeOf = new Map(places.map(p => [p.r.id, p])), walkable = places.filter(p => p.S === stations[0]).map(p => p.r);
-  const spot = ({ S }, u, v, z) => S.root.localToWorld(V(u, v, z));
+  const spot = ({ S }, u, v, z) => S.root.localToWorld(S.at(u, v, z));
   const boxOfPlat = ({ r, S }) => (S.spec.shells.find(s => s.line === r.line && r.z > s.floor && r.z < s.ceil && r.rect[0] >= s.rect[0] - 0.1 && r.rect[2] <= s.rect[2] + 0.1) || r).rect;
   // on a tall screen what you zoomed in on is often above or below the middle: then the nearest of these it lies at
   const LOOK = [[0, 0], [0, 0.35], [0, -0.35], [0.5, 0], [-0.5, 0], [0, 0.65], [0, -0.65]];
@@ -113,8 +113,8 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       const { r, S } = p; if (S !== in_) { in_ = S; invRoot.copy(S.root.matrixWorld).invert(); o.copy(ray.ray.origin).applyMatrix4(invRoot); d.copy(ray.ray.direction).transformDirection(invRoot); }
       const t = (r.z - o.y) / d.y; if (!(t > 0)) continue;
       // a platform counts across its whole station box (platform and tracks)
-      const u = o.x + d.x * t, v = -(o.z + d.z * t), m = 8, R = r.kind === 'platform' ? boxOfPlat(p) : r.rect;
-      if (u < R[0] - m || u > R[2] + m || v < R[1] - m || v > R[3] + m) continue;
+      const [u, v] = S.uv({ x: o.x + d.x * t, z: o.z + d.z * t }), m = 8, R = r.kind === 'platform' ? boxOfPlat(p) : r.rect;
+      if (u < R[0] - m || u > R[2] + m || v < R[1] - m || v > R[3] + m || r.poly && !inside(r, u, v)) continue;
       const score = (r.kind === 'platform' ? 100 : 0) + r.z; // stations first, then the level you meet first
       if (!best || score > best.score) best = { r, score };
     }
@@ -134,8 +134,8 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   function roomAt(p) {
     let best = null;
     for (const at of places) {
-      const { r, S } = at, l = S.root.worldToLocal(p.clone()), u = l.x, v = -l.z, z = l.y, R = r.kind === 'platform' ? boxOfPlat(at) : r.rect;
-      if (u < R[0] || u > R[2] || v < R[1] || v > R[3] || Math.abs(r.z - z) > 8) continue;
+      const { r, S } = at, l = S.root.worldToLocal(p.clone()), [u, v] = S.uv(l), z = l.y, R = r.kind === 'platform' ? boxOfPlat(at) : r.rect;
+      if (u < R[0] || u > R[2] || v < R[1] || v > R[3] || Math.abs(r.z - z) > 8 || r.poly && !inside(r, u, v)) continue;
       const d = Math.abs(r.z - z) - (r.kind === 'platform' ? 2 : 0);
       if (!best || d < best.d) best = { r, d };
     }
@@ -156,7 +156,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   }
   const sec = { axis: VIEW.sections[0].axis, at: VIEW.sections[0].at };
   const bounds = new THREE.Box3(), [bu0, bv0, bu1, bv1] = spec.bounds;
-  bounds.expandByPoint(toWorldRaw(bu0, bv0, VIEW.zRange[0] - 2)); bounds.expandByPoint(toWorldRaw(bu1, bv1, Math.max(0, VIEW.zRange[1])));
+  for (let i = 0; i <= 8; i++) for (const [u, z] of [[bu0, VIEW.zRange[0] - 2], [bu1, Math.max(0, VIEW.zRange[1])]]) if (spec.frame.bend || i % 8 === 0 && (i > 0) === (u === bu1)) bounds.expandByPoint(toWorldRaw(u, bv0 + (bv1 - bv0) * i / 8, z));
   function toWorldRaw(u, v, z) { return root.localToWorld(V(u, v, z)); }
 
   // ----- next stops: at each end of a line's tracks, a sign for the station those tracks run to; pick it to go there
@@ -188,7 +188,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     const plat = m.nav.rooms.find(r => r.kind === 'platform' && r.line === key); if (!plat || !line.stop) continue;
     const el = document.createElement('div'); el.className = 'lab next mate';
     el.append(plate(line.routes.map(name => ({ name, color: colorFor?.(name) || line.color })), line.station || m.spec.name, () => onNext(line.stop)));
-    const o = new CSS2DObject(el); o.position.copy(root.worldToLocal(m.root.localToWorld(V((plat.rect[0] + plat.rect[2]) / 2, (plat.rect[1] + plat.rect[3]) / 2, plat.z + 12))));
+    const o = new CSS2DObject(el); o.position.copy(root.worldToLocal(m.root.localToWorld(m.at((plat.rect[0] + plat.rect[2]) / 2, (plat.rect[1] + plat.rect[3]) / 2, plat.z + 12))));
     Object.assign(o.userData, { scale: 'next', line: key, hub: true }); root.add(o); signs.push(o);
   }
   function invDir([x, y]) { const p = root.worldToLocal(new THREE.Vector3(x, 0, -y).add(root.position)); return { u: p.x, v: -p.z }; }
@@ -209,12 +209,12 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   presence.on('emote', e => { const i = presence.peers.findIndex(p => p.id === e.from); if (i >= 0 && ghosts[i].visible) bubble(ghosts[i], e.text); });
 
   // ----- simulation (fixed 60 Hz) -----
-  function camAxes() {
-    // screen right/up projected onto the complex floor, in (u, v)
+  function camAxes(h = 0) {
+    // screen right/up projected onto the complex floor, in (u, v) where the track heads `h` off the station's bearing
     const inv = new THREE.Quaternion().copy(root.quaternion).invert();
     const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion).applyQuaternion(inv);
     const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion).applyQuaternion(inv);
-    const r = [right.x, -right.z], u = [fwd.x, -fwd.z];
+    const c = Math.cos(h), s = Math.sin(h), on = p => [p.x * c + p.z * s, p.x * s - p.z * c], r = on(right), u = on(fwd);
     const nr = Math.hypot(...r) || 1, nu = Math.hypot(...u) || 1;
     return { right: [r[0] / nr, r[1] / nr], up: [u[0] / nu, u[1] / nu] };
   }
@@ -225,7 +225,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     let intent;
     if (k.x || k.y) {
       stop();
-      const { right, up } = camAxes();
+      const { right, up } = camAxes(turn(me.state.v));
       intent = { ...screenToFrame(k, right, up), run: k.run };
       if (!started) { started = true; follow = true; onStart(); }
       follow = true;
@@ -250,11 +250,11 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     const foot = r.ramp ? footZ(r, u, v, rides ? spec.types.escalator[r.type[1]].dims.flat_steps * spec.types.escalator[r.type[1]].dims.step_depth : 0) : z;
     lift += ((r.ramp ? foot - z : 0) - lift) * (1 - Math.exp(-dt * 30));
     cx.you.position.copy(V(u, v, z + lift));
-    cx.you.rotation.y = s.heading;
+    cx.you.rotation.y = s.heading - turn(v);
     cx.you.userData.still = rides; here.visible = view === 'walk';
     if (s.moving && !r.ramp) cx.you.position.y += Math.abs(Math.sin(performance.now() / 90)) * 0.3;
     waves.step(dt, innerHeight / sp, renderer.getPixelRatio());
-    presence.peers.forEach((p, i) => { const g = ghosts[i]; g.position.copy(V(p.mover.state.u, p.mover.state.v, p.mover.state.z)); g.rotation.y = p.mover.state.heading; });
+    presence.peers.forEach((p, i) => { const g = ghosts[i]; g.position.copy(V(p.mover.state.u, p.mover.state.v, p.mover.state.z)); g.rotation.y = p.mover.state.heading - turn(p.mover.state.v); });
     for (const S of stations) for (const t of S.cx.parts.trains) stepTrain(t, dt, live, names);
     // camera follow (dt-independent smoothing)
     if (follow && !rig.flying) {
@@ -401,9 +401,9 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     const hit = ray.intersectObjects(cx.floors.filter(f => f.visible && f.userData.part.style.fill > 0.5), false)[0];
     if (!hit) return false;
     const p = root.worldToLocal(hit.point.clone());
-    const to = { u: p.x, v: -p.z, room: hit.object.userData.room };
+    const [u, v] = uv(p), to = { u, v, room: hit.object.userData.room };
     if (shift && fog.state(to.room) !== 'unknown') { teleportTo(to); return true; }
-    if (!walkTo(to)) { waves.send(p, { on: nav.byId.get(to.room).rect }); bubble(cx.you, 'no way through', 1200); return true; }
+    if (!walkTo(to)) { waves.send(p, { on: floorOf(to.room) }); bubble(cx.you, 'no way through', 1200); return true; }
     if (!started) { started = true; onStart(); }
     return true;
   }
@@ -414,14 +414,14 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     const p = root.worldToLocal(hit.point.clone()), r = nav.byId.get(hit.object.userData.room);
     if (!r) return null;
     // keep a step inside the room's edge so you land on the floor, not in a wall
-    const u = THREE.MathUtils.clamp(p.x, r.rect[0] + 1, r.rect[2] - 1), v = THREE.MathUtils.clamp(-p.z, r.rect[1] + 1, r.rect[3] - 1);
-    return { u, v, room: r.id, at: p };
+    const [u, v] = uv(p); return { ...onFloor(nav, { u, v, room: r.id }), at: p };
   }
+  const floorOf = id => { const r = nav.byId.get(id); return plain(r) && !spec.frame.bend ? r.rect : undefined; }; // what a wave is kept to
   // a wave spreads from where you are going, and beats until you get there
   function stop() { path = null; goal?.done(); goal = null; }
   function send(to, pts, speed) {
     stop(); path = pts; pace = speed; follow = true;
-    goal = waves.send(V(to.u, to.v, nav.byId.get(to.room).z ?? nav.z(nav.byId.get(to.room), to.u, to.v)), { kind: 'go', hold: true, on: nav.byId.get(to.room).rect }); goal.room = to.room;
+    goal = waves.send(V(to.u, to.v, nav.byId.get(to.room).z ?? nav.z(nav.byId.get(to.room), to.u, to.v)), { kind: 'go', hold: true, on: floorOf(to.room) }); goal.room = to.room;
   }
   // walk there: at a walk, or as fast as it takes to be there in WALK_MAX seconds
   function walkTo(to) {
@@ -467,7 +467,8 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     if (room && !room.ramp && room.kind !== 'street') facts.push(['Floor', levelLong(room.z, f => `${+f.toFixed(2)} ft`)]);
     for (const [k, t] of types) facts.push([k, t.name]);
     if (room?.ramp) facts.push(['Runs', levelSpan(room.ramp.z0, room.ramp.z1)]);
-    if (room) { const [a, b, c, d] = room.rect; facts.push(['Size', `${Math.round(Math.max(c - a, d - b))} × ${Math.round(Math.min(c - a, d - b))} ft (drawn)`]); }
+    if (room?.poly) facts.push(['Floor area', `about ${Math.round(areaOf(room) / 100) * 100} sq ft (drawn)`]);
+    else if (room) { const [a, b, c, d] = room.run || room.rect; facts.push(['Size', `${Math.round(Math.max(c - a, d - b))} × ${Math.round(Math.min(c - a, d - b))} ft (drawn)`]); }
     if (line && line.routes?.length) { facts.push(['Lines', line.routes.join(' ')]); facts.push(['Layout', line.layout]); facts.push(['Opened', String(line.opened)]); if (line.car) facts.push(['Cars', line.car]); }
     if (line?.stop && live.active() && (room?.kind === 'platform' || shell)) facts.push(...nextTrains(line));
     const refs = [...new Map([...(info.refs || []), ...types.flatMap(([, t]) => t.src)].map(r => [r.id || r.url || r.note, r])).values()];
@@ -483,8 +484,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     if (line?.stop && live.active() && room?.kind === 'platform') facts.push(...nextTrains(line));
     if (P?.riders_12mo) facts.push(['Riders here', `${n(P.riders_12mo)} a year, about ${n(P.riders_12mo / 365)} a day (latest 12 months)`]);
     if (P && room && !room.ramp && room.kind !== 'street') {
-      const [a, b, c, d] = room.rect;
-      facts.push(['Room holds', `about ${n((c - a) * (d - b) / P.area_per_person)} standing, at ${P.area_per_person} sq ft each (drawn size)`]);
+      facts.push(['Room holds', `about ${n(areaOf(room) / P.area_per_person)} standing, at ${P.area_per_person} sq ft each (drawn size)`]);
     }
     return { title: look.name, cls: 'artistic', refs: P?.refs || [], facts, room: null, line, part: null,
       person: true, aside: you ? '' : 'A made-up New Yorker, standing where the drawing put them. The numbers are real.',
@@ -559,7 +559,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     const best = folk.map(o => [near(o), o]).sort((a, b) => b[0] - a[0])[0]?.[1], r = nav.byId.get(best && roomOf(best)) || all.find(x => on.has(x.id)); if (!r) { setView('axon'); return; }
     const phone = innerWidth < innerHeight, span = phone ? 90 : 110, [a, b, c, d] = r.rect; // ft across a phone, or up a wide screen
     const keep = (p, lo, hi) => (hi - lo < span ? (lo + hi) / 2 : THREE.MathUtils.clamp(p, lo + span / 2, hi - span / 2)), long = c - a > d - b;
-    const u = long && best ? keep(best.position.x, a, c) : (a + c) / 2, v = !long && best ? keep(-best.position.z, b, d) : (b + d) / 2;
+    const [bu, bv] = best ? uv(best.position) : [0, 0], u = long && best ? keep(bu, a, c) : (a + c) / 2, v = !long && best ? keep(bv, b, d) : (b + d) / 2;
     setView('axon', { target: toWorldRaw(u, v, r.z + 4), span, dir: phone ? along(toWorldRaw(c, d, 0).sub(toWorldRaw(long ? a : c, long ? d : b, 0))) : isoDir(), gait });
   }
   // straight down, keeping the current heading
@@ -570,7 +570,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     const d = dir.clone().normalize(), right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), d).normalize(), up = new THREE.Vector3().crossVectors(d, right);
     const x = [Infinity, -Infinity], y = [Infinity, -Infinity], add = (a, v) => { a[0] = Math.min(a[0], v); a[1] = Math.max(a[1], v); };
     for (const q of places) for (const [i, j] of [[0, 1], [2, 1], [0, 3], [2, 3]]) { const p = spot(q, q.r.rect[i], q.r.rect[j], q.r.z ?? 0); add(x, p.dot(right)); add(y, p.dot(up)); }
-    for (const o of signs) { const p = toWorldRaw(o.position.x, -o.position.z, o.position.y); add(x, p.dot(right)); add(y, p.dot(up)); }
+    for (const o of signs) { const p = root.localToWorld(o.position.clone()); add(x, p.dot(right)); add(y, p.dot(up)); }
     const ft = Math.max((x[1] - x[0]) / (W - l - r), (y[1] - y[0]) / (H - t - b)) * 1.1; // ft per px, with a little air
     const c = center(), px = (x[0] + x[1]) / 2 - (l - r) / 2 * ft, py = (y[0] + y[1]) / 2 - (b - t) / 2 * ft;
     return { target: c.addScaledVector(right, px - c.dot(right)).addScaledVector(up, py - c.dot(up)), span: ft * H * (W < H ? W / H : 1) * (phone ? 0.78 : 1) }; // a phone opens closer in: the ends run off the page
@@ -595,7 +595,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       if (opt.at !== undefined) sec.at = opt.at;
       buildSec();
       const F = VIEW.section_focus || {}, mid = opt.focus ?? F[sec.axis] ?? (sec.axis === 'v' ? (bu0 + bu1) / 2 : (bv0 + bv1) / 2), fz = F.z ?? VIEW.overview.z;
-      const p = sec.axis === 'v' ? toWorldRaw(mid, sec.at, fz) : toWorldRaw(sec.at, mid, fz);
+      const p = root.localToWorld(cx.V(...(sec.axis === 'v' ? [mid, sec.at] : [sec.at, mid]), fz)); // a cut is a flat plane, whatever the track does
       rig.view(p, worldDir(section.viewDir), opt.span || VIEW.spans.section * Math.min(1, innerWidth / innerHeight)); // the depth range fills the height, portrait too
     } else {
       dropSec();
@@ -620,7 +620,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   // cut at any height (ft, negative = below street); at the top of the drawing nothing is cut. Axon, Plan and Walk cut
   // in place; Section already is a cut (a vertical one), so a height cut takes you to the Axon at that height
   function setCut(z) { manualCut = true; planCut = false; autoCut = false; focusId = null; pinned = null; cutZ = z > TOP - 1 ? null : z; if (view === 'section') setView('axon'); else applyClip(); }
-  const midOf = r => [(r.rect[0] + r.rect[2]) / 2, (r.rect[1] + r.rect[3]) / 2];
+  const midOf = middleOf;
   // go to a level: the drawing opens there and frames it; walking, you take the stairs in one step; in Section you look at
   // that depth
   function goLevel(l) {
@@ -635,7 +635,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   function goTo(u, v) {
     const hit = r => u >= r.rect[0] - 6 && u <= r.rect[2] + 6 && v >= r.rect[1] - 6 && v <= r.rect[3] + 6, on = walkable.filter(hit);
     const r = on.find(x => cutZ !== null && Math.abs(x.z + 6 - cutZ) < 6) || on.find(x => x.kind === 'platform') || on[0];
-    if (view === 'walk') { if (r) teleportTo({ u: THREE.MathUtils.clamp(u, r.rect[0] + 1, r.rect[2] - 1), v: THREE.MathUtils.clamp(v, r.rect[1] + 1, r.rect[3] - 1), room: r.id }); return; }
+    if (view === 'walk') { if (r) teleportTo(onFloor(nav, { u, v, room: r.id })); return; }
     rig.view(toWorldRaw(u, v, r?.z ?? rootY()), rig.dir(), r ? Math.min(rig.span(), 420) : rig.span());
   }
   const rootY = () => root.worldToLocal(rig.target()).y;
@@ -709,10 +709,10 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       return n;
     },
     get view() { return view; }, get cutZ() { return cutZ; }, sec, setCut, deepest, top: TOP, levels, goLevel, goTo, moveSection, arrive, dispose,
-    lookingAt() { const l = root.worldToLocal(rig.over(root.position.y + (cutZ === null ? VIEW.overview.z : cutZ - 6))); return [l.x, -l.z]; },
+    lookingAt() { const l = root.worldToLocal(rig.over(root.position.y + (cutZ === null ? VIEW.overview.z : cutZ - 6))); return uv(l); },
     get focusZ() { return cutZ === null ? null : placeOf.get(focusId)?.r.z ?? null; },
     playerAt: () => [me.state.u, me.state.v], playerZ: () => me.state.z,
-    get near() { return near; }, set near(p) { if (!p) { near = null; return; } const l = root.worldToLocal(new THREE.Vector3(p[0], 0, -p[1])); near = [l.x, -l.z]; },
+    get near() { return near; }, set near(p) { if (!p) { near = null; return; } const l = root.worldToLocal(new THREE.Vector3(p[0], 0, -p[1])); near = uv(l); },
     // what the station panel lists (ui/place.js): the board now, and a way out marked in the drawing
     lines, liveBadge, departures: () => (live.active() ? lines.map(line => ({ line, rows: nextTrains(line) })) : null),
     showExit(e, name) { exitPin.element.textContent = name; exitPin.position.copy(V(e.u, e.v, 4)); exitPin.visible = true; setView('axon', { target: toWorld(e.u, e.v, -8), span: 260 }); },
@@ -732,7 +732,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       for (const at of places) {
         const { r, S } = at; if (view !== 'section' && cutZ !== null && r.z >= cutZ) continue;
         let [a, b, c, d] = r.rect;
-        if (view === 'section' && S === stations[0]) { if (sec.axis === 'v') b = Math.max(b, sec.at); else c = Math.min(c, sec.at); if (a >= c || b >= d) continue; } // in front of the cut nothing is drawn
+        if (view === 'section' && S === stations[0] && !spec.frame.bend) { if (sec.axis === 'v') b = Math.max(b, sec.at); else c = Math.min(c, sec.at); if (a >= c || b >= d) continue; } // in front of the cut nothing is drawn
         const nu = Math.ceil((c - a) / PIECE), nv = Math.ceil((d - b) / PIECE), pt = []; // the corners of the pieces
         for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) pt.push(spot(at, a + (c - a) * i / nu, b + (d - b) * j / nv, r.z ?? 0).project(cam));
         for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
@@ -747,7 +747,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     contentNear() {
       camera.updateMatrixWorld(); let best = null;
       for (const at of places) {
-        const { r } = at, p = spot(at, (r.rect[0] + r.rect[2]) / 2, (r.rect[1] + r.rect[3]) / 2, r.z ?? 0).project(camera);
+        const { r } = at, p = spot(at, ...middleOf(r), r.z ?? 0).project(camera);
         if (Math.abs(p.x) > 0.9 || Math.abs(p.y) > 0.9) continue;
         const d = Math.hypot(p.x, p.y) * (r.kind === 'platform' ? 1 : 1.3);
         if (!best || d < best.d) best = { d, x: p.x, y: p.y };
@@ -757,8 +757,8 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     floorAt, teleportTo,
     walkHere(room) { const r = nav.byId.get(room.id), [u, v] = midOf(r); teleportTo({ u, v, room: r.id }); },
     // a wave where you clicked, in any drawing
-    wave(spot) { waves.send(spot.at, { on: nav.byId.get(spot.room).rect }); },
-    sectionAt(room, axis) { const r = room.rect; setView('section', { axis, at: axis === 'v' ? (r[1] + r[3]) / 2 : (r[0] + r[2]) / 2, focus: axis === 'v' ? (r[0] + r[2]) / 2 : (r[1] + r[3]) / 2 }); },
+    wave(spot) { waves.send(spot.at, { on: floorOf(spot.room) }); },
+    sectionAt(room, axis) { const p = V(...middleOf(room), 0); setView('section', { axis, at: axis === 'v' ? -p.z : p.x, focus: axis === 'v' ? p.x : -p.z }); },
     overview: { target: toWorld(VIEW.overview.u, VIEW.overview.v, VIEW.overview.z), dir: ISO.clone().applyQuaternion(root.quaternion).normalize(), span: VIEW.overview.span },
     sections: VIEW.sections,
     playerWorld: () => toWorld(me.state.u, me.state.v, me.state.z + 4),

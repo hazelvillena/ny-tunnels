@@ -1,3 +1,4 @@
+import { own, runOf } from '../core/shape.js';
 // NYC subway stair: 7 in risers and 11 in treads ("Rapid Transit Station Design", 1920), flights of at most
 // 14 risers with landings at least 5 ft long (NYC Zoning Resolution 37-41). If the drawn run is shorter than
 // that needs, treads and landings shrink to fit and the stair says so. Escalators stay a smooth incline.
@@ -23,7 +24,8 @@ export function treadAt(plan, rise, s, len) {
 }
 // where a foot stands on a ramp room at (u, v): on the drawn tread, or on an escalator's incline between its flat ends
 export function footZ(r, u, v, flat = 0) {
-  const { axis, z0, z1 } = r.ramp, [a, b] = axis === 'u' ? [r.rect[0], r.rect[2]] : [r.rect[1], r.rect[3]], len = b - a;
+  const { axis, z0, z1 } = r.ramp, run = runOf(r), [a, b] = axis === 'u' ? [run[0], run[2]] : [run[1], run[3]], len = b - a;
+  [u, v] = own(r, u, v);
   const x = Math.min(len, Math.max(0, (axis === 'u' ? u : v) - a)), s = z1 > z0 ? x : len - x, low = Math.min(z0, z1), rise = Math.abs(z1 - z0);
   if (r.kind !== 'escalator') return low + treadAt(stairPlan(rise, len), rise, s, len);
   const f = Math.min(flat, len * 0.2);

@@ -7,6 +7,7 @@ import { shaded, solidMat, boxGeo } from '../kit/geom.js';
 import { K } from '../kit/parts.js';
 import { P } from '../ink.js';
 import { tunnelOf } from './tunnels.js';
+import { bent, unbend } from '../core/bend.js';
 
 export const REACH = 5200; // ft from the station's middle: past the next stops on most lines
 const CATCH = 120, ALONG = Math.cos(0.5), DEEP = 55, IN_LINE = 25, STEEP = 140; // ft, heading, ft: how far off a surveyed track may be and still be ours; one of its line's colour lying in line with ours may be off by STEEP, as its depth is a guess
@@ -27,8 +28,9 @@ function densify(pts) {
 }
 
 // where surveyed track r carries on from the end E of drawn track t, or null
-function catchAt(r, E, t, along, out, len, color) {
-  const h = along ? [0, out] : [out, 0]; let best = null;
+// (`h`: the way out of the station there)
+function catchAt(r, { E, h }, t, along, out, len, color) {
+  let best = null;
   for (let i = 1; i < r.pts.length; i++) {
     const p = r.pts[i - 1], q = r.pts[i]; if (Math.abs(p[0] - E[0]) > 300 || Math.abs(p[1] - E[1]) > 300) continue;
     const du = q[0] - p[0], dv = q[1] - p[1], l = Math.hypot(du, dv); if (!l) continue;
@@ -37,7 +39,7 @@ function catchAt(r, E, t, along, out, len, color) {
     if (d > CATCH || Math.abs(dir) < ALONG || Math.abs(z - t.rail) > (d < IN_LINE && r.t.color === color ? STEEP : DEEP)) continue;
     if ((dir > 0 ? r.pts.at(-1)[3] - s : s) < 90) continue; // it ends here: another carries on
     const cost = d + Math.abs(z - t.rail) * 0.5;
-    if (!best || cost < best.cost) best = { cost, j: { s, sign: Math.sign(dir), out, along, len, du: E[0] - u, dv: E[1] - v, dz: t.rail - z, E: [...E, t.rail], track: t.id, t } };
+    if (!best || cost < best.cost) best = { cost, j: { s, sign: Math.sign(dir), out, h, len, du: E[0] - u, dv: E[1] - v, dz: t.rail - z, E: [...E, t.rail], track: t.id, t } };
   }
   return best;
 }
@@ -53,8 +55,8 @@ const beside = (a, b) => Math.abs(a.at - b.at) > 5 && a.range[0] < b.range[1] &&
 // the runs of surveyed track to draw round a station: [{ id, color, pts: [[u, v, z]...] }], and the joints made. The
 // spec's tracks learn where they end (`stub`) and the way on from each end (`path`, points outwards) for the trains
 export function approaches(spec, tracks) {
-  const [ox, oy] = spec.frame.origin, local = localTo(spec);
-  const [bu0, bv0, bu1, bv1] = spec.bounds || [0, 0, 0, 0], mu = (bu0 + bu1) / 2, mv = (bv0 + bv1) / 2;
+  const [ox, oy] = spec.frame.origin, local = localTo(spec), sp = spec.frame.bend || null, own = p => unbend(sp, p[0], p[1]);
+  const [bu0, bv0, bu1, bv1] = spec.bounds || [0, 0, 0, 0], [mu, mv] = bent(sp, (bu0 + bu1) / 2, (bv0 + bv1) / 2);
   const near = [];
   for (const t of tracks) {
     if (!t.pts.some(p => Math.hypot(p[0] - ox, p[1] - oy) < REACH * 2.5)) continue;
@@ -65,12 +67,12 @@ export function approaches(spec, tracks) {
   const boxes = [], joints = [], tries = [];
   for (const t of spec.tracks) {
     const full = tunnelOf(spec, t), T = full.map(x => (spec.lines[t.line].stop ? Math.min(x, STUB) : x)), along = t.axis === 'v' ? 1 : 0, at = s => (along ? [t.at, s] : [s, t.at]);
-    const lo = t.range[0] - T[0], hi = t.range[1] + T[1];
+    const lo = t.range[0] - T[0], hi = t.range[1] + T[1], end = (s, out) => { const [x, y, a] = bent(sp, ...at(s)); return { E: [x, y], h: along ? [Math.sin(a) * out, Math.cos(a) * out] : [Math.cos(a) * out, -Math.sin(a) * out] }; };
     t.stub = full.slice(); t.path = [null, null];
     boxes.push({ lo: at(lo), hi: at(hi), along, at: t.at, z: t.rail });
     if (!spec.lines[t.line].stop) continue;
     for (const r of near) {
-      const ends = [[lo, -1, T[0] > 0], [hi, 1, T[1] > 0]].filter(e => e[2]).map(([end, out]) => catchAt(r, at(end), t, along, out, hi - lo, t.color || spec.lines[t.line].color)).filter(Boolean);
+      const ends = [[lo, -1, T[0] > 0], [hi, 1, T[1] > 0]].filter(e => e[2]).map(([s, out]) => catchAt(r, end(s, out), t, along, out, hi - lo, t.color || spec.lines[t.line].color)).filter(Boolean);
       // one surveyed track that passes both ends is the track; two different ones are a crossing-over
       if (ends.length) tries.push({ t, r, ends, cost: ends.reduce((a, e) => a + e.cost, 0) / ends.length - (ends.length > 1 ? 60 : 0) });
     }
@@ -85,7 +87,7 @@ export function approaches(spec, tracks) {
   };
   settle();
   // two tracks side by side keep their order: where the survey lies off to one side, the nearest pairs can cross over
-  const lies = j => j.t.at - (j.along ? j.du : j.dv), swaps = [];
+  const lies = j => j.t.at - (j.t.axis === 'v' ? 1 : -1) * j.out * (j.du * j.h[1] - j.dv * j.h[0]), swaps = [];
   for (const a of joints) for (const b of joints) if (a.out === b.out && a.t.at < b.t.at && a.t.axis === b.t.axis && a.t.line === b.t.line && Math.abs(a.t.rail - b.t.rail) < 8 && beside(a.t, b.t) && lies(a) > lies(b) + 3) {
     const pair = [[a.t, b.id], [b.t, a.id]].map(([t, id]) => tries.find(x => x.t === t && x.r.t.id === id));
     if (pair[0] && pair[1]) swaps.push(...pair);
@@ -96,13 +98,13 @@ export function approaches(spec, tracks) {
     if (joints.length < n) { swaps.forEach((x, i) => { x.cost = was[i]; }); settle(); }
   }
   for (const j of joints) j.t.stub[j.out > 0 ? 1 : 0] = STUB;
-  const inside = p => boxes.some(x => { const s = p[x.along ? 1 : 0], a = p[x.along ? 0 : 1], lo = x.lo[x.along ? 1 : 0], hi = x.hi[x.along ? 1 : 0]; return s > lo + 3 && s < hi - 3 && Math.abs(a - x.at) < 10 && Math.abs(p[2] - x.z) < 13; });
+  const inside = q => { const p = [...own(q), q[2]]; return boxes.some(x => { const s = p[x.along ? 1 : 0], a = p[x.along ? 0 : 1], lo = x.lo[x.along ? 1 : 0], hi = x.hi[x.along ? 1 : 0]; return s > lo + 3 && s < hi - 3 && Math.abs(a - x.at) < 10 && Math.abs(p[2] - x.z) < 13; }); };
   // depths between stations are estimates: a track that only passes, and would cut through a platform, goes under it or over
   // it, whichever is nearer, on the same grade as a joint
   const plats = spec.rooms.filter(r => r.kind === 'platform');
   for (const { t, pts, joints: J } of near) if (!J.length) {
     const holds = plats.map(p => {
-      const [u0, v0, u1, v1] = p.rect, on = pts.filter(q => q[0] > u0 && q[0] < u1 && q[1] > v0 && q[1] < v1);
+      const [u0, v0, u1, v1] = p.rect, on = pts.filter(q => { const [u, v] = own(q); return u > u0 && u < u1 && v > v0 && v < v1; });
       return { p, on, own: spec.lines[p.line]?.color === t.color && on.some(q => Math.abs(q[2] - p.z) < 10) }; // its line's own switches
     }).filter(h => h.on.length && !h.own);
     if (!holds.length) continue;
@@ -138,7 +140,7 @@ export function approaches(spec, tracks) {
 // the way on from a joint, points outwards: its run, then whichever run starts where that one ends, up to RUN ft
 function wayOn(j, runs) {
   const gap = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), out = [], used = new Set();
-  let at = j.E, dir = j.along ? [0, j.out] : [j.out, 0], len = 0, reach = 1;
+  let at = j.E, dir = j.h, len = 0, reach = 1;
   while (len < RUN) {
     let best = null;
     for (const r of runs) if (!used.has(r)) for (const flip of [false, true]) {

@@ -2,6 +2,10 @@
 // is structure with a sourced spacing, so it goes first; everything estimated (fare arrays, bins, people) is placed
 // in the bays between columns and clear of stair openings, never through something else.
 
+import { inside } from '../core/shape.js';
+// whether a point stands on a room's floor, `m` ft clear of its walls
+export const clearOf = (r, u, v, m) => !r.poly || [[0, 0], [m, 0], [-m, 0], [0, m], [0, -m]].every(([a, b]) => inside(r, u + a, v + b));
+
 // footprints are [u0, v0, u1, v1] in ft
 export const overlap = (a, b, m = 0) => a[0] < b[2] + m && b[0] < a[2] + m && a[1] < b[3] + m && b[1] < a[3] + m;
 const rectAt = (u, v, r) => [u - r, v - r, u + r, v + r];
@@ -61,7 +65,7 @@ export function furnish(r, types, { grid = null, walls = [], keep = [], share = 
   const out = [], air = [], [u0, v0, u1, v1] = r.rect, along = grid ? grid.along : v1 - v0 > u1 - u0;
   const a0 = along ? v0 : u0, a1 = along ? v1 : u1, mid = along ? (u0 + u1) / 2 : (v0 + v1) / 2, breadth = along ? u1 - u0 : v1 - v0;
   const at = (s, c = mid, axis = along ? 'v' : 'u', n = 1) => ({ u: along ? c : s, v: along ? s : c, z: r.z, axis, n });
-  const add = (t, p, set, fp) => { out.push({ t, at: p }); set.push(fp); };
+  const add = (t, p, set, fp) => { if (t.place.where !== 'wall' && !t.place.where.startsWith('fare') && !clearOf(r, p.u, p.v, 3)) return; out.push({ t, at: p }); set.push(fp); };
   const across = along ? 'u' : 'v'; // a hung sign faces the length of the platform
   for (const t of types.filter(t => t.place.on.includes(r.kind))) {
     const { where, pitch, first = 0 } = t.place, n = t.record_key ? share(t) : null;
@@ -75,7 +79,7 @@ export function furnish(r, types, { grid = null, walls = [], keep = [], share = 
       if (p) add(t, p, keep, footOf(t, p));
     } else if (where === 'ceiling') {
       const rows = Math.max(1, Math.round(breadth / 14));
-      for (let i = 0; i < rows; i++) for (let s = a0 + first; s < a1; s += pitch) out.push({ t, at: at(s, (along ? u0 : v0) + breadth * (i + 0.5) / rows), top });
+      for (let i = 0; i < rows; i++) for (let s = a0 + first; s < a1; s += pitch) { const p = at(s, (along ? u0 : v0) + breadth * (i + 0.5) / rows); if (clearOf(r, p.u, p.v, 3)) out.push({ t, at: p, top }); }
     } else if (where === 'wall') for (const w of walls) for (let s = w.a + first; s < w.b - t.dims.w / 2; s += pitch) {
       const p = { ...(w.axis === 'u' ? { u: s, v: w.at } : { u: w.at, v: s }), z: r.z, axis: w.axis, n: w.n };
       if (!keep.some(k => overlap(footOf(t, p, 1), k))) add(t, p, keep, footOf(t, p, 0.01));
@@ -98,7 +102,7 @@ export function roomColumns(r, pitch, keep) {
   if (b < SPAN || b > HALL) return pts;
   for (const k of [0.25, 0.75]) for (let s = a0 + pitch / 2; s < a1; s += pitch) {
     const c = (along ? u0 : v0) + b * k, [u, v] = along ? [c, s] : [s, c];
-    if (!keep.some(q => overlap(rectAt(u, v, 0.6), q, 1.5))) pts.push([u, v]);
+    if (clearOf(r, u, v, 2) && !keep.some(q => overlap(rectAt(u, v, 0.6), q, 1.5))) pts.push([u, v]);
   }
   return pts;
 }

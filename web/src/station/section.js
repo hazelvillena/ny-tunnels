@@ -9,6 +9,7 @@ import { lineMat, P } from '../ink.js';
 import { T } from '../theme.js';
 import { esc } from '../core/html.js';
 import { tunnelOf } from './tunnels.js';
+import { ringOf, boundsOf, laid, slice } from '../core/shape.js';
 import { levelTick } from '../data/level.js';
 
 export const ACCENT = T.accent;
@@ -20,22 +21,23 @@ const ink = lineMat(1.5), thin = lineMat(0.6);
 export function buildSection(spec, nav, axis, at) {
   const BOTTOM = Math.min(-100, Math.floor((spec.view?.zRange?.[0] ?? -80) / 10) * 10 - 20); // ground drawn to below the deepest box
   const g = new THREE.Group();
-  const street = nav.rooms.find(r => r.kind === 'street').rect;
+  const sp = spec.frame?.bend || null, street = boundsOf(laid(ringOf(nav.rooms.find(r => r.kind === 'street')), sp));
+  // where the cut passes through a room or a box: [[from, to]...] along it
+  const through = r => slice(laid(ringOf(r), sp), axis, at);
   const [a0, a1] = axis === 'v' ? [street[0], street[2]] : [street[1], street[3]];
   const span = r => axis === 'v' ? [r[0], r[2], r[1], r[3]] : [r[1], r[3], r[0], r[2]]; // along0, along1, across0, across1
-  const cuts = (r) => { const [, , c0, c1] = span(r); return at > c0 && at < c1; };
   const voids = [], solids = [];
-  for (const s of spec.shells) if (cuts(s.rect)) { const [x0, x1] = span(s.rect); voids.push([x0, s.floor - 1.5, x1, s.ceil]); solids.push([x0 - 1.2, s.floor - 3, x1 + 1.2, s.ceil + 1.2]); }
+  for (const s of spec.shells) for (const [x0, x1] of through(s)) { voids.push([x0, s.floor - 1.5, x1, s.ceil]); solids.push([x0 - 1.2, s.floor - 3, x1 + 1.2, s.ceil + 1.2]); }
   for (const r of nav.rooms) {
-    if (!cuts(r.rect) || r.kind === 'street') continue;
-    const [x0, x1] = span(r.rect);
-    if (r.shell) { voids.push([x0, r.z, x1, r.z + (r.ceil || 10)]); solids.push([x0 - 1.2, r.z - 1.5, x1 + 1.2, r.z + (r.ceil || 10) + 1.2]); }
-    if (r.kind === 'platform') { const sh = spec.shells.find(s => cuts(s.rect) && r.z > s.floor && r.z < s.ceil); solids.push([x0, sh ? sh.floor : r.z - 4.5, x1, r.z]); }
-    if (r.ramp && r.ramp.axis !== axis) { const lo = Math.min(r.ramp.z0, r.ramp.z1), hi = Math.max(r.ramp.z0, r.ramp.z1); voids.push([x0, lo, x1, hi + 8]); }
+    if (r.kind !== 'street') for (const [x0, x1] of through(r)) {
+      if (r.shell) { voids.push([x0, r.z, x1, r.z + (r.ceil || 10)]); solids.push([x0 - 1.2, r.z - 1.5, x1 + 1.2, r.z + (r.ceil || 10) + 1.2]); }
+      if (r.kind === 'platform') { const sh = spec.shells.find(s => through(s).length && r.z > s.floor && r.z < s.ceil); solids.push([x0, sh ? sh.floor : r.z - 4.5, x1, r.z]); }
+      if (r.ramp && !r.turn && r.ramp.axis !== axis) { const lo = Math.min(r.ramp.z0, r.ramp.z1), hi = Math.max(r.ramp.z0, r.ramp.z1); voids.push([x0, lo, x1, hi + 8]); }
+    }
   }
   // running tunnels: one box per line and end, around all its tracks
   const tun = new Map();
-  for (const t of spec.tracks) {
+  if (!sp) for (const t of spec.tracks) { // (a curved track leaves the cut)
     if (t.axis !== axis) { // runs along the cut (a cut at v = const runs along u)
       const [lo, hi] = tunnelOf(spec, t);
       for (const [k, x0, x1] of [['lo', t.range[0] - lo, t.range[0]], ['hi', t.range[1], t.range[1] + hi]]) {
@@ -94,13 +96,13 @@ export function buildSection(spec, nav, axis, at) {
   // the depth ruler rides along the left edge of the screen (caller passes the along-coordinate there)
   const setRuler = x => { for (const [o, z] of ruler) o.position.copy(place(x, z, -0.1)); };
   lab(`rock line, est.`, a0 + 8, ROCK_Z - 3, 'tick');
-  for (const r of nav.rooms.filter(r => r.kind === 'platform' && cuts(r.rect))) {
-    const l = spec.lines[r.line], [x0, x1] = span(r.rect);
+  for (const r of nav.rooms.filter(r => r.kind === 'platform' && through(r).length)) {
+    const l = spec.lines[r.line], [x0, x1] = through(r)[0];
     lab(`<b style="color:${esc(l.color)}">●</b> ${esc(l.name)} <small>${levelTick(r.z)} ft</small>`, (x0 + x1) / 2, r.z + 13, 'lab sec', [0.5, 1]);
   }
   // the named spaces the cut passes through, in the middle of each
-  for (const r of nav.rooms.filter(r => ['concourse', 'mezzanine', 'passage'].includes(r.kind) && r.name && !/landing/i.test(r.name) && cuts(r.rect))) {
-    const [x0, x1] = span(r.rect);
+  for (const r of nav.rooms.filter(r => ['concourse', 'mezzanine', 'passage'].includes(r.kind) && r.name && !/landing/i.test(r.name) && through(r).length)) {
+    const [x0, x1] = through(r).sort((a, b) => b[1] - b[0] - a[1] + a[0])[0];
     if (x1 - x0 > 30) lab(`${esc(r.name)} <small>${levelTick(r.z)} ft</small>`, (x0 + x1) / 2, r.z + (r.ceil || 10) / 2, 'lab sec room', [0.5, 0.5]);
   }
   for (const st of spec.streets) {
