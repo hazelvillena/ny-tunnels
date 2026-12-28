@@ -79,11 +79,12 @@ const FINISH = {
     fPlaque(g, 1.5 * PX, H - p - 7.4 * PX, 1.4 * PX);
     if (name) nameTablet(g, 5 * PX, H - p - 7.2 * PX, 7 * PX, 1.2 * PX, name, '#b5562c');
   },
-  // 2 3: the wall finish isn't published; plain tile and a neutral trim, marked estimated.
+  // 2 3: the wall finish isn't published; white tile with a near-black trim line and dark tablets, as the
+  // platform photo shows (marked estimated).
   'irt-1918': (g, W, H, p, name) => {
     tile(g, W, H);
-    band(g, W, H - p - 8.5 * PX, 0.6 * PX, '#8a857c');
-    if (name) nameTablet(g, 4.5 * PX, H - p - 7 * PX, 6 * PX, 1.2 * PX, name, '#8a857c');
+    band(g, W, H - p - 8.5 * PX, 0.6 * PX, '#2e2c2a');
+    if (name) nameTablet(g, 4.5 * PX, H - p - 7 * PX, 6 * PX, 1.2 * PX, name, '#2e2c2a');
   },
   // A C (1933): purple band two tiles high with black border, "FULTON" in tile below.
   'ind-1933': (g, W, H, p, name) => {
@@ -99,10 +100,12 @@ const FINISH = {
     for (let x = 0; x < W; x += 3 * PX) { g.fillStyle = '#1d1b1a'; g.fillRect(x, y, 3 * PX, 2 * PX); g.fillStyle = '#3d3a78'; g.fillRect(x + 2, y + 2, 3 * PX - 4, 2 * PX - 4); }
   },
   // 1 at WTC Cortlandt: white marble with embossed text, CHORUS by Ann Hamilton (2018).
-  'wtc-chorus': (g, W, H) => {
+  // The station name runs in white on a black band at eye level, over the embossed marble (MTA photo, 2018).
+  'wtc-chorus': (g, W, H, p, name) => {
     g.fillStyle = '#f2f1ed'; g.fillRect(0, 0, W, H);
     g.fillStyle = 'rgba(120,118,110,.22)';
     for (let y = 1.2 * PX, r = 0; y < H - PX; y += 0.42 * PX, r++) for (let x = (r % 3) * 6 + 4; x < W - 10; x += 9 + ((x * 7 + r * 13) % 11)) g.fillRect(x, y, 5 + ((x + r) % 7), 2);
+    if (name) { g.fillStyle = '#1b1b1b'; g.fillRect(2 * PX, H - p - 7.6 * PX, 11 * PX, 1.3 * PX); text(g, name, 7.5 * PX, H - p - 6.95 * PX, 0.8 * PX, '#f4f4f2', 600, 'Helvetica'); }
   },
   // A C at Chambers St: Concord Violet band bordered in black, "CHAMBERS" in white on black below (Wikipedia).
   'ind-chambers': (g, W, H, p, name) => {
@@ -121,7 +124,11 @@ const FINISH = {
     text(g, 'P', 3.2 * PX, H - p - 6.9 * PX + 1, 0.8 * PX, '#f3e3a6');
     if (name) nameTablet(g, 6 * PX, H - p - 7.4 * PX, 6 * PX, 1.2 * PX, name, '#2a4f86');
   },
-  'bmt-plain': (g, W, H, p, name) => { tile(g, W, H, '#ece8df', '#d2ccbf'); band(g, W, H - p - 8 * PX, 0.5 * PX, '#c9a227'); },
+  // R W at Cortlandt St: white tile and mosaic name tablets, cream letters on maroon in a gold frame (platform photo).
+  'bmt-plain': (g, W, H, p, name) => {
+    tile(g, W, H, '#f1eee6', '#d9d3c4');
+    if (name) { g.fillStyle = '#b8954a'; g.fillRect(4 * PX - 4, H - p - 9 * PX - 4, 7 * PX + 8, 1.8 * PX + 8); nameTablet(g, 4 * PX, H - p - 9 * PX, 7 * PX, 1.8 * PX, name.toUpperCase(), '#6e2f28', '#efe3c6'); }
+  },
   'fulton-center': (g, W, H) => {
     g.fillStyle = '#e8e7e2'; g.fillRect(0, 0, W, H);
     g.strokeStyle = '#c9c6bd'; g.lineWidth = 1.2;
