@@ -4,8 +4,16 @@
  "_note": "Stairs where OpenStreetMap maps them (pipeline/interior.py); halls as the station's article describes them, laid round those stairs. `along` names the stop whose frame a part is given in (ft: across, along its track).",
  "src": "wp-14-st-union-sq",
  "read": "Halls as the article describes them: one mezzanine 480 ft long over the N Q R W, a 20 ft corridor east to two overpasses over the 4 5 6 joined over its west side, a small mezzanine over the L, and the western one on its own",
+ "plan": {"src": "nyct-station-plans", "url": "https://catalog.archives.gov/medialz/electronic-records/rg-079/NPS_NY/05000671.pdf", "page": 18, "as_of": 2003,
+  "read": "The N Q R W mezzanine read off NYC Transit's station plan (1996, surveyed 2003), laid on the mapped stairs to about 8 ft"},
+ "flights": [
+  {"id": "P5", "kind": "stair", "along": "R20", "low": [-23, -118], "high": [-23, -139], "w": 6.0},
+  {"id": "P6", "kind": "stair", "along": "R20", "low": [21, -118], "high": [21, -139], "w": 6.0}
+ ],
  "floor": [
-  {"name": "Mezzanine", "along": "R20", "rect": [-33, -264, 30, 225], "why": "one mezzanine over the N Q R W, 480 ft long"},
+  {"name": "Mezzanine", "along": "R20", "rect": [-33, -264, 30, -108], "why": "one mezzanine over the N Q R W, 480 ft long; its south hall"},
+  {"along": "R20", "rect": [-33, -110, -3, 47], "why": "past the police district, which fills the east half here (station plan)"},
+  {"along": "R20", "rect": [-33, 45, 30, 225], "why": "its north hall"},
   {"along": "R20", "line": [[28, -250], [186, -285]], "w": 20, "why": "the 20 ft corridor to the 4 5 6"},
   {"along": "635", "rect": [2, -90, 24, 142], "why": "the corridor over the west side of the 4 5 6"},
   {"along": "635", "rect": [2, -92, 62, -66], "why": "south overpass"},
@@ -32,6 +40,8 @@
   {"id": "west", "along": "L03", "line": [[-20, 72], [-20, 210]], "stairs": 2}
  ],
  "machines": {
+  "EL219": {"along": "R20", "at": [-23, -190], "why": "where the station plan has it"},
+  "EL220": {"along": "R20", "at": [21, -190], "why": "where the station plan has it"},
   "EL217": {"at": [5128, 8850], "why": "at the northeast corner of 14 St and 4 Av, as its record says (the MTA's point for it is at another station)", "src": "mta-equipment"}
  }
 }

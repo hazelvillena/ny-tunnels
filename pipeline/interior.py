@@ -16,7 +16,7 @@ street stairs are `shared` (drawn once, by the station that is open); what lies 
 from here, drawn there.
 """
 import itertools, json, math, os, re, statistics, sys
-import bend, fare, library, rules, template
+import bend, fare, library, read, rules, template
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 W = template.STAIR_W        # ft: a stair whose width no source gives
@@ -129,6 +129,7 @@ class Complex:
             self.moving()
             self.z, self.hall_z, self.why = levels(self.cx, self.stops, self.flights, self.stations)
         self.platforms()
+        self.added()
         self.street_flights()
         self.street = []
         self.flights = [g for f in sorted(self.flights, key=lambda f: -math.dist(f["low"], f["high"]) if "low" in f else 0) for g in self.settle(f)]
@@ -171,6 +172,17 @@ class Complex:
             for r in lay["rooms"]:
                 if r["kind"] == "platform":
                     self.plats.append({"sid": sid, "room": r, "ring": Polygon(bend.outline(r["rect"], to_xy)), "taken": []})
+
+    def added(self):
+        """What a plan shows and the map leaves out: its stairs and elevators, given in a stop's own frame (`along`)."""
+        if self.drawn or not self.plan:
+            return
+        for f in self.plan.get("flights", []):
+            low, high = (self.frames[f["along"]][1](*f[k]) for k in ("low", "high"))
+            self.flights.append({"id": f["id"], "kind": f["kind"], "low": low, "high": high, "pts": [low, high], "down": f["along"], "up": "hall", "w": f["w"], "door": None, "src": ["plan2"]})
+        for m in self.plan.get("machines", {}).values():
+            if "along" in m:
+                m["at"] = self.frames[m["along"]][1](*m["at"])
 
     def street_flights(self):
         """An entrance no mapped stair reaches gets one down towards the nearest stair inside, an escalator where the MTA records one there."""
@@ -399,7 +411,7 @@ class Complex:
                 spots, want = [], to_uv(at or e["xy"])[1]
                 for p in (p for p in self.plats if p["sid"] == sid):  # beside a stair, where there is a hall over it
                     a, b, c, d = p["room"]["rect"]
-                    if at and self.drawn and a - 5 < to_uv(at)[0] < c + 5:  # where the plan has it, or as near as the stairs leave
+                    if at and a - 5 < to_uv(at)[0] < c + 5:  # where the plan has it, or as near as the stairs leave
                         for s in range(-40, 41, 2):
                             r = [(a + c) / 2 - SHAFT, want + s - SHAFT, (a + c) / 2 + SHAFT, want + s + SHAFT]
                             if not any(template.overlap(r, t) for t in p["taken"]):
@@ -549,6 +561,8 @@ def drafts(c, system):
         lay["src"].update(src)
         if x.plan and "read" in x.plan:
             lay["src"]["plan"] = {"id": x.plan["src"], "class": "derived", "note": x.plan["read"]}
+        if x.plan and "plan" in x.plan:
+            lay["src"]["plan2"] = read.source(x.plan["plan"])
         lay["entrances"]["rows"] = rows
         rooms = lay["rooms"]
         for h in x.halls:
