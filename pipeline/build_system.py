@@ -294,3 +294,7 @@ json.dump({
 print("routes", len(out_routes), "lines", sum(len(r["lines"]) for r in out_routes),
       "pts", sum(len(l) for r in out_routes for l in r["lines"]), "stations", len(stations),
       "bytes", os.path.getsize(OUT))
+
+if os.path.exists(tracks := os.path.join(RAW, "osm_tracks.json")):  # tunnels, viaducts and portals, where the tracks are mapped
+    import open_air
+    open_air.main(tracks, OUT)

@@ -34,7 +34,7 @@ const work = async () => {
         const q = fx.root.localToWorld(t.clone().set(u, z, -v)); [q.dot(right), q.dot(up)].forEach((x, i) => { lo[i] = Math.min(lo[i], x); hi[i] = Math.max(hi[i], x); });
       }
       fx.root.traverse(o => { const q = o.userData.part; if (q && (q.id === 'street' || q.id === 'lid') && q.group) q.group.visible = false; if (o.isCSS2DObject) o.visible = false; });
-      for (const x of fx.parts.trains) Object.assign(x.train, { phase: 'dwell', low: x.train.stop, timer: 1e9 });
+      for (const x of fx.parts.trains) x.train.wear(x.train.routes[0]), Object.assign(x.train, { phase: 'dwell', low: x.train.stop, timer: 1e9 });
       const c = t.addScaledVector(right, (lo[0] + hi[0]) / 2 - t.dot(right)).addScaledVector(up, (lo[1] + hi[1]) / 2 - t.dot(up));
       const wide = Math.max(FT, (hi[0] - lo[0]) * WIDE, (hi[1] - lo[1]) * WIDE * innerWidth / innerHeight);
       fx.setLevel(null); rig.view(c, d, wide * innerHeight / innerWidth, false);

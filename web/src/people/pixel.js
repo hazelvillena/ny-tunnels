@@ -36,7 +36,19 @@ const STRIDE = {
   w3: { near: [2, -2, 4], far: [1, 0, 0], arm: 0, bob: 0 },
 };
 
+// a rat and its slice: a foot of rat, tail and all
+function rat(facing, frame) {
+  const g = new Doll(), y = GROUND, up = frame === 'w1' || frame === 'w3' ? 1 : 0, x = CX;
+  g.part().line([x - 13, y - 1 - up * 2], [x - 6, y - 1], 'tail');
+  g.part().oval(x - 3, y - 3 - up, 4, 2, 'rat').oval(x + 2, y - 3 - up, 1.6, 1.4, 'rat'); g.px(x + 1, y - 5 - up, 'tail');
+  if (facing !== 'ne') g.px(x + 3, y - 4 - up, 'eye');
+  for (const a of up ? [-5, 1] : [-6, 0]) g.px(x + a, y, 'tail');
+  g.part().rows(y - 6 - up, [[4, 11], [4, 11], [5, 10], [5, 9], [6, 8], [6, 7]].map(([a, b]) => [x + a, x + b]), 'cheese').rect(x + 4, y - 6 - up, x + 11, y - 6 - up, 'wood'); g.px(x + 6, y - 4 - up, 'melon'); g.px(x + 9, y - 4 - up, 'melon');
+  return g;
+}
+
 function body(c, facing, frame) {
+  if (c.animal) return rat(facing, frame);
   const g = new Doll(), back = facing === 'ne', S = c.seated ? STRIDE.idle : STRIDE[frame];
   const kid = c.h < 4.7, k = (Math.round(c.h * PX_PER_FT) - 11) / 45; // everything under the head scales with height
   const seat = c.seated ? 15 : 0, foot = GROUND, top = foot - Math.round(c.h * PX_PER_FT) + 1 + S.bob + seat;
@@ -95,7 +107,9 @@ function body(c, facing, frame) {
     if (wear === 'jersey') { g.line([mid, sh], [mid, hem], 'accent'); g.rect(L, hem, R, hem, 'accent'); }
     if (wear === 'stripes') for (let y = sh + 3; y < hem; y += 3) g.rect(L + 1, y, R - 1, y, 'accent');
   } else if (wear === 'stripes') for (let y = sh + 3; y < hem; y += 3) g.rect(L + 1, y, R - 1, y, 'accent');
+  if (wear === 'crewneck') { g.rect(L + 1, hip - 1, R - 1, hip, 'topF'); if (!back) { g.rect(mid - 4, sh + 5, mid - 3, sh + 10, 'paper').rect(mid, sh + 5, mid + 1, sh + 10, 'paper').rect(mid - 4, sh + 10, mid + 1, sh + 11, 'paper'); } } // a college's letter
   if (c.over === 'apron') g.part().rect(back ? CX - 1 : L + 2, sh + 6, back ? CX : R, hip + 7, 'accent');
+  if (c.over === 'gilet') { g.part().rows(sh, torso.slice(0, hip - sh), 'accent'); if (!back) { g.rect(mid - 1, sh, mid + 1, sh + 2, 'top').rect(mid, sh + 3, mid, sh + 5, 'top'); g.line([mid, sh + 6], [mid, hip - 1], 'accentF'); g.rect(mid + 2, sh + 5, mid + 3, sh + 5, 'reflect'); } }
   if (c.over === 'overalls') { g.part().rect(L + 1, sh + 7, R - 1, hip, 'pants'); g.line([L + 2, sh], [L + 2, sh + 7], 'pants'); g.line([R - 2, sh], [R - 2, sh + 7], 'pants'); g.px(R - 2, sh + 7, 'cuff'); }
   if (c.over === 'vest') { g.part().rows(sh, torso.slice(0, 16), 'vest'); g.rect(L, sh + 6, R, sh + 7, 'reflect').rect(L, sh + 12, R, sh + 13, 'reflect'); g.line([L + 2, sh], [L + 2, sh + 5], 'reflect'); g.line([R - 2, sh], [R - 2, sh + 5], 'reflect'); if (!back) g.line([mid, sh + 1], [mid, sh + 15], 'topF'); }
   if (!long && !c.over && wear !== 'hoodie' && c.legs !== 'skirt') g.rect(L + 1, hip, R - 1, hip, 'belt');
@@ -120,6 +134,7 @@ function arm(g, c, { shoulder, hip, sh, k }, far, S, has) {
   const swing = (far ? -1 : 1) * S.arm * 0.8, pose = far ? c.farArm : c.arm;
   let el = [x + swing * 0.4, y + up], ha = [x + swing + (far ? 0 : 1), y + up + Math.round(8 * k)];
   if (pose === 'phone' || pose === 'read') { el = [x + 1, y + up]; ha = [x + 6, y + up - 4]; }
+  if (pose === 'film') { el = [x + 4, y + up - 5]; ha = [x + 9, y - 2]; }
   if (pose === 'push') { el = [x - 1, y + up]; ha = [x + 7, y + up + 3]; }
   if (pose === 'strap') { el = [x + 2, y + up - 1]; ha = [x - 2, y + 4]; }
   if (pose === 'still') { el = [x, y + up]; ha = [x + 1, y + up + Math.round(8 * k)]; }
@@ -167,6 +182,7 @@ function head(g, c, { neck, top }, kid, back) {
   if (hat === 'turban') { g.part().rows(y - 4, [[-2, 2], [-5, 4], [-6, 5], [-6, 6], [-7, 6], [-7, 6], [-6, 6]].map(([a, b]) => [x + a, x + b]), 'hat'); for (const d of [0, 2, 4]) g.line([x - 6, y - 1 + d], [x + 1, y - 4 + d], 'hatF'); }
   if (hat === 'brim') { g.part().rows(y - 4, [[-3, 3], [-4, 4], [-5, 4], [-5, 4], [-5, 5], [-5, 5]].map(([a, b]) => [x + a, x + b]), 'hat').rect(x - 5, y + 1, x + 5, y + 1, 'accent'); g.part().rect(x - 8, y + 2, x + 8, y + 2, 'hat'); }
   if (hat === 'churchhat') { g.part().rect(x - 5, y - 3, x + 4, y + 1, 'hat').rect(x - 5, y, x + 4, y + 1, 'accent').rows(y + 2, [[-9, 8], [-8, 9]].map(([a, b]) => [x + a, x + b]), 'hat'); g.part().oval(x - 5, y - 2, 2.2, 2.2, 'accent'); }
+  if (hat === 'bucket') { g.part().rows(y - 3, [[-4, 3], [-5, 4], [-5, 4], [-5, 5], [-5, 5]].map(([a, b]) => [x + a, x + b]), 'hat'); g.part().rows(y + 2, [[-7, 7], [-8, 8]].map(([a, b]) => [x + a, x + b]), 'hat'); }
   if (hat === 'beret') g.part().rows(y - 3, [[-3, 0], [-7, 4], [-8, 5], [-8, 5], [-6, 5]].map(([a, b]) => [x + a, x + b]), 'hat');
   if (hat === 'peaked') { crown('hat'); g.rect(x - 7, y - 2, x + 6, y - 1, 'hat').rect(x - 5, y + 1, x + 5, y + 1, 'hatF'); if (!back) g.part().rect(x + 1, y + 3, x + 8, y + 3, 'eye'); }
   if (cover) {
@@ -194,6 +210,15 @@ function props(g, c, { R, sh, hip, foot, back, L }, S, has) {
   const [hx, hy] = g.hand, [fx, fy] = g.handF, roll = Math.round(S.arm / 4);
   const strap = (x, y) => g.line([x, hy + 2], [x, y], 'bagF');
   if (has('phone') && !back) { g.part().rect(hx + 1, hy - 3, hx + 3, hy + 2, 'eye'); g.px(hx + 1, hy - 2, 'screen'); g.px(hx + 1, hy - 1, 'screen'); g.px(hx + 1, hy, 'screen'); }
+  if (has('ringlight') && !back) { g.part().ring(hx + 3, hy - 4, 5, 'reflect').ring(hx + 3, hy - 4, 4, 'reflect'); g.part().rect(hx + 2, hy - 7, hx + 4, hy - 1, 'eye'); } // the phone it films with, in its light
+  if (has('radio')) { g.part().rect(hx - 6, hy + 4, hx + 8, hy + 12, 'eye').rect(hx - 5, hy + 1, hx + 7, hy + 1, 'metal').line([hx - 5, hy + 1], [hx - 5, hy + 4], 'metal').line([hx + 7, hy + 1], [hx + 7, hy + 4], 'metal'); g.rect(hx - 1, hy + 6, hx + 3, hy + 7, 'accent'); for (const a of [-3, 5]) g.oval(hx + a, hy + 9, 1.5, 1.5, 'metal'); }
+  if (has('fruitcart')) { // cut fruit in cups under a striped umbrella
+    const x = R + 4, y = hip - 5, w = 17; g.part().line([x + 8, 11], [x + 8, y], 'metal'); g.part();
+    for (let i = 0; i < 6; i++) { const h = Math.round(Math.sqrt(1 - ((i - 2.5) / 3.4) ** 2) * 9); g.rect(x - 2 + i * 3.5, 15 - h, x + 1 + i * 3.5, 14, i % 2 ? 'paper' : 'accent'); }
+    g.part().rect(x, y + 6, x + w, y + 19, 'bag').rect(x, y + 11, x + w, y + 12, 'accent'); g.part().rect(x - 1, y + 5, x + w + 1, y + 6, 'metal');
+    ['mango', 'melon', 'paper', 'leaf', 'mango'].forEach((f, i) => g.part().rect(x + 1 + i * 3.4, y + (i % 2), x + 3 + i * 3.4, y + 4, f).px(x + 2 + i * 3.4, y + 4, 'white'));
+    for (const a of [3, w - 3]) g.part().ring(x + a, foot - 3, 3, 'eye').px(x + a, foot - 3, 'metal'); g.line([hx, hy + 1], [x, y + 7], 'metal');
+  }
   if (has('book') && !back) g.part().rect(hx - 1, hy - 4, hx + 5, hy + 1, 'accent').rect(hx + 2, hy - 5, hx + 2, hy, 'paper').rect(hx, hy - 5, hx + 4, hy - 5, 'paper');
   if (has('coffee') && !back) g.part().rect(hx, hy - 3, hx + 3, hy + 2, 'paper').rect(hx, hy - 3, hx + 3, hy - 3, 'eye').rect(hx, hy - 1, hx + 3, hy, 'accent');
   if (has('tote')) { strap(hx - 2, hy + 6); strap(hx + 3, hy + 6); g.part().rect(hx - 4, hy + 5, hx + 5, hy + 15, 'bag'); g.rect(hx - 1, hy + 9, hx + 2, hy + 10, 'accent'); }
@@ -222,7 +247,7 @@ const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
 const lum = ([r, g, b]) => 0.3 * r + 0.59 * g + 0.11 * b;
 const dark = rgb => mix(rgb, hex(NAVY), 0.34), light = rgb => mix(rgb, [255, 250, 236], 0.24);
-const FIXED = { eye: '#20202a', reflect: '#e9ece6', glass: '#4a4450', metal: '#b9bfc6', paper: '#f1ead9', leaf: '#5d8a4c', flower: '#e8a33a', wood: '#7a5233', dog: '#d9a565', screen: '#9fd0e6', belt: '#3a3440', vest: '#f1641f', cuff: '#e4dcc8' };
+const FIXED = { eye: '#20202a', reflect: '#e9ece6', glass: '#4a4450', metal: '#b9bfc6', paper: '#f1ead9', leaf: '#5d8a4c', flower: '#e8a33a', wood: '#7a5233', dog: '#d9a565', mango: '#f0a02c', melon: '#e0524c', cheese: '#f2c14e', rat: '#8d8780', tail: '#d3a09a', screen: '#9fd0e6', belt: '#3a3440', vest: '#f1641f', cuff: '#e4dcc8' };
 function palette(c) {
   const col = c.color, out = {};
   const base = { ...FIXED, skin: c.skin, hair: c.hairColor, top: col.top, sleeve: c.over === 'vest' && c.sleeves !== 'short' ? col.top : col.sleeve || col.top, pants: col.pants, shoe: col.shoe || '#2b2830', sole: col.sole || '#d8d2c6',

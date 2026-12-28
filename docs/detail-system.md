@@ -8,7 +8,7 @@ How a station is drawn up close. Plan and audit: `docs/plans/2026-12-06-detail-s
 2. Everything registers to its grid (15 ft column bay, 7 in / 11 in steps, 3 × 6 in tile).
 3. Nothing smaller than 1.5 px; hide it instead (`userData.lod`, px per ft). Parts dissolve over the last 30% of their range in an ordered dither (`render/dither.js`), so nothing pops; outlines join only once a part is solid.
 4. One weight per line role; outlines come from the screen-space pass, not from meshes, found on a finer grid than the screen and smoothed (`render/outline.js`): no line may climb in steps.
-5. Route colour only where the MTA puts it (bullets, signs, the R211 stripe).
+5. Route colour only where the MTA puts it (bullets, signs, the R211's blue door block).
 6. Opaque is opaque: a part is filled or a ghost of lines.
 7. Every detail has a source or is marked estimated or artistic.
 8. Text is never blurry (finish tiles at 32 px per ft, signs at 48).
@@ -38,6 +38,8 @@ How a station is drawn up close. Plan and audit: `docs/plans/2026-12-06-detail-s
 ## Trains
 
 Close up (2.4 px per ft and more), the real car with its route lit in the side and end signs. Further out, a map symbol in the route colour. A car hides once it is past the end of its station.
+
+Each class is drawn from `library/cars.json` (front, doors, windows, side line), checked against the photo it links. Every car wears its line's bullet by the doors, so a train can be read from anywhere: on the real R62, R62A, R68, R68A and R211 the sign is a coloured bullet too; the R142, R142A, R143, R160, R179 and R188 light their line in one colour, and the R46 shows it on a one-colour screen.
 
 ## Checks
 

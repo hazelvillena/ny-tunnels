@@ -23,7 +23,7 @@ const click = sel => `document.querySelector('${sel}').click()`;
 const close = id => `(() => { const fx = __nyt.fx, r = fx.nav.byId.get('${id}'), t = fx.overview.target.clone();
   t.set((r.rect[0] + r.rect[2]) / 2, r.z + 3, -(r.rect[1] + r.rect[3]) / 2); fx.root.localToWorld(t);
   fx.setCut(r.z + 11); fx.setView('axon', { target: t, span: 70 }); })()`;
-const BERTH = `for (const p of __nyt.fx.parts.trains) Object.assign(p.train, { phase: 'dwell', low: p.train.stop, timer: 1e9 })`;
+const BERTH = `for (const p of __nyt.fx.parts.trains) p.train.wear(p.train.routes[0]), Object.assign(p.train, { phase: 'dwell', low: p.train.stop, timer: 1e9 })`;
 
 function stationViews(cx, spec) {
   const plats = Object.keys(spec.lines).map(l => spec.rooms.filter(r => r.kind === 'platform' && r.line === l)

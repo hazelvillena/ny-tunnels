@@ -28,6 +28,12 @@ The map (`#map`) shows borough names, full-colour lines and every station: a whi
 
 Long moves fly like a map (van Wijk and Nuij's zoom-pan path, as in d3.interpolateZoom): out a little, across, then in, so you never lose your place. The land veil fades as you sink toward the complex.
 
+## Ride
+
+Pick a line and follow one of its trains, in real time, over the line's depth profile. `live/where.js` places every train the MTA reports: at the stop it was last seen at, or between two stops by its due times, so a place between stops is an estimate. Arrows, a train's bullet on the map or its disc on the profile change trains. The profile draws tunnels as a bore, viaducts on legs. A line at the top always says where the trains come from: live, with the feed's age, or, on yellow, **not live** (feed out of reach, or no trains listed for the line), when one simulated train runs instead and gets Pause and Speed. The W and Z, which the schedule file can leave out, run on the tracks of the lines they share.
+
+Riders wait, board and step off by chance (`station/riders.js`): some trains take a crowd, some nobody, and whoever comes back down the stairs is someone else.
+
 ## Four drawings
 
 | Drawing | Shows | Use |

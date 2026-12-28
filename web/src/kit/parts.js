@@ -5,7 +5,8 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { shaded, solid, fine, solidMat, boxGeo, extrude, bar, SEAT } from './geom.js';
 import { stairPlan, treadAt } from '../station/stairs.js';
 import { handrail, railLines } from './handrails.js';
-import { P } from '../ink.js';
+import { P, canvasTex } from '../ink.js';
+import { DARK_TEXT } from '../theme.js';
 
 export const K = {
   castIron: '#4f5d57', steel: '#5d6670', railSteel: '#8f969c', railHead: '#c9ced2', tie: '#5b4636', invert: '#77716a',
@@ -235,71 +236,118 @@ export function invert(t, floor) {
 }
 
 // ---------- subway cars ----------
-// Body from its class: length, width and height (Wikipedia rolling stock; R211 spec sheet), floor 3.76 ft over the
-// rail (level boarding), door pairs evenly spaced, two trucks, roof air units seated on the roof. Liveries are the
-// real ones: plain stainless with a black window band, except the R211's blue stripe with gold (MTA).
+// Body from its class (library/cars.json): published length, width and height, floor at the platform's, door pairs evenly
+// spaced with one window between, two trucks, roof air units lying flush. What tells the classes apart is read off a photo
+// of each: its front, the lines pressed in its side, and the kind of route sign.
 export const LIVERY = {
-  steel: '#dde3e8', rib: '#c3cad3', band: '#2c3036', door: '#ced5dc', truck: '#2a2b2e', wheel: '#5d626c', roof: '#c6cdd4', cab: '#2c3036', lit: '#f7e3ae', rider: '#4b4f75', lamp: '#fff6d8', tail: '#d8392c',
-  R211: { stripe: '#2a5aa8', trim: '#d7a52a' },
+  steel: '#dde3e8', rib: '#c3cad3', band: '#2c3036', door: '#ced5dc', truck: '#2a2b2e', wheel: '#5d626c', roof: '#c6cdd4', lit: '#f7e3ae', rider: '#4b4f75', lamp: '#fff6d8', tail: '#d8392c',
+  sign: '#141414', print: '#f4f4f2', amber: '#f2b233', inside: '#d9b98a', pole: '#8f969c', blue: '#2a4fa3', gold: '#d7a52a', maroon: '#8e2136', mask: '#1f2226', white: '#eef0f2',
 };
-// the shape of a car's shell, in feet off the rail: sill, window band and door head (visual; the size is the class's)
-const SHELL = { sill: 3.0, ribs: [4.3, 4.8, 5.3, 5.8], win: [6.7, 9.3], head: 10.1, sign: [9.5, 10.3] };
-export function cars({ n, len, w, h, doors, doorW = 50 / 12, id, route = '#808183' }, t) {
-  const gap = 1.5, liv = LIVERY[id?.slice(0, 4)] || null, out = []; let p = [];
+const SHELL = { sill: 3.0, win: [6.7, 9.3], head: 10.1, pane: 4.6 }; // ft over the rail; the widest a window is drawn
+const LETTERS = { roll: LIVERY.print, colour: LIVERY.print, led: LIVERY.amber, lcd: LIVERY.amber }; // the destination beside the bullet
+// The line's bullet, once a side on every car and at both ends of the train, big enough to read (r, ft: about half as big
+// again as the real sign). The owner asked for the coloured circle on every class; the real ones show it only where `sign`
+// is roll or colour (docs/detail-system.md, Trains).
+const BULLET = { side: 0.8, front: 0.72, top: 0.55, roof: 3.6 }; // roof: on the map symbol a train is from far off
+const bullets = new Map();
+export function bulletTex(label, color, rim = false) {
+  const key = `${label}|${color}|${rim}`;
+  if (!bullets.has(key)) bullets.set(key, canvasTex(128, 128, (g, w) => {
+    g.fillStyle = rim ? LIVERY.print : color; g.fillRect(0, 0, w, w); // the disc's own edge is the mesh's
+    if (rim) { g.fillStyle = color; g.beginPath(); g.arc(w / 2, w / 2, w * 0.43, 0, 7); g.fill(); }
+    g.fillStyle = DARK_TEXT.has(label) ? '#141414' : '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = `700 ${w * (label.length > 1 ? 0.42 : 0.78) * (rim ? 0.86 : 1)}px Helvetica, Arial, sans-serif`; g.fillText(label, w / 2, w * 0.54);
+  }));
+  return bullets.get(key);
+}
+// flat things printed on a car: seen, but too thin to take the pen
+const print = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.userData.fine = m.userData.flat = true; return m; };
+
+export function cars({ n, len, w, h, doors, doorW = 50 / 24, look = {}, gangway = false, route = '#808183', label = '' }, t) {
+  const gap = 1.5, { front = 'silver', sign = 'led', ribs = [] } = look, out = []; let p = [], discs = [];
   const at = (s, c) => t.axis === 'v' ? [t.at + c, s] : [s, t.at + c];
   const box = (s0, s1, c0, c1, z0, z1, col) => { const [u0, v0] = at(s0, c0), [u1, v1] = at(s1, c1); p.push([boxGeo(Math.min(u0, u1), Math.max(u0, u1), Math.min(v0, v1), Math.max(v0, v1), t.rail + z0, t.rail + z1), col]); };
   // a disc on a side (axle across the car) or on an end (axle along it)
   const disc = (s, c, z, r, d, col, end = false) => { const [u, v] = at(s, c), g = new THREE.CylinderGeometry(r, r, d, 14); (end === (t.axis === 'v')) ? g.rotateX(Math.PI / 2) : g.rotateZ(Math.PI / 2); g.translate(u, t.rail + z, -v); p.push([g, col]); };
+  // a flat shape on a side (`side` -1 | 1) or an end (`f` -1 | 1), the right way round for whoever looks at it
+  const flatOn = (g, s, c, z, way, end) => { const [u, v] = at(s, c); g.rotateY((t.axis === 'v') !== end ? way * Math.PI / 2 : way > 0 ? Math.PI : 0); g.translate(u, t.rail + z, -v); return g; };
+  // which way along the track is to the right of someone looking at a side, and which way across it for someone facing an end
+  const right = side => (t.axis === 'v' ? side : -side), rightEnd = f => (t.axis === 'v' ? -f : f);
   const k = w / 10, sec = [[-4.8, SHELL.sill], [4.8, SHELL.sill], [5, SHELL.sill + 0.4], [5, h - 1.7], [4.75, h - 0.9], [4.1, h - 0.3], [3.2, h], [-3.2, h], [-4.1, h - 0.3], [-4.75, h - 0.9], [-5, h - 1.7], [-5, SHELL.sill + 0.4]].map(([x, y]) => [x * k, y]);
   const L = n * (len + gap) - gap, dw = doorW, rnd = i => ((Math.imul(i + 1, 2654435761) >>> 8) % 1000) / 1000;
-  // one end of a car: a cab at the train's two ends, else a storm door between cars. `f` is which way it faces
+
+  // one end of a car: a cab at the train's two ends, else a storm door between cars, or an open gangway. `f`: which way it faces
   const face = (s, f, cab) => {
     const e = (d0, d1, ...r) => box(f > 0 ? s + d0 : s - d1, f > 0 ? s + d1 : s - d0, ...r);
-    if (!cab) { e(0, 0.06, -1.3, 1.3, 3.7, 9.9, LIVERY.door); e(0.06, 0.1, -0.8, 0.8, 6.9, 9.0, LIVERY.lit); return; }
-    e(0, 0.1, -w * 0.45, w * 0.45, 3.5, h - 1.2, LIVERY.cab);                                  // black mask
-    e(0.1, 0.16, -w * 0.41, -1.5, 6.6, 9.3, LIVERY.lit); e(0.1, 0.16, 1.5, w * 0.41, 6.6, 9.3, LIVERY.lit); // windshields
-    e(0.1, 0.18, -1.3, 1.3, 3.7, 9.6, LIVERY.door); e(0.18, 0.22, -0.8, 0.8, 6.9, 9.0, LIVERY.lit);
-    e(0.1, 0.2, 1.4, w * 0.42, 9.6, 10.7, '#141414'); disc(s + f * 0.22, w * 0.42 - 0.75, 10.15, 0.45, 0.1, route, true); // route sign
-    const lead = f === t.dir; for (const c of [-w * 0.36, -w * 0.24, w * 0.24, w * 0.36]) disc(s + f * 0.16, c, 4.4, 0.24, 0.14, lead ? LIVERY.lamp : LIVERY.tail, true);
+    if (!cab) { if (gangway) e(0, gap / 2, -w * 0.36, w * 0.36, 3.5, 10.4, LIVERY.mask); else { e(0, 0.06, -1.3, 1.3, 3.7, 9.9, LIVERY.door); e(0.06, 0.1, -0.8, 0.8, 6.9, 9.0, LIVERY.lit); } return; }
+    const R = rightEnd(f), lead = f === t.dir, lamp = lead ? LIVERY.lamp : LIVERY.tail, across = (d0, d1, a, b, z0, z1, col) => e(d0, d1, Math.min(a * R, b * R), Math.max(a * R, b * R), z0, z1, col); // a, b: ft to the right as you face it
+    const pair = (d0, d1, a, b, z0, z1, col) => { across(d0, d1, a, b, z0, z1, col); across(d0, d1, -b, -a, z0, z1, col); };
+    const light = (c, z, r = 0.27, col = lamp) => { for (const x of [-c, c]) disc(s + f * 0.2, x, z, r, 0.14, col, true); };
+    // the shell's own outline above `z0`, as a plate over the end
+    const plate = (z0, col) => { const m = 0.96, top = sec.slice(3, 11).map(([x, y]) => [x * m, y - 0.12]), W = 5 * k * m, [u, v] = at(f > 0 ? s : s - 0.1, 0); p.push([extrude([[-W, z0], [W, z0], ...top], 0.1, t.axis, u, v, t.rail), col]); };
+    const bullet = (c, z, r, d) => discs.push(flatOn(new THREE.CircleGeometry(r, 24), s + f * d, c * R, z, f, true));
+    const edge = w * (front === 'blue' ? 0.37 : 0.42), win = [6.6, 9.5], bonnet = { silver: LIVERY.roof, red: LIVERY.mask, black: LIVERY.mask, blue: LIVERY.white }[front];
+    plate(front === 'red' ? 6.2 : front === 'silver' ? 3.4 : 4.4, bonnet);
+    if (front === 'red') { pair(0, 0.1, w * 0.2, w * 0.45, 3.5, 6.2, LIVERY.maroon); light(w * 0.33, 5.5, 0.24, LIVERY.roof); light(w * 0.33, 4.7); }
+    if (front === 'black') { light(w * 0.24, 5.2); light(w * 0.36, 5.4, 0.24, LIVERY.roof); }
+    if (front === 'silver') { light(w * 0.28, 5.8, 0.24, lead ? LIVERY.band : LIVERY.tail); light(w * 0.28, 4.9, 0.27, lead ? LIVERY.lamp : LIVERY.band); }
+    if (front === 'blue') { across(0.1, 0.13, -w * 0.4, w * 0.4, 5.6, 10.6, LIVERY.blue); across(0.1, 0.13, -w * 0.27, w * 0.27, 3.6, 5.6, LIVERY.blue); pair(0.13, 0.17, w * 0.17, w * 0.385, 6.1, 10.2, LIVERY.mask); for (let i = 0; i < 3; i++) pair(0.13, 0.2, w * (0.285 + 0.035 * i), w * (0.315 + 0.035 * i), 4.5 + 0.4 * i, 4.85 + 0.4 * i, lamp); }
+    // the door in the middle, the driver's window to the left, and to the right the bullet, a passenger's window or a blank panel
+    across(0.1, 0.18, -1.3, 1.3, 3.6, 9.8, front === 'blue' ? LIVERY.blue : LIVERY.door); across(0.18, 0.22, -0.8, 0.8, 6.9, 9.0, LIVERY.lit);
+    across(0.13, 0.19, -edge, -1.6, ...win, LIVERY.band); across(0.19, 0.22, -edge + 0.2, -1.8, win[0] + 0.2, win[1] - 0.2, LIVERY.lit);
+    if (front === 'red') { across(0.13, 0.19, 1.6, edge, ...win, LIVERY.band); across(0.19, 0.22, 1.8, edge - 0.2, win[0] + 0.2, win[1] - 0.2, LIVERY.lit); }
+    if (front === 'silver') across(0.13, 0.19, 1.6, edge, ...win, LIVERY.sign);
+    if (front === 'silver' || front === 'blue') bullet((1.6 + edge) / 2, 8.1, Math.min(front === 'blue' ? BULLET.side : BULLET.front, (edge - 1.7) / 2), 0.23);
+    else { across(0.1, 0.16, -0.8, 0.8, h - 1.75, h - 0.45, LIVERY.sign); bullet(0, h - 1.1, BULLET.top, 0.2); }
+    if (front === 'blue') across(0.18, 0.21, -1.2, 1.2, 9.9, 10.5, LIVERY.sign);
     e(0, 0.7, -w * 0.42, w * 0.42, 2.7, 3.3, LIVERY.truck); e(0.7, 1.6, -0.5, 0.5, 1.8, 2.7, LIVERY.truck); // anticlimber, coupler
   };
+
   for (let i = 0; i < n; i++) {
-    const a = i * (len + gap), b = a + len; p = [];
+    const a = i * (len + gap), b = a + len; p = []; discs = [];
     const [u, v] = at(a, 0); p.push([extrude(sec, len, t.axis, u, v, t.rail), LIVERY.steel]);
     // trucks with their wheels, and the boxes slung between them
     for (const c of [a + 8.75, b - 8.75]) { box(c - 4, c + 4, -3.4, 3.4, 1.5, 2.6, LIVERY.truck); for (const e of [-3.4, 3.4]) for (const q of [-3, 3]) disc(c + q, e, 1.4, 1.35, 0.5, LIVERY.wheel); }
     for (const [q0, q1, d] of [[0.27, 0.42, 1.4], [0.45, 0.58, 1.9], [0.61, 0.73, 1.6]]) box(a + len * q0, a + len * q1, -3.7, 3.7, 3 - d, 3.0, LIVERY.truck);
-    // roof: two air units with their fans
-    for (const c of [a + len * 0.22, b - len * 0.22]) { box(c - 4, c + 4, -w * 0.26, w * 0.26, h - 0.05, h + 0.6, LIVERY.roof); for (const q of [-2, 2]) { const [fu, fv] = at(c + q, 0), g = new THREE.CylinderGeometry(1.3, 1.3, 0.12, 16); g.translate(fu, t.rail + h + 0.66, -fv); p.push([g, '#7f858f']); } }
+    // roof: two air units with their fans, level with the roof: the published height is over everything
+    for (const c of [a + len * 0.22, b - len * 0.22]) { box(c - 4, c + 4, -w * 0.26, w * 0.26, h - 0.05, h + 0.1, LIVERY.roof); for (const q of [-2, 2]) { const [fu, fv] = at(c + q, 0), g = new THREE.CylinderGeometry(1.3, 1.3, 0.08, 16); g.translate(fu, t.rail + h + 0.12, -fv); p.push([g, '#7f858f']); } }
+    const door = Array.from({ length: doors }, (_, d) => a + len * (d + 0.5) / doors), open = {};
     for (const side of [-1, 1]) {
-      const c0 = side * w / 2, on = (s0, s1, d0, d1, z0, z1, col) => box(s0, s1, c0 + side * d0, c0 + side * d1, z0, z1, col);
+      const c0 = side * w / 2, r = right(side), on = (s0, s1, d0, d1, z0, z1, col) => box(s0, s1, c0 + side * d0, c0 + side * d1, z0, z1, col);
       // printed on the side: one face looking out, so colour with no edge of its own
-      const out = (g, s, z, d, col) => { const [u, v] = at(s, c0 + side * d); g.rotateY(t.axis === 'v' ? side * Math.PI / 2 : side > 0 ? Math.PI : 0); g.translate(u, t.rail + z, -v); p.push([g, col]); };
-      const ink = (s0, s1, d, z0, z1, col) => out(new THREE.PlaneGeometry(s1 - s0, z1 - z0), (s0 + s1) / 2, (z0 + z1) / 2, d, col), dot = (s, d, z, r, col) => out(new THREE.CircleGeometry(r, 14), s, z, d, col);
-      for (const z of SHELL.ribs) ink(a + 0.4, b - 0.4, 0.02, z, z + 0.14, LIVERY.rib); // fluted steel under the windows
-      if (liv) { ink(a + 0.4, b - 0.4, 0.04, 5.4, 6.0, liv.stripe); ink(a + 0.4, b - 0.4, 0.04, 6.0, 6.18, liv.trim); }
-      // between doors: lit windows in dark frames, riders behind some of them
-      const edges = [a + 1.2, ...Array.from({ length: doors }, (_, d) => a + len * (d + 0.5) / doors).flatMap(x => [x - dw - 0.5, x + dw + 0.5]), b - 1.2];
+      const flat = (g, s, z, d) => flatOn(g, s, c0 + side * d, z, side, false), rect = (s0, s1, d, z0, z1) => flat(new THREE.PlaneGeometry(Math.abs(s1 - s0), z1 - z0), (s0 + s1) / 2, (z0 + z1) / 2, d);
+      const ink = (s0, s1, d, z0, z1, col) => p.push([rect(s0, s1, d, z0, z1), col]), dot = (s, d, z, q, col) => p.push([flat(new THREE.CircleGeometry(q, 14), s, z, d), col]);
+      for (const z of ribs) ink(a + 0.4, b - 0.4, 0.02, z, z + 0.14, LIVERY.rib);
+      // the R211's blue block round the first door from the cab, behind a gold line
+      if (front === 'blue') for (const [x, f, cab] of [[door[0], -1, i === 0], [door.at(-1), 1, i === n - 1]]) if (cab) { const z = [SHELL.sill + 0.4, h - 1.7], g = x + f * (dw + 0.35), q = x - f * (dw + 1.1); ink(q, g, 0.025, ...z, LIVERY.blue); ink(g, g + f * 0.25, 0.03, ...z, LIVERY.gold); }
+      // one lit window between doors, a narrow one at each end, riders behind some; the middle one carries the route sign
+      const edges = [a + 0.9, ...door.flatMap(x => [x - dw - 0.5, x + dw + 0.5]), b - 0.9], signed = 2 * Math.floor(doors / 2);
       for (let q = 0; q < edges.length; q += 2) {
-        const s0 = edges[q], s1 = edges[q + 1], m = Math.max(1, Math.round((s1 - s0) / 4.6)), wd = (s1 - s0) / m; if (s1 - s0 < 1.6) continue;
-        for (let j = 0; j < m; j++) {
-          const x0 = s0 + j * wd + 0.15, x1 = s0 + (j + 1) * wd - 0.15, [z0, z1] = SHELL.win;
-          ink(x0, x1, 0.03, z0, z1, LIVERY.band); ink(x0 + 0.18, x1 - 0.18, 0.06, z0 + 0.18, z1 - 0.18, LIVERY.lit);
-          const seed = i * 97 + q * 13 + j * 5 + (side > 0 ? 3 : 0);
-          if (rnd(seed) < 0.55) { const x = x0 + 0.9 + rnd(seed + 41) * Math.max(0, x1 - x0 - 1.8); ink(x - 0.55, x + 0.55, 0.09, z0 + 0.18, z0 + 0.95, LIVERY.rider); dot(x, 0.09, z0 + 1.3, 0.36, LIVERY.rider); }
-        }
+        const span = edges[q + 1] - edges[q] - 0.6, m = (edges[q] + edges[q + 1]) / 2, half = Math.min(SHELL.pane, span) / 2, [z0, z1] = SHELL.win; if (half < 0.5) continue;
+        ink(m - half, m + half, 0.03, z0, z1, LIVERY.band); ink(m - half + 0.18, m + half - 0.18, 0.06, z0 + 0.18, z1 - 0.18, LIVERY.lit);
+        const seed = i * 97 + q * 13 + (side > 0 ? 3 : 0);
+        if (q === signed) {
+          const zs = z1 - 0.95; ink(m - half + 0.1, m + half - 0.1, 0.09, zs - 0.95, z1 - 0.05, LIVERY.sign);
+          if (label) discs.push(flat(new THREE.CircleGeometry(BULLET.side, 24), m - r * (half - 1.05), zs, 0.12));
+          for (const [z, l] of [[zs + 0.2, 1], [zs - 0.4, 0.75]]) { const x0 = m - r * (half - 2.1); ink(...[x0, x0 + r * (2 * half - 2.6) * l].sort((x, y) => x - y), 0.12, z, z + 0.24, LETTERS[sign]); }
+        } else for (const j of half > 1.5 ? [-1, 1] : [0]) if (rnd(seed + j + 1) < 0.45) { const x = m + j * half * 0.5; ink(x - 0.5, x + 0.5, 0.09, z0 + 0.18, z0 + 0.95, LIVERY.rider); dot(x, 0.09, z0 + 1.3, 0.36, LIVERY.rider); }
       }
-      for (let d = 0; d < doors; d++) {
-        const x = a + len * (d + 0.5) / doors, f = dw / 2;
-        on(x - dw, x + dw, 0, 0.05, 3.76, SHELL.head, LIVERY.band);                                    // the pocket's dark edge
-        for (const e of [-1, 1]) { on(x + e * f - f + 0.08, x + e * f + f - 0.05, 0.05, 0.12, 3.8, SHELL.head - 0.1, LIVERY.door); ink(x + e * f - 0.75, x + e * f + 0.75, 0.15, 6.7, 9.3, LIVERY.band); ink(x + e * f - 0.6, x + e * f + 0.6, 0.18, 6.85, 9.15, LIVERY.lit); }
+      const gape = [];
+      for (const x of door) {
+        const f = dw / 2, half = Math.min(0.6, f - 0.35);
+        on(x - dw, x + dw, 0, 0.05, 3.76, SHELL.head, LIVERY.band); // the pocket's dark edge
+        for (const e of [-1, 1]) { on(x + e * f - f + 0.08, x + e * f + f - 0.05, 0.05, 0.12, 3.8, SHELL.head - 0.1, LIVERY.door); ink(x + e * f - half - 0.12, x + e * f + half + 0.12, 0.15, 6.1, 9.4, LIVERY.band); ink(x + e * f - half, x + e * f + half, 0.18, 6.25, 9.25, LIVERY.lit); }
+        // the same door standing open: the lit car, its floor and a pole
+        for (const [s0, s1, d, z0, z1, col] of [[x - dw + 0.1, x + dw - 0.1, 0.22, 3.8, SHELL.head - 0.1, LIVERY.lit], [x - dw + 0.1, x + dw - 0.1, 0.24, 3.8, 5, LIVERY.inside], [x - 0.08, x + 0.08, 0.26, 4.4, SHELL.head - 0.1, LIVERY.pole]]) gape.push([rect(s0, s1, d, z0, z1), col]);
       }
-      // side route signs near each end, lit in the route colour (MTA)
-      for (const s of [a + len * 0.25, b - len * 0.25]) { const [z0, z1] = SHELL.sign; ink(s - 1.6, s + 1.6, 0.03, z0, z1, '#141414'); dot(s - 1.15, 0.06, (z0 + z1) / 2, 0.32, route); ink(s - 0.6, s + 1.4, 0.06, z0 + 0.3, z1 - 0.3, '#f2b233'); }
+      const m = solid(gape); m.userData.fine = m.userData.flat = true; open[side] = m;
     }
     face(a, -1, i === 0); face(b, 1, i === n - 1);
-    // far: the body alone in the route colour (a map symbol)
-    out.push({ a, b, mesh: solid(p), far: solid([[extrude(sec, len, t.axis, u, v, t.rail), route]]) });
+    const bulletMat = rim => new THREE.MeshBasicMaterial({ map: bulletTex(label, route, rim), transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+    // far: the body alone in the route colour (a map symbol), its bullet on the roof, reading along the train
+    const top = new THREE.CircleGeometry(BULLET.roof, 24).rotateX(-Math.PI / 2), [ru, rv] = at((a + b) / 2, 0); if (t.axis === 'v') top.rotateY(Math.PI / 2); top.translate(ru, t.rail + h + 0.15, -rv);
+    out.push({ a, b, door, mesh: solid(p), open, badge: label ? print(mergeGeometries(discs), bulletMat(false)) : null, roof: label ? print(top, bulletMat(true)) : null,
+      far: solid([[extrude(sec, len, t.axis, u, v, t.rail), route]]) });
   }
   return { cars: out, L };
 }

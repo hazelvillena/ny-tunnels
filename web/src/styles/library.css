@@ -16,7 +16,7 @@
 .sheet .pic canvas{display:block;margin:0 auto;height:228px;image-rendering:pixelated}
 .sheet .it b{font:700 var(--t-l)/1.25 var(--font)}
 .sheet .by{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;color:var(--quiet);min-height:20px}
-.sheet .chip{font-style:normal;margin:0}.sheet .chip.todo{border-color:var(--c)}
+.sheet .chip{font-style:normal;margin:0}
 .sheet .more{display:none}
 .sheet .it[aria-expanded=true]{grid-column:span 2;grid-row:span 2}
 .sheet .it[aria-expanded=true] .pic canvas{height:532px;max-width:100%;object-fit:contain}

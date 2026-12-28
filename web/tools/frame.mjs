@@ -25,7 +25,7 @@ export async function closeUp(p, id, { ft, at = 'platform' }) {
     // never off the end of a platform: a short one is seen at its middle
     const inside = (p, a, b) => (b - a < 2 * ft ? (a + b) / 2 : Math.min(b - ft, Math.max(a + ft, p)));
     if (best && !hall) { if (r.rect[2] - r.rect[0] > r.rect[3] - r.rect[1]) t.x = inside(best.position.x, r.rect[0], r.rect[2]); else t.z = inside(best.position.z, -r.rect[3], -r.rect[1]); }
-    for (const x of fx.parts.trains) Object.assign(x.train, { phase: 'dwell', low: x.train.stop, timer: 1e9 });
+    for (const x of fx.parts.trains) x.train.wear(x.train.routes[0]), Object.assign(x.train, { phase: 'dwell', low: x.train.stop, timer: 1e9 });
     fx.root.traverse(o => { if (o.isCSS2DObject) o.visible = false; });
     if (at === 'outside') { fx.setLevel(null); t.y = r.z / 2; } else fx.setCut(!hall && fx.openFor(r) < r.z + 11 ? fx.openFor(r) : r.z + (r.z > 0 ? 9 : 13)); // under a floor close above; else under the canopy of an elevated platform, or over the walls
     rig.view(fx.root.localToWorld(t), fx.overview.dir, ft, false);
