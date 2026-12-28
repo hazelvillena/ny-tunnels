@@ -17,13 +17,15 @@ import { along } from './approach.js';
 import { bent } from '../core/bend.js';
 import { middleOf, turnedOut, runOf, ringOf, inside, inRing, cornersOf, sidesOf, area, areaOf, rowAt } from '../core/shape.js';
 import { typeOf, typeInfo, typed } from './types.js';
-import { columnGrid, fareInBay, inBays, overlap, clearShift, clearOf, furnish, roomColumns } from './place.js';
-import { stairPlan } from './stairs.js';
+import { columnGrid, fareInBay, inBays, overlap, clearShift, clearOf, furnish, hang, roomColumns } from './place.js';
+import { stairPlan, railsOf } from './stairs.js';
 import { finishTexture, BAY } from './finishes.js';
 import { pixelPerson, TRUE_FT } from '../people/sprites.js';
 import { lookFor, YOU } from '../people/cast.js';
 import { columnSign, elevator, entranceMarker, fareArray, wallPanel, MARINE_GRILL } from '../kit/fittings.js';
-import { amenity, posters } from '../kit/amenities.js';
+import { amenity } from '../kit/amenities.js';
+import { wallArt, picture, pictures } from '../kit/wallart.js';
+import { entrance, openingOf } from '../kit/entrance.js';
 const ART = { 'marine-grill': MARINE_GRILL };
 import { columns, columnDepth, track, invert, cars, platformEdge, tunnelBox, bench, bin, stair as kitStair, escalator as kitEscalator, guard, threeSides } from '../kit/parts.js';
 
@@ -274,15 +276,26 @@ function turnWith(r, mesh) {
   g.translate(-u, 0, v); g.rotateY(r.turn * Math.PI / 180); g.translate(u, 0, -v); return mesh;
 }
 const turnedSides = (r, sides) => sides.map(e => e.map(p => turnedOut(r, ...p)));
-function stairs(spec, part, room, color) {
+function stairs(spec, part, room) {
   const r = { ...room, rect: runOf(room) }; // drawn square, then turned
   const isEsc = r.kind === 'escalator', st = typeOf(spec, ...r.type);
-  const k = isEsc ? kitEscalator(r, st.dims, st.color) : kitStair(r, color, st.dims);
-  part.mesh(turnWith(r, k.mesh), null).userData.lod = 0.5; part.outline(k.body === k.mesh.geometry ? k.body : turnWith(r, k.body));
+  const k = isEsc ? kitEscalator(r, st.dims, st.color) : kitStair(r, st, railsOf(spec, st));
+  Object.assign(part.mesh(turnWith(r, k.mesh), null).userData, { lod: 0.5, flight: true }); part.outline(k.body === k.mesh.geometry ? k.body : turnWith(r, k.body));
   // a rail stands rail_h over its tread: shown wherever its tread is, cut where its tread is cut
-  if (k.rails) whole(typed(part.mesh(turnWith(r, k.rails), null), st, isEsc ? '' : stairText(r, st.dims)), st.dims.rail_h + 0.2).userData.lod = RAIL_PX;
-  // a stair type with pickets has the NYC street enclosure on the three closed sides of the opening
-  if (st.dims?.picket) whole(typed(part.mesh(guard(turnedSides(r, threeSides(r.rect, highEnd(r))), 0, st.dims.guard_h, st.color, st.dims.picket), null), st), st.dims.guard_h).userData.lod = RAIL_PX;
+  if (k.rails) { const h = typeOf(spec, 'handrail', st.rails.side); Object.assign(whole(typed(part.mesh(turnWith(r, k.rails), null), h, stairText(r, st.dims)), (h.dims.screen_h || h.dims.h) + 0.2).userData, { lod: RAIL_PX, flight: true }); }
+  if (r.around) sidewalk(spec, part, r);
+}
+// what stands on the sidewalk round a street stair, from its type, with the MTA's own point for it on its card
+function sidewalk(spec, part, r) {
+  const t = typeOf(spec, 'entrance', r.around), line = spec.lines[r.line] || {}, e = spec.entrances.find(x => x.room === r.id), seed = seedOf(r.id);
+  const ad = typeOf(spec, 'wall_art', 'wall_wrap'), k = entrance(t, openingOf(r.rect, r.ramp, t.dims), highEnd(r), {
+    station: line.station || spec.name, routes: line.routes || [], color: line.color, globe: t.globe && typeOf(spec, 'entrance_globe', t.globe), print: picture(ad, seed % pictures(ad), 6, 2.4) });
+  const where = `${e ? `MTA entrance point at ${e.lat.toFixed(5)}, ${e.lon.toFixed(5)}. ` : ''}${t.globe ? 'Globe colour estimated: the MTA record has no booth hours.' : ''}`;
+  for (const [m, lod] of [[k.solid, 0.8], [k.fine, RAIL_PX]]) {
+    turnWith(r, m); for (const c of m.children) turnWith(r, c);
+    const put = whole(typed(part.mesh(m, null), t, where, { refs: e?.src?.refs || [] }), k.h); Object.assign(put.userData, { lod, flight: true });
+    for (const c of m.children) Object.assign(c.userData, { clipLift: k.h, info: put.userData.info, flight: true });
+  }
 }
 
 // people are pixel sprites (src/people); looks, numbers and positions are artistic, not data:
@@ -479,7 +492,7 @@ export function buildComplex(spec, nav) {
     const line = spec.lines[r.line] || {};
     const laid = r.kind === 'platform' && line.paint_src?.floor; // how its floor is known, on the platform's own card
     const part = new Part(r.id, infoFrom(r.name, [r.note, recordText(r.record), r.kind === 'street' ? '' : r.ramp ? `From ${levelLong(Math.max(r.ramp.z0, r.ramp.z1))} to ${levelLong(Math.min(r.ramp.z0, r.ramp.z1))}` : `Floor ${levelLong(r.z)}`].filter(Boolean).join('. ') + `.${laid ? ` ${laid.note}` : ''}`, laid ? { ...r.src, refs: [...(r.src?.refs || []), ...laid.refs] } : r.src));
-    if (r.ramp) stairs(spec, part, r, r.kind === 'escalator' ? P.steelDark : P.concrete);
+    if (r.ramp) stairs(spec, part, r);
     else {
       // a platform is solid down to the trackbed and sits SEAT above it
       const depth = r.kind === 'platform' ? (r.z - ((shellOf(r)?.floor ?? r.z - 4.5)) - SEAT) : FLOOR_T;
@@ -567,7 +580,9 @@ export function buildComplex(spec, nav) {
   {
     const street = rooms.find(r => r.kind === 'street');
     const lid = new Part('street', infoFrom('Street level', 'Streets drawn from the local grid; entrances from MTA data.', street.src));
-    const f = lid.mesh(slab(ringOf(street), street.holes, STREET_Z, 2, P.sidewalk, P.concrete), 'ink', 30);
+    // the sidewalk opens over a street stair only until there is headroom under it
+    const opened = street.holes.map(h => { const st = rooms.find(x => x.around && x.rect === h); return st ? Object.assign([...h], { ring: cornersOf(openingOf(runOf(st), st.ramp, typeOf(spec, 'entrance', st.around).dims)).map(q => turnedOut(st, ...q)) }) : h; });
+    const f = lid.mesh(slab(ringOf(street), opened, STREET_Z, 2, P.sidewalk, P.concrete), 'ink', 30);
     f.userData.room = 'street'; floors.push(f);
     const SL = spec.view?.street_label || { u: ((spec.bounds?.[0] ?? 0) + (spec.bounds?.[2] ?? 0)) / 2, v: ((spec.bounds?.[1] ?? 0) + (spec.bounds?.[3] ?? 0)) / 2 };
     const plan = spec.street_plan;
@@ -608,6 +623,7 @@ export function buildComplex(spec, nav) {
   {
     const ent = new Part('entrances', null);
     for (const e of spec.entrances) {
+      if (rooms.some(r => r.id === e.room && r.around)) continue; // it stands at its stair (sidewalk)
       const where = `MTA entrance point (${e.type}) at ${e.lat.toFixed(5)}, ${e.lon.toFixed(5)}.${e.room ? ' Walkable in this drawing.' : ' Not yet connected in this drawing.'}`;
       // the record has no booth hours, so the globe colour is estimated: green, the common case
       const t = typeOf(spec, ...(e.type === 'Stair' ? ['entrance_globe', 'green'] : e.type === 'Station House' ? ['station_house', 'glass_pavilion'] : ['entrance_globe', 'door_globe']));
@@ -627,7 +643,8 @@ export function buildComplex(spec, nav) {
 }
 
 // the way a person turns to look out over a platform's edge
-const randFrom = id => { let s = [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 2147483646, 7) + 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
+const seedOf = id => [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 2147483646, 7) + 1;
+const randFrom = id => { let s = seedOf(id); return () => (s = (s * 16807) % 2147483647) / 2147483647; };
 const FACE = { u0: -Math.PI / 2, u1: Math.PI / 2, v0: 0, v1: Math.PI };
 // everything in the room that is not its structure (typology family `amenity`, placed by place.js furnish)
 function fill(spec, part, r, line, { grid = null, keep, top, walls, panels = [] }) {
@@ -638,16 +655,17 @@ function fill(spec, part, r, line, { grid = null, keep, top, walls, panels = [] 
     return n ? Math.ceil(n / rooms.filter(q => q.line === r.line && has(q)).length) : 0;
   };
   const signs = { routes: line.routes || [], color: line.color, text: line.station || '', top }, items = furnish(r, types, { grid, walls, keep, share, top });
-  const prints = items.filter(i => i.t.look === 'poster'), lights = items.filter(i => i.t.look === 'striplight');
+  const lights = items.filter(i => i.t.look === 'striplight');
   const put = (m, t, lod, h, mounted = false) => { whole(typed(part.mesh(m, null), t, t.record_key ? `The MTA counts ${spec.amenities[r.line][t.record_key]} at this station.` : ''), h); Object.assign(m.userData, { lod, cls: 'estimated', mounted }); for (const c of m.children) Object.assign(c.userData, { clipLift: h, info: m.userData.info, cls: 'estimated', mounted }); return m; };
-  // a mesh for each way the walls face: posters go when the wall they hang on is cut low
-  for (const [axis, n] of [['u', 1], ['u', -1], ['v', 1], ['v', -1]]) {
-    const on = prints.filter(i => i.at.axis === axis && i.at.n === n); if (!on.length) continue;
-    const m = put(posters(on[0].t, on.map(i => i.at)), on[0].t, 2, on[0].t.dims.h + on[0].t.dims.bottom, true);
+  // a mesh for each kind of picture and way the walls face: art goes when the wall it hangs on is cut low
+  const art = hang(r, Object.values(spec.types.wall_art || {}), { walls: walls || [], keep, seed: seedOf(r.id) });
+  for (const t of new Set(art.map(i => i.t))) for (const [axis, n] of [['u', 1], ['u', -1], ['v', 1], ['v', -1]]) {
+    const on = art.filter(i => i.t === t && i.at.axis === axis && i.at.n === n); if (!on.length) continue;
+    const m = put(wallArt(t, on.map(i => i.at)), t, 2, t.dims.h + t.dims.bottom, true);
     m.userData.wallN = axis === 'u' ? [0, -n] : [-n, 0]; panels.push(m);
   }
   if (lights.length) put(mergeSolids(lights.map(i => amenity(i.t, i.at, { top }))), lights[0].t, 3, 0, true).userData.only = 'section'; // from above, a ceiling's lights would hang in mid-air
-  for (const { t, at } of items) if (t.look !== 'poster' && t.look !== 'striplight') put(amenity(t, at, signs), t, 2, top - r.z, !!t.dims.bottom);
+  for (const { t, at } of items) if (t.look !== 'striplight') put(amenity(t, at, signs), t, 2, top - r.z, !!t.dims.bottom);
 }
 const mergeSolids = ms => { const m = ms[0]; m.geometry = mergeGeometries(ms.map(x => x.geometry)); return m; };
 

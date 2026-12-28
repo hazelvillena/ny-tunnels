@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { shaded, solid, fine, solidMat, boxGeo, extrude, bar, SEAT } from './geom.js';
 import { stairPlan, treadAt } from '../station/stairs.js';
+import { handrail, railLines } from './handrails.js';
 import { P } from '../ink.js';
 
 export const K = {
@@ -105,10 +106,12 @@ export function bin(u, v, z, { r, h }, color) {
 }
 
 // ---------- stairs ----------
-// one solid per stair: true 7 in risers and 11 in treads from stairPlan, a sloped soffit under it (no slats),
-// handrails 3 ft over the nosing line on both sides, extending 1 ft past the ends, posts at most 5 ft apart,
-// and a centre rail on stairs wider than 7 ft 4 in (88 in).
-export function stair(r, color, { rail_h: RH, post_max, centre_rail_over }) {
+// one solid per stair: true 7 in risers and 11 in treads from stairPlan, over an underside that follows each flight and
+// runs flat under each landing, `waist` ft thick all the way. `rails` are the handrail types it carries (railsOf):
+// one up each side, and one between wherever a lane would be wider than `centre_rail_over`. The first and last step
+// are painted in the type's `strip`.
+export function stair(r, t, rails) {
+  const { waist: T, rail_inset, centre_rail_over } = t.dims, color = t.tread;
   const { axis, z0, z1 } = r.ramp, [u0, v0, u1, v1] = r.rect;
   const len = axis === 'u' ? u1 - u0 : v1 - v0, wid = axis === 'u' ? v1 - v0 : u1 - u0;
   const plan = stairPlan(z1 - z0, len), H = Math.abs(z1 - z0), rise = H / plan.risers, zLow = Math.min(z0, z1), up = z1 > z0;
@@ -118,11 +121,11 @@ export function stair(r, color, { rail_h: RH, post_max, centre_rail_over }) {
   const top = [[0, zLow - SEAT]];
   for (const st of plan.steps) { const zt = zLow + st.k * rise; top.push([st.a, top.at(-1)[1]], [st.a, zt], [st.b, zt]); }
   top.push([len, zLow + H]);
-  const T = 0.75, pts = [...top, [len, zLow + H - T], [plan.steps[0].a + 1, zLow - T + 0.2], [0, zLow - T]];
-  const shape = new THREE.Shape(pts.map(([s, z]) => new THREE.Vector2(S(s), z)));
-  const g = new THREE.ExtrudeGeometry(shape, { depth: wid, bevelEnabled: false });
+  const under = underside(plan, rise, len, T).map(([s, z]) => [s, z + zLow]).reverse();
+  const pts = [...top, ...under], shape = new THREE.Shape(pts.map(([s, z]) => new THREE.Vector2(S(s), z)));
   const place = x => { if (axis === 'u') x.translate(u0, 0, -v1); else { x.rotateY(Math.PI / 2); x.translate(u0, 0, -v0); } return x; };
-  const pieces = [[place(g), color]];
+  const prism = (sh, c0 = 0, c1 = wid) => { const g = new THREE.ExtrudeGeometry(sh, { depth: c1 - c0, bevelEnabled: false }); g.translate(0, 0, c0); return place(g); };
+  const pieces = [[prism(shape), color]];
   // tread height at a run position (from the low end)
   const zAt = s => zLow + treadAt(plan, H, s, len);
   // nosing line nodes per flight, landings flat, 1 ft extensions
@@ -136,72 +139,79 @@ export function stair(r, color, { rail_h: RH, post_max, centre_rail_over }) {
   }
   nodes.push([Math.min(len, last.b + 1), zLow + H]);
   // its shape without the treads: what a ghost of it draws, so a flight above you is a few fine lines, not a hatch
-  const plain = [[0, zLow], ...nodes, [len, zLow + H], ...pts.slice(top.length)].filter(([s, z], i, a) => !i || Math.hypot(s - a[i - 1][0], z - a[i - 1][1]) > 0.01);
-  const body = place(new THREE.ExtrudeGeometry(new THREE.Shape(plain.map(([s, z]) => new THREE.Vector2(S(s), z))), { depth: wid, bevelEnabled: false }));
-  const rails = [0.3, wid - 0.3]; if (wid > centre_rail_over) rails.push(wid / 2);
-  for (const c of rails) {
-    const P = (s, z) => axis === 'u' ? [u0 + S(s), v1 - c, z] : [u0 + c, v0 + S(s), z];
-    for (let i = 0; i < nodes.length - 1; i++) {
-      const [sa, za] = nodes[i], [sb, zb] = nodes[i + 1];
-      if (sb - sa < 0.01) continue;
-      pieces.push([bar(P(sa, za + RH), P(sb, zb + RH), 0.07), K.handrail]);
-    }
-    // posts at most 5 ft apart, landing on the tread below
-    const s0 = nodes[0][0], s1 = nodes.at(-1)[0], n = Math.max(1, Math.ceil((s1 - s0) / post_max));
-    for (let k = 0; k <= n; k++) {
-      const s = s0 + (s1 - s0) * k / n, zr = railZ(nodes, s) + RH;
-      pieces.push([bar(P(s, zAt(s + 0.3)), P(s, zr), 0.045), K.handrail]);
-    }
+  const plain = [[0, zLow], ...nodes, [len, zLow + H], ...under].filter(([s, z], i, a) => !i || Math.hypot(s - a[i - 1][0], z - a[i - 1][1]) > 0.01);
+  const body = prism(new THREE.Shape(plain.map(([s, z]) => new THREE.Vector2(S(s), z))));
+  // the painted steps: a skin over the riser and the front of the tread
+  if (t.strip) for (const st of [first, last]) {
+    const z = zLow + st.k * rise, e = 0.03, d = Math.min(t.dims.strip_in / 12, st.b - st.a);
+    pieces.push([prism(new THREE.Shape([[st.a - e, z - rise + SEAT], [st.a - e, z + e], [st.a + d, z + e], [st.a + d, z - e], [st.a + e, z - e], [st.a + e, z - rise + SEAT]].map(([s, h]) => new THREE.Vector2(S(s), h))), 0.05, wid - 0.05), t.strip]);
   }
-  return { mesh: solid(pieces.slice(0, 1)), rails: fine(pieces.slice(1)), body, plan };
+  const bars = railLines(wid, rail_inset, centre_rail_over).flatMap(({ c, centre, out }) => handrail(centre ? rails.centre : rails.side, {
+    nodes, foot: s => zAt(s + 0.3), out, edge: rail_inset, at: (s, dc, z) => axis === 'u' ? [u0 + S(s), v1 - c - dc, z] : [u0 + c + dc, v0 + S(s), z] }));
+  return { mesh: solid(pieces), rails: fine(bars), body, plan };
 }
-function railZ(nodes, s) {
-  for (let i = 0; i < nodes.length - 1; i++) { const [a, za] = nodes[i], [b, zb] = nodes[i + 1]; if (s <= b + 1e-6) return b - a < 1e-6 ? zb : za + (zb - za) * (s - a) / (b - a); }
-  return nodes.at(-1)[1];
+// the underside of a stair from its low end, `T` ft square off the line the steps' inner corners lie on: [[s, z], ...]
+// with z over the foot of the stair. It turns where a flight meets a landing, so each stretch keeps its thickness
+export function underside(plan, rise, len, T) {
+  const first = plan.steps.find(s => !s.landing), m = rise / (first.b - first.a), e = T * (Math.hypot(1, m) - 1) / m, out = [[0, -T]];
+  plan.steps.forEach((st, i) => {
+    if (st.landing) return;
+    if (!i || plan.steps[i - 1].landing) out.push([st.a + e, (st.k - 1) * rise - T]);
+    if (!plan.steps[i + 1] || plan.steps[i + 1].landing) out.push([st.b + e, st.k * rise - T]);
+  });
+  const end = out.at(-1), z = plan.risers * rise - T;
+  if (end[0] > len) { end[1] -= (end[0] - len) * m; end[0] = len; } else out.push([len, z]);
+  return out;
 }
 
-// escalator: a truss with flat steps at both landings and real steps on the incline (depth, angle, flat count and
-// balustrade height from the type), balustrade panels in the type's `color` rising from the steps, black handrails
-export function escalator(r, { step_depth: D, angle, flat_steps, balustrade_h: rail }, color) {
+// escalators: as many units side by side as the opening holds (`unit_w` each), on one truss. In each, the steps (their
+// depth, angle and flat count from the type) fill the space between two skirts; over each skirt a solid balustrade in
+// the type's `color` with a rounded end and a black handrail round its edge; decks close the rest, so nothing gapes
+export function escalator(r, { step_depth: D, step_w, unit_w, angle, flat_steps, balustrade_h: rail, balustrade_t: bt }, color) {
   const { axis, z0, z1 } = r.ramp, [u0, v0, u1, v1] = r.rect;
   const len = axis === 'u' ? u1 - u0 : v1 - v0, wid = axis === 'u' ? v1 - v0 : u1 - u0, up = z1 > z0;
   const zl = Math.min(z0, z1), zh = Math.max(z0, z1), flat = Math.min(flat_steps * D, len * 0.2);
   const S = s => up ? s : len - s;
-  const ext = (prof, c0, c1, color) => {
-    const g = new THREE.ExtrudeGeometry(new THREE.Shape(prof.map(([s, z]) => new THREE.Vector2(S(s), z))), { depth: c1 - c0, bevelEnabled: false });
+  const ext = (prof, c0, c1, color, hole) => {
+    const v2 = ([s, z]) => new THREE.Vector2(S(s), z), sh = new THREE.Shape(prof.map(v2)); if (hole) sh.holes.push(new THREE.Path(hole.map(v2)));
+    const g = new THREE.ExtrudeGeometry(sh, { depth: c1 - c0, bevelEnabled: false });
     if (axis === 'u') g.translate(u0, 0, -v1 + c0); else { g.rotateY(Math.PI / 2); g.translate(u0 + c0, 0, -v0); }
     return [g, color];
   };
-  const line = (o, d = 0) => [[0, zl + o], [flat, zl + o], [len - flat, zh + o], [len, zh + o]].map(([s, z], i) => [s + (i === 0 ? d : i === 3 ? -d : 0), z]);
+  const line = (o, d = 0) => [[d, zl + o], [flat, zl + o], [len - flat, zh + o], [len - d, zh + o]];
   const band = (top, bot) => [...line(top), ...line(bot).reverse()];
+  // a balustrade's outline, its ends half round
+  const rounded = (hi, lo, d) => { const R = (hi - lo) / 2, arc = (s, z, from) => Array.from({ length: 9 }, (_, i) => { const a = from - Math.PI * i / 8; return [s + R * Math.cos(a), z + lo + R + R * Math.sin(a)]; });
+    return [...arc(d + R, zl, 1.5 * Math.PI), [flat, zl + hi], [len - flat, zh + hi], ...arc(len - d - R, zh, Math.PI / 2), [len - flat, zh + lo], [flat, zl + lo]]; };
   // steps: as many as the rise takes at the type's depth and angle, nosings on the incline line
   const n = Math.max(1, Math.round((zh - zl) / (D * Math.tan(angle * Math.PI / 180)))), d = (len - 2 * flat) / n, h = (zh - zl) / n;
   const steps = [[0, zl + 0.02]];
-  for (let i = 1; i <= n; i++) steps.push([flat + i * d, zl + (i - 1) * h + 0.02], [flat + i * d, zl + i * h + 0.02]);
-  steps.push([len, zh + 0.02]);
-  const B = 0.6;
-  const pieces = [
-    ext(band(-h - 0.1, -3), 0, wid, K.escalator),                       // truss
-    ext([...steps, ...line(-h - 0.1).reverse()], B, wid - B, '#3b3f45'), // steps
-  ];
-  for (const [c0, c1] of [[0.15, 0.3], [wid - 0.3, wid - 0.15]]) {
-    pieces.push(ext(band(rail - 0.15, 0.05), c0, c1, color));         // balustrade
-    pieces.push(ext(band(rail, rail - 0.15), c0 - 0.06, c1 + 0.06, K.rub)); // handrail
+  for (let i = 1; i <= n; i++) steps.push([flat + i * d, zl + (i - 1) * h + 0.02], [flat + i * d, zl + i * h + (i < n ? 0.02 : 0)]);
+  steps.push([len, zh]);
+  const units = Math.max(1, Math.floor(wid / unit_w + 1e-6)), W = wid / units, skirt = 0.3, HR = 0.14;
+  const pieces = [ext(band(-h - 0.1, -3), 0, wid, K.escalator)];                       // truss
+  for (let k = 0; k < units; k++) {
+    const a = k * W, B = Math.max(bt, (W - step_w) / 2);
+    pieces.push(ext([...steps, ...line(-h - 0.1).reverse()], a + B, a + W - B, '#3b3f45')); // steps
+    for (const [c0, c1, d0, d1] of [[a + B - bt, a + B, a, a + B], [a + W - B, a + W - B + bt, a + W - B, a + W]]) {
+      pieces.push(ext(band(skirt, -h - 0.1), d0, d1, color));                             // skirt and deck, to the unit's edge
+      pieces.push(ext(rounded(rail - HR, skirt - 0.05, HR + 0.3), c0, c1, color));       // balustrade
+      pieces.push(ext(rounded(rail, skirt - 0.05 - HR, 0.3), c0 - 0.05, c1 + 0.05, K.rub, rounded(rail - HR, skirt - 0.05, HR + 0.3).reverse())); // handrail
+    }
   }
-  const body = pieces[0][0];
-  return { mesh: solid(pieces), body };
+  return { mesh: solid(pieces), body: pieces[0][0], units };
 }
 
 // guard rail around an opening at height H (from the stair type), mid rail, posts at most 4 ft apart.
 // `sides` [[a, b], ...] in (u, v).
 export function guard(sides, z, H, color = K.handrail, picket = 0) {
   // `picket` > 0: the NYC street-stair enclosure, close pickets under a second top rail (the band), else a mid rail
-  const p = [], mid = picket ? H - 0.45 : H / 2;
+  const p = [], mid = picket ? H - 0.45 : H / 2, stood = new Set(); // two sides that meet share their corner post
   for (const [[a0, b0], [a1, b1]] of sides) {
     const L = Math.hypot(a1 - a0, b1 - b0), at = t => [a0 + (a1 - a0) * t, b0 + (b1 - b0) * t];
     p.push([bar([a0, b0, z + H], [a1, b1, z + H], 0.07), color], [bar([a0, b0, z + mid], [a1, b1, z + mid], 0.04), color]);
     const n = Math.max(1, Math.ceil(L / 4));
-    for (let i = 0; i <= n; i++) { const [a, b] = at(i / n); p.push([bar([a, b, z], [a, b, z + H], picket ? 0.09 : 0.05, 4), color]); }
+    for (let i = 0; i <= n; i++) { const [a, b] = at(i / n), k = `${a.toFixed(2)},${b.toFixed(2)}`; if (!stood.has(k)) p.push([bar([a, b, z], [a, b, z + H], picket ? 0.09 : 0.05, 4), color]); stood.add(k); }
     if (picket) {
       p.push([bar([a0, b0, z + 0.3], [a1, b1, z + 0.3], 0.04), color]);
       const m = Math.round(L / picket);

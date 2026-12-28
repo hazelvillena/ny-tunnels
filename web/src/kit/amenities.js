@@ -1,7 +1,6 @@
-// What fills a room (library/typology.json, family `amenity`): clocks, signs, maps, posters, machines, booths and
+// What fills a room (library/typology.json, family `amenity`): clocks, signs, maps, machines, booths and
 // lights. One frame for all of them: a runs along the thing's width, s comes out of its face, h up from the floor.
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { canvasTex } from '../ink.js';
 import { V, solid, boxGeo, bar } from './geom.js';
 
@@ -104,23 +103,3 @@ const DRAW = {
   },
 };
 export const amenity = (t, at, ctx = {}) => DRAW[t.look](at, t.dims, { ...ctx, top: ctx.top !== undefined && t.look !== 'striplight' ? ctx.top - at.z : ctx.top });
-
-// ---------- posters: one atlas of original prints, a frame round each ----------
-const PRINTS = [
-  (g, W, H) => { g.fillStyle = '#1f2550'; g.fillRect(0, 0, W, H); g.fillStyle = '#f2c230'; g.beginPath(); g.arc(W * 0.66, H * 0.28, W * 0.2, 0, 7); g.fill(); g.fillStyle = '#f7f5ef'; for (const [x, h] of [[0.06, 0.4], [0.22, 0.56], [0.36, 0.34], [0.52, 0.5], [0.7, 0.42], [0.84, 0.3]]) g.fillRect(x * W, H - h * H, W * 0.12, h * H); },
-  (g, W, H) => { g.fillStyle = '#e9b7a6'; g.fillRect(0, 0, W, H); g.fillStyle = '#5d8a4c'; for (let i = 0; i < 5; i++) { g.beginPath(); g.ellipse(W * 0.5 + (i - 2) * W * 0.13, H * 0.52 - Math.abs(i - 2) * -9, W * 0.08, H * 0.24, (i - 2) * 0.35, 0, 7); g.fill(); } g.fillStyle = '#c8553d'; g.fillRect(W * 0.3, H * 0.68, W * 0.4, H * 0.22); },
-  (g, W, H) => { g.fillStyle = '#c8553d'; g.fillRect(0, 0, W, H); g.fillStyle = '#f7f5ef'; g.beginPath(); g.arc(W / 2, H * 0.42, W * 0.32, 0, 7); g.fill(); g.fillStyle = '#c8553d'; g.beginPath(); g.arc(W / 2, H * 0.42, W * 0.18, 0, 7); g.fill(); g.fillStyle = '#1f2550'; g.fillRect(W * 0.14, H * 0.8, W * 0.72, H * 0.07); },
-  (g, W, H) => { g.fillStyle = '#f7f5ef'; g.fillRect(0, 0, W, H); ['#c8553d', '#f2c230', '#2f8a76', '#33568c'].forEach((c, i) => { g.fillStyle = c; g.fillRect(W * 0.12, H * (0.12 + i * 0.13), W * (0.76 - i * 0.14), H * 0.09); }); g.fillStyle = '#1f2550'; g.fillRect(W * 0.12, H * 0.76, W * 0.5, H * 0.03); g.fillRect(W * 0.12, H * 0.83, W * 0.36, H * 0.03); },
-  (g, W, H) => { g.fillStyle = '#2f8a76'; g.fillRect(0, 0, W, H); g.fillStyle = '#f2e6c8'; g.beginPath(); g.moveTo(W * 0.1, H * 0.78); g.quadraticCurveTo(W * 0.5, H * 0.1, W * 0.9, H * 0.78); g.fill(); g.strokeStyle = '#1f2550'; g.lineWidth = W * 0.03; for (let x = 0.2; x < 0.9; x += 0.15) { g.beginPath(); g.moveTo(W * x, H * 0.86); g.lineTo(W * x, H * 0.4); g.stroke(); } g.fillStyle = '#1f2550'; g.fillRect(0, H * 0.8, W, H * 0.05); },
-  (g, W, H) => { g.fillStyle = '#f2c230'; g.fillRect(0, 0, W, H); g.fillStyle = '#1f2550'; g.fillRect(W * 0.2, H * 0.2, W * 0.6, H * 0.34); g.fillStyle = '#f7f5ef'; g.fillRect(W * 0.26, H * 0.25, W * 0.2, H * 0.14); g.fillRect(W * 0.54, H * 0.25, W * 0.2, H * 0.14); g.fillStyle = '#c8553d'; g.beginPath(); g.arc(W * 0.33, H * 0.62, W * 0.07, 0, 7); g.arc(W * 0.67, H * 0.62, W * 0.07, 0, 7); g.fill(); g.fillStyle = '#1f2550'; g.fillRect(W * 0.2, H * 0.78, W * 0.6, H * 0.05); },
-];
-const atlas = () => tex('posters', PRINTS.length * 2.4, 3, (g, W, H) => PRINTS.forEach((f, i) => { const w = W / PRINTS.length; g.save(); g.translate(i * w, 0); g.beginPath(); g.rect(0, 0, w, H); g.clip(); f(g, w, H); g.restore(); }));
-export function posters(t, ats) {
-  const { w, h, d, bottom } = t.dims, pieces = [], pics = [];
-  ats.forEach((at, i) => {
-    const k = kit(at); k.box(-w / 2, w / 2, 0.02, d, bottom, bottom + h, DARK); pieces.push(...k.p);
-    const g = k.plane(-w / 2 + 0.15, w / 2 - 0.15, d + 0.02, bottom + 0.15, bottom + h - 0.15), q = (i * 5) % PRINTS.length, uv = g.attributes.uv;
-    for (let j = 0; j < uv.count; j++) uv.setX(j, (q + uv.getX(j)) / PRINTS.length); pics.push(g);
-  });
-  const m = solid(pieces); m.add(new THREE.Mesh(mergeGeometries(pics), faceMat(atlas()))); return m;
-}
