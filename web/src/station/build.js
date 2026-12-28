@@ -764,11 +764,11 @@ function platformDetails(spec, part, r, line, npcs, rats, shell, colT, grid, kee
   }
   fill(spec, part, r, line, { grid, keep, top, walls: [] });
   // people: anywhere on the platform that's free
-  const rnd = randFrom(r.id), L = grid.a1 - grid.a0, W = along ? u1 - u0 : v1 - v0;
+  const rnd = randFrom(r.id), L = grid.a1 - grid.a0, W = along ? u1 - u0 : v1 - v0; let clear = [(u0 + u1) / 2, (v0 + v1) / 2];
   for (let k = 0; k < Math.ceil(L / CROWD.platform_per); k++) {
     const s = grid.a0 + 20 + rnd() * (L - 40), c = mid + (rnd() - 0.5) * (W - 5), [pu, pv] = along ? [c, s] : [s, c];
     if (keep.some(k => overlap([pu, pv, pu, pv], k, 1.5))) continue;
-    keep.push([pu, pv, pu, pv]);
+    keep.push([pu, pv, pu, pv]); clear = [pu, pv];
     const e = (r.edge || [])[Math.floor(rnd() * (r.edge?.length || 1))];
     npcs.push(person(part, pu, pv, z, { seed: Math.floor(rnd() * CROWD.looks), rot: e && rnd() < 0.7 ? FACE[e] + rnd() - 0.5 : rnd() * 6 }));
   }
@@ -777,5 +777,5 @@ function platformDetails(spec, part, r, line, npcs, rats, shell, colT, grid, kee
     if (keep.some(q => overlap([...a, ...b], q, 0.5))) continue;
     const g = person(part, ...a, z, { look: dress('pizzarat', k) }); g.userData.run = [a, b].map(([u, v]) => ({ u, v, z })); rats.push(g); break;
   }
-  if (r.edge?.length) for (let k = 0; k < CROWD.aboard; k++) npcs.push(person(part, (u0 + u1) / 2, (v0 + v1) / 2, z, { seed: Math.floor(rnd() * CROWD.looks), aboard: true }));
+  if (r.edge?.length) for (let k = 0; k < CROWD.aboard; k++) npcs.push(person(part, ...clear, z, { seed: Math.floor(rnd() * CROWD.looks), aboard: true }));
 }
