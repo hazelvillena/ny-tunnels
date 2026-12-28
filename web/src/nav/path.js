@@ -5,6 +5,7 @@ import { own, runOf, ringOf, inRing, meets, sidesOf, area, crossed, rowAt } from
 const CLEAR = [1.2, 0.4];   // ft kept from an opening's corner: the second where the floor is too narrow for the first
 const CLIMB = 1.5;          // a foot of stair counts as this many of floor when choosing a way
 const GATE = 3;             // ft before and behind a row of turnstiles where a walker lines up with one
+const WAIT = 150;           // ft of floor that waiting for an elevator counts as: stairs come first but on a long climb
 const DOOR = 10, END = 0.6; // ft: spacing of points along a wide opening between rooms; how near a stair's end is its door
 const graphs = new WeakMap();
 
@@ -44,6 +45,7 @@ function graphOf(nav) {
       i = j + 1;
     }
   }
+  for (const { a, b, u, v } of nav.lifts) { const p = put(a, u, v), q = put(b, u, v); p.to = q; q.to = p; p.ride = q.ride = WAIT + Math.abs(nav.byId.get(a).z - nav.byId.get(b).z); }
   const free = (r, ring, i, way) => { const c = CLEAR.map(m => offCorner(ring, i, m * way)).find(p => nav.contains(r, ...p)); if (c) put(r.id, ...c); };
   for (const r of nav.rooms) {
     for (const h of r.holes) if (h.ring) h.ring.forEach((_, i) => free(r, h.ring, i, 1));
@@ -84,7 +86,7 @@ export function findPath(nav, from, to) {
     if (n !== start) n.near = near;
     const next = n.to ? [...near, n.to] : near;
     for (const m of n.room === goal.room && sees(r, n, goal) ? [...next, goal] : next) {
-      const c = best.get(n) + cost(n, m);
+      const c = best.get(n) + (m === n.to && n.ride || cost(n, m));
       if (c < (best.get(m) ?? Infinity)) { best.set(m, c); prev.set(m, n); open.push([c + dist(m, goal), m]); }
     }
   }

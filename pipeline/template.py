@@ -23,7 +23,7 @@ Entrances (MTA points) closer than GROUP along the line share one landing and fa
 a street-level station house where the entrance is one; else a mezzanine over the platforms (under the deck of an
 elevated line) where there is cover for one; else a fare room beside the top platform. Turnstiles stand between the
 street stairs and the trains, with railing to the walls (pipeline/fare.py). Escalators and elevators are the MTA's own,
-and none where it lists none (pipeline/machines.py); a deep station whose records name two halls gets both. Stacked levels are joined
+and none where it lists none (pipeline/machines.py); a deep station whose records name two halls gets both. From a deep house riders go by elevator alone, to a hall over the platforms. Stacked levels are joined
 by stairs either side of the landing. Routes that pass within NEAR without stopping get an express track (no train).
 Stair runs follow the builder's steps (library/circulation.json). Everything the data does not give is estimated
 and says so; pipeline/test_template.py checks each template against what Wikipedia says of a real station.
@@ -589,6 +589,7 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
     under = top_z - height - 1.75 - 1.5  # the underside of the deck: what a station house in an embankment has over its floor
     box = [min(s["rect"][0] for s in shells), min(s["rect"][1] for s in shells), max(s["rect"][2] for s in shells), max(s["rect"][3] for s in shells)]
     off = lambda u, v: math.hypot(max(box[0] - u, 0, u - box[2]), max(box[1] - v, 0, v - box[3]))
+    # (or its passage: 190 St to Bennett Av)
     far = FAR + (-top_z * INCLINE if -top_z >= DEEP and not up else 0)  # an escalator to a deep station starts that much further off
     lint = [f"entrance {i + 1}: the MTA point lies {off(u, v):.0f} ft from the platforms (a passage, or a misfiled record); not drawn"
             for i, _, u, v in ents if off(u, v) > far]
@@ -729,7 +730,11 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
             if not spots:
                 raise SystemExit(f"{name}: no place for a mezzanine clear of the hub's other lines; needs a hand layout")
             v_c, d = spots[0]
-        if house:  # its stairs need platform to land on: a deep station's house stands back from the end for them
+        # riders go down from a deep house by its elevators alone, to a hall over the platforms
+        sunk = house and -top_z - MEZZ_OVER > CLIMB and any(e["kind"] == "elevator" for e in machine)
+        away = [x for x in es if sunk and off(*x[2:]) > FAR]  # and out by a passage from there to an entrance far off
+        es = [x for x in es if x not in away]
+        if house and not sunk:  # its stairs need platform to land on: a deep station's house stands back from the end for them
             need = stair_run(abs(top_z)) + MEZZ_DEPTH / 2
             lo, hi = max(p["rect"][1] for p in tops) + need, min(p["rect"][3] for p in tops) - need
             v_c = min(v_c, hi) if d > 0 else max(v_c, lo)
@@ -742,6 +747,15 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
                     **({"door": q(v_c + d * MEZZ_DEPTH / 4)} if meet else {})}  # where along v a transfer may leave: the paid half
             rooms.append(land)
             last = land  # the hall over the platforms, whose far end their stairs leave from
+            if sunk:
+                land["hall"] = "street"
+                last = {"id": f"{key}-low{tag}", "name": " ".join(filter(None, (side, "lower mezzanine"))).capitalize(), "line": key, "kind": "mezzanine",
+                        "rect": [q(box[0]), rect[1], q(box[2]), rect[3]], "z": round(top_z + MEZZ_OVER, 2), "ceil": 9, "shell": True, "src": ["est"], "hall": len(named) - 1}
+                rooms.append(last)
+                for i, _, u, v in away:
+                    b, c = last["rect"], v_c - d * MEZZ_DEPTH / 4  # off the hall's unpaid half
+                    rooms.append({"id": f"{key}-way{i}", "name": f"Passage to entrance {i + 1}", "line": key, "kind": "passage", "z": last["z"], "ceil": 8, "shell": True, "src": ["ent", "est"], "entrance": i,
+                                  "rect": [b[2], q(c - UNDERPASS / 2), q(u), q(c + UNDERPASS / 2)] if u > b[2] else [q(u), q(c - UNDERPASS / 2), b[0], q(c + UNDERPASS / 2)]})
             if len(named) > 1 and not house and z - top_z - MEZZ_OVER > HALLS:
                 # a second hall, from under the first to beyond the foot of the flight between them, whichever way has room
                 low, run = round(top_z + MEZZ_OVER, 2), stair_run(z - top_z - MEZZ_OVER)
@@ -757,7 +771,7 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
                     rooms += [last, stair(f"{land['id']}-low", "Stair down to the lower mezzanine", "v", head, d, (rect[0] + rect[2]) / 2, z, low, ["est"])]
                     break
             # the turnstiles stand in the lowest hall the street has a machine of its own to
-            direct = last is not land and any({machines.level(l, named) for l in rules.landings(e)} == {"street", 1} for e in machine)
+            direct = sunk or last is not land and any({machines.level(l, named) for l in rules.landings(e)} == {"street", 1} for e in machine)
             landings.append((last if direct else land, d, "u", es)) if es else None
             for j, p in enumerate(tops if abs(z - top_z) >= 1 else []):  # (a house beside platforms at grade: no stair)
                 cu = (p["rect"][0] + p["rect"][2]) / 2

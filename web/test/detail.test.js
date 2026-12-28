@@ -124,8 +124,9 @@ describe.each(complexes)('%s', (id, whole) => {
   describe('detail lint: reach', () => {
     it('every room is reachable from the street', () => {
       // from the street, or through a transfer from the hub's other stations
-      const nav = buildNav(whole), q = ['street', ...spec.rooms.filter(r => r.transfer).map(r => r.id)], seen = new Set(q);
-      while (q.length) for (const b of nav.portals.get(q.shift())?.keys() || []) if (!seen.has(b)) { seen.add(b); q.push(b); }
+      // by stairs, or by an elevator where it is too deep for them
+      const nav = buildNav(whole), deep = nav.lifts.filter(l => Math.abs(nav.byId.get(l.a).z - nav.byId.get(l.b).z) > 60), q = ['street', ...spec.rooms.filter(r => r.transfer).map(r => r.id)], seen = new Set(q);
+      while (q.length) { const a = q.shift(); for (const b of [...nav.portals.get(a)?.keys() || [], ...deep.flatMap(l => (l.a === a ? [l.b] : l.b === a ? [l.a] : []))]) if (!seen.has(b)) { seen.add(b); q.push(b); } }
       expect(nav.rooms.map(r => r.id).filter(r => !seen.has(r) && !nav.byId.get(r).closed)).toEqual(UNREACHED[id] || []);
     });
   });

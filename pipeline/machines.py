@@ -102,6 +102,8 @@ def elevators(rooms, recs, to_uv, paid, lint, named):
     out, shafts, stairs = [], [], [r["rect"] for r in rooms if r.get("ramp")]
     for e in recs:
         want = list(dict.fromkeys(level(l, named) for l in rules.landings(e)))
+        if len(named) > 1 and any(r.get("hall") == "street" for r in flats):  # the upper hall is the house at the street
+            want = ["street" if l == 0 else l for l in want]
         plats, mz = [r for r in flats if r["kind"] == "platform"], [r for r in flats if r["id"] in paid or "hall" in r]
         if all(abs(r["z"]) < 1 for r in mz) and "platform" not in want:  # one hall drawn, at the street: its elevators go on down
             want = [0, "platform"]

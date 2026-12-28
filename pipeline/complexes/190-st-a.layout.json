@@ -63,8 +63,8 @@
     24.5,
     234.5
    ],
-   "floor": -145.51,
-   "ceil": -128.0,
+   "floor": -210.51,
+   "ceil": -193.0,
    "src": [
     "gtfs",
     "osm",
@@ -99,7 +99,7 @@
     -19.5,
     234.0
    ],
-   "z": -140.0,
+   "z": -205.0,
    "edge": [
     "u1"
    ],
@@ -120,7 +120,7 @@
     24.5,
     234.5
    ],
-   "z": -140.0,
+   "z": -205.0,
    "edge": [
     "u0"
    ],
@@ -138,7 +138,7 @@
    "rect": [
     -36.5,
     40.0,
-    393.0,
+    26.5,
     76.0
    ],
    "z": 0,
@@ -147,7 +147,25 @@
    "src": [
     "est"
    ],
-   "entrance": 1,
+   "entrance": 1
+  },
+  {
+   "id": "a-low",
+   "name": "Lower mezzanine",
+   "line": "a",
+   "kind": "mezzanine",
+   "rect": [
+    -36.5,
+    40.0,
+    24.5,
+    76.0
+   ],
+   "z": -192.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
    "fare": [
     {
      "axis": "u",
@@ -172,20 +190,40 @@
    ]
   },
   {
+   "id": "a-way0",
+   "name": "Passage to entrance 1",
+   "line": "a",
+   "kind": "passage",
+   "z": -192.0,
+   "ceil": 8,
+   "shell": true,
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0,
+   "rect": [
+    24.5,
+    60.0,
+    378.0,
+    74.0
+   ]
+  },
+  {
    "id": "a-house-st0",
-   "name": "Emergency stair down to A platform 1",
+   "name": "Stair down to A platform 1",
    "line": "a",
    "kind": "stair",
    "rect": [
     -31.0,
-    -266.0,
+    14.0,
     -25.0,
     40.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -140.0,
-    "z1": 0
+    "z0": -205.0,
+    "z1": -192.0
    },
    "src": [
     "est"
@@ -193,19 +231,19 @@
   },
   {
    "id": "a-house-st1",
-   "name": "Emergency stair down to A platform 2",
+   "name": "Stair down to A platform 2",
    "line": "a",
    "kind": "stair",
    "rect": [
     13.0,
-    -266.0,
+    14.0,
     19.0,
     40.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -140.0,
-    "z1": 0
+    "z0": -205.0,
+    "z1": -192.0
    },
    "src": [
     "est"
@@ -222,7 +260,7 @@
     -373.0,
     234.0
    ],
-   "rail": -143.76,
+   "rail": -208.76,
    "dir": 1
   },
   {
@@ -234,7 +272,7 @@
     -372.0,
     234.5
    ],
-   "rail": -143.76,
+   "rail": -208.76,
    "dir": -1
   }
  ],
@@ -243,37 +281,37 @@
    "code": "EL115",
    "at": [
     21.0,
-    45.0
+    63.2
    ],
    "z": [
-    -140.0,
+    -192.0,
     0
    ],
-   "why": "moved 294 ft onto the floors it joins"
+   "why": "moved 299 ft onto the floors it joins"
   },
   {
    "code": "EL116",
    "at": [
-    -26.0,
-    45.0
+    13.0,
+    63.2
    ],
    "z": [
-    -140.0,
+    -192.0,
     0
    ],
-   "why": "moved 137 ft onto the floors it joins"
+   "why": "moved 117 ft onto the floors it joins"
   },
   {
    "code": "EL120",
    "at": [
     21.0,
-    52.5
+    70.8
    ],
    "z": [
-    -140.0,
+    -192.0,
     0
    ],
-   "why": "moved 94 ft onto the floors it joins"
+   "why": "moved 108 ft onto the floors it joins"
   }
  ],
  "entrances": {

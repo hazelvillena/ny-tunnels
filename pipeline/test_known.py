@@ -11,7 +11,7 @@ class Known(unittest.TestCase):
 
     def test_the_two_stations_to_redraw_first(self):
         by = {r["id"]: r for r in known.rows()}
-        self.assertEqual((by["602"]["ready"], by["610"]["ready"]), ("map", "plan"))
+        self.assertEqual((by["602"]["ready"], by["610"]["ready"]), ("plan", "plan"))
         self.assertEqual(by["602"]["curved platforms"], 2)
         self.assertEqual(len(by), 445)
 

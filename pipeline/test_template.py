@@ -38,6 +38,21 @@ class Drafts(unittest.TestCase):
         z = max(r["z"] for r in lay["rooms"] if r["kind"] == "platform")
         self.assertEqual({round(r["z"] - z, 1) for r in lay["rooms"] if r["kind"] == "mezzanine"}, {10.3})
 
+    def test_elevators_from_a_deep_house_land_in_a_hall_over_the_platforms(self):
+        for oid in ("145", "300"):  # 190 St, 191 St: elevators and no stair for riders between the street and the hall below
+            lay = template.draft(oid, "t")
+            plat = max(r["z"] for r in lay["rooms"] if r["kind"] == "platform")
+            hall = next(r for r in lay["rooms"] if r["kind"] == "mezzanine" and r["z"] < 0)
+            self.assertEqual(round(hall["z"] - plat), 13)
+            self.assertTrue(hall["fare"])
+            self.assertTrue(all(e["z"] == [hall["z"], 0] for e in lay["equipment"]), oid)
+            self.assertLess(max(abs(r["ramp"]["z1"] - r["ramp"]["z0"]) for r in lay["rooms"] if r.get("ramp")), template.CLIMB)
+
+    def test_a_passage_from_the_lower_hall_reaches_a_far_entrance(self):
+        lay = template.draft("145", "t")  # 190 St: Bennett Avenue, at the foot of the hill
+        way = next(r for r in lay["rooms"] if r["kind"] == "passage")
+        self.assertEqual((way["entrance"], way["z"]), (0, next(r["z"] for r in lay["rooms"] if r["kind"] == "mezzanine" and r["z"] < 0)))
+
     def test_a_house_beside_a_terminal_at_grade_is_not_under_its_platforms(self):
         lay = template.draft("138", "t")  # Canarsie-Rockaway Pkwy: rails 1 ft over the street
         plats = [r for r in lay["rooms"] if r["kind"] == "platform"]

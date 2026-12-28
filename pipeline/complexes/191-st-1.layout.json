@@ -137,9 +137,9 @@
    "kind": "mezzanine",
    "rect": [
     -71.0,
-    -51.5,
+    12.5,
     28.0,
-    -15.5
+    48.5
    ],
    "z": 0,
    "ceil": 12.0,
@@ -147,12 +147,30 @@
    "src": [
     "est"
    ],
-   "entrance": 0,
+   "entrance": 0
+  },
+  {
+   "id": "1-low",
+   "name": "Lower mezzanine",
+   "line": "1",
+   "kind": "mezzanine",
+   "rect": [
+    -30.5,
+    12.5,
+    28.0,
+    48.5
+   ],
+   "z": -167.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
    "fare": [
     {
      "axis": "u",
-     "at": -33.5,
-     "from": -70.0,
+     "at": 30.5,
+     "from": -29.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -173,18 +191,18 @@
   },
   {
    "id": "1-house-st0",
-   "name": "Emergency stair down to 1 platform 1",
+   "name": "Stair down to 1 platform 1",
    "line": "1",
    "kind": "stair",
    "rect": [
     -26.5,
-    -15.5,
+    48.5,
     -20.5,
-    378.5
+    74.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": 0,
+    "z0": -167.0,
     "z1": -180.0
    },
    "src": [
@@ -193,18 +211,18 @@
   },
   {
    "id": "1-house-st1",
-   "name": "Emergency stair down to 1 platform 2",
+   "name": "Stair down to 1 platform 2",
    "line": "1",
    "kind": "stair",
    "rect": [
     15.0,
-    -15.5,
+    48.5,
     21.0,
-    378.5
+    74.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": 0,
+    "z0": -167.0,
     "z1": -180.0
    },
    "src": [
@@ -243,49 +261,49 @@
    "code": "EL103",
    "at": [
     -27.0,
-    -20.8
+    16.0
    ],
    "z": [
-    -180.0,
+    -167.0,
     0
    ],
-   "why": "moved 70 ft onto the floors it joins"
+   "why": "moved 61 ft onto the floors it joins"
   },
   {
    "code": "EL104",
    "at": [
-    14.0,
-    -20.8
+    -27.0,
+    23.5
    ],
    "z": [
-    -180.0,
+    -167.0,
     0
    ],
-   "why": "moved 107 ft onto the floors it joins"
+   "why": "moved 57 ft onto the floors it joins"
   },
   {
    "code": "EL105",
    "at": [
-    -27.0,
-    -28.2
+    -19.0,
+    25.0
    ],
    "z": [
-    -180.0,
+    -167.0,
     0
    ],
-   "why": "moved 58 ft onto the floors it joins"
+   "why": "moved 29 ft onto the floors it joins"
   },
   {
    "code": "EL106",
    "at": [
-    14.0,
-    -28.2
+    -19.0,
+    17.5
    ],
    "z": [
-    -180.0,
+    -167.0,
     0
    ],
-   "why": "moved 109 ft onto the floors it joins"
+   "why": "moved 60 ft onto the floors it joins"
   }
  ],
  "entrances": {

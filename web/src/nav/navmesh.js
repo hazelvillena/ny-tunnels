@@ -113,5 +113,10 @@ export function buildNav(spec) {
     portals.get(a).set(b, p);
     if (!links.get(b).has(a)) portals.get(b).set(a, p);
   }
-  return { rooms, byId, locate, contains, barred, z: (room, u, v) => roomZ(room, u, v), portals, doors };
+  // an elevator joins the floors it stops at, one to the next, where it stands
+  const lifts = (spec.equipment || []).filter(e => e.kind === 'elevator').flatMap(({ u, v, stops = [] }) => {
+    const on = stops.map(z => bySize.find(r => !r.ramp && Math.abs(r.z - z) <= STEP && contains(r, u, v))).filter(Boolean);
+    return on.slice(1).map((b, i) => ({ a: on[i].id, b: b.id, u, v }));
+  });
+  return { rooms, byId, lifts, locate, contains, barred, z: (room, u, v) => roomZ(room, u, v), portals, doors };
 }

@@ -175,6 +175,28 @@ describe('feet', () => {
   });
 });
 
+describe('an elevator', () => {
+  const src = { class: 'estimated', refs: [] }, flat = (id, kind, rect, z) => ({ id, kind, rect, z, src });
+  const rooms = [flat('street', 'street', [-50, -50, 90, 90], 0), flat('house', 'mezzanine', [0, 0, 40, 40], 0), flat('low', 'mezzanine', [0, 0, 40, 40], -190)];
+  const n = buildNav({ rooms, equipment: [{ code: 'EL1', kind: 'elevator', u: 20, v: 20, z0: -190, z1: 0, stops: [-190, 0] }] });
+  const from = { u: -20, v: -20, room: 'street' }, to = { u: 35, v: 35, room: 'low' };
+  it('takes a walker from the street to the floor it goes to, and back', () => {
+    for (const [a, b] of [[from, to], [to, from]]) { const m = createMover(n, a); walk(m, findPath(n, a, b), 60); expect(m.state.room).toBe(b.room); expect(m.state.z).toBe(n.byId.get(b.room).z); }
+  });
+  it('is ridden, not jumped, and finishes its ride if you steer away', () => {
+    const m = createMover(n, { u: 20, v: 20, room: 'house' }), p = findPath(n, m.state, to), seen = [];
+    for (let t = 0; t < 2; t += DT) { m.along(p, WALK, DT); seen.push(m.state.z); }
+    for (let i = 1; i < seen.length; i++) expect(Math.abs(seen[i] - seen[i - 1])).toBeLessThan(2);
+    expect(m.state.z).toBeGreaterThan(-190);
+    run(m, { u: 1, v: 0 }, 30); expect(m.state).toMatchObject({ room: 'low', z: -190 }); expect(m.state.u).toBeGreaterThan(30);
+  });
+  it('is for a climb too high for a stair beside it', () => {
+    const deep = z => buildNav({ rooms: [flat('street', 'street', [-50, -50, 90, 90], 0), flat('low', 'mezzanine', [0, 0, 40, 40 + z * -2], z), { id: 'st', kind: 'stair', rect: [30, 0, 36, z * -2], ramp: { axis: 'v', z0: 0, z1: z }, src }], equipment: [{ kind: 'elevator', u: 5, v: 5, stops: [z, 0] }] });
+    const goes = z => findPath(deep(z), { u: 33, v: -10, room: 'street' }, { u: 10, v: 10, room: 'low' }).some(p => p.room === 'st');
+    expect([goes(-13), goes(-180)]).toEqual([true, false]);
+  });
+});
+
 describe('a row of turnstiles', () => {
   const src = { class: 'estimated', refs: [] };
   const hall = { id: 'hall', kind: 'mezzanine', rect: [0, 0, 40, 40], z: 0, src, fare: [{ axis: 'u', at: 20, from: 1, devices: [['turnstile', 3]], rail: [[0, 1], [10.6, 40]], through: 5.8 }] };
