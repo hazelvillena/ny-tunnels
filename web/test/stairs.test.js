@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { stair, escalator, guard, threeSides } from '../src/kit/parts.js';
 import { railLines } from '../src/kit/handrails.js';
 import { entrance, openingOf } from '../src/kit/entrance.js';
+import { ISO } from '../src/kit/geom.js';
 import { railsOf } from '../src/station/stairs.js';
 import { complexes } from './complexes.js';
 
@@ -55,6 +56,12 @@ describe('street entrances', () => {
     const { solid } = entrance(t, open, 'v0', { station: 'Test St', routes: ['1'], color: '#c00', globe: t.globe && types.entrance_globe[t.globe] });
     for (let u = 0.3; u < 6; u += 0.3) for (let v = -2; v < L - 0.2; v += 0.4) for (const z of cuts(solid, u, v)) expect(z, `something at ${u.toFixed(1)}, ${v.toFixed(1)}`).toBeGreaterThan(7);
     const look = new THREE.Raycaster(new THREE.Vector3(3, 2, -1), new THREE.Vector3(0, 0, -1)).intersectObject(solid, true); expect(look[0]?.distance).toBeGreaterThan(L - 2);
+  });
+  it.each(['u0', 'u1', 'v0', 'v1'])('open at %s: the globes stand on the side away from the viewer, clear of the walker', end => {
+    const t = types.entrance.green_railing, along = end[0] === 'u', open = along ? [0, 0, 14, 6] : [0, 0, 6, 14];
+    const { solid } = entrance(t, open, end, { station: 'Test St', routes: ['1'], color: '#c00', globe: types.entrance_globe.green });
+    const p = solid.geometry.attributes.position, c = along ? 'getZ' : 'getX', toward = along ? ISO.z : ISO.x, mid = along ? -3 : 3;
+    for (let i = 0; i < p.count; i++) if (p.getY(i) > 7.8) expect((p[c](i) - mid) * toward).toBeLessThan(0);
   });
 });
 

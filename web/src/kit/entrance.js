@@ -3,7 +3,7 @@
 // name. Real entrances open only until there is headroom under the sidewalk (`openingOf`), so the enclosure ends there.
 import * as THREE from 'three';
 import { canvasTex, P } from '../ink.js';
-import { solid, fine, boxGeo, bar } from './geom.js';
+import { solid, fine, boxGeo, bar, ISO } from './geom.js';
 import { stairPlan } from '../station/stairs.js';
 
 const BLACK = '#17181b', WHITE = '#f7f5ef', LID = 2; // LID: the drawn street slab
@@ -45,6 +45,8 @@ export function entrance(t, open, end, c) {
   // the same on a side, looking away from the stair (n -1: the a = 0 side)
   const sidePic = (tex, a, s, e, z0, z1, n) => { const g = new THREE.PlaneGeometry(e - s, z1 - z0); g.rotateY(along ? (n > 0 ? Math.PI : 0) : (n > 0 ? Math.PI / 2 : -Math.PI / 2)); const [x, y] = at(a, (s + e) / 2, 0); g.translate(x, (z0 + z1) / 2, -y); pics.push([g, tex]); };
   const cw = D.curb_w, ch = D.curb_h, sides = [[-cw, 0, -1], [wid, wid + cw, 1]], mids = [-cw / 2, wid + cw / 2];
+  // globes, pylon and map sign stand on one side; which, the record doesn't say. Here the far one, clear of whoever is walking in
+  const far = (along ? -ISO.z : ISO.x) > 0 ? 0 : 1;
   for (const [a, b] of sides) box(a, b, 0, L + cw, 0, ch, C.curb);
   box(0, wid, L, L + cw, 0, ch, C.curb);
   const DRAW = {
@@ -54,7 +56,7 @@ export function entrance(t, open, end, c) {
       const n = D.post_w / 2, H = D.h, post = (a, s, h) => { box(a - n * 1.35, a + n * 1.35, s - n * 1.35, s + n * 1.35, ch, ch + 0.5, C.steel); box(a - n, a + n, s - n, s + n, ch, h, C.steel); box(a - n * 1.3, a + n * 1.3, s - n * 1.3, s + n * 1.3, h, h + 0.14, C.steel); };
       const back = L + cw / 2, front = n * 1.35;
       mids.forEach((a, i) => {
-        const g = i === 0 && c.globe && !D.pylon; // the globes' side; which one it is, the record doesn't say
+        const g = i === far && c.globe && !D.pylon;
         post(a, front, H + 0.25); post(a, back, H + 0.25);
         const bays = Math.max(1, Math.round((back - front) / D.bay)), step = (back - front) / bays;
         for (let k = 1; k < bays; k++) box(a - n * 0.6, a + n * 0.6, front + k * step - n * 0.6, front + k * step + n * 0.6, ch, H, C.steel);
@@ -71,7 +73,7 @@ export function entrance(t, open, end, c) {
       for (const d of [-1, 1]) pic(nameFace(a1 - a0, D.sign_h, c), a0, a1, back + d * 0.12, z0, z1, d);
       box(a0, a1, back - 0.3, back + 0.3, y0, y1, C.steel);
       for (const d of [-1, 1]) if (c.print) pic(c.print, a0 + 0.2, a1 - 0.2, back + d * 0.33, y0 + 0.2, y1 - 0.2, d);
-      if (D.pylon) { const { w, h, band } = D.pylon, a = -w / 2 - 0.05, s = front; box(a - w / 2, a + w / 2, s - w - n, s - n, 0, h - band, C.pylon); box(a - w / 2 - 0.05, a + w / 2 + 0.05, s - w - n - 0.05, s - n + 0.05, h - band, h, C.band); }
+      if (D.pylon) { const { w, h, band } = D.pylon, a = far ? wid + w / 2 + 0.05 : -w / 2 - 0.05, s = front; box(a - w / 2, a + w / 2, s - w - n, s - n, 0, h - band, C.pylon); box(a - w / 2 - 0.05, a + w / 2 + 0.05, s - w - n - 0.05, s - n + 0.05, h - band, h, C.band); }
       return y1;
     },
     // the renovated stations' dark enclosure: a low wall with glass over it, a solid end with the name let into it, a
@@ -85,7 +87,7 @@ export function entrance(t, open, end, c) {
       });
       box(0, wid, L, L + cw, 0, H, C.wall);
       for (const d of [-1, 1]) pic(nameFace(wid * 0.8, D.sign_h, c), wid * 0.1, wid * 0.9, back + d * (cw / 2 + 0.04), H - D.sign_h - 0.15, H - 0.15, d);
-      const { w, d, h, cap } = D.totem, a = mids[0], s = Math.min(L * 0.55, L - w); // it stands in the wall's line
+      const { w, d, h, cap } = D.totem, a = mids[far], s = Math.min(L * 0.55, L - w); // it stands in the wall's line
       box(a - d / 2, a + d / 2, s - w / 2, s + w / 2, W, h, BLACK); box(a - d / 2 - 0.02, a + d / 2 + 0.02, s - w / 2 - 0.02, s + w / 2 + 0.02, h, h + cap, C.band);
       for (const n of [-1, 1]) sidePic(mapFace(w, h - W, c), a + n * (d / 2 + 0.03), s - w / 2, s + w / 2, W, h, n);
       if (!D.canopy) return h + cap;
