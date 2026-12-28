@@ -9,6 +9,7 @@ Decision: [ADR 0014](adr/0014-station-templates.md).
 |---|---|
 | One stop | Template: draft, check, build |
 | A transfer complex | One template station per stop, joined by passages (`pipeline/hub.py`, [ADR 0015](adr/0015-hubs.md)) |
+| One stop whose published station plan was read | Template platforms, the plan's halls and stairs: `library/read/<stop id>.json` (`pipeline/read.py`) |
 | A complex with mapped stairs or a published plan | Its real inside: `library/interiors/<open id>.json` (`pipeline/interior.py`, [ADR 0019](adr/0019-interiors.md)) |
 | One no template takes, or that deserves art direction | Hand layout, like `pipeline/complexes/fulton.layout.json` |
 

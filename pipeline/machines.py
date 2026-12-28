@@ -127,6 +127,8 @@ def elevators(rooms, recs, to_uv, paid, lint, named):
             low, top = min(x["z"] for x in s), max([x["z"] for x in s] + [0] * ("street" in want))
             busy = stairs + [r["rect"] for r in flats if r not in s and r in mz and low < r["z"] < top]  # nor through a hall it does not stop at
             crowd = 400 * sum(o["on"] == s[-1]["id"] for o in out)
+            if set(want) == {"street", "platform"}:  # straight from the street: the first platform it comes to
+                crowd += 400 * (s[-1]["kind"] == "platform" and s[-1]["z"] < max(r["z"] for r in plats))
             u = a + HALF
             while u <= c - HALF + 1e-6:
                 v = b + HALF

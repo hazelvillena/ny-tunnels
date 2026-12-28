@@ -248,16 +248,7 @@
       "note": "Lexington Av/59 St (N R W): about 47 ft below street",
       "url": "https://en.wikipedia.org/wiki/Lexington_Avenue/59th_Street_station"
     },
-    "626": {
-      "z": -30,
-      "src": "estimated",
-      "note": "86 St (4 5 6): the express level is documented about 48 ft below ground; the local level over it is estimated",
-      "url": "https://en.wikipedia.org/wiki/86th_Street_station_(IRT_Lexington_Avenue_Line)",
-      "levels": [
-        -30,
-        -48
-      ]
-    }
+    "626": {"z": -21, "src": "estimated", "note": "86 St (4 5 6): NYC Transit's station plan (1998, revised 2003) draws about 36 risers from the street to the local platforms and 29 more to the express ones, at 7 in each. Wikipedia puts the express level about 48 ft down, more than those stairs climb", "url": "https://catalog.archives.gov/medialz/electronic-records/rg-079/NPS_NY/05000236.pdf", "levels": [-21, -37.9]}
   },
   "defaults": {
     "Subway": {

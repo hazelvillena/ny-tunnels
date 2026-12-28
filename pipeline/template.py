@@ -30,7 +30,7 @@ and says so; pipeline/test_template.py checks each template against what Wikiped
 A transfer complex is drafted one stop at a time, each at its own angle (pipeline/hub.py).
 """
 import functools, glob, json, math, os, re, statistics, sys
-import bend, library, rules
+import bend, library, read, rules
 from build_complex import frame
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -826,6 +826,12 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
                          and not any(overlap([u0, s["rect"][1] - LANDING, u1, s["rect"][3] + LANDING], o) for o in others)), None)
             if down:
                 rooms.append(down)
+    # a station whose plan was read has that plan's halls and stairs instead
+    plan, gates = read.file(st["id"]), {}
+    if plan:
+        drawn, landings, gates = read.rooms(plan, [r for r in rooms if r["kind"] == "platform"], key, stair_run)
+        rooms[:] = [r for r in rooms if r["kind"] == "platform"] + drawn
+        src["plan"] = read.source(plan)
     # a platform no landing feeds is reached by a passage under the tracks, from every platform of its level
     # (so is a level no entrance of its own reaches, in a hub: the transfer comes in there)
     beside = {p["id"] for l in landings for p in tops if l[0]["rect"][0] <= p["rect"][2] + 0.1 and p["rect"][0] <= l[0]["rect"][2] + 0.1}
@@ -857,13 +863,16 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
     dims = {t["id"]: t.get("dims") for t in lib["typology"]["families"]["fare_control"]["types"]}
     for k, (land, paid, axis, es) in enumerate(landings):
         r = land["rect"]
+        if land["id"] in gates:  # its line as the plan has it
+            at, a, b = gates[land["id"]]
+            r = [at - 1, a, at + 1, b]
         turn = max(1, n_turn // len(landings) + (k < n_turn % len(landings)))
         fits = int(((r[2] - r[0] if axis == "u" else r[3] - r[1]) - 2 - dims["emergency_gate"]["w"]) / dims["turnstile"]["pitch"])
         crowd, turn = turn > fits, max(1, min(turn, fits))
-        at, frm = (q(r[3] - MEZZ_DEPTH / 2 if paid > 0 else r[1] + MEZZ_DEPTH / 2), r[0] + 1) if axis == "u" else (r[0] + 1 if paid < 0 else r[2] - 1, r[1] + 1)
+        at, frm = (q(r[3] - MEZZ_DEPTH / 2 if paid > 0 else r[1] + MEZZ_DEPTH / 2), r[0] + 1) if axis == "u" else (at, r[1] + 1) if land["id"] in gates else (r[0] + 1 if paid < 0 else r[2] - 1, r[1] + 1)
         land["fare"] = [{"axis": axis, "at": at, "from": q(frm), "cls": "derived", "src": ["mta-amenities"],
                          "why": f"The MTA amenities record counts {fare.get('turnstile', 'no')} turnstiles at this station; drawn {turn} here "
-                                f"({'as many as the drawn room holds; ' if crowd else ''}split and position estimated)", "devices": [["turnstile", turn], ["emergency_gate", 1]]}]
+                                f"({'as many as the drawn room holds; ' if crowd else ''}split {'estimated, line' if land['id'] in gates else 'and position'} {'read off its plan' if land['id'] in gates else 'estimated'})", "devices": [["turnstile", turn], ["emergency_gate", 1]]}]
     # its elevators and escalators are the MTA's own (pipeline/machines.py)
     lifts, missing = machines.draw(rooms, machine, to_uv, {l[0]["id"]: l[1] for l in landings},
                                    lambda rect, ramp, stay: not blocked(rect, *((ramp["z0"], ramp["z1"]) if stay == 0 else (ramp["z1"], ramp["z0"])), ramp["axis"], 1 if stay == 0 else -1), box, named if any("hall" in r for r in rooms) else [set().union(*named)])
