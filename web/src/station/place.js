@@ -100,13 +100,13 @@ export function furnish(r, types, { grid = null, walls = [], keep = [], share = 
 // fill what is left, mostly one kind to a wall, as they are sold and hung.
 const ART = { ends: 5, gap: 3.4, long_wall: 30, long_each: 2, one_kind: 0.8 }; // ft from a wall's ends and between frames; the least wall for a long piece; one such wall in `long_each` has one
 export function hang(r, types, { walls = [], keep = [], seed = 1 }) {
-  const out = [], mine = types.filter(t => t.place.on.includes(r.kind)); let q = seed;
-  const rnd = () => (q = (q * 16807) % 2147483647) / 2147483647;
+  const out = [], mine = types.filter(t => t.place.on.includes(r.kind)); let q = seed, pick = seed % 24;
+  const rnd = () => (q = (q * 16807) % 2147483647) / 2147483647; // `pick` moves on 1 to 3 each time, so no picture hangs beside itself
   const pickOf = ts => { let x = rnd() * ts.reduce((n, t) => n + t.place.share, 0); return ts.find(t => (x -= t.place.share) < 0) || ts.at(-1); };
   const framed = mine.filter(t => !t.place.long); if (!framed.length) return out;
   for (const wall of walls) {
-    const at = (s, w) => ({ ...(wall.axis === 'u' ? { u: s, v: wall.at } : { u: wall.at, v: s }), z: r.z, axis: wall.axis, n: wall.n, w, pick: Math.floor(rnd() * 24) });
-    const put = (t, s, w) => { const p = at(s, w); if (keep.some(k => overlap(footOf(t, p, 1), k))) return false; keep.push(footOf(t, p, 0.01)); out.push({ t, at: p }); return true; };
+    const at = (s, w) => ({ ...(wall.axis === 'u' ? { u: s, v: wall.at } : { u: wall.at, v: s }), z: r.z, axis: wall.axis, n: wall.n, w, pick });
+    const put = (t, s, w) => { const p = at(s, w); if (keep.some(k => overlap(footOf(t, p, 1), k))) return false; keep.push(footOf(t, p, 0.01)); out.push({ t, at: p }); pick += 1 + Math.floor(rnd() * 3); return true; };
     const L = wall.b - wall.a, long = mine.filter(t => t.place.long && L - 2 * ART.ends >= t.place.long);
     if (L >= ART.long_wall && long.length && rnd() * ART.long_each < 1) { const t = pickOf(long), w = Math.min(t.dims.w, L - 2 * ART.ends), c = (wall.a + wall.b) / 2; [0, 1, -1, 2, -2, 3, -3].some(k => Math.abs(k * 4) <= (L - w) / 2 - 1 && put(t, c + k * 4, w)); }
     const usual = pickOf(framed);

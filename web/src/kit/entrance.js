@@ -27,7 +27,8 @@ const nameFace = (w, h, c) => face(`name|${c.station}|${c.routes}`, w, h, (g, W,
   g.textAlign = 'left'; g.textBaseline = 'middle'; font(g, px); g.fillText(`${c.station} Station`, W * 0.05, H * 0.32, W * 0.9);
   dots(g, c, W * 0.05 + r, H * 0.7, r);
 });
-const wordFace = (w, h) => face('subway', w, h, (g, W, H) => { g.fillStyle = BLACK; g.fillRect(0, 0, W, H); g.fillStyle = WHITE; g.fillRect(0, H * 0.1, W, Math.max(1, H * 0.04)); g.textAlign = 'center'; g.textBaseline = 'middle'; font(g, Math.min(H * 0.5, W * 0.24)); g.fillText('Subway', W / 2, H * 0.58, W * 0.9); });
+const wordFace = (w, h, bare = false) => face(`subway|${bare}`, w, h, (g, W, H) => { if (!bare) { g.fillStyle = BLACK; g.fillRect(0, 0, W, H); } g.fillStyle = WHITE; if (!bare) g.fillRect(0, H * 0.1, W, Math.max(1, H * 0.04)); g.textAlign = 'center'; g.textBaseline = 'middle'; font(g, Math.min(H * (bare ? 0.9 : 0.5), W * 0.24)); g.fillText('Subway', W / 2, H * 0.58, W * 0.9); });
+const dotsFace = (w, h, c) => face(`dots|${c.routes}|${c.color}`, w, h, (g, W, H) => dots(g, c, H / 2, H / 2, H * 0.46));
 const mapFace = (w, h, c) => face(`totem|${c.routes}`, w, h, (g, W, H) => { g.fillStyle = BLACK; g.fillRect(0, 0, W, H); g.fillStyle = '#dfe5ea'; g.fillRect(W * 0.08, H * 0.24, W * 0.84, H * 0.5); g.strokeStyle = '#9fb0bd'; g.lineWidth = 1; for (let i = 1; i < 8; i++) { g.beginPath(); g.moveTo(W * 0.08, H * (0.24 + i * 0.0625)); g.lineTo(W * 0.92, H * (0.24 + i * 0.0625)); g.stroke(); } g.strokeStyle = c.color; g.lineWidth = W * 0.07; g.beginPath(); g.moveTo(W * 0.35, H * 0.24); g.lineTo(W * 0.62, H * 0.74); g.stroke(); dots(g, { ...c, routes: c.routes.slice(0, 2) }, W * 0.24, H * 0.15, W * 0.13); });
 
 // `open` [u0, v0, u1, v1] is the opening, `end` its open side ('u0' | 'u1' | 'v0' | 'v1'); c = { station, routes, color,
@@ -70,7 +71,7 @@ export function entrance(t, open, end, c) {
       for (const d of [-1, 1]) pic(nameFace(a1 - a0, D.sign_h, c), a0, a1, back + d * 0.12, z0, z1, d);
       box(a0, a1, back - 0.3, back + 0.3, y0, y1, C.steel);
       for (const d of [-1, 1]) if (c.print) pic(c.print, a0 + 0.2, a1 - 0.2, back + d * 0.33, y0 + 0.2, y1 - 0.2, d);
-      if (D.pylon) { const { w, h, band } = D.pylon, a = mids[0], s = front; box(a - w / 2, a + w / 2, s - w - n, s - n, 0, h - band, C.pylon); box(a - w / 2 - 0.05, a + w / 2 + 0.05, s - w - n - 0.05, s - n + 0.05, h - band, h, C.band); }
+      if (D.pylon) { const { w, h, band } = D.pylon, a = -w / 2 - 0.05, s = front; box(a - w / 2, a + w / 2, s - w - n, s - n, 0, h - band, C.pylon); box(a - w / 2 - 0.05, a + w / 2 + 0.05, s - w - n - 0.05, s - n + 0.05, h - band, h, C.band); }
       return y1;
     },
     // the renovated stations' dark enclosure: a low wall with glass over it, a solid end with the name let into it, a
@@ -93,6 +94,9 @@ export function entrance(t, open, end, c) {
       // the roof is drawn as its frame, so the stair under it can be seen from above
       const A0 = mids[0] - over, A1 = mids[1] + over, S0 = L * 0.12, S1 = L + cw + over;
       for (const q of [[A0, A1, S0, S0 + 0.35], [A0, A1, S1 - 0.35, S1], [A0, A0 + 0.35, S0 + 0.35, S1 - 0.35], [A1 - 0.35, A1, S0 + 0.35, S1 - 0.35]]) box(...q, ch2, ch2 + ct, C.wall);
+      const zw = [ch2 + 0.08, ch2 + ct - 0.08], word = Math.min(4, (S1 - S0) / 2), rw = Math.min(A1 - A0, c.routes.length * (ct - 0.16) * 1.15);
+      for (const [x, n] of [[A0, -1], [A1, 1]]) sidePic(wordFace(word, ct - 0.16, true), x + n * 0.03, S0 + 0.3, S0 + 0.3 + word, ...zw, n);
+      if (rw) pic(dotsFace(rw, ct - 0.16, c), A0 + 0.3, A0 + 0.3 + rw, S0 - 0.03, ...zw, -1);
       return ch2 + ct;
     },
   };

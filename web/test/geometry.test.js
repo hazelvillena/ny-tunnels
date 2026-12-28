@@ -14,7 +14,7 @@ function footprints(group) {
   const out = [], M = new THREE.Matrix4(), P = new THREE.Vector3();
   group.traverse(o => {
     const info = o.userData.info;
-    if (!o.isMesh || o.isLineSegments2 || !info?.facts || o.userData.wall || o.userData.mounted || /^(Street|Internal) stair/.test(info.t)) return;
+    if (!o.isMesh || o.isLineSegments2 || !info?.facts || o.userData.wall || o.userData.mounted || o.userData.flight) return;
     o.geometry.computeBoundingBox(); const g = o.geometry.boundingBox;
     if (o.isInstancedMesh) for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M); P.setFromMatrixPosition(M); out.push([info.t, [P.x + g.min.x, -P.z - g.max.z, P.x + g.max.x, -P.z - g.min.z]]); }
     else { o.updateMatrix(); const b = g.clone().applyMatrix4(o.matrix); out.push([info.t, [b.min.x, -b.max.z, b.max.x, -b.min.z], o]); }

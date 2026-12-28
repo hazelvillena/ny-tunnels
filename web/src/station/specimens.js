@@ -49,7 +49,7 @@ export const SPECIMEN = {
   wall_tile: (t, spec) => { const w = Object.values(spec.types.wall).find(w => w.tile === t.id || w.band === t.id); return w ? wallOf(spec, w, BAY) : null; },
   stair: (t, spec) => stairOf(t, railsOf(spec, t), t.id === 'wide_stair' ? SAMPLE.wide : SAMPLE.opening_w),
   // a rail on the stair that carries it: the first type that names it
-  handrail: (t, spec) => { const st = Object.values(spec.types.stair).find(s => Object.values(s.rails).includes(t.id)); return st && stairOf(st, { side: t, centre: t }, st.rails.centre === t.id ? SAMPLE.wide : SAMPLE.opening_w, 6); },
+  handrail: (t, spec) => { const st = Object.values(spec.types.stair).find(s => Object.values(s.rails).includes(t.id)); return st && stairOf(st, { ...railsOf(spec, st), [st.rails.centre === t.id ? 'centre' : 'side']: t }, st.rails.centre === t.id ? SAMPLE.wide : SAMPLE.opening_w, 6); },
   escalator: t => escalator(opening(flight() * 1.4), t.dims, t.color).mesh,
   // round an opening in a piece of sidewalk, over the top of its stair
   entrance: (t, spec) => {
@@ -86,6 +86,6 @@ export const SPECIMEN = {
     const l = lines(spec)[0], at = { u: 0, v: 0, z: 0, axis: 'u', n: -1 };
     return amenity(t, at, { routes: l.routes, color: l.color, text: l.station, top: SAMPLE.wall_h - 2 });
   },
-  wall_art: t => wallArt(t, [{ u: 0, v: 0, z: 0, axis: 'u', n: -1, pick: 0 }]),
+  wall_art: t => wallArt(t, [{ u: 0, v: 0, z: 0, axis: 'u', n: -1, pick: t.id.length }]),
   kiosk: () => null,
 };

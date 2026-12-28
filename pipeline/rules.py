@@ -262,7 +262,7 @@ def flight_type(z0, z1, width, wide):
     """Which stair a flight is (library/typology.json, family stair), from the levels it joins and how wide it is drawn:
     down from the sidewalk, up to an el, or inside; inside, one wider than `wide` ft is the kind with a middle rail."""
     lo, hi = sorted((z0, z1))
-    return "el_stair" if lo > -GRADE else "street_stair" if hi > -GRADE else "wide_stair" if width > wide else "internal_stair"
+    return "el_stair" if lo > -GRADE else "street_stair" if abs(hi) < GRADE else "wide_stair" if width > wide else "internal_stair"
 
 
 def entrance_type(lib, stop):
