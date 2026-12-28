@@ -65,7 +65,11 @@ export const SPECIMEN = {
   track: t => { const g = new THREE.Group(), k = track({ axis: 'v', at: 0, range: [0, SAMPLE.run / 2], rail: 0, dir: 1 }, t.dims); g.add(k.rails, k.ties); return g; },
   tunnel_box: (t, spec) => { const g = new THREE.Group(), tr = { axis: 'v', at: 0, range: [0, SAMPLE.run / 2], rail: 0, dir: 1 }, k = track(tr, Object.values(spec.types.track)[0].dims); g.add(tunnelBox(tr, t.dims), k.rails, k.ties); return g; },
   // one bent of the el: two columns, the cross girder and a stub of each stringer
-  elevated: t => {
+  elevated: (t, spec) => {
+    if (t.dims.wall_t) { // or a length of the bank: earth between its two walls, with a track on it
+      const r = SAMPLE.run / 4, b = SAMPLE.run / 2, k = track({ axis: 'v', at: 0, range: [0, b], rail: SAMPLE.wall_h + 0.9, dir: 1 }, Object.values(spec.types.track)[0].dims), g = new THREE.Group();
+      g.add(solid([...[[-r, -r + t.dims.wall_t], [r - t.dims.wall_t, r]].map(([c, d]) => [boxGeo(c, d, 0, b, 0, SAMPLE.wall_h), P.concrete]), [boxGeo(-r + t.dims.wall_t, r - t.dims.wall_t, 0, b, 0, SAMPLE.wall_h - 0.1), P.soil]]), k.rails, k.ties); return g;
+    }
     const { transverse: w, column_w: c, girder_d: d } = t.dims, h = SAMPLE.wall_h, us = [-w / 2, w / 2], g = new THREE.Group();
     g.add(columns(us.map(u => [u, 0]), 0, h, t.look, c, P.steelDark, 'v'),
       solid([[boxGeo(us[0] - c / 2, us[1] + c / 2, -c / 2, c / 2, h, h + d), P.steelDark], ...us.map(u => [boxGeo(u - c / 2, u + c / 2, -SAMPLE.run / 4, SAMPLE.run / 4, h, h + d), P.steelDark])]));
