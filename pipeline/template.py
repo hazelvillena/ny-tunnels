@@ -820,7 +820,10 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
             mid = (v0 + v1) / 2
             tries = (stair(f"{key}-lv{p['id'][len(key) + 1:]}", f"Stair to {p['name']}", "v", mid + s * k * 10, dd, (u0 + u1) / 2, top_z, p["z"], ["est"], (u0, u1), False)
                      for k in range(int(v1 - v0) // 20) for s in (1, -1) for dd in (1, -1))
-            down = next((s for s in tries if s and v0 <= s["rect"][1] and s["rect"][3] <= v1), None)
+            # with floor to stand on between it and the flights that land on the upper platform
+            others = [r["rect"] for r in rooms if r.get("ramp") and t["z"] in (r["ramp"]["z0"], r["ramp"]["z1"])]
+            down = next((s for s in tries if s and v0 <= s["rect"][1] and s["rect"][3] <= v1
+                         and not any(overlap([u0, s["rect"][1] - LANDING, u1, s["rect"][3] + LANDING], o) for o in others)), None)
             if down:
                 rooms.append(down)
     # a platform no landing feeds is reached by a passage under the tracks, from every platform of its level

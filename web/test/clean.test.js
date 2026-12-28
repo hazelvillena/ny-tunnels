@@ -93,6 +93,16 @@ describe.each(complexes)('clean: %s', (id, raw) => {
     for (const r of cx.parts.rooms.values()) r.group.traverse(o => { if (o.isInstancedMesh && /olumn/.test(o.userData.info?.t || '')) for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M); see('a column', p.setFromMatrixPosition(M)); } });
     expect(within).toEqual([]);
   });
+  it('no tunnel wall stands inside the station', () => {
+    const inside = [], b = new THREE.Box3();
+    for (const tun of cx.parts.tunnels) tun.group.traverse(o => {
+      if (!o.isMesh || o.isInstancedMesh || o.userData.lod) return; const p = o.geometry.attributes.position; b.setFromBufferAttribute(p);
+      const s = spec.shells.find(x => `${x.id}-tunnel` === tun.id); if (!s || spec.lines[s.line].el) return;
+      const [u0, v0, u1, v1] = s.rect, top = Math.max(...spec.tracks.filter(t => t.line === s.line && t.rail > s.floor && t.rail < s.ceil).map(t => t.rail)) + 3;
+      for (let i = 0; i < p.count; i++) if (p.getY(i) > top && p.getY(i) < s.ceil && p.getX(i) > u0 + 2 && p.getX(i) < u1 - 2 && -p.getZ(i) > v0 + 2 && -p.getZ(i) < v1 - 2) { inside.push(tun.id); break; }
+    });
+    expect([...new Set(inside)]).toEqual([]);
+  });
   it('a lift stands a door’s height over every floor it serves but the street', () => {
     const short = [], b = new THREE.Box3();
     cx.root.traverse(o => { const m = /^Elevator (.*)/.exec(o.userData.info?.t || ''); if (!m || !o.isMesh) return; const e = spec.equipment.find(x => x.code === m[1]); if (e.z1 > 2 || e.z1 < -2) { b.setFromBufferAttribute(o.geometry.attributes.position); if (b.max.y < e.z1 + 7) short.push(e.code); } });

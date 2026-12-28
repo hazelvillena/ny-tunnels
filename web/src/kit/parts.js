@@ -67,12 +67,12 @@ export function track(t, { gauge: G, third_rail_off, tie_pitch, tie_len, tie_w, 
   return { rails, ties };
 }
 
-// running-tunnel box along a track: a floor slab under the ties and two low side walls (typology tunnel_box)
-export function tunnelBox(t, { w, wall_t, floor_t, wall_h }) {
+// running-tunnel box along a track: a floor slab under the ties and low walls on its `sides` (typology tunnel_box)
+export function tunnelBox(t, { w, wall_t, floor_t, wall_h }, sides = [-1, 1]) {
   const [a, b] = t.range, half = w / 2, base = t.rail - 0.9 - floor_t;
   const box = (c0, c1, z0, z1) => t.axis === 'v' ? boxGeo(c0, c1, a, b, z0, z1) : boxGeo(a, b, c0, c1, z0, z1);
   // the walls stand for a closed tunnel cut at its roof line, so their tops are poché like any other cut
-  const top = t.rail + wall_h, walls = [[t.at - half - wall_t, t.at - half], [t.at + half, t.at + half + wall_t]];
+  const top = t.rail + wall_h, walls = sides.map(s => (s < 0 ? [t.at - half - wall_t, t.at - half] : [t.at + half, t.at + half + wall_t]));
   return solid([[box(t.at - half, t.at + half, base, t.rail - 0.9), P.trough],
     ...walls.map(([c0, c1]) => [box(c0, c1, base, top), P.concreteDark]), ...walls.map(([c0, c1]) => [box(c0, c1, top, top + SEAT), P.cut])]);
 }

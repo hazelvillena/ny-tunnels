@@ -8,14 +8,16 @@
       "url": "https://untappedcities.com/2013/06/26/deepest-highest-subway-stations-nyc/"
     },
     "111": {
-      "z": -120,
-      "src": "estimated",
-      "note": "181 St (1): deep rock station"
+      "z": -120.3,
+      "src": "documented",
+      "note": "181 St (1): street El. 181.8, platforms El. 61.1 and 61.9 on NYC Transit's station plan (1998, surveyed 2003)",
+      "url": "https://catalog.archives.gov/medialz/electronic-records/rg-079/NPS_NY/05000224.pdf"
     },
     "112": {
-      "z": -100,
-      "src": "estimated",
-      "note": "168 St (1): deep rock station"
+      "z": -97.7,
+      "src": "documented",
+      "note": "168 St (1): street El. 171.67, platform El. 73.93 on NYC Transit's station plan (1998, checked 2003)",
+      "url": "https://catalog.archives.gov/medialz/electronic-records/rg-079/NPS_NY/05000232.pdf"
     },
     "A05": {
       "z": -140,
@@ -35,10 +37,14 @@
       "url": "https://untappedcities.com/2013/06/26/deepest-highest-subway-stations-nyc/"
     },
     "B08": {
-      "z": -100,
+      "z": -97,
       "src": "documented",
-      "note": "Lexington Av/63 St: about 100 ft below street",
-      "url": "https://untappedcities.com/2013/06/26/deepest-highest-subway-stations-nyc/"
+      "note": "Lexington Av/63 St: 97 and 117.5 ft down, summed from the MTA's escalator rises (ES401 to ES410)",
+      "url": "https://data.ny.gov/d/94fv-bak7",
+      "levels": [
+        -97,
+        -117.5
+      ]
     },
     "B04": {
       "z": -60,
@@ -51,19 +57,22 @@
       "note": "34 St-Hudson Yards (7): ~125 ft"
     },
     "Q03": {
-      "z": -90,
+      "z": -81.2,
       "src": "estimated",
-      "note": "72 St (Q, Second Av)"
+      "note": "72 St (Q): rails planned 85 ft below the street in the line's 2004 study; the depth as built may differ",
+      "url": "https://www.mta.info/document/22101"
     },
     "Q04": {
-      "z": -90,
+      "z": -81.2,
       "src": "estimated",
-      "note": "86 St (Q, Second Av)"
+      "note": "86 St (Q): rails planned 85 ft below the street in the line's 2004 study; the depth as built may differ",
+      "url": "https://www.mta.info/document/22101"
     },
     "Q05": {
-      "z": -55,
+      "z": -38.7,
       "src": "estimated",
-      "note": "96 St (Q, Second Av)"
+      "note": "96 St (Q): rails planned 40 to 45 ft below the street in the line's 2004 study; the depth as built may differ",
+      "url": "https://www.mta.info/document/22101"
     },
     "231": {
       "z": -100,

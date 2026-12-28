@@ -6,6 +6,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { buildNav } from '../nav/navmesh.js';
 import { buildComplex, Part } from './build.js';
 import { approaches, approachParts, localTo, sweep, rect } from './approach.js';
+import { inBox } from './tunnels.js';
 import { warp } from './warp.js';
 import { bent, unbend } from '../core/bend.js';
 import { solidMat } from '../kit/geom.js';
@@ -26,7 +27,7 @@ export function placeStations(specs, city) {
     const nav = buildNav(spec), cx = buildComplex(spec, nav, arounds[i]?.runs), { root } = cx, sp = spec.frame.bend || null;
     warp(root, sp, new Set([...cx.parts.trains.map(t => t.group), cx.youPart.group]));
     const el = spec.types.elevated && (spec.types.elevated[Object.values(spec.lines).find(l => l.el)?.el] || Object.values(spec.types.elevated)[0])?.dims;
-    if (city) for (const p of approachParts(runs[i], Part, { track: Object.values(spec.types.track)[0].dims, box: Object.values(spec.types.tunnel_box)[0].dims, el: el || { bent_spacing: 50, column_w: 1.5 } })) { cx.parts.tunnels.push(p); root.add(p.group); }
+    if (city) for (const p of approachParts(runs[i], Part, { track: Object.values(spec.types.track)[0].dims, box: Object.values(spec.types.tunnel_box)[0].dims, inside: ([u, v, z]) => inBox(spec, [...unbend(sp, u, v), z]), el: el || { bent_spacing: 50, column_w: 1.5 } })) { cx.parts.tunnels.push(p); root.add(p.group); }
     root.position.set(spec.frame.origin[0], 0, -spec.frame.origin[1]);
     root.rotation.y = -spec.frame.bearing_deg * Math.PI / 180;
     root.updateMatrixWorld(true);
