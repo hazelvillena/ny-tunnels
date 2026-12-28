@@ -3,21 +3,34 @@
 // they were built (library/tunnel.json `roof.*`): jack arches between steel beams, one vault, or a flat slab.
 import { ringOf, laid, slice } from '../core/shape.js';
 import { tunnelOf } from './tunnels.js';
+import { bent } from '../core/bend.js';
 
 export const AIR = 0, EARTH = 1, SOLID = 2, OPEN = 3, HOLLOW = 4;
-const WALL = 1.2, COVER = 0.4, ROOF = 1, SLAB = 0.5, PIER = 0.7, FLANGE = 0.3, STEPS = 12;
+const STEPS = 12, HEADROOM = 8, BED = 1.5; // clear height drawn over a stair; the trackbed's depth, as the pipeline lays it out (pipeline/template.py)
 const over = (a, b) => a[0] < b[2] - 0.01 && a[2] > b[0] + 0.01;
 
+// the tracks the cut crosses: where each stands in it, and its dims (library/typology.json track)
+export function tracksAt(spec, axis, at) {
+  const sp = spec.frame?.bend, dims = Object.values(spec.types?.track || {})[0]?.dims;
+  return dims ? spec.tracks.filter(t => t.axis === axis && at > t.range[0] && at < t.range[1]).map(t => ({ t, dims, x: sp ? bent(sp, t.at, at)[0] : t.at, bed: t.rail - dims.rail_h - dims.plate_t, open: spec.lines[t.line].structure === 'elevated' })) : [];
+}
+
 export function profile(spec, nav, axis, at, [a0, a1], bottom) {
+  // the sizes of the structure (library/typology.json tunnel_box)
+  const { w: CLEAR, clear_h: HIGH, wall_t: WALL, floor_t: FLOOR, roof_t: ROOF, roof_cover: COVER, deck_t: DECK, pier_t: PIER, pier_pitch: PIERS, beam_flange: FLANGE } = Object.values(spec.types.tunnel_box)[0].dims;
   const sp = spec.frame?.bend || null, through = r => slice(laid(ringOf(r), sp), axis, at);
   const open = [], solid = [[a0, -2, a1, 0]], slabs = [], hollow = [], boxes = [];
-  const rooms = nav.rooms.filter(r => !r.mate && r.kind !== 'street');
+  const rooms = nav.rooms.filter(r => !r.mate && r.kind !== 'street'), tracks = tracksAt(spec, axis, at);
+  for (const { x, bed, dims: d, open: el } of tracks) if (!el) open.push([x - d.trough_w / 2, bed - d.trough_d, x + d.trough_w / 2, bed]); // the drain between the rails
   for (const r of rooms) for (const [x0, x1] of through(r)) {
-    if (r.shell) { const top = r.z + (r.ceil || 10); open.push([x0, r.z, x1, top]); solid.push([x0 - WALL, r.z - 1.5, x1 + WALL, r.z]); boxes.push({ r: [x0, r.z, x1, top], roof: null, room: r }); }
-    if (r.ramp && !r.turn && r.ramp.axis !== axis) open.push([x0, Math.min(r.ramp.z0, r.ramp.z1), x1, Math.max(r.ramp.z0, r.ramp.z1) + 8]);
+    if (r.shell) { const top = r.z + (r.ceil || 10); open.push([x0, r.z, x1, top]); solid.push([x0 - WALL, r.z - ROOF, x1 + WALL, r.z]); boxes.push({ r: [x0, r.z, x1, top], roof: null, room: r }); }
+    if (r.ramp && !r.turn && r.ramp.axis !== axis) open.push([x0, Math.min(r.ramp.z0, r.ramp.z1), x1, Math.max(r.ramp.z0, r.ramp.z1) + HEADROOM]);
+    // a flight that crosses the cut is met at one height, in its own shaft
+    if (r.ramp && !r.turn && r.ramp.axis === axis) { const k = axis === 'v' ? 1 : 0, f = (at - r.rect[k]) / (r.rect[k + 2] - r.rect[k]), z = r.ramp.z0 + (r.ramp.z1 - r.ramp.z0) * f; if (z < 0) { open.push([x0, z, x1, z + HEADROOM]); solid.push([x0 - WALL, z - DECK, x1 + WALL, Math.min(z + HEADROOM + ROOF, 0)]); } }
   }
   for (const s of spec.shells) if (s.roof || spec.lines[s.line].structure === 'subway' || !spec.lines[s.line].structure) for (const [x0, x1] of through(s)) {
-    open.push([x0, s.floor - 1.5, x1, s.ceil]); solid.push([x0 - WALL, s.floor - 3, x1 + WALL, s.floor]); boxes.push({ r: [x0, s.floor - 1.5, x1, s.ceil], roof: s.roof, shell: s });
+    const bed = Math.min(...tracks.filter(k => k.t.line === s.line && k.t.rail > s.floor && k.t.rail < s.ceil && k.x > x0 && k.x < x1).map(k => k.bed)), z0 = Number.isFinite(bed) ? bed : s.floor - BED; // tracks lie in concrete
+    open.push([x0, z0, x1, s.ceil]); solid.push([x0 - WALL, s.floor - 2 * BED, x1 + WALL, Math.max(s.floor, z0)]); boxes.push({ r: [x0, s.floor - BED, x1, s.ceil], roof: s.roof, shell: s });
   }
   // running tunnels: one box per line and end, around all its tracks (a curved track leaves the cut)
   const tun = new Map();
@@ -25,17 +38,17 @@ export function profile(spec, nav, axis, at, [a0, a1], bottom) {
     const [lo, hi] = tunnelOf(spec, t);
     for (const [k, x0, x1] of [['lo', t.range[0] - lo, t.range[0]], ['hi', t.range[1], t.range[1] + hi]]) {
       if (x1 - x0 < 1) continue;
-      const key = t.line + k, b = tun.get(key) || { x0, x1, c0: Infinity, c1: -Infinity, z0: t.rail - 1.5, z1: t.rail + 15 };
-      b.c0 = Math.min(b.c0, t.at - 7.8); b.c1 = Math.max(b.c1, t.at + 7.8); tun.set(key, b);
+      const key = t.line + k, b = tun.get(key) || { x0, x1, c0: Infinity, c1: -Infinity, z0: t.rail - BED, z1: t.rail + HIGH };
+      b.c0 = Math.min(b.c0, t.at - CLEAR / 2); b.c1 = Math.max(b.c1, t.at + CLEAR / 2); tun.set(key, b);
     }
   }
-  for (const b of tun.values()) if (at > b.c0 && at < b.c1 && b.z0 < 0) { open.push([b.x0, b.z0, b.x1, b.z1]); solid.push([b.x0, b.z0 - 1.5, b.x1, b.z1 + WALL]); }
+  for (const b of tun.values()) if (at > b.c0 && at < b.c1 && b.z0 < 0) { open.push([b.x0, b.z0, b.x1, b.z1]); solid.push([b.x0, b.z0 - FLOOR, b.x1, b.z1 + WALL]); }
   // a platform is a slab on piers over a hollow, not a block
   for (const r of rooms) if (r.kind === 'platform') for (const [x0, x1] of through(r)) {
-    const sh = spec.shells.find(s => through(s).length && r.z > s.floor && r.z < s.ceil), z0 = sh ? sh.floor : r.z - 4.5;
-    slabs.push([x0, z0 - 1.5, x1, r.z]);
-    const n = Math.max(1, Math.round((x1 - x0) / 15)), w = (x1 - x0 - PIER) / n;
-    if (r.z - z0 > 2) for (let i = 0; i < n; i++) hollow.push([x0 + PIER + i * w, z0, x0 + (i + 1) * w, r.z - SLAB]);
+    const sh = spec.shells.find(s => through(s).length && r.z > s.floor && r.z < s.ceil), z0 = sh ? sh.floor : r.z - 3 * BED;
+    slabs.push([x0, z0 - BED, x1, r.z]);
+    const n = Math.max(1, Math.round((x1 - x0) / PIERS)), w = (x1 - x0 - PIER) / n;
+    if (r.z - z0 > 2) for (let i = 0; i < n; i++) hollow.push([x0 + PIER + i * w, z0, x0 + (i + 1) * w, r.z - DECK]);
   }
   // roofs: the arch springs where the box ends, or lower where a floor lies close over it
   const main = spec.shells.find(s => s.roof?.kind === 'jack' && through(s).length) || spec.shells.find(s => s.roof?.kind === 'jack'), roofs = [];
@@ -51,18 +64,19 @@ export function profile(spec, nav, axis, at, [a0, a1], bottom) {
   }
   // the grid
   const all = [...open, ...solid, ...slabs, ...hollow], uniq = a => [...new Set(a.map(x => Math.round(x * 1000) / 1000))].sort((p, q) => p - q);
-  const xs = uniq([a0, a1, ...all.flatMap(v => [v[0], v[2]]).filter(x => x > a0 && x < a1)]), zs = uniq([0, bottom, ...all.flatMap(v => [v[1], v[3]]).filter(z => z > bottom)]);
+  const xs = uniq([a0, a1, ...all.flatMap(v => [v[0], v[2]]).filter(x => x > a0 && x < a1)]), zs = uniq([0, bottom, ...roofs.map(R => R.spring), ...all.flatMap(v => [v[1], v[3]])].filter(z => z >= bottom));
   const has = (list, x, z) => list.some(v => x > v[0] && x < v[2] && z > v[1] && z < v[3]);
   const kind = (x, z) => has(hollow, x, z) ? HOLLOW : has(slabs, x, z) ? SOLID : has(open, x, z) ? OPEN : has(solid, x, z) ? SOLID : z < 0 ? EARTH : AIR;
   const cells = xs.slice(1).map((x1, i) => zs.slice(1).map((z1, j) => ({ x0: xs[i], z0: zs[j], x1, z1, kind: kind((xs[i] + x1) / 2, (zs[j] + z1) / 2) })));
   // roofs in the plane: the solid over each arch, the soffit seen above the box, the steel, and the line of the cut
-  const vaults = roofs.map(R => arches(R));
+  const vaults = roofs.map(R => arches(R, FLANGE));
   // the lines: `cut` where structure meets open space, `edge` where it meets the ground. An arch draws its own
   const cut = [], edge = [], isRoof = (x, z) => roofs.some(R => Math.abs(z - R.ceil) < 0.02 && R.kind !== 'flat' && R.runs.some(([p, q]) => x > p && x < q));
+  const inArch = ([x, z0, , z1]) => roofs.some(R => R.kind === 'vault' && !R.along && (Math.abs(x - R.box[0]) < 0.02 || Math.abs(x - R.box[2]) < 0.02) && z0 >= R.spring - 0.01 && z1 <= R.crown); // a vault springs from the wall: over that it is all one mass
   const mark = (p, q, seg, x, z) => {
     if (p === q || p === AIR && q === OPEN || p === OPEN && q === AIR) return;
     const o = [p, q], inside = o.includes(OPEN) || o.includes(HOLLOW);
-    if (inside && !(o.includes(OPEN) && o.includes(HOLLOW)) && !isRoof(x, z)) cut.push(seg); else if (!inside) edge.push(seg);
+    if (inside && !(o.includes(OPEN) && o.includes(HOLLOW)) && !isRoof(x, z) && !(seg[0] === seg[2] && inArch(seg))) cut.push(seg); else if (!inside) edge.push(seg);
   };
   cells.forEach((col, i) => col.forEach((c, j) => {
     const r = cells[i + 1]?.[j], u = col[j + 1];
@@ -70,19 +84,20 @@ export function profile(spec, nav, axis, at, [a0, a1], bottom) {
     if (u) mark(c.kind, u.kind, [c.x0, c.z1, c.x1, c.z1], (c.x0 + c.x1) / 2, c.z1);
     else if (c.kind === SOLID) edge.push([c.x0, c.z1, c.x1, c.z1]);
   }));
-  return { cells: cells.flat(), cut, edge, vaults, roofs, open, solid };
+  return { tracks, cells: cells.flat(), cut, edge, vaults, roofs, open, solid };
 }
 
 // one roof: `fill` the structure over the opening (quads [x0,z0a,z0b,x1,z1] with a sloping underside), `soffit` the
 // underside beyond the cut, `steel` the beams, `line` the arch itself, `beyond` the next beam seen past the crown
-function arches({ kind, rise, bay, spring, crown, ceil, steel, runs, box, along, phase }) {
+function arches({ kind, rise, bay, spring, crown, ceil, steel, runs, box, along, phase }, FLANGE) {
   const out = { ceil, fill: [], soffit: [], steel: [], line: [], beyond: [] };
   if (kind === 'flat' || rise <= 0) return out;
   const w = kind === 'vault' ? box[2] - box[0] : bay, x00 = kind === 'vault' ? box[0] : phase;
   const steps = kind === 'vault' ? 6 * STEPS : STEPS, curved = kind === 'vault' ? !along : along;
   const z = x => { if (!curved) return crown; const f = 2 * ((((x - x00) / w) % 1 + 1) % 1) - 1; return spring + rise * (kind === 'vault' ? Math.sqrt(Math.max(0, 1 - f * f)) : 1 - f * f); };
   for (const [a, b] of runs) {
-    const xs = [a, b]; if (curved) for (let k = Math.ceil((a - x00) / w * steps); x00 + k * w / steps < b; k++) { const x = x00 + k * w / steps; if (x > a + 0.01) xs.push(x); }
+    const xs = [a, b]; if (curved && kind === 'vault') { for (let k = 0; k <= steps; k++) { const x = x00 + w * (1 - Math.cos(Math.PI * k / steps)) / 2; if (x > a + 0.01 && x < b - 0.01) xs.push(x); } } // even steps round the curve
+    else if (curved) for (let k = Math.ceil((a - x00) / w * steps); x00 + k * w / steps < b; k++) { const x = x00 + k * w / steps; if (x > a + 0.01) xs.push(x); }
     xs.sort((p, q) => p - q);
     for (let i = 1; i < xs.length; i++) {
       const [p, q] = [xs[i - 1], xs[i]], e = 1e-6, zp = z(p + e), zq = z(q - e);

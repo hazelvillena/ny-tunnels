@@ -297,6 +297,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     hud(z);
   }
 
+  const tunnelAxis = cx.parts.tunnels.map(t => [t, spec.tracks.find(k => spec.shells.some(s => `${s.id}-tunnel` === t.id && s.line === k.line))?.axis]).filter(x => x[1]);
   const levelOf = r => r.z ?? Math.min(r.ramp.z0, r.ramp.z1);
   function style(sp, truth, z) {
     const far = sp > 450 || view !== 'walk';
@@ -334,6 +335,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     }
     for (const p of links) other(p, p.z);
     for (const t of cx.parts.tunnels) { const g = deep(t.z); t.setStyle({ fill: g ? 0 : 1, line: g ? 0.8 : 1, dashed: g || !!truth, truth }); }
+    for (const [t, axis] of tunnelAxis) t.group.visible = !(section && axis === sec.axis); // cut across the tracks, a tunnel is the dark mouth the section draws
     ghostPart.setStyle({ fill: 0.8, line: 0.8, truth });
     if (section && section.washed !== truth) {
       section.washed = truth;
@@ -567,7 +569,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     root.add(section.group);
   }
   // a section is taken between the columns, bins and benches, not through them: the nearest clear place to `at`
-  const BESIDE = 4;
+  const BESIDE = 4, LONG = 160, PANEL = 280, TALL = 3.4; // on a tall screen a wide station runs off the sides sooner than shrink
   let small = null;
   function between(axis, at) {
     if (!small) {
@@ -645,9 +647,12 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       if (opt.axis) sec.axis = opt.axis;
       if (opt.at !== undefined) sec.at = opt.at;
       buildSec();
-      const F = VIEW.section_focus || {}, mid = opt.focus ?? F[sec.axis] ?? (sec.axis === 'v' ? (bu0 + bu1) / 2 : (bv0 + bv1) / 2), fz = F.z ?? VIEW.overview.z;
-      const p = root.localToWorld(cx.V(...(sec.axis === 'v' ? [mid, sec.at] : [sec.at, mid]), fz)); // a cut is a flat plane, whatever the track does
-      rig.view(p, worldDir(section.viewDir), opt.span || VIEW.spans.section * Math.min(1, innerWidth / innerHeight)); // the depth range fills the height, portrait too
+      const F = VIEW.section_focus || {}, mid = opt.focus ?? F[sec.axis] ?? (sec.axis === 'v' ? (bu0 + bu1) / 2 : (bv0 + bv1) / 2), f = section.frame(mid), wide = innerWidth / innerHeight;
+      // it opens close, on the box the cut runs through: all of its width, or its height where it runs on past the screen
+      const box = f && f.w < LONG, side = innerWidth > 700 ? PANEL : 0, span = f ? Math.max(f.h * 1.7, box ? Math.min(f.w * 1.35 / wide * innerWidth / (innerWidth - side), f.h * TALL) : 0) : VIEW.spans.section * Math.min(1, wide);
+      const x = box ? f.x - side / 2 * span / innerHeight : mid, fz = f ? f.z : F.z ?? VIEW.overview.z; // clear of the panel of levels on the left
+      const p = root.localToWorld(cx.V(...(sec.axis === 'v' ? [x, sec.at] : [sec.at, x]), fz)); // a cut is a flat plane, whatever the track does
+      rig.view(p, worldDir(section.viewDir), opt.span || span);
     } else {
       dropSec();
       if (name === 'plan') {
@@ -724,7 +729,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       // measure once laid out (a label hidden at load measures 0); until then assume a typical size
       if (!o.userData.w && o.element.offsetWidth) { o.userData.w = o.element.offsetWidth; o.userData.h = o.element.offsetHeight; }
       const w = o.userData.w || 120, h = o.userData.h || 30;
-      const r = [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
+      const L = x - w * o.center.x, U = y - h * o.center.y, r = [L, U, L + w, U + h];
       const cutOff = W <= 700 && o !== exitPin && (r[0] < 0 || r[2] > W); // half a name at a phone's edge says nothing
       if (cutOff || boxes.some(b => r[0] < b[2] && b[0] < r[2] && r[1] < b[3] && b[1] < r[3])) { o.visible = false; continue; }
       boxes.push(r);

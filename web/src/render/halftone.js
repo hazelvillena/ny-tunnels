@@ -1,46 +1,33 @@
 // The sheet: the scene renders to a buffer, then a screen pass lays it on opaque textured paper, so stacked
-// translucent layers can't let the page show through. Earth (layer 3) is hatched as an engraver would:
-// diagonals that hug the work in soil, facets in rock, pinned to the drawing; modelled surfaces stay flat.
+// translucent layers can't let the page show through. Earth (layer 3) is ruled
+// in one even hatch, heavier near the work, pinned to the drawing; modelled surfaces stay flat.
 import * as THREE from 'three';
 import { NOISE, handOf } from './noise.js';
 
 const FRAG = `uniform sampler2D tScene, tMask; uniform float useMask; uniform float unit, strength, dpr, H, grain; uniform vec2 pin; uniform vec3 paper, ink; varying vec2 vUv;
   ${NOISE}
   float tooth(vec2 p){ return 0.5 * vnoise(p / 2.2) + 0.3 * vnoise(p / 1.1 + 7.0) + 0.2 * vnoise(p / 9.0 + 3.0); }
-  // earth is drawn as an engraver would, in line work alone: no dots, no stones. w is one css px in the pattern
-  // a ruled stroke, broken along its length, that swells and tapers: y in lines, x along them
-  float stroke(vec2 q, float len, float thick, float w){
-    float row = floor(q.y), x = q.x / len + 13.7 * hash21(vec2(row, 1.0)), f = fract(x), gap = 0.05 + 0.3 * hash21(vec2(floor(x), row)); // where it lifts
-    float t = thick * smoothstep(0.0, 0.3, f) * smoothstep(1.0 - gap + 0.02, 0.7 - gap, f);
-    return t < 0.02 * thick ? 0.0 : 1.0 - smoothstep(t * 0.5 - 0.35 * w, t * 0.5 + 0.35 * w, abs(fract(q.y) - 0.5));
-  }
-  // how near the structure or the street is, 0 (a hand away) to 1, ragged from stroke to stroke
-  float near(float rag){
+  // earth is ruled, as an engraver would: one even hatch, soil leaning one way and rock, closer, the other. The lines
+  // never move or scatter; they only swell toward the structure and the street
+  float near(){
     float s = 0.0; vec2 t = dpr / vec2(textureSize(tMask, 0));
-    for (int k = 0; k < 8; k++) { float a = 0.785398 * float(k) + 0.39; for (int r = 1; r <= 5; r++) { float d = float(r) / 5.0; if (1.05 - d > s) s = max(s, (1.05 - d) * (1.0 - texture2D(tMask, vUv + vec2(cos(a), sin(a)) * t * 64.0 * d * rag).r)); } }
-    return s;
+    for (int k = 0; k < 8; k++) { float a = 0.785398 * float(k) + 0.39; for (int r = 1; r <= 6; r++) { float d = float(r) / 6.0; s += (1.0 - d) * (1.0 - texture2D(tMask, vUv + vec2(cos(a), sin(a)) * t * 56.0 * d).r); } }
+    return smoothstep(0.0, 7.0, s);
   }
-  const vec2 DIAG = vec2(0.70711);
-  // soil: a close diagonal hatch that hugs the work and the street and lifts off raggedly, then only short level strokes
-  float soil(vec2 p, float px){
-    vec2 d = vec2(dot(p, DIAG), dot(p, vec2(-DIAG.x, DIAG.y))) * vec2(1.0, 8.0) + vec2(0.0, 0.25 * vnoise(p * 0.8));
-    float n = near(0.65 + 0.9 * hash21(vec2(floor(d.y), 4.0))), a = stroke(d, 1.7, (0.55 + 0.6 * n) * px * 8.0, px * 8.0) * smoothstep(0.02, 0.2, n);
-    vec2 q = vec2(p.x, (p.y + 0.12 * vnoise(p * vec2(0.4, 0.6))) * 3.6); float row = floor(q.y), k = floor(q.x / 1.1 + 13.7 * hash21(vec2(row, 1.0)));
-    float b = stroke(q, 1.1, 0.7 * px * 3.6, px * 3.6) * step(hash21(vec2(k, row + 17.0)), 0.55 * smoothstep(0.25, 0.7, vnoise(p * vec2(0.22, 0.5) + 5.0)) + 0.08);
-    return max(a, b * (1.0 - smoothstep(0.0, 0.12, n)));
+  // lines every 1/k of a pattern step, wide css px thick. As you zoom in they part, and new ones grow between them, so the spacing never jumps
+  float ruled(float y, float k, float wide){
+    float px = dpr / unit * k, grow = smoothstep(0.25, 1.0, log2(unit / (45.0 * dpr))), l = 0.0; y *= k;
+    for (int i = 0; i < 2; i++) { float w = wide * (i == 0 ? 1.0 : grow), d = abs(fract(y + (i == 0 ? 0.0 : 0.5)) - 0.5) / px; l = max(l, min(w, 1.0) * (1.0 - smoothstep(max(w, 1.0) * 0.5 - 0.5 / dpr, max(w, 1.0) * 0.5 + 0.5 / dpr, d))); }
+    return l;
   }
-  // rock: angular facets, each hatched at its own angle, some left bare; closer hatching near the work
-  float rock(vec2 p, float px){
-    vec2 q = p * vec2(0.5, 0.72) + 0.12 * vnoise(p * 1.3), c = floor(q), id; float d = 9.0;
-    for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) { vec2 n = c + vec2(float(i), float(j)), s = n + 0.1 + 0.8 * vec2(hash21(n + 3.0), hash21(n + 11.0)), v = abs(q - s); float l = max(v.x + 0.35 * v.y, v.y + 0.25 * v.x); if (l < d) { d = l; id = n; } }
-    float t = (hash21(id + 5.0) > 0.5 ? 0.95 : -0.6) + 0.5 * (hash21(id) - 0.5), n = near(1.0), k = 5.5 + 1.5 * step(0.5, hash21(id + 9.0));
-    float h = stroke(mat2(cos(t), -sin(t), sin(t), cos(t)) * p * vec2(1.0, k), 2.0, (0.65 + 0.6 * n) * px * k, px * k);
-    return h * max(step(0.4, hash21(id + 21.0)), smoothstep(0.1, 0.3, n));
+  float hatch(vec2 p, bool stone){
+    float n = near(); p.y += 0.02 * (vnoise(p * 1.5) - 0.5); // the hand
+    return stone ? ruled((p.x - p.y) * 0.70711, 13.0, 0.4 + 0.5 * n) : ruled((p.x + p.y) * 0.70711, 11.0, 0.26 + 0.6 * n);
   }
   void main(){
     vec4 c = texture2D(tScene, vUv);
     float earth = texture2D(tMask, vUv).r * useMask;
-    if (earth > 0.0) { vec2 p = (gl_FragCoord.xy - pin) / unit; float px = dpr / unit; c.rgb = mix(c.rgb, ink, strength * earth * (c.r > c.b ? soil(p, px) : rock(p, px))); }
+    if (earth > 0.0) { c.rgb = mix(c.rgb, ink, strength * earth * hatch((gl_FragCoord.xy - pin) / unit, c.b > c.r)); }
     vec2 css = vec2(gl_FragCoord.x, H - gl_FragCoord.y) / dpr;
     // composite in display space, the way the browser did when the canvas was transparent
     gl_FragColor = vec4(sRGBTransferOETF(vec4(c.rgb, 1.0)).rgb + paper * (1.0 - c.a), 1.0);

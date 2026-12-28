@@ -48,22 +48,21 @@ export function columns(points, z0, z1, type, w, color, run = 'v', band = null) 
 // ---------- track ----------
 // running rails at `gauge`, ties `tie_pitch` apart in a concrete invert, a top-contact third rail `third_rail_off`
 // outside the gauge with a wooden cover board, on the side `dir` (estimated per track). Dims: typology track type.
-const RAIL = [[-0.23, 0], [0.23, 0], [0.23, 0.07], [0.04, 0.12], [0.04, 0.36], [0.11, 0.4], [0.11, 0.5], [-0.11, 0.5], [-0.11, 0.4], [-0.04, 0.36], [-0.04, 0.12], [-0.23, 0.07]];
-export function track(t, { gauge: G, third_rail_off, tie_pitch, tie_len, tie_w, tie_h }) {
+export function track(t, { gauge: G, third_rail_off, tie_pitch, tie_len, tie_w, tie_h, rail, rail_h, board_z }) {
   const [a, b] = t.range, len = b - a, gauge = G / 2 + 0.11, top = t.rail; // rail centre: half gauge + half head
   const at = (d) => t.axis === 'v' ? [t.at + d, a] : [a, t.at + d];
   const pieces = [];
   // invert slab between the platform walls, ties, rails
-  for (const d of [-gauge, gauge]) { const [u, v] = at(d); pieces.push([extrude(RAIL, len, t.axis, u, v, top - 0.5), K.railSteel]); }
+  for (const d of [-gauge, gauge]) { const [u, v] = at(d); pieces.push([extrude(rail, len, t.axis, u, v, top - rail_h), K.railSteel]); }
   const s3 = (t.dir > 0 ? 1 : -1) * (gauge + third_rail_off), [u3, v3] = at(s3);
   pieces.push([extrude([[-0.15, 0], [0.15, 0], [0.15, 0.45], [-0.15, 0.45]], len, t.axis, u3, v3, top - 0.25), K.railSteel]);
   const [uc, vc] = at(s3 + (t.dir > 0 ? 0.15 : -0.15));
-  pieces.push([extrude([[-0.45, 0], [0.45, 0], [0.45, 0.08], [-0.45, 0.08]], len, t.axis, uc, vc, top + 0.55), K.cover]);
+  pieces.push([extrude([[-0.45, 0], [0.45, 0], [0.45, 0.08], [-0.45, 0.08]], len, t.axis, uc, vc, top + board_z), K.cover]);
   const rails = fine(pieces);
   const L = tie_len / 2, W = tie_w / 2;
   const tieGeo = shaded(t.axis === 'v' ? boxGeo(-L, L, -W, W, 0, tie_h) : boxGeo(-W, W, -L, L, 0, tie_h), K.tie);
   const n = Math.floor(len / tie_pitch), ties = new THREE.InstancedMesh(tieGeo, solidMat(), n), M = new THREE.Matrix4();
-  for (let i = 0; i < n; i++) { const s = a + tie_pitch / 2 + i * tie_pitch; const [u, v] = t.axis === 'v' ? [t.at, s] : [s, t.at]; ties.setMatrixAt(i, M.makeTranslation(u, top - 0.5 - tie_h, -v)); }
+  for (let i = 0; i < n; i++) { const s = a + tie_pitch / 2 + i * tie_pitch; const [u, v] = t.axis === 'v' ? [t.at, s] : [s, t.at]; ties.setMatrixAt(i, M.makeTranslation(u, top - rail_h - tie_h, -v)); }
   return { rails, ties };
 }
 

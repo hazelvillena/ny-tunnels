@@ -4,8 +4,8 @@ import { describe, it, expect } from 'vitest';
 import { complexes } from './complexes.js';
 import { normalizeSpec } from '../src/data/spec.js';
 import { buildNav } from '../src/nav/navmesh.js';
-import { profile, EARTH, SOLID, OPEN } from '../src/station/profile.js';
-import { WEIGHT } from '../src/station/section.js';
+import { profile, AIR, EARTH, SOLID, OPEN } from '../src/station/profile.js';
+import { WEIGHT, buildSection } from '../src/station/section.js';
 
 const FAR = 2000, BOTTOM = -260;
 const cutsOf = s => { const nav = buildNav(s); return s.view.sections.map(c => profile(s, nav, c.axis, c.at, [-FAR, FAR], BOTTOM)); };
@@ -29,6 +29,16 @@ describe.each(complexes)('%s: the cut', (id, spec) => {
       for (const [, z0, , z1] of v.line) { const z = Math.max(z0, z1); if (z > R.top || z < R.spring - 0.01 || lid.some(o => z > o[1])) bad.push(['line', z]); }
       const xs = [...new Set(v.steel.map(b => +(((b[0] - R.phase) / R.bay) % 1).toFixed(3)))]; if (xs.some(f => Math.abs(f) > 0.01 && Math.abs(Math.abs(f) - 1) > 0.01)) bad.push(['beam', xs]);
     });
+    expect(bad).toEqual([]);
+  });
+  it('names stand beside the station, in the ground or the air, never over the drawing', () => {
+    const nav = buildNav(s), bad = [];
+    for (const c of s.view.sections) { const S = buildSection(s, nav, c.axis, c.at); for (const l of S.labels) if (l.userData.over && ![EARTH, AIR].includes(S.kindAt(...l.userData.over))) bad.push(l.userData.over); }
+    expect(bad).toEqual([]);
+  });
+  it('a track cut across lies in its concrete, with the drain open between its rails', () => {
+    const bad = [];
+    for (const p of cuts) for (const k of p.tracks) if (!k.open) { if (kindAt(p, k.x + 0.01, k.bed - 0.3) !== OPEN) bad.push([k.t.id, 'drain']); if (![SOLID, OPEN].includes(kindAt(p, k.x + k.dims.gauge / 2, k.bed - 0.3))) bad.push([k.t.id, 'bed']); }
     expect(bad).toEqual([]);
   });
 });
