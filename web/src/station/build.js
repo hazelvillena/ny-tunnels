@@ -12,6 +12,7 @@ import { P, lineMat, floorTex } from '../ink.js';
 import { consistOn } from '../trains.js';
 import { feedOf, runTrain } from './run.js';
 import { banks } from './bank.js';
+import { weigh } from './section.js';
 import { tunnelOf, TUNNEL, inBox } from './tunnels.js';
 import { along } from './approach.js';
 import { bent, unbend, along as measure } from '../core/bend.js';
@@ -72,7 +73,7 @@ export const shown = o => !o.userData.off && o.userData.styled !== false && lodF
 export function inkLOD(pxPerFt, view) {
   PX = pxPerFt;
   const kInk = 0.6 + 0.4 * smooth(0.4, 3, pxPerFt), thinA = smooth(0.7, 2.6, pxPerFt);
-  const ftPerPx = 1 / pxPerFt;
+  const ftPerPx = 1 / pxPerFt; weigh(pxPerFt);
   for (const p of PARTS) {
     const ghost = p.style.fill < 0.5;
     p.ink.linewidth = p === hot ? 2 * kInk : ghost ? GHOST : 1.3 * kInk;

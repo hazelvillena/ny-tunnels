@@ -21,9 +21,10 @@ export function profile(spec, nav, axis, at, [a0, a1], bottom) {
   // the sizes of the structure (library/typology.json tunnel_box)
   const { w: CLEAR, clear_h: HIGH, wall_t: WALL, floor_t: FLOOR, roof_t: ROOF, roof_cover: COVER, deck_t: DECK, pier_t: PIER, pier_pitch: PIERS, beam_flange: FLANGE } = Object.values(spec.types.tunnel_box)[0].dims;
   const sp = spec.frame?.bend || null, through = r => slice(laid(ringOf(r), sp), axis, at);
-  const open = [], solid = [[a0, -2, a1, 0]], slabs = [], hollow = [], boxes = [], flights = [], girders = [], stages = [];
+  const open = [], solid = [[a0, -2, a1, 0]], slabs = [], hollow = [], boxes = [], flights = [], girders = [], stages = [], drains = [];
   const rooms = nav.rooms.filter(r => !r.mate && r.kind !== 'street'), tracks = tracksAt(spec, axis, at);
-  for (const { x, bed, dims: d, open: el } of tracks) if (!el) open.push([x - d.trough_w / 2, bed - d.trough_d, x + d.trough_w / 2, bed]); // the drain between the rails
+  for (const { x, bed, dims: d, open: el } of tracks) if (!el) drains.push([x - d.trough_w / 2, bed - d.trough_d, x + d.trough_w / 2, bed]); // the drain between the rails
+  open.push(...drains);
   for (const r of rooms) for (const [x0, x1] of through(r)) {
     if (r.shell) { const top = r.z + r.ceil; open.push([x0, r.z, x1, top]); solid.push([x0 - WALL, r.z - ROOF, x1 + WALL, r.z]); boxes.push({ r: [x0, r.z, x1, top], roof: null, room: r }); }
     if (r.ramp && !r.turn && r.ramp.axis !== axis && x1 - x0 > 0.5) flights.push(...shafts(r, x0, x1, ROOF));
@@ -87,13 +88,14 @@ export function profile(spec, nav, axis, at, [a0, a1], bottom) {
   const cells = xs.slice(1).map((x1, i) => zs.slice(1).map((z1, j) => ({ x0: xs[i], z0: zs[j], x1, z1, kind: flat((xs[i] + x1) / 2, (zs[j] + z1) / 2) })));
   // roofs in the plane: the solid over each arch, the soffit seen above the box, the steel, and the line of the cut
   const vaults = roofs.map(R => arches(R, FLANGE));
-  // the lines: `cut` where structure meets open space, `edge` where it meets the ground. An arch draws its own
-  const cut = [], edge = [], isRoof = (x, z) => roofs.some(R => Math.abs(z - R.ceil) < 0.02 && R.kind !== 'flat' && R.runs.some(([p, q]) => x > p && x < q));
+  // the lines: `cut` where structure meets open space, `edge` where it meets the ground. `small` round a part of
+  // the track, as fine as the track. An arch draws its own
+  const cut = [], edge = [], small = [], inDrain = ([x0, z0, x1, z1]) => has(drains.map(([p, q, r, s]) => [p - 0.01, q - 0.01, r + 0.01, s + 0.01]), (x0 + x1) / 2, (z0 + z1) / 2), isRoof = (x, z) => roofs.some(R => Math.abs(z - R.ceil) < 0.02 && R.kind !== 'flat' && R.runs.some(([p, q]) => x > p && x < q));
   const inArch = ([x, z0, , z1]) => roofs.some(R => R.kind === 'vault' && !R.along && (Math.abs(x - R.box[0]) < 0.02 || Math.abs(x - R.box[2]) < 0.02) && z0 >= R.spring - 0.01 && z1 <= R.crown); // a vault springs from the wall: over that it is all one mass
   const mark = (p, q, seg, x, z) => {
     if (p === q || p === AIR && q === OPEN || p === OPEN && q === AIR) return;
     const o = [p, q], inside = o.includes(OPEN) || o.includes(HOLLOW);
-    if (inside && !(o.includes(OPEN) && o.includes(HOLLOW)) && !isRoof(x, z) && !(seg[0] === seg[2] && inArch(seg))) cut.push(seg); else if (!inside) edge.push(seg);
+    if (inside && !(o.includes(OPEN) && o.includes(HOLLOW)) && !isRoof(x, z) && !(seg[0] === seg[2] && inArch(seg))) (inDrain(seg) ? small : cut).push(seg); else if (!inside) edge.push(seg);
   };
   cells.forEach((col, i) => col.forEach((c, j) => {
     const r = cells[i + 1]?.[j], u = col[j + 1];
@@ -103,7 +105,7 @@ export function profile(spec, nav, axis, at, [a0, a1], bottom) {
   }));
   const sloped = flights.length ? carve(cells.flat(), flights, flat, xs, zs, cut, edge) : { cells: cells.flat(), pieces: [], cut, edge };
   const kindAt = (x, z) => { const k = flat(x, z); return flights.some(f => f.inner(x, z)) ? OPEN : k === EARTH && flights.some(f => f.outer(x, z)) ? SOLID : k; };
-  return { tracks, ...sloped, kindAt, vaults, roofs, open, solid, girders, stages, flights };
+  return { tracks, small, ...sloped, kindAt, vaults, roofs, open, solid, girders, stages, flights };
 }
 
 // a flight's shafts, one to a run of steps and a level one to each landing between them, as its stair is built (stairs.js)

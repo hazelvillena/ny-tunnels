@@ -276,10 +276,22 @@ export function cars({ n, len, w, h, doors, doorW = 50 / 24, look = {}, gangway 
   const k = w / 10, sec = [[-4.8, SHELL.sill], [4.8, SHELL.sill], [5, SHELL.sill + 0.4], [5, h - 1.7], [4.75, h - 0.9], [4.1, h - 0.3], [3.2, h], [-3.2, h], [-4.1, h - 0.3], [-4.75, h - 0.9], [-5, h - 1.7], [-5, SHELL.sill + 0.4]].map(([x, y]) => [x * k, y]);
   const L = n * (len + gap) - gap, dw = doorW, rnd = i => ((Math.imul(i + 1, 2654435761) >>> 8) % 1000) / 1000;
 
+  // the end between two cars: a dark frame round the storm door, its window and handle, a corner post each side, the folding
+  // gates that keep riders out of the gap, a step under the door and the drawbar. Sizes by eye: estimated
+  const storm = e => {
+    const W = w / 2, both = (d0, d1, a, b, z0, z1, col) => { e(d0, d1, a, b, z0, z1, col); e(d0, d1, -b, -a, z0, z1, col); };
+    both(0, 0.14, 1.3, 1.5, 3.5, 10.1, LIVERY.band); e(0, 0.14, -1.5, 1.5, 9.9, 10.1, LIVERY.band);
+    e(0, 0.05, -1.3, 1.3, 3.7, 9.9, LIVERY.door); e(0.05, 0.09, -0.85, 0.85, 6.7, 9.2, LIVERY.band); e(0.09, 0.12, -0.7, 0.7, 6.85, 9.05, LIVERY.lit); e(0.05, 0.16, 0.95, 1.1, 5.9, 6.4, LIVERY.band);
+    both(0, 0.22, W * 0.8, W * 0.86, 3.5, 9.2, LIVERY.roof);
+    for (const z of [4.4, 5.6, 6.8]) both(0.1, 0.2, 1.75, W * 0.8, z, z + 0.14, LIVERY.wheel);
+    for (const x of [0.3, 0.7]) both(0.2, 0.28, 1.75 + (W * 0.8 - 1.75) * x - 0.06, 1.75 + (W * 0.8 - 1.75) * x + 0.06, 4.4, 6.94, LIVERY.wheel);
+    e(0, 0.7, -W * 0.8, W * 0.8, 2.9, 3.35, LIVERY.truck); e(0, gap / 2, -0.4, 0.4, 1.8, 2.6, LIVERY.truck);
+  };
+
   // one end of a car: a cab at the train's two ends, else a storm door between cars, or an open gangway. `f`: which way it faces
   const face = (s, f, cab) => {
     const e = (d0, d1, ...r) => box(f > 0 ? s + d0 : s - d1, f > 0 ? s + d1 : s - d0, ...r);
-    if (!cab) { if (gangway) e(0, gap / 2, -w * 0.36, w * 0.36, 3.5, 10.4, LIVERY.mask); else { e(0, 0.06, -1.3, 1.3, 3.7, 9.9, LIVERY.door); e(0.06, 0.1, -0.8, 0.8, 6.9, 9.0, LIVERY.lit); } return; }
+    if (!cab) { if (gangway) e(0, gap / 2, -w * 0.36, w * 0.36, 3.5, 10.4, LIVERY.mask); else storm(e); return; }
     const R = rightEnd(f), lead = f === t.dir, lamp = lead ? LIVERY.lamp : LIVERY.tail, across = (d0, d1, a, b, z0, z1, col) => e(d0, d1, Math.min(a * R, b * R), Math.max(a * R, b * R), z0, z1, col); // a, b: ft to the right as you face it
     const pair = (d0, d1, a, b, z0, z1, col) => { across(d0, d1, a, b, z0, z1, col); across(d0, d1, -b, -a, z0, z1, col); };
     const light = (c, z, r = 0.27, col = lamp) => { for (const x of [-c, c]) disc(s + f * 0.2, x, z, r, 0.14, col, true); };
@@ -295,6 +307,9 @@ export function cars({ n, len, w, h, doors, doorW = 50 / 24, look = {}, gangway 
     // the door in the middle, the driver's window to the left, and to the right the bullet, a passenger's window or a blank panel
     across(0.1, 0.18, -1.3, 1.3, 3.6, 9.8, front === 'blue' ? LIVERY.blue : LIVERY.door); across(0.18, 0.22, -0.8, 0.8, 6.9, 9.0, LIVERY.lit);
     across(0.13, 0.19, -edge, -1.6, ...win, LIVERY.band); across(0.19, 0.22, -edge + 0.2, -1.8, win[0] + 0.2, win[1] - 0.2, LIVERY.lit);
+    // the door's dark seam, its handle and gate, a grab rail each side and the driver's wiper: what gives a flat end its depth
+    const inset = front === 'blue' ? LIVERY.gold : LIVERY.wheel; pair(0.1, 0.2, 1.3, 1.38, 3.6, 9.88, inset); across(0.1, 0.2, -1.38, 1.38, 9.8, 9.88, inset); across(0.18, 0.24, 0.95, 1.1, 5.9, 6.35, LIVERY.band);
+    pair(0.1, 0.3, 1.55, 1.65, 3.7, 6.3, LIVERY.roof); across(0.22, 0.25, -(edge + 1.6) / 2 - 0.04, -(edge + 1.6) / 2 + 0.04, win[0] + 0.1, win[0] + 1.7, LIVERY.mask);
     if (front === 'red') { across(0.13, 0.19, 1.6, edge, ...win, LIVERY.band); across(0.19, 0.22, 1.8, edge - 0.2, win[0] + 0.2, win[1] - 0.2, LIVERY.lit); }
     if (front === 'silver') across(0.13, 0.19, 1.6, edge, ...win, LIVERY.sign);
     if (front === 'silver' || front === 'blue') bullet((1.6 + edge) / 2, 8.1, Math.min(front === 'blue' ? BULLET.side : BULLET.front, (edge - 1.7) / 2), 0.23);

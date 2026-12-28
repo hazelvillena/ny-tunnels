@@ -15,19 +15,25 @@ import { levelTick } from '../data/level.js';
 export const ACCENT = T.accent;
 const POCHE = T.cut; // cut structure in white, edged in ink, so the cut is the brightest thing in the drawing
 export const ROCK_Z = -65; // placeholder until the USGS bedrock surface is ingested
-// css px, heaviest where the knife goes: structure against the ground, structure against open space, then what is only
-// seen (render/outline.js PEN), then the finest
-export const WEIGHT = { edge: 2.5, cut: 1.9, part: 0.9, fine: 0.5 };
+// css px, heaviest where the knife goes: structure against the ground, structure against open space, then the parts of the
+// track, then the finest. A line stays thin beside what it draws (`FT`: at most this wide on the ground), so it thins
+// as you zoom out and small parts never fill with ink
+export const WEIGHT = { edge: 2.5, cut: 1.9, part: 0.7, fine: 0.4 };
+const FT = { edge: 0.6, cut: 0.42, part: 0.05, fine: 0.03 }, LEAST = { edge: 1.3, cut: 0.9, part: 0.25, fine: 0.2 };
+export const weightAt = pxPerFt => Object.fromEntries(Object.entries(WEIGHT).map(([k, w]) => [k, Math.min(w, Math.max(LEAST[k], FT[k] * pxPerFt))]));
 const bold = lineMat(WEIGHT.edge), ink = lineMat(WEIGHT.cut), seen = lineMat(WEIGHT.part), thin = lineMat(WEIGHT.fine);
+export function weigh(pxPerFt) { const w = weightAt(pxPerFt); bold.linewidth = w.edge; ink.linewidth = w.cut; seen.linewidth = w.part; thin.linewidth = w.fine; }
 const HOLLOW_FILL = '#a5a3b3', SOFFIT = '#e3dfd3', BEAM = '#cdc8ba'; // under a platform, in its own shade; the underside of a roof; the next beam, facing you
 
 // how a section shows a train: `move`, how far the train's own plane goes toward the viewer so that it slices no car, and
 // `out`, the cars left out. Each car: [nearest, farthest ft from the cut, cosine of its angle to square]. A car met square,
-// or side on, shows whole; one at a slant (on a curve) would slide sideways through the wall, so it goes and the next shows
-const SLANT = 4 * Math.PI / 180;
+// or side on, shows whole; one at a slant (on a curve) would slide sideways through the wall, and one that comes far
+// toward a viewer who looks a little from the side leans over it, so those go and the next car shows
+const SLANT = 4 * Math.PI / 180, LEAN = 6;
 export function carsAt(cars) {
   const met = m => cars.filter(([lo, hi]) => lo < m && hi > m), first = met(0);
   if (first.some(([, , c]) => c < Math.cos(SLANT) && c > Math.sin(SLANT))) return { move: 0, out: cars.map(c => first.includes(c)) };
+  if (first.some(([lo, , c]) => c >= Math.cos(SLANT) && lo < -LEAN) && cars.some(([lo]) => lo > 0)) return { move: 0, out: cars.map(c => first.includes(c)) };
   let m = 0; for (let on = first; on.length; on = met(m)) m = Math.min(...on.map(([lo]) => lo)) - 0.1;
   return { move: 0 - m, out: cars.map(() => false) };
 }
@@ -57,19 +63,22 @@ export function buildSection(spec, nav, axis, at) {
   for (const [x, z0, z1] of cut.girders) { quad(steel, x - 0.5, z0, x + 0.5, z0 + 0.2); quad(steel, x - 0.5, z1 - 0.2, x + 0.5, z1); quad(steel, x - 0.08, z0, x + 0.08, z1); }
   // place 2D profile coords (x along, y = z) onto the cut plane, nudged toward the viewer
   const place = (x, z, eps) => axis === 'v' ? new THREE.Vector3(x, z, -(at - eps)) : new THREE.Vector3(at + eps, z, -x);
-  const mesh = (flat, color, eps, opacity = 1) => {
+  const mesh = (flat, color, eps, inked = true) => {
     const pos = [];
     for (let k = 0; k < flat.length; k += 2) { const p = place(flat[k], flat[k + 1], eps); pos.push(p.x, p.y, p.z); }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, transparent: opacity < 1, opacity, polygonOffset: true, polygonOffsetFactor: -1 }));
-    m.renderOrder = 5; m.layers.enable(1); m.userData.lightless = true; g.add(m); return m; // in the outline pass too: earth hides the ink of what is behind it, but shades nothing: the cut lets the light in
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1 }));
+    m.renderOrder = 5; if (inked) m.layers.enable(1); m.userData.lightless = true; g.add(m); return m; // in the outline pass too: earth hides the ink of what is behind it, but shades nothing: the cut lets the light in
   };
+  // the ground stands a hair before the cut, so a track that crosses it at a slant leaves no slivers on it, and the lines before that
+  const GROUND = 0.02, LINE = 0.04;
   // earth takes its hatching on layer 3 (render/halftone.js); modelled surfaces stay flat
-  const soilM = mesh(soil, P.soil, -0.08); soilM.layers.enable(3); soilM.userData.info = { t: 'Soil and fill', cls: 'estimated', s: `Fill and glacial soil above bedrock. Thickness is a placeholder until the USGS bedrock map is ingested.`, refs: [{ id: 'usgs-dr1176', class: 'planned' }] };
-  const rockM = mesh(rock, P.rock, -0.08); rockM.layers.enable(3); rockM.userData.info = { t: 'Bedrock', cls: 'estimated', s: `Rock line drawn at ${-ROCK_Z} ft as a placeholder; USGS DR1176 will replace it.`, refs: [{ id: 'usgs-dr1176', class: 'planned' }] };
-  const segs = [], outer = [], fine = [];
-  const L2 = (arr, x0, z0, x1, z1, eps = -0.02) => { const a = place(x0, z0, eps), b = place(x1, z1, eps); arr.push(a.x, a.y, a.z, b.x, b.y, b.z); };
+  const soilM = mesh(soil, P.soil, GROUND); soilM.layers.enable(3); soilM.userData.info = { t: 'Soil and fill', cls: 'estimated', s: `Fill and glacial soil above bedrock. Thickness is a placeholder until the USGS bedrock map is ingested.`, refs: [{ id: 'usgs-dr1176', class: 'planned' }] };
+  const rockM = mesh(rock, P.rock, GROUND); rockM.layers.enable(3); rockM.userData.info = { t: 'Bedrock', cls: 'estimated', s: `Rock line drawn at ${-ROCK_Z} ft as a placeholder; USGS DR1176 will replace it.`, refs: [{ id: 'usgs-dr1176', class: 'planned' }] };
+  const segs = [], outer = [], fine = [], parts = [];
+  const L2 = (arr, x0, z0, x1, z1, eps = LINE) => { const a = place(x0, z0, eps), b = place(x1, z1, eps); arr.push(a.x, a.y, a.z, b.x, b.y, b.z); };
   for (const s of cut.cut) L2(segs, ...s);
+  for (const s of cut.small) L2(parts, ...s);
   for (const s of cut.edge) L2(outer, ...s);
   for (const v of cut.vaults) {
     for (const [p, q, zp, zq, z] of v.fill) white.push(p, zp, q, zq, q, z, p, zp, q, z, p, z);
@@ -80,21 +89,21 @@ export function buildSection(spec, nav, axis, at) {
   }
   // tracks, cut across: rails on their plates and wood blocks in the concrete bed, the drain between, and the contact
   // rail under its board; past the end of the box, the tunnel they run into
-  const wood = [], board = [], parts = [], rect = (arr, x0, z0, x1, z1) => { quad(arr, x0, z0, x1, z1); for (const e of [[x0, z0, x1, z0], [x1, z0, x1, z1], [x1, z1, x0, z1], [x0, z1, x0, z0]]) L2(parts, ...e); };
+  const wood = [], board = [], drain = [], metal = [], rect = (arr, x0, z0, x1, z1) => { quad(arr, x0, z0, x1, z1); for (const e of [[x0, z0, x1, z0], [x1, z0, x1, z1], [x1, z1, x0, z1], [x0, z1, x0, z0]]) L2(parts, ...e); };
   const track = Object.values(spec.types?.track || {})[0], railCut = track ? THREE.ShapeUtils.triangulateShape(track.dims.rail.map(([x, y]) => new THREE.Vector2(x, y)), []).flat().map(i => track.dims.rail[i]) : [];
-  const rail = (x, z, k = 1) => { for (const v of railCut) steel.push(x + v[0] * k, z + v[1] * k); };
+  const rail = (x, z, k = 1) => { for (const v of railCut) metal.push(x + v[0] * k, z + v[1] * k); };
   for (const { t: tr, x, bed, dims: d, open: el } of cut.tracks) {
     const c = d.gauge / 2 + 0.11, top = tr.rail - d.rail_h, side = tr.dir > 0 ? 1 : -1, s3 = c + d.third_rail_off, in0 = d.trough_w / 2;
     for (const s of [-1, 1]) {
       const long = s === side, L = long ? d.long_block_len : d.block_len, [p, q] = [x + s * in0, x + s * (in0 + L)].sort((a, b) => a - b);
       if (!el || s < 0) rect(wood, el ? x - d.tie_len / 2 : p, bed - d.tie_h, el ? x + d.tie_len / 2 : q, bed);
       if (!el) for (const k of [0.36, 0.7]) L2(fine, p + 0.12, bed - d.tie_h * k, q - 0.3 * k, bed - d.tie_h * k);
-      quad(steel, x + s * c - d.plate_w / 2, bed, x + s * c + d.plate_w / 2, top); rail(x + s * c, top);
+      quad(metal, x + s * c - d.plate_w / 2, bed, x + s * c + d.plate_w / 2, top); rail(x + s * c, top);
     }
-    if (!el) quad(dark, x - in0, bed - d.trough_d, x + in0, bed);
+    if (!el) quad(drain, x - in0, bed - d.trough_d, x + in0, bed);
     const h = x + side * s3, out = h + side * 0.62;
     rect(white, h - 0.14, bed, h + 0.14, top + 0.2); rail(h, top + 0.2, 1.15); // on its insulator
-    const bz = tr.rail + d.board_z, [b0, b1] = [h - d.board_w / 2, h + d.board_w / 2]; rect(board, Math.min(b0, out - 0.05), bz, Math.max(b1, out + 0.05), bz + d.board_t); quad(steel, out - 0.05, bed, out + 0.05, bz);
+    const bz = tr.rail + d.board_z, [b0, b1] = [h - d.board_w / 2, h + d.board_w / 2]; rect(board, Math.min(b0, out - 0.05), bz, Math.max(b1, out + 0.05), bz + d.board_t); quad(metal, out - 0.05, bed, out + 0.05, bz);
   }
   const mouths = [], tunnel = Object.values(spec.types?.tunnel_box || {})[0]?.dims;
   if (tunnel?.clear_h) for (const s of spec.shells) {
@@ -108,8 +117,10 @@ export function buildSection(spec, nav, axis, at) {
   // neighbours share one mouth, as they share one tunnel
   for (let i = 1; i < mouths.length; i++) { const a = mouths[i - 1], b = mouths[i]; if (b[0] < a[2] + 0.01 && a[4] === b[4]) { mouths.splice(i - 1, 2, [a[0], Math.min(a[1], b[1]), b[2], Math.max(a[3], b[3]), a[4]]); i--; } }
   for (const [x0, z0, x1, z1, eps] of mouths) { const m = []; quad(m, x0, z0, x1, z1); mesh(m, P.trough, eps); for (const e of [[x0, z0, x0, z1], [x0, z1, x1, z1], [x1, z1, x1, z0]]) L2(fine, ...e, eps + 0.05); }
-  if (wood.length) mesh(wood, track.colors.wood, -0.04);
-  if (board.length) mesh(board, track.colors.board, -0.03);
+  if (drain.length) mesh(drain, HOLLOW_FILL, -0.05, false);
+  if (wood.length) mesh(wood, track.colors.wood, -0.04, false);
+  if (board.length) mesh(board, track.colors.board, -0.03, false);
+  if (metal.length) mesh(metal, P.ink, -0.03, false); // its own lines draw it: the outline pass would ring each part in heavy ink
   const roof = cut.roofs.find(r => r.src.note)?.src;
   mesh(white, POCHE, -0.06).userData.info = { t: 'Cut structure', cls: 'estimated', s: `Walls, slabs and platforms where the section plane cuts them. Thicknesses are typical, not measured.${roof ? ` Roof: ${roof.note}` : ''}`, refs: roof?.refs || [] };
   if (dark.length) mesh(dark, HOLLOW_FILL, -0.05);

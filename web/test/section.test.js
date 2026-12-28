@@ -6,7 +6,7 @@ import { normalizeSpec } from '../src/data/spec.js';
 import { buildNav } from '../src/nav/navmesh.js';
 import { profile, AIR, EARTH, SOLID, OPEN } from '../src/station/profile.js';
 import { shown } from '../src/station/build.js';
-import { WEIGHT, buildSection, carsAt } from '../src/station/section.js';
+import { WEIGHT, weightAt, buildSection, carsAt } from '../src/station/section.js';
 import { P } from '../src/ink.js';
 import { stairPlan } from '../src/station/stairs.js';
 
@@ -16,6 +16,17 @@ const kindAt = (p, x, z) => p.kindAt(x, z);
 
 it('the heaviest line is where the structure meets the ground', () => expect(WEIGHT.edge > WEIGHT.cut && WEIGHT.cut > 3 * WEIGHT.fine).toBe(true));
 
+it('a line is thin beside what it draws: small parts never take the weight of the structure, at any zoom', () => {
+  const [tie, wall] = [0.5, 1.25]; // ft, library/typology.json
+  for (const px of [1, 3, 6, 12, 24, 60]) {
+    const w = weightAt(px);
+    expect(w.part).toBeLessThanOrEqual(Math.max(0.25, tie * px * 0.12));
+    expect(w.part).toBeLessThan(w.cut / 2);
+    if (px >= 3) expect(w.cut).toBeLessThan(wall * px / 2);
+    expect(w.fine <= w.part && w.cut < w.edge).toBe(true);
+  }
+});
+
 it('soil is warm and rock cool: the hatch tells them apart by it (render/halftone.js)', () => {
   const [soil, rock] = [P.soil, P.rock].map(c => parseInt(c.slice(1, 3), 16) - parseInt(c.slice(5), 16));
   expect(soil > 40 && rock < -20).toBe(true);
@@ -23,7 +34,9 @@ it('soil is warm and rock cool: the hatch tells them apart by it (render/halfton
 
 it('a car met square or side on shows whole, one at a slant is left out, and none is sliced', () => {
   expect(carsAt([])).toEqual({ move: 0, out: [] });
-  expect(carsAt([[-20, 31, 1], [32, 80, 1]])).toEqual({ move: 20.1, out: [false, false] });
+  expect(carsAt([[-20, 31, 1], [32, 80, 1]])).toEqual({ move: 0, out: [true, false] }); // so far forward it would lean over the tunnel wall: the next car shows
+  expect(carsAt([[-3, 48, 1], [49, 97, 1]])).toEqual({ move: 3.1, out: [false, false] });
+  expect(carsAt([[-70, -21, 1], [-20, 31, 1]])).toEqual({ move: 20.1, out: [false, false] }); // no car beyond: the last one stays
   expect(carsAt([[-4, 5, 0], [-6, -3, 0.05]]).move).toBeCloseTo(6.1);
   expect(carsAt([[-20, 31, 0.97], [30, 80, 0.95]])).toEqual({ move: 0, out: [true, false] });
 });
@@ -55,6 +68,11 @@ describe.each(complexes)('%s: the cut', (id, spec) => {
   it('names stand beside the station, in the ground or the air, never over the drawing', () => {
     const nav = buildNav(s), bad = [];
     for (const c of s.view.sections) { const S = buildSection(s, nav, c.axis, c.at); for (const l of S.labels) if (l.userData.over && ![EARTH, AIR].includes(S.kindAt(...l.userData.over))) bad.push(l.userData.over); }
+    expect(bad).toEqual([]);
+  });
+  it('the drain between the rails is drawn as finely as the track, not as a wall', () => {
+    const bad = [];
+    for (const p of cuts) for (const { x, bed, dims: d, open } of p.tracks) if (!open) for (const [x0, z0, x1, z1] of p.cut) if (Math.min(z0, z1) < bed - 0.05 && Math.max(z0, z1) > bed - d.trough_d - 0.05 && Math.abs((x0 + x1) / 2 - x) < d.trough_w / 2 + 0.05) bad.push([x0, z0, x1, z1]);
     expect(bad).toEqual([]);
   });
   it('a stair cut lengthwise is a sloping shaft: under it and over it the ground is whole', () => {
