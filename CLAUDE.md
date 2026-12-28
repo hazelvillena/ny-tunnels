@@ -23,6 +23,7 @@ python3 pipeline/build_complex.py <id> web/public/data/system.json web/public/da
 python3 pipeline/batch.py 20                       # the next 20 busiest drafts, into the app's registry
 python3 pipeline/station_files.py <pages.json>     # station files from Wikipedia infoboxes; --write to save
 python3 pipeline/station_colors.py <pages.json>    # library/colors.json: each stop's real colours
+python3 pipeline/build_record.py                   # data/record.json: what is on record for each stop (the network sheet)
 python3 pipeline/draft_all.py /tmp/drafts          # every station a template takes, into a scratch registry
 python3 -m unittest discover -s pipeline && python3 pipeline/library.py
 python3 pipeline/track_coverage.py                 # OSM tracks against the station files (after a refresh)
