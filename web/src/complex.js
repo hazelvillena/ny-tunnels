@@ -14,7 +14,7 @@ import { createFog } from './nav/fog.js';
 import { screenToFrame } from './core/input.js';
 import { validateSpec, normalizeSpec } from './data/spec.js';
 import { stepTrain, person, someoneElse, Part, PARTS, shown } from './station/build.js';
-import { createRiders } from './station/riders.js';
+import { createRiders, createRats } from './station/riders.js';
 import { peopled } from './people/sprites.js';
 import { placeStations, passages } from './station/hub.js';
 import { tunnelOf } from './station/tunnels.js';
@@ -100,8 +100,8 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   }
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // people getting on and off, fewer at a time on a phone
-  const riders = (still ? [] : stations).map(({ nav, cx, at, turn }) => createRiders({ nav, keeps: cx.keeps, trains: cx.parts.trains.map(p => p.train), people: cx.npcs.map(g => ({ g, ...g.userData.spot })), max: innerWidth < 700 ? 6 : 12,
-    put: (g, u, v, z, look) => { g.position.copy(at(u, v, z)); if (look !== null) g.rotation.y = look - turn(v); }, redress: someoneElse }));
+  const riders = (still ? [] : stations).flatMap(({ nav, cx, at, turn }) => { const put = (g, u, v, z, look) => { g.position.copy(at(u, v, z)); if (look !== null) g.rotation.y = look - turn(v); }; return [createRats({ rats: cx.rats.map(g => ({ g, run: g.userData.run })), put }), createRiders({ nav, keeps: cx.keeps, trains: cx.parts.trains.map(p => p.train), people: cx.npcs.map(g => ({ g, ...g.userData.spot })), max: innerWidth < 700 ? 6 : 12,
+    put, redress: someoneElse })]; });
   const toWorld = (u, v, z) => root.localToWorld(V(u, v, z));
   const VIEW = spec.view, START = VIEW.start;
   // the top of the drawing: the street for a subway, the canopy of an elevated line; an uncut view starts here

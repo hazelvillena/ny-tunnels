@@ -129,3 +129,17 @@ export function createRiders({ nav, people, keeps, trains, put, redress, max = 1
     },
   };
 }
+
+// the pizza rat: from one end of its run to the other in a dash, then a while over its slice. `rats`: [{ g, run: [from, to] }]
+const DASH = 7, FEAST = [4, 15]; // ft/s; s
+export function createRats({ rats, put, rnd = Math.random }) {
+  const wait = () => FEAST[0] + (FEAST[1] - FEAST[0]) * rnd(), all = rats.map(r => ({ ...r, s: 0, dir: 1, wait: wait() }));
+  return { step(dt) {
+    for (const r of all) {
+      if ((r.wait -= dt) > 0) continue;
+      const [a, b] = r.run, len = Math.hypot(b.u - a.u, b.v - a.v); r.s = Math.min(len, Math.max(0, r.s + r.dir * DASH * dt)); const t = r.s / len;
+      put(r.g, a.u + (b.u - a.u) * t, a.v + (b.v - a.v) * t, a.z, Math.atan2((b.u - a.u) * r.dir, -(b.v - a.v) * r.dir));
+      if (r.s === (r.dir > 0 ? len : 0)) { r.dir *= -1; r.wait = wait(); }
+    }
+  } };
+}

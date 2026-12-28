@@ -67,8 +67,10 @@ export const peopled = (pxPerFt, dpr) => pxPerFt * dpr > FADE_PX[0];
 const fwd = new THREE.Vector3(), cam = new THREE.Vector3(), right = new THREE.Vector3(), wp = new THREE.Vector3(), q = new THREE.Quaternion();
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 // a person faces the camera, but everything upright around them is seen from above and foreshortened: at full height they
-// stand taller than the columns say. So they shrink with the view, down to what the axon asks (true isometric, 35.26°)
-export const upright = dirY => Math.max(Math.sqrt(2 / 3), Math.sqrt(Math.max(0, 1 - dirY * dirY)));
+// stand taller than the columns say. So they shrink with the view: as columns do in the axon (true isometric, 35.26°), and on to
+// PLAN seen from straight above, where a column has no height at all and full-size people would crowd the floor
+const PLAN = 0.6;
+export const upright = dirY => Math.max(PLAN, Math.sqrt(Math.max(0, 1 - dirY * dirY)));
 // per frame: fade, facing, stride frame, visibility
 // a cut never leaves half a person: whoever's feet are above it is gone (the clip lets heads through, `lift` ft over the cut)
 export const overCut = (feet, planes, lift) => (planes || []).some(p => p.normal.y < -0.9 && feet > p.constant - lift + 0.1);

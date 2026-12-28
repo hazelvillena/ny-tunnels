@@ -83,7 +83,7 @@ def check(lib):
     errs += [f"colors.{k}: unknown source {c['src']}" for k, c in lib["colors"].items() if c["src"] not in lib["sources"]]
     # people (library/people.json): each persona says who they are, and no colour list is empty
     ps = lib["people"]["personas"]
-    errs += [f"people.{p['id']}: needs a name, a note, a height in ft and a share" for p in ps if not (p.get("name") and p.get("note") and 3 < p.get("h", 0) < 7 and "share" in p)]
+    errs += [f"people.{p['id']}: needs a name, a note, a height in ft and a share" for p in ps if not (p.get("name") and p.get("note") and (0 if p.get("animal") else 3) < p.get("h", 0) < 7 and "share" in p)]
     errs += [f"people.{p['id']}: no colours for {k}" for p in ps for k, v in p["color"].items() if not v]
     if len({p["id"] for p in ps}) != len(ps):
         errs.append("people: duplicate id")

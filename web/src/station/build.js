@@ -21,7 +21,7 @@ import { columnGrid, fareInBay, inBays, overlap, clearShift, clearOf, furnish, r
 import { stairPlan } from './stairs.js';
 import { finishTexture, BAY } from './finishes.js';
 import { pixelPerson, redress, TRUE_FT } from '../people/sprites.js';
-import { lookFor, YOU } from '../people/cast.js';
+import { lookFor, dress, YOU } from '../people/cast.js';
 import { columnSign, elevator, entranceMarker, fareArray, wallPanel, MARINE_GRILL } from '../kit/fittings.js';
 import { amenity, posters } from '../kit/amenities.js';
 const ART = { 'marine-grill': MARINE_GRILL };
@@ -287,8 +287,9 @@ function stairs(spec, part, room, color) {
 
 // people are pixel sprites (src/people); looks, numbers and positions are artistic, not data:
 // one per platform_per ft of platform, most of them facing a track; one per room_per sq ft of any other room, up to
-// room_max; `aboard` more to a platform who are on a train or upstairs (station/riders.js); `looks` different people in the cast
-const CROWD = { platform_per: 18, aboard: 8, room_per: 420, room_max: 26, looks: 60 };
+// room_max; `aboard` more to a platform who are on a train or upstairs (station/riders.js); `looks` different people in the cast;
+// `rat` the share of platforms with a pizza rat, which runs `rat_run` ft and back
+export const CROWD = { platform_per: 18, aboard: 8, room_per: 420, room_max: 26, looks: 104, rat: 0.3, rat_run: 14 };
 export function person(part, u, v, z, opt = {}) {
   const g = new THREE.Group(); g.position.copy(V(u, v, z)); g.rotation.y = opt.rot ?? 0; g.userData.spot = { u, v, room: part.id, aboard: !!opt.aboard }; g.visible = !opt.aboard;
   const look = opt.look || (opt.hood ? YOU : lookFor(opt.seed ?? 0)), s = pixelPerson(look);
@@ -426,7 +427,7 @@ function slanted([a, b, c, d], m) { m.geometry.rotateY(Math.atan2(d - b, c - a))
 export function buildComplex(spec, nav) {
   const root = new THREE.Group();
   const parts = { rooms: new Map(), shells: new Map(), trains: [], tunnels: [], lid: null, entrances: null };
-  const floors = [], slabs = [], wallMeshes = [], labels = [], npcs = [], panels = [], keeps = new Map(); // room id -> placed footprints
+  const floors = [], slabs = [], wallMeshes = [], labels = [], npcs = [], rats = [], panels = [], keeps = new Map(); // room id -> placed footprints
   const rooms = nav.rooms, mine = rooms.filter(r => !r.mate); // a mate's rooms are walked here and drawn there
   // the room an elevator is drawn in, that of its lowest landing, and the floor its shaft takes there: whatever else stands in the room keeps clear of it
   const elT = spec.types.elevator?.elevator, lifts = (spec.equipment || []).filter(e => e.kind === 'elevator').map(e => ({ e, host: mine.filter(r => !r.ramp && r.kind !== 'street' && e.u >= r.rect[0] - 10 && e.u <= r.rect[2] + 10 && e.v >= r.rect[1] - 10 && e.v <= r.rect[3] + 10)
@@ -539,7 +540,7 @@ export function buildComplex(spec, nav) {
           far.userData.lodMax = RAIL_PX; far.userData.car = true; far.userData.info = g.userData.info; far.userData.mounted = true;
         }
       }
-      if (grid) platformDetails(spec, part, r, line, npcs, shellOf(r), colT, grid, keep);
+      if (grid) platformDetails(spec, part, r, line, npcs, rats, shellOf(r), colT, grid, keep);
       keeps.set(r.id, keep);
       for (const a of r.art || []) { const pm = part.mesh(wallPanel(ART[a.id], a.axis, r.rect[{ u0: 0, v0: 1, u1: 2, v1: 3 }[a.wall]], a.wall.endsWith('1') ? -1 : 1, a.at, a.at + a.w, r.z + 1.5, r.z + 1.5 + a.h), null); pm.userData.wallN = a.axis === 'v' ? [0, a.wall.endsWith('1') ? 1 : -1] : [a.wall.endsWith('1') ? 1 : -1, 0]; panels.push(pm); pm.userData.info = { ...infoFrom(a.name, a.note, r.src), facts: [['Artwork', a.name]] }; }
       // guards where a stair opens through this floor: three sides, open at the stair's arrival end
@@ -651,7 +652,7 @@ export function buildComplex(spec, nav) {
   const you = person(youPart, 0, 0, 0, { shirt: T.yellow, pants: '#2b2d42', hood: true }); youPart.finish(); root.add(youPart.group);
 
   root.traverse(o => { if (o.isMesh && !o.userData.fine) o.layers.enable(1); });
-  return { root, parts, floors, slabs, walls: wallMeshes, panels, labels, npcs, keeps, you, youPart, V };
+  return { root, parts, floors, slabs, walls: wallMeshes, panels, labels, npcs, rats, keeps, you, youPart, V };
 }
 
 // the way a person turns to look out over a platform's edge
@@ -681,7 +682,7 @@ const mergeSolids = ms => { const m = ms[0]; m.geometry = mergeGeometries(ms.map
 
 // a mesh's plan footprint [u0, v0, u1, v1] (spec u, v from three x, -z)
 const footprint = m => { m.geometry.computeBoundingBox(); m.updateMatrix(); const b = m.geometry.boundingBox.clone().applyMatrix4(m.matrix); return [b.min.x, -b.max.z, b.max.x, -b.min.z]; };
-function platformDetails(spec, part, r, line, npcs, shell, colT, grid, keep) {
+function platformDetails(spec, part, r, line, npcs, rats, shell, colT, grid, keep) {
   const T = (f, id) => typeOf(spec, f, id), edgeT = T('platform_edge', 'tactile_24');
   const signT = T('sign', line.sign), binT = T('bin', 'platform_bin'), benchT = T('bench', 'oak_1973');
   const [u0, v0, u1, v1] = r.rect, { along, back } = grid, z = r.z, run = along ? 'v' : 'u';
@@ -723,6 +724,11 @@ function platformDetails(spec, part, r, line, npcs, shell, colT, grid, keep) {
     keep.push([pu, pv, pu, pv]);
     const e = (r.edge || [])[Math.floor(rnd() * (r.edge?.length || 1))];
     npcs.push(person(part, pu, pv, z, { seed: Math.floor(rnd() * CROWD.looks), rot: e && rnd() < 0.7 ? FACE[e] + rnd() - 0.5 : rnd() * 6 }));
+  }
+  if (r.edge?.length && rnd() < CROWD.rat) for (let k = 0; k < 8; k++) {
+    const s = grid.a0 + 20 + rnd() * (L - 40 - CROWD.rat_run), at = x => (along ? [mid, x] : [x, mid]), [a, b] = [at(s), at(s + CROWD.rat_run)];
+    if (keep.some(q => overlap([...a, ...b], q, 0.5))) continue;
+    const g = person(part, ...a, z, { look: dress('pizzarat', k) }); g.userData.run = [a, b].map(([u, v]) => ({ u, v, z })); rats.push(g); break;
   }
   if (r.edge?.length) for (let k = 0; k < CROWD.aboard; k++) npcs.push(person(part, (u0 + u1) / 2, (v0 + v1) / 2, z, { seed: Math.floor(rnd() * CROWD.looks), aboard: true }));
 }
