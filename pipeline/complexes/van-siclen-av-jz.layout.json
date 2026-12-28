@@ -64,8 +64,8 @@
     17.0,
     275.5
    ],
-   "floor": 24.49,
-   "ceil": 41.0,
+   "floor": 21.79,
+   "ceil": 38.3,
    "src": [
     "gtfs",
     "osm",
@@ -100,7 +100,7 @@
     4.0,
     275.5
    ],
-   "z": 30.0,
+   "z": 27.3,
    "edge": [
     "u0",
     "u1"
@@ -112,17 +112,17 @@
    ]
   },
   {
-   "id": "jz-mz",
-   "name": "Mezzanine",
+   "id": "jz-fare",
+   "name": "Fare control",
    "line": "jz",
    "kind": "mezzanine",
    "rect": [
-    -23.0,
-    -16.0,
-    17.0,
-    20.0
+    -10.0,
+    275.5,
+    4.0,
+    311.5
    ],
-   "z": 14.0,
+   "z": 27.3,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -131,17 +131,17 @@
    "fare": [
     {
      "axis": "u",
-     "at": 2.0,
-     "from": -22.0,
+     "at": 293.5,
+     "from": -9.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
      ],
-     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 2 here (as many as the drawn room holds; split and position estimated)",
      "devices": [
       [
        "turnstile",
-       3
+       2
       ],
       [
        "emergency_gate",
@@ -152,39 +152,19 @@
    ]
   },
   {
-   "id": "jz-mz-st0",
-   "name": "Stair up to J Z platform",
-   "line": "jz",
-   "kind": "stair",
-   "rect": [
-    -6.0,
-    -47.0,
-    0.0,
-    -16.0
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": 30.0,
-    "z1": 14.0
-   },
-   "src": [
-    "est"
-   ]
-  },
-  {
    "id": "e0",
    "name": "Street stair 1",
    "line": "jz",
    "kind": "stair",
    "rect": [
-    17.0,
-    2.0,
-    45.0,
-    8.0
+    4.0,
+    293.5,
+    63.0,
+    299.5
    ],
    "ramp": {
     "axis": "u",
-    "z0": 14.0,
+    "z0": 27.3,
     "z1": 0
    },
    "src": [
@@ -199,14 +179,14 @@
    "line": "jz",
    "kind": "stair",
    "rect": [
-    17.0,
-    14.0,
-    45.0,
-    20.0
+    4.0,
+    300.5,
+    63.0,
+    306.5
    ],
    "ramp": {
     "axis": "u",
-    "z0": 14.0,
+    "z0": 27.3,
     "z1": 0
    },
    "src": [
@@ -226,7 +206,7 @@
     -274.0,
     275.5
    ],
-   "rail": 26.24,
+   "rail": 23.54,
    "dir": -1
   },
   {
@@ -238,7 +218,7 @@
     -274.0,
     275.5
    ],
-   "rail": 26.24,
+   "rail": 23.54,
    "dir": 1
   }
  ],

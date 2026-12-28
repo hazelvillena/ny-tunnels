@@ -1,6 +1,6 @@
 {
- "_note": "Drafted by pipeline/template.py from open complex 54 (express); edit by hand only to art-direct",
- "template": "express",
+ "_note": "Drafted by pipeline/template.py from open complex 54 (express, elevated); edit by hand only to art-direct",
+ "template": "express, elevated",
  "id": "sheepshead-bay-bq",
  "name": "Sheepshead Bay",
  "blurb": "B Q · Broadway - Brighton line, open cut. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
@@ -18,10 +18,11 @@
    "stop": "D39",
    "street": "Sheepshead Bay",
    "station": "Sheepshead Bay",
-   "layout": "4 tracks, two island platforms",
+   "layout": "4 tracks, two island platforms, elevated",
    "color": "#EB6800",
    "mrn": "54",
-   "structure": "subway"
+   "structure": "elevated",
+   "el": "embankment"
   }
  },
  "src": {
@@ -64,8 +65,8 @@
     51.5,
     307.0
    ],
-   "floor": -25.51,
-   "ceil": -7.5,
+   "floor": 13.89,
+   "ceil": 30.4,
    "src": [
     "gtfs",
     "osm",
@@ -100,7 +101,7 @@
     -16.0,
     291.0
    ],
-   "z": -20.0,
+   "z": 19.4,
    "edge": [
     "u0",
     "u1"
@@ -122,7 +123,7 @@
     38.5,
     307.0
    ],
-   "z": -20.0,
+   "z": 19.4,
    "edge": [
     "u0",
     "u1"
@@ -176,19 +177,19 @@
   },
   {
    "id": "bq-houses-st0",
-   "name": "Stair down to B Q platform 1",
+   "name": "Stair up to B Q platform 1",
    "line": "bq",
    "kind": "stair",
    "rect": [
     -32.5,
     -288.0,
     -26.5,
-    -246.0
+    -247.0
    ],
    "ramp": {
     "axis": "v",
     "z0": 0,
-    "z1": -20.0
+    "z1": 19.4
    },
    "src": [
     "est"
@@ -196,19 +197,19 @@
   },
   {
    "id": "bq-houses-st1",
-   "name": "Stair down to B Q platform 2",
+   "name": "Stair up to B Q platform 2",
    "line": "bq",
    "kind": "stair",
    "rect": [
     21.0,
     -288.0,
     27.0,
-    -246.0
+    -247.0
    ],
    "ramp": {
     "axis": "v",
     "z0": 0,
-    "z1": -20.0
+    "z1": 19.4
    },
    "src": [
     "est"
@@ -257,18 +258,18 @@
   },
   {
    "id": "bq-housen-st0",
-   "name": "Stair down to B Q platform 1",
+   "name": "Stair up to B Q platform 1",
    "line": "bq",
    "kind": "stair",
    "rect": [
     -32.5,
-    86.5,
+    87.5,
     -26.5,
     128.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": -20.0,
+    "z0": 19.4,
     "z1": 0
    },
    "src": [
@@ -277,18 +278,18 @@
   },
   {
    "id": "bq-housen-st1",
-   "name": "Stair down to B Q platform 2",
+   "name": "Stair up to B Q platform 2",
    "line": "bq",
    "kind": "stair",
    "rect": [
     21.0,
-    86.5,
+    87.5,
     27.0,
     128.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": -20.0,
+    "z0": 19.4,
     "z1": 0
    },
    "src": [
@@ -306,7 +307,7 @@
     -324.0,
     291.0
    ],
-   "rail": -23.76,
+   "rail": 15.64,
    "dir": -1
   },
   {
@@ -318,7 +319,7 @@
     -324.0,
     291.0
    ],
-   "rail": -23.76,
+   "rail": 15.64,
    "dir": -1
   },
   {
@@ -330,7 +331,7 @@
     -315.0,
     307.0
    ],
-   "rail": -23.76,
+   "rail": 15.64,
    "dir": 1
   },
   {
@@ -342,7 +343,7 @@
     -315.0,
     307.0
    ],
-   "rail": -23.76,
+   "rail": 15.64,
    "dir": 1
   }
  ],

@@ -44,6 +44,8 @@ returns its note, which the drawing shows.
 | Rule | Gives | Class |
 |---|---|---|
 | Rises | Platform depth, summed from MTA escalator and elevator rises out from the street; beats an estimate, never a documented depth | derived |
+| Survey | Platform height at stops in the open air: the rails, read off the USGS laser survey (`library/heights.json`, only its `clear` readings), plus a car floor; beats an estimate, never a record | derived |
+| Over or under | A stop is drawn over the street where the MTA files it so or its measured height says so: "Open Cut" is a label for a stretch of line, not a height. Raised but not filed as elevated: an embankment | derived |
 | Track source | A track is derived where it follows its routes' GTFS shapes (median distance under 20 ft), else placed by hand | derived / estimated |
 | Platform length | OpenStreetMap outline length, matched by route name and overlap; a disagreement with the drawing is printed as lint | derived |
 | Passing routes | Routes whose shapes pass a stop without serving it run on express tracks there | derived |
@@ -52,7 +54,7 @@ returns its note, which the drawing shows.
 | Station colours | Tile band, columns, canopy from the article (`library/colors.json`), then floor and the rest read by eye from one linked Commons photo (`library/seen.json`); a guess is marked | sourced / estimated |
 | Street plan | Roadway and curbs from the NYC planimetric sidewalks and curbs, opened at street stairs | sourced |
 
-Station depths read *documented*, *from MTA records* or *estimated* everywhere they show (`web/src/data/depth.js`).
+Station depths read *documented*, *from MTA records*, *laser survey* or *estimated* everywhere they show (`web/src/data/depth.js`).
 
 ## Drafted stations
 

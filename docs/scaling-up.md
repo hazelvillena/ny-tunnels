@@ -60,7 +60,7 @@ them. Every stop in the city is now drawn; the odd-shaped ones took a rule or a 
   standards) or in a rule in `pipeline/rules.py` with its source; never in the builder or a layout.
 - **Say how it is known.** Everything a template places is `estimated` unless a record gives it; entrances are `sourced`,
   stop positions and OSM outlines `derived`. The drawing shows the difference (the How we know layer).
-- **Prefer records to rules, rules to guesses.** Depths: documented, then summed escalator and elevator rises, then the
+- **Prefer records to rules, rules to guesses.** Depths: documented, then summed escalator and elevator rises, then the laser survey (`library/heights.json`), then the
   estimate. Lengths: OSM outlines; a disagreement with Wikipedia is printed as `lint`, not hidden.
 - **One check per lesson.** When a bug is found by eye, add the lint that would have caught it, so it holds for every
   station after.

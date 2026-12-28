@@ -71,11 +71,12 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   const cutAt = (lift, base, train) => { const k = `${lift}|${base}|${train?.id || ''}`; if (!cuts.has(k)) cuts.set(k, { lift, base, train, plane: new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e6) }); return cuts.get(k).plane; };
   const trainOf = o => stations.flatMap(S => S.cx.parts.trains).find(p => p.train.cars.includes(o.userData.car));
   const sets = new Map(); // one array per (own planes, lift): the outline pass keys its id materials on it
-  root.traverse(o => {
+  const cutWith = o => {
     const own = o.userData.planes || [], train = o.userData.car && trainOf(o), lift = o.userData.clipLift || 0, hall = lift && nav.byId.get(o.userData.part?.id), base = hall?.z ?? -Infinity, key = `${own.map(p => p.uuid ?? (p.uuid = THREE.MathUtils.generateUUID())).join()}|${lift}|${base}|${train?.id || ''}`;
     if (!sets.has(key)) sets.set(key, [...own, cutAt(lift, base, train)]);
     for (const m of [o.material, o.userData.occluder].flat()) if (m) m.clippingPlanes = sets.get(key);
-  });
+  };
+  root.traverse(cutWith);
   // poché: wherever a cut opens a solid, you look at its inside faces; each solid carries a twin that draws only those,
   // flat white, clipped like it and offset like its faces, so everything cut reads as one even white fill edged in ink
   const solids = [], twins = []; // the twins are drawn only while something is cut: a whole solid hides its own inside
@@ -219,7 +220,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     ring.rotation.x = -Math.PI / 2; ring.position.y = 0.08; g.add(ring);
     return g;
   });
-  ghostPart.finish(); root.add(ghostPart.group);
+  ghostPart.finish(); root.add(ghostPart.group); ghostPart.group.traverse(cutWith); // whoever walks in front of a cut goes with it
   presence.on('emote', e => { const i = presence.peers.findIndex(p => p.id === e.from); if (i >= 0 && ghosts[i].visible) bubble(ghosts[i], e.text); });
 
   // ----- simulation (fixed 60 Hz) -----

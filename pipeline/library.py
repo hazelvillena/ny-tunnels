@@ -31,6 +31,7 @@ def load():
            "people": json.load(open(os.path.join(ROOT, "people.json")))}
     # what most articles say of an elevated station's frame and windscreen: the rule where one says nothing
     lib["colors"] = json.load(open(os.path.join(ROOT, "colors.json")))
+    lib["heights"] = json.load(open(os.path.join(ROOT, "heights.json")))
     lib["seen"] = json.load(open(os.path.join(ROOT, "seen.json")))
     lib["usual"] = {k: collections.Counter(c[k] for c in lib["colors"].values() if k in c).most_common(1)[0][0] for k in ("windscreen", "frame")}
     for t in TOPICS:

@@ -63,8 +63,8 @@
     51.0,
     307.5
    ],
-   "floor": 24.49,
-   "ceil": 41.0,
+   "floor": 20.69,
+   "ceil": 37.2,
    "src": [
     "gtfs",
     "osm",
@@ -99,7 +99,7 @@
     38.0,
     307.5
    ],
-   "z": 30.0,
+   "z": 26.2,
    "edge": [
     "u0",
     "u1"
@@ -111,17 +111,17 @@
    ]
   },
   {
-   "id": "m-mzs",
-   "name": "South mezzanine",
+   "id": "m-fares",
+   "name": "South fare control",
    "line": "m",
    "kind": "mezzanine",
    "rect": [
-    -13.5,
-    -72.5,
-    51.0,
-    -36.5
+    -0.5,
+    -253.0,
+    38.0,
+    -217.0
    ],
-   "z": 14.0,
+   "z": 26.2,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -130,8 +130,8 @@
    "fare": [
     {
      "axis": "u",
-     "at": -54.5,
-     "from": -12.5,
+     "at": -235.0,
+     "from": 0.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -151,40 +151,20 @@
    ]
   },
   {
-   "id": "m-mzs-st0",
-   "name": "Stair up to M platform",
-   "line": "m",
-   "kind": "stair",
-   "rect": [
-    16.0,
-    -36.5,
-    22.0,
-    -5.5
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": 14.0,
-    "z1": 30.0
-   },
-   "src": [
-    "est"
-   ]
-  },
-  {
    "id": "e2",
    "name": "Street stair 3",
    "line": "m",
    "kind": "stair",
    "rect": [
-    -41.5,
-    -72.5,
-    -13.5,
-    -66.5
+    -57.5,
+    -241.0,
+    -0.5,
+    -235.0
    ],
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": 14.0
+    "z1": 26.2
    },
    "src": [
     "ent",
@@ -198,15 +178,15 @@
    "line": "m",
    "kind": "stair",
    "rect": [
-    -41.5,
-    -60.5,
-    -13.5,
-    -54.5
+    -57.5,
+    -248.0,
+    -0.5,
+    -242.0
    ],
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": 14.0
+    "z1": 26.2
    },
    "src": [
     "ent",
@@ -215,17 +195,17 @@
    "entrance": 1
   },
   {
-   "id": "m-mzn",
-   "name": "North mezzanine",
+   "id": "m-faren",
+   "name": "North fare control",
    "line": "m",
    "kind": "mezzanine",
    "rect": [
-    -13.5,
-    167.0,
-    51.0,
-    203.0
+    -0.5,
+    307.5,
+    38.0,
+    343.5
    ],
-   "z": 14.0,
+   "z": 26.2,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -234,8 +214,8 @@
    "fare": [
     {
      "axis": "u",
-     "at": 185.0,
-     "from": -12.5,
+     "at": 325.5,
+     "from": 0.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -255,40 +235,20 @@
    ]
   },
   {
-   "id": "m-mzn-st0",
-   "name": "Stair up to M platform",
-   "line": "m",
-   "kind": "stair",
-   "rect": [
-    16.0,
-    136.0,
-    22.0,
-    167.0
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": 30.0,
-    "z1": 14.0
-   },
-   "src": [
-    "est"
-   ]
-  },
-  {
    "id": "e0",
    "name": "Street stair 1",
    "line": "m",
    "kind": "stair",
    "rect": [
-    -41.5,
-    185.0,
-    -13.5,
-    191.0
+    -57.5,
+    325.5,
+    -0.5,
+    331.5
    ],
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": 14.0
+    "z1": 26.2
    },
    "src": [
     "ent",
@@ -307,7 +267,7 @@
     -217.0,
     307.5
    ],
-   "rail": 26.24,
+   "rail": 22.44,
    "dir": -1
   },
   {
@@ -319,7 +279,7 @@
     -217.0,
     307.5
    ],
-   "rail": 26.24,
+   "rail": 22.44,
    "dir": 1
   }
  ],

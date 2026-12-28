@@ -12,7 +12,7 @@ import csv, json, os, sys
 import bend, library, rules
 
 MAPPED = 2   # flights to a platform, for each platform on average, before the map can say where a station's stairs are
-SURE = ("documented", "rises", "estimated", "default")
+SURE = ("documented", "rises", "survey", "estimated", "default")
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "web", "public", "data")
 

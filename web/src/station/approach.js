@@ -12,6 +12,7 @@ import { bent, unbend } from '../core/bend.js';
 export const REACH = 5200; // ft from the station's middle: past the next stops on most lines
 const CATCH = 120, ALONG = Math.cos(0.5), DEEP = 55, IN_LINE = 25, STEEP = 140; // ft, heading, ft: how far off a surveyed track may be and still be ours; one of its line's colour lying in line with ours may be off by STEEP, as its depth is a guess
 const STUB = 24, RUN = 2600; // ft: how far a drawn track runs straight past its box before it joins the survey; how far a train runs down it
+const BUMPER = 40; // ft: how near a surveyed track's end lies to a drawn one that ends with it
 const EASE = 420, GRADE = 0.04, STEP = 45; // ft: the length a joint is eased over (longer where it climbs, at most this steep); vertex spacing
 const BED = 1.9, HEAD = 12, SLAB = 4, KEEP = 60, CLEAR = 120; // ft: a tunnel's floor under its rail, its headroom, a platform's depth; how far past a platform a passing track stays clear; how far past its own end a track may still run beside a longer neighbour
 const smooth = x => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
@@ -64,13 +65,14 @@ export function approaches(spec, tracks) {
     if (pts.some(p => Math.hypot(p[0] - mu, p[1] - mv) < REACH)) near.push({ t, pts, joints: [] });
   }
   // each open end of a drawn track catches the surveyed track that carries it on
-  const boxes = [], joints = [], tries = [];
+  const boxes = [], joints = [], tries = [], loose = [];
   for (const t of spec.tracks) {
     const full = tunnelOf(spec, t), T = full.map(x => (spec.lines[t.line].stop ? Math.min(x, STUB) : x)), along = t.axis === 'v' ? 1 : 0, at = s => (along ? [t.at, s] : [s, t.at]);
     const lo = t.range[0] - T[0], hi = t.range[1] + T[1], end = (s, out) => { const [x, y, a] = bent(sp, ...at(s)); return { E: [x, y], h: along ? [Math.sin(a) * out, Math.cos(a) * out] : [Math.cos(a) * out, -Math.sin(a) * out] }; };
     t.stub = full.slice(); t.path = [null, null];
     boxes.push({ lo: at(lo), hi: at(hi), along, at: t.at, z: t.rail });
     if (!spec.lines[t.line].stop) continue;
+    loose.push({ t, ends: [[end(lo, -1).E, 0], [end(hi, 1).E, 1]].filter(([, i]) => T[i] > 0) });
     for (const r of near) {
       const ends = [[lo, -1, T[0] > 0], [hi, 1, T[1] > 0]].filter(e => e[2]).map(([s, out]) => catchAt(r, end(s, out), t, along, out, hi - lo, t.color || spec.lines[t.line].color)).filter(Boolean);
       // one surveyed track that passes both ends is the track; two different ones are a crossing-over
@@ -98,6 +100,9 @@ export function approaches(spec, tracks) {
     if (joints.length < n) { swaps.forEach((x, i) => { x.cost = was[i]; }); settle(); }
   }
   for (const j of joints) j.t.stub[j.out > 0 ? 1 : 0] = STUB;
+  // an end nothing carries on, by a surveyed track that stops there too, is a bumper
+  for (const { t, ends } of loose) for (const [E, i] of ends) if (!joints.some(j => j.t === t && (j.out > 0 ? 1 : 0) === i) &&
+    near.some(r => [r.pts[0], r.pts.at(-1)].some(p => Math.hypot(p[0] - E[0], p[1] - E[1]) < BUMPER && Math.abs(p[2] - t.rail) < 14))) t.stub[i] = 0;
   const inside = q => { const p = [...own(q), q[2]]; return boxes.some(x => { const s = p[x.along ? 1 : 0], a = p[x.along ? 0 : 1], lo = x.lo[x.along ? 1 : 0], hi = x.hi[x.along ? 1 : 0]; return s > lo + 3 && s < hi - 3 && Math.abs(a - x.at) < 10 && Math.abs(p[2] - x.z) < 13; }); };
   // depths between stations are estimates: a track that only passes, and would cut through a platform, goes under it or over
   // it, whichever is nearer, on the same grade as a joint
@@ -166,11 +171,12 @@ export function along({ pts }, d) {
   }
 }
 
+export const GROUND = -Infinity; // a corner that stands on the street, whatever the run's height
 // a cross-section [[across, up]...] (closed) swept along a run, mitred at its vertices
 export function sweep(pts, section, color) {
   const pos = [], rings = pts.map((p, i) => {
     const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, r = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l];
-    return section.map(([x, y]) => [p[0] + r[0] * x, p[2] + y, -(p[1] + r[1] * x)]);
+    return section.map(([x, y]) => [p[0] + r[0] * x, y === GROUND ? 0 : p[2] + y, -(p[1] + r[1] * x)]);
   });
   for (let i = 1; i < rings.length; i++) for (let k = 0; k < section.length; k++) {
     const k2 = (k + 1) % section.length, a = rings[i - 1][k], b = rings[i - 1][k2], c = rings[i][k2], d = rings[i][k];
@@ -182,7 +188,7 @@ export function sweep(pts, section, color) {
 export const rect = (x0, x1, y0, y1) => [[x0, y0], [x0, y1], [x1, y1], [x1, y0]];
 const merged = geos => { const m = new THREE.Mesh(mergeGeometries(geos), solidMat()); m.userData.kit = true; return m; };
 
-// one Part per surveyed track: tunnels keep their two low walls, viaducts stand on bents, surface track lies on its bed
+// one Part per surveyed track: tunnels keep their two low walls, viaducts stand on bents, or on a bank of earth, surface track lies on its bed
 export function approachParts(runs, Part, { track: tk, box, el }) {
   const byId = new Map();
   for (const r of runs) { if (!byId.has(r.id)) byId.set(r.id, []); byId.get(r.id).push(r); }
@@ -190,7 +196,7 @@ export function approachParts(runs, Part, { track: tk, box, el }) {
     const z = rs.flatMap(r => r.pts.map(p => p[2])), mean = z.reduce((a, b) => a + b, 0) / z.length;
     const part = new Part(`track-${id}`, { t: 'Subway track', cls: 'derived', s: `Track ${id} on the MTA’s own alignment. Its depth between stations is estimated: no public record gives it.`, refs: [{ id: 'mta-track-lrs' }], facts: [['Track', id]] });
     const { w, wall_t, floor_t, wall_h } = box, h = w / 2, base = -0.9 - floor_t, G = tk.gauge / 2 + 0.11;
-    const bed = [], walls = [], rails = [], stripe = [], posts = [];
+    const bed = [], walls = [], rails = [], stripe = [], posts = [], fill = [];
     for (const { pts, color } of rs) {
       bed.push(sweep(pts, rect(-h, h, base, -0.9), P.trough));
       // split by height: walls only where the track runs under the street
@@ -203,12 +209,14 @@ export function approachParts(runs, Part, { track: tk, box, el }) {
       }
       for (const x of [-G, G]) rails.push(sweep(pts, rect(x - 0.18, x + 0.18, -0.5, 0), K.railSteel));
       if (color) stripe.push(sweep(pts, rect(-h + 0.6, h - 0.6, -0.85, 0.4), color));
+      if (el.wall_t) { for (let i = 1; i < pts.length; i++) if (Math.min(pts[i - 1][2], pts[i][2]) + base > 0.5) fill.push(sweep([pts[i - 1], pts[i]], rect(-h, h, GROUND, base), P.concrete)); continue; }
       let acc = 0; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i]; acc += Math.hypot(b[0] - a[0], b[1] - a[1]); if (acc > el.bent_spacing && b[2] > 9) { acc = 0; posts.push(b); } }
     }
     part.mesh(merged(bed), null);
     if (walls.length) part.mesh(merged(walls), null).userData.lod = 1;
     Object.assign(part.mesh(merged(rails), null).userData, { lod: 1.2, fine: true });
     if (stripe.length) part.mesh(merged(stripe), null).userData.lodMax = 2; // until you are close, a track is its line's colour
+    if (fill.length) part.mesh(merged(fill), null);
     if (posts.length) part.mesh(merged(posts.flatMap(p => [boxGeo(p[0] - h, p[0] - h + el.column_w, p[1] - 0.75, p[1] + 0.75, 0, p[2] + base), boxGeo(p[0] + h - el.column_w, p[0] + h, p[1] - 0.75, p[1] + 0.75, 0, p[2] + base)]).map(g => shaded(g, P.steelDark))), null);
     part.finish(); part.z = mean;
     return part;

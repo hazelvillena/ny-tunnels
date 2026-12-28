@@ -64,7 +64,7 @@
     462.5
    ],
    "floor": -105.51,
-   "ceil": -87.5,
+   "ceil": -88.0,
    "src": [
     "gtfs",
     "osm",
@@ -131,23 +131,22 @@
    ]
   },
   {
-   "id": "m-house",
-   "name": "Station house",
+   "id": "m-mz",
+   "name": "Mezzanine",
    "line": "m",
    "kind": "mezzanine",
    "rect": [
     -23.5,
     -42.0,
-    82.5,
+    31.5,
     -6.0
    ],
-   "z": 0,
-   "ceil": 12.0,
+   "z": -18.0,
+   "ceil": 9,
    "shell": true,
    "src": [
     "est"
    ],
-   "entrance": 0,
    "fare": [
     {
      "axis": "u",
@@ -172,19 +171,57 @@
    ]
   },
   {
-   "id": "m-house-st0",
+   "id": "m-low",
+   "name": "Lower mezzanine",
+   "line": "m",
+   "kind": "mezzanine",
+   "rect": [
+    -23.5,
+    -42.0,
+    31.5,
+    179.0
+   ],
+   "z": -87.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "m-mz-low",
+   "name": "Emergency stair down to the lower mezzanine",
+   "line": "m",
+   "kind": "stair",
+   "rect": [
+    1.0,
+    -6.0,
+    7.0,
+    143.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -18.0,
+    "z1": -87.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "m-mz-st0",
    "name": "Escalator down to M platform 1",
    "line": "m",
    "kind": "escalator",
    "rect": [
     -19.0,
-    -6.0,
+    179.0,
     -13.0,
-    174.0
+    208.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": 0,
+    "z0": -87.0,
     "z1": -100.0
    },
    "src": [
@@ -193,25 +230,133 @@
    "code": "ES418"
   },
   {
-   "id": "m-house-st1",
+   "id": "m-mz-st1",
    "name": "Escalator down to M platform 2",
    "line": "m",
    "kind": "escalator",
    "rect": [
     21.0,
-    -6.0,
+    179.0,
     27.0,
-    174.0
+    208.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": 0,
+    "z0": -87.0,
     "z1": -100.0
    },
    "src": [
     "est"
    ],
    "code": "ES417"
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "m",
+   "kind": "stair",
+   "rect": [
+    31.5,
+    -30.0,
+    70.5,
+    -24.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "line": "m",
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0,
+   "id": "e0-es411",
+   "kind": "escalator",
+   "code": "ES411",
+   "name": "Street escalator 1",
+   "rect": [
+    31.5,
+    -37.0,
+    69.5,
+    -31.0
+   ]
+  },
+  {
+   "line": "m",
+   "ramp": {
+    "axis": "v",
+    "z0": -18.0,
+    "z1": -87.0
+   },
+   "src": [
+    "est"
+   ],
+   "id": "m-mz-low-es414",
+   "kind": "escalator",
+   "code": "ES414",
+   "name": "Escalator down to the lower mezzanine",
+   "rect": [
+    8.0,
+    -6.0,
+    14.0,
+    120.0
+   ]
+  },
+  {
+   "line": "m",
+   "ramp": {
+    "axis": "v",
+    "z0": -18.0,
+    "z1": -87.0
+   },
+   "src": [
+    "est"
+   ],
+   "id": "m-mz-low-es415",
+   "kind": "escalator",
+   "code": "ES415",
+   "name": "Escalator down to the lower mezzanine",
+   "rect": [
+    -6.0,
+    -6.0,
+    0.0,
+    120.0
+   ]
+  },
+  {
+   "line": "m",
+   "ramp": {
+    "axis": "v",
+    "z0": -18.0,
+    "z1": -87.0
+   },
+   "src": [
+    "est"
+   ],
+   "id": "m-mz-low-es416",
+   "kind": "escalator",
+   "code": "ES416",
+   "name": "Escalator down to the lower mezzanine",
+   "rect": [
+    15.0,
+    -6.0,
+    21.0,
+    120.0
+   ]
   }
  ],
  "tracks": [
@@ -257,7 +402,7 @@
    "code": "EL404",
    "at": [
     23.0,
-    -44.5
+    -47.0
    ],
    "z": [
     -100.0,
@@ -281,12 +426,8 @@
   "short": "Roosevelt Island"
  },
  "lint": [
-  "escalator ES411 (W Rd entrance to intermediate mezzanine): no flight between those floors is drawn; not drawn",
   "escalator ES412 (intermediate mezzanine to W Rd exit): no flight between those floors is drawn; not drawn",
   "escalator ES413 (intermediate mezzanine to W Rd exit): no flight between those floors is drawn; not drawn",
-  "escalator ES414 (intermediate mezzanine to lower mezzanine): no flight between those floors is drawn; not drawn",
-  "escalator ES415 (lower mezzanine to intermediate mezzanine): no flight between those floors is drawn; not drawn",
-  "escalator ES416 (lower mezzanine to intermediate mezzanine): no flight between those floors is drawn; not drawn",
   "escalator ES419 (Jamaica 179 St-bound platform to lower mezzanine): no room for it between its floors; not drawn",
   "escalator ES420 (Manhattan-bound platform to lower mezzanine): no room for it between its floors; not drawn"
  ]

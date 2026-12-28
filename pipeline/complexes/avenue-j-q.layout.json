@@ -1,12 +1,12 @@
 {
- "_note": "Drafted by pipeline/template.py from open complex 49 (side); edit by hand only to art-direct",
- "template": "side",
+ "_note": "Drafted by pipeline/template.py from open complex 49 (side, elevated); edit by hand only to art-direct",
+ "template": "side, elevated",
  "id": "avenue-j-q",
  "name": "Avenue J",
  "blurb": "Q · Broadway - Brighton line, open cut. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
  "anchor_stop": "D33",
- "bearing_deg": 350.0,
- "frame_note": "v runs along the track (bearing 350.0). Origin: GTFS stop D33. Feet.",
+ "bearing_deg": 351.8,
+ "frame_note": "v runs along the track (bearing 351.8). Origin: GTFS stop D33. Feet.",
  "streets": [],
  "lines": {
   "q": {
@@ -17,10 +17,11 @@
    "stop": "D33",
    "street": "Avenue J",
    "station": "Avenue J",
-   "layout": "4 tracks, side platforms",
+   "layout": "4 tracks, side platforms, elevated",
    "color": "#F6BC26",
    "mrn": "49",
-   "structure": "subway"
+   "structure": "elevated",
+   "el": "embankment"
   }
  },
  "src": {
@@ -58,13 +59,13 @@
    "id": "q-box",
    "line": "q",
    "rect": [
-    -36.0,
-    -313.0,
+    -35.5,
+    -312.5,
     31.5,
-    303.0
+    302.5
    ],
-   "floor": -25.51,
-   "ceil": -7.5,
+   "floor": 8.99,
+   "ceil": 25.5,
    "src": [
     "gtfs",
     "osm",
@@ -78,10 +79,10 @@
    "name": "Street level",
    "kind": "street",
    "rect": [
-    -236.0,
-    -513.0,
+    -235.5,
+    -512.5,
     231.5,
-    503.0
+    502.5
    ],
    "z": 0,
    "src": [
@@ -94,12 +95,12 @@
    "line": "q",
    "kind": "platform",
    "rect": [
-    -36.0,
-    -301.5,
+    -35.5,
+    -302.5,
     -27.0,
-    303.0
+    302.5
    ],
-   "z": -20.0,
+   "z": 14.5,
    "edge": [
     "u1"
    ],
@@ -116,11 +117,11 @@
    "kind": "platform",
    "rect": [
     25.5,
-    -313.0,
+    -312.5,
     31.5,
-    287.0
+    288.0
    ],
-   "z": -20.0,
+   "z": 14.5,
    "edge": [
     "u0"
    ],
@@ -136,13 +137,13 @@
    "line": "q",
    "kind": "mezzanine",
    "rect": [
-    -55.0,
+    -56.0,
     57.5,
-    93.5,
+    90.5,
     93.5
    ],
    "z": 0,
-   "ceil": 12.0,
+   "ceil": 7.49,
    "shell": true,
    "src": [
     "est"
@@ -152,7 +153,7 @@
     {
      "axis": "u",
      "at": 75.5,
-     "from": -54.0,
+     "from": -55.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -173,18 +174,18 @@
   },
   {
    "id": "q-house-st0",
-   "name": "Stair down to Q platform 1",
+   "name": "Stair up to Q platform 1",
    "line": "q",
    "kind": "stair",
    "rect": [
-    -34.5,
-    15.5,
-    -28.5,
+    -34.0,
+    28.5,
+    -28.0,
     57.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": -20.0,
+    "z0": 14.5,
     "z1": 0
    },
    "src": [
@@ -193,18 +194,18 @@
   },
   {
    "id": "q-house-st1",
-   "name": "Stair down to Q platform 2",
+   "name": "Stair up to Q platform 2",
    "line": "q",
    "kind": "stair",
    "rect": [
     25.5,
-    15.5,
+    28.5,
     31.5,
     57.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": -20.0,
+    "z0": 14.5,
     "z1": 0
    },
    "src": [
@@ -219,10 +220,10 @@
    "axis": "v",
    "at": -20.5,
    "range": [
-    -301.5,
-    303.0
+    -302.5,
+    302.5
    ],
-   "rail": -23.76,
+   "rail": 10.74,
    "dir": 1
   },
   {
@@ -231,10 +232,10 @@
    "axis": "v",
    "at": -7.5,
    "range": [
-    -301.5,
-    303.0
+    -302.5,
+    302.5
    ],
-   "rail": -23.76,
+   "rail": 10.74,
    "dir": 0,
    "express": [
     "B"
@@ -247,10 +248,10 @@
    "axis": "v",
    "at": 6.0,
    "range": [
-    -313.0,
-    287.0
+    -312.5,
+    288.0
    ],
-   "rail": -23.76,
+   "rail": 10.74,
    "dir": 0,
    "express": [
     "B"
@@ -263,10 +264,10 @@
    "axis": "v",
    "at": 19.0,
    "range": [
-    -313.0,
-    287.0
+    -312.5,
+    288.0
    ],
-   "rail": -23.76,
+   "rail": 10.74,
    "dir": -1
   }
  ],

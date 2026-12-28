@@ -25,7 +25,7 @@ export function placeStations(specs, city) {
   return specs.map((spec, i) => {
     const nav = buildNav(spec), cx = buildComplex(spec, nav), { root } = cx, sp = spec.frame.bend || null;
     warp(root, sp, new Set([...cx.parts.trains.map(t => t.group), cx.youPart.group]));
-    const el = spec.types.elevated && Object.values(spec.types.elevated)[0]?.dims;
+    const el = spec.types.elevated && (spec.types.elevated[Object.values(spec.lines).find(l => l.el)?.el] || Object.values(spec.types.elevated)[0])?.dims;
     if (city) for (const p of approachParts(runs[i], Part, { track: Object.values(spec.types.track)[0].dims, box: Object.values(spec.types.tunnel_box)[0].dims, el: el || { bent_spacing: 50, column_w: 1.5 } })) { cx.parts.tunnels.push(p); root.add(p.group); }
     root.position.set(spec.frame.origin[0], 0, -spec.frame.origin[1]);
     root.rotation.y = -spec.frame.bearing_deg * Math.PI / 180;

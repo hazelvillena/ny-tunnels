@@ -11,6 +11,7 @@ import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { P, lineMat, floorTex } from '../ink.js';
 import { CARS, DIV } from '../trains.js';
 import { feedOf, runTrain } from './run.js';
+import { banks } from './bank.js';
 import { tunnelOf, TUNNEL } from './tunnels.js';
 import { along } from './approach.js';
 import { bent } from '../core/bend.js';
@@ -373,6 +374,10 @@ function canopies(part, plats, top, el, slabs, paint) {
   }
   slabs.push([top - t, top]);
 }
+// the ground under the deck of a line on an embankment, and the walls that hold it
+function earthwork(tun, { u: [u0, u1], top, wall: t, runs }) {
+  for (const [a, b] of runs) { tun.box(u0, u0 + t, a, b, STREET_Z, top, P.concrete, 'ink'); tun.box(u1 - t, u1, a, b, STREET_Z, top, P.concrete, 'ink'); tun.box(u0 + t, u1 - t, a, b, STREET_Z, top - 0.1, P.soil, null); }
+}
 // the steel under the deck: two stringers along the line, and a bent (two columns and a cross girder) every bent_spacing,
 // from the street up; a column that would stand in a room (a station house under the tracks) is left out
 function bents(tun, part, s, ranges, el, rooms) {
@@ -450,11 +455,12 @@ export function buildComplex(spec, nav) {
         slabs.push([t.rail - 0.9 - boxT.dims.floor_t, t.rail - 0.9]);
       }
     }
-    if (el) bents(tun, part, s, spec.tracks.filter(t => t.line === s.line && t.rail > s.floor && t.rail < s.ceil).map(t => [t.range[0] - tunnelOf(spec, t)[0], t.range[1] + tunnelOf(spec, t)[1]]), el, rooms);
+    if (el?.dims.wall_t) earthwork(tun, banks(spec, rooms).find(b => b.shell === s));
+    else if (el) bents(tun, part, s, spec.tracks.filter(t => t.line === s.line && t.rail > s.floor && t.rail < s.ceil).map(t => [t.range[0] - tunnelOf(spec, t)[0], t.range[1] + tunnelOf(spec, t)[1]]), el, rooms);
     tun.finish(); root.add(tun.group); tun.z = s.floor; parts.tunnels.push(tun);
-    // side-platform stations: a row of steel columns between the two tracks, one per roof bent
+    // side-platform stations: a row of steel columns between the two tracks, one per roof bent (there is no roof over an elevated one)
     const tk = spec.tracks.filter(t => t.line === s.line && t.rail > s.floor && t.rail < s.ceil);
-    if (/side platforms/.test(line.layout || '') && tk.length === 2 && tk[0].axis === tk[1].axis && tk[0].rail === tk[1].rail) {
+    if (!el && /side platforms/.test(line.layout || '') && tk.length === 2 && tk[0].axis === tk[1].axis && tk[0].rail === tk[1].rail) {
       const bent = typeOf(spec, 'column', 'steel_bent'), step = bent.dims.spacing;
       const mid = (tk[0].at + tk[1].at) / 2, [a, b] = tk[0].range, pts = [];
       for (let x = a + step / 2; x < b; x += step) pts.push(tk[0].axis === 'v' ? [mid, x] : [x, mid]);

@@ -21,6 +21,7 @@
    "color": "#08179C",
    "mrn": "512",
    "structure": "elevated",
+   "el": "embankment",
    "tunnel": [
     0,
     0

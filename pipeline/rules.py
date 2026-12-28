@@ -9,7 +9,8 @@ import functools, glob, json, math, os, re, statistics
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OPEN = os.path.join(HERE, "..", "web", "public", "data", "open")
-UP = ("Elevated", "Viaduct", "Embankment")  # platforms above the street; everything else goes down
+UP = ("Elevated", "Viaduct", "Embankment")
+RAISED = 9.0  # ft: a platform this far over the street has its rails 5 ft up, past what a sloping street can account for (library/heights.json)  # platforms above the street; everything else goes down
 SPREAD = 3.0   # ft: landings reached two ways that disagree by more are reported, not hidden
 DEPTH = (3.0, 200.0)  # ft: a summed level outside this is a misread record, not a station
 
@@ -142,6 +143,36 @@ def express_stop(stop, system, along, skip=()):
         if a and (k not in nxt or d < nxt[k][0]):
             nxt[k] = (d, set(s["routes"]))
     return len(rs) > 1 and any(rs - r for _, r in nxt.values())
+
+
+def surveyed(divisions):
+    """{GTFS stop: (platform z, levels or None, note)} of every rail height the laser survey gives clearly
+    (library/heights.json), a platform's height added for the stop's division {stop: IRT | BMT | IND | SIR}."""
+    import library
+    from template import LEVEL_DROP
+    lib = library.load()
+    doc = lib["heights"]
+    title = lib["sources"][doc["src"]]["title"]
+    out = {}
+    for sid, rail in doc["clear"].items():
+        z, two = round(rail + library.v(lib, "platform", f"height.{'A' if divisions[sid] == 'IRT' else 'B'}"), 1), sid in doc["top"]
+        out[sid] = (z, [z, round(z - LEVEL_DROP, 1)] if two else None, f"The rails lie {abs(rail)} ft {'above' if rail > 0 else 'below'} the street beside them: {title}" + ("; the lower deck is estimated" if two else ""))
+    return out
+
+
+def label(st):
+    return st["structure"].split(";")[0].strip()
+
+
+def raised(st):
+    """Whether a stop is drawn over the street: filed so, or measured further above it than a measurement can be out.
+    The MTA files a whole stretch of line under one label, so a label alone never puts a stop in a cut."""
+    return label(st) in UP or st["z"] > RAISED
+
+
+def banked(st):
+    """Whether a raised stop stands on filled ground: filed so, or filed as lying on or in the ground and measured above it."""
+    return raised(st) and label(st) not in ("Elevated", "Viaduct")
 
 
 def rises_by_stop():

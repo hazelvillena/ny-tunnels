@@ -65,7 +65,7 @@
     224.5
    ],
    "floor": -30.61,
-   "ceil": -12.6,
+   "ceil": -15.95,
    "src": [
     "gtfs",
     "osm",
@@ -134,17 +134,17 @@
    ]
   },
   {
-   "id": "ac-fare0",
-   "name": "Fare control",
+   "id": "ac-mz",
+   "name": "Mezzanine",
    "line": "ac",
    "kind": "mezzanine",
    "rect": [
-    -26.5,
-    224.5,
-    -10.5,
-    260.5
+    -39.5,
+    -65.0,
+    45.0,
+    -29.0
    ],
-   "z": -25.1,
+   "z": -14.95,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -153,17 +153,17 @@
    "fare": [
     {
      "axis": "u",
-     "at": 242.5,
-     "from": -25.5,
+     "at": -47.0,
+     "from": -38.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
      ],
-     "why": "The MTA amenities record counts 6 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "why": "The MTA amenities record counts 6 turnstiles at this station; drawn 6 here (split and position estimated)",
      "devices": [
       [
        "turnstile",
-       3
+       6
       ],
       [
        "emergency_gate",
@@ -174,87 +174,43 @@
    ]
   },
   {
-   "id": "e1",
-   "name": "Street stair 2",
+   "id": "ac-mz-st0",
+   "name": "Stair down to A C platform 1",
    "line": "ac",
    "kind": "stair",
    "rect": [
-    -81.5,
-    242.5,
-    -26.5,
-    248.5
+    -21.5,
+    -87.0,
+    -15.5,
+    -65.0
    ],
    "ramp": {
-    "axis": "u",
-    "z0": 0,
-    "z1": -25.1
+    "axis": "v",
+    "z0": -25.1,
+    "z1": -14.95
    },
    "src": [
-    "ent",
     "est"
-   ],
-   "entrance": 1
+   ]
   },
   {
-   "id": "e0",
-   "name": "Street stair 1",
+   "id": "ac-mz-st1",
+   "name": "Stair down to A C platform 2",
    "line": "ac",
    "kind": "stair",
    "rect": [
-    -81.5,
-    249.5,
-    -26.5,
-    255.5
+    21.0,
+    -87.0,
+    27.0,
+    -65.0
    ],
    "ramp": {
-    "axis": "u",
-    "z0": 0,
-    "z1": -25.1
+    "axis": "v",
+    "z0": -25.1,
+    "z1": -14.95
    },
    "src": [
-    "ent",
     "est"
-   ],
-   "entrance": 0
-  },
-  {
-   "id": "ac-fare1",
-   "name": "Fare control",
-   "line": "ac",
-   "kind": "mezzanine",
-   "rect": [
-    16.0,
-    223.5,
-    32.0,
-    259.5
-   ],
-   "z": -25.1,
-   "ceil": 9,
-   "shell": true,
-   "src": [
-    "est"
-   ],
-   "fare": [
-    {
-     "axis": "u",
-     "at": 241.5,
-     "from": 17.0,
-     "cls": "derived",
-     "src": [
-      "mta-amenities"
-     ],
-     "why": "The MTA amenities record counts 6 turnstiles at this station; drawn 3 here (split and position estimated)",
-     "devices": [
-      [
-       "turnstile",
-       3
-      ],
-      [
-       "emergency_gate",
-       1
-      ]
-     ]
-    }
    ]
   },
   {
@@ -263,14 +219,14 @@
    "line": "ac",
    "kind": "stair",
    "rect": [
-    32.0,
-    241.5,
-    87.0,
-    247.5
+    45.0,
+    -47.0,
+    75.0,
+    -41.0
    ],
    "ramp": {
     "axis": "u",
-    "z0": -25.1,
+    "z0": -14.95,
     "z1": 0
    },
    "src": [
@@ -280,19 +236,41 @@
    "entrance": 3
   },
   {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "ac",
+   "kind": "stair",
+   "rect": [
+    -69.5,
+    -47.0,
+    -39.5,
+    -41.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -14.95
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
    "id": "e2",
    "name": "Street stair 3",
    "line": "ac",
    "kind": "stair",
    "rect": [
-    32.0,
-    248.5,
-    87.0,
-    254.5
+    45.0,
+    -35.0,
+    75.0,
+    -29.0
    ],
    "ramp": {
     "axis": "u",
-    "z0": -25.1,
+    "z0": -14.95,
     "z1": 0
    },
    "src": [
@@ -300,6 +278,28 @@
     "est"
    ],
    "entrance": 2
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "ac",
+   "kind": "stair",
+   "rect": [
+    -69.5,
+    -35.0,
+    -39.5,
+    -29.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -14.95
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
   }
  ],
  "tracks": [
@@ -356,14 +356,38 @@
   {
    "code": "EL341",
    "at": [
-    26.5,
-    246.8
+    40.0,
+    -41.8
+   ],
+   "z": [
+    -14.95,
+    0
+   ],
+   "why": "moved 52 ft onto the floors it joins"
+  },
+  {
+   "code": "EL342",
+   "at": [
+    22.0,
+    -60.0
    ],
    "z": [
     -25.1,
-    0
+    -14.95
    ],
-   "why": "moved 318 ft onto the floors it joins"
+   "why": "moved 15 ft onto the floors it joins"
+  },
+  {
+   "code": "EL343",
+   "at": [
+    -16.5,
+    -60.0
+   ],
+   "z": [
+    -25.1,
+    -14.95
+   ],
+   "why": "moved 31 ft onto the floors it joins"
   }
  ],
  "entrances": {
@@ -394,9 +418,5 @@
  },
  "view": {
   "short": "Euclid Av"
- },
- "lint": [
-  "elevator EL342 (mezzanine to Manhattan-bound platform): the drawing has no two floors it joins; not drawn",
-  "elevator EL343 (mezzanine to platform for Queens-bound A service and C terminal): the drawing has no two floors it joins; not drawn"
- ]
+ }
 }

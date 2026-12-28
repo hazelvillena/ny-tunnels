@@ -1,5 +1,5 @@
 """python3 -m unittest discover -s pipeline"""
-import unittest
+import json, os, unittest
 import library
 import rules
 
@@ -23,6 +23,31 @@ class Rules(unittest.TestCase):
         eq = [{"links": ["street", "mezzanine_1"], "rise_ft": 12.0}, {"links": ["mezzanine_1", "platform"], "rise_ft": 18.0}]
         self.assertEqual(rules.depth_from_rises(cx("Subway", eq))["X01"][0], -30.0)
         self.assertEqual(rules.depth_from_rises(cx("Elevated", eq))["X01"][0], 30.0)
+
+    def stations(self):
+        return {s["id"]: s for s in json.load(open(os.path.join(rules.HERE, "..", "web", "public", "data", "system.json")))["stations"]}
+
+    def divisions(self):
+        return {sid: s["division"] for sid, s in self.stations().items()}
+
+    def test_a_surveyed_height_is_used_only_where_it_is_clear(self):
+        h = rules.surveyed(self.divisions())
+        self.assertEqual(h["D33"][0], 14.5)  # rails at 10.7 ft
+        self.assertEqual(h["R09"][1], [47.4, 29.4])  # two decks: the survey sees the upper one
+        self.assertNotIn("S31", h)
+        self.assertFalse(set(library.load()["heights"]["check"]) & set(h))
+
+    def test_a_station_stands_over_the_street_when_it_is_filed_so_or_measured_so(self):
+        up = lambda structure, z: rules.raised({"structure": structure, "z": z})
+        self.assertEqual([up("Elevated", 30), up("Embankment", 7), up("Open Cut", 14.6), up("At Grade", 7.4), up("Open Cut", -12)], [True, True, True, False, False])
+        bank = lambda structure, z: rules.banked({"structure": structure, "z": z})
+        self.assertEqual([bank("Elevated", 30), bank("Viaduct", 26), bank("Embankment", 12), bank("Open Cut", 14.6), bank("Open Cut", -12)], [False, False, True, True, False])
+
+    def test_the_map_holds_every_clear_height(self):
+        at = self.stations()
+        for sid, (z, _, _) in rules.surveyed(self.divisions()).items():
+            self.assertIn(at[sid]["depth_src"], ("survey", "rises", "documented"), sid)
+            self.assertLess(abs(at[sid]["z"] - z), 9, sid)  # a record may start from another street corner
 
     def test_a_record_naming_other_routes_is_ignored(self):
         eq = [{"links": ["street", "platform"], "rise_ft": 13.0, "serving": "street to downtown R/W"}]

@@ -1,6 +1,6 @@
 {
- "_note": "Drafted by pipeline/template.py from open complex 197 (side); edit by hand only to art-direct",
- "template": "side",
+ "_note": "Drafted by pipeline/template.py from open complex 197 (side, elevated); edit by hand only to art-direct",
+ "template": "side, elevated",
  "id": "aqueduct-n-conduit-av-a",
  "name": "Aqueduct-N Conduit Av",
  "blurb": "A · Rockaway line, at grade. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
@@ -17,10 +17,11 @@
    "stop": "H02",
    "street": "Aqueduct-N Conduit Av",
    "station": "Aqueduct-N Conduit Av",
-   "layout": "4 tracks, side platforms",
+   "layout": "4 tracks, side platforms, elevated",
    "color": "#0062CF",
    "mrn": "197",
-   "structure": "subway"
+   "structure": "elevated",
+   "el": "embankment"
   }
  },
  "src": {
@@ -63,8 +64,8 @@
     41.0,
     372.0
    ],
-   "floor": -5.51,
-   "ceil": 12.5,
+   "floor": 4.59,
+   "ceil": 21.1,
    "src": [
     "gtfs",
     "osm",
@@ -99,7 +100,7 @@
     -23.5,
     372.0
    ],
-   "z": 0.0,
+   "z": 10.1,
    "edge": [
     "u1"
    ],
@@ -120,7 +121,7 @@
     41.0,
     311.0
    ],
-   "z": 0.0,
+   "z": 10.1,
    "edge": [
     "u0"
    ],
@@ -137,22 +138,21 @@
    "kind": "mezzanine",
    "rect": [
     -55.0,
-    -391.0,
+    -357.5,
     -39.0,
-    -355.0
+    -321.5
    ],
-   "z": 0.0,
+   "z": 10.1,
    "ceil": 9,
    "shell": true,
    "src": [
     "est"
    ],
-   "entrance": 0,
    "fare": [
     {
      "axis": "v",
      "at": -40.0,
-     "from": -390.0,
+     "from": -356.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -170,6 +170,28 @@
      ]
     }
    ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "a",
+   "kind": "stair",
+   "rect": [
+    -45.0,
+    -379.5,
+    -39.0,
+    -357.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 0,
+    "z1": 10.1
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
   },
   {
    "id": "a-faren0",
@@ -182,13 +204,12 @@
     -39.0,
     372.0
    ],
-   "z": 0.0,
+   "z": 10.1,
    "ceil": 9,
    "shell": true,
    "src": [
     "est"
    ],
-   "entrance": 1,
    "fare": [
     {
      "axis": "v",
@@ -213,28 +234,49 @@
    ]
   },
   {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "a",
+   "kind": "stair",
+   "rect": [
+    -77.0,
+    366.0,
+    -55.0,
+    372.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 10.1
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
    "id": "a-faren1",
    "name": "North fare control",
    "line": "a",
    "kind": "mezzanine",
    "rect": [
     41.0,
-    336.0,
+    293.0,
     57.0,
-    372.0
+    329.0
    ],
-   "z": 0.0,
+   "z": 10.1,
    "ceil": 9,
    "shell": true,
    "src": [
     "est"
    ],
-   "entrance": 2,
    "fare": [
     {
      "axis": "v",
      "at": 42.0,
-     "from": 337.0,
+     "from": 294.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -252,6 +294,28 @@
      ]
     }
    ]
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "a",
+   "kind": "stair",
+   "rect": [
+    41.0,
+    329.0,
+    47.0,
+    351.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 10.1,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
   }
  ],
  "tracks": [
@@ -264,7 +328,7 @@
     -339.5,
     372.0
    ],
-   "rail": -3.76,
+   "rail": 6.34,
    "dir": 1
   },
   {
@@ -276,7 +340,7 @@
     -339.5,
     372.0
    ],
-   "rail": -3.76,
+   "rail": 6.34,
    "dir": 0,
    "express": [],
    "through": true
@@ -290,7 +354,7 @@
     -391.0,
     311.0
    ],
-   "rail": -3.76,
+   "rail": 6.34,
    "dir": 0,
    "express": [],
    "through": true
@@ -304,7 +368,7 @@
     -391.0,
     311.0
    ],
-   "rail": -3.76,
+   "rail": 6.34,
    "dir": -1
   }
  ],

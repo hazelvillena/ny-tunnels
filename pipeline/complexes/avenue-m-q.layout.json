@@ -1,6 +1,6 @@
 {
- "_note": "Drafted by pipeline/template.py from open complex 50 (side); edit by hand only to art-direct",
- "template": "side",
+ "_note": "Drafted by pipeline/template.py from open complex 50 (side, elevated); edit by hand only to art-direct",
+ "template": "side, elevated",
  "id": "avenue-m-q",
  "name": "Avenue M",
  "blurb": "Q · Broadway - Brighton line, open cut. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
@@ -17,10 +17,11 @@
    "stop": "D34",
    "street": "Avenue M",
    "station": "Avenue M",
-   "layout": "4 tracks, side platforms",
+   "layout": "4 tracks, side platforms, elevated",
    "color": "#F6BC26",
    "mrn": "50",
-   "structure": "subway"
+   "structure": "elevated",
+   "el": "embankment"
   }
  },
  "src": {
@@ -63,8 +64,8 @@
     42.5,
     313.0
    ],
-   "floor": -25.51,
-   "ceil": -7.5,
+   "floor": 12.59,
+   "ceil": 29.1,
    "src": [
     "gtfs",
     "osm",
@@ -99,7 +100,7 @@
     -26.5,
     312.5
    ],
-   "z": -20.0,
+   "z": 18.1,
    "edge": [
     "u1"
    ],
@@ -120,7 +121,7 @@
     42.5,
     313.0
    ],
-   "z": -20.0,
+   "z": 18.1,
    "edge": [
     "u0"
    ],
@@ -142,7 +143,7 @@
     155.0
    ],
    "z": 0,
-   "ceil": 12.0,
+   "ceil": 11.09,
    "shell": true,
    "src": [
     "est"
@@ -173,18 +174,18 @@
   },
   {
    "id": "q-house-st0",
-   "name": "Stair down to Q platform 1",
+   "name": "Stair up to Q platform 1",
    "line": "q",
    "kind": "stair",
    "rect": [
     -42.5,
-    77.0,
+    80.0,
     -36.5,
     119.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -20.0,
+    "z0": 18.1,
     "z1": 0
    },
    "src": [
@@ -193,18 +194,18 @@
   },
   {
    "id": "q-house-st1",
-   "name": "Stair down to Q platform 2",
+   "name": "Stair up to Q platform 2",
    "line": "q",
    "kind": "stair",
    "rect": [
     31.0,
-    77.0,
+    80.0,
     37.0,
     119.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -20.0,
+    "z0": 18.1,
     "z1": 0
    },
    "src": [
@@ -222,7 +223,7 @@
     -281.5,
     312.5
    ],
-   "rail": -23.76,
+   "rail": 14.34,
    "dir": 1
   },
   {
@@ -234,7 +235,7 @@
     -281.5,
     312.5
    ],
-   "rail": -23.76,
+   "rail": 14.34,
    "dir": 0,
    "express": [
     "B"
@@ -250,7 +251,7 @@
     -306.5,
     313.0
    ],
-   "rail": -23.76,
+   "rail": 14.34,
    "dir": 0,
    "express": [
     "B"
@@ -266,7 +267,7 @@
     -306.5,
     313.0
    ],
-   "rail": -23.76,
+   "rail": 14.34,
    "dir": -1
   }
  ],

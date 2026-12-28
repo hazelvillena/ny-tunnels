@@ -67,8 +67,8 @@
     27.5,
     361.5
    ],
-   "floor": 39.49,
-   "ceil": 56.0,
+   "floor": 19.79,
+   "ceil": 36.3,
    "src": [
     "gtfs",
     "osm",
@@ -103,7 +103,7 @@
     14.5,
     361.5
    ],
-   "z": 45.0,
+   "z": 25.3,
    "edge": [
     "u0",
     "u1"
@@ -115,17 +115,17 @@
    ]
   },
   {
-   "id": "a-mz",
-   "name": "Mezzanine",
+   "id": "a-fare",
+   "name": "Fare control",
    "line": "a",
    "kind": "mezzanine",
    "rect": [
-    -24.5,
-    -306.0,
-    27.5,
-    -270.0
+    -11.5,
+    -342.0,
+    14.5,
+    -306.0
    ],
-   "z": 29.0,
+   "z": 25.3,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -134,8 +134,8 @@
    "fare": [
     {
      "axis": "u",
-     "at": -288.0,
-     "from": -23.5,
+     "at": -324.0,
+     "from": -10.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -155,40 +155,20 @@
    ]
   },
   {
-   "id": "a-mz-st0",
-   "name": "Stair up to A platform",
-   "line": "a",
-   "kind": "stair",
-   "rect": [
-    -1.5,
-    -270.0,
-    4.5,
-    -239.0
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": 29.0,
-    "z1": 45.0
-   },
-   "src": [
-    "est"
-   ]
-  },
-  {
    "id": "e0",
    "name": "Street stair 1",
    "line": "a",
    "kind": "stair",
    "rect": [
     -4.5,
-    -368.0,
+    -397.0,
     1.5,
-    -306.0
+    -342.0
    ],
    "ramp": {
     "axis": "v",
     "z0": 0,
-    "z1": 29.0
+    "z1": 25.3
    },
    "src": [
     "ent",
@@ -207,7 +187,7 @@
     -306.0,
     361.5
    ],
-   "rail": 41.24,
+   "rail": 21.54,
    "dir": -1
   },
   {
@@ -219,7 +199,7 @@
     -306.0,
     361.5
    ],
-   "rail": 41.24,
+   "rail": 21.54,
    "dir": 1
   }
  ],
@@ -228,25 +208,25 @@
    "code": "EL497",
    "at": [
     -5.5,
-    -301.0
-   ],
-   "z": [
-    0,
-    45.0
-   ],
-   "why": "moved 135 ft onto the floors it joins"
-  },
-  {
-   "code": "EL498",
-   "at": [
-    6.5,
     -302.5
    ],
    "z": [
     0,
-    45.0
+    25.3
    ],
    "why": "moved 134 ft onto the floors it joins"
+  },
+  {
+   "code": "EL498",
+   "at": [
+    2.5,
+    -302.5
+   ],
+   "z": [
+    0,
+    25.3
+   ],
+   "why": "moved 133 ft onto the floors it joins"
   }
  ],
  "entrances": {

@@ -29,7 +29,7 @@ Stair runs follow the builder's steps (library/circulation.json). Everything the
 and says so; pipeline/test_template.py checks each template against what Wikipedia says of a real station.
 A transfer complex is drafted one stop at a time, each at its own angle (pipeline/hub.py).
 """
-import functools, glob, json, math, os, re, sys
+import functools, glob, json, math, os, re, statistics, sys
 import bend, library, rules
 from build_complex import frame
 
@@ -53,6 +53,7 @@ GROW = 140            # as much longer as a landing gets to hold its street stai
 GROUP = 160.0         # entrances closer than this along the line share one landing and fare array
 HOUSE = 30.0          # a street-level station house: width round its entrance
 HOUSE_HEAD = 12.0
+HOUSE_LOW = 7.0       # ... or as little as this in an embankment, whose street may dip to pass under the tracks
 FARE_W = 16.0         # a fare room beside a shallow platform
 LANDING = 4.0         # clear floor between a landing and the next stair
 DEEP = 45.0           # platforms deeper than this hang their mezzanine under the street, not over the box, and ...
@@ -313,7 +314,7 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
     if not routes:
         raise SystemExit(f"{cx['name']}: no route of {st['routes']} in library/cars.json")
     car = max((library.consist(lib, library.car_key(r, st["id"])) for r in routes), key=lambda c: c["len"] * c["cars"])
-    up = st["structure"].split(";")[0].strip() in rules.UP
+    up, el = rules.raised(st), "embankment" if rules.banked(st) else "steel_el"
     # the drawing lines up with the platforms: their mapped axis, where the GTFS shape bends past them
     long = max((p for p in cx.get("osm_platforms", []) if len(p.get("pts", [])) > 2), key=lambda p: p["length_ft"], default=None)
     skew = askew(lie(long["pts"]), st["bearing"]) if long else 0
@@ -328,6 +329,9 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
         st = {**st, "z": inside[st["id"]], "levels": [inside[st["id"]]]}
     height = library.v(lib, "platform", f"height.{car['div']}")
     canopy = library.typ(lib, "elevated", "steel_el")["dims"]["canopy_h"]
+    # platform to mezzanine: the usual, or as the stop's own machines climb it where that would leave the hall no cover
+    climbs = [e["rise_ft"] for e in rules.machines(cx_all).get(st["id"], []) if e.get("rise_ft") and set(rules.landings(e)) in ({"mezzanine_1", "platform"}, {"mezzanine_2", "platform"})]
+    over = min(MEZZ_OVER, statistics.median(climbs)) if climbs and not up and -MEZZ_OVER - MEZZ_MIN < st["z"] < -MEZZ_MIN else MEZZ_OVER
     # stair runs as the builder steps them (web/src/station/stairs.js): 7 in risers, 11 in treads, a 5 ft landing
     # every 14 risers (library/circulation.json)
     rule = library.v(lib, "circulation", "stair.rule_1920")
@@ -449,8 +453,8 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
             track(a["rect"][0] - off, a, -1)
         for k in range(n):
             # side: the outer two stop; express: the islands' inner faces stop too, so only the middle runs through
-            stop = k in (0, n - 1)
-            track(a["rect"][2] + off + k * step if n > 1 else (a["rect"][2] + b["rect"][0]) / 2, a if k < n / 2 else b, (-1 if k < n / 2 else 1) if kind == "express" else 1 if k == 0 else -1 if k == n - 1 else 0, not stop)
+            tail = k in (0, n - 1)
+            track(a["rect"][2] + off + k * step if n > 1 else (a["rect"][2] + b["rect"][0]) / 2, a if k < n / 2 else b, (-1 if k < n / 2 else 1) if kind == "express" else 1 if k == 0 else -1 if k == n - 1 else 0, not tail)
         if wide(b, a):
             track(b["rect"][2] + off, b, 1)
     elif kind == "local-express":
@@ -508,7 +512,7 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
               "stacked-side": "side platforms on two levels, locals over expresses"}[kind]
     line = {"name": " ".join(st["routes"]), "routes": routes, "stop": st["id"], "street": name, "station": name,
             "layout": f"{len(tracks)} tracks, {layout}{', elevated' if up else ''}", "color": color, "mrn": mrn,
-            "structure": "elevated" if up else "subway"}
+            "structure": "elevated" if up else "subway", **({"el": el} if up and el != "steel_el" else {})}
     on = ends(st, system, to_uv, min(p["rect"][1] for p in plats), max(p["rect"][3] for p in plats))
     if not all(on):
         line["tunnel"] = [300 if k else 0 for k in on]
@@ -529,7 +533,7 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
         us = [c for p in on for c in (p["rect"][0], p["rect"][2])] + [t["at"] + s * (car["w"] / 2 + 1.5) for t in ts for s in (-1, 1)]
         vs = [c for p in on for c in (p["rect"][1], p["rect"][3])]
         shells.append({"id": f"{key}-box{zi or ''}", "line": key, "rect": [q(min(us)), q(min(vs)), q(max(us)), q(max(vs))],
-                       "floor": round(z - height - 1.75, 2), "ceil": round(z + (canopy if up else BOX_HEAD), 2), "src": ["gtfs", "osm", "est"]})
+                       "floor": round(z - height - 1.75, 2), "ceil": round(z + (canopy if up else min(BOX_HEAD, over - 1)), 2), "src": ["gtfs", "osm", "est"]})
     for i, p in enumerate(plats):
         edges = ["u0"] * any(t["at"] < p["rect"][0] and abs(t["rail"] - (p["z"] - height)) < 0.01 for t in tracks) + \
                 ["u1"] * any(t["at"] > p["rect"][2] and abs(t["rail"] - (p["z"] - height)) < 0.01 for t in tracks)
@@ -580,8 +584,9 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
     top_z = (max if not up else min)(p["z"] for p in plats)
     tops = [r for r in rooms if r["kind"] == "platform" and r["line"] == key and r["z"] == top_z]
     lows = [r for r in rooms if r["kind"] == "platform" and r["line"] == key and r["z"] != top_z]
-    mz_z = round(max(top_z - MEZZ_UNDER, min(MEZZ_MIN, top_z - MEZZ_SNUG)) if up else top_z + MEZZ_OVER, 2) if up or -top_z < DEEP else -SHALLOW
-    has_mz = mz_z >= MEZZ_MIN if up else mz_z <= -MEZZ_MIN
+    mz_z = round(max(top_z - MEZZ_UNDER, min(MEZZ_MIN, top_z - MEZZ_SNUG)) if up else top_z + over, 2) if up or -top_z < DEEP else -SHALLOW
+    has_mz = mz_z >= MEZZ_MIN if up else mz_z <= -MEZZ_MIN or over < MEZZ_OVER
+    under = top_z - height - 1.75 - 1.5  # the underside of the deck: what a station house in an embankment has over its floor
     box = [min(s["rect"][0] for s in shells), min(s["rect"][1] for s in shells), max(s["rect"][2] for s in shells), max(s["rect"][3] for s in shells)]
     off = lambda u, v: math.hypot(max(box[0] - u, 0, u - box[2]), max(box[1] - v, 0, v - box[3]))
     far = FAR + (-top_z * INCLINE if -top_z >= DEEP and not up else 0)  # an escalator to a deep station starts that much further off
@@ -697,7 +702,8 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
         v_c = min(max(v_mid, box[1] + MEZZ_DEPTH / 2), box[3] - MEZZ_DEPTH / 2)
         # the paid side faces the platforms' longer run from here, unless the entrances sit off that end
         d = 1 if v_mid < v_c - 1 else -1 if v_mid > v_c + 1 else (1 if v_c < (box[1] + box[3]) / 2 else -1)
-        house = not up and not meet and abs(top_z) >= 1 and any(e["type"] == "Station House" for _, e, *_ in es)
+        house = any(e["type"] == "Station House" for _, e, *_ in es) and (el == "embankment" and not has_mz and under >= HOUSE_LOW if up else not meet and top_z <= -1 and not (
+            -top_z >= DEEP and any("mezzanine" in l for e in machine if e["kind"] == "escalator" for l in rules.landings(e))))  # escalators to a deep stop go by its halls
         # a mezzanine moves along the platforms until neither it nor its stairs run into another line of the hub
         if has_mz and not house and feet:
             spots = []
@@ -732,7 +738,7 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
             us = [u for _, _, u, _ in es] if house else []
             rect = [q(min([box[0]] + [u - HOUSE / 2 for u in us])), q(v_c - MEZZ_DEPTH / 2), q(max([box[2]] + [u + HOUSE / 2 for u in us])), q(v_c + MEZZ_DEPTH / 2)]
             land = {"id": f"{key}-{'house' if house else 'mz'}{tag}", "name": " ".join(filter(None, (side, "station house" if house else "mezzanine"))).capitalize(),
-                    "line": key, "kind": "mezzanine", "rect": rect, "z": z, "ceil": HOUSE_HEAD if house else 9, "shell": True, "src": ["est"],
+                    "line": key, "kind": "mezzanine", "rect": rect, "z": z, "ceil": round(min(HOUSE_HEAD, under) if up else HOUSE_HEAD, 2) if house else 9, "shell": True, "src": ["est"],
                     **({"door": q(v_c + d * MEZZ_DEPTH / 4)} if meet else {})}  # where along v a transfer may leave: the paid half
             rooms.append(land)
             last = land  # the hall over the platforms, whose far end their stairs leave from
@@ -785,13 +791,14 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
                     rect = [pr[0], q(pr[1] - MEZZ_DEPTH) if lo_v else pr[3], pr[2], pr[1] if lo_v else q(pr[3] + MEZZ_DEPTH)]
                     fl = ("u", 1 if lo_v else -1)
                 else:
-                    rect = [pr[2], q(v_c - MEZZ_DEPTH / 2), q(pr[2] + FARE_W), q(v_c + MEZZ_DEPTH / 2)] if tracks_lo else \
-                           [q(pr[0] - FARE_W), q(v_c - MEZZ_DEPTH / 2), pr[0], q(v_c + MEZZ_DEPTH / 2)]
+                    c = min(max(v_c, pr[1]), pr[3])  # at least half beside its own platform, where the two are staggered
+                    rect = [pr[2], q(c - MEZZ_DEPTH / 2), q(pr[2] + FARE_W), q(c + MEZZ_DEPTH / 2)] if tracks_lo else \
+                           [q(pr[0] - FARE_W), q(c - MEZZ_DEPTH / 2), pr[0], q(c + MEZZ_DEPTH / 2)]
                     fl = ("v", -1 if tracks_lo else 1)
                 mine = own[p["id"]]
                 land = {"id": f"{key}-fare{tag}{j if len(tops) > 1 else ''}", "name": " ".join(filter(None, (side, "fare control"))).capitalize(),
                         "line": key, "kind": "mezzanine", "rect": rect, "z": p["z"], "ceil": 9, "shell": True, "src": ["est"]}
-                if len(groups) > 1 and any(overlap(rect, r["rect"]) and abs(r["z"] - p["z"]) < 9 for r in rooms if r["kind"] == "mezzanine"):
+                if len(groups) > 1 and any(overlap(rect, r["rect"]) and (r.get("ramp") or abs(r["z"] - p["z"]) < 9) for r in rooms if r["kind"] == "mezzanine" or "entrance" in r):
                     return again()
                 rooms.append(land)
                 landings.append((land, fl[1], fl[0], mine))

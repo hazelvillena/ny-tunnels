@@ -5,7 +5,9 @@
 // at its ends. A point belongs to a room if it is inside the rect, outside its holes, and the floor height
 // there is within STEP of where you are now.
 import { plain, own, runOf, ringOf, boundsOf, inRect, inRing, inside, sidesOf, areaOf, turnedOut, rowAt, crossed } from '../core/shape.js';
+import { banks } from '../station/bank.js';
 export const STEP = 1.6;
+const ROUND = 8; // ft
 
 const overlaps = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
 
@@ -45,6 +47,12 @@ export function buildNav(spec) {
       if (!z.length) continue;
       if (Math.max(...z) > r.z - HEAD && Math.min(...z) < r.z + HEAD) r.holes.push(s.rect); // else it runs clear under or over
     }
+  }
+  // nobody walks through a bank of earth: the street stops at its walls. The way round is
+  // at the ends of the drawing, where the cross streets would pass under
+  const street = rooms.find(r => r.kind === 'street');
+  if (street && spec.shells) for (const { u, runs } of banks(spec, rooms)) for (const [a, b] of runs) {
+    const [p, q] = [Math.max(a, street.rect[1] + ROUND), Math.min(b, street.rect[3] - ROUND)]; if (q > p) street.holes.push([u[0], p, u[1], q]);
   }
   // hole edges belong to the stair, so nobody walks a hole's rim at the upper floor's height
   const contains = (r, u, v) => inside(r, u, v) && !r.holes.some(h => inRect(h, u, v) && (!h.ring || inRing(h.ring, u, v)));

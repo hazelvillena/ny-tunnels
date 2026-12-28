@@ -62,7 +62,7 @@ export function createLive(stops, routes, { fetchFn = (...a) => fetch(...a), onC
     }));
     const now = Date.now() / 1000, bad = got.filter(g => g.status === 'rejected');
     if (bad.length < feeds.length) { live.board = boardFrom([...cache.values()], stops, now); live.updated = now; }
-    if (bad.length === feeds.length && now - live.updated > LIVE.stale) set('sim', String(bad[0].reason?.message || bad[0].reason));
+    if (bad.length && bad.length === feeds.length && now - live.updated > LIVE.stale) set('sim', String(bad[0].reason?.message || bad[0].reason));
     else if (live.updated) set('live', bad.length ? `${bad.length} of ${feeds.length} feeds failed` : '');
     timer = setTimeout(poll, LIVE.every * 1000);
   }

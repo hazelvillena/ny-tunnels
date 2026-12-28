@@ -1,6 +1,6 @@
 {
- "_note": "Drafted by pipeline/template.py from open complex 196 (one-side); edit by hand only to art-direct",
- "template": "one-side",
+ "_note": "Drafted by pipeline/template.py from open complex 196 (one-side, elevated); edit by hand only to art-direct",
+ "template": "one-side, elevated",
  "id": "aqueduct-racetrack-a",
  "name": "Aqueduct Racetrack",
  "blurb": "A · Rockaway line, at grade. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
@@ -17,10 +17,11 @@
    "stop": "H01",
    "street": "Aqueduct Racetrack",
    "station": "Aqueduct Racetrack",
-   "layout": "4 tracks, one side platform",
+   "layout": "4 tracks, one side platform, elevated",
    "color": "#0062CF",
    "mrn": "196",
-   "structure": "subway"
+   "structure": "elevated",
+   "el": "embankment"
   }
  },
  "src": {
@@ -63,8 +64,8 @@
     63.0,
     226.5
    ],
-   "floor": -5.51,
-   "ceil": 12.5,
+   "floor": 14.39,
+   "ceil": 30.9,
    "src": [
     "gtfs",
     "osm",
@@ -99,7 +100,7 @@
     63.0,
     226.5
    ],
-   "z": 0.0,
+   "z": 19.9,
    "edge": [
     "u0"
    ],
@@ -120,13 +121,12 @@
     79.0,
     -67.5
    ],
-   "z": 0.0,
+   "z": 19.9,
    "ceil": 9,
    "shell": true,
    "src": [
     "est"
    ],
-   "entrance": 0,
    "fare": [
     {
      "axis": "v",
@@ -151,6 +151,28 @@
    ]
   },
   {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "a",
+   "kind": "stair",
+   "rect": [
+    79.0,
+    -88.5,
+    121.0,
+    -82.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 19.9,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
    "id": "a-faren",
    "name": "North fare control",
    "line": "a",
@@ -161,13 +183,12 @@
     79.0,
     129.5
    ],
-   "z": 0.0,
+   "z": 19.9,
    "ceil": 9,
    "shell": true,
    "src": [
     "est"
    ],
-   "entrance": 1,
    "fare": [
     {
      "axis": "v",
@@ -190,6 +211,28 @@
      ]
     }
    ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "a",
+   "kind": "stair",
+   "rect": [
+    79.0,
+    108.5,
+    121.0,
+    114.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 19.9,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
   }
  ],
  "tracks": [
@@ -202,7 +245,7 @@
     -360.0,
     226.5
    ],
-   "rail": -3.76,
+   "rail": 16.14,
    "dir": -1
   },
   {
@@ -214,7 +257,7 @@
     -360.0,
     226.5
    ],
-   "rail": -3.76,
+   "rail": 16.14,
    "dir": -1,
    "express": [],
    "through": true
@@ -228,7 +271,7 @@
     -360.0,
     226.5
    ],
-   "rail": -3.76,
+   "rail": 16.14,
    "dir": -1,
    "express": [],
    "through": true
@@ -242,13 +285,26 @@
     -360.0,
     226.5
    ],
-   "rail": -3.76,
+   "rail": 16.14,
    "dir": -1,
    "express": [],
    "through": true
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL489X",
+   "at": [
+    59.0,
+    -63.0
+   ],
+   "z": [
+    0,
+    19.9
+   ],
+   "why": "moved 53 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -267,8 +323,5 @@
  },
  "view": {
   "short": "Aqueduct Racetrack"
- },
- "lint": [
-  "elevator EL489X (Sidewalk entrance (east of the pedestrian skybridge) to Manhattan-bound platform): the drawing has no two floors it joins; not drawn"
- ]
+ }
 }

@@ -1,12 +1,12 @@
 {
- "_note": "Drafted by pipeline/template.py from open complex 52 (side); edit by hand only to art-direct",
- "template": "side",
+ "_note": "Drafted by pipeline/template.py from open complex 52 (side, elevated); edit by hand only to art-direct",
+ "template": "side, elevated",
  "id": "avenue-u-q",
  "name": "Avenue U",
  "blurb": "Q · Broadway - Brighton line, open cut. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
  "anchor_stop": "D37",
- "bearing_deg": 354.7,
- "frame_note": "v runs along the track (bearing 354.7). Origin: GTFS stop D37. Feet.",
+ "bearing_deg": 351.8,
+ "frame_note": "v runs along the track (bearing 351.8). Origin: GTFS stop D37. Feet.",
  "streets": [],
  "lines": {
   "q": {
@@ -17,10 +17,11 @@
    "stop": "D37",
    "street": "Avenue U",
    "station": "Avenue U",
-   "layout": "4 tracks, side platforms",
+   "layout": "4 tracks, side platforms, elevated",
    "color": "#F6BC26",
    "mrn": "52",
-   "structure": "subway"
+   "structure": "elevated",
+   "el": "embankment"
   }
  },
  "src": {
@@ -58,13 +59,13 @@
    "id": "q-box",
    "line": "q",
    "rect": [
-    -41.5,
-    -322.0,
-    39.5,
-    300.0
+    -42.0,
+    -321.0,
+    38.5,
+    301.5
    ],
-   "floor": -25.51,
-   "ceil": -7.5,
+   "floor": 12.39,
+   "ceil": 28.9,
    "src": [
     "gtfs",
     "osm",
@@ -78,10 +79,10 @@
    "name": "Street level",
    "kind": "street",
    "rect": [
-    -241.5,
-    -522.0,
-    239.5,
-    500.0
+    -242.0,
+    -521.0,
+    238.5,
+    501.5
    ],
    "z": 0,
    "src": [
@@ -94,12 +95,12 @@
    "line": "q",
    "kind": "platform",
    "rect": [
-    -41.5,
-    -322.0,
-    -26.0,
-    300.0
+    -42.0,
+    -321.0,
+    -26.5,
+    301.5
    ],
-   "z": -20.0,
+   "z": 17.9,
    "edge": [
     "u1"
    ],
@@ -115,12 +116,12 @@
    "line": "q",
    "kind": "platform",
    "rect": [
-    26.0,
-    -319.0,
-    39.5,
-    295.5
+    25.5,
+    -320.5,
+    38.5,
+    294.5
    ],
-   "z": -20.0,
+   "z": 17.9,
    "edge": [
     "u0"
    ],
@@ -136,13 +137,13 @@
    "line": "q",
    "kind": "mezzanine",
    "rect": [
-    -51.0,
-    -122.0,
-    39.5,
-    -86.0
+    -56.0,
+    -121.5,
+    38.5,
+    -85.5
    ],
    "z": 0,
-   "ceil": 12.0,
+   "ceil": 10.89,
    "shell": true,
    "src": [
     "est"
@@ -151,8 +152,8 @@
    "fare": [
     {
      "axis": "u",
-     "at": -104.0,
-     "from": -50.0,
+     "at": -103.5,
+     "from": -55.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -173,19 +174,19 @@
   },
   {
    "id": "q-house-st0",
-   "name": "Stair down to Q platform 1",
+   "name": "Stair up to Q platform 1",
    "line": "q",
    "kind": "stair",
    "rect": [
     -37.0,
-    -86.0,
+    -85.5,
     -31.0,
-    -44.0
+    -46.5
    ],
    "ramp": {
     "axis": "v",
     "z0": 0,
-    "z1": -20.0
+    "z1": 17.9
    },
    "src": [
     "est"
@@ -193,19 +194,19 @@
   },
   {
    "id": "q-house-st1",
-   "name": "Stair down to Q platform 2",
+   "name": "Stair up to Q platform 2",
    "line": "q",
    "kind": "stair",
    "rect": [
-    30.0,
-    -86.0,
-    36.0,
-    -44.0
+    29.0,
+    -85.5,
+    35.0,
+    -46.5
    ],
    "ramp": {
     "axis": "v",
     "z0": 0,
-    "z1": -20.0
+    "z1": 17.9
    },
    "src": [
     "est"
@@ -217,24 +218,24 @@
    "id": "q-t0",
    "line": "q",
    "axis": "v",
-   "at": -19.5,
+   "at": -20.0,
    "range": [
-    -322.0,
-    300.0
+    -321.0,
+    301.5
    ],
-   "rail": -23.76,
+   "rail": 14.14,
    "dir": 1
   },
   {
    "id": "q-t1",
    "line": "q",
    "axis": "v",
-   "at": -6.5,
+   "at": -7.0,
    "range": [
-    -322.0,
-    300.0
+    -321.0,
+    301.5
    ],
-   "rail": -23.76,
+   "rail": 14.14,
    "dir": 0,
    "express": [
     "B"
@@ -245,12 +246,12 @@
    "id": "q-t2",
    "line": "q",
    "axis": "v",
-   "at": 6.5,
+   "at": 6.0,
    "range": [
-    -319.0,
-    295.5
+    -320.5,
+    294.5
    ],
-   "rail": -23.76,
+   "rail": 14.14,
    "dir": 0,
    "express": [
     "B"
@@ -261,12 +262,12 @@
    "id": "q-t3",
    "line": "q",
    "axis": "v",
-   "at": 19.5,
+   "at": 19.0,
    "range": [
-    -319.0,
-    295.5
+    -320.5,
+    294.5
    ],
-   "rail": -23.76,
+   "rail": 14.14,
    "dir": -1
   }
  ],

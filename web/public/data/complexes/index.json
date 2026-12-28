@@ -1382,7 +1382,7 @@
    "file": "kings-hwy-bq.json",
    "anchor_stop": "D35",
    "built": "Dec 28, 2026",
-   "template": "express",
+   "template": "express, elevated",
    "riders": 4083619,
    "stops": [
     "D35"
@@ -2110,7 +2110,7 @@
    "file": "sheepshead-bay-bq.json",
    "anchor_stop": "D39",
    "built": "Dec 28, 2026",
-   "template": "express",
+   "template": "express, elevated",
    "riders": 2613837,
    "stops": [
     "D39"
@@ -3345,7 +3345,7 @@
    "file": "avenue-u-q.json",
    "anchor_stop": "D37",
    "built": "Dec 28, 2026",
-   "template": "side",
+   "template": "side, elevated",
    "riders": 1317485,
    "stops": [
     "D37"
@@ -3579,7 +3579,7 @@
    "file": "avenue-m-q.json",
    "anchor_stop": "D34",
    "built": "Dec 28, 2026",
-   "template": "side",
+   "template": "side, elevated",
    "riders": 1193376,
    "stops": [
     "D34"
@@ -3683,7 +3683,7 @@
    "file": "avenue-j-q.json",
    "anchor_stop": "D33",
    "built": "Dec 28, 2026",
-   "template": "side",
+   "template": "side, elevated",
    "riders": 1136741,
    "stops": [
     "D33"
@@ -4281,7 +4281,7 @@
    "file": "neck-rd-q.json",
    "anchor_stop": "D38",
    "built": "Dec 28, 2026",
-   "template": "side",
+   "template": "side, elevated",
    "riders": 849807,
    "stops": [
     "D38"
@@ -5412,7 +5412,7 @@
    "file": "aqueduct-n-conduit-av-a.json",
    "anchor_stop": "H02",
    "built": "Dec 28, 2026",
-   "template": "side",
+   "template": "side, elevated",
    "riders": 183711,
    "stops": [
     "H02"
@@ -6524,7 +6524,7 @@
    "file": "aqueduct-racetrack-a.json",
    "anchor_stop": "H01",
    "built": "Dec 28, 2026",
-   "template": "one-side",
+   "template": "one-side, elevated",
    "riders": 167490,
    "stops": [
     "H01"

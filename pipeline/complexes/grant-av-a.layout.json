@@ -5,8 +5,8 @@
  "name": "Grant Av",
  "blurb": "A · Liberty Av line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
  "anchor_stop": "A57",
- "bearing_deg": 228.7,
- "frame_note": "v runs along the track (bearing 228.7). Origin: GTFS stop A57. Feet.",
+ "bearing_deg": 227.4,
+ "frame_note": "v runs along the track (bearing 227.4). Origin: GTFS stop A57. Feet.",
  "streets": [],
  "lines": {
   "a": {
@@ -58,13 +58,13 @@
    "id": "a-box",
    "line": "a",
    "rect": [
-    -15.0,
+    -15.5,
     -324.5,
-    38.0,
-    290.0
+    37.5,
+    289.5
    ],
    "floor": -45.51,
-   "ceil": -27.5,
+   "ceil": -28.0,
    "src": [
     "gtfs",
     "osm",
@@ -78,10 +78,10 @@
    "name": "Street level",
    "kind": "street",
    "rect": [
-    -215.0,
+    -215.5,
     -524.5,
-    238.0,
-    490.0
+    237.5,
+    489.5
    ],
    "z": 0,
    "src": [
@@ -94,10 +94,10 @@
    "line": "a",
    "kind": "platform",
    "rect": [
-    -2.0,
+    -2.5,
     -324.5,
-    25.0,
-    290.0
+    24.5,
+    289.5
    ],
    "z": -40.0,
    "edge": [
@@ -116,10 +116,10 @@
    "line": "a",
    "kind": "mezzanine",
    "rect": [
-    -15.0,
-    123.5,
-    38.0,
-    159.5
+    -15.5,
+    123.0,
+    37.5,
+    159.0
    ],
    "z": 0,
    "ceil": 12.0,
@@ -131,8 +131,8 @@
    "fare": [
     {
      "axis": "u",
-     "at": 141.5,
-     "from": -14.0,
+     "at": 141.0,
+     "from": -14.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -157,10 +157,10 @@
    "line": "a",
    "kind": "stair",
    "rect": [
-    8.5,
-    39.5,
-    14.5,
-    123.5
+    8.0,
+    39.0,
+    14.0,
+    123.0
    ],
    "ramp": {
     "axis": "v",
@@ -177,10 +177,10 @@
    "id": "a-t0",
    "line": "a",
    "axis": "v",
-   "at": -8.5,
+   "at": -9.0,
    "range": [
     -324.5,
-    290.0
+    289.5
    ],
    "rail": -43.76,
    "dir": -1
@@ -189,10 +189,10 @@
    "id": "a-t1",
    "line": "a",
    "axis": "v",
-   "at": 31.5,
+   "at": 31.0,
    "range": [
     -324.5,
-    290.0
+    289.5
    ],
    "rail": -43.76,
    "dir": 1

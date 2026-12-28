@@ -1,6 +1,7 @@
 // What a vertical cut slices, as flat geometry in the plane of the cut (x along it, z up): a grid of every edge, each
 // cell one thing, so nothing is filled twice and a line falls only where one thing meets another. Roofs are drawn as
 // they were built (library/tunnel.json `roof.*`): jack arches between steel beams, one vault, or a flat slab.
+import { banks } from './bank.js';
 import { ringOf, laid, slice } from '../core/shape.js';
 import { tunnelOf } from './tunnels.js';
 import { bent } from '../core/bend.js';
@@ -71,11 +72,17 @@ export function profile(spec, nav, axis, at, [a0, a1], bottom) {
     solid.push([b.r[0] - WALL, b.r[1], b.r[2] + WALL, top]);
     roofs.push({ kind: roof.kind, rise, bay: roof.bay, spring: crown - rise, crown, ceil, top, steel: Math.min(top - 0.15, lid - 0.1), runs, box: b.r, along: !tr || tr.axis !== axis, phase: tr ? tr.range[0] + (roof.bay || 0) / 2 : 0, src: roof });
   }
+  // a line on an embankment: earth between two walls, from the street to its deck
+  const fills = [];
+  for (const { u: [u0, u1], top, wall: w, runs } of banks(spec, rooms)) for (const [v0, v1] of runs) {
+    for (const [x0, x1] of through({ rect: [u0, v0, u1, v1] })) fills.push([x0, 0, x1, top]);
+    for (const [p, q] of [[u0, u0 + w], [u1 - w, u1]]) for (const [x0, x1] of through({ rect: [p, v0, q, v1] })) solid.push([x0, 0, x1, top]);
+  }
   // the grid
-  const all = [...open, ...solid, ...slabs, ...hollow], uniq = a => [...new Set(a.map(x => Math.round(x * 1000) / 1000))].sort((p, q) => p - q);
+  const all = [...open, ...solid, ...slabs, ...hollow, ...fills], uniq = a => [...new Set(a.map(x => Math.round(x * 1000) / 1000))].sort((p, q) => p - q);
   const xs = uniq([a0, a1, ...all.flatMap(v => [v[0], v[2]]).filter(x => x > a0 && x < a1)]), zs = uniq([0, bottom, ...roofs.map(R => R.spring), ...all.flatMap(v => [v[1], v[3]])].filter(z => z >= bottom));
   const has = (list, x, z) => list.some(v => x > v[0] && x < v[2] && z > v[1] && z < v[3]);
-  const flat = (x, z) => has(hollow, x, z) ? HOLLOW : has(slabs, x, z) ? SOLID : has(open, x, z) ? OPEN : has(solid, x, z) ? SOLID : z < 0 ? EARTH : AIR;
+  const flat = (x, z) => has(hollow, x, z) ? HOLLOW : has(slabs, x, z) ? SOLID : has(open, x, z) ? OPEN : has(solid, x, z) ? SOLID : z < 0 || has(fills, x, z) ? EARTH : AIR;
   const cells = xs.slice(1).map((x1, i) => zs.slice(1).map((z1, j) => ({ x0: xs[i], z0: zs[j], x1, z1, kind: flat((xs[i] + x1) / 2, (zs[j] + z1) / 2) })));
   // roofs in the plane: the solid over each arch, the soffit seen above the box, the steel, and the line of the cut
   const vaults = roofs.map(R => arches(R, FLANGE));
