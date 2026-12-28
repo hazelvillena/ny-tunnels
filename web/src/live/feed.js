@@ -8,6 +8,7 @@ export const LIVE = {
   base: 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/',
   every: 30, // seconds between polls; the MTA updates about every 30 s
   dwell: 30, // the feed gives one time per stop (arrival = departure): a train stands this long around it
+  wait: 12, // seconds a poll may take before it counts as failed
   stale: 180, // seconds without a good poll before the trains go back to the simulation
 };
 // route -> feed (https://api.mta.info/#/subwayRealTimeFeeds)
@@ -56,7 +57,7 @@ export function createLive(stops, routes, { fetchFn = (...a) => fetch(...a), onC
     if (stopped) return;
     if (typeof document !== 'undefined' && document.hidden) { timer = setTimeout(poll, 5000); return; }
     const got = await Promise.allSettled(feeds.map(async f => {
-      const r = await fetchFn(LIVE.base + encodeURIComponent('nyct/' + f), { cache: 'no-store' });
+      const r = await fetchFn(LIVE.base + encodeURIComponent('nyct/' + f), { cache: 'no-store', signal: AbortSignal.timeout(LIVE.wait * 1000) });
       if (!r.ok) throw new Error(`${f}: HTTP ${r.status}`);
       cache.set(f, decodeFeed(new Uint8Array(await r.arrayBuffer())));
     }));
@@ -68,6 +69,7 @@ export function createLive(stops, routes, { fetchFn = (...a) => fetch(...a), onC
   }
   live.start = () => { poll(); return live; };
   live.stop = () => { stopped = true; clearTimeout(timer); };
+  live.feeds = () => [...cache.values()]; // whole, for the Ride (live/where.js)
   live.active = () => live.status === 'live' && Date.now() / 1000 - live.updated < LIVE.stale;
   // the arrivals one drawn track shows. Tracks that share a stop and direction (a terminal's two tracks) split
   // the trips by trip id, so a train never jumps track when the board changes. A terminal track takes the
