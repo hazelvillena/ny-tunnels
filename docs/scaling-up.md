@@ -63,6 +63,11 @@ them. Every stop in the city is now drawn; the odd-shaped ones took a rule or a 
   stop positions and OSM outlines `derived`. The drawing shows the difference (the How we know layer).
 - **Prefer records to rules, rules to guesses.** Depths: documented, then summed escalator and elevator rises, then the laser survey (`library/heights.json`), then the
   estimate. Lengths: OSM outlines; a disagreement with Wikipedia is printed as `lint`, not hidden.
+- **Mapped stairs give places, not depths.** Tried on Columbus Circle, Times Sq, Atlantic Av, Delancey St, Metropolitan Av
+  and Jackson Hts: heights read from the length of OpenStreetMap's stairs put the J M Z under the F and the 1 beside the A,
+  under one flat hall. Those complexes keep their template until a plan or record gives each level its height.
+- **A published depth can be wrong.** Check it against the ground at every entrance: 190 St's usual 140 ft puts its
+  platform above Bennett Avenue; its station plan gives 205.
 - **One check per lesson.** When a bug is found by eye, add the lint that would have caught it, so it holds for every
   station after.
 - **Keep it fresh.** The weekly refresh ([data refresh](data-refresh.md)) re-runs the pipeline tests, so a changed OSM
