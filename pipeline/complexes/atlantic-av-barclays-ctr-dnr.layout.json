@@ -1,0 +1,353 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 617 (express); edit by hand only to art-direct",
+ "template": "express",
+ "id": "atlantic-av-barclays-ctr-dnr",
+ "name": "Atlantic Av-Barclays Ctr",
+ "blurb": "D N R · 4th Av line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "R31",
+ "bearing_deg": 25.4,
+ "hub": {
+  "id": "atlantic-av-barclays-ctr",
+  "name": "Atlantic Av-Barclays Ctr"
+ },
+ "frame_note": "v runs along the track (bearing 25.4). Origin: GTFS stop R31. Feet.",
+ "streets": [],
+ "lines": {
+  "dnr": {
+   "name": "D N R",
+   "routes": [
+    "D",
+    "N",
+    "R"
+   ],
+   "stop": "R31",
+   "street": "Atlantic Av-Barclays Ctr",
+   "station": "Atlantic Av-Barclays Ctr",
+   "layout": "4 tracks, two island platforms",
+   "color": "#EB6800",
+   "mrn": "27",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "dnr-box",
+   "line": "dnr",
+   "rect": [
+    -42.5,
+    -330.5,
+    49.5,
+    300.0
+   ],
+   "floor": -45.51,
+   "ceil": -27.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -242.5,
+    -530.5,
+    249.5,
+    500.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "dnr-p0",
+   "name": "D N R platform 1",
+   "line": "dnr",
+   "kind": "platform",
+   "rect": [
+    -29.5,
+    -330.5,
+    -10.0,
+    300.0
+   ],
+   "z": -40.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "dnr-p1",
+   "name": "D N R platform 2",
+   "line": "dnr",
+   "kind": "platform",
+   "rect": [
+    16.0,
+    -325.0,
+    36.5,
+    299.0
+   ],
+   "z": -40.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "dnr-mz",
+   "name": "Mezzanine",
+   "line": "dnr",
+   "kind": "mezzanine",
+   "rect": [
+    -42.5,
+    84.5,
+    49.5,
+    120.5
+   ],
+   "z": -27.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 102.5,
+     "from": -41.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dnr-mz-st0",
+   "name": "Stair down to D N R platform 1",
+   "line": "dnr",
+   "kind": "stair",
+   "rect": [
+    -23.0,
+    58.5,
+    -17.0,
+    84.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -40.0,
+    "z1": -27.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "dnr-mz-st1",
+   "name": "Stair down to D N R platform 2",
+   "line": "dnr",
+   "kind": "stair",
+   "rect": [
+    23.0,
+    58.5,
+    29.0,
+    84.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -40.0,
+    "z1": -27.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "dnr",
+   "kind": "escalator",
+   "rect": [
+    -95.5,
+    102.5,
+    -42.5,
+    108.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -27.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "dnr",
+   "kind": "escalator",
+   "rect": [
+    49.5,
+    114.5,
+    102.5,
+    120.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -27.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "dnr-to-2345",
+   "name": "Transfer to the 2 3 4 5",
+   "line": "dnr",
+   "kind": "passage",
+   "rect": [
+    49.5,
+    88.5,
+    57.5,
+    98.5
+   ],
+   "z": -27.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "transfer": "atlantic-av-barclays-ctr-2345"
+  }
+ ],
+ "tracks": [
+  {
+   "id": "dnr-t0",
+   "line": "dnr",
+   "axis": "v",
+   "at": -36.0,
+   "range": [
+    -330.5,
+    300.0
+   ],
+   "rail": -43.76,
+   "dir": -1
+  },
+  {
+   "id": "dnr-t1",
+   "line": "dnr",
+   "axis": "v",
+   "at": -3.5,
+   "range": [
+    -330.5,
+    300.0
+   ],
+   "rail": -43.76,
+   "dir": -1
+  },
+  {
+   "id": "dnr-t2",
+   "line": "dnr",
+   "axis": "v",
+   "at": 9.5,
+   "range": [
+    -325.0,
+    299.0
+   ],
+   "rail": -43.76,
+   "dir": 1
+  },
+  {
+   "id": "dnr-t3",
+   "line": "dnr",
+   "axis": "v",
+   "at": 43.0,
+   "range": [
+    -325.0,
+    299.0
+   ],
+   "rail": -43.76,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.683905,
+    -73.978879
+   ],
+   [
+    "Stair",
+    40.683928,
+    -73.978412
+   ]
+  ]
+ },
+ "view": {
+  "short": "Atlantic Av-Barclays Ctr D N R"
+ }
+}

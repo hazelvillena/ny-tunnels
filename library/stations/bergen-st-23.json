@@ -1,0 +1,20 @@
+{
+ "complex": "339",
+ "name": "Bergen St",
+ "src_default": "wp-bergen-st-23",
+ "stations": {
+  "339": {
+   "routes": [
+    "2",
+    "3"
+   ],
+   "platform": "2 side",
+   "tracks": 6,
+   "in_use": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 6",
+    "Two of the six are the B and Q's, about 20 ft lower (MTA track survey)"
+   ]
+  }
+ }
+}

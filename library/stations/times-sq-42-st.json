@@ -1,0 +1,64 @@
+{
+ "complex": "611",
+ "name": "Times Sq-42 St",
+ "src_default": "wp-times-sq-42-st",
+ "stations": {
+  "317": {
+   "routes": [
+    "1",
+    "2",
+    "3"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "Two islands, cross-platform interchange; runs 40 ft under Seventh Av"
+   ]
+  },
+  "467": {
+   "routes": [
+    "7"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "The deepest of the complex, 60 ft below street, under 41 St"
+   ]
+  },
+  "11": {
+   "routes": [
+    "N",
+    "Q",
+    "R",
+    "W"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "Two islands, cross-platform interchange"
+   ]
+  },
+  "468": {
+   "routes": [
+    "S"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "20 ft below street; the 2021 platform is about 28 ft wide and 315 ft long, over the former express tracks"
+   ]
+  },
+  "163": {
+   "routes": [
+    "A",
+    "C",
+    "E"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "Up to 50 ft below the street; an unused lower-level side platform is not drawn"
+   ]
+  }
+ }
+}

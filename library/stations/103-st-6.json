@@ -1,0 +1,17 @@
+{
+ "complex": "395",
+ "name": "103 St",
+ "src_default": "wp-103-st-6",
+ "stations": {
+  "395": {
+   "routes": [
+    "6"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

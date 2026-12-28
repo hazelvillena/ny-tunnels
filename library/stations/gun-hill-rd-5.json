@@ -1,0 +1,18 @@
+{
+ "complex": "444",
+ "name": "Gun Hill Rd",
+ "src_default": "wp-gun-hill-rd-5",
+ "stations": {
+  "444": {
+   "routes": [
+    "5"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "in_use": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3 (2 in regular service; 1 not in regular service; 1 removed)"
+   ]
+  }
+ }
+}

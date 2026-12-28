@@ -1,0 +1,17 @@
+{
+ "complex": "195",
+ "name": "Ozone Park-Lefferts Blvd",
+ "src_default": "wp-ozone-park-lefferts-blvd-a",
+ "stations": {
+  "195": {
+   "routes": [
+    "A"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2"
+   ]
+  }
+ }
+}

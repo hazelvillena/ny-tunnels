@@ -1,0 +1,343 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 452 (side, elevated); edit by hand only to art-direct",
+ "template": "side, elevated",
+ "id": "90-st-elmhurst-av-7",
+ "name": "90 St-Elmhurst Av",
+ "blurb": "7 · Flushing line, elevated. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "708",
+ "bearing_deg": 82.1,
+ "frame_note": "v runs along the track (bearing 82.1). Origin: GTFS stop 708. Feet.",
+ "streets": [],
+ "lines": {
+  "7": {
+   "name": "7",
+   "routes": [
+    "7"
+   ],
+   "stop": "708",
+   "street": "90 St-Elmhurst Av",
+   "station": "90 St-Elmhurst Av",
+   "layout": "3 tracks, side platforms, elevated",
+   "color": "#9A38A1",
+   "mrn": "452",
+   "structure": "elevated"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "7-box",
+   "line": "7",
+   "rect": [
+    -31.5,
+    -302.5,
+    30.5,
+    265.0
+   ],
+   "floor": 24.6,
+   "ceil": 41.0,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -231.5,
+    -502.5,
+    230.5,
+    465.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "7-p0",
+   "name": "7 platform 1",
+   "line": "7",
+   "kind": "platform",
+   "rect": [
+    -31.5,
+    -302.5,
+    -19.0,
+    265.0
+   ],
+   "z": 30.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "7-p1",
+   "name": "7 platform 2",
+   "line": "7",
+   "kind": "platform",
+   "rect": [
+    18.5,
+    -302.5,
+    30.5,
+    265.0
+   ],
+   "z": 30.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "7-mz",
+   "name": "Mezzanine",
+   "line": "7",
+   "kind": "mezzanine",
+   "rect": [
+    -31.5,
+    20.0,
+    30.5,
+    56.0
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 38.0,
+     "from": -30.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 9 turnstiles at this station; drawn 9 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       9
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "7-mz-st0",
+   "name": "Stair up to 7 platform 1",
+   "line": "7",
+   "kind": "stair",
+   "rect": [
+    -28.0,
+    -11.0,
+    -22.0,
+    20.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "7-mz-st1",
+   "name": "Stair up to 7 platform 2",
+   "line": "7",
+   "kind": "stair",
+   "rect": [
+    21.5,
+    -11.0,
+    27.5,
+    20.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "7",
+   "kind": "stair",
+   "rect": [
+    -59.5,
+    38.0,
+    -31.5,
+    44.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "7",
+   "kind": "stair",
+   "rect": [
+    30.5,
+    44.5,
+    58.5,
+    50.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "7",
+   "kind": "stair",
+   "rect": [
+    -59.5,
+    49.0,
+    -31.5,
+    55.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  }
+ ],
+ "tracks": [
+  {
+   "id": "7-t0",
+   "line": "7",
+   "axis": "v",
+   "at": -13.0,
+   "range": [
+    -302.5,
+    265.0
+   ],
+   "rail": 26.35,
+   "dir": 1
+  },
+  {
+   "id": "7-t1",
+   "line": "7",
+   "axis": "v",
+   "at": 0.0,
+   "range": [
+    -302.5,
+    265.0
+   ],
+   "rail": 26.35,
+   "dir": 0,
+   "express": [],
+   "through": true
+  },
+  {
+   "id": "7-t2",
+   "line": "7",
+   "axis": "v",
+   "at": 12.5,
+   "range": [
+    -302.5,
+    265.0
+   ],
+   "rail": 26.35,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.7483345,
+    -73.8764271
+   ],
+   [
+    "Stair",
+    40.748601,
+    -73.876595
+   ],
+   [
+    "Stair",
+    40.7486137,
+    -73.8764603
+   ]
+  ]
+ },
+ "view": {
+  "short": "90 St-Elmhurst Av"
+ }
+}

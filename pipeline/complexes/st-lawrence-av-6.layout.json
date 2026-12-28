@@ -1,0 +1,316 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 367 (side, elevated); edit by hand only to art-direct",
+ "template": "side, elevated",
+ "id": "st-lawrence-av-6",
+ "name": "St Lawrence Av",
+ "blurb": "6 · Pelham line, elevated. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "609",
+ "bearing_deg": 69.3,
+ "frame_note": "v runs along the track (bearing 69.3). Origin: GTFS stop 609. Feet.",
+ "streets": [],
+ "lines": {
+  "6": {
+   "name": "6",
+   "routes": [
+    "6"
+   ],
+   "stop": "609",
+   "street": "St Lawrence Av",
+   "station": "St Lawrence Av",
+   "layout": "3 tracks, side platforms, elevated",
+   "color": "#009952",
+   "mrn": "367",
+   "structure": "elevated"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "6-box",
+   "line": "6",
+   "rect": [
+    -33.5,
+    -250.5,
+    28.0,
+    274.0
+   ],
+   "floor": 24.6,
+   "ceil": 41.0,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -233.5,
+    -450.5,
+    228.0,
+    474.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "6-p0",
+   "name": "6 platform 1",
+   "line": "6",
+   "kind": "platform",
+   "rect": [
+    -33.5,
+    -249.0,
+    -21.0,
+    274.0
+   ],
+   "z": 30.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "6-p1",
+   "name": "6 platform 2",
+   "line": "6",
+   "kind": "platform",
+   "rect": [
+    16.5,
+    -250.5,
+    28.0,
+    273.5
+   ],
+   "z": 30.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "6-mz",
+   "name": "Mezzanine",
+   "line": "6",
+   "kind": "mezzanine",
+   "rect": [
+    -33.5,
+    91.0,
+    28.0,
+    127.0
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 109.0,
+     "from": -32.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 4 turnstiles at this station; drawn 4 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       4
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "6-mz-st0",
+   "name": "Stair up to 6 platform 1",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    -30.0,
+    60.0,
+    -24.0,
+    91.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "6-mz-st1",
+   "name": "Stair up to 6 platform 2",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    19.0,
+    60.0,
+    25.0,
+    91.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    28.0,
+    109.0,
+    56.0,
+    115.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    -61.5,
+    121.0,
+    -33.5,
+    127.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  }
+ ],
+ "tracks": [
+  {
+   "id": "6-t0",
+   "line": "6",
+   "axis": "v",
+   "at": -15.0,
+   "range": [
+    -249.0,
+    274.0
+   ],
+   "rail": 26.35,
+   "dir": 1
+  },
+  {
+   "id": "6-t1",
+   "line": "6",
+   "axis": "v",
+   "at": -2.0,
+   "range": [
+    -249.0,
+    274.0
+   ],
+   "rail": 26.35,
+   "dir": 0,
+   "express": [],
+   "through": true
+  },
+  {
+   "id": "6-t2",
+   "line": "6",
+   "axis": "v",
+   "at": 10.5,
+   "range": [
+    -250.5,
+    273.5
+   ],
+   "rail": 26.35,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.8314802,
+    -73.8674288
+   ],
+   [
+    "Stair",
+    40.831765,
+    -73.867078
+   ]
+  ]
+ },
+ "view": {
+  "short": "St Lawrence Av"
+ }
+}

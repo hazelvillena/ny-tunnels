@@ -1,0 +1,18 @@
+{
+ "complex": "35",
+ "name": "59 St",
+ "src_default": "wp-59-st-nr",
+ "stations": {
+  "35": {
+   "routes": [
+    "N",
+    "R"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 island platforms; cross-platform interchange; tracks 4"
+   ]
+  }
+ }
+}

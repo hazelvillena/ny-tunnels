@@ -1,0 +1,17 @@
+{
+ "complex": "187",
+ "name": "Shepherd Av",
+ "src_default": "wp-shepherd-av-c",
+ "stations": {
+  "187": {
+   "routes": [
+    "C"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

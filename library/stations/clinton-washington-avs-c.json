@@ -1,0 +1,17 @@
+{
+ "complex": "177",
+ "name": "Clinton-Washington Avs",
+ "src_default": "wp-clinton-washington-avs-c",
+ "stations": {
+  "177": {
+   "routes": [
+    "C"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

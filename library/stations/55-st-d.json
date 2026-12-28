@@ -1,0 +1,18 @@
+{
+ "complex": "62",
+ "name": "55 St",
+ "src_default": "wp-55-st-d",
+ "stations": {
+  "62": {
+   "routes": [
+    "D"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "in_use": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3 (2 in regular service)"
+   ]
+  }
+ }
+}

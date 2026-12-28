@@ -1,0 +1,18 @@
+{
+ "complex": "426",
+ "name": "E 180 St",
+ "src_default": "wp-e-180-st-25",
+ "stations": {
+  "426": {
+   "routes": [
+    "2",
+    "5"
+   ],
+   "platform": "2 island",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 island platforms; cross-platform interchange; tracks 3"
+   ]
+  }
+ }
+}

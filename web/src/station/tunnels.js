@@ -3,6 +3,7 @@
 // it would run into another box at the same depth.
 export const TUNNEL = 300;
 export function tunnelOf(spec, t) {
+  if (t.stub) return t.stub; // the ends that meet the surveyed track (station/approach.js)
   const line = spec.lines[t.line], [lo, hi] = line.tunnel || [TUNNEL, TUNNEL], z0 = t.rail - 1.5, z1 = t.rail + 15;
   const ax = t.axis === 'v' ? [1, 3] : [0, 2], cr = t.axis === 'v' ? [0, 2] : [1, 3];
   const own = spec.shells.find(s => s.line === t.line && t.rail > s.floor && t.rail < s.ceil);

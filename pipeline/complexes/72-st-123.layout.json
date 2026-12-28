@@ -99,7 +99,7 @@
     -8.5,
     337.0
    ],
-   "z": -25,
+   "z": -25.0,
    "edge": [
     "u0",
     "u1"
@@ -121,7 +121,7 @@
     31.5,
     336.0
    ],
-   "z": -25,
+   "z": -25.0,
    "edge": [
     "u0",
     "u1"
@@ -175,18 +175,18 @@
   },
   {
    "id": "123-house-st0",
-   "name": "Stair down to 1 2 3 platform 1",
+   "name": "Escalators down to 1 2 3 platform 1",
    "line": "123",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
     -20.0,
-    45.0,
+    50.0,
     -14.0,
     100.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -25,
+    "z0": -25.0,
     "z1": 0
    },
    "src": [
@@ -195,18 +195,18 @@
   },
   {
    "id": "123-house-st1",
-   "name": "Stair down to 1 2 3 platform 2",
+   "name": "Escalators down to 1 2 3 platform 2",
    "line": "123",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
     21.0,
-    45.0,
+    50.0,
     27.0,
     100.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -25,
+    "z0": -25.0,
     "z1": 0
    },
    "src": [

@@ -1,0 +1,19 @@
+{
+ "complex": "418",
+ "name": "233 St",
+ "src_default": "wp-233-st-25",
+ "stations": {
+  "418": {
+   "routes": [
+    "2",
+    "5"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "in_use": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3 (2 in regular service)"
+   ]
+  }
+ }
+}

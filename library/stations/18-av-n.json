@@ -1,0 +1,18 @@
+{
+ "complex": "74",
+ "name": "18 Av",
+ "src_default": "wp-18-av-n",
+ "stations": {
+  "74": {
+   "routes": [
+    "N"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "in_use": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4 (2 in regular service)"
+   ]
+  }
+ }
+}

@@ -1,18 +1,18 @@
 // Section drawing: a vertical cut through the complex. Earth is solid poché (soil over rock), voids are
-// the station boxes and passages the cut passes through, cut structure is black poché. Built on a grid of the
+// the station boxes and passages the cut passes through, cut structure is white poché. Built on a grid of the
 // void edges so overlapping rooms never break the fill.
 import * as THREE from 'three';
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
-import { lineMat } from '../ink.js';
+import { lineMat, P } from '../ink.js';
 import { T } from '../theme.js';
 import { esc } from '../core/html.js';
 import { tunnelOf } from './tunnels.js';
 import { levelTick } from '../data/level.js';
 
 export const ACCENT = T.accent;
-const POCHE = '#2a292d'; // cut structure in near-black poché, the drafting convention; red stays for UI and selection
+const POCHE = T.cut; // cut structure in white, edged in ink, so the cut is the brightest thing in the drawing
 export const ROCK_Z = -65; // placeholder until the USGS bedrock surface is ingested
 const ink = lineMat(1.5), thin = lineMat(0.6);
 
@@ -63,11 +63,11 @@ export function buildSection(spec, nav, axis, at) {
     for (let k = 0; k < flat.length; k += 2) { const p = place(flat[k], flat[k + 1], eps); pos.push(p.x, p.y, p.z); }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, transparent: opacity < 1, opacity, polygonOffset: true, polygonOffsetFactor: -1 }));
-    m.renderOrder = 5; g.add(m); return m;
+    m.renderOrder = 5; m.layers.enable(1); m.userData.lightless = true; g.add(m); return m; // in the outline pass too: earth hides the ink of what is behind it, but shades nothing: the cut lets the light in
   };
-  // earth takes the halftone screen (layer 3); modelled surfaces stay flat (detail system)
-  const soilM = mesh(soil, '#c9a26a', -0.3); soilM.layers.enable(3); soilM.userData.info = { t: 'Soil and fill', cls: 'estimated', s: `Fill and glacial soil above bedrock. Thickness is a placeholder until the USGS bedrock map is ingested.`, refs: [{ id: 'usgs-dr1176', class: 'planned' }] };
-  const rockM = mesh(rock, '#7d8d7e', -0.3); rockM.layers.enable(3); rockM.userData.info = { t: 'Bedrock', cls: 'estimated', s: `Rock line drawn at ${-ROCK_Z} ft as a placeholder; USGS DR1176 will replace it.`, refs: [{ id: 'usgs-dr1176', class: 'planned' }] };
+  // earth takes its drawn stones and bedding on layer 3 (render/halftone.js); modelled surfaces stay flat
+  const soilM = mesh(soil, P.soil, -0.3); soilM.layers.enable(3); soilM.userData.info = { t: 'Soil and fill', cls: 'estimated', s: `Fill and glacial soil above bedrock. Thickness is a placeholder until the USGS bedrock map is ingested.`, refs: [{ id: 'usgs-dr1176', class: 'planned' }] };
+  const rockM = mesh(rock, P.rock, -0.3); rockM.layers.enable(3); rockM.userData.info = { t: 'Bedrock', cls: 'estimated', s: `Rock line drawn at ${-ROCK_Z} ft as a placeholder; USGS DR1176 will replace it.`, refs: [{ id: 'usgs-dr1176', class: 'planned' }] };
   // cut structure: solids minus voids, as bands
   const red = [];
   for (const s of solids) {

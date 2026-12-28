@@ -1,0 +1,370 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 67 (side, elevated); edit by hand only to art-direct",
+ "template": "side, elevated",
+ "id": "20-av-d",
+ "name": "20 Av",
+ "blurb": "D · West End line, elevated. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "B20",
+ "bearing_deg": 308.5,
+ "frame_note": "v runs along the track (bearing 308.5). Origin: GTFS stop B20. Feet.",
+ "streets": [],
+ "lines": {
+  "d": {
+   "name": "D",
+   "routes": [
+    "D"
+   ],
+   "stop": "B20",
+   "street": "20 Av",
+   "station": "20 Av",
+   "layout": "3 tracks, side platforms, elevated",
+   "color": "#EB6800",
+   "mrn": "67",
+   "structure": "elevated"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "d-box",
+   "line": "d",
+   "rect": [
+    -31.5,
+    -332.5,
+    33.5,
+    351.5
+   ],
+   "floor": 24.49,
+   "ceil": 41.0,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -231.5,
+    -532.5,
+    233.5,
+    551.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "d-p0",
+   "name": "D platform 1",
+   "line": "d",
+   "kind": "platform",
+   "rect": [
+    -31.5,
+    -264.5,
+    -17.0,
+    351.5
+   ],
+   "z": 30.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "d-p1",
+   "name": "D platform 2",
+   "line": "d",
+   "kind": "platform",
+   "rect": [
+    22.0,
+    -332.5,
+    33.5,
+    278.5
+   ],
+   "z": 30.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "d-mz",
+   "name": "Mezzanine",
+   "line": "d",
+   "kind": "mezzanine",
+   "rect": [
+    -31.5,
+    13.5,
+    33.5,
+    49.5
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 31.5,
+     "from": -30.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       3
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d-mz-st0",
+   "name": "Stair up to D platform 1",
+   "line": "d",
+   "kind": "stair",
+   "rect": [
+    -27.0,
+    -17.5,
+    -21.0,
+    13.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "d-mz-st1",
+   "name": "Stair up to D platform 2",
+   "line": "d",
+   "kind": "stair",
+   "rect": [
+    25.0,
+    -17.5,
+    31.0,
+    13.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "d",
+   "kind": "stair",
+   "rect": [
+    33.5,
+    31.5,
+    61.5,
+    37.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "d",
+   "kind": "stair",
+   "rect": [
+    -59.5,
+    31.5,
+    -31.5,
+    37.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "d",
+   "kind": "stair",
+   "rect": [
+    -59.5,
+    43.5,
+    -31.5,
+    49.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "d",
+   "kind": "stair",
+   "rect": [
+    33.5,
+    43.5,
+    61.5,
+    49.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  }
+ ],
+ "tracks": [
+  {
+   "id": "d-t0",
+   "line": "d",
+   "axis": "v",
+   "at": -10.5,
+   "range": [
+    -264.5,
+    351.5
+   ],
+   "rail": 26.24,
+   "dir": 1
+  },
+  {
+   "id": "d-t1",
+   "line": "d",
+   "axis": "v",
+   "at": 2.5,
+   "range": [
+    -264.5,
+    351.5
+   ],
+   "rail": 26.24,
+   "dir": 0,
+   "express": [],
+   "through": true
+  },
+  {
+   "id": "d-t2",
+   "line": "d",
+   "axis": "v",
+   "at": 15.5,
+   "range": [
+    -332.5,
+    278.5
+   ],
+   "rail": 26.24,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.604439,
+    -73.998164
+   ],
+   [
+    "Stair",
+    40.604587,
+    -73.998007
+   ],
+   [
+    "Stair",
+    40.604631,
+    -73.998498
+   ],
+   [
+    "Stair",
+    40.604789,
+    -73.998349
+   ]
+  ]
+ },
+ "view": {
+  "short": "20 Av"
+ }
+}

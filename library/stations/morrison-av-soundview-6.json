@@ -1,0 +1,17 @@
+{
+ "complex": "368",
+ "name": "Morrison Av-Soundview",
+ "src_default": "wp-morrison-av-soundview-6",
+ "stations": {
+  "368": {
+   "routes": [
+    "6"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3"
+   ]
+  }
+ }
+}

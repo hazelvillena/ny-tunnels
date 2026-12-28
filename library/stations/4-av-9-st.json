@@ -1,0 +1,28 @@
+{
+ "complex": "608",
+ "name": "4 Av-9 St",
+ "src_default": "wp-4-av-9-st",
+ "stations": {
+  "239": {
+   "routes": [
+    "F",
+    "G"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  },
+  "29": {
+   "routes": [
+    "R"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

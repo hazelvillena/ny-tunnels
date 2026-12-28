@@ -1,0 +1,17 @@
+{
+ "complex": "378",
+ "name": "Woodlawn",
+ "src_default": "wp-woodlawn-4",
+ "stations": {
+  "378": {
+   "routes": [
+    "4"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform (in service); 2 side platforms (unused); Spanish solution; tracks 2"
+   ]
+  }
+ }
+}

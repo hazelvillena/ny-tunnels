@@ -1,0 +1,424 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 425 (side, elevated); edit by hand only to art-direct",
+ "template": "side, elevated",
+ "id": "bronx-park-east-25",
+ "name": "Bronx Park East",
+ "blurb": "2 5 · Lenox - White Plains Rd line, elevated. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "212",
+ "bearing_deg": 23.9,
+ "frame_note": "v runs along the track (bearing 23.9). Origin: GTFS stop 212. Feet.",
+ "streets": [],
+ "lines": {
+  "25": {
+   "name": "2 5",
+   "routes": [
+    "2",
+    "5"
+   ],
+   "stop": "212",
+   "street": "Bronx Park East",
+   "station": "Bronx Park East",
+   "layout": "3 tracks, side platforms, elevated",
+   "color": "#D82233",
+   "mrn": "425",
+   "structure": "elevated"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "25-box",
+   "line": "25",
+   "rect": [
+    -33.5,
+    -274.5,
+    32.5,
+    251.0
+   ],
+   "floor": 24.6,
+   "ceil": 41.0,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -233.5,
+    -474.5,
+    232.5,
+    451.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "25-p0",
+   "name": "2 5 platform 1",
+   "line": "25",
+   "kind": "platform",
+   "rect": [
+    -33.5,
+    -274.5,
+    -19.5,
+    251.0
+   ],
+   "z": 30.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "25-p1",
+   "name": "2 5 platform 2",
+   "line": "25",
+   "kind": "platform",
+   "rect": [
+    18.5,
+    -274.5,
+    32.5,
+    244.5
+   ],
+   "z": 30.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "25-mzs",
+   "name": "South mezzanine",
+   "line": "25",
+   "kind": "mezzanine",
+   "rect": [
+    -33.5,
+    -49.5,
+    32.5,
+    -13.5
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -31.5,
+     "from": -32.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "25-mzs-st0",
+   "name": "Stair up to 2 5 platform 1",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    -29.5,
+    -13.5,
+    -23.5,
+    17.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 14.0,
+    "z1": 30.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "25-mzs-st1",
+   "name": "Stair up to 2 5 platform 2",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    22.5,
+    -13.5,
+    28.5,
+    17.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 14.0,
+    "z1": 30.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    32.5,
+    -37.5,
+    60.5,
+    -31.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "25-mzn",
+   "name": "North mezzanine",
+   "line": "25",
+   "kind": "mezzanine",
+   "rect": [
+    -33.5,
+    134.5,
+    32.5,
+    170.5
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 152.5,
+     "from": -32.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 1 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       1
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "25-mzn-st0",
+   "name": "Stair up to 2 5 platform 1",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    -29.5,
+    103.5,
+    -23.5,
+    134.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "25-mzn-st1",
+   "name": "Stair up to 2 5 platform 2",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    22.5,
+    103.5,
+    28.5,
+    134.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    -61.5,
+    152.5,
+    -33.5,
+    158.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    32.5,
+    156.0,
+    60.5,
+    162.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  }
+ ],
+ "tracks": [
+  {
+   "id": "25-t0",
+   "line": "25",
+   "axis": "v",
+   "at": -13.5,
+   "range": [
+    -274.5,
+    251.0
+   ],
+   "rail": 26.35,
+   "dir": 1
+  },
+  {
+   "id": "25-t1",
+   "line": "25",
+   "axis": "v",
+   "at": -0.5,
+   "range": [
+    -274.5,
+    251.0
+   ],
+   "rail": 26.35,
+   "dir": 0,
+   "express": [],
+   "through": true
+  },
+  {
+   "id": "25-t2",
+   "line": "25",
+   "axis": "v",
+   "at": 12.5,
+   "range": [
+    -274.5,
+    244.5
+   ],
+   "rail": 26.35,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.8487261,
+    -73.8684392
+   ],
+   [
+    "Stair",
+    40.8492082,
+    -73.8681704
+   ],
+   [
+    "Stair",
+    40.8492266,
+    -73.8683337
+   ]
+  ]
+ },
+ "view": {
+  "short": "Bronx Park East"
+ }
+}

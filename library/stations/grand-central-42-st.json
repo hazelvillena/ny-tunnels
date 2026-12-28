@@ -1,0 +1,39 @@
+{
+ "complex": "610",
+ "name": "Grand Central-42 St",
+ "src_default": "wp-grand-central-42-st",
+ "stations": {
+  "402": {
+   "routes": [
+    "4",
+    "5",
+    "6"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "50 ft below street, on the diagonal between Park and Lexington Avs"
+   ]
+  },
+  "465": {
+   "routes": [
+    "7"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "80 ft below street"
+   ]
+  },
+  "469": {
+   "routes": [
+    "S"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "20 ft below street; two former platforms joined into one wide island"
+   ]
+  }
+ }
+}

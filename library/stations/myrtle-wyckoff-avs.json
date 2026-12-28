@@ -1,0 +1,27 @@
+{
+ "complex": "630",
+ "name": "Myrtle-Wyckoff Avs",
+ "src_default": "wp-myrtle-wyckoff-avs",
+ "stations": {
+  "112": {
+   "routes": [
+    "M"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2"
+   ]
+  },
+  "128": {
+   "routes": [
+    "L"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2"
+   ]
+  }
+ }
+}

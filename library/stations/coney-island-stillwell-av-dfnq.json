@@ -1,0 +1,20 @@
+{
+ "complex": "58",
+ "name": "Coney Island-Stillwell Av",
+ "src_default": "wp-coney-island-stillwell-av-dfnq",
+ "stations": {
+  "58": {
+   "routes": [
+    "D",
+    "F",
+    "N",
+    "Q"
+   ],
+   "platform": "4 island",
+   "tracks": 8,
+   "facts": [
+    "Infobox: 4 island platforms; tracks 8"
+   ]
+  }
+ }
+}

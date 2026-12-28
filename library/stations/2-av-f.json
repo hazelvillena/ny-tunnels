@@ -1,0 +1,18 @@
+{
+ "complex": "232",
+ "name": "2 Av",
+ "src_default": "wp-2-av-f",
+ "stations": {
+  "232": {
+   "routes": [
+    "F"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "in_use": 2,
+   "facts": [
+    "Infobox: 2 island platforms; cross-platform interchange; tracks 4 (2 in regular service)"
+   ]
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "complex": "350",
+ "name": "Pennsylvania Av",
+ "src_default": "wp-pennsylvania-av-3",
+ "stations": {
+  "350": {
+   "routes": [
+    "3"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

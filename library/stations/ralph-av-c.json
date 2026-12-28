@@ -1,0 +1,17 @@
+{
+ "complex": "182",
+ "name": "Ralph Av",
+ "src_default": "wp-ralph-av-c",
+ "stations": {
+  "182": {
+   "routes": [
+    "C"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

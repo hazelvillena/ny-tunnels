@@ -1,0 +1,18 @@
+{
+ "complex": "228",
+ "name": "23 St",
+ "src_default": "wp-23-st-fm",
+ "stations": {
+  "228": {
+   "routes": [
+    "F",
+    "M"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "complex": "442",
+ "name": "Eastchester-Dyre Av",
+ "src_default": "wp-eastchester-dyre-av-5",
+ "stations": {
+  "442": {
+   "routes": [
+    "5"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 Island platform; tracks 2"
+   ]
+  }
+ }
+}

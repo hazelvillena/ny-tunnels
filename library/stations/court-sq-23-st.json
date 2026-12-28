@@ -1,0 +1,38 @@
+{
+ "complex": "606",
+ "name": "Court Sq-23 St",
+ "src_default": "wp-court-sq-23-st",
+ "stations": {
+  "281": {
+   "routes": [
+    "G"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2"
+   ]
+  },
+  "462": {
+   "routes": [
+    "7"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  },
+  "274": {
+   "routes": [
+    "E",
+    "F"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

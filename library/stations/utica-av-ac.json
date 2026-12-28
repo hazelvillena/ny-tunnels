@@ -1,0 +1,18 @@
+{
+ "complex": "181",
+ "name": "Utica Av",
+ "src_default": "wp-utica-av-ac",
+ "stations": {
+  "181": {
+   "routes": [
+    "A",
+    "C"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 island platforms; cross-platform interchange; tracks 4"
+   ]
+  }
+ }
+}

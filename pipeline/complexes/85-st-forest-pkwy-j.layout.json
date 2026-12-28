@@ -1,0 +1,302 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 84 (side, elevated); edit by hand only to art-direct",
+ "template": "side, elevated",
+ "id": "85-st-forest-pkwy-j",
+ "name": "85 St-Forest Pkwy",
+ "blurb": "J · Jamaica line, elevated. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "J16",
+ "bearing_deg": 80.4,
+ "frame_note": "v runs along the track (bearing 80.4). Origin: GTFS stop J16. Feet.",
+ "streets": [],
+ "lines": {
+  "j": {
+   "name": "J",
+   "routes": [
+    "J"
+   ],
+   "stop": "J16",
+   "street": "85 St-Forest Pkwy",
+   "station": "85 St-Forest Pkwy",
+   "layout": "2 tracks, side platforms, elevated",
+   "color": "#8E5C33",
+   "mrn": "84",
+   "structure": "elevated"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "j-box",
+   "line": "j",
+   "rect": [
+    -31.0,
+    -281.0,
+    32.0,
+    287.5
+   ],
+   "floor": 24.49,
+   "ceil": 41.0,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -231.0,
+    -481.0,
+    232.0,
+    487.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "j-p0",
+   "name": "J platform 1",
+   "line": "j",
+   "kind": "platform",
+   "rect": [
+    -31.0,
+    -281.0,
+    -13.5,
+    287.5
+   ],
+   "z": 30.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "j-p1",
+   "name": "J platform 2",
+   "line": "j",
+   "kind": "platform",
+   "rect": [
+    14.5,
+    -281.0,
+    32.0,
+    283.0
+   ],
+   "z": 30.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "j-mz",
+   "name": "Mezzanine",
+   "line": "j",
+   "kind": "mezzanine",
+   "rect": [
+    -31.0,
+    251.5,
+    32.0,
+    287.5
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 269.5,
+     "from": -30.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 4 turnstiles at this station; drawn 4 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       4
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "j-mz-st0",
+   "name": "Stair up to J platform 1",
+   "line": "j",
+   "kind": "stair",
+   "rect": [
+    -25.0,
+    220.5,
+    -19.0,
+    251.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "j-mz-st1",
+   "name": "Stair up to J platform 2",
+   "line": "j",
+   "kind": "stair",
+   "rect": [
+    20.0,
+    220.5,
+    26.0,
+    251.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "j",
+   "kind": "stair",
+   "rect": [
+    -59.0,
+    269.5,
+    -31.0,
+    275.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "j",
+   "kind": "stair",
+   "rect": [
+    32.0,
+    281.0,
+    60.0,
+    287.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  }
+ ],
+ "tracks": [
+  {
+   "id": "j-t0",
+   "line": "j",
+   "axis": "v",
+   "at": -7.0,
+   "range": [
+    -281.0,
+    287.5
+   ],
+   "rail": 26.24,
+   "dir": 1
+  },
+  {
+   "id": "j-t1",
+   "line": "j",
+   "axis": "v",
+   "at": 8.0,
+   "range": [
+    -281.0,
+    283.0
+   ],
+   "rail": 26.24,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.6923737,
+    -73.8589533
+   ],
+   [
+    "Stair",
+    40.6926897,
+    -73.8590944
+   ]
+  ]
+ },
+ "view": {
+  "short": "85 St-Forest Pkwy"
+ }
+}

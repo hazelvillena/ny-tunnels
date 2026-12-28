@@ -1,0 +1,18 @@
+{
+ "complex": "340",
+ "name": "Grand Army Plaza",
+ "src_default": "wp-grand-army-plaza-23",
+ "stations": {
+  "340": {
+   "routes": [
+    "2",
+    "3"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "One island with two tracks; the two express tracks run on a level below and are not drawn"
+   ]
+  }
+ }
+}

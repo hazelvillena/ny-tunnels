@@ -1,0 +1,17 @@
+{
+ "complex": "254",
+ "name": "Jamaica-179 St",
+ "src_default": "wp-jamaica-179-st-f",
+ "stations": {
+  "254": {
+   "routes": [
+    "F"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 island platforms; tracks 4"
+   ]
+  }
+ }
+}

@@ -35,5 +35,7 @@ describe.each(complexes)('geometry lint: %s', (id, spec) => {
       });
     }
     expect(found).toEqual([]);
+    // a roof is never drawn, so nothing is drawn of one: a loose line at the top of a box floats across its trains
+    for (const s of spec.shells) if (!spec.lines[s.line].el) expect([...fx.parts.shells.get(s.id).group.children].filter(o => o.isLineSegments2 && o.material === fx.parts.shells.get(s.id).thin).length, s.id).toBe(0);
   });
 });

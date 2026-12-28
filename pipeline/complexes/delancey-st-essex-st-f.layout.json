@@ -1,0 +1,393 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 625 (side); edit by hand only to art-direct",
+ "template": "side",
+ "id": "delancey-st-essex-st-f",
+ "name": "Delancey St-Essex St",
+ "blurb": "F · 6th Av - Culver line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "F15",
+ "bearing_deg": 21.3,
+ "hub": {
+  "id": "delancey-st-essex-st",
+  "name": "Delancey St-Essex St"
+ },
+ "frame_note": "v runs along the track (bearing 21.3). Origin: GTFS stop F15. Feet.",
+ "streets": [],
+ "lines": {
+  "f": {
+   "name": "F",
+   "routes": [
+    "F"
+   ],
+   "stop": "F15",
+   "street": "Delancey St-Essex St",
+   "station": "Delancey St-Essex St",
+   "layout": "2 tracks, side platforms",
+   "color": "#EB6800",
+   "mrn": "233",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "f-box",
+   "line": "f",
+   "rect": [
+    -20.0,
+    -306.5,
+    30.5,
+    306.5
+   ],
+   "floor": -55.51,
+   "ceil": -37.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -220.0,
+    -506.5,
+    230.5,
+    506.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "f-p0",
+   "name": "F platform 1",
+   "line": "f",
+   "kind": "platform",
+   "rect": [
+    -20.0,
+    -306.5,
+    -8.0,
+    306.5
+   ],
+   "z": -50.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "f-p1",
+   "name": "F platform 2",
+   "line": "f",
+   "kind": "platform",
+   "rect": [
+    18.5,
+    -306.5,
+    30.5,
+    306.5
+   ],
+   "z": -50.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "f-mz",
+   "name": "Mezzanine",
+   "line": "f",
+   "kind": "mezzanine",
+   "rect": [
+    -20.0,
+    -67.5,
+    30.5,
+    -31.5
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -49.5,
+     "from": -19.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 5 turnstiles at this station; drawn 5 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       5
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "f-mz-st0",
+   "name": "Escalators down to F platform 1",
+   "line": "f",
+   "kind": "escalator",
+   "rect": [
+    -17.0,
+    -129.5,
+    -11.0,
+    -67.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -50.0,
+    "z1": -18.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "f-mz-st1",
+   "name": "Escalators down to F platform 2",
+   "line": "f",
+   "kind": "escalator",
+   "rect": [
+    21.5,
+    -129.5,
+    27.5,
+    -67.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -50.0,
+    "z1": -18.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "f",
+   "kind": "stair",
+   "rect": [
+    30.5,
+    -49.5,
+    69.5,
+    -43.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "f",
+   "kind": "stair",
+   "rect": [
+    30.5,
+    -42.5,
+    69.5,
+    -36.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "f",
+   "kind": "stair",
+   "rect": [
+    -59.0,
+    -49.5,
+    -20.0,
+    -43.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "f",
+   "kind": "stair",
+   "rect": [
+    -59.0,
+    -37.5,
+    -20.0,
+    -31.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "f-to-mjz",
+   "name": "Transfer to the M J Z",
+   "line": "f",
+   "kind": "passage",
+   "rect": [
+    30.5,
+    -63.5,
+    38.5,
+    -53.5
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "transfer": "delancey-st-essex-st-mjz"
+  }
+ ],
+ "tracks": [
+  {
+   "id": "f-t0",
+   "line": "f",
+   "axis": "v",
+   "at": -1.5,
+   "range": [
+    -306.5,
+    306.5
+   ],
+   "rail": -53.76,
+   "dir": 1
+  },
+  {
+   "id": "f-t1",
+   "line": "f",
+   "axis": "v",
+   "at": 12.0,
+   "range": [
+    -306.5,
+    306.5
+   ],
+   "rail": -53.76,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.7181166,
+    -73.9882986
+   ],
+   [
+    "Easement - Street",
+    40.7181556,
+    -73.9882593
+   ],
+   [
+    "Stair",
+    40.7183827,
+    -73.9884421
+   ],
+   [
+    "Stair",
+    40.7187876,
+    -73.9882306
+   ],
+   [
+    "Stair",
+    40.7189431,
+    -73.9878719
+   ],
+   [
+    "Easement - Street",
+    40.7189985,
+    -73.987826
+   ]
+  ]
+ },
+ "view": {
+  "short": "Delancey St-Essex St F"
+ },
+ "lint": [
+  "entrance 5: no room left for its stair at the mezzanine; not drawn",
+  "entrance 6: no room left for its stair at the mezzanine; not drawn"
+ ]
+}

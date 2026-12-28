@@ -1,0 +1,17 @@
+{
+ "complex": "374",
+ "name": "E 143 St-St Mary's St",
+ "src_default": "wp-e-143-st-st-mary-s-st-6",
+ "stations": {
+  "374": {
+   "routes": [
+    "6"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3"
+   ]
+  }
+ }
+}

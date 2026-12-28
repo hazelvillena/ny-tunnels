@@ -1,0 +1,17 @@
+{
+ "complex": "457",
+ "name": "52 St",
+ "src_default": "wp-52-st-7",
+ "stations": {
+  "457": {
+   "routes": [
+    "7"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3"
+   ]
+  }
+ }
+}

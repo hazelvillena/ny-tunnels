@@ -1,0 +1,17 @@
+{
+ "complex": "109",
+ "name": "Fresh Pond Rd",
+ "src_default": "wp-fresh-pond-rd-m",
+ "stations": {
+  "109": {
+   "routes": [
+    "M"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2"
+   ]
+  }
+ }
+}

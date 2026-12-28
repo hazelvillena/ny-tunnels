@@ -1,0 +1,24 @@
+{
+ "complex": "461",
+ "name": "Queensboro Plaza",
+ "src_default": "wp-queensboro-plaza",
+ "shared": [
+  "R09",
+  "718"
+ ],
+ "stations": {
+  "461": {
+   "routes": [
+    "N",
+    "W",
+    "7"
+   ],
+   "platform": "2 island, stacked",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 island platforms (1 on each level); cross-platform interchange; tracks 4 (2 on each level)",
+    "Article: Queens-bound trains use the upper level, Manhattan-bound the lower; BMT trains use the northern tracks on each level and IRT trains the southern"
+   ]
+  }
+ }
+}

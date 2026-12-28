@@ -5,8 +5,8 @@
  "name": "Crown Hts-Utica Av",
  "blurb": "3 4 · Eastern Pky line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
  "anchor_stop": "250",
- "bearing_deg": 94.1,
- "frame_note": "v runs along the track (bearing 94.1). Origin: GTFS stop 250. Feet.",
+ "bearing_deg": 274.1,
+ "frame_note": "v runs along the track (bearing 274.1). Origin: GTFS stop 250. Feet.",
  "streets": [],
  "lines": {
   "34": {
@@ -54,10 +54,10 @@
    "id": "34-box",
    "line": "34",
    "rect": [
-    -28.0,
-    -257.0,
-    13.0,
-    257.5
+    -13.0,
+    -257.5,
+    28.0,
+    257.0
    ],
    "floor": -44.6,
    "ceil": -26.7,
@@ -71,10 +71,10 @@
    "id": "34-box1",
    "line": "34",
    "rect": [
-    -29.0,
-    -255.0,
-    12.0,
-    258.5
+    -12.0,
+    -258.5,
+    29.0,
+    255.0
    ],
    "floor": -62.6,
    "ceil": -44.7,
@@ -94,10 +94,10 @@
    "name": "Street level",
    "kind": "street",
    "rect": [
-    -229.0,
-    -457.0,
-    213.0,
-    458.5
+    -213.0,
+    -458.5,
+    229.0,
+    457.0
    ],
    "z": 0,
    "src": [
@@ -110,12 +110,12 @@
    "line": "34",
    "kind": "platform",
    "rect": [
-    -17.0,
-    -255.0,
-    0.0,
-    258.5
+    -1.0,
+    -257.5,
+    16.0,
+    257.0
    ],
-   "z": -57.2,
+   "z": -39.2,
    "edge": [
     "u0",
     "u1"
@@ -132,12 +132,12 @@
    "line": "34",
    "kind": "platform",
    "rect": [
-    -16.0,
-    -257.0,
-    1.0,
-    257.5
+    0.0,
+    -258.5,
+    17.0,
+    255.0
    ],
-   "z": -39.2,
+   "z": -57.2,
    "edge": [
     "u0",
     "u1"
@@ -154,10 +154,10 @@
    "line": "34",
    "kind": "mezzanine",
    "rect": [
-    -29.0,
-    -257.0,
-    13.0,
-    -221.0
+    -13.0,
+    -258.5,
+    29.0,
+    -222.5
    ],
    "z": -26.2,
    "ceil": 9,
@@ -168,8 +168,8 @@
    "fare": [
     {
      "axis": "u",
-     "at": -239.0,
-     "from": -28.0,
+     "at": -240.5,
+     "from": -12.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -190,14 +190,14 @@
   },
   {
    "id": "34-mzs-st0",
-   "name": "Stair down to 3 4 platform 2",
+   "name": "Stair down to 3 4 platform 1",
    "line": "34",
    "kind": "stair",
    "rect": [
-    -10.5,
-    -221.0,
-    -4.5,
-    -195.0
+    4.5,
+    -222.5,
+    10.5,
+    -196.5
    ],
    "ramp": {
     "axis": "v",
@@ -209,37 +209,15 @@
    ]
   },
   {
-   "id": "e5",
-   "name": "Street stair 6",
+   "id": "e3",
+   "name": "Street stair 4",
    "line": "34",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
-    -86.0,
-    -257.0,
-    -29.0,
-    -251.0
-   ],
-   "ramp": {
-    "axis": "u",
-    "z0": 0,
-    "z1": -26.2
-   },
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 5
-  },
-  {
-   "id": "e2",
-   "name": "Street stair 3",
-   "line": "34",
-   "kind": "stair",
-   "rect": [
-    13.0,
-    -257.0,
-    70.0,
-    -251.0
+    29.0,
+    -258.5,
+    81.0,
+    -252.5
    ],
    "ramp": {
     "axis": "u",
@@ -250,18 +228,84 @@
     "ent",
     "est"
    ],
-   "entrance": 2
+   "entrance": 3
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "34",
+   "kind": "escalator",
+   "rect": [
+    -65.0,
+    -258.5,
+    -13.0,
+    -252.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -26.2
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e4",
+   "name": "Street stair 5",
+   "line": "34",
+   "kind": "escalator",
+   "rect": [
+    29.0,
+    -251.5,
+    81.0,
+    -245.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -26.2,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 4
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "34",
+   "kind": "escalator",
+   "rect": [
+    -65.0,
+    -251.5,
+    -13.0,
+    -245.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -26.2
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
   },
   {
    "id": "34-lvs01",
-   "name": "Stair to 3 4 platform 1",
+   "name": "Stair to 3 4 platform 2",
    "line": "34",
    "kind": "stair",
    "rect": [
-    -11.0,
-    -191.0,
-    -5.0,
-    -152.0
+    5.0,
+    -192.5,
+    11.0,
+    -153.5
    ],
    "ramp": {
     "axis": "v",
@@ -278,10 +322,10 @@
    "line": "34",
    "kind": "mezzanine",
    "rect": [
-    -29.0,
-    222.5,
-    13.0,
-    258.5
+    -13.0,
+    221.0,
+    29.0,
+    257.0
    ],
    "z": -26.2,
    "ceil": 9,
@@ -292,8 +336,8 @@
    "fare": [
     {
      "axis": "u",
-     "at": 240.5,
-     "from": -28.0,
+     "at": 239.0,
+     "from": -12.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -314,14 +358,14 @@
   },
   {
    "id": "34-mzn-st0",
-   "name": "Stair down to 3 4 platform 2",
+   "name": "Stair down to 3 4 platform 1",
    "line": "34",
    "kind": "stair",
    "rect": [
-    -10.5,
-    196.5,
-    -4.5,
-    222.5
+    4.5,
+    195.0,
+    10.5,
+    221.0
    ],
    "ramp": {
     "axis": "v",
@@ -333,37 +377,15 @@
    ]
   },
   {
-   "id": "e1",
-   "name": "Street stair 2",
+   "id": "e2",
+   "name": "Street stair 3",
    "line": "34",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
-    13.0,
-    252.5,
-    70.0,
-    258.5
-   ],
-   "ramp": {
-    "axis": "u",
-    "z0": -26.2,
-    "z1": 0
-   },
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 1
-  },
-  {
-   "id": "e4",
-   "name": "Street stair 5",
-   "line": "34",
-   "kind": "stair",
-   "rect": [
-    -86.0,
-    252.5,
-    -29.0,
-    258.5
+    -65.0,
+    251.0,
+    -13.0,
+    257.0
    ],
    "ramp": {
     "axis": "u",
@@ -374,18 +396,18 @@
     "ent",
     "est"
    ],
-   "entrance": 4
+   "entrance": 2
   },
   {
-   "id": "e0",
-   "name": "Street stair 1",
+   "id": "e5",
+   "name": "Street stair 6",
    "line": "34",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
-    13.0,
-    245.5,
-    70.0,
-    251.5
+    29.0,
+    251.0,
+    81.0,
+    257.0
    ],
    "ramp": {
     "axis": "u",
@@ -396,40 +418,18 @@
     "ent",
     "est"
    ],
-   "entrance": 0
-  },
-  {
-   "id": "e3",
-   "name": "Street stair 4",
-   "line": "34",
-   "kind": "stair",
-   "rect": [
-    -86.0,
-    245.5,
-    -29.0,
-    251.5
-   ],
-   "ramp": {
-    "axis": "u",
-    "z0": 0,
-    "z1": -26.2
-   },
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 3
+   "entrance": 5
   },
   {
    "id": "34-lvn00",
-   "name": "Stair to 3 4 platform 1",
+   "name": "Stair to 3 4 platform 2",
    "line": "34",
    "kind": "stair",
    "rect": [
-    -11.0,
-    153.5,
-    -5.0,
-    192.5
+    5.0,
+    152.0,
+    11.0,
+    191.0
    ],
    "ramp": {
     "axis": "v",
@@ -446,48 +446,48 @@
    "id": "34-t0",
    "line": "34",
    "axis": "v",
-   "at": 6.0,
+   "at": -7.0,
    "range": [
-    -255.0,
-    258.5
+    -257.5,
+    257.0
    ],
-   "rail": -60.85,
+   "rail": -42.85,
    "dir": 1
   },
   {
    "id": "34-t1",
    "line": "34",
    "axis": "v",
-   "at": -23.0,
+   "at": 22.0,
    "range": [
-    -255.0,
-    258.5
+    -257.5,
+    257.0
    ],
-   "rail": -60.85,
+   "rail": -42.85,
    "dir": 1
   },
   {
    "id": "34-t2",
    "line": "34",
    "axis": "v",
-   "at": 7.0,
+   "at": -6.0,
    "range": [
-    -257.0,
-    257.5
+    -258.5,
+    255.0
    ],
-   "rail": -42.85,
+   "rail": -60.85,
    "dir": -1
   },
   {
    "id": "34-t3",
    "line": "34",
    "axis": "v",
-   "at": -22.0,
+   "at": 23.0,
    "range": [
-    -257.0,
-    257.5
+    -258.5,
+    255.0
    ],
-   "rail": -42.85,
+   "rail": -60.85,
    "dir": -1
   }
  ],

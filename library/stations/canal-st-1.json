@@ -1,0 +1,17 @@
+{
+ "complex": "325",
+ "name": "Canal St",
+ "src_default": "wp-canal-st-1",
+ "stations": {
+  "325": {
+   "routes": [
+    "1"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

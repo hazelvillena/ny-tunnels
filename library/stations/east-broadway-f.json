@@ -1,0 +1,17 @@
+{
+ "complex": "234",
+ "name": "East Broadway",
+ "src_default": "wp-east-broadway-f",
+ "stations": {
+  "234": {
+   "routes": [
+    "F"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2"
+   ]
+  }
+ }
+}

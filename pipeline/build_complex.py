@@ -3,10 +3,11 @@ MTA entrance rows and the city system.json. Usage:
     python3 pipeline/build_complex.py fulton web/public/data/system.json web/public/data/complexes/fulton.json
 The layout file stores geometry in a local street-aligned frame (u, v in feet); this script anchors it to the
 GTFS stop position, converts entrances into that frame, resolves source tags and validates the result."""
-import csv, datetime, json, math, os, sys
+import csv, functools, datetime, json, math, os, sys, urllib.parse
 import library, rules
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+MISFILED = 2500.0  # ft: an undrawn entrance further off than this belongs to another station (Queensboro Plaza has one 10,000 ft away)
 LAT0, LON0 = 40.7100, -74.0080
 FT_PER_DEG_LAT = 364_000.0
 FT_PER_DEG_LON = FT_PER_DEG_LAT * math.cos(math.radians(LAT0))
@@ -87,6 +88,18 @@ def street_plan(cid, to_uv, rooms):
                 ("nyc-planimetric-curbs", "NYC Planimetric Database: Curbs", "https://data.cityofnewyork.us/d/5xvt-8cbk"))]}}
 
 
+@functools.lru_cache
+def _counts():
+    return {s["gtfs_stop_id"]: cx["fare"]["by_station"].get(s["station_mrn"], {})
+            for cx in rules.open_complexes() if cx.get("fare") for s in cx["stops"]}
+
+
+def amenities(stops):
+    """What the MTA counts in each line's station (clocks, help points, card machines), by line; no positions."""
+    by = _counts()
+    return {k: got for k, sid in stops.items() if (got := next((v for ids, v in by.items() if sid in ids.split("/")), None))}
+
+
 def people(lib, stops):
     """What a person's card tells (web/src/complex.js): riders through these stops in the last 12 months (MTA monthly
     ridership, summed over every complex that has one of them) and the standing room each needs (library)."""
@@ -134,7 +147,7 @@ def build(cid, system_path, out_path):
             spec["stops"][k] = {"stop": ln["stop"], "u": round(u), "v": round(v), "z_est": s["z"]}
     # trains per route from the library (R-train): class, car count, body
     for k, ln in lay["lines"].items():
-        ln["consist"] = [{"route": rt, **library.consist(lib, rt)} for rt in ln.get("routes", []) if rt in lib["cars"]["routes"]]
+        ln["consist"] = [{"route": rt, **library.consist(lib, k)} for rt in ln.get("routes", []) for k in [library.car_key(rt, ln.get("stop"))] if k in lib["cars"]["routes"]]
     # a track is derived where it follows its routes' GTFS shapes, else estimated (pipeline/rules.py)
     shapes = {r["name"]: [[to_uv(x, y) for x, y, _ in ln] for ln in r["lines"]] for r in system["routes"]}
     for t in spec["tracks"]:
@@ -157,19 +170,51 @@ def build(cid, system_path, out_path):
              for f, fam in lib["typology"]["families"].items()}
     use = library.typ  # validates an id against the typology
     # a line's finish, column and sign types: its own, else the family's default (library/typology.json)
-    for ln in lay["lines"].values():
+    laid = {}  # line -> its platforms' floor
+    for lid, ln in lay["lines"].items():
         for key, fam in (("finish", "wall"), ("column", "column"), ("sign", "sign")):
             ln[key] = ln.get(key) or lib["typology"]["families"][fam]["default"]
             use(lib, fam, ln[key])
         if ln.get("structure") == "elevated":  # the steel el it stands on
+            ln["finish"] = "windscreen"
             ln["el"] = ln.get("el") or lib["typology"]["families"]["elevated"]["default"]
             use(lib, "elevated", ln["el"])
-    floors = lay.get("floors", {})
+        # its colours: the station's own where its article or photo gives them, else by rule (pipeline/rules.py paint)
+        said = lib["colors"].get(ln.get("stop"), {})
+        got = rules.paint(said, ln.get("color") or "#808183", ln.get("structure") == "elevated", lib["usual"], lib["seen"].get(ln.get("stop"), {}))
+        hand = types["wall"][ln["finish"]].get("column")
+        if hand and "columns" not in said:
+            got["columns"] = (hand, "")
+        ln["paint"] = {k: v if v.startswith("#") else library.shade(v) for k, (v, _) in got.items()}
+        ln["paint_src"] = {}
+        for part in ("walls", "columns"):  # each wall and column card says how its own colours are known
+            has = lambda k: (k == "columns") == (part == "columns") and k not in ("name", "src", "letters")
+            words = [f"{k} {v}" for k, v in said.items() if has(k)]
+            ln["paint_src"][part] = {"class": "sourced" if words else "estimated", "refs": [ref(said["src"])] if words else [],
+                                     "note": " ".join([f"In its article: {', '.join(words)}."] * bool(words) + [n for k, (_, n) in got.items() if n and has(k)])}
+        seen = lib["seen"].get(ln.get("stop"), {})
+        photo = [{"id": seen["photo"], "title": f"Photo: {seen['photo'][5:]}", "url": "https://commons.wikimedia.org/wiki/" + urllib.parse.quote(seen["photo"].replace(" ", "_"))}] if "photo" in seen else [ref(seen["src"])] if seen else []
+        for part in ("columns", "walls"):  # and what the photo added
+            if any(got.get(k, ("", ""))[1].startswith("In its") for k in rules.SEEN if (k == "columns") == (part == "columns")):
+                ln["paint_src"][part].update({"class": "sourced", "refs": ln["paint_src"][part]["refs"] + photo})
+        kind, color, panel, why = rules.floor(seen, ln.get("structure") != "subway")
+        use(lib, "floor", kind)
+        laid[lid] = (kind, color, panel)
+        ln["paint_src"]["floor"] = {"class": "sourced" if "floor" in seen else "estimated", "refs": photo if "floor" in seen else [], "note": why}
+    floors, shades = lay.get("floors", {}), library.PAINTS["floor"]
     for r in lay["rooms"]:
         room = {**r, "src": resolve_src(r["src"], table, lib), **({"record": record(r["code"])} if r.get("code") else {})}
         if not r.get("ramp") and r["kind"] != "street":
-            room["floor"] = r.get("floor") or floors.get(r["kind"]) or floors.get("default", "concrete")
+            ln = lay["lines"].get(r.get("line"), {})
+            kind, color, panel = laid.get(r.get("line"), (None, None, None))
+            # under the street a mezzanine is laid like the platforms it serves; a station house on an el is concrete
+            if r["kind"] != "platform" and ln.get("structure") != "subway":
+                kind = None
+            room["floor"] = r.get("floor") or floors.get(r["kind"]) or kind or "concrete"
             use(lib, "floor", room["floor"])
+            if room["floor"] == kind:
+                room["floor_color"] = shades[color]
+                room.update({"floor_panel": shades[panel]} if panel else {})
         if r.get("ramp"):
             # a stair reaching the street gets the street railing; escalators are one type
             fam = "escalator" if r["kind"] == "escalator" else "stair"
@@ -184,6 +229,8 @@ def build(cid, system_path, out_path):
     for i, (kind, lat, lon) in enumerate(ent["rows"]):
         u, v = to_uv(*to_xy(lat, lon))
         room = next((r["id"] for r in lay["rooms"] if r.get("entrance") == i), None)
+        if not room and math.hypot(u, v) > MISFILED:
+            continue
         spec["entrances"].append({"id": f"e{i}", "type": kind, "u": round(u, 1), "v": round(v, 1),
                                   "lat": lat, "lon": lon, "room": room,
                                   "src": {"class": "sourced", "refs": [table["ent"]]}})
@@ -201,7 +248,8 @@ def build(cid, system_path, out_path):
     errs = validate(spec)
     if errs:
         raise SystemExit("\n".join(errs))
-    st = os.path.join(library.ROOT, "stations", f"{cid}.json")
+    st = os.path.join(library.ROOT, "stations", f"{lay['hub']['id'] if 'hub' in lay else cid}.json")
+    spec["amenities"] = amenities({k: ln.get("stop") for k, ln in lay["lines"].items()})
     spec["people"] = people(lib, {s["stop"] for s in spec["stops"].values()})
     spec["lint"] = lay.get("lint", []) + (library.lint(lib, lay, json.load(open(st))) if os.path.exists(st) else []) + \
         rules.length_lint(lay["rooms"], lay["lines"], rules.osm_platforms([ln["stop"] for ln in lay["lines"].values() if ln.get("stop")]), to_uv)
@@ -218,8 +266,9 @@ def build(cid, system_path, out_path):
     # a rebuilt complex keeps its place: the first in the registry is the one the app opens on
     entry = {"id": spec["id"], "name": spec["name"], "short": lay.get("view", {}).get("short", spec["name"]),
              "file": os.path.basename(out_path), "anchor_stop": lay["anchor_stop"], "built": spec["built"],
-             **({"template": lay["template"]} if "template" in lay else {}),
-             "stops": [s["stop"] for s in spec["stops"].values()]}
+             **{k: lay[k] for k in ("template", "hub") if k in lay},
+             **({"riders": spec["people"]["riders_12mo"]} if spec["people"] else {}),  # the map's peeks: busiest first
+             "stops": [s for k, x in spec["stops"].items() for s in (x["stop"], *lay["lines"][k].get("with", []))]}
     ix["complexes"] = register(ix["complexes"], entry)
     json.dump(ix, open(ix_path, "w"), indent=1)
     print(f"wrote {ix_path}: {len(ix['complexes'])} complexes")

@@ -1,0 +1,17 @@
+{
+ "complex": "517",
+ "name": "Prince's Bay",
+ "src_default": "wp-prince-s-bay-sir",
+ "stations": {
+  "517": {
+   "routes": [
+    "SIR"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

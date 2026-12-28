@@ -1,0 +1,18 @@
+{
+ "complex": "265",
+ "name": "Grand Av-Newtown",
+ "src_default": "wp-grand-av-newtown-mr",
+ "stations": {
+  "265": {
+   "routes": [
+    "M",
+    "R"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

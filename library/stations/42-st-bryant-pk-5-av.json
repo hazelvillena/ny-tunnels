@@ -1,0 +1,30 @@
+{
+ "complex": "609",
+ "name": "42 St-Bryant Pk/5 Av",
+ "src_default": "wp-42-st-bryant-pk-5-av",
+ "stations": {
+  "466": {
+   "routes": [
+    "7"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "One island, 566 ft long"
+   ]
+  },
+  "226": {
+   "routes": [
+    "B",
+    "D",
+    "F",
+    "M"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "The mezzanine roof is about 10 ft below street"
+   ]
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "complex": "46",
+ "name": "Cortelyou Rd",
+ "src_default": "wp-cortelyou-rd-q",
+ "stations": {
+  "46": {
+   "routes": [
+    "Q"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

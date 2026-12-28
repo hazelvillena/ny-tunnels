@@ -53,10 +53,13 @@ export function createRide({ scene, city, data, rig, flyTo, cityDir, enter }) {
     s += txt(W - 6, Y(0) - 4, 'street', 'text-anchor="end"');
     for (const z of [-50, -100, -150]) if (z > zmin) s += `<line x1="0" x2="${W}" y1="${Y(z)}" y2="${Y(z)}" stroke="${T.rule}"/>` + txt(4, Y(z) - 3, `−${-z} ft`);
     s += `<path d="${path}" fill="none" stroke="${T.ink}" stroke-width="4.5" stroke-linejoin="round"/><path d="${path}" fill="none" stroke="${esc(ride.route.color)}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    const named = []; // depth labels that fit: one that would cover another is left out
     for (const st of ride.stations) {
       const doc = depthKnown(st.s);
       s += `<circle cx="${X(st.d)}" cy="${Y(st.s.z)}" r="${doc ? 4.5 : 2.6}" fill="${doc ? T.ink : T.paper}" stroke="${T.ink}" stroke-width="1.2"${doc ? '' : ' stroke-dasharray="2 1.5"'}/>`;
-      if (doc) s += `<text x="${X(st.d) + 6}" y="${Y(st.s.z) + 4}" font-family="Archivo Narrow" font-weight="700" font-size="11" fill="${T.ink}">${esc(st.s.name)} ${st.s.z} ft (${depthOf(st.s).word})</text>`;
+      const t = `${st.s.name} ${st.s.z} ft`, x = X(st.d) + 6, y = Y(st.s.z), fits = doc && x + t.length * 5.6 < W && !named.some(b => x < b[1] && x + t.length * 5.6 > b[0] && Math.abs(y - b[2]) < 13);
+      if (fits) named.push([x, x + t.length * 5.6, y]);
+      if (fits) s += `<text x="${X(st.d) + 6}" y="${Y(st.s.z) + 4}" font-family="Archivo Narrow" font-weight="700" font-size="11" fill="${T.ink}">${esc(t)}</text>`;
     }
     s += `<line id="pcur" x1="0" x2="0" y1="4" y2="${H - 4}" stroke="${T.ink}" stroke-width="1.5" stroke-dasharray="3 3"/>`;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = s;

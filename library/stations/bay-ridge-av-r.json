@@ -1,0 +1,17 @@
+{
+ "complex": "36",
+ "name": "Bay Ridge Av",
+ "src_default": "wp-bay-ridge-av-r",
+ "stations": {
+  "36": {
+   "routes": [
+    "R"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

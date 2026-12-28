@@ -1,0 +1,509 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 613 (island); edit by hand only to art-direct",
+ "template": "island",
+ "id": "lexington-av-59-st-nrw",
+ "name": "Lexington Av/59 St",
+ "blurb": "N R W · Astoria line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "R11",
+ "bearing_deg": 119.1,
+ "hub": {
+  "id": "lexington-av-59-st",
+  "name": "Lexington Av/59 St"
+ },
+ "frame_note": "v runs along the track (bearing 119.1). Origin: GTFS stop R11. Feet.",
+ "streets": [],
+ "lines": {
+  "nrw": {
+   "name": "N R W",
+   "routes": [
+    "N",
+    "R",
+    "W"
+   ],
+   "stop": "R11",
+   "street": "Lexington Av/59 St",
+   "station": "Lexington Av/59 St",
+   "layout": "2 tracks, island platform",
+   "color": "#F6BC26",
+   "mrn": "7",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "nrw-box",
+   "line": "nrw",
+   "rect": [
+    -26.5,
+    -191.5,
+    20.0,
+    411.0
+   ],
+   "floor": -52.51,
+   "ceil": -34.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -226.5,
+    -391.5,
+    220.0,
+    611.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "nrw-p0",
+   "name": "N R W platform",
+   "line": "nrw",
+   "kind": "platform",
+   "rect": [
+    -13.5,
+    -191.5,
+    7.0,
+    411.0
+   ],
+   "z": -47.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "nrw-mzs",
+   "name": "South mezzanine",
+   "line": "nrw",
+   "kind": "mezzanine",
+   "rect": [
+    -26.5,
+    -122.0,
+    20.0,
+    -86.0
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -104.0,
+     "from": -25.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 10 turnstiles at this station; drawn 5 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       5
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nrw-mzs-st0",
+   "name": "Escalators down to N R W platform",
+   "line": "nrw",
+   "kind": "escalator",
+   "rect": [
+    -6.0,
+    -86.0,
+    0.0,
+    -29.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -18.0,
+    "z1": -47.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "nrw",
+   "kind": "stair",
+   "rect": [
+    20.0,
+    -122.0,
+    59.0,
+    -116.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "nrw",
+   "kind": "stair",
+   "rect": [
+    -65.5,
+    -122.0,
+    -26.5,
+    -116.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "nrw",
+   "kind": "stair",
+   "rect": [
+    -65.5,
+    -114.0,
+    -26.5,
+    -108.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "nrw",
+   "kind": "stair",
+   "rect": [
+    20.0,
+    -110.0,
+    59.0,
+    -104.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "nrw-mzn",
+   "name": "North mezzanine",
+   "line": "nrw",
+   "kind": "mezzanine",
+   "rect": [
+    -26.5,
+    336.5,
+    20.0,
+    372.5
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 354.5,
+     "from": -25.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 10 turnstiles at this station; drawn 5 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       5
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nrw-mzn-st0",
+   "name": "Escalators down to N R W platform",
+   "line": "nrw",
+   "kind": "escalator",
+   "rect": [
+    -6.0,
+    279.5,
+    0.0,
+    336.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -47.0,
+    "z1": -18.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e5",
+   "name": "Street stair 6",
+   "line": "nrw",
+   "kind": "stair",
+   "rect": [
+    20.0,
+    354.5,
+    59.0,
+    360.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 5
+  },
+  {
+   "id": "e7",
+   "name": "Street stair 8",
+   "line": "nrw",
+   "kind": "stair",
+   "rect": [
+    -65.5,
+    354.5,
+    -26.5,
+    360.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 7
+  },
+  {
+   "id": "e6",
+   "name": "Street stair 7",
+   "line": "nrw",
+   "kind": "stair",
+   "rect": [
+    -65.5,
+    366.5,
+    -26.5,
+    372.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 6
+  },
+  {
+   "id": "e4",
+   "name": "Street stair 5",
+   "line": "nrw",
+   "kind": "stair",
+   "rect": [
+    20.0,
+    366.5,
+    59.0,
+    372.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 4
+  },
+  {
+   "id": "nrw-to-456",
+   "name": "Transfer to the 4 5 6",
+   "line": "nrw",
+   "kind": "passage",
+   "rect": [
+    -34.5,
+    -100.0,
+    -26.5,
+    -90.0
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "transfer": "lexington-av-59-st-456"
+  }
+ ],
+ "tracks": [
+  {
+   "id": "nrw-t0",
+   "line": "nrw",
+   "axis": "v",
+   "at": -20.0,
+   "range": [
+    -191.5,
+    411.0
+   ],
+   "rail": -50.76,
+   "dir": -1
+  },
+  {
+   "id": "nrw-t1",
+   "line": "nrw",
+   "axis": "v",
+   "at": 13.5,
+   "range": [
+    -191.5,
+    411.0
+   ],
+   "rail": -50.76,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Easement - Street",
+    40.7626138,
+    -73.9673808
+   ],
+   [
+    "Stair",
+    40.7628443,
+    -73.9679602
+   ],
+   [
+    "Stair",
+    40.7628574,
+    -73.967572
+   ],
+   [
+    "Stair",
+    40.762986,
+    -73.96785
+   ],
+   [
+    "Stair",
+    40.7619934,
+    -73.9661181
+   ],
+   [
+    "Stair",
+    40.7620908,
+    -73.9663577
+   ],
+   [
+    "Stair",
+    40.762282,
+    -73.9659085
+   ],
+   [
+    "Stair",
+    40.7623847,
+    -73.9661407
+   ]
+  ]
+ },
+ "view": {
+  "short": "Lexington Av/59 St N R W"
+ }
+}

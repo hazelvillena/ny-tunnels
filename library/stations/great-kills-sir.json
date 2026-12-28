@@ -1,0 +1,17 @@
+{
+ "complex": "513",
+ "name": "Great Kills",
+ "src_default": "wp-great-kills-sir",
+ "stations": {
+  "513": {
+   "routes": [
+    "SIR"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

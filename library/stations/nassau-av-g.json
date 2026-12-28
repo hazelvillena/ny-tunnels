@@ -1,0 +1,17 @@
+{
+ "complex": "284",
+ "name": "Nassau Av",
+ "src_default": "wp-nassau-av-g",
+ "stations": {
+  "284": {
+   "routes": [
+    "G"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

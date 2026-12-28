@@ -1,0 +1,17 @@
+{
+ "complex": "113",
+ "name": "Knickerbocker Av",
+ "src_default": "wp-knickerbocker-av-m",
+ "stations": {
+  "113": {
+   "routes": [
+    "M"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

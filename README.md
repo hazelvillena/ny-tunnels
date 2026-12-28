@@ -1,17 +1,19 @@
-# NY Tunnels
+# Below Ground
 
-**What's under New York, drawn at true depth.**
+**The entire New York City subway, cut open.**
 An inked, isometric atlas of the subway, built from public data. You can cut through it, read it, and walk it.
 
 ![The Fulton St and World Trade Center complex in axonometric](docs/img/hero.webp)
 
-> **In progress.** Fulton St and the World Trade Center (7 subway stations and PATH) is drawn by hand. 24 more stations are drafted from open data by template, each checked against its Wikipedia article: the 20 busiest the templates take, plus 77 St, Grant Av, Kingston Av and Gates Av (elevated). The same templates draft 357 of the city's 445 complexes and pass every check; they join in reviewed batches, busiest first. The rest of the city is mapped at estimated depth.
+> **Every stop is drawn.** All 496 stops of the city's 445 station complexes, joined by the MTA's surveyed tracks. Fulton St and the World Trade Center is laid out by hand; the rest are built from open data by template, with platforms, tracks and colours from each station's Wikipedia article and photo where there is one. Depths are estimates unless a record says otherwise.
 
 ## What you can do
 
 - **See it four ways.** Axon, Section, Plan and Walk are four drawings of the same model.
 - **Cut through the ground.** Drag the cut from the street down to the deepest tunnel.
 - **Walk it.** Use WASD or tap a floor to walk from the 4/5 through the Dey St passage and the Oculus to PATH.
+- **Move through the city.** Zoom in on the map and you are inside; follow a sign to the next station.
+- **Browse the Library.** Illustrations to keep, trains, stations, New Yorkers and parts.
 - **Check every line.** Each object is marked *sourced*, *derived*, *estimated* or *artistic*. Truth mode shows which is which.
 
 ![A section cut along Fulton St, from the street down past the rock line](docs/img/section.webp)
@@ -55,4 +57,3 @@ python3 pipeline/fetch/fetch.py && python3 pipeline/fetch/normalize.py
 - **Licence:** ODbL.
 - **Kept fresh:** a weekly Action re-downloads every source that is due and commits what changed. See [data refresh](docs/data-refresh.md).
 - **Where to look:** sources are listed in the in-app Sources panel and in [data and provenance](docs/data-and-provenance.md).
-- **Estimates:** depths are estimates unless a record says otherwise.

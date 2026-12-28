@@ -1,0 +1,202 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 141 (one-side); edit by hand only to art-direct",
+ "template": "one-side",
+ "id": "park-pl-s",
+ "name": "Park Pl",
+ "blurb": "S · Franklin Shuttle line, open cut. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "S03",
+ "bearing_deg": 15.3,
+ "frame_note": "v runs along the track (bearing 15.3). Origin: GTFS stop S03. Feet.",
+ "streets": [],
+ "lines": {
+  "s": {
+   "name": "S",
+   "routes": [
+    "S"
+   ],
+   "stop": "S03",
+   "street": "Park Pl",
+   "station": "Park Pl",
+   "layout": "1 tracks, one side platform",
+   "color": "#7C858C",
+   "mrn": "141",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "s-box",
+   "line": "s",
+   "rect": [
+    -20.0,
+    -78.5,
+    6.5,
+    90.5
+   ],
+   "floor": -25.51,
+   "ceil": -7.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -220.0,
+    -278.5,
+    206.5,
+    290.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "s-p0",
+   "name": "S platform",
+   "line": "s",
+   "kind": "platform",
+   "rect": [
+    -20.0,
+    -78.5,
+    -6.5,
+    90.5
+   ],
+   "z": -20.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "s-fare",
+   "name": "Fare control",
+   "line": "s",
+   "kind": "mezzanine",
+   "rect": [
+    -36.0,
+    -78.5,
+    -20.0,
+    -42.5
+   ],
+   "z": -20.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": -21.0,
+     "from": -77.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       3
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "s",
+   "kind": "stair",
+   "rect": [
+    -78.0,
+    -78.5,
+    -36.0,
+    -72.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -20.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  }
+ ],
+ "tracks": [
+  {
+   "id": "s-t0",
+   "line": "s",
+   "axis": "v",
+   "at": 0.0,
+   "range": [
+    -78.5,
+    90.5
+   ],
+   "rail": -23.76,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.6745435,
+    -73.9579335
+   ]
+  ]
+ },
+ "view": {
+  "short": "Park Pl"
+ }
+}

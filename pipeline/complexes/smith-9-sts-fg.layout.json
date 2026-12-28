@@ -1,0 +1,304 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 238 (side, elevated); edit by hand only to art-direct",
+ "template": "side, elevated",
+ "id": "smith-9-sts-fg",
+ "name": "Smith-9 Sts",
+ "blurb": "F G · 6th Av - Culver line, viaduct. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "F22",
+ "bearing_deg": 312.4,
+ "frame_note": "v runs along the track (bearing 312.4). Origin: GTFS stop F22. Feet.",
+ "streets": [],
+ "lines": {
+  "fg": {
+   "name": "F G",
+   "routes": [
+    "F",
+    "G"
+   ],
+   "stop": "F22",
+   "street": "Smith-9 Sts",
+   "station": "Smith-9 Sts",
+   "layout": "4 tracks, side platforms, elevated",
+   "color": "#EB6800",
+   "mrn": "238",
+   "structure": "elevated"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "fg-box",
+   "line": "fg",
+   "rect": [
+    -42.5,
+    -356.0,
+    62.0,
+    368.5
+   ],
+   "floor": 82.49,
+   "ceil": 99.0,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -242.5,
+    -556.0,
+    262.0,
+    568.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "fg-p0",
+   "name": "F G platform 1",
+   "line": "fg",
+   "kind": "platform",
+   "rect": [
+    -42.5,
+    -356.0,
+    -27.5,
+    354.0
+   ],
+   "z": 88.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "fg-p1",
+   "name": "F G platform 2",
+   "line": "fg",
+   "kind": "platform",
+   "rect": [
+    47.5,
+    -339.0,
+    62.0,
+    368.5
+   ],
+   "z": 88.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "fg-mz",
+   "name": "Mezzanine",
+   "line": "fg",
+   "kind": "mezzanine",
+   "rect": [
+    -42.5,
+    332.5,
+    62.0,
+    368.5
+   ],
+   "z": 72.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 350.5,
+     "from": -41.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 4 turnstiles at this station; drawn 4 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       4
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fg-mz-st0",
+   "name": "Stair up to F G platform 1",
+   "line": "fg",
+   "kind": "stair",
+   "rect": [
+    -38.0,
+    301.5,
+    -32.0,
+    332.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 88.0,
+    "z1": 72.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "fg-mz-st1",
+   "name": "Stair up to F G platform 2",
+   "line": "fg",
+   "kind": "stair",
+   "rect": [
+    52.0,
+    301.5,
+    58.0,
+    332.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 88.0,
+    "z1": 72.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "fg",
+   "kind": "escalator",
+   "rect": [
+    28.0,
+    368.5,
+    34.0,
+    499.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 72.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  }
+ ],
+ "tracks": [
+  {
+   "id": "fg-t0",
+   "line": "fg",
+   "axis": "v",
+   "at": -21.0,
+   "range": [
+    -356.0,
+    354.0
+   ],
+   "rail": 84.24,
+   "dir": 1
+  },
+  {
+   "id": "fg-t1",
+   "line": "fg",
+   "axis": "v",
+   "at": -0.5,
+   "range": [
+    -356.0,
+    354.0
+   ],
+   "rail": 84.24,
+   "dir": 0,
+   "express": [],
+   "through": true
+  },
+  {
+   "id": "fg-t2",
+   "line": "fg",
+   "axis": "v",
+   "at": 20.5,
+   "range": [
+    -339.0,
+    368.5
+   ],
+   "rail": 84.24,
+   "dir": 0,
+   "express": [],
+   "through": true
+  },
+  {
+   "id": "fg-t3",
+   "line": "fg",
+   "axis": "v",
+   "at": 41.0,
+   "range": [
+    -339.0,
+    368.5
+   ],
+   "rail": 84.24,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Station House",
+    40.6746146,
+    -73.9972884
+   ]
+  ]
+ },
+ "view": {
+  "short": "Smith-9 Sts"
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "complex": "503",
+ "name": "Stapleton",
+ "src_default": "wp-stapleton-sir",
+ "stations": {
+  "503": {
+   "routes": [
+    "SIR"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2"
+   ]
+  }
+ }
+}

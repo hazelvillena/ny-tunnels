@@ -2,7 +2,7 @@
 :root{
   /* surface */
   --bg:#ededeb;
-  --bg-pattern:radial-gradient(rgba(24,24,26,.075) .7px,transparent 1.05px) 0 0/5px 5px;
+  --bg-pattern:none;
   --surface:#f7f7f5;
   --surface-2:#ffffff;
   --surface-a:rgba(247,247,245,.94);
@@ -16,6 +16,8 @@
   --accent-ink:#ffffff;
   --yellow:#e4b420;
   --teal:#2f6f68;
+  --cut:#fbfaf6; /* what a cut opens: white, edged in ink */
+  --shade:#1f2550; /* cast shadows: one flat navy */
   --earth:#e9dcc2; /* ground in the ride profile */
   /* provenance layer: how each part is known (render/wash.js) */
   --sourced:#1f9e89;
@@ -25,13 +27,14 @@
   /* line */
   --bw:1.25px;
   --shadow-c:rgba(24,24,26,.14);
-  --shadow:4px 4px 0 var(--shadow-c);
+  --shadow:-4px 4px 0 var(--shadow-c);
+  --drop:3px; /* how far a button stands off the page, down and to the left */
   /* type */
   --font:Archivo,system-ui,sans-serif;
   --font-n:"Archivo Narrow",Archivo,sans-serif;
   --t-xs:11.5px;--t-s:12.5px;--t-m:13.5px;--t-l:15px;--t-xl:18px;--t-2xl:28px;
   --hit:36px; /* control height; 44px on touch screens */
-  --cut-w:56px; /* the cut slider beside the drawing */
+  --cut-w:262px; /* the lift beside the drawing */
   /* space */
   --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;
   /* layers */

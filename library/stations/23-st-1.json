@@ -1,0 +1,17 @@
+{
+ "complex": "320",
+ "name": "23 St",
+ "src_default": "wp-23-st-1",
+ "stations": {
+  "320": {
+   "routes": [
+    "1"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

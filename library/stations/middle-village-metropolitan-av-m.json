@@ -1,0 +1,17 @@
+{
+ "complex": "108",
+ "name": "Middle Village-Metropolitan Av",
+ "src_default": "wp-middle-village-metropolitan-av-m",
+ "stations": {
+  "108": {
+   "routes": [
+    "M"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2"
+   ]
+  }
+ }
+}

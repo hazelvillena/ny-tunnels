@@ -1,0 +1,18 @@
+{
+ "complex": "149",
+ "name": "163 St-Amsterdam Av",
+ "src_default": "wp-163-st-amsterdam-av-c",
+ "stations": {
+  "149": {
+   "routes": [
+    "C"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4 (2 on each level)",
+    "OpenStreetMap maps both side platforms riders use on one level: two tracks there; the rest run on the other"
+   ]
+  }
+ }
+}

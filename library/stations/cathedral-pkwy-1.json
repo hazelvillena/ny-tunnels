@@ -1,0 +1,18 @@
+{
+ "complex": "308",
+ "name": "Cathedral Pkwy",
+ "src_default": "wp-cathedral-pkwy-1",
+ "stations": {
+  "308": {
+   "routes": [
+    "1"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "in_use": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3 (2 in regular service)"
+   ]
+  }
+ }
+}

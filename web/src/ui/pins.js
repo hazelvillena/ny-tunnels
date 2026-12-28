@@ -1,51 +1,62 @@
-// Landing pins for drawn complexes: an outlined ring on the map that opens a preview card on hover,
-// focus or first tap (hovercard pattern: short open delay, the card stays open while you're on it).
-import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
+// Peeks: on the city map, a round lens over the busiest stations you can see, with a look inside each one. It grows out of
+// the station's dot like a detail on a drawing. More open as you zoom in; pointing at any other drawn dot opens its own.
 import { esc } from '../core/html.js';
+import { bullet } from './facts.js';
 
-const OPEN_MS = 120, CLOSE_MS = 260;
+const SPAN = [2600, 220000]; // ft of view height the peeks show between
+const ANGLES = [-60, -120, -30, -150, 60, 120, 0, 180, 90, -90];
+const hits = (a, b, m = 6) => a[0] < b[2] + m && b[0] < a[2] + m && a[1] < b[3] + m && b[1] < a[3] + m;
 
-export function createPin({ pos, name, short, routes, facts, img, onOpen }) {
-  const pin = document.createElement('button');
-  pin.className = 'pin'; pin.type = 'button';
-  pin.setAttribute('aria-label', `${name}: preview`);
-  pin.innerHTML = `<span class="ring"></span><span class="pin-name">${esc(short)}</span>`;
-  const obj = new CSS2DObject(pin); obj.position.copy(pos); obj.center.set(0.5, 0.5);
+// where each lens can stand clear of the controls, the other lenses and their dots. dots: [{ x, y, was }] best first
+export function arrange(dots, { d, w, h, max, taken = [], tail = 26, cap = 40 }) {
+  const out = [], boxes = [...taken];
+  for (const p of dots) {
+    if (out.length >= max) break;
+    const order = p.was === undefined ? ANGLES : [p.was, ...ANGLES.filter(a => a !== p.was)];
+    for (const a of order) {
+      const r = d / 2 + tail, x = p.x + Math.cos(a * Math.PI / 180) * r, y = p.y + Math.sin(a * Math.PI / 180) * r, box = [x - d / 2, y - d / 2, x + d / 2, y + d / 2 + cap];
+      if (box[0] < 8 || box[1] < 8 || box[2] > w - 8 || box[3] > h - 8 || boxes.some(b => hits(box, b)) || out.some(o => hits(box, [o.x - 5, o.y - 5, o.x + 5, o.y + 5], 0))) continue;
+      out.push({ ...p, a, cx: x, cy: y, box }); boxes.push(box); break;
+    }
+  }
+  return out;
+}
 
-  const card = document.createElement('div');
-  card.className = 'pincard panel'; card.hidden = true; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', name);
-  card.innerHTML = `${img ? `<div class="pc-img"><img src="${img}" alt="Axonometric drawing of ${esc(name)}"></div>` : ""}
-    <div class="pc-body"><div class="pc-name">${esc(name)}</div>
-    <div class="pc-routes">${routes.map(r => `<span class="chip${r.dark ? ' dark' : ''}${r.wide ? ' wide' : ''}" style="background:${r.color}">${esc(r.name)}</span>`).join('')}</div>
-    <dl>${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-    <button class="btn pri pc-go" type="button">Go down <span aria-hidden="true">→</span></button></div>`;
-  document.body.appendChild(card);
-
-  let tOpen = 0, tClose = 0;
-  const place = () => {
-    const r = pin.querySelector('.ring').getBoundingClientRect(), n = pin.querySelector('.pin-name').getBoundingClientRect(), cw = card.offsetWidth, ch = card.offsetHeight;
-    let x = n.right + 12, y = r.top + r.height / 2 - ch / 2;
-    if (x + cw > innerWidth - 12) x = r.left - 14 - cw;
-    card.style.left = `${Math.max(12, x)}px`; card.style.top = `${Math.min(innerHeight - ch - 12, Math.max(64, y))}px`;
-  };
-  const show = () => { clearTimeout(tClose); if (!card.hidden) return; card.hidden = false; place(); requestAnimationFrame(() => card.classList.add('on')); pin.classList.add('on'); };
-  const hide = () => { clearTimeout(tOpen); card.classList.remove('on'); pin.classList.remove('on'); tClose = setTimeout(() => { card.hidden = true; }, 160); };
-  const later = (f, ms) => () => { clearTimeout(tOpen); clearTimeout(tClose); const t = setTimeout(f, ms); if (f === show) tOpen = t; else tClose = t; };
-  const go = () => { hide(); onOpen(); };
-
-  pin.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') later(show, OPEN_MS)(); });
-  pin.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') later(hide, CLOSE_MS)(); });
-  card.addEventListener('pointerenter', () => clearTimeout(tClose));
-  card.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') later(hide, CLOSE_MS)(); });
-  pin.addEventListener('focus', show); pin.addEventListener('blur', e => { if (!card.contains(e.relatedTarget)) later(hide, CLOSE_MS)(); });
-  // mouse: the pin itself goes down; touch: first tap previews, the card's button goes down
-  pin.addEventListener('click', e => { if (e.pointerType === 'mouse' || e.detail === 0 && !card.hidden) go(); else card.hidden ? show() : hide(); });
-  card.querySelector('.pc-go').addEventListener('click', go);
-  addEventListener('keydown', e => { if (e.key === 'Escape' && !card.hidden) hide(); });
-
+export function createPeeks({ places, colorFor, project, onOpen, panels }) {
+  const root = document.createElement('div'); root.id = 'peeks'; root.hidden = true;
+  root.innerHTML = '<svg aria-hidden="true"></svg>'; document.getElementById('labels').after(root);
+  const svg = root.firstChild, open = new Map(), touch = matchMedia('(pointer:coarse)').matches; let last = 0, hot = null;
+  function make(p) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'peek'; b.setAttribute('aria-label', `Go inside ${p.name}`);
+    b.innerHTML = `<span class="lens"><img src="./img/peek/${esc(p.id)}.webp" alt="" draggable="false"></span><span class="cap"><b>${esc(p.name)}</b><span class="bul">${p.routes.slice(0, 7).map(r => bullet(r, colorFor(r))).join('')}</span></span>`;
+    b.addEventListener('click', () => { b.classList.add('going'); setTimeout(() => b.classList.remove('going'), 2500); onOpen(p); }); b.addEventListener('pointerleave', () => { if (hot === p) hot = null; });
+    root.append(b); requestAnimationFrame(() => b.classList.add('on')); return b;
+  }
   return {
-    obj, el: pin, card,
-    set visible(v) { obj.visible = v; if (!v && !card.hidden) { card.hidden = true; card.classList.remove('on'); } },
-    follow() { if (!card.hidden) place(); },
+    // point at a drawn dot and its peek opens, whatever its rank
+    point(id) { const p = id && places.find(q => q.ids.includes(id)); if (p && p !== hot) { hot = p; last = 0; } },
+    shows: id => !root.hidden && !!id && [...open.keys()].some(p => p.id === id),
+    rects: () => (root.hidden ? [] : [...open.values()].map(o => o.box)),
+    step(now, sp, on) {
+      root.hidden = !on || sp < SPAN[0] || sp > SPAN[1]; if (root.hidden) return;
+      const w = innerWidth, h = innerHeight, phone = w <= 700, near = 1 - Math.min(1, Math.max(0, Math.log(sp / 6000) / Math.log(100000 / 6000)));
+      const d = Math.round((phone ? 92 : 118) + near * (phone ? 26 : 50));
+      const at = new Map(places.map(p => [p, project(p)]));
+      if (now - last > 260) { // settle who shows and on which side; in between they ride along with their dots
+        last = now;
+        const seen = places.filter(p => { const [x, y] = at.get(p); return x > 0 && y > 0 && x < w && y < h; }).sort((a, b) => (b === hot) - (a === hot) || open.has(b) - open.has(a) && Math.abs(a.rank - b.rank) < 3 && open.has(b) - open.has(a) || b.rank - a.rank);
+        const set = arrange(seen.map(p => ({ p, x: at.get(p)[0], y: at.get(p)[1], was: open.get(p)?.a })), { d, w, h, max: Math.round((phone ? 3 : 6) + near * 2), taken: panels() });
+        for (const [p, o] of open) if (!set.some(s => s.p === p)) { open.delete(p); o.el.classList.remove('on'); setTimeout(() => o.el.remove(), 200); }
+        for (const s of set) { const o = open.get(s.p) || { el: make(s.p) }; open.set(s.p, Object.assign(o, s)); }
+      }
+      let lines = '';
+      for (const [p, o] of open) {
+        const [x, y] = at.get(p), r = d / 2, L = r + 26, t = o.a * Math.PI / 180, cx = x + Math.cos(t) * L, cy = y + Math.sin(t) * L;
+        o.box = [cx - r, cy - r, cx + r, cy + r + 40]; o.el.style.width = `${d}px`; o.el.style.transform = `translate(${(cx - r).toFixed(1)}px,${(cy - r).toFixed(1)}px)`; o.el.style.setProperty('--d', `${d}px`);
+        const s = Math.acos(r / L), q = k => `${(cx - Math.cos(t + k * s) * r).toFixed(1)} ${(cy - Math.sin(t + k * s) * r).toFixed(1)}`; // the two tangents from the dot
+        lines += `<path d="M${q(1)}L${x.toFixed(1)} ${y.toFixed(1)}L${q(-1)}"/>`;
+      }
+      svg.innerHTML = lines;
+    },
   };
 }

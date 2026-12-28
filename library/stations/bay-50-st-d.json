@@ -1,0 +1,18 @@
+{
+ "complex": "70",
+ "name": "Bay 50 St",
+ "src_default": "wp-bay-50-st-d",
+ "stations": {
+  "70": {
+   "routes": [
+    "D"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "in_use": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3 (2 in regular service)"
+   ]
+  }
+ }
+}

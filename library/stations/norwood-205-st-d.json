@@ -1,0 +1,17 @@
+{
+ "complex": "210",
+ "name": "Norwood-205 St",
+ "src_default": "wp-norwood-205-st-d",
+ "stations": {
+  "210": {
+   "routes": [
+    "D"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2"
+   ]
+  }
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "complex": "259",
+ "name": "Kew Gardens-Union Tpke",
+ "src_default": "wp-kew-gardens-union-tpke-ef",
+ "stations": {
+  "259": {
+   "routes": [
+    "E",
+    "F"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 island platforms; cross-platform interchange; tracks 4"
+   ]
+  }
+ }
+}

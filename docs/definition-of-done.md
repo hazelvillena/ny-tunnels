@@ -5,7 +5,7 @@ A station is clean when every reference view below passes on desktop (1280×860)
 `docs/golden/<complex>/`; `--approve` replaces it. A change that alters a view replaces its image in the same commit, so
 the diff shows what moved.
 
-Status is for Fulton St and the four template drafts, Dec 7, 2026. Template-drafted stations skip the phone and tablet
+Status is for the 25 stations in `docs/golden/`, Dec 27, 2026; every lint runs on all 487 drawings. Template-drafted stations skip the phone and tablet
 captures: the screen layout they check is the same for every station.
 
 ## Every view
@@ -14,6 +14,7 @@ captures: the screen layout they check is the same for every station.
 |---|---|
 | No script errors, no console errors | pass |
 | No two controls or panels overlap, in any drawing or screen size (`web/tools/layout.mjs`) | pass |
+| Zooming in never ends on blank paper (`web/tools/zoom.mjs`) | pass |
 | Every label inside the screen, none stacked on another | fail: section and plan labels can collide |
 | Ink only on real edges: no scraps where the cut slices a part | pass for fittings and stair feet; walls still to check |
 | The level cut slices structure only: rails, gates, signs, bins and people show whole or not at all | pass |
@@ -32,21 +33,21 @@ captures: the screen layout they check is the same for every station.
 | Axon | lands on the whole complex; trains in the boxes and their tunnels | pass |
 | Axon close-ups (one per line) | platform, track, columns, signs and train legible at 5 ft per px | pass |
 | Section | the cut is framed on the complex; a cut along a platform looks toward its trains; every void it cuts is named with its depth; tunnels cut as voids | pass (framing by eye, facing by test) |
-| Plan | one level solid, deeper levels dashed; level picked from the depth strip | pass |
-| Walk | minimap sharp; fog reveals as you go; tap-to-go works on touch | partly: phone tap opens no detail sheet |
+| Plan | one level solid, deeper levels dashed; level picked from the lift | pass |
+| Walk | key plan sharp; fog reveals as you go; tap-to-go works on touch | partly: phone tap opens no detail sheet |
 | Phone, all views | no wrapped header; controls 44 px; section fills the screen height | pass (the depth range fills the height in portrait too) |
 
 ## Content (what makes it worth exploring)
 
 | Rule | Status |
 |---|---|
-| Every platform has its real wall finish, name tablets and signage | partly |
+| Every platform has its real wall finish, floor, name tablets and signage | partly: 341 of 496 floors from a photo or article, the rest estimated |
 | Every space has something to find: art, a record, a story with a source | fail: one artwork, few stories |
-| People move through it | fail: cast not yet approved |
+| People move through it | pass: 30 New Yorkers (`library/people.json`) |
 
 ## Performance
 
 | Rule | Status |
 |---|---|
-| Renders only when something moves | fail |
+| Draws no more than the device can keep up with (ADR 0016) | pass on a desktop; no real phone tested |
 | Leaving a station frees its GPU memory | fail |

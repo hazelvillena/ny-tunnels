@@ -1,0 +1,18 @@
+{
+ "complex": "440",
+ "name": "116 St",
+ "src_default": "wp-116-st-23",
+ "stations": {
+  "440": {
+   "routes": [
+    "2",
+    "3"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

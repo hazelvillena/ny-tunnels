@@ -1,0 +1,17 @@
+{
+ "complex": "371",
+ "name": "Hunts Point Av",
+ "src_default": "wp-hunts-point-av-6",
+ "stations": {
+  "371": {
+   "routes": [
+    "6"
+   ],
+   "platform": "2 island",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 island platforms; cross-platform interchange; tracks 3"
+   ]
+  }
+ }
+}

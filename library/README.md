@@ -14,6 +14,10 @@ Facts, standards and rules of thumb used to map stations. Every entry names its 
 | `circulation.json` | Stairs, handrails, ramps, escalators, elevators, capacities. |
 | `fittings.json` | Benches, bins, fare gates, lighting, signs, amenity types. |
 | `entrances.json` | Entrance types and what the dataset does and doesn't say. |
+| `colors.json` | Each stop's tile band, columns, canopy and windscreen, in its article's words. |
+| `seen.json` | What a photo of each stop shows and its article leaves out: platform floor (material, colour, frame), columns, tile band. Read by eye from one linked Commons photo. |
+| `paints.json` | The shade each colour word is drawn in. |
+| `illustrations.json` | The stations hung as illustrations in the app's Library, and where each picture looks. |
 | `typology.json` | Every element we draw, as named types: dims, era, note, sources, confidence. |
 | `stations/<id>.json` | Station facts, levels, connections, gaps. |
 | `data/*.csv` | Raw open-data rows (entrances, equipment rises, amenity counts). |

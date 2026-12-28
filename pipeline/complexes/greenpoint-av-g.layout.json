@@ -1,0 +1,463 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 283 (side); edit by hand only to art-direct",
+ "template": "side",
+ "id": "greenpoint-av-g",
+ "name": "Greenpoint Av",
+ "blurb": "G · Crosstown line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "G26",
+ "bearing_deg": 352.9,
+ "frame_note": "v runs along the track (bearing 352.9). Origin: GTFS stop G26. Feet.",
+ "streets": [],
+ "lines": {
+  "g": {
+   "name": "G",
+   "routes": [
+    "G"
+   ],
+   "stop": "G26",
+   "street": "Greenpoint Av",
+   "station": "Greenpoint Av",
+   "layout": "2 tracks, side platforms",
+   "color": "#799534",
+   "mrn": "283",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "g-box",
+   "line": "g",
+   "rect": [
+    -28.5,
+    -347.0,
+    24.5,
+    312.0
+   ],
+   "floor": -45.51,
+   "ceil": -27.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -228.5,
+    -547.0,
+    224.5,
+    512.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "g-p0",
+   "name": "G platform 1",
+   "line": "g",
+   "kind": "platform",
+   "rect": [
+    -28.5,
+    -347.0,
+    -15.5,
+    312.0
+   ],
+   "z": -40.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "g-p1",
+   "name": "G platform 2",
+   "line": "g",
+   "kind": "platform",
+   "rect": [
+    10.5,
+    -347.0,
+    24.5,
+    311.5
+   ],
+   "z": -40.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "g-mzs",
+   "name": "South mezzanine",
+   "line": "g",
+   "kind": "mezzanine",
+   "rect": [
+    -28.5,
+    -347.0,
+    24.5,
+    -311.0
+   ],
+   "z": -27.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -329.0,
+     "from": -27.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 8 turnstiles at this station; drawn 4 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       4
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "g-mzs-st0",
+   "name": "Stair down to G platform 1",
+   "line": "g",
+   "kind": "stair",
+   "rect": [
+    -25.0,
+    -311.0,
+    -19.0,
+    -285.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -27.0,
+    "z1": -40.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "g-mzs-st1",
+   "name": "Stair down to G platform 2",
+   "line": "g",
+   "kind": "stair",
+   "rect": [
+    14.5,
+    -311.0,
+    20.5,
+    -285.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -27.0,
+    "z1": -40.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "g",
+   "kind": "escalator",
+   "rect": [
+    -81.5,
+    -347.0,
+    -28.5,
+    -341.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -27.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "g",
+   "kind": "escalator",
+   "rect": [
+    24.5,
+    -347.0,
+    77.5,
+    -341.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -27.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "g",
+   "kind": "escalator",
+   "rect": [
+    -81.5,
+    -340.0,
+    -28.5,
+    -334.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -27.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "g-mzn",
+   "name": "North mezzanine",
+   "line": "g",
+   "kind": "mezzanine",
+   "rect": [
+    -28.5,
+    276.0,
+    24.5,
+    312.0
+   ],
+   "z": -27.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 294.0,
+     "from": -27.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 8 turnstiles at this station; drawn 4 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       4
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "g-mzn-st0",
+   "name": "Stair down to G platform 1",
+   "line": "g",
+   "kind": "stair",
+   "rect": [
+    -25.0,
+    250.0,
+    -19.0,
+    276.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -40.0,
+    "z1": -27.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "g-mzn-st1",
+   "name": "Stair down to G platform 2",
+   "line": "g",
+   "kind": "stair",
+   "rect": [
+    14.5,
+    250.0,
+    20.5,
+    276.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -40.0,
+    "z1": -27.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e4",
+   "name": "Street stair 5",
+   "line": "g",
+   "kind": "escalator",
+   "rect": [
+    24.5,
+    306.0,
+    77.5,
+    312.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -27.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 4
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "g",
+   "kind": "escalator",
+   "rect": [
+    -81.5,
+    306.0,
+    -28.5,
+    312.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -27.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  }
+ ],
+ "tracks": [
+  {
+   "id": "g-t0",
+   "line": "g",
+   "axis": "v",
+   "at": -9.0,
+   "range": [
+    -347.0,
+    312.0
+   ],
+   "rail": -43.76,
+   "dir": 1
+  },
+  {
+   "id": "g-t1",
+   "line": "g",
+   "axis": "v",
+   "at": 4.0,
+   "range": [
+    -347.0,
+    311.5
+   ],
+   "rail": -43.76,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.7301032,
+    -73.9543537
+   ],
+   [
+    "Stair",
+    40.730148,
+    -73.954071
+   ],
+   [
+    "Stair",
+    40.7302871,
+    -73.9544914
+   ],
+   [
+    "Stair",
+    40.732247,
+    -73.954772
+   ],
+   [
+    "Stair",
+    40.732273,
+    -73.954444
+   ]
+  ]
+ },
+ "view": {
+  "short": "Greenpoint Av"
+ }
+}

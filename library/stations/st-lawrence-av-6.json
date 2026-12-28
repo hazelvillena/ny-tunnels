@@ -1,0 +1,17 @@
+{
+ "complex": "367",
+ "name": "St Lawrence Av",
+ "src_default": "wp-st-lawrence-av-6",
+ "stations": {
+  "367": {
+   "routes": [
+    "6"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3"
+   ]
+  }
+ }
+}

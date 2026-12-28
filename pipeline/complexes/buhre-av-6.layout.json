@@ -1,0 +1,343 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 361 (side, elevated); edit by hand only to art-direct",
+ "template": "side, elevated",
+ "id": "buhre-av-6",
+ "name": "Buhre Av",
+ "blurb": "6 · Pelham line, elevated. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "602",
+ "bearing_deg": 43.9,
+ "frame_note": "v runs along the track (bearing 43.9). Origin: GTFS stop 602. Feet.",
+ "streets": [],
+ "lines": {
+  "6": {
+   "name": "6",
+   "routes": [
+    "6"
+   ],
+   "stop": "602",
+   "street": "Buhre Av",
+   "station": "Buhre Av",
+   "layout": "3 tracks, side platforms, elevated",
+   "color": "#009952",
+   "mrn": "361",
+   "structure": "elevated"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "6-box",
+   "line": "6",
+   "rect": [
+    -36.5,
+    -261.0,
+    30.5,
+    272.0
+   ],
+   "floor": 24.6,
+   "ceil": 41.0,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -236.5,
+    -461.0,
+    230.5,
+    472.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "6-p0",
+   "name": "6 platform 1",
+   "line": "6",
+   "kind": "platform",
+   "rect": [
+    -36.5,
+    -252.0,
+    -19.0,
+    272.0
+   ],
+   "z": 30.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "6-p1",
+   "name": "6 platform 2",
+   "line": "6",
+   "kind": "platform",
+   "rect": [
+    19.0,
+    -261.0,
+    30.5,
+    264.0
+   ],
+   "z": 30.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "6-mz",
+   "name": "Mezzanine",
+   "line": "6",
+   "kind": "mezzanine",
+   "rect": [
+    -36.5,
+    48.0,
+    30.5,
+    84.0
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 66.0,
+     "from": -35.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 4 turnstiles at this station; drawn 4 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       4
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "6-mz-st0",
+   "name": "Stair up to 6 platform 1",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    -31.0,
+    17.0,
+    -25.0,
+    48.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "6-mz-st1",
+   "name": "Stair up to 6 platform 2",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    22.0,
+    17.0,
+    28.0,
+    48.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    -64.5,
+    66.0,
+    -36.5,
+    72.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    30.5,
+    66.0,
+    58.5,
+    72.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    -64.5,
+    78.0,
+    -36.5,
+    84.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  }
+ ],
+ "tracks": [
+  {
+   "id": "6-t0",
+   "line": "6",
+   "axis": "v",
+   "at": -13.0,
+   "range": [
+    -252.0,
+    272.0
+   ],
+   "rail": 26.35,
+   "dir": 1
+  },
+  {
+   "id": "6-t1",
+   "line": "6",
+   "axis": "v",
+   "at": 0.0,
+   "range": [
+    -252.0,
+    272.0
+   ],
+   "rail": 26.35,
+   "dir": 0,
+   "express": [],
+   "through": true
+  },
+  {
+   "id": "6-t2",
+   "line": "6",
+   "axis": "v",
+   "at": 13.0,
+   "range": [
+    -261.0,
+    264.0
+   ],
+   "rail": 26.35,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.8468193,
+    -73.832403
+   ],
+   [
+    "Stair",
+    40.846891,
+    -73.832639
+   ],
+   [
+    "Stair",
+    40.847185,
+    -73.832264
+   ]
+  ]
+ },
+ "view": {
+  "short": "Buhre Av"
+ }
+}

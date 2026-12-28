@@ -1,0 +1,17 @@
+{
+ "complex": "523",
+ "name": "Arthur Kill",
+ "src_default": "wp-arthur-kill-sir",
+ "stations": {
+  "523": {
+   "routes": [
+    "SIR"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

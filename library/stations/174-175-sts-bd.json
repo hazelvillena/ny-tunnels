@@ -1,0 +1,18 @@
+{
+ "complex": "216",
+ "name": "174-175 Sts",
+ "src_default": "wp-174-175-sts-bd",
+ "stations": {
+  "216": {
+   "routes": [
+    "B",
+    "D"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3"
+   ]
+  }
+ }
+}

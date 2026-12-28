@@ -1,0 +1,19 @@
+{
+ "complex": "236",
+ "name": "Bergen St",
+ "src_default": "wp-bergen-st-fg",
+ "stations": {
+  "236": {
+   "routes": [
+    "F",
+    "G"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 4 side platforms (2 on each level; 2 on upper level in regular service); tracks 4",
+    "OpenStreetMap maps both side platforms riders use on one level: two tracks there; the rest run on the other"
+   ]
+  }
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "complex": "101",
+ "name": "Marcy Av",
+ "src_default": "wp-marcy-av-mjz",
+ "stations": {
+  "101": {
+   "routes": [
+    "M",
+    "J",
+    "Z"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "in_use": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3 (2 in passenger service)"
+   ]
+  }
+ }
+}

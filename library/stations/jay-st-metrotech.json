@@ -1,0 +1,29 @@
+{
+ "complex": "636",
+ "name": "Jay St-MetroTech",
+ "src_default": "wp-jay-st-metrotech",
+ "stations": {
+  "174": {
+   "routes": [
+    "A",
+    "C",
+    "F"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "The middle of three levels, under a mezzanine"
+   ]
+  },
+  "25": {
+   "routes": [
+    "R"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "The deepest of three levels"
+   ]
+  }
+ }
+}

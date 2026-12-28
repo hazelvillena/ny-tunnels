@@ -1,0 +1,19 @@
+{
+ "complex": "501",
+ "name": "St George",
+ "src_default": "wp-st-george-sir",
+ "stations": {
+  "501": {
+   "routes": [
+    "SIR"
+   ],
+   "platform": "6 island",
+   "tracks": 12,
+   "in_use": 10,
+   "facts": [
+    "Infobox: 6 island platforms (5 in regular service); tracks 12 (10 in regular service)",
+    "All six are drawn: which one is out of service is not said"
+   ]
+  }
+ }
+}

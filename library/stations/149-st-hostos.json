@@ -1,0 +1,28 @@
+{
+ "complex": "603",
+ "name": "149 St-Hostos",
+ "src_default": "wp-149-st-hostos",
+ "stations": {
+  "390": {
+   "routes": [
+    "4"
+   ],
+   "platform": "2 island",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 island platforms; cross-platform interchange; tracks 3"
+   ]
+  },
+  "435": {
+   "routes": [
+    "2",
+    "5"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

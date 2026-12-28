@@ -1,0 +1,29 @@
+{
+ "complex": "618",
+ "name": "14 St/8 Av",
+ "src_default": "wp-14-st-8-av",
+ "stations": {
+  "166": {
+   "routes": [
+    "A",
+    "C",
+    "E"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "Express station"
+   ]
+  },
+  "115": {
+   "routes": [
+    "L"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "The western end of the L"
+   ]
+  }
+ }
+}

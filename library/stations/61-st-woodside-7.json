@@ -1,0 +1,17 @@
+{
+ "complex": "456",
+ "name": "61 St-Woodside",
+ "src_default": "wp-61-st-woodside-7",
+ "stations": {
+  "456": {
+   "routes": [
+    "7"
+   ],
+   "platform": "2 island",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 island platforms; cross-platform interchange; tracks 3"
+   ]
+  }
+ }
+}

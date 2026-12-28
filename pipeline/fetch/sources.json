@@ -11,7 +11,7 @@
    "kind": "zip", "url": "http://data.trilliumtransit.com/gtfs/path-nj-us/path-nj-us.zip", "out": "gtfs_path", "every_days": 30, "required": false,
    "used_for": "PATH routes and stops (Fulton/WTC hub, Phase 1 DATA-05)"},
   {"id": "mta-stations", "title": "MTA Subway Stations", "publisher": "MTA / data.ny.gov", "license": "NYS open data", "dataset": "39hk-dx4f",
-   "kind": "socrata_csv", "url": "https://data.ny.gov/api/views/39hk-dx4f/rows.csv?accessType=DOWNLOAD", "out": "mta_stations.csv", "every_days": 7, "required": true,
+   "kind": "socrata_csv", "url": "https://data.ny.gov/resource/39hk-dx4f.csv?$limit=5000", "out": "mta_stations.csv", "every_days": 7, "required": true,
    "used_for": "stop list, structure, division, routes, ADA (system.json and open/)"},
   {"id": "mta-complexes", "title": "MTA Subway Stations and Complexes", "publisher": "MTA / data.ny.gov", "license": "NYS open data", "dataset": "5f5g-n3cz",
    "kind": "socrata", "url": "https://data.ny.gov/resource/5f5g-n3cz.json", "out": "mta_complexes.json", "every_days": 7, "required": true,

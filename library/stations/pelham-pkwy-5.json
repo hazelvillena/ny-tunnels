@@ -1,0 +1,18 @@
+{
+ "complex": "445",
+ "name": "Pelham Pkwy",
+ "src_default": "wp-pelham-pkwy-5",
+ "stations": {
+  "445": {
+   "routes": [
+    "5"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "in_use": 2,
+   "facts": [
+    "Infobox: 2 island platforms; tracks 4 (2 in regular service)"
+   ]
+  }
+ }
+}

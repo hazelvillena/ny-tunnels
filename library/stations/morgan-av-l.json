@@ -1,0 +1,17 @@
+{
+ "complex": "125",
+ "name": "Morgan Av",
+ "src_default": "wp-morgan-av-l",
+ "stations": {
+  "125": {
+   "routes": [
+    "L"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

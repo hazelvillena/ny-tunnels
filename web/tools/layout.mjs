@@ -1,23 +1,24 @@
 // Screen layout check: in every sheet, drawing and viewport, no two controls or panels overlap and none leaves the screen.
-// Usage: npm run build && npx vite preview --port 4173 &  node tools/layout.mjs [--complex fulton] [--only phone,slim] [--shots dir]
-// Exits 1 and lists each collision. Each state runs with the provenance layer off and on (its legend is the tallest panel).
+// Usage: npm run build && npx vite preview --port 4173 &  node tools/layout.mjs [--complex fulton] [--only phone,slim] [--states map,plan] [--shots dir]
+// On a phone every control is also at least 40 px tall. Exits 1 and lists each collision. Each state runs with the provenance layer off and on (its legend is the tallest panel).
 import { createRequire } from 'module';
 import fs from 'fs';
 const { chromium } = createRequire(import.meta.url)('playwright'); // the preinstalled one; not a project dependency
 
 const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
-const BASE = process.env.URL || 'http://localhost:4173/?debug', SHOTS = arg('--shots'), ONLY = arg('--only')?.split(',');
+const BASE = process.env.URL || 'http://localhost:4173/?debug', SHOTS = arg('--shots'), ONLY = arg('--only')?.split(','), SOME = arg('--states')?.split(',');
 const VIEWPORTS = {
   desk: { width: 1280, height: 860 }, laptop: { width: 1024, height: 700 },
   narrow: { width: 800, height: 760 }, slim: { width: 740, height: 700 }, // a browser window beside another
   tablet: { width: 820, height: 1180 }, phone: { width: 390, height: 844, isMobile: true, hasTouch: true },
 };
 // every fixed control or panel; a panel's own children are checked when they float on their own
-export const BOXES = ['#top', '#tools > *', '#views', '#secbar', '#hud > #where', '#hud > #live', '#maps', '#title', '#compass',
-  '#navc', '#cut', '#detail', '#card', '#hint', '#profile', '#lost'];
+export const BOXES = ['#top > *', '#tools > *', '#views', '#secbar', '#hud > *', '#place', '#intro', '#compass',
+  '#navc', '#cut', '#detail', '#card', '.peek.on', '#hint', '#profile', '#lost'];
 
 const view = v => `(() => { document.querySelector('[data-view=${v}]').click(); })()`;
 const mode = m => `document.querySelector('[data-mode=${m}]').click()`;
+const press = id => `document.getElementById('${id}').click()`;
 // a click on the drawing near its centre: opens the part's card where the pointer is
 const PICK = `(() => { const fx = __nyt.fx, r = fx.nav.rooms.find(r => r.kind === 'platform'), v = fx.overview.target.clone();
   v.set((r.rect[0] + r.rect[2]) / 2, r.z + 0.5, -(r.rect[1] + r.rect[3]) / 2); fx.root.localToWorld(v); v.project(__nyt.camera);
@@ -28,16 +29,24 @@ const STATES = [
   ['axon', null],
   ['axon-pick', 'pick'],
   ['cut', '__nyt.fx.setCut(-30)'],
+  ['levels', `document.querySelector('#cut .now').click()`],
   ['section', view('section')],
   ['plan', view('plan')],
   ['walk', view('walk')],
   ['walk-pick', [view('walk'), 'pick']],
+  ['menu', press('more')],
+  ['place', press('where')],
+  ['city-place', press('where-city'), '#map'],
 ];
 
 // rects of every visible box, from the page
 const measure = sels => [...document.querySelectorAll(sels.join(','))].filter(el => el.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
   .map(el => { const r = el.getBoundingClientRect(); return { id: '#' + (el.id || el.className), r: [r.left, r.top, r.right, r.bottom] }; })
   .filter(b => b.r[2] - b.r[0] > 1 && b.r[3] - b.r[1] > 1);
+
+// controls too small for a finger (signs and names inside the drawing are not controls)
+const small = sels => [...document.querySelectorAll(sels.join(','))].flatMap(el => [...el.querySelectorAll('button'), ...(el.matches('button') ? [el] : [])])
+  .filter(b => b.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && b.offsetHeight && b.offsetHeight < 40).map(b => `${b.id || b.textContent.trim().slice(0, 20) || b.className} is ${b.offsetHeight} px tall`);
 
 // every box inside the screen, and no two boxes sharing a pixel
 export function collisions(boxes, W, H) {
@@ -56,7 +65,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const bad = [];
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
-  for (const [vpName, vp] of Object.entries(VIEWPORTS).filter(([n]) => !ONLY || ONLY.includes(n))) for (const cx of CX) for (const [name, js, hash = `#${cx}`] of STATES) {
+  for (const [vpName, vp] of Object.entries(VIEWPORTS).filter(([n]) => !ONLY || ONLY.includes(n))) for (const cx of CX) for (const [name, js, hash = `#${cx}`] of STATES.filter(([n]) => !SOME || SOME.includes(n))) {
     const { isMobile, hasTouch, ...size } = vp;
     const p = await b.newPage({ viewport: size, isMobile, hasTouch });
     p.on('pageerror', e => bad.push(`${vpName} ${name}: script error ${e.message}`));
@@ -74,7 +83,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       if (truth) { await p.evaluate(() => document.getElementById('t-truth').click()); await p.waitForTimeout(600); }
       await p.evaluate(() => document.fonts.ready);
       const boxes = await p.evaluate(measure, BOXES);
-      const found = collisions(boxes, size.width, size.height);
+      const found = [...collisions(boxes, size.width, size.height), ...(vpName === 'phone' ? await p.evaluate(small, BOXES) : [])];
       const tag = `${vpName.padEnd(6)} ${cx} ${name}${truth ? ' +layer' : ''}`;
       for (const f of found) bad.push(`${tag}: ${f}`);
       console.log(`${tag.padEnd(40)} ${found.length ? found.length + ' problem(s)' : 'ok'}`);

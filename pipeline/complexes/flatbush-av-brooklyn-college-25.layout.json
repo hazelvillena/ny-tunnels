@@ -1,0 +1,522 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 359 (side); edit by hand only to art-direct",
+ "template": "side",
+ "id": "flatbush-av-brooklyn-college-25",
+ "name": "Flatbush Av-Brooklyn College",
+ "blurb": "2 5 · Nostrand line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "247",
+ "bearing_deg": 355.3,
+ "frame_note": "v runs along the track (bearing 355.3). Origin: GTFS stop 247. Feet.",
+ "streets": [],
+ "lines": {
+  "25": {
+   "name": "2 5",
+   "routes": [
+    "2",
+    "5"
+   ],
+   "stop": "247",
+   "street": "Flatbush Av-Brooklyn College",
+   "station": "Flatbush Av-Brooklyn College",
+   "layout": "2 tracks, side platforms",
+   "color": "#D82233",
+   "mrn": "359",
+   "structure": "subway",
+   "tunnel": [
+    0,
+    300
+   ]
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "25-box",
+   "line": "25",
+   "rect": [
+    -29.5,
+    -236.0,
+    17.0,
+    276.0
+   ],
+   "floor": -56.7,
+   "ceil": -38.8,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -229.5,
+    -436.0,
+    217.0,
+    476.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "25-p0",
+   "name": "2 5 platform 1",
+   "line": "25",
+   "kind": "platform",
+   "rect": [
+    -29.5,
+    -235.5,
+    -18.5,
+    276.0
+   ],
+   "z": -51.3,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "25-p1",
+   "name": "2 5 platform 2",
+   "line": "25",
+   "kind": "platform",
+   "rect": [
+    6.0,
+    -236.0,
+    17.0,
+    275.5
+   ],
+   "z": -51.3,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "25-mzs",
+   "name": "South mezzanine",
+   "line": "25",
+   "kind": "mezzanine",
+   "rect": [
+    -29.5,
+    -236.0,
+    17.0,
+    -200.0
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -218.0,
+     "from": -28.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 17 turnstiles at this station; drawn 9 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       9
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "25-mzs-st0",
+   "name": "Escalators down to 2 5 platform 1",
+   "line": "25",
+   "kind": "escalator",
+   "rect": [
+    -27.0,
+    -200.0,
+    -21.0,
+    -136.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -18.0,
+    "z1": -51.3
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "25-mzs-st1",
+   "name": "Escalators down to 2 5 platform 2",
+   "line": "25",
+   "kind": "escalator",
+   "rect": [
+    8.5,
+    -200.0,
+    14.5,
+    -136.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -18.0,
+    "z1": -51.3
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    -68.5,
+    -236.0,
+    -29.5,
+    -230.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "25-mzn",
+   "name": "North mezzanine",
+   "line": "25",
+   "kind": "mezzanine",
+   "rect": [
+    -29.5,
+    -25.0,
+    17.0,
+    11.0
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -7.0,
+     "from": -28.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 17 turnstiles at this station; drawn 8 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       8
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "25-mzn-st0",
+   "name": "Escalators down to 2 5 platform 1",
+   "line": "25",
+   "kind": "escalator",
+   "rect": [
+    -27.0,
+    11.0,
+    -21.0,
+    75.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -18.0,
+    "z1": -51.3
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "25-mzn-st1",
+   "name": "Escalators down to 2 5 platform 2",
+   "line": "25",
+   "kind": "escalator",
+   "rect": [
+    8.5,
+    11.0,
+    14.5,
+    75.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -18.0,
+    "z1": -51.3
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    17.0,
+    -25.0,
+    56.0,
+    -19.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    17.0,
+    -18.0,
+    56.0,
+    -12.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    -68.5,
+    -25.0,
+    -29.5,
+    -19.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "e4",
+   "name": "Street stair 5",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    -68.5,
+    -13.0,
+    -29.5,
+    -7.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 4
+  },
+  {
+   "id": "e5",
+   "name": "Street stair 6",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    -68.5,
+    5.0,
+    -29.5,
+    11.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 5
+  },
+  {
+   "id": "e6",
+   "name": "Street stair 7",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    -68.5,
+    -2.0,
+    -29.5,
+    4.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 6
+  }
+ ],
+ "tracks": [
+  {
+   "id": "25-t0",
+   "line": "25",
+   "axis": "v",
+   "at": -12.5,
+   "range": [
+    -235.5,
+    276.0
+   ],
+   "rail": -54.95,
+   "dir": 1
+  },
+  {
+   "id": "25-t1",
+   "line": "25",
+   "axis": "v",
+   "at": 0.0,
+   "range": [
+    -236.0,
+    275.5
+   ],
+   "rail": -54.95,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.6318572,
+    -73.9476667
+   ],
+   [
+    "Stair",
+    40.6323382,
+    -73.9474844
+   ],
+   [
+    "Stair",
+    40.632359,
+    -73.947389
+   ],
+   [
+    "Stair",
+    40.6327597,
+    -73.9473784
+   ],
+   [
+    "Stair",
+    40.632869,
+    -73.9475376
+   ],
+   [
+    "Stair",
+    40.6332807,
+    -73.9479297
+   ],
+   [
+    "Stair",
+    40.6333082,
+    -73.9478373
+   ]
+  ]
+ },
+ "view": {
+  "short": "Flatbush Av-Brooklyn College"
+ }
+}

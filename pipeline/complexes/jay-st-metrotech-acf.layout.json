@@ -1,0 +1,710 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 636 (express); edit by hand only to art-direct",
+ "template": "express",
+ "id": "jay-st-metrotech-acf",
+ "name": "Jay St-MetroTech",
+ "blurb": "A C F · 8th Av - Fulton St line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "A41",
+ "bearing_deg": 2.2,
+ "hub": {
+  "id": "jay-st-metrotech",
+  "name": "Jay St-MetroTech"
+ },
+ "frame_note": "v runs along the track (bearing 2.2). Origin: GTFS stop A41. Feet.",
+ "streets": [],
+ "lines": {
+  "acf": {
+   "name": "A C F",
+   "routes": [
+    "A",
+    "C",
+    "F"
+   ],
+   "stop": "A41",
+   "street": "Jay St-MetroTech",
+   "station": "Jay St-MetroTech",
+   "layout": "4 tracks, two island platforms",
+   "color": "#0062CF",
+   "mrn": "174",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "acf-box",
+   "line": "acf",
+   "rect": [
+    -30.0,
+    -239.5,
+    56.5,
+    361.5
+   ],
+   "floor": -45.51,
+   "ceil": -27.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -230.0,
+    -439.5,
+    256.5,
+    561.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "acf-p0",
+   "name": "A C F platform 1",
+   "line": "acf",
+   "kind": "platform",
+   "rect": [
+    -17.0,
+    -238.0,
+    0.0,
+    361.5
+   ],
+   "z": -40.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "acf-p1",
+   "name": "A C F platform 2",
+   "line": "acf",
+   "kind": "platform",
+   "rect": [
+    26.5,
+    -239.5,
+    43.5,
+    361.0
+   ],
+   "z": -40.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "acf-mz1",
+   "name": "Entrance 1 mezzanine",
+   "line": "acf",
+   "kind": "mezzanine",
+   "rect": [
+    -30.0,
+    -239.5,
+    56.5,
+    -203.5
+   ],
+   "z": -27.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -221.5,
+     "from": -29.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 18 turnstiles at this station; drawn 6 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       6
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "acf-mz1-st0",
+   "name": "Stair down to A C F platform 1",
+   "line": "acf",
+   "kind": "stair",
+   "rect": [
+    -11.5,
+    -203.5,
+    -5.5,
+    -177.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -27.0,
+    "z1": -40.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "acf-mz1-st1",
+   "name": "Stair down to A C F platform 2",
+   "line": "acf",
+   "kind": "stair",
+   "rect": [
+    32.0,
+    -203.5,
+    38.0,
+    -177.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -27.0,
+    "z1": -40.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "acf",
+   "kind": "escalator",
+   "rect": [
+    45.5,
+    -292.5,
+    51.5,
+    -239.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 0,
+    "z1": -27.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "acf",
+   "kind": "escalator",
+   "rect": [
+    -27.0,
+    -292.5,
+    -21.0,
+    -239.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 0,
+    "z1": -27.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "acf-mz2",
+   "name": "Entrance 2 mezzanine",
+   "line": "acf",
+   "kind": "mezzanine",
+   "rect": [
+    -30.0,
+    13.5,
+    56.5,
+    49.5
+   ],
+   "z": -27.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 31.5,
+     "from": -29.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 18 turnstiles at this station; drawn 6 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       6
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "acf-mz2-st0",
+   "name": "Stair down to A C F platform 1",
+   "line": "acf",
+   "kind": "stair",
+   "rect": [
+    -11.5,
+    49.5,
+    -5.5,
+    75.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -27.0,
+    "z1": -40.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "acf-mz2-st1",
+   "name": "Stair down to A C F platform 2",
+   "line": "acf",
+   "kind": "stair",
+   "rect": [
+    32.0,
+    49.5,
+    38.0,
+    75.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -27.0,
+    "z1": -40.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "acf",
+   "kind": "escalator",
+   "rect": [
+    56.5,
+    13.5,
+    109.5,
+    19.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -27.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "acf",
+   "kind": "escalator",
+   "rect": [
+    -83.0,
+    13.5,
+    -30.0,
+    19.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -27.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "e5",
+   "name": "Street stair 6",
+   "line": "acf",
+   "kind": "escalator",
+   "rect": [
+    -83.0,
+    25.5,
+    -30.0,
+    31.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -27.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 5
+  },
+  {
+   "id": "e4",
+   "name": "Street stair 5",
+   "line": "acf",
+   "kind": "escalator",
+   "rect": [
+    56.5,
+    25.5,
+    109.5,
+    31.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -27.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 4
+  },
+  {
+   "id": "acf-mz3",
+   "name": "Entrance 3 mezzanine",
+   "line": "acf",
+   "kind": "mezzanine",
+   "rect": [
+    -30.0,
+    325.5,
+    56.5,
+    361.5
+   ],
+   "z": -27.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 343.5,
+     "from": -29.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 18 turnstiles at this station; drawn 6 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       6
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "acf-mz3-st0",
+   "name": "Stair down to A C F platform 1",
+   "line": "acf",
+   "kind": "stair",
+   "rect": [
+    -11.5,
+    299.5,
+    -5.5,
+    325.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -40.0,
+    "z1": -27.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "acf-mz3-st1",
+   "name": "Stair down to A C F platform 2",
+   "line": "acf",
+   "kind": "stair",
+   "rect": [
+    32.0,
+    299.5,
+    38.0,
+    325.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -40.0,
+    "z1": -27.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e7",
+   "name": "Street stair 8",
+   "line": "acf",
+   "kind": "escalator",
+   "rect": [
+    -83.0,
+    343.5,
+    -30.0,
+    349.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -27.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 7
+  },
+  {
+   "id": "e8",
+   "name": "Street stair 9",
+   "line": "acf",
+   "kind": "escalator",
+   "rect": [
+    -83.0,
+    350.5,
+    -30.0,
+    356.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -27.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 8
+  },
+  {
+   "id": "e9",
+   "name": "Street stair 10",
+   "line": "acf",
+   "kind": "escalator",
+   "rect": [
+    56.5,
+    355.5,
+    109.5,
+    361.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -27.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 9
+  },
+  {
+   "id": "acf-to-r",
+   "name": "Transfer to the R",
+   "line": "acf",
+   "kind": "passage",
+   "rect": [
+    56.5,
+    35.5,
+    64.5,
+    45.5
+   ],
+   "z": -27.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "transfer": "jay-st-metrotech-r"
+  }
+ ],
+ "tracks": [
+  {
+   "id": "acf-t0",
+   "line": "acf",
+   "axis": "v",
+   "at": -23.5,
+   "range": [
+    -238.0,
+    361.5
+   ],
+   "rail": -43.76,
+   "dir": -1
+  },
+  {
+   "id": "acf-t1",
+   "line": "acf",
+   "axis": "v",
+   "at": 6.5,
+   "range": [
+    -238.0,
+    361.5
+   ],
+   "rail": -43.76,
+   "dir": -1
+  },
+  {
+   "id": "acf-t2",
+   "line": "acf",
+   "axis": "v",
+   "at": 20.0,
+   "range": [
+    -239.5,
+    361.0
+   ],
+   "rail": -43.76,
+   "dir": 1
+  },
+  {
+   "id": "acf-t3",
+   "line": "acf",
+   "axis": "v",
+   "at": 50.0,
+   "range": [
+    -239.5,
+    361.0
+   ],
+   "rail": -43.76,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.6916147,
+    -73.9872021
+   ],
+   [
+    "Stair",
+    40.6917,
+    -73.987461
+   ],
+   [
+    "Stair",
+    40.692329,
+    -73.987167
+   ],
+   [
+    "Easement - Street",
+    40.6923538,
+    -73.9874579
+   ],
+   [
+    "Stair",
+    40.6924622,
+    -73.9871584
+   ],
+   [
+    "Easement - Street",
+    40.6924743,
+    -73.9875859
+   ],
+   [
+    "Easement - Street",
+    40.6925106,
+    -73.9874814
+   ],
+   [
+    "Easement - Street",
+    40.6931779,
+    -73.9874487
+   ],
+   [
+    "Easement - Street",
+    40.6932155,
+    -73.9874899
+   ],
+   [
+    "Easement - Street",
+    40.693582,
+    -73.9870075
+   ]
+  ]
+ },
+ "view": {
+  "short": "Jay St-MetroTech A C F"
+ },
+ "lint": [
+  "entrance 7: no room left for its stair at the entrance 2 mezzanine; not drawn"
+ ]
+}

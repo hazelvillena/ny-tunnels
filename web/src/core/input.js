@@ -1,6 +1,6 @@
 // Keyboard + pointer → intents. Screen-relative movement: W is "up the screen". No three.js.
 const MOVE = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
-export const ACTIONS = { KeyE: 'interact', Space: 'interact', KeyQ: 'rotL', KeyR: 'rotR', KeyM: 'map', KeyT: 'truth', KeyL: 'labels', KeyY: 'yell', KeyX: 'toss', KeyC: 'check', Escape: 'back', Slash: 'help', Equal: 'zoomIn', Minus: 'zoomOut', KeyF: 'reset', Digit1: 'v1', Digit2: 'v2', Digit3: 'v3', Digit4: 'v4' };
+export const ACTIONS = { PageUp: 'levelUp', PageDown: 'levelDown', BracketLeft: 'cutBack', BracketRight: 'cutOn', Slash: 'find', KeyE: 'interact', Space: 'interact', KeyQ: 'rotL', KeyR: 'rotR', KeyM: 'map', KeyT: 'truth', KeyL: 'labels', KeyY: 'yell', KeyX: 'toss', KeyC: 'check', Escape: 'back', Equal: 'zoomIn', Minus: 'zoomOut', KeyF: 'reset', Digit1: 'v1', Digit2: 'v2', Digit3: 'v3', Digit4: 'v4' };
 
 export function createInput(target = window) {
   const down = new Set();
@@ -10,8 +10,8 @@ export function createInput(target = window) {
     if (typing(e) || e.metaKey || e.ctrlKey) return;
     if (MOVE[e.code]) { down.add(e.code); e.preventDefault(); return; }
     if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') { down.add('Shift'); return; }
-    const a = ACTIONS[e.code] || (e.key === '?' ? 'help' : null);
-    if (a && !e.repeat) { (handlers.get(a) || []).forEach(fn => fn(e)); if (e.code === 'Space') e.preventDefault(); }
+    const a = e.key === '?' ? 'help' : ACTIONS[e.code];
+    if (a && (!e.repeat || /^cut/.test(a))) { (handlers.get(a) || []).forEach(fn => fn(e)); if (/^(Space|Slash|Page)/.test(e.code)) e.preventDefault(); }
   });
   target.addEventListener('keyup', e => { down.delete(e.code); if (e.key === 'Shift') down.delete('Shift'); });
   target.addEventListener('blur', () => down.clear());

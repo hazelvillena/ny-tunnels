@@ -1,0 +1,18 @@
+{
+ "complex": "240",
+ "name": "7 Av",
+ "src_default": "wp-7-av-fg",
+ "stations": {
+  "240": {
+   "routes": [
+    "F",
+    "G"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 island platforms; cross-platform interchange; tracks 4"
+   ]
+  }
+ }
+}

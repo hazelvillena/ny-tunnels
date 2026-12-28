@@ -1,0 +1,17 @@
+{
+ "complex": "373",
+ "name": "E 149 St",
+ "src_default": "wp-e-149-st-6",
+ "stations": {
+  "373": {
+   "routes": [
+    "6"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3"
+   ]
+  }
+ }
+}

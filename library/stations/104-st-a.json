@@ -1,0 +1,18 @@
+{
+ "complex": "193",
+ "name": "104 St",
+ "src_default": "wp-104-st-a",
+ "stations": {
+  "193": {
+   "routes": [
+    "A"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "in_use": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3 (2 in regular service)"
+   ]
+  }
+ }
+}

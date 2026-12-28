@@ -1,0 +1,18 @@
+{
+ "complex": "79",
+ "name": "86 St",
+ "src_default": "wp-86-st-n",
+ "stations": {
+  "79": {
+   "routes": [
+    "N"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "in_use": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4 (2 in regular service)"
+   ]
+  }
+ }
+}

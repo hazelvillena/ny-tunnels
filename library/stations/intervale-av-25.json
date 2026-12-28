@@ -1,0 +1,18 @@
+{
+ "complex": "431",
+ "name": "Intervale Av",
+ "src_default": "wp-intervale-av-25",
+ "stations": {
+  "431": {
+   "routes": [
+    "2",
+    "5"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3"
+   ]
+  }
+ }
+}

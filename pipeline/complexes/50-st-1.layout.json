@@ -97,7 +97,7 @@
     -26.5,
     309.5
    ],
-   "z": -25,
+   "z": -25.0,
    "edge": [
     "u1"
    ],
@@ -118,7 +118,7 @@
     46.0,
     315.5
    ],
-   "z": -25,
+   "z": -25.0,
    "edge": [
     "u0"
    ],
@@ -135,11 +135,11 @@
    "kind": "mezzanine",
    "rect": [
     -69.5,
-    -139.0,
+    -141.5,
     -53.5,
-    -103.0
+    -105.5
    ],
-   "z": -25,
+   "z": -25.0,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -149,7 +149,91 @@
     {
      "axis": "v",
      "at": -54.5,
-     "from": -138.0,
+     "from": -140.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 18 turnstiles at this station; drawn 9 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       9
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e4",
+   "name": "Street stair 5",
+   "line": "1",
+   "kind": "escalator",
+   "rect": [
+    -119.5,
+    -123.5,
+    -69.5,
+    -117.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -25.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 4
+  },
+  {
+   "id": "e5",
+   "name": "Street stair 6",
+   "line": "1",
+   "kind": "escalator",
+   "rect": [
+    -119.5,
+    -111.5,
+    -69.5,
+    -105.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -25.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 5
+  },
+  {
+   "id": "1-fare1",
+   "name": "Fare control",
+   "line": "1",
+   "kind": "mezzanine",
+   "rect": [
+    46.0,
+    -141.5,
+    62.0,
+    -105.5
+   ],
+   "z": -25.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": 47.0,
+     "from": -140.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -172,16 +256,16 @@
    "id": "e0",
    "name": "Street stair 1",
    "line": "1",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
-    -59.5,
-    -103.0,
-    -53.5,
-    -48.0
+    62.0,
+    -123.5,
+    112.0,
+    -117.5
    ],
    "ramp": {
-    "axis": "v",
-    "z0": -25,
+    "axis": "u",
+    "z0": -25.0,
     "z1": 0
    },
    "src": [
@@ -191,59 +275,19 @@
    "entrance": 0
   },
   {
-   "id": "1-fare1",
-   "name": "Fare control",
-   "line": "1",
-   "kind": "mezzanine",
-   "rect": [
-    46.0,
-    -139.0,
-    62.0,
-    -103.0
-   ],
-   "z": -25,
-   "ceil": 9,
-   "shell": true,
-   "src": [
-    "est"
-   ],
-   "fare": [
-    {
-     "axis": "v",
-     "at": 47.0,
-     "from": -138.0,
-     "cls": "derived",
-     "src": [
-      "mta-amenities"
-     ],
-     "why": "The MTA amenities record counts 18 turnstiles at this station; drawn 9 here (split and position estimated)",
-     "devices": [
-      [
-       "turnstile",
-       9
-      ],
-      [
-       "emergency_gate",
-       1
-      ]
-     ]
-    }
-   ]
-  },
-  {
    "id": "e1",
    "name": "Street stair 2",
    "line": "1",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
     62.0,
-    -112.5,
-    117.0,
-    -106.5
+    -116.5,
+    112.0,
+    -110.5
    ],
    "ramp": {
     "axis": "u",
-    "z0": -25,
+    "z0": -25.0,
     "z1": 0
    },
    "src": [
@@ -256,16 +300,16 @@
    "id": "e2",
    "name": "Street stair 3",
    "line": "1",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
+    56.0,
+    -105.5,
     62.0,
-    -118.5,
-    117.0,
-    -112.5
+    -55.5
    ],
    "ramp": {
-    "axis": "u",
-    "z0": -25,
+    "axis": "v",
+    "z0": -25.0,
     "z1": 0
    },
    "src": [
@@ -273,6 +317,28 @@
     "est"
    ],
    "entrance": 2
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "1",
+   "kind": "escalator",
+   "rect": [
+    49.0,
+    -105.5,
+    55.0,
+    -55.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -25.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
   }
  ],
  "tracks": [
@@ -341,6 +407,11 @@
   "retrieved": "",
   "rows": [
    [
+    "Easement - Street",
+    40.7611955,
+    -73.9837075
+   ],
+   [
     "Stair",
     40.7612765,
     -73.9838216
@@ -354,6 +425,16 @@
     "Stair",
     40.761364,
     -73.9837605
+   ],
+   [
+    "Easement - Street",
+    40.7615236,
+    -73.9844507
+   ],
+   [
+    "Easement - Street",
+    40.7616592,
+    -73.9843289
    ]
   ]
  },

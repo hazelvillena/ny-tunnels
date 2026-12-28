@@ -1,0 +1,18 @@
+{
+ "complex": "304",
+ "name": "145 St",
+ "src_default": "wp-145-st-1",
+ "stations": {
+  "304": {
+   "routes": [
+    "1"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "in_use": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3 (2 in regular service)"
+   ]
+  }
+ }
+}

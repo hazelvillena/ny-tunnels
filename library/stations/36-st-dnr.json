@@ -1,0 +1,19 @@
+{
+ "complex": "32",
+ "name": "36 St",
+ "src_default": "wp-36-st-dnr",
+ "stations": {
+  "32": {
+   "routes": [
+    "D",
+    "N",
+    "R"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 island platforms; cross-platform interchange; tracks 4"
+   ]
+  }
+ }
+}

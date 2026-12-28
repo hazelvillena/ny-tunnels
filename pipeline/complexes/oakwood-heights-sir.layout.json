@@ -1,0 +1,440 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 511 (side); edit by hand only to art-direct",
+ "template": "side",
+ "id": "oakwood-heights-sir",
+ "name": "Oakwood Heights",
+ "blurb": "SIR · Staten Island line, open cut. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "S21",
+ "bearing_deg": 42.3,
+ "frame_note": "v runs along the track (bearing 42.3). Origin: GTFS stop S21. Feet.",
+ "streets": [],
+ "lines": {
+  "sir": {
+   "name": "SIR",
+   "routes": [
+    "SIR"
+   ],
+   "stop": "S21",
+   "street": "Oakwood Heights",
+   "station": "Oakwood Heights",
+   "layout": "2 tracks, side platforms",
+   "color": "#08179C",
+   "mrn": "511",
+   "structure": "subway",
+   "tunnel": [
+    0,
+    0
+   ]
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "sir-box",
+   "line": "sir",
+   "rect": [
+    -26.5,
+    -172.5,
+    20.0,
+    209.5
+   ],
+   "floor": -25.51,
+   "ceil": -7.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -226.5,
+    -372.5,
+    220.0,
+    409.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "sir-p0",
+   "name": "SIR platform 1",
+   "line": "sir",
+   "kind": "platform",
+   "rect": [
+    -26.5,
+    -172.5,
+    -16.0,
+    209.0
+   ],
+   "z": -20.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "sir-p1",
+   "name": "SIR platform 2",
+   "line": "sir",
+   "kind": "platform",
+   "rect": [
+    10.0,
+    -171.5,
+    20.0,
+    209.5
+   ],
+   "z": -20.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "sir-fares0",
+   "name": "South fare control",
+   "line": "sir",
+   "kind": "mezzanine",
+   "rect": [
+    -42.5,
+    -172.5,
+    -26.5,
+    -136.5
+   ],
+   "z": -20.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": -27.5,
+     "from": -171.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "sir",
+   "kind": "stair",
+   "rect": [
+    -32.5,
+    -214.5,
+    -26.5,
+    -172.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 0,
+    "z1": -20.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "sir-fares1",
+   "name": "South fare control",
+   "line": "sir",
+   "kind": "mezzanine",
+   "rect": [
+    20.0,
+    -172.5,
+    36.0,
+    -136.5
+   ],
+   "z": -20.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": 21.0,
+     "from": -171.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "sir",
+   "kind": "stair",
+   "rect": [
+    20.0,
+    -214.5,
+    26.0,
+    -172.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 0,
+    "z1": -20.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "sir-faren0",
+   "name": "North fare control",
+   "line": "sir",
+   "kind": "mezzanine",
+   "rect": [
+    -42.5,
+    54.0,
+    -26.5,
+    90.0
+   ],
+   "z": -20.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": -27.5,
+     "from": 55.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "sir",
+   "kind": "stair",
+   "rect": [
+    -84.5,
+    72.0,
+    -42.5,
+    78.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -20.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "sir-faren1",
+   "name": "North fare control",
+   "line": "sir",
+   "kind": "mezzanine",
+   "rect": [
+    20.0,
+    54.0,
+    36.0,
+    90.0
+   ],
+   "z": -20.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": 21.0,
+     "from": 55.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "sir",
+   "kind": "stair",
+   "rect": [
+    36.0,
+    72.0,
+    78.0,
+    78.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -20.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  }
+ ],
+ "tracks": [
+  {
+   "id": "sir-t0",
+   "line": "sir",
+   "axis": "v",
+   "at": -9.5,
+   "range": [
+    -172.5,
+    209.0
+   ],
+   "rail": -23.76,
+   "dir": 1
+  },
+  {
+   "id": "sir-t1",
+   "line": "sir",
+   "axis": "v",
+   "at": 3.5,
+   "range": [
+    -171.5,
+    209.5
+   ],
+   "rail": -23.76,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.5646184,
+    -74.1268361
+   ],
+   [
+    "Stair",
+    40.5646862,
+    -74.1269428
+   ],
+   [
+    "Stair",
+    40.565183,
+    -74.1260393
+   ],
+   [
+    "Stair",
+    40.5653725,
+    -74.1263119
+   ]
+  ]
+ },
+ "view": {
+  "short": "Oakwood Heights"
+ }
+}

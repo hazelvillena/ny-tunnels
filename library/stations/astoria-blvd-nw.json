@@ -1,0 +1,19 @@
+{
+ "complex": "2",
+ "name": "Astoria Blvd",
+ "src_default": "wp-astoria-blvd-nw",
+ "stations": {
+  "2": {
+   "routes": [
+    "N",
+    "W"
+   ],
+   "platform": "2 island",
+   "tracks": 3,
+   "in_use": 2,
+   "facts": [
+    "Infobox: 2 island platforms; cross-platform interchange; tracks 3 (2 in regular service)"
+   ]
+  }
+ }
+}

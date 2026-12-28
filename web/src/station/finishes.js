@@ -14,8 +14,8 @@ const tile = (g, W, H, color = '#f1eee6', line = '#d9d3c4', h = grid.h * PX, w =
   }
 };
 const band = (g, W, y, h, color) => { g.fillStyle = color; g.fillRect(0, y, W, h); };
-const text = (g, t, x, y, size, color, weight = 800, font = 'Archivo') => {
-  g.fillStyle = color; g.font = `${weight} ${size}px ${font}, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y);
+const text = (g, t, x, y, size, color, weight = 800, font = 'Archivo', max = undefined) => {
+  g.fillStyle = color; g.font = `${weight} ${size}px ${font}, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y, max);
 };
 // Greek key (meander) running along a band
 function greekKey(g, x0, x1, y, h, fg) {
@@ -55,6 +55,23 @@ function nameTablet(g, x, y, w, h, t, field = '#2a4f86', ink = '#f6f3ea') {
 }
 
 const FINISH = {
+  // the station's own band, border and name tablet, in the colours its article gives (line.paint, library/colors.json)
+  'tile_band': (g, W, H, p, name, paint) => {
+    tile(g, W, H, paint.field || '#f6f1e4', paint.field ? '#00000033' : '#ddd5c2');
+    const y = Math.max(6, H - p - 9.4 * PX), h = 1.05 * PX, b = 0.24 * PX;
+    band(g, W, y, h, paint.border); band(g, W, y + b, h - 2 * b, paint.trim);
+    if (!name) return;
+    const w = 7 * PX, x = (W - w) / 2, t = y + h + 0.75 * PX;
+    g.fillStyle = paint.trim; g.fillRect(x - 5, t - 5, w + 10, 1.3 * PX + 10);
+    g.fillStyle = paint.tablet; g.fillRect(x, t, w, 1.3 * PX);
+    text(g, name, W / 2, t + 0.65 * PX + 1, 0.68 * PX, paint.letters, 700, 'Archivo', w - 12);
+  },
+  // an elevated platform's metal windscreen: panels between painted posts, a rail top and bottom
+  'windscreen': (g, W, H, p, name, paint) => {
+    g.fillStyle = paint.windscreen; g.fillRect(0, 0, W, H);
+    g.fillStyle = paint.frame; for (let x = 0; x < W; x += 5 * PX) g.fillRect(x, 0, 0.3 * PX, H);
+    for (const y of [0, H - p - 3.4 * PX, H - p - 0.5 * PX]) band(g, W, y, 0.25 * PX, paint.frame);
+  },
   // 4 5 (1905): pink marble wainscot with bronze vents, white glass tile, pink marble pilasters every 15 ft,
   // "F" plaques, Clermont faience under blue swags, white-on-blue "Fulton Street" tablets, faience cornice (Wikipedia).
   'lex-1905': (g, W, H, p, name) => {
@@ -141,13 +158,14 @@ const FINISH = {
 const cache = new Map();
 // name: the station name the finish lettering shows (from the layout), never a constant of the finish
 // tileDims: the finish's field tile {w, h} ft, or null for finishes without tile
-export function finishTexture(id, tileDims, heightFt, platFt = 0, name = '') {
-  const key = `${id}|${tileDims ? `${tileDims.w}x${tileDims.h}` : '-'}|${heightFt.toFixed(1)}|${platFt.toFixed(1)}|${name}`;
+// paint: the line's colours, {trim, border, tablet, letters, ...} or {windscreen, frame, ...}
+export function finishTexture(id, tileDims, heightFt, platFt = 0, name = '', paint = {}) {
+  const key = `${id}|${tileDims ? `${tileDims.w}x${tileDims.h}` : '-'}|${heightFt.toFixed(1)}|${platFt.toFixed(1)}|${name}|${Object.values(paint)}`;
   if (!cache.has(key)) {
     const draw = FINISH[id];
     if (!draw) throw new Error(`no drawing for wall finish "${id}" in finishes.js`);
     grid = tileDims;
-    cache.set(key, canvasTex(BAY * PX, Math.max(8, Math.round(heightFt * PX)), (g, W, H) => draw(g, W, H, platFt * PX, name)));
+    cache.set(key, canvasTex(BAY * PX, Math.max(8, Math.round(heightFt * PX)), (g, W, H) => draw(g, W, H, platFt * PX, name, paint)));
   }
   return cache.get(key);
 }

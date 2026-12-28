@@ -333,6 +333,11 @@
    "id": "osm-platforms",
    "class": "derived",
    "note": "Platform ends from the OpenStreetMap platform outline (604 and 603 ft), which fits the 602 ft 10-car R160"
+  },
+  "lrs": {
+   "id": "mta-track-lrs",
+   "class": "sourced",
+   "note": "The tracks that end at World Trade Center lie east of the ones that carry on"
   }
  },
  "shells": [
@@ -483,9 +488,9 @@
    "id": "e-box",
    "line": "e",
    "rect": [
-    -500,
-    450,
     -452,
+    450,
+    -404,
     1050
    ],
    "floor": -66.71,
@@ -501,9 +506,9 @@
    "id": "ac2-box",
    "line": "ac2",
    "rect": [
-    -452,
+    -500,
     900,
-    -404,
+    -452,
     1500
    ],
    "floor": -66.71,
@@ -1569,9 +1574,9 @@
    "line": "e",
    "kind": "platform",
    "rect": [
-    -486,
+    -438,
     450,
-    -466,
+    -418,
     1050
    ],
    "z": -61.2,
@@ -1581,6 +1586,7 @@
    ],
    "note": "Terminal of the E; 600 ft platforms",
    "src": [
+    "lrs",
     "wiki-e",
     "gtfs",
     "est"
@@ -1614,7 +1620,7 @@
    "rect": [
     -520,
     430,
-    -470,
+    -421,
     445
    ],
    "z": -46,
@@ -1631,9 +1637,9 @@
    "line": "e",
    "kind": "stair",
    "rect": [
-    -480,
+    -431,
     445,
-    -474,
+    -425,
     475
    ],
    "ramp": {
@@ -1651,9 +1657,9 @@
    "line": "ac2",
    "kind": "platform",
    "rect": [
-    -438,
+    -486,
     900,
-    -418,
+    -466,
     1500
    ],
    "z": -61.2,
@@ -1663,6 +1669,7 @@
    ],
    "note": "Through platform of Chambers St–WTC; express band in Concord Violet, CHAMBERS in white on black",
    "src": [
+    "lrs",
     "wiki-e",
     "gtfs",
     "est"
@@ -1716,9 +1723,9 @@
    "line": "e",
    "kind": "stair",
    "rect": [
-    -480,
+    -431,
     971,
-    -474,
+    -425,
     1050
    ],
    "ramp": {
@@ -1736,9 +1743,9 @@
    "line": "ac2",
    "kind": "stair",
    "rect": [
-    -431,
+    -480,
     971,
-    -425,
+    -474,
     1050
    ],
    "ramp": {
@@ -2282,7 +2289,7 @@
    "id": "e-1",
    "line": "e",
    "axis": "v",
-   "at": -493,
+   "at": -445,
    "range": [
     450,
     1050
@@ -2294,7 +2301,7 @@
    "id": "e-2",
    "line": "e",
    "axis": "v",
-   "at": -459,
+   "at": -411,
    "range": [
     450,
     1050
@@ -2306,7 +2313,7 @@
    "id": "ac2-1",
    "line": "ac2",
    "axis": "v",
-   "at": -445,
+   "at": -493,
    "range": [
     900,
     1500
@@ -2318,7 +2325,7 @@
    "id": "ac2-2",
    "line": "ac2",
    "axis": "v",
-   "at": -411,
+   "at": -459,
    "range": [
     900,
     1500

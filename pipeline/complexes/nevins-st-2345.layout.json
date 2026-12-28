@@ -1,0 +1,385 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 337 (express); edit by hand only to art-direct",
+ "template": "express",
+ "id": "nevins-st-2345",
+ "name": "Nevins St",
+ "blurb": "2 3 4 5 · Eastern Pky line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "234",
+ "bearing_deg": 331.3,
+ "frame_note": "v runs along the track (bearing 331.3). Origin: GTFS stop 234. Feet.",
+ "streets": [],
+ "lines": {
+  "2345": {
+   "name": "2 3 4 5",
+   "routes": [
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "stop": "234",
+   "street": "Nevins St",
+   "station": "Nevins St",
+   "layout": "4 tracks, two island platforms",
+   "color": "#D82233",
+   "mrn": "337",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "2345-box",
+   "line": "2345",
+   "rect": [
+    -39.0,
+    -320.5,
+    43.5,
+    196.0
+   ],
+   "floor": -30.4,
+   "ceil": -12.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -239.0,
+    -520.5,
+    243.5,
+    396.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "2345-p0",
+   "name": "2 3 4 5 platform 1",
+   "line": "2345",
+   "kind": "platform",
+   "rect": [
+    -27.0,
+    -320.5,
+    -10.0,
+    194.0
+   ],
+   "z": -25.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "2345-p1",
+   "name": "2 3 4 5 platform 2",
+   "line": "2345",
+   "kind": "platform",
+   "rect": [
+    14.5,
+    -320.5,
+    31.5,
+    196.0
+   ],
+   "z": -25.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "2345-fare0",
+   "name": "Fare control",
+   "line": "2345",
+   "kind": "mezzanine",
+   "rect": [
+    -27.0,
+    194.0,
+    -10.0,
+    230.0
+   ],
+   "z": -25.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 212.0,
+     "from": -26.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 10 turnstiles at this station; drawn 3 here (as many as the drawn room holds; split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       3
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "2345",
+   "kind": "escalator",
+   "rect": [
+    -77.0,
+    212.0,
+    -27.0,
+    218.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -25.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "2345",
+   "kind": "escalator",
+   "rect": [
+    -77.0,
+    219.0,
+    -27.0,
+    225.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -25.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "2345-fare1",
+   "name": "Fare control",
+   "line": "2345",
+   "kind": "mezzanine",
+   "rect": [
+    14.5,
+    196.0,
+    31.5,
+    232.0
+   ],
+   "z": -25.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 214.0,
+     "from": 15.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 10 turnstiles at this station; drawn 3 here (as many as the drawn room holds; split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       3
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "2345",
+   "kind": "escalator",
+   "rect": [
+    31.5,
+    214.0,
+    81.5,
+    220.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -25.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "2345",
+   "kind": "escalator",
+   "rect": [
+    31.5,
+    221.0,
+    81.5,
+    227.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -25.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  }
+ ],
+ "tracks": [
+  {
+   "id": "2345-t0",
+   "line": "2345",
+   "axis": "v",
+   "at": -33.0,
+   "range": [
+    -320.5,
+    194.0
+   ],
+   "rail": -28.65,
+   "dir": -1
+  },
+  {
+   "id": "2345-t1",
+   "line": "2345",
+   "axis": "v",
+   "at": -4.0,
+   "range": [
+    -320.5,
+    194.0
+   ],
+   "rail": -28.65,
+   "dir": -1
+  },
+  {
+   "id": "2345-t2",
+   "line": "2345",
+   "axis": "v",
+   "at": 8.5,
+   "range": [
+    -320.5,
+    196.0
+   ],
+   "rail": -28.65,
+   "dir": 1
+  },
+  {
+   "id": "2345-t3",
+   "line": "2345",
+   "axis": "v",
+   "at": 37.5,
+   "range": [
+    -320.5,
+    196.0
+   ],
+   "rail": -28.65,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.6880733,
+    -73.980512
+   ],
+   [
+    "Stair",
+    40.688085,
+    -73.980243
+   ],
+   [
+    "Stair",
+    40.688243,
+    -73.980356
+   ],
+   [
+    "Stair",
+    40.6882442,
+    -73.9806363
+   ]
+  ]
+ },
+ "view": {
+  "short": "Nevins St"
+ }
+}

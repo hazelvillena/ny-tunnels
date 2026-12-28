@@ -1,0 +1,17 @@
+{
+ "complex": "250",
+ "name": "Kings Hwy",
+ "src_default": "wp-kings-hwy-f",
+ "stations": {
+  "250": {
+   "routes": [
+    "F"
+   ],
+   "platform": "2 island",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 island platforms; cross-platform interchange; tracks 3"
+   ]
+  }
+ }
+}

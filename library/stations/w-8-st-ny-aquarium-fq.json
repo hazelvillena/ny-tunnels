@@ -1,0 +1,18 @@
+{
+ "complex": "57",
+ "name": "W 8 St-NY Aquarium",
+ "src_default": "wp-w-8-st-ny-aquarium-fq",
+ "stations": {
+  "57": {
+   "routes": [
+    "F",
+    "Q"
+   ],
+   "platform": "4 side, stacked",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 4 side platforms (2 on each level); tracks 4 (2 on each level)"
+   ]
+  }
+ }
+}

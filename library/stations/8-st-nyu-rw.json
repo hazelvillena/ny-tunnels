@@ -1,0 +1,18 @@
+{
+ "complex": "16",
+ "name": "8 St-NYU",
+ "src_default": "wp-8-st-nyu-rw",
+ "stations": {
+  "16": {
+   "routes": [
+    "R",
+    "W"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

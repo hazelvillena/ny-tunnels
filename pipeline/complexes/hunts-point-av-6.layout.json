@@ -1,0 +1,423 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 371 (express); edit by hand only to art-direct",
+ "template": "express",
+ "id": "hunts-point-av-6",
+ "name": "Hunts Point Av",
+ "blurb": "6 · Pelham line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "613",
+ "bearing_deg": 68.7,
+ "frame_note": "v runs along the track (bearing 68.7). Origin: GTFS stop 613. Feet.",
+ "streets": [],
+ "lines": {
+  "6": {
+   "name": "6",
+   "routes": [
+    "6"
+   ],
+   "stop": "613",
+   "street": "Hunts Point Av",
+   "station": "Hunts Point Av",
+   "layout": "3 tracks, two island platforms",
+   "color": "#009952",
+   "mrn": "371",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "6-box",
+   "line": "6",
+   "rect": [
+    -5.0,
+    -350.5,
+    63.0,
+    108.0
+   ],
+   "floor": -33.4,
+   "ceil": -15.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -205.0,
+    -550.5,
+    263.0,
+    308.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "6-p0",
+   "name": "6 platform 1",
+   "line": "6",
+   "kind": "platform",
+   "rect": [
+    7.0,
+    -350.5,
+    22.5,
+    106.0
+   ],
+   "z": -28.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "6-p1",
+   "name": "6 platform 2",
+   "line": "6",
+   "kind": "platform",
+   "rect": [
+    34.5,
+    -349.5,
+    51.0,
+    108.0
+   ],
+   "z": -28.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "6-mzs",
+   "name": "South mezzanine",
+   "line": "6",
+   "kind": "mezzanine",
+   "rect": [
+    -5.0,
+    -311.5,
+    63.0,
+    -275.5
+   ],
+   "z": -15.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -293.5,
+     "from": -4.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 8 turnstiles at this station; drawn 4 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       4
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "6-mzs-st0",
+   "name": "Stair down to 6 platform 1",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    12.0,
+    -275.5,
+    18.0,
+    -249.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -15.0,
+    "z1": -28.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "6-mzs-st1",
+   "name": "Stair down to 6 platform 2",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    40.0,
+    -275.5,
+    46.0,
+    -249.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -15.0,
+    "z1": -28.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    -35.0,
+    -299.5,
+    -5.0,
+    -293.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -15.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "6-mzn",
+   "name": "North mezzanine",
+   "line": "6",
+   "kind": "mezzanine",
+   "rect": [
+    -5.0,
+    -73.5,
+    63.0,
+    -37.5
+   ],
+   "z": -15.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -55.5,
+     "from": -4.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 8 turnstiles at this station; drawn 4 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       4
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "6-mzn-st0",
+   "name": "Stair down to 6 platform 1",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    12.0,
+    -99.5,
+    18.0,
+    -73.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -28.0,
+    "z1": -15.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "6-mzn-st1",
+   "name": "Stair down to 6 platform 2",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    40.0,
+    -99.5,
+    46.0,
+    -73.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -28.0,
+    "z1": -15.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    63.0,
+    -55.5,
+    93.0,
+    -49.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -15.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    63.0,
+    -43.5,
+    93.0,
+    -37.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -15.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  }
+ ],
+ "tracks": [
+  {
+   "id": "6-t0",
+   "line": "6",
+   "axis": "v",
+   "at": 1.0,
+   "range": [
+    -350.5,
+    106.0
+   ],
+   "rail": -31.65,
+   "dir": -1
+  },
+  {
+   "id": "6-t1",
+   "line": "6",
+   "axis": "v",
+   "at": 28.5,
+   "range": [
+    -350.5,
+    106.0
+   ],
+   "rail": -31.65,
+   "dir": -1
+  },
+  {
+   "id": "6-t2",
+   "line": "6",
+   "axis": "v",
+   "at": 57.0,
+   "range": [
+    -349.5,
+    108.0
+   ],
+   "rail": -31.65,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.820591,
+    -73.890836
+   ],
+   [
+    "Stair",
+    40.820614,
+    -73.891519
+   ],
+   [
+    "Stair",
+    40.820819,
+    -73.890442
+   ]
+  ]
+ },
+ "view": {
+  "short": "Hunts Point Av"
+ }
+}

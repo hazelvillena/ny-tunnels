@@ -1,0 +1,17 @@
+{
+ "complex": "131",
+ "name": "Bushwick Av-Aberdeen St",
+ "src_default": "wp-bushwick-av-aberdeen-st-l",
+ "stations": {
+  "131": {
+   "routes": [
+    "L"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

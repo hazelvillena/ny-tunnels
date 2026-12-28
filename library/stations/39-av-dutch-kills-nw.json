@@ -1,0 +1,19 @@
+{
+ "complex": "6",
+ "name": "39 Av-Dutch Kills",
+ "src_default": "wp-39-av-dutch-kills-nw",
+ "stations": {
+  "6": {
+   "routes": [
+    "N",
+    "W"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "in_use": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3 (2 in regular service)"
+   ]
+  }
+ }
+}

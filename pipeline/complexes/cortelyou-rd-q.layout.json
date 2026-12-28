@@ -1,0 +1,286 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 46 (side); edit by hand only to art-direct",
+ "template": "side",
+ "id": "cortelyou-rd-q",
+ "name": "Cortelyou Rd",
+ "blurb": "Q · Broadway - Brighton line, open cut. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "D30",
+ "bearing_deg": 351.9,
+ "frame_note": "v runs along the track (bearing 351.9). Origin: GTFS stop D30. Feet.",
+ "streets": [],
+ "lines": {
+  "q": {
+   "name": "Q",
+   "routes": [
+    "Q"
+   ],
+   "stop": "D30",
+   "street": "Cortelyou Rd",
+   "station": "Cortelyou Rd",
+   "layout": "4 tracks, side platforms",
+   "color": "#F6BC26",
+   "mrn": "46",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "q-box",
+   "line": "q",
+   "rect": [
+    -38.0,
+    -352.5,
+    36.0,
+    369.5
+   ],
+   "floor": -25.51,
+   "ceil": -7.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -238.0,
+    -552.5,
+    236.0,
+    569.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "q-p0",
+   "name": "Q platform 1",
+   "line": "q",
+   "kind": "platform",
+   "rect": [
+    -38.0,
+    -352.5,
+    -27.5,
+    321.5
+   ],
+   "z": -20.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "q-p1",
+   "name": "Q platform 2",
+   "line": "q",
+   "kind": "platform",
+   "rect": [
+    25.0,
+    -307.5,
+    36.0,
+    369.5
+   ],
+   "z": -20.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "q-house",
+   "name": "Station house",
+   "line": "q",
+   "kind": "mezzanine",
+   "rect": [
+    -38.0,
+    126.0,
+    36.0,
+    162.0
+   ],
+   "z": 0,
+   "ceil": 12.0,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "entrance": 0,
+   "fare": [
+    {
+     "axis": "u",
+     "at": 144.0,
+     "from": -37.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       3
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "q-house-st0",
+   "name": "Stair down to Q platform 1",
+   "line": "q",
+   "kind": "stair",
+   "rect": [
+    -36.0,
+    84.0,
+    -30.0,
+    126.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -20.0,
+    "z1": 0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "q-house-st1",
+   "name": "Stair down to Q platform 2",
+   "line": "q",
+   "kind": "stair",
+   "rect": [
+    27.5,
+    84.0,
+    33.5,
+    126.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -20.0,
+    "z1": 0
+   },
+   "src": [
+    "est"
+   ]
+  }
+ ],
+ "tracks": [
+  {
+   "id": "q-t0",
+   "line": "q",
+   "axis": "v",
+   "at": -21.0,
+   "range": [
+    -352.5,
+    321.5
+   ],
+   "rail": -23.76,
+   "dir": 1
+  },
+  {
+   "id": "q-t1",
+   "line": "q",
+   "axis": "v",
+   "at": -8.0,
+   "range": [
+    -352.5,
+    321.5
+   ],
+   "rail": -23.76,
+   "dir": 0,
+   "express": [
+    "B"
+   ],
+   "through": true
+  },
+  {
+   "id": "q-t2",
+   "line": "q",
+   "axis": "v",
+   "at": 5.5,
+   "range": [
+    -307.5,
+    369.5
+   ],
+   "rail": -23.76,
+   "dir": 0,
+   "express": [
+    "B"
+   ],
+   "through": true
+  },
+  {
+   "id": "q-t3",
+   "line": "q",
+   "axis": "v",
+   "at": 18.5,
+   "range": [
+    -307.5,
+    369.5
+   ],
+   "rail": -23.76,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Station House",
+    40.641314,
+    -73.963996
+   ]
+  ]
+ },
+ "view": {
+  "short": "Cortelyou Rd"
+ }
+}

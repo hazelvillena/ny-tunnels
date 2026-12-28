@@ -49,6 +49,7 @@ returns its note, which the drawing shows.
 | Passing routes | Routes whose shapes pass a stop without serving it run on express tracks there | derived |
 | Express stop | A route stopping here skips the next stop either way that another route from here serves: two islands (skip-stop J Z excepted) | derived |
 | Platforms and tracks | A station file's Wikipedia infobox counts win over both rules above | sourced |
+| Station colours | Tile band, columns, canopy from the article (`library/colors.json`), then floor and the rest read by eye from one linked Commons photo (`library/seen.json`); a guess is marked | sourced / estimated |
 | Street plan | Roadway and curbs from the NYC planimetric sidewalks and curbs, opened at street stairs | sourced |
 
 Station depths read *documented*, *from MTA records* or *estimated* everywhere they show (`web/src/data/depth.js`).
@@ -57,10 +58,8 @@ Station depths read *documented*, *from MTA records* or *estimated* everywhere t
 
 `pipeline/template.py` drafts a simple station from the same data ([scaling up](scaling-up.md)). Entrances are
 sourced; stop position, track and platform outlines derived; mezzanines, fare arrays, stair positions and box sizes
-estimated. Each draft names its template in `template`, `_note` and its blurb. Batch 1 (Dec 7, 2026) is the 20 busiest
-stations the templates take; each has a station file in `library/stations/` with its platforms and tracks from Wikipedia,
-which the template follows and the build checks. Writing them caught Grand St (B D), which the rules alone would have
-drawn as an express station: it has two side platforms and two tracks.
+estimated. Each draft names its template in `template`, `_note` and its blurb. Every stop but Fulton St's is drafted; most have a station file in `library/stations/` with its platforms and tracks from Wikipedia,
+which the template follows and the build checks.
 
 | Station | Template | Checked against |
 |---|---|---|

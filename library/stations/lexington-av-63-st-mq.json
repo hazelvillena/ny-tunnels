@@ -1,0 +1,18 @@
+{
+ "complex": "223",
+ "name": "Lexington Av/63 St",
+ "src_default": "wp-lexington-av-63-st-mq",
+ "stations": {
+  "223": {
+   "routes": [
+    "M",
+    "Q"
+   ],
+   "platform": "2 island, stacked",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 island platforms (1 on each level); cross-platform interchange; tracks 4 (2 on each level)"
+   ]
+  }
+ }
+}

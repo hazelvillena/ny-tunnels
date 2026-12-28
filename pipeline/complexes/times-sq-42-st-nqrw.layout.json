@@ -1,0 +1,641 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 611 (express); edit by hand only to art-direct",
+ "template": "express",
+ "id": "times-sq-42-st-nqrw",
+ "name": "Times Sq-42 St",
+ "blurb": "N Q R W · Broadway - Brighton line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "R16",
+ "bearing_deg": 13.1,
+ "hub": {
+  "id": "times-sq-42-st",
+  "name": "Times Sq-42 St"
+ },
+ "frame_note": "v runs along the track (bearing 13.1). Origin: GTFS stop R16. Feet.",
+ "streets": [],
+ "lines": {
+  "nqrw": {
+   "name": "N Q R W",
+   "routes": [
+    "N",
+    "Q",
+    "R",
+    "W"
+   ],
+   "stop": "R16",
+   "street": "Times Sq-42 St",
+   "station": "Times Sq-42 St",
+   "layout": "4 tracks, two island platforms",
+   "color": "#F6BC26",
+   "mrn": "11",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "nqrw-box",
+   "line": "nqrw",
+   "rect": [
+    -45.0,
+    -312.5,
+    49.0,
+    365.5
+   ],
+   "floor": -35.51,
+   "ceil": -17.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -245.0,
+    -512.5,
+    249.0,
+    565.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "nqrw-p0",
+   "name": "N Q R W platform 1",
+   "line": "nqrw",
+   "kind": "platform",
+   "rect": [
+    -32.0,
+    -312.5,
+    -11.0,
+    365.0
+   ],
+   "z": -30.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "nqrw-p1",
+   "name": "N Q R W platform 2",
+   "line": "nqrw",
+   "kind": "platform",
+   "rect": [
+    15.0,
+    -312.5,
+    36.0,
+    365.5
+   ],
+   "z": -30.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "nqrw-mz1",
+   "name": "Entrance 1 mezzanine",
+   "line": "nqrw",
+   "kind": "mezzanine",
+   "rect": [
+    -45.0,
+    -145.5,
+    49.0,
+    -109.5
+   ],
+   "z": -17.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -127.5,
+     "from": -44.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 8 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       3
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nqrw-mz1-st0",
+   "name": "Stair down to N Q R W platform 1",
+   "line": "nqrw",
+   "kind": "stair",
+   "rect": [
+    -24.5,
+    -109.5,
+    -18.5,
+    -83.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -17.0,
+    "z1": -30.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "nqrw-mz1-st1",
+   "name": "Stair down to N Q R W platform 2",
+   "line": "nqrw",
+   "kind": "stair",
+   "rect": [
+    22.5,
+    -109.5,
+    28.5,
+    -83.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -17.0,
+    "z1": -30.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "nqrw",
+   "kind": "stair",
+   "rect": [
+    49.0,
+    -145.5,
+    87.0,
+    -139.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -17.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e4",
+   "name": "Street stair 5",
+   "line": "nqrw",
+   "kind": "stair",
+   "rect": [
+    -83.0,
+    -145.0,
+    -45.0,
+    -139.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -17.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 4
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "nqrw",
+   "kind": "stair",
+   "rect": [
+    49.0,
+    -133.5,
+    87.0,
+    -127.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -17.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "e5",
+   "name": "Street stair 6",
+   "line": "nqrw",
+   "kind": "stair",
+   "rect": [
+    -83.0,
+    -133.5,
+    -45.0,
+    -127.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -17.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 5
+  },
+  {
+   "id": "nqrw-mz2",
+   "name": "Entrance 2 mezzanine",
+   "line": "nqrw",
+   "kind": "mezzanine",
+   "rect": [
+    -45.0,
+    329.5,
+    49.0,
+    365.5
+   ],
+   "z": -17.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 347.5,
+     "from": -44.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 8 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       3
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nqrw-mz2-st0",
+   "name": "Stair down to N Q R W platform 1",
+   "line": "nqrw",
+   "kind": "stair",
+   "rect": [
+    -24.5,
+    303.5,
+    -18.5,
+    329.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -30.0,
+    "z1": -17.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "nqrw-mz2-st1",
+   "name": "Stair down to N Q R W platform 2",
+   "line": "nqrw",
+   "kind": "stair",
+   "rect": [
+    22.5,
+    303.5,
+    28.5,
+    329.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -30.0,
+    "z1": -17.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "nqrw",
+   "kind": "stair",
+   "rect": [
+    31.5,
+    365.5,
+    37.5,
+    403.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -17.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "nqrw-mz3",
+   "name": "Entrance 3 mezzanine",
+   "line": "nqrw",
+   "kind": "mezzanine",
+   "rect": [
+    -45.0,
+    329.5,
+    49.0,
+    365.5
+   ],
+   "z": -17.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 347.5,
+     "from": -44.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 8 turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nqrw-mz3-st0",
+   "name": "Stair down to N Q R W platform 1",
+   "line": "nqrw",
+   "kind": "stair",
+   "rect": [
+    -17.5,
+    303.5,
+    -11.5,
+    329.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -30.0,
+    "z1": -17.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "nqrw-mz3-st1",
+   "name": "Stair down to N Q R W platform 2",
+   "line": "nqrw",
+   "kind": "stair",
+   "rect": [
+    29.5,
+    303.5,
+    35.5,
+    329.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -30.0,
+    "z1": -17.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "nqrw",
+   "kind": "stair",
+   "rect": [
+    -29.5,
+    365.5,
+    -23.5,
+    403.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -17.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "nqrw-to-s",
+   "name": "Transfer to the S",
+   "line": "nqrw",
+   "kind": "passage",
+   "rect": [
+    49.0,
+    333.5,
+    57.0,
+    343.5
+   ],
+   "z": -17.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "transfer": "times-sq-42-st-s"
+  },
+  {
+   "id": "nqrw-to-123",
+   "name": "Transfer to the 1 2 3",
+   "line": "nqrw",
+   "kind": "passage",
+   "rect": [
+    -53.0,
+    333.5,
+    -45.0,
+    343.5
+   ],
+   "z": -17.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "transfer": "times-sq-42-st-123"
+  }
+ ],
+ "tracks": [
+  {
+   "id": "nqrw-t0",
+   "line": "nqrw",
+   "axis": "v",
+   "at": -38.5,
+   "range": [
+    -312.5,
+    365.0
+   ],
+   "rail": -33.76,
+   "dir": -1
+  },
+  {
+   "id": "nqrw-t1",
+   "line": "nqrw",
+   "axis": "v",
+   "at": -4.5,
+   "range": [
+    -312.5,
+    365.0
+   ],
+   "rail": -33.76,
+   "dir": -1
+  },
+  {
+   "id": "nqrw-t2",
+   "line": "nqrw",
+   "axis": "v",
+   "at": 8.5,
+   "range": [
+    -312.5,
+    365.5
+   ],
+   "rail": -33.76,
+   "dir": 1
+  },
+  {
+   "id": "nqrw-t3",
+   "line": "nqrw",
+   "axis": "v",
+   "at": 42.5,
+   "range": [
+    -312.5,
+    365.5
+   ],
+   "rail": -33.76,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.7555881,
+    -73.9863448
+   ],
+   [
+    "Stair",
+    40.7561767,
+    -73.9863927
+   ],
+   [
+    "Stair",
+    40.7541866,
+    -73.9867191
+   ],
+   [
+    "Stair",
+    40.7543135,
+    -73.9866372
+   ],
+   [
+    "Stair",
+    40.7543279,
+    -73.987068
+   ],
+   [
+    "Stair",
+    40.7545181,
+    -73.9871143
+   ]
+  ]
+ },
+ "view": {
+  "short": "Times Sq-42 St N Q R W"
+ }
+}

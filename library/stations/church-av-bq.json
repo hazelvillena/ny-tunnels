@@ -1,0 +1,18 @@
+{
+ "complex": "44",
+ "name": "Church Av",
+ "src_default": "wp-church-av-bq",
+ "stations": {
+  "44": {
+   "routes": [
+    "B",
+    "Q"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 island platforms; cross-platform interchange; tracks 4"
+   ]
+  }
+ }
+}

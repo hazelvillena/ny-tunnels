@@ -1,0 +1,17 @@
+{
+ "complex": "280",
+ "name": "Jamaica-Van Wyck",
+ "src_default": "wp-jamaica-van-wyck-e",
+ "stations": {
+  "280": {
+   "routes": [
+    "E"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2"
+   ]
+  }
+ }
+}

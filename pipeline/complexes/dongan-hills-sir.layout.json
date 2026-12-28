@@ -1,0 +1,360 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 507 (side, elevated); edit by hand only to art-direct",
+ "template": "side, elevated",
+ "id": "dongan-hills-sir",
+ "name": "Dongan Hills",
+ "blurb": "SIR · Staten Island line, embankment. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "S25",
+ "bearing_deg": 46.2,
+ "frame_note": "v runs along the track (bearing 46.2). Origin: GTFS stop S25. Feet.",
+ "streets": [],
+ "lines": {
+  "sir": {
+   "name": "SIR",
+   "routes": [
+    "SIR"
+   ],
+   "stop": "S25",
+   "street": "Dongan Hills",
+   "station": "Dongan Hills",
+   "layout": "2 tracks, side platforms, elevated",
+   "color": "#08179C",
+   "mrn": "507",
+   "structure": "elevated",
+   "tunnel": [
+    0,
+    0
+   ]
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "sir-box",
+   "line": "sir",
+   "rect": [
+    -25.5,
+    -198.0,
+    19.5,
+    190.0
+   ],
+   "floor": 6.49,
+   "ceil": 23.0,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -225.5,
+    -398.0,
+    219.5,
+    390.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "sir-p0",
+   "name": "SIR platform 1",
+   "line": "sir",
+   "kind": "platform",
+   "rect": [
+    -25.5,
+    -198.0,
+    -16.5,
+    185.5
+   ],
+   "z": 12.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "sir-p1",
+   "name": "SIR platform 2",
+   "line": "sir",
+   "kind": "platform",
+   "rect": [
+    9.5,
+    -193.0,
+    19.5,
+    190.0
+   ],
+   "z": 12.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "sir-fare0",
+   "name": "Fare control",
+   "line": "sir",
+   "kind": "mezzanine",
+   "rect": [
+    -41.5,
+    28.0,
+    -25.5,
+    64.0
+   ],
+   "z": 12.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": -26.5,
+     "from": 29.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "sir",
+   "kind": "stair",
+   "rect": [
+    -36.0,
+    64.0,
+    -30.0,
+    89.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 12.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "sir",
+   "kind": "stair",
+   "rect": [
+    -66.5,
+    58.0,
+    -41.5,
+    64.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 12.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "sir-fare1",
+   "name": "Fare control",
+   "line": "sir",
+   "kind": "mezzanine",
+   "rect": [
+    19.5,
+    28.0,
+    35.5,
+    64.0
+   ],
+   "z": 12.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": 20.5,
+     "from": 29.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "sir",
+   "kind": "stair",
+   "rect": [
+    35.5,
+    46.0,
+    60.5,
+    52.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 12.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "sir",
+   "kind": "stair",
+   "rect": [
+    35.5,
+    58.0,
+    60.5,
+    64.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 12.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  }
+ ],
+ "tracks": [
+  {
+   "id": "sir-t0",
+   "line": "sir",
+   "axis": "v",
+   "at": -10.0,
+   "range": [
+    -198.0,
+    185.5
+   ],
+   "rail": 8.24,
+   "dir": 1
+  },
+  {
+   "id": "sir-t1",
+   "line": "sir",
+   "axis": "v",
+   "at": 3.0,
+   "range": [
+    -193.0,
+    190.0
+   ],
+   "rail": 8.24,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.5886609,
+    -74.0961114
+   ],
+   [
+    "Stair",
+    40.5888984,
+    -74.0961957
+   ],
+   [
+    "Stair",
+    40.5889957,
+    -74.0956595
+   ],
+   [
+    "Stair",
+    40.5891445,
+    -74.0958581
+   ]
+  ]
+ },
+ "view": {
+  "short": "Dongan Hills"
+ }
+}

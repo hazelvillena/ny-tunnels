@@ -5,7 +5,7 @@ Each rule returns its value with a note saying how it was reached, so the drawin
 
     python3 pipeline/rules.py            prints what the rules give for every complex
 """
-import glob, json, math, os, re, statistics
+import functools, glob, json, math, os, re, statistics
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OPEN = os.path.join(HERE, "..", "web", "public", "data", "open")
@@ -14,8 +14,9 @@ SPREAD = 3.0   # ft: landings reached two ways that disagree by more are reporte
 DEPTH = (3.0, 200.0)  # ft: a summed level outside this is a misread record, not a station
 
 
+@functools.cache
 def open_complexes():
-    """Every complex file pipeline/fetch wrote, or none before the first fetch."""
+    """Every complex file pipeline/fetch wrote, or none before the first fetch. Read once; don't change them."""
     return [json.load(open(p)) for p in sorted(glob.glob(os.path.join(OPEN, "complexes", "*.json")))]
 
 
@@ -169,3 +170,93 @@ if __name__ == "__main__":
     print(f"{len(got)} stops get a platform level from summed rises")
     for sid, (z, note) in sorted(got.items())[:12]:
         print(f"  {sid:5} {z:+7.1f}  {note}")
+
+
+UNDER = 20.0   # ft: platform to platform where one line passes under another (box roof, slab, trackbed and car floor)
+BETWEEN = 34.0 # and where one lies along the other, with a mezzanine between them (W 4 St)
+MEZZ = 28.0    # ft: a platform with a mezzanine over it lies at least this deep (9 ft of headroom each, slabs, and cover)
+
+
+SEEN = {"columns": "columns", "trim": "tile band", "tablet": "name tablet", "field": "wall"}  # what a photo adds to a station's paint
+
+
+def paint(said, color, elevated, usual, seen={}):
+    """The colours a station is drawn in, {part: (colour words or hex, why)}: what its article says (library/colors.json),
+    else what its photo shows (library/seen.json; an article that gives the tile band speaks for the wall), else `usual`,
+    the word most articles use for that part of an el, else its line's colour. A guess never covers a large surface: a
+    canopy no article describes stays bare metal."""
+    out = {k: (v, "") for k, v in said.items() if k not in ("name", "src")}
+    for k, part in SEEN.items():
+        if k in seen and (k == "columns" or "trim" not in said):
+            out.setdefault(k, (seen[k], f"In its {'photo' if 'photo' in seen else 'article'}: {part} {seen[k]}."))
+    if elevated:
+        out.setdefault("canopy", ("silver", "No record of the canopy's colour: drawn as bare metal."))
+        for k in ("windscreen", "frame"):
+            out.setdefault(k, (usual[k], f"No record of the {k}: {usual[k]}, as most articles on elevated stations say."))
+        out.setdefault("columns", (out["frame"][0], "Columns painted like the canopy frame."))
+        return out
+    band = out.get("trim", (None,))[0]
+    out.setdefault("trim", (color, "No record of the tile band: drawn in the line's colour."))
+    out.setdefault("border", (color if not band else "white" if band == "white" else "black", ""))  # a white band is no band
+    out.setdefault("tablet", ("black", ""))
+    out.setdefault("letters", ("white", ""))
+    out.setdefault("columns", (out["trim"][0], "No record of the column paint: it follows the tile band."))
+    return out
+
+
+def floor(seen, elevated):
+    """(type, colour, panel or None, why): what a station's platforms are laid with. Its photo or article where one says
+    (library/seen.json); else concrete, the commonest floor in the photos: grey in the open air, warmer under lamps."""
+    if "floor" in seen:
+        what = f"{seen['color']} {seen['floor']}" + (f" framed in {seen['panel']}" if "panel" in seen else "")
+        return seen["floor"], seen["color"], seen.get("panel"), f"Platform floor: {what}, as {'its photo shows' if 'photo' in seen else 'its article says'}. The shade is approximate."
+    return "concrete", "grey" if elevated else "tan", None, "No record of the floor: drawn as concrete, the commonest."
+
+
+def settle(stations, complexes, share):
+    """Depths nobody has published, made to fit together. A platform whose elevator records name a mezzanine over it lies
+    deep enough for one; and where two lines of a complex cross, the one OpenStreetMap maps lower passes under the other.
+    A stop whose neighbours on its line are both known, and both far deeper, lies on the grade between them.
+    Only a depth that is the default for its kind of line moves; it becomes an estimate, with the reason in its note."""
+    from shapely.geometry import Polygon
+    by, soft = {s["id"]: s for s in stations}, {s["id"] for s in stations if s["depth_src"] == "default"}
+    def move(s, z, why):
+        s.update(z=round(z, 1), depth_src="estimated", depth_note=(s["depth_note"] + "; " if s["depth_note"] else "") + why)
+    known = {s["id"]: s["z"] for s in stations if s["id"] not in soft}
+    for s in [by[i] for i in sorted(soft)]:
+        # the stops next to it on its line: the nearest, and the nearest of those on its other side
+        gap = lambda o: math.dist((s["x"], s["y"]), (o["x"], o["y"]))
+        line = sorted((o for o in stations if o["line"] == s["line"] and o is not s), key=gap)
+        a = line[0] if line else None
+        b = next((o for o in line if (o["x"] - s["x"]) * (a["x"] - s["x"]) + (o["y"] - s["y"]) * (a["y"] - s["y"]) < 0), None)
+        if s["z"] < 0 and b and a["id"] in known and b["id"] in known and s["z"] > max(known[a["id"]], known[b["id"]]) + UNDER:
+            move(s, known[a["id"]] + (known[b["id"]] - known[a["id"]]) * gap(a) / (gap(a) + gap(b)), f"between {a['name']} and {b['name']}, which lie deeper")
+    for cx in complexes:
+        ids = {s["station_mrn"]: s["gtfs_stop_id"] for s in cx["stops"]}
+        for e in cx.get("equipment", []):
+            s = by.get(ids.get(e.get("station_mrn")))
+            if s and s["id"] in soft and -MEZZ < s["z"] < 0 and e.get("links") == ["mezzanine_1", "platform"]:
+                move(s, -MEZZ, f"deep enough for the mezzanine {e['code']} serves")
+        if len(cx["stops"]) < 2:
+            continue
+        parts = []
+        for sid, (outlines, _) in share(cx, by).items():
+            if outlines and by[sid]["z"] < 0:
+                parts.append((max(-float(p.get("level", "0")) for p in outlines), sid, [Polygon(p["pts"]).buffer(8) for p in outlines]))
+        parts.sort(key=lambda p: p[0])
+        for i, (lb, b, gb) in enumerate(parts):
+            for la, a, ga in parts[:i]:
+                gap = BETWEEN if math.dist((by[a]["x"], by[a]["y"]), (by[b]["x"], by[b]["y"])) < 5 else UNDER
+                if la == lb or not any(x.intersects(y) for x in ga for y in gb) or by[a]["z"] - by[b]["z"] >= gap:
+                    continue
+                if b in soft:
+                    move(by[b], by[a]["z"] - gap, f"passes under {by[a]['line']}")
+                elif a in soft:
+                    move(by[a], min(-15.0, by[b]["z"] + gap), f"passes over {by[b]['line']}")
+
+
+def station_rows(raw):
+    """MTA Subway Stations, one dict per stop, keyed as the data.ny.gov API names them ("GTFS Stop ID" or gtfs_stop_id)."""
+    import csv
+    with open(os.path.join(raw, "mta_stations.csv")) as f:
+        return [{k.lower().replace(" ", "_"): v for k, v in r.items()} for r in csv.DictReader(f)]

@@ -1,0 +1,18 @@
+{
+ "complex": "364",
+ "name": "Zerega Av",
+ "src_default": "wp-zerega-av-6",
+ "stations": {
+  "364": {
+   "routes": [
+    "6"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "in_use": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3 (2 in regular service)"
+   ]
+  }
+ }
+}

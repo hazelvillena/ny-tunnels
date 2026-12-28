@@ -1,0 +1,18 @@
+{
+ "complex": "446",
+ "name": "Morris Park",
+ "src_default": "wp-morris-park-5",
+ "stations": {
+  "446": {
+   "routes": [
+    "5"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "in_use": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4 (2 in regular service)"
+   ]
+  }
+ }
+}

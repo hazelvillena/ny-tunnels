@@ -310,7 +310,7 @@
    ],
    "note": "Coney Island R68s; one R160 train in the morning rush"
   },
-  "SIR": {
+  "GS": {"cls": "R62A", "cars": 6, "src": ["wp-42-st-shuttle"], "note": "42 St Shuttle"}, "FS": {"cls": "R68", "cars": 2, "src": ["wp-stock"], "note": "Franklin Av Shuttle"}, "H": {"cls": "R46", "cars": 4, "src": ["wp-stock"], "conf": "inferred", "note": "Rockaway Park Shuttle; also R211"}, "SIR": {
    "cls": "R211",
    "cars": 5,
    "src": [

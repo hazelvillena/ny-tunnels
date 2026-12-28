@@ -1,0 +1,17 @@
+{
+ "complex": "124",
+ "name": "Montrose Av",
+ "src_default": "wp-montrose-av-l",
+ "stations": {
+  "124": {
+   "routes": [
+    "L"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

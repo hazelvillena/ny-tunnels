@@ -1,0 +1,299 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 603 (side); edit by hand only to art-direct",
+ "template": "side",
+ "id": "149-st-hostos-25",
+ "name": "149 St-Hostos",
+ "blurb": "2 5 · Lenox - White Plains Rd line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "222",
+ "bearing_deg": 108.9,
+ "hub": {
+  "id": "149-st-hostos",
+  "name": "149 St-Hostos"
+ },
+ "frame_note": "v runs along the track (bearing 108.9). Origin: GTFS stop 222. Feet.",
+ "streets": [],
+ "lines": {
+  "25": {
+   "name": "2 5",
+   "routes": [
+    "2",
+    "5"
+   ],
+   "stop": "222",
+   "street": "149 St-Hostos",
+   "station": "149 St-Hostos",
+   "layout": "2 tracks, side platforms",
+   "color": "#D82233",
+   "mrn": "435",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "25-box",
+   "line": "25",
+   "rect": [
+    -24.0,
+    -268.0,
+    22.5,
+    262.5
+   ],
+   "floor": -50.4,
+   "ceil": -32.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -224.0,
+    -468.0,
+    222.5,
+    462.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "25-p0",
+   "name": "2 5 platform 1",
+   "line": "25",
+   "kind": "platform",
+   "rect": [
+    -24.0,
+    -268.0,
+    -12.5,
+    262.5
+   ],
+   "z": -45.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "25-p1",
+   "name": "2 5 platform 2",
+   "line": "25",
+   "kind": "platform",
+   "rect": [
+    12.0,
+    -268.0,
+    22.5,
+    262.5
+   ],
+   "z": -45.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "25-mz",
+   "name": "Mezzanine",
+   "line": "25",
+   "kind": "mezzanine",
+   "rect": [
+    -24.0,
+    -117.0,
+    22.5,
+    -81.0
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -99.0,
+     "from": -23.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "25-mz-st0",
+   "name": "Escalators down to 2 5 platform 1",
+   "line": "25",
+   "kind": "escalator",
+   "rect": [
+    -21.0,
+    -81.0,
+    -15.0,
+    -28.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -18.0,
+    "z1": -45.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "25-mz-st1",
+   "name": "Escalators down to 2 5 platform 2",
+   "line": "25",
+   "kind": "escalator",
+   "rect": [
+    14.0,
+    -81.0,
+    20.0,
+    -28.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -18.0,
+    "z1": -45.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    22.5,
+    -105.0,
+    61.5,
+    -99.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "25-to-4",
+   "name": "Transfer to the 4",
+   "line": "25",
+   "kind": "passage",
+   "rect": [
+    22.5,
+    -95.0,
+    30.5,
+    -85.0
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "transfer": "149-st-hostos-4"
+  }
+ ],
+ "tracks": [
+  {
+   "id": "25-t0",
+   "line": "25",
+   "axis": "v",
+   "at": -6.5,
+   "range": [
+    -268.0,
+    262.5
+   ],
+   "rail": -48.65,
+   "dir": 1
+  },
+  {
+   "id": "25-t1",
+   "line": "25",
+   "axis": "v",
+   "at": 6.0,
+   "range": [
+    -268.0,
+    262.5
+   ],
+   "rail": -48.65,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.818405,
+    -73.927101
+   ]
+  ]
+ },
+ "view": {
+  "short": "149 St-Hostos 2 5"
+ }
+}

@@ -1,0 +1,26 @@
+import { it, expect, vi, afterAll } from 'vitest';
+import * as THREE from 'three';
+import { createRig } from '../src/core/camera.js';
+
+const page = { addEventListener() {}, removeEventListener() {} };
+for (const [k, v] of Object.entries({ DOMRect: class {}, window: page, document: page })) vi.stubGlobal(k, v);
+afterAll(() => vi.unstubAllGlobals());
+const H0 = 150000;
+function rigOf() {
+  const cam = new THREE.OrthographicCamera(-H0 * 0.7, H0 * 0.7, H0 / 2, -H0 / 2, 1, 1e6), rig = createRig(cam, { ...page, ownerDocument: page, setAttribute() {}, style: {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 600, height: 420 }) }, H0);
+  rig.view(new THREE.Vector3(13900, 0, 600), new THREE.Vector3(1, 1, 1), 1200, false); rig.update(0.016); return { cam, rig };
+}
+const at = (cam, p) => { cam.updateMatrixWorld(); return p.clone().project(cam); };
+
+it('a zoom holds the point under the pointer still', () => {
+  const { cam, rig } = rigOf(); cam.updateMatrixWorld(); const p = new THREE.Vector3(0.6, -0.4, 0).unproject(cam);
+  rig.zoomAt(4, 0.6, -0.4); for (let i = 0; i < 200; i++) rig.update(0.016);
+  const q = at(cam, p); expect(cam.zoom).toBeCloseTo(500, 0); expect(q.x).toBeCloseTo(0.6, 2); expect(q.y).toBeCloseTo(-0.4, 2);
+});
+it('a zoom while the camera turns and travels stays where it was going', () => {
+  const { rig } = rigOf(), goal = new THREE.Vector3(13600, 20, 400);
+  rig.view(goal, new THREE.Vector3(-0.6, 1.4, 1), 900); rig.update(0.05);
+  for (let i = 0; i < 40; i++) { rig.zoomAt(1.2, 0, 0); rig.update(0.05); }
+  for (let i = 0; i < 100; i++) rig.update(0.05);
+  expect(rig.over(20).distanceTo(goal)).toBeLessThan(20);
+});

@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { buildNav } from '../src/nav/navmesh.js';
 import { createMover, WALK } from '../src/nav/move.js';
-import { findPath, steer } from '../src/nav/path.js';
+import { findPath, byStair } from '../src/nav/path.js';
+import { complexes } from './complexes.js';
 import { createFog } from '../src/nav/fog.js';
 import { validateSpec } from '../src/data/spec.js';
 import { createLoop, DT } from '../src/core/loop.js';
@@ -11,6 +12,7 @@ import { screenToFrame } from '../src/core/input.js';
 const spec = JSON.parse(readFileSync(new URL('../public/data/complexes/fulton.json', import.meta.url)));
 const nav = buildNav(spec);
 const run = (m, intent, secs) => { for (let t = 0; t < secs; t += DT) m.tick(intent, DT); return m.state; };
+const walk = (m, p, secs = 300) => { for (let t = 0; t < secs && p.length; t += DT) m.along(p, WALK, DT); };
 
 describe('spec', () => {
   it('Fulton spec is valid', () => expect(validateSpec(spec)).toEqual([]));
@@ -74,7 +76,7 @@ describe('path + fog', () => {
     const p = findPath(nav, from, to);
     expect(p).not.toBeNull();
     const m = createMover(nav, from);
-    for (let i = 0; i < 60 * 120 && p.length; i++) m.tick(steer(p, m.state), DT);
+    walk(m, p);
     expect(m.state.room).toBe('ac-p');
   });
   for (const [to, u, v] of [['path-c', -1050, 300], ['wtc1-nb', -888, 0], ['e-p', -476, 700], ['ac2-p', -428, 1200], ['pp-p', -200, 942]]) {
@@ -83,7 +85,7 @@ describe('path + fog', () => {
       const p = findPath(nav, from, { u, v, room: to });
       expect(p).not.toBeNull();
       const m = createMover(nav, from);
-      for (let i = 0; i < 60 * 300 && p.length; i++) m.tick(steer(p, m.state), DT);
+      walk(m, p);
       expect(m.state.room).toBe(to);
     });
   }
@@ -91,7 +93,7 @@ describe('path + fog', () => {
     const from = { u: -46, v: 262, room: 'street' }, to = { u: -18, v: 150, room: 'lex-sb' };
     const p = findPath(nav, from, to);
     const m = createMover(nav, from);
-    for (let i = 0; i < 60 * 60 && p.length; i++) m.tick(steer(p, m.state), DT);
+    walk(m, p);
     expect(m.state.room).toBe('lex-sb');
   });
   it('glimpses rooms next to known ones', () => {
@@ -105,6 +107,39 @@ describe('path + fog', () => {
   });
 });
 
+// a click has to get you there: from the street to every platform and back, in every drawing, on the floor all the way.
+// (Walks steered through the middle of each opening used to catch on stair openings in 42 of 100.)
+describe('every platform can be walked to', () => {
+  // platforms their layout gives no stair yet
+  const CLOSED = { fulton: ['rw-sb'] };
+  it.each(complexes)('%s', (id, s) => {
+    const n = buildNav(s), at = r => ({ u: (r.rect[0] + r.rect[2]) / 2, v: (r.rect[1] + r.rect[3]) / 2, room: r.id });
+    const platforms = n.rooms.filter(r => r.kind === 'platform' && !r.closed && !CLOSED[id]?.includes(r.id)), street = n.rooms.find(r => r.kind === 'street');
+    // a hub's station with no entrance of its own is reached through its neighbours: walk it from its first platform
+    const own = platforms.some(r => findPath(n, at(r), { ...s.view.start, room: street.id })), from = own ? { u: s.view.start.u, v: s.view.start.v, room: s.view.start.room } : at(platforms[0]);
+    for (const r of platforms) for (const [a, b] of [[from, at(r)], [at(r), from]]) {
+      const p = findPath(n, a, b);
+      expect(p, `${a.room} to ${b.room}`).not.toBeNull();
+      let q = a;
+      for (const c of p) {
+        const room = n.byId.get(c.room);
+        for (let k = 1; k < 8; k++) expect(n.contains(room, q.u + (c.u - q.u) * k / 8, q.v + (c.v - q.v) * k / 8) || q === a || Math.hypot(c.u - q.u, c.v - q.v) < 1.1, `${a.room} to ${b.room}, in ${c.room}`).toBe(true);
+        q = c;
+      }
+    }
+  });
+});
+
+describe('teleport', () => {
+  it('lands at the stair nearest the spot, and takes it', () => {
+    const { from, path } = byStair(nav, { u: -18, v: 150, room: 'lex-sb' });
+    expect(nav.byId.get(from.room).ramp).toBeUndefined();
+    expect(nav.byId.get(path[0].room).ramp).toBeDefined();
+    const m = createMover(nav, from); walk(m, path, 60);
+    expect(m.state.room).toBe('lex-sb');
+  });
+});
+
 describe('input', () => {
   it('maps screen up to the given frame direction', () => {
     const d = screenToFrame({ x: 0, y: 1 }, [1, 0], [0, 1]);
@@ -114,7 +149,7 @@ describe('input', () => {
   });
 });
 
-import { stairPlan } from '../src/station/stairs.js';
+import { stairPlan, footZ } from '../src/station/stairs.js';
 describe('NYC stairs', () => {
   it('a 22 ft street stair is 38 risers in 3 flights', () => {
     const p = stairPlan(-22, 60);
@@ -124,4 +159,13 @@ describe('NYC stairs', () => {
     expect(p.fit).toBe(1);
   });
   it('squeezes to fit a short run and says so', () => expect(stairPlan(-22, 30).fit).toBeLessThan(1));
+});
+describe('feet', () => {
+  const r = { kind: 'stair', rect: [0, 0, 6, 34.8], ramp: { axis: 'v', z0: -22, z1: 0 } };
+  it('stand on the stair’s treads, floor to floor', () => {
+    expect(footZ(r, 3, 0) + 22).toBeLessThan(0.6); expect(footZ(r, 3, 34.8)).toBeCloseTo(0);
+    const zs = [...Array(200)].map((_, i) => footZ(r, 3, i / 199 * 34.8));
+    expect(zs.every((z, i) => !i || z >= zs[i - 1])).toBe(true);
+    expect(new Set(zs.map(z => z.toFixed(3))).size).toBeGreaterThan(30);
+  });
 });

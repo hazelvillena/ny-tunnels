@@ -1,0 +1,263 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 334 (island); edit by hand only to art-direct",
+ "template": "island",
+ "id": "clark-st-23",
+ "name": "Clark St",
+ "blurb": "2 3 · Clark St line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "231",
+ "bearing_deg": 291.3,
+ "frame_note": "v runs along the track (bearing 291.3). Origin: GTFS stop 231. Feet.",
+ "streets": [],
+ "lines": {
+  "23": {
+   "name": "2 3",
+   "routes": [
+    "2",
+    "3"
+   ],
+   "stop": "231",
+   "street": "Clark St",
+   "station": "Clark St",
+   "layout": "2 tracks, island platform",
+   "color": "#D82233",
+   "mrn": "334",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "23-box",
+   "line": "23",
+   "rect": [
+    -12.0,
+    -303.5,
+    19.5,
+    204.0
+   ],
+   "floor": -105.4,
+   "ceil": -87.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -212.0,
+    -503.5,
+    219.5,
+    404.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "23-p0",
+   "name": "2 3 platform",
+   "line": "23",
+   "kind": "platform",
+   "rect": [
+    0.0,
+    -303.5,
+    7.5,
+    204.0
+   ],
+   "z": -100.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "23-mz",
+   "name": "Mezzanine",
+   "line": "23",
+   "kind": "mezzanine",
+   "rect": [
+    -12.0,
+    39.5,
+    19.5,
+    75.5
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 57.5,
+     "from": -11.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 4 turnstiles at this station; drawn 4 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       4
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "23-mz-st0",
+   "name": "Escalators down to 2 3 platform",
+   "line": "23",
+   "kind": "escalator",
+   "rect": [
+    1.0,
+    -109.5,
+    7.0,
+    39.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -100.0,
+    "z1": -18.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "23",
+   "kind": "stair",
+   "rect": [
+    19.5,
+    57.5,
+    58.5,
+    63.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "23",
+   "kind": "stair",
+   "rect": [
+    19.5,
+    69.5,
+    58.5,
+    75.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  }
+ ],
+ "tracks": [
+  {
+   "id": "23-t0",
+   "line": "23",
+   "axis": "v",
+   "at": -6.0,
+   "range": [
+    -303.5,
+    204.0
+   ],
+   "rail": -103.65,
+   "dir": -1
+  },
+  {
+   "id": "23-t1",
+   "line": "23",
+   "axis": "v",
+   "at": 13.5,
+   "range": [
+    -303.5,
+    204.0
+   ],
+   "rail": -103.65,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Easement - Street",
+    40.6976131,
+    -73.9933883
+   ],
+   [
+    "Easement - Street",
+    40.6976945,
+    -73.993039
+   ]
+  ]
+ },
+ "view": {
+  "short": "Clark St"
+ }
+}

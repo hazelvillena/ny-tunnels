@@ -1,0 +1,357 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 440 (side); edit by hand only to art-direct",
+ "template": "side",
+ "id": "116-st-23",
+ "name": "116 St",
+ "blurb": "2 3 · Lenox - White Plains Rd line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "226",
+ "bearing_deg": 29.1,
+ "frame_note": "v runs along the track (bearing 29.1). Origin: GTFS stop 226. Feet.",
+ "streets": [],
+ "lines": {
+  "23": {
+   "name": "2 3",
+   "routes": [
+    "2",
+    "3"
+   ],
+   "stop": "226",
+   "street": "116 St",
+   "station": "116 St",
+   "layout": "2 tracks, side platforms",
+   "color": "#D82233",
+   "mrn": "440",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "23-box",
+   "line": "23",
+   "rect": [
+    -40.0,
+    -210.5,
+    1.0,
+    300.0
+   ],
+   "floor": -30.4,
+   "ceil": -12.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -240.0,
+    -410.5,
+    201.0,
+    500.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "23-p0",
+   "name": "2 3 platform 1",
+   "line": "23",
+   "kind": "platform",
+   "rect": [
+    -40.0,
+    -210.5,
+    -32.0,
+    298.5
+   ],
+   "z": -25.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "23-p1",
+   "name": "2 3 platform 2",
+   "line": "23",
+   "kind": "platform",
+   "rect": [
+    -7.0,
+    -210.5,
+    1.0,
+    300.0
+   ],
+   "z": -25.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "23-fare0",
+   "name": "Fare control",
+   "line": "23",
+   "kind": "mezzanine",
+   "rect": [
+    -56.0,
+    -48.0,
+    -40.0,
+    -12.0
+   ],
+   "z": -25.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": -41.0,
+     "from": -47.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 8 turnstiles at this station; drawn 4 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       4
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "23",
+   "kind": "escalator",
+   "rect": [
+    -52.5,
+    -12.0,
+    -46.5,
+    38.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -25.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "23",
+   "kind": "escalator",
+   "rect": [
+    -46.5,
+    -12.0,
+    -40.5,
+    38.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -25.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "23-fare1",
+   "name": "Fare control",
+   "line": "23",
+   "kind": "mezzanine",
+   "rect": [
+    1.0,
+    -48.0,
+    17.0,
+    -12.0
+   ],
+   "z": -25.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": 2.0,
+     "from": -47.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 8 turnstiles at this station; drawn 4 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       4
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "23",
+   "kind": "escalator",
+   "rect": [
+    17.0,
+    -30.0,
+    67.0,
+    -24.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -25.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "23",
+   "kind": "escalator",
+   "rect": [
+    17.0,
+    -18.0,
+    67.0,
+    -12.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -25.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  }
+ ],
+ "tracks": [
+  {
+   "id": "23-t0",
+   "line": "23",
+   "axis": "v",
+   "at": -26.0,
+   "range": [
+    -210.5,
+    298.5
+   ],
+   "rail": -28.65,
+   "dir": 1
+  },
+  {
+   "id": "23-t1",
+   "line": "23",
+   "axis": "v",
+   "at": -13.0,
+   "range": [
+    -210.5,
+    300.0
+   ],
+   "rail": -28.65,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.8018347,
+    -73.9496507
+   ],
+   [
+    "Stair",
+    40.801945,
+    -73.949943
+   ],
+   [
+    "Stair",
+    40.8021201,
+    -73.9494404
+   ],
+   [
+    "Stair",
+    40.8022341,
+    -73.9497353
+   ]
+  ]
+ },
+ "view": {
+  "short": "116 St"
+ }
+}

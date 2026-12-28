@@ -1,0 +1,17 @@
+{
+ "complex": "471",
+ "name": "34 St-Hudson Yards",
+ "src_default": "wp-34-st-hudson-yards-7",
+ "stations": {
+  "471": {
+   "routes": [
+    "7"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2"
+   ]
+  }
+ }
+}

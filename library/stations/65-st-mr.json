@@ -1,0 +1,18 @@
+{
+ "complex": "268",
+ "name": "65 St",
+ "src_default": "wp-65-st-mr",
+ "stations": {
+  "268": {
+   "routes": [
+    "M",
+    "R"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

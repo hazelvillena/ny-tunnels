@@ -1,0 +1,17 @@
+{
+ "complex": "282",
+ "name": "21 St",
+ "src_default": "wp-21-st-g",
+ "stations": {
+  "282": {
+   "routes": [
+    "G"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2"
+   ]
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "complex": "372",
+ "name": "Longwood Av",
+ "src_default": "wp-longwood-av-6",
+ "stations": {
+  "372": {
+   "routes": [
+    "6"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3"
+   ]
+  }
+ }
+}

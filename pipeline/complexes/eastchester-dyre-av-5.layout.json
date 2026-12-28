@@ -1,0 +1,194 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 442 (island); edit by hand only to art-direct",
+ "template": "island",
+ "id": "eastchester-dyre-av-5",
+ "name": "Eastchester-Dyre Av",
+ "blurb": "5 · Dyre Av line, at grade. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "501",
+ "bearing_deg": 25.1,
+ "frame_note": "v runs along the track (bearing 25.1). Origin: GTFS stop 501. Feet.",
+ "streets": [],
+ "lines": {
+  "5": {
+   "name": "5",
+   "routes": [
+    "5"
+   ],
+   "stop": "501",
+   "street": "Eastchester-Dyre Av",
+   "station": "Eastchester-Dyre Av",
+   "layout": "2 tracks, island platform",
+   "color": "#009952",
+   "mrn": "442",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "5-box",
+   "line": "5",
+   "rect": [
+    -21.5,
+    -234.0,
+    21.5,
+    264.5
+   ],
+   "floor": -5.4,
+   "ceil": 12.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -221.5,
+    -434.0,
+    221.5,
+    464.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "5-p0",
+   "name": "5 platform",
+   "line": "5",
+   "kind": "platform",
+   "rect": [
+    -9.5,
+    -234.0,
+    9.5,
+    264.5
+   ],
+   "z": 0.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "5-house",
+   "name": "Station house",
+   "line": "5",
+   "kind": "mezzanine",
+   "rect": [
+    -56.5,
+    -166.0,
+    21.5,
+    -130.0
+   ],
+   "z": 0,
+   "ceil": 12.0,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "entrance": 0,
+   "fare": [
+    {
+     "axis": "u",
+     "at": -148.0,
+     "from": -55.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 5 turnstiles at this station; drawn 5 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       5
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "tracks": [
+  {
+   "id": "5-t0",
+   "line": "5",
+   "axis": "v",
+   "at": -15.5,
+   "range": [
+    -234.0,
+    264.5
+   ],
+   "rail": -3.65,
+   "dir": -1
+  },
+  {
+   "id": "5-t1",
+   "line": "5",
+   "axis": "v",
+   "at": 15.5,
+   "range": [
+    -234.0,
+    264.5
+   ],
+   "rail": -3.65,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Station House",
+    40.88798,
+    -73.831195
+   ]
+  ]
+ },
+ "view": {
+  "short": "Eastchester-Dyre Av"
+ }
+}

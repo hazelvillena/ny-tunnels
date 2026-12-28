@@ -1,0 +1,18 @@
+{
+ "complex": "198",
+ "name": "Howard Beach-JFK Airport",
+ "src_default": "wp-howard-beach-jfk-airport-a",
+ "stations": {
+  "198": {
+   "routes": [
+    "A"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms (subway station); 1 island platform (AirTrain JFK station); tracks 4; 2 in regular service (subway station); 2 (AirTrain JFK station)"
+   ],
+   "in_use": 2
+  }
+ }
+}

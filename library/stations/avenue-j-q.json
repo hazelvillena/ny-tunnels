@@ -1,0 +1,17 @@
+{
+ "complex": "49",
+ "name": "Avenue J",
+ "src_default": "wp-avenue-j-q",
+ "stations": {
+  "49": {
+   "routes": [
+    "Q"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

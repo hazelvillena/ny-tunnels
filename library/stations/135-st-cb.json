@@ -1,0 +1,19 @@
+{
+ "complex": "152",
+ "name": "135 St",
+ "src_default": "wp-135-st-cb",
+ "stations": {
+  "152": {
+   "routes": [
+    "C",
+    "B"
+   ],
+   "platform": "2 side",
+   "tracks": 6,
+   "in_use": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 6 (4 in passenger service)"
+   ]
+  }
+ }
+}

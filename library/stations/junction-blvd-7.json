@@ -1,0 +1,17 @@
+{
+ "complex": "451",
+ "name": "Junction Blvd",
+ "src_default": "wp-junction-blvd-7",
+ "stations": {
+  "451": {
+   "routes": [
+    "7"
+   ],
+   "platform": "2 island",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 island platforms; cross-platform interchange; tracks 3"
+   ]
+  }
+ }
+}

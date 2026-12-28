@@ -1,0 +1,17 @@
+{
+ "complex": "311",
+ "name": "86 St",
+ "src_default": "wp-86-st-1",
+ "stations": {
+  "311": {
+   "routes": [
+    "1"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

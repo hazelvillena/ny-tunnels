@@ -1,0 +1,24 @@
+// What keeps the screen calm: the More menu, and a hint that shows and goes (once for each drawing, on a touch screen).
+const $ = id => document.getElementById(id);
+const HINT_MS = 7000;
+
+export function createChrome({ onTour }) {
+  const more = $('more'), menu = $('menu');
+  const set = on => { menu.hidden = !on; more.setAttribute('aria-expanded', String(on)); };
+  more.addEventListener('click', () => set(menu.hidden));
+  menu.addEventListener('click', e => { if (e.target.closest('button')) set(false); });
+  addEventListener('pointerdown', e => { if (!menu.hidden && !menu.contains(e.target) && !more.contains(e.target)) set(false); }, true);
+  $('tour').addEventListener('click', onTour);
+  $('keys').addEventListener('click', () => { $('help').hidden = false; });
+
+  // what a drawing's name leaves out on a phone goes in the menu
+  if (matchMedia('(max-width:700px)').matches) menu.append($('emotes'));
+
+  const touch = document.body.classList.contains('touch'); let hintT = 0;
+  function hint(key = null) {
+    const el = $('hint'); clearTimeout(hintT);
+    if (touch && key) { if (localStorage.getItem(`nyt-hint-${key}`)) { el.classList.add('off'); return; } localStorage.setItem(`nyt-hint-${key}`, '1'); }
+    el.classList.remove('off'); hintT = setTimeout(() => el.classList.add('off'), HINT_MS);
+  }
+  return { hint, closeMenu: () => set(false) };
+}

@@ -1,0 +1,228 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 280 (island); edit by hand only to art-direct",
+ "template": "island",
+ "id": "jamaica-van-wyck-e",
+ "name": "Jamaica-Van Wyck",
+ "blurb": "E · Queens - Archer line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "G07",
+ "bearing_deg": 158.5,
+ "frame_note": "v runs along the track (bearing 158.5). Origin: GTFS stop G07. Feet.",
+ "streets": [],
+ "lines": {
+  "e": {
+   "name": "E",
+   "routes": [
+    "E"
+   ],
+   "stop": "G07",
+   "street": "Jamaica-Van Wyck",
+   "station": "Jamaica-Van Wyck",
+   "layout": "2 tracks, island platform",
+   "color": "#0062CF",
+   "mrn": "280",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "e-box",
+   "line": "e",
+   "rect": [
+    -17.5,
+    -374.5,
+    31.0,
+    232.5
+   ],
+   "floor": -45.51,
+   "ceil": -27.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -217.5,
+    -574.5,
+    231.0,
+    432.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "e-p0",
+   "name": "E platform",
+   "line": "e",
+   "kind": "platform",
+   "rect": [
+    -4.5,
+    -374.5,
+    18.0,
+    232.5
+   ],
+   "z": -40.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "e-house",
+   "name": "Station house",
+   "line": "e",
+   "kind": "mezzanine",
+   "rect": [
+    -17.5,
+    -125.0,
+    98.5,
+    -89.0
+   ],
+   "z": 0,
+   "ceil": 12.0,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "entrance": 2,
+   "fare": [
+    {
+     "axis": "u",
+     "at": -107.0,
+     "from": -16.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 5 turnstiles at this station; drawn 5 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       5
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e-house-st0",
+   "name": "Escalators down to E platform",
+   "line": "e",
+   "kind": "escalator",
+   "rect": [
+    4.0,
+    -89.0,
+    10.0,
+    -13.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 0,
+    "z1": -40.0
+   },
+   "src": [
+    "est"
+   ]
+  }
+ ],
+ "tracks": [
+  {
+   "id": "e-t0",
+   "line": "e",
+   "axis": "v",
+   "at": -11.0,
+   "range": [
+    -374.5,
+    232.5
+   ],
+   "rail": -43.76,
+   "dir": -1
+  },
+  {
+   "id": "e-t1",
+   "line": "e",
+   "axis": "v",
+   "at": 24.5,
+   "range": [
+    -374.5,
+    232.5
+   ],
+   "rail": -43.76,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Station House",
+    40.7012544,
+    -73.8165827
+   ],
+   [
+    "Station House",
+    40.7013128,
+    -73.8164043
+   ],
+   [
+    "Station House",
+    40.7027553,
+    -73.8172816
+   ]
+  ]
+ },
+ "view": {
+  "short": "Jamaica-Van Wyck"
+ },
+ "lint": [
+  "entrance 1: the MTA point lies 250 ft from the platforms (a passage, or a misfiled record); not drawn",
+  "entrance 2: the MTA point lies 239 ft from the platforms (a passage, or a misfiled record); not drawn"
+ ]
+}

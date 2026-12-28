@@ -1,0 +1,17 @@
+{
+ "complex": "463",
+ "name": "Hunters Point Av",
+ "src_default": "wp-hunters-point-av-7",
+ "stations": {
+  "463": {
+   "routes": [
+    "7"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

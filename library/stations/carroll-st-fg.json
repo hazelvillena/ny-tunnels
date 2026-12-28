@@ -1,0 +1,18 @@
+{
+ "complex": "237",
+ "name": "Carroll St",
+ "src_default": "wp-carroll-st-fg",
+ "stations": {
+  "237": {
+   "routes": [
+    "F",
+    "G"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

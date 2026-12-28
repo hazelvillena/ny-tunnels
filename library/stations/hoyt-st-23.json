@@ -1,0 +1,18 @@
+{
+ "complex": "336",
+ "name": "Hoyt St",
+ "src_default": "wp-hoyt-st-23",
+ "stations": {
+  "336": {
+   "routes": [
+    "2",
+    "3"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

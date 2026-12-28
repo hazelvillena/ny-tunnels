@@ -1,20 +1,17 @@
-// Preview sheet of the pixel people: node tools/people-sheet.mjs <out.png> [scale]
+// Preview sheet of the people library, four views each: node tools/people-sheet.mjs <out.png> [scale]
 import fs from 'fs';
 import zlib from 'zlib';
-import { sheet, SAMPLES, W, H, FACINGS, FRAMES } from '../src/people/pixel.js';
+import { drawFrame, W, H } from '../src/people/pixel.js';
+import { PERSONAS, dress } from '../src/people/cast.js';
 
-const out = process.argv[2] || 'people.png', S = +(process.argv[3] || 8), PAD = 6, BG = [237, 237, 235];
-const sh = sheet(SAMPLES), cols = FACINGS.length * FRAMES.length;
-// layout: each frame scaled S×, with a gap; then a strip of the idle 'se' frame at 1×, 2×, 3×
-const fw = W * S + PAD * 2, fh = H * S + PAD * 2, strip = (W * 6 + PAD * 4);
-const w = cols * fw + strip, h = SAMPLES.length * fh, img = new Uint8Array(w * h * 4);
+const out = process.argv[2] || 'people.png', S = +(process.argv[3] || 4), PER = 6, BG = [251, 250, 246];
+const VIEWS = [['se', 'idle'], ['se', 'w0'], ['ne', 'idle'], ['sw', 'w3']]; // front, stepping, back, the other way
+const rows = Math.ceil(PERSONAS.length / PER), w = PER * VIEWS.length * W * S, h = rows * H * S, img = new Uint8Array(w * h * 4);
 for (let i = 0; i < w * h; i++) img.set([...BG, 255], i * 4);
-const put = (x, y, rgba) => { if (rgba[3] && x >= 0 && y >= 0 && x < w && y < h) img.set(rgba, (y * w + x) * 4); };
-const src = (x, y) => sh.data.subarray((y * sh.width + x) * 4, (y * sh.width + x) * 4 + 4);
-for (let r = 0; r < SAMPLES.length; r++) for (let c = 0; c < cols; c++)
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const p = src(c * W + x, r * H + y); for (let dy = 0; dy < S; dy++) for (let dx = 0; dx < S; dx++) put(c * fw + PAD + x * S + dx, r * fh + PAD + y * S + dy, p); }
-// true-size strip
-for (let r = 0; r < SAMPLES.length; r++) { let x0 = cols * fw + PAD; for (const k of [1, 2, 3]) { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const p = src(x, r * H + y); for (let dy = 0; dy < k; dy++) for (let dx = 0; dx < k; dx++) put(x0 + x * k + dx, r * fh + fh - PAD - H * k + y * k + dy, p); } x0 += W * k + PAD; } }
+PERSONAS.forEach((p, i) => VIEWS.forEach(([facing, frame], j) => {
+  const f = drawFrame(dress(p.id, i + 1), facing, frame), x0 = ((i % PER) * VIEWS.length + j) * W * S, y0 = Math.floor(i / PER) * H * S;
+  for (let y = 0; y < H * S; y++) for (let x = 0; x < W * S; x++) { const q = ((y / S | 0) * W + (x / S | 0)) * 4; if (f[q + 3]) img.set(f.subarray(q, q + 4), ((y0 + y) * w + x0 + x) * 4); }
+}));
 
 const crc = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return b => { let c = ~0; for (const x of b) c = t[(c ^ x) & 255] ^ (c >>> 8); return ~c >>> 0; }; })();
 const chunk = (type, data) => { const len = Buffer.alloc(4); len.writeUInt32BE(data.length); const td = Buffer.concat([Buffer.from(type), data]); const c = Buffer.alloc(4); c.writeUInt32BE(crc(td)); return Buffer.concat([len, td, c]); };

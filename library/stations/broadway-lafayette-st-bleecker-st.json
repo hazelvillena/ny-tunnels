@@ -1,0 +1,30 @@
+{
+ "complex": "619",
+ "name": "Broadway-Lafayette St/Bleecker St",
+ "src_default": "wp-broadway-lafayette-st-bleecker-st",
+ "stations": {
+  "408": {
+   "routes": [
+    "6"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Local stop: the expresses pass on the middle tracks"
+   ]
+  },
+  "230": {
+   "routes": [
+    "B",
+    "D",
+    "F",
+    "M"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "Two islands, cross-platform interchange"
+   ]
+  }
+ }
+}

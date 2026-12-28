@@ -1,0 +1,17 @@
+{
+ "complex": "369",
+ "name": "Elder Av",
+ "src_default": "wp-elder-av-6",
+ "stations": {
+  "369": {
+   "routes": [
+    "6"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3"
+   ]
+  }
+ }
+}

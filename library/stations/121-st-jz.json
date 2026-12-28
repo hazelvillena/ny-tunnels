@@ -1,0 +1,18 @@
+{
+ "complex": "80",
+ "name": "121 St",
+ "src_default": "wp-121-st-jz",
+ "stations": {
+  "80": {
+   "routes": [
+    "J",
+    "Z"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

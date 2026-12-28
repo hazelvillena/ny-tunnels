@@ -1,0 +1,18 @@
+{
+ "complex": "17",
+ "name": "Prince St",
+ "src_default": "wp-prince-st-rw",
+ "stations": {
+  "17": {
+   "routes": [
+    "R",
+    "W"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

@@ -1,0 +1,367 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 44 (express); edit by hand only to art-direct",
+ "template": "express",
+ "id": "church-av-bq",
+ "name": "Church Av",
+ "blurb": "B Q · Broadway - Brighton line, open cut. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "D28",
+ "bearing_deg": 13.3,
+ "frame_note": "v runs along the track (bearing 13.3). Origin: GTFS stop D28. Feet.",
+ "streets": [],
+ "lines": {
+  "bq": {
+   "name": "B Q",
+   "routes": [
+    "B",
+    "Q"
+   ],
+   "stop": "D28",
+   "street": "Church Av",
+   "station": "Church Av",
+   "layout": "4 tracks, two island platforms",
+   "color": "#EB6800",
+   "mrn": "44",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "bq-box",
+   "line": "bq",
+   "rect": [
+    -46.0,
+    -354.0,
+    42.5,
+    291.0
+   ],
+   "floor": -25.51,
+   "ceil": -7.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -246.0,
+    -554.0,
+    242.5,
+    491.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "bq-p0",
+   "name": "B Q platform 1",
+   "line": "bq",
+   "kind": "platform",
+   "rect": [
+    -33.0,
+    -352.5,
+    -15.5,
+    291.0
+   ],
+   "z": -20.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "bq-p1",
+   "name": "B Q platform 2",
+   "line": "bq",
+   "kind": "platform",
+   "rect": [
+    11.0,
+    -354.0,
+    29.5,
+    291.0
+   ],
+   "z": -20.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "bq-houses",
+   "name": "South station house",
+   "line": "bq",
+   "kind": "mezzanine",
+   "rect": [
+    -46.0,
+    -354.0,
+    42.5,
+    -318.0
+   ],
+   "z": 0,
+   "ceil": 12.0,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "entrance": 0,
+   "fare": [
+    {
+     "axis": "u",
+     "at": -336.0,
+     "from": -45.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 16 turnstiles at this station; drawn 8 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       8
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bq-houses-st0",
+   "name": "Stair down to B Q platform 1",
+   "line": "bq",
+   "kind": "stair",
+   "rect": [
+    -27.0,
+    -318.0,
+    -21.0,
+    -276.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 0,
+    "z1": -20.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "bq-houses-st1",
+   "name": "Stair down to B Q platform 2",
+   "line": "bq",
+   "kind": "stair",
+   "rect": [
+    17.0,
+    -318.0,
+    23.0,
+    -276.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 0,
+    "z1": -20.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "bq-housen",
+   "name": "North station house",
+   "line": "bq",
+   "kind": "mezzanine",
+   "rect": [
+    -46.0,
+    255.0,
+    42.5,
+    291.0
+   ],
+   "z": 0,
+   "ceil": 12.0,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "entrance": 1,
+   "fare": [
+    {
+     "axis": "u",
+     "at": 273.0,
+     "from": -45.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 16 turnstiles at this station; drawn 8 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       8
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bq-housen-st0",
+   "name": "Stair down to B Q platform 1",
+   "line": "bq",
+   "kind": "stair",
+   "rect": [
+    -27.0,
+    213.0,
+    -21.0,
+    255.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -20.0,
+    "z1": 0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "bq-housen-st1",
+   "name": "Stair down to B Q platform 2",
+   "line": "bq",
+   "kind": "stair",
+   "rect": [
+    17.0,
+    213.0,
+    23.0,
+    255.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -20.0,
+    "z1": 0
+   },
+   "src": [
+    "est"
+   ]
+  }
+ ],
+ "tracks": [
+  {
+   "id": "bq-t0",
+   "line": "bq",
+   "axis": "v",
+   "at": -39.5,
+   "range": [
+    -352.5,
+    291.0
+   ],
+   "rail": -23.76,
+   "dir": -1
+  },
+  {
+   "id": "bq-t1",
+   "line": "bq",
+   "axis": "v",
+   "at": -9.0,
+   "range": [
+    -352.5,
+    291.0
+   ],
+   "rail": -23.76,
+   "dir": -1
+  },
+  {
+   "id": "bq-t2",
+   "line": "bq",
+   "axis": "v",
+   "at": 4.5,
+   "range": [
+    -354.0,
+    291.0
+   ],
+   "rail": -23.76,
+   "dir": 1
+  },
+  {
+   "id": "bq-t3",
+   "line": "bq",
+   "axis": "v",
+   "at": 36.0,
+   "range": [
+    -354.0,
+    291.0
+   ],
+   "rail": -23.76,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Station House",
+    40.649458,
+    -73.9633573
+   ],
+   [
+    "Station House",
+    40.651482,
+    -73.962732
+   ]
+  ]
+ },
+ "view": {
+  "short": "Church Av"
+ }
+}

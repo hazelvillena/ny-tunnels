@@ -1,0 +1,18 @@
+{
+ "complex": "220",
+ "name": "155 St",
+ "src_default": "wp-155-st-bd",
+ "stations": {
+  "220": {
+   "routes": [
+    "B",
+    "D"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3"
+   ]
+  }
+ }
+}

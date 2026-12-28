@@ -1,0 +1,29 @@
+{
+ "complex": "625",
+ "name": "Delancey St-Essex St",
+ "src_default": "wp-delancey-st-essex-st",
+ "stations": {
+  "102": {
+   "routes": [
+    "M",
+    "J",
+    "Z"
+   ],
+   "platform": "1 island, 1 side",
+   "tracks": 3,
+   "facts": [
+    "The island serves two tracks, the side platform one"
+   ]
+  },
+  "233": {
+   "routes": [
+    "F"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "The lower level"
+   ]
+  }
+ }
+}

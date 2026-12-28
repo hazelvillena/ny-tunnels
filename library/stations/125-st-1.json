@@ -1,0 +1,18 @@
+{
+ "complex": "306",
+ "name": "125 St",
+ "src_default": "wp-125-st-1",
+ "stations": {
+  "306": {
+   "routes": [
+    "1"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "in_use": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3 (2 in regular service)"
+   ]
+  }
+ }
+}

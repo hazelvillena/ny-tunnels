@@ -1,0 +1,17 @@
+{
+ "complex": "366",
+ "name": "Parkchester",
+ "src_default": "wp-parkchester-6",
+ "stations": {
+  "366": {
+   "routes": [
+    "6"
+   ],
+   "platform": "2 island",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 island platforms; cross-platform interchange; tracks 3"
+   ]
+  }
+ }
+}

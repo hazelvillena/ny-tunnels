@@ -1,0 +1,18 @@
+{
+ "complex": "276",
+ "name": "5 Av/53 St",
+ "src_default": "wp-5-av-53-st-ef",
+ "stations": {
+  "276": {
+   "routes": [
+    "E",
+    "F"
+   ],
+   "platform": "2 side, stacked",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 stacked side platforms (1 on each level); tracks 2 (1 on each level)"
+   ]
+  }
+ }
+}

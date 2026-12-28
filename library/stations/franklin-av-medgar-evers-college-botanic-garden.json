@@ -1,0 +1,30 @@
+{
+ "complex": "626",
+ "name": "Franklin Av-Medgar Evers College/Botanic Garden",
+ "src_default": "wp-franklin-av-medgar-evers-college-botanic-garden",
+ "stations": {
+  "142": {
+   "routes": [
+    "S"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  },
+  "342": {
+   "routes": [
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 island platforms; cross-platform interchange; tracks 4"
+   ]
+  }
+ }
+}

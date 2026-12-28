@@ -1,0 +1,20 @@
+{
+ "complex": "225",
+ "name": "47-50 Sts-Rockefeller Ctr",
+ "src_default": "wp-47-50-sts-rockefeller-ctr-bdfm",
+ "stations": {
+  "225": {
+   "routes": [
+    "B",
+    "D",
+    "F",
+    "M"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "A full mezzanine above the platforms"
+   ]
+  }
+ }
+}

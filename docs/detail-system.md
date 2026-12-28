@@ -7,7 +7,7 @@ How a station is drawn up close. Plan and audit: `docs/plans/2026-12-06-detail-s
 1. Nothing floats.
 2. Everything registers to its grid (15 ft column bay, 7 in / 11 in steps, 3 × 6 in tile).
 3. Nothing smaller than 1.5 px; hide it instead (`userData.lod`, px per ft). Parts dissolve over the last 30% of their range in an ordered dither (`render/dither.js`), so nothing pops; outlines join only once a part is solid.
-4. One weight per line role; outlines come from the screen-space pass, not from meshes.
+4. One weight per line role; outlines come from the screen-space pass, not from meshes, found on a finer grid than the screen and smoothed (`render/outline.js`): no line may climb in steps.
 5. Route colour only where the MTA puts it (bullets, signs, the R211 stripe).
 6. Opaque is opaque: a part is filled or a ghost of lines.
 7. Every detail has a source or is marked estimated or artistic.

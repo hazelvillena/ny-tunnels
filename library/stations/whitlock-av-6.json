@@ -1,0 +1,17 @@
+{
+ "complex": "370",
+ "name": "Whitlock Av",
+ "src_default": "wp-whitlock-av-6",
+ "stations": {
+  "370": {
+   "routes": [
+    "6"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3"
+   ]
+  }
+ }
+}

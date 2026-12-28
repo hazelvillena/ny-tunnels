@@ -1,0 +1,219 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 512 (island, elevated); edit by hand only to art-direct",
+ "template": "island, elevated",
+ "id": "bay-terrace-sir",
+ "name": "Bay Terrace",
+ "blurb": "SIR · Staten Island line, embankment. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "S20",
+ "bearing_deg": 47.9,
+ "frame_note": "v runs along the track (bearing 47.9). Origin: GTFS stop S20. Feet.",
+ "streets": [],
+ "lines": {
+  "sir": {
+   "name": "SIR",
+   "routes": [
+    "SIR"
+   ],
+   "stop": "S20",
+   "street": "Bay Terrace",
+   "station": "Bay Terrace",
+   "layout": "2 tracks, island platform, elevated",
+   "color": "#08179C",
+   "mrn": "512",
+   "structure": "elevated",
+   "tunnel": [
+    0,
+    0
+   ]
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "sir-box",
+   "line": "sir",
+   "rect": [
+    -21.5,
+    -184.5,
+    17.5,
+    193.0
+   ],
+   "floor": 6.49,
+   "ceil": 23.0,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -221.5,
+    -384.5,
+    217.5,
+    393.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "sir-p0",
+   "name": "SIR platform",
+   "line": "sir",
+   "kind": "platform",
+   "rect": [
+    -8.5,
+    -184.5,
+    4.5,
+    193.0
+   ],
+   "z": 12.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "sir-fare",
+   "name": "Fare control",
+   "line": "sir",
+   "kind": "mezzanine",
+   "rect": [
+    -8.5,
+    193.0,
+    4.5,
+    229.0
+   ],
+   "z": 12.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 211.0,
+     "from": -7.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "sir",
+   "kind": "stair",
+   "rect": [
+    -33.5,
+    223.0,
+    -8.5,
+    229.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 12.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  }
+ ],
+ "tracks": [
+  {
+   "id": "sir-t0",
+   "line": "sir",
+   "axis": "v",
+   "at": -15.0,
+   "range": [
+    -184.5,
+    193.0
+   ],
+   "rail": 8.24,
+   "dir": -1
+  },
+  {
+   "id": "sir-t1",
+   "line": "sir",
+   "axis": "v",
+   "at": 11.0,
+   "range": [
+    -184.5,
+    193.0
+   ],
+   "rail": 8.24,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.5568692,
+    -74.1362968
+   ]
+  ]
+ },
+ "view": {
+  "short": "Bay Terrace"
+ }
+}

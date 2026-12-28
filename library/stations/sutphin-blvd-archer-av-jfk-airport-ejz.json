@@ -1,0 +1,19 @@
+{
+ "complex": "279",
+ "name": "Sutphin Blvd-Archer Av-JFK Airport",
+ "src_default": "wp-sutphin-blvd-archer-av-jfk-airport-ejz",
+ "stations": {
+  "279": {
+   "routes": [
+    "E",
+    "J",
+    "Z"
+   ],
+   "platform": "2 island, stacked",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 island platforms (1 on each level); tracks 4 (2 on each level)"
+   ]
+  }
+ }
+}

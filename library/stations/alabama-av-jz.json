@@ -1,0 +1,18 @@
+{
+ "complex": "91",
+ "name": "Alabama Av",
+ "src_default": "wp-alabama-av-jz",
+ "stations": {
+  "91": {
+   "routes": [
+    "J",
+    "Z"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2"
+   ]
+  }
+ }
+}

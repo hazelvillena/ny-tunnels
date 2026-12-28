@@ -1,0 +1,17 @@
+{
+ "complex": "351",
+ "name": "Van Siclen Av",
+ "src_default": "wp-van-siclen-av-3",
+ "stations": {
+  "351": {
+   "routes": [
+    "3"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "complex": "47",
+ "name": "Newkirk Plaza",
+ "src_default": "wp-newkirk-plaza-bq",
+ "stations": {
+  "47": {
+   "routes": [
+    "B",
+    "Q"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 island platforms; cross-platform interchange; tracks 4"
+   ]
+  }
+ }
+}

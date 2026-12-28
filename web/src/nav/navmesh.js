@@ -1,13 +1,15 @@
 // Walkable mesh for a station complex. Pure data, no three.js (ADR 0005).
 // Rooms are axis-aligned rects in the complex frame (u, v feet). Flat rooms have z; stairs and escalators
 // have a ramp {axis, z0, z1}: z0 at the low coordinate, z1 at the high one. A stair footprint is cut as a
-// hole out of every flat room whose floor lies within the stair's height range, so you enter a stair only
+// hole out of every flat room whose floor it passes through (not one it clears with headroom), so you enter a stair only
 // at its ends. A point belongs to a room if it is inside the rect, outside its holes, and the floor height
 // there is within STEP of where you are now.
 export const STEP = 1.6;
 
 const inside = (r, u, v) => u >= r[0] && u <= r[2] && v >= r[1] && v <= r[3];
 const overlaps = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+
+const HEAD = 8, overU = s => s.ramp.axis === 'u'; // ft: headroom a long escalator needs to pass a floor without cutting it
 
 export function roomZ(room, u, v) {
   if (!room.ramp) return room.z;
@@ -25,21 +27,24 @@ export function buildNav(spec) {
     const lo = Math.min(s.ramp.z0, s.ramp.z1), hi = Math.max(s.ramp.z0, s.ramp.z1);
     for (const r of rooms) {
       if (r.ramp || r === s) continue;
-      if (r.z >= lo - 0.01 && r.z <= hi + 0.01 && overlaps(r.rect, s.rect)) r.holes.push(s.rect);
+      if (!(r.z >= lo - 0.01 && r.z <= hi + 0.01 && overlaps(r.rect, s.rect))) continue;
+      const [a, b] = overU(s) ? [0, 2] : [1, 3], z = [Math.max(r.rect[a], s.rect[a]), Math.min(r.rect[b], s.rect[b])].map(x => (overU(s) ? roomZ(s, x, 0) : roomZ(s, 0, x)));
+      if (Math.max(...z) > r.z - HEAD && Math.min(...z) < r.z + HEAD) r.holes.push(s.rect); // else it runs clear under or over
     }
   }
   // hole edges belong to the stair, so nobody walks a hole's rim at the upper floor's height
   const contains = (r, u, v) => inside(r.rect, u, v) && !r.holes.some(h => u >= h[0] && u <= h[2] && v >= h[1] && v <= h[3]);
 
-  // Room that you are in at (u, v) if you were standing at height z (prefers `prefer` on ties).
-  function locate(u, v, z, prefer) {
+  // Room that you are in at (u, v) if you were standing at height z; the smaller on ties, so a fare room at street
+  // level is not just street.
+  const size = r => (r.rect[2] - r.rect[0]) * (r.rect[3] - r.rect[1]);
+  const bySize = rooms.slice().sort((a, b) => size(a) - size(b));
+  function locate(u, v, z) {
     let best = null, bd = Infinity;
-    for (const r of rooms) {
+    for (const r of bySize) {
       if (!contains(r, u, v)) continue;
       const d = Math.abs(roomZ(r, u, v) - z);
-      if (d > STEP) continue;
-      const score = d - (r.id === prefer ? 0.05 : 0);
-      if (score < bd) { bd = score; best = r; }
+      if (d <= STEP && d < bd - 0.05) { bd = d; best = r; }
     }
     return best;
   }
@@ -64,17 +69,19 @@ export function buildNav(spec) {
         if (Math.abs(roomZ(b, ou, ov) - z) > STEP) continue;
         const m = links.get(a.id);
         if (!m.has(b.id)) m.set(b.id, []);
-        m.get(b.id).push([(ou + iu) / 2, (ov + iv) / 2, z]);
+        m.get(b.id).push([iu, iv, ou, ov, z]);
       }
     }
   }
+  // every place you can step from one room to the next, for pathfinding (nav/path.js): [u, v] in a, then [u, v] in b
+  const doors = [...links].flatMap(([a, m]) => [...m].map(([b, pts]) => ({ a, b, pts })));
   // collapse each link to its middle sample; a link found from one side only (a room inside another's floor, as a
   // fare room at street level is inside the street) holds both ways
   const portals = new Map(rooms.map(r => [r.id, new Map()]));
   for (const [a, m] of links) for (const [b, list] of m) {
-    const p = list[Math.floor(list.length / 2)];
+    const q = list[Math.floor(list.length / 2)], p = [(q[0] + q[2]) / 2, (q[1] + q[3]) / 2, q[4]];
     portals.get(a).set(b, p);
     if (!links.get(b).has(a)) portals.get(b).set(a, p);
   }
-  return { rooms, byId, locate, contains, z: (room, u, v) => roomZ(room, u, v), portals };
+  return { rooms, byId, locate, contains, z: (room, u, v) => roomZ(room, u, v), portals, doors };
 }

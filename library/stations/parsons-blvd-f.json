@@ -1,0 +1,17 @@
+{
+ "complex": "256",
+ "name": "Parsons Blvd",
+ "src_default": "wp-parsons-blvd-f",
+ "stations": {
+  "256": {
+   "routes": [
+    "F"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 island platforms; cross-platform interchange; tracks 4"
+   ]
+  }
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "complex": "357",
+ "name": "Beverly Rd",
+ "src_default": "wp-beverly-rd-25",
+ "stations": {
+  "357": {
+   "routes": [
+    "2",
+    "5"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "complex": "334",
+ "name": "Clark St",
+ "src_default": "wp-clark-st-23",
+ "stations": {
+  "334": {
+   "routes": [
+    "2",
+    "3"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2"
+   ]
+  }
+ }
+}

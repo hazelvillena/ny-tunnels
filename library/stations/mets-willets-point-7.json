@@ -1,0 +1,17 @@
+{
+ "complex": "448",
+ "name": "Mets-Willets Point",
+ "src_default": "wp-mets-willets-point-7",
+ "stations": {
+  "448": {
+   "routes": [
+    "7"
+   ],
+   "platform": "2 side, 1 island",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms (local); 1 island platform (express & northbound local); cross-platform interchange (northbound only); tracks 3"
+   ]
+  }
+ }
+}

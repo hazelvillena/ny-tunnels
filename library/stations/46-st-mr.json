@@ -1,0 +1,18 @@
+{
+ "complex": "270",
+ "name": "46 St",
+ "src_default": "wp-46-st-mr",
+ "stations": {
+  "270": {
+   "routes": [
+    "M",
+    "R"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

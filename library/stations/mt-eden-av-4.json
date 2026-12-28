@@ -1,0 +1,17 @@
+{
+ "complex": "386",
+ "name": "Mt Eden Av",
+ "src_default": "wp-mt-eden-av-4",
+ "stations": {
+  "386": {
+   "routes": [
+    "4"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3"
+   ]
+  }
+ }
+}

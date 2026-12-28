@@ -1,0 +1,18 @@
+{
+ "complex": "72",
+ "name": "Fort Hamilton Pkwy",
+ "src_default": "wp-fort-hamilton-pkwy-n",
+ "stations": {
+  "72": {
+   "routes": [
+    "N"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "in_use": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4 (2 in regular service)"
+   ]
+  }
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "complex": "266",
+ "name": "Elmhurst Av",
+ "src_default": "wp-elmhurst-av-mr",
+ "stations": {
+  "266": {
+   "routes": [
+    "M",
+    "R"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

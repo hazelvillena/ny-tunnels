@@ -1,0 +1,17 @@
+{
+ "complex": "360",
+ "name": "Pelham Bay Park",
+ "src_default": "wp-pelham-bay-park-6",
+ "stations": {
+  "360": {
+   "routes": [
+    "6"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform (in service); 2 side platforms (presently used for offices and crew lockers); tracks 2"
+   ]
+  }
+ }
+}

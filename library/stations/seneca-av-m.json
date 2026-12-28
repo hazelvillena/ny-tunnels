@@ -1,0 +1,17 @@
+{
+ "complex": "111",
+ "name": "Seneca Av",
+ "src_default": "wp-seneca-av-m",
+ "stations": {
+  "111": {
+   "routes": [
+    "M"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2"
+   ]
+  }
+ }
+}

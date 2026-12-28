@@ -1,0 +1,17 @@
+{
+ "complex": "59",
+ "name": "9 Av",
+ "src_default": "wp-9-av-d",
+ "stations": {
+  "59": {
+   "routes": [
+    "D"
+   ],
+   "platform": "2 island",
+   "tracks": 3,
+   "facts": [
+    "Two islands and three tracks on the level in service; the closed lower level is not drawn"
+   ]
+  }
+ }
+}

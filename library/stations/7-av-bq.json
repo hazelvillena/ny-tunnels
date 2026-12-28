@@ -1,0 +1,18 @@
+{
+ "complex": "41",
+ "name": "7 Av",
+ "src_default": "wp-7-av-bq",
+ "stations": {
+  "41": {
+   "routes": [
+    "B",
+    "Q"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

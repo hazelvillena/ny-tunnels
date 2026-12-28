@@ -1,0 +1,17 @@
+{
+ "complex": "512",
+ "name": "Bay Terrace",
+ "src_default": "wp-bay-terrace-sir",
+ "stations": {
+  "512": {
+   "routes": [
+    "SIR"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2"
+   ]
+  }
+ }
+}

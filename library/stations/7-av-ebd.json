@@ -1,0 +1,19 @@
+{
+ "complex": "277",
+ "name": "7 Av",
+ "src_default": "wp-7-av-ebd",
+ "stations": {
+  "277": {
+   "routes": [
+    "E",
+    "B",
+    "D"
+   ],
+   "platform": "2 island, stacked",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 island platforms (1 on each level); cross-platform interchange; tracks 4 (2 on each level)"
+   ]
+  }
+ }
+}

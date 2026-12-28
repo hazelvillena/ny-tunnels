@@ -1,63 +1,99 @@
-// Click-to-move: breadth-first search over rooms, then walk through the portal points between them.
-export function findPath(nav, from, to) {
-  if (from.room === to.room) return [{ u: to.u, v: to.v }];
-  const prev = new Map([[from.room, null]]);
-  const q = [from.room];
-  while (q.length) {
-    const a = q.shift();
-    if (a === to.room) break;
-    for (const b of nav.portals.get(a).keys()) if (!prev.has(b)) { prev.set(b, a); q.push(b); }
+// Click-to-move: the shortest walk over the mesh. Points are the doors between rooms and the corners of stair openings;
+// two points in a room join when the straight line between them crosses no opening. Every leg lies in one room, so a
+// walk that is found always arrives. No three.js.
+const CLEAR = [1.2, 0.4];   // ft kept from an opening's corner: the second where the floor is too narrow for the first
+const CLIMB = 1.5;          // a foot of stair counts as this many of floor when choosing a way
+const DOOR = 10, END = 0.6; // ft: spacing of points along a wide opening between rooms; how near a stair's end is its door
+const graphs = new WeakMap();
+
+const dist = (a, b) => Math.hypot(a.u - b.u, a.v - b.v);
+// does a segment pass through a rect's inside? (touching its edge is fine)
+function crosses(a, b, [u0, v0, u1, v1]) {
+  let lo = 0, hi = 1;
+  for (const [p, d, x0, x1] of [[a.u, b.u - a.u, u0, u1], [a.v, b.v - a.v, v0, v1]]) {
+    if (Math.abs(d) < 1e-9) { if (p <= x0 + 1e-6 || p >= x1 - 1e-6) return false; continue; }
+    const s = (x0 - p) / d, t = (x1 - p) / d;
+    lo = Math.max(lo, Math.min(s, t)); hi = Math.min(hi, Math.max(s, t));
   }
-  if (!prev.has(to.room)) return null;
-  const chain = [];
-  for (let r = to.room; r; r = prev.get(r)) chain.unshift(r);
-  const pts = [];
-  for (let i = 0; i < chain.length - 1; i++) {
-    const p = nav.portals.get(chain[i]).get(chain[i + 1]);
-    const r = nav.byId.get(chain[i + 1]);
-    // ramps: walk the centre line from just before one end to just past the other (portals on a
-    // ramp's side would graze its edge and slide you down the wrong way)
-    if (r.ramp) {
-      const next = chain[i + 2] ? nav.portals.get(chain[i + 1]).get(chain[i + 2]) : null;
-      pts.push(rampEnd(r, p));
-      if (next) {
-        // step off to the side the walk continues on, so the next leg doesn't cross back over the ramp
-        const after = chain[i + 3] ? nav.portals.get(chain[i + 2]).get(chain[i + 3]) : [to.u, to.v];
-        pts.push(...rampExit(r, next, after));
+  return hi - lo > 1e-6;
+}
+const sees = (room, a, b) => !room.holes.some(h => crosses(a, b, h));
+
+// the fixed points of a mesh: { u, v, room, to } where `to` is the same door's point in the next room
+function graphOf(nav) {
+  if (graphs.has(nav)) return graphs.get(nav);
+  const at = new Map(nav.rooms.map(r => [r.id, []])), seen = new Set();
+  const put = (room, u, v) => { const n = { u, v, room, to: null, near: null }; at.get(room).push(n); return n; };
+  // a stair is entered at its ends, never over its side
+  const atEnd = (r, [u, v]) => { if (!r.ramp) return true; const i = r.ramp.axis === 'u' ? 0 : 1, x = i ? v : u; return Math.min(Math.abs(x - r.rect[i]), Math.abs(x - r.rect[i + 2])) <= END; };
+  for (const d of nav.doors) {
+    const [A, B] = [d.a, d.b].map(id => nav.byId.get(id)), ends = d.pts.filter(p => atEnd(A, p) && atEnd(B, p)), pts = ends.length ? ends : d.pts;
+    for (let i = 0; i < pts.length;) {
+      let j = i; while (j + 1 < pts.length && Math.hypot(pts[j + 1][0] - pts[j][0], pts[j + 1][1] - pts[j][1]) < 3) j++;
+      const len = Math.hypot(pts[j][0] - pts[i][0], pts[j][1] - pts[i][1]), n = Math.max(1, Math.round(len / DOOR));
+      for (let k = 0; k < n; k++) {
+        const [au, av, bu, bv] = pts[i + Math.round((j - i) * (k + 0.5) / n)], key = `${[d.a, d.b].sort()}|${Math.round(au + bu)}|${Math.round(av + bv)}`;
+        if (seen.has(key)) continue; seen.add(key);
+        const a = put(d.a, au, av), b = put(d.b, bu, bv); a.to = b; b.to = a;
       }
-    } else if (!nav.byId.get(chain[i]).ramp) pts.push({ u: p[0], v: p[1] }); // leaving a ramp: its exit point is already in
+      i = j + 1;
+    }
   }
-  pts.push({ u: to.u, v: to.v });
-  return pts;
-}
-
-// Point 1.5 ft beyond the ramp end nearest q, on its centre line.
-function rampEnd(r, q) {
-  const ax = r.ramp.axis === 'u' ? 0 : 1, bx = 1 - ax;
-  const along = Math.abs(q[ax] - r.rect[ax]) < Math.abs(q[ax] - r.rect[ax + 2]) ? r.rect[ax] - 1.5 : r.rect[ax + 2] + 1.5;
-  const c = (r.rect[bx] + r.rect[bx + 2]) / 2;
-  return ax === 0 ? { u: along, v: c } : { u: c, v: along };
-}
-
-// Leave a ramp at the end nearest q, then step to the side facing `toward` so the next leg never
-// crosses back over the ramp. If `toward` is behind the ramp, walk round it along that side.
-function rampExit(r, q, toward) {
-  const ax = r.ramp.axis === 'u' ? 0 : 1, bx = 1 - ax, lo = r.rect[ax], hi = r.rect[ax + 2], c0 = r.rect[bx], c1 = r.rect[bx + 2];
-  const atLo = Math.abs(q[ax] - lo) < Math.abs(q[ax] - hi), end = atLo ? lo - 1.5 : hi + 1.5, far = atLo ? hi + 1.5 : lo - 1.5;
-  const t = toward[bx], behind = atLo ? toward[ax] > lo : toward[ax] < hi;
-  const pt = (a, b) => (ax === 0 ? { u: a, v: b } : { u: b, v: a });
-  if (t < c0 || t > c1) return [pt(end, t < c0 ? c0 - 1.5 : c1 + 1.5)];
-  if (!behind) return [pt(end, (c0 + c1) / 2)];
-  const side = t - c0 < c1 - t ? c0 - 1.5 : c1 + 1.5;
-  return [pt(end, side), pt(far, side)];
-}
-
-// Intent that steers a mover along a path; drops waypoints as they are reached.
-export function steer(path, s) {
-  while (path.length) {
-    const p = path[0], du = p.u - s.u, dv = p.v - s.v, d = Math.hypot(du, dv);
-    if (d < (path.length === 1 ? 0.6 : 1.4)) { path.shift(); continue; }
-    return { u: du / d, v: dv / d };
+  for (const r of nav.rooms) for (const h of r.holes) for (const [i, j, su, sv] of [[0, 1, -1, -1], [2, 1, 1, -1], [0, 3, -1, 1], [2, 3, 1, 1]]) {
+    const c = CLEAR.map(m => [h[i] + su * m, h[j] + sv * m]).find(p => nav.contains(r, ...p));
+    if (c) put(r.id, ...c);
   }
-  return { u: 0, v: 0 };
+  graphs.set(nav, at); return at;
+}
+
+// a point on the room's floor: one that falls in a stair opening moves to its nearest edge
+export function onFloor(nav, { u, v, room }) {
+  const r = nav.byId.get(room), p = { u, v, room };
+  if (nav.contains(r, u, v)) return p;
+  const m = CLEAR[1], all = r.holes.flatMap(h => [[h[0] - m, v], [h[2] + m, v], [u, h[1] - m], [u, h[3] + m]]).concat([[Math.min(r.rect[2], Math.max(r.rect[0], u)), Math.min(r.rect[3], Math.max(r.rect[1], v))]]);
+  const best = all.filter(q => nav.contains(r, ...q)).sort((a, b) => Math.hypot(a[0] - u, a[1] - v) - Math.hypot(b[0] - u, b[1] - v))[0];
+  return best ? { u: best[0], v: best[1], room } : p;
+}
+
+// [{ u, v, room }] to walk through, each leg inside its point's room; null when no way joins them
+export function findPath(nav, from, to) {
+  const at = graphOf(nav), start = onFloor(nav, from), goal = onFloor(nav, to), room = id => nav.byId.get(id);
+  const cost = (a, b) => dist(a, b) * (room(a.room).ramp ? CLIMB : 1);
+  const best = new Map([[start, 0]]), prev = new Map(), open = [[dist(start, goal), start]], done = new Set();
+  while (open.length) {
+    let k = 0; for (let i = 1; i < open.length; i++) if (open[i][0] < open[k][0]) k = i;
+    const n = open.splice(k, 1)[0][1];
+    if (n === goal) break;
+    if (done.has(n)) continue; done.add(n);
+    const r = room(n.room), near = n.near || at.get(n.room).filter(m => m !== n && sees(r, n, m));
+    if (n !== start) n.near = near;
+    const next = n.to ? [...near, n.to] : near;
+    for (const m of n.room === goal.room && sees(r, n, goal) ? [...next, goal] : next) {
+      const c = best.get(n) + cost(n, m);
+      if (c < (best.get(m) ?? Infinity)) { best.set(m, c); prev.set(m, n); open.push([c + dist(m, goal), m]); }
+    }
+  }
+  if (!best.has(goal)) return null;
+  const out = [];
+  for (let n = goal; n !== start; n = prev.get(n)) out.unshift({ u: n.u, v: n.v, room: n.room });
+  if (out.length > 1 && out[0].room === start.room && dist(out[0], start) < 1e-6) out.shift(); // it starts in a doorway
+  return out;
+}
+
+// ft along a walk; a foot of stair counts `stair` times, as it is walked that much slower
+export function lengthOf(nav, path, from, stair = 1) {
+  let s = 0, a = from;
+  for (const p of path) { s += dist(a, p) * (nav.byId.get(p.room).ramp ? stair : 1); a = p; }
+  return s;
+}
+
+// the nearest stair onto the floor of `to`, taken from its far end: { from, path }; null when no stair meets that floor
+export function byStair(nav, to) {
+  let best = null, len = Infinity;
+  for (const r of nav.portals.get(to.room).keys()) if (nav.byId.get(r).ramp) for (const { to: out } of graphOf(nav).get(r)) {
+    if (!out || out.room === to.room || nav.byId.get(out.room).ramp) continue;
+    const path = findPath(nav, out, to), d = path?.[0].room === r ? lengthOf(nav, path, out) : Infinity;
+    if (d < len) { len = d; best = { from: { u: out.u, v: out.v, room: out.room }, path }; }
+  }
+  return best;
 }

@@ -1,0 +1,17 @@
+{
+ "complex": "293",
+ "name": "Van Cortlandt Park-242 St",
+ "src_default": "wp-van-cortlandt-park-242-st-1",
+ "stations": {
+  "293": {
+   "routes": [
+    "1"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform (in service); 2 side platforms (unused); Spanish solution; tracks 2"
+   ]
+  }
+ }
+}

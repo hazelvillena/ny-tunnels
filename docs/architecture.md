@@ -13,6 +13,7 @@
 GitHub Action ─► data_raw/ ─► pipeline/fetch/normalize ─► web/public/data/open/   (one record per MTA complex)
  (MTA, OSM,                   pipeline/build_system    ─► system.json             (every route and stop, depth)
   NYC, Wikipedia)             pipeline/template, batch ─► complexes/<id>.layout.json  (a draft, from open/)
+MTA track survey (by hand) ─► pipeline/build_tracks    ─► tracks.json             (every real track, depth estimated)
                               pipeline/build_complex   ─► complexes/<id>.json + index.json (the registry)
 library/ (typology, sources, standards, stations/) ───┘
 ```
@@ -20,6 +21,13 @@ library/ (typology, sources, standards, stations/) ───┘
 `pipeline/rules.py` holds the rules that derive geometry from open data (depth from escalator and elevator rises, which
 track a train runs on, platform length, express tracks). `pipeline/template.py` drafts a layout by station family, following
 the station's sourced facts in `library/stations/<id>.json` where there are any; a transfer complex is laid out by hand (`pipeline/complexes/fulton.layout.json`). [Scaling up](scaling-up.md) has the steps.
+
+## Tunnels between stations
+
+`tracks.json` holds the MTA's surveyed centrelines. `web/src/station/approach.js` joins them to a drawing: each drawn track
+takes the surveyed track it lies on, follows it out of the station, and the station's own stub ends where the real tunnel
+starts. Trains run down the same path. Close up a tunnel is bed, walls and rails; from afar it is its line's colour. The plan
+is sourced; the depth between stations is estimated from the stations on either side.
 
 ## Station spec
 
@@ -44,14 +52,14 @@ depth range) so a sparse spec still draws.
 
 | Folder | Role | three.js? |
 |---|---|---|
-| `core/` | Loop, input, camera rig, html escaping | loop and input: no |
+| `core/` | Loop, pace, input, landing, camera rig, html escaping | only the rig |
 | `nav/` | Nav mesh, mover, path, fog | no |
 | `data/` | Spec defaults; heights in words (`level.js`); depth provenance (`depth.js`) | no |
 | `station/` | Spec → geometry: builder, placement, stairs, finishes, section, types, specimens | yes |
 | `kit/` | Parts drawn from typology dims: columns, track, stairs, fittings | yes |
-| `render/` | Outline pass, halftone, ordered-dither fades | yes |
+| `render/` | Outline pass, halftone, water, ordered-dither fades, prints | yes |
 | `people/`, `live/`, `modes/` | Pixel people; GTFS-realtime trains; Ride mode | partly |
-| `ui/` | Cards, modal, network, sources, library, pins, station panel and tour | no |
+| `ui/` | Cards, modal, network, sources, library, pins, station panel and tour, search, lift, key plan, near me, map names | no |
 | `city.js`, `complex.js`, `main.js` | The map, one complex's views and HUD, the app shell | yes |
 | `styles/`, `theme.js` | Design tokens and components | no |
 | `net/` | Presence (mock for now) | no |
@@ -63,4 +71,5 @@ depth range) so a sparse spec still draws.
 | `python3 -m unittest discover -s pipeline` (and `-s pipeline/fetch`) | rules, templates against real stations and station files, the registry; open-data normalising |
 | `python3 pipeline/library.py` | every type sourced, every source exists |
 | `cd web && npm test` | nav, data, placement; every lint on every registered complex (`test/complexes.js`) |
-| `node web/tools/golden.mjs` | the standard views of every complex, against `docs/golden/` |
+| `node web/tools/golden.mjs` | the standard views of the complexes in `docs/golden/`, against the approved ones |
+| `node web/tools/layout.mjs`, `zoom.mjs` | no control overlaps another; no zoom ends on blank paper |

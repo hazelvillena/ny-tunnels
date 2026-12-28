@@ -1,0 +1,17 @@
+{
+ "complex": "450",
+ "name": "103 St-Corona Plaza",
+ "src_default": "wp-103-st-corona-plaza-7",
+ "stations": {
+  "450": {
+   "routes": [
+    "7"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3"
+   ]
+  }
+ }
+}

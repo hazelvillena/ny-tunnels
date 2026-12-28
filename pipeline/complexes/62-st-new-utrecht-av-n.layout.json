@@ -1,0 +1,397 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 615 (side); edit by hand only to art-direct",
+ "template": "side",
+ "id": "62-st-new-utrecht-av-n",
+ "name": "New Utrecht Av",
+ "blurb": "N · Sea Beach line, open cut. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "N04",
+ "bearing_deg": 332.2,
+ "hub": {
+  "id": "62-st-new-utrecht-av",
+  "name": "62 St/New Utrecht Av"
+ },
+ "frame_note": "v runs along the track (bearing 332.2). Origin: GTFS stop N04. Feet.",
+ "streets": [],
+ "lines": {
+  "n": {
+   "name": "N",
+   "routes": [
+    "N"
+   ],
+   "stop": "N04",
+   "street": "New Utrecht Av",
+   "station": "New Utrecht Av",
+   "layout": "3 tracks, side platforms",
+   "color": "#F6BC26",
+   "mrn": "73",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "n-box",
+   "line": "n",
+   "rect": [
+    -31.5,
+    -306.5,
+    42.5,
+    359.5
+   ],
+   "floor": -25.51,
+   "ceil": -7.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -231.5,
+    -506.5,
+    242.5,
+    559.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "n-p0",
+   "name": "N platform 1",
+   "line": "n",
+   "kind": "platform",
+   "rect": [
+    -31.5,
+    -306.5,
+    -22.5,
+    359.5
+   ],
+   "z": -20.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "n-p1",
+   "name": "N platform 2",
+   "line": "n",
+   "kind": "platform",
+   "rect": [
+    28.0,
+    -301.0,
+    42.5,
+    230.5
+   ],
+   "z": -20.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "n-fares0",
+   "name": "South fare control",
+   "line": "n",
+   "kind": "mezzanine",
+   "rect": [
+    -47.5,
+    -259.5,
+    -31.5,
+    -223.5
+   ],
+   "z": -20.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": -32.5,
+     "from": -258.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 5 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       3
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "n",
+   "kind": "stair",
+   "rect": [
+    -37.5,
+    -223.5,
+    -31.5,
+    -181.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -20.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "n-faren1",
+   "name": "North fare control",
+   "line": "n",
+   "kind": "mezzanine",
+   "rect": [
+    42.5,
+    290.0,
+    58.5,
+    326.0
+   ],
+   "z": -20.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": 43.5,
+     "from": 291.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 5 turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "n",
+   "kind": "stair",
+   "rect": [
+    42.5,
+    326.0,
+    48.5,
+    368.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -20.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "n-under",
+   "name": "Passage under the tracks",
+   "line": "n",
+   "kind": "passage",
+   "rect": [
+    -31.5,
+    209.5,
+    42.5,
+    223.5
+   ],
+   "z": -36.01,
+   "ceil": 8,
+   "shell": true,
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "n-under-st0",
+   "name": "Stair up to N platform 1",
+   "line": "n",
+   "kind": "stair",
+   "rect": [
+    -30.0,
+    178.5,
+    -24.0,
+    209.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -20.0,
+    "z1": -36.01
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "n-under-st1",
+   "name": "Stair up to N platform 2",
+   "line": "n",
+   "kind": "stair",
+   "rect": [
+    32.0,
+    178.5,
+    38.0,
+    209.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -20.0,
+    "z1": -36.01
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "n-to-d",
+   "name": "Transfer to the D",
+   "line": "n",
+   "kind": "passage",
+   "rect": [
+    42.5,
+    211.5,
+    50.5,
+    221.5
+   ],
+   "z": -36.01,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "transfer": "62-st-new-utrecht-av-d"
+  }
+ ],
+ "tracks": [
+  {
+   "id": "n-t0",
+   "line": "n",
+   "axis": "v",
+   "at": -16.0,
+   "range": [
+    -306.5,
+    359.5
+   ],
+   "rail": -23.76,
+   "dir": 1
+  },
+  {
+   "id": "n-t1",
+   "line": "n",
+   "axis": "v",
+   "at": 2.5,
+   "range": [
+    -306.5,
+    359.5
+   ],
+   "rail": -23.76,
+   "dir": 0,
+   "express": [],
+   "through": true
+  },
+  {
+   "id": "n-t2",
+   "line": "n",
+   "axis": "v",
+   "at": 21.5,
+   "range": [
+    -301.0,
+    230.5
+   ],
+   "rail": -23.76,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Station House",
+    40.624246,
+    -73.995962
+   ],
+   [
+    "Station House",
+    40.625606,
+    -73.99683
+   ]
+  ]
+ },
+ "view": {
+  "short": "New Utrecht Av N"
+ }
+}

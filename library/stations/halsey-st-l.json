@@ -1,0 +1,17 @@
+{
+ "complex": "129",
+ "name": "Halsey St",
+ "src_default": "wp-halsey-st-l",
+ "stations": {
+  "129": {
+   "routes": [
+    "L"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

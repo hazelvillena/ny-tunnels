@@ -1,0 +1,20 @@
+{
+ "complex": "42",
+ "name": "Prospect Park",
+ "src_default": "wp-prospect-park-bqs",
+ "stations": {
+  "42": {
+   "routes": [
+    "B",
+    "Q",
+    "S"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "in_use": 3,
+   "facts": [
+    "Infobox: 2 island platforms; cross-platform interchange; tracks 4 (3 in regular service)"
+   ]
+  }
+ }
+}

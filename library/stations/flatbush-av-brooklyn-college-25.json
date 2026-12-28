@@ -1,0 +1,18 @@
+{
+ "complex": "359",
+ "name": "Flatbush Av-Brooklyn College",
+ "src_default": "wp-flatbush-av-brooklyn-college-25",
+ "stations": {
+  "359": {
+   "routes": [
+    "2",
+    "5"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

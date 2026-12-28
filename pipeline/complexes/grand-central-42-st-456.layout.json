@@ -1,0 +1,479 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 610 (express); edit by hand only to art-direct",
+ "template": "express",
+ "id": "grand-central-42-st-456",
+ "name": "Grand Central-42 St",
+ "blurb": "4 5 6 · Lexington Av line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "631",
+ "bearing_deg": 72.8,
+ "hub": {
+  "id": "grand-central-42-st",
+  "name": "Grand Central-42 St"
+ },
+ "frame_note": "v runs along the track (bearing 72.8). Origin: GTFS stop 631. Feet.",
+ "streets": [],
+ "lines": {
+  "456": {
+   "name": "4 5 6",
+   "routes": [
+    "4",
+    "5",
+    "6"
+   ],
+   "stop": "631",
+   "street": "Grand Central-42 St",
+   "station": "Grand Central-42 St",
+   "layout": "4 tracks, two island platforms",
+   "color": "#009952",
+   "mrn": "402",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "456-box",
+   "line": "456",
+   "rect": [
+    -47.0,
+    -250.0,
+    53.0,
+    261.0
+   ],
+   "floor": -55.4,
+   "ceil": -37.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -247.0,
+    -450.0,
+    253.0,
+    461.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "456-p0",
+   "name": "4 5 6 platform 1",
+   "line": "456",
+   "kind": "platform",
+   "rect": [
+    -35.0,
+    -248.5,
+    -10.0,
+    261.0
+   ],
+   "z": -50.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "456-p1",
+   "name": "4 5 6 platform 2",
+   "line": "456",
+   "kind": "platform",
+   "rect": [
+    14.5,
+    -250.0,
+    41.0,
+    259.5
+   ],
+   "z": -50.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "456-mzs",
+   "name": "South mezzanine",
+   "line": "456",
+   "kind": "mezzanine",
+   "rect": [
+    -47.0,
+    -250.0,
+    53.0,
+    -214.0
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -232.0,
+     "from": -46.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 61 turnstiles at this station; drawn 31 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       31
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "456-mzs-st0",
+   "name": "Escalators down to 4 5 6 platform 1",
+   "line": "456",
+   "kind": "escalator",
+   "rect": [
+    -25.5,
+    -214.0,
+    -19.5,
+    -152.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -18.0,
+    "z1": -50.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "456-mzs-st1",
+   "name": "Escalators down to 4 5 6 platform 2",
+   "line": "456",
+   "kind": "escalator",
+   "rect": [
+    25.0,
+    -214.0,
+    31.0,
+    -152.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -18.0,
+    "z1": -50.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "456",
+   "kind": "stair",
+   "rect": [
+    -34.5,
+    -289.0,
+    -28.5,
+    -250.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 0,
+    "z1": -18.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "456",
+   "kind": "stair",
+   "rect": [
+    -86.0,
+    -238.0,
+    -47.0,
+    -232.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "456-mzn",
+   "name": "North mezzanine",
+   "line": "456",
+   "kind": "mezzanine",
+   "rect": [
+    -47.0,
+    193.0,
+    53.0,
+    229.0
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 211.0,
+     "from": -46.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 61 turnstiles at this station; drawn 30 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       30
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "456-mzn-st0",
+   "name": "Escalators down to 4 5 6 platform 1",
+   "line": "456",
+   "kind": "escalator",
+   "rect": [
+    -25.5,
+    131.0,
+    -19.5,
+    193.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -50.0,
+    "z1": -18.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "456-mzn-st1",
+   "name": "Escalators down to 4 5 6 platform 2",
+   "line": "456",
+   "kind": "escalator",
+   "rect": [
+    25.0,
+    131.0,
+    31.0,
+    193.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -50.0,
+    "z1": -18.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "456",
+   "kind": "stair",
+   "rect": [
+    53.0,
+    211.0,
+    92.0,
+    217.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "456-to-7",
+   "name": "Transfer to the 7",
+   "line": "456",
+   "kind": "passage",
+   "rect": [
+    53.0,
+    197.0,
+    61.0,
+    207.0
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "transfer": "grand-central-42-st-7"
+  },
+  {
+   "id": "456-to-s",
+   "name": "Transfer to the S",
+   "line": "456",
+   "kind": "passage",
+   "rect": [
+    -55.0,
+    -228.0,
+    -47.0,
+    -218.0
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "transfer": "grand-central-42-st-s"
+  }
+ ],
+ "tracks": [
+  {
+   "id": "456-t0",
+   "line": "456",
+   "axis": "v",
+   "at": -41.0,
+   "range": [
+    -248.5,
+    261.0
+   ],
+   "rail": -53.65,
+   "dir": -1
+  },
+  {
+   "id": "456-t1",
+   "line": "456",
+   "axis": "v",
+   "at": -4.0,
+   "range": [
+    -248.5,
+    261.0
+   ],
+   "rail": -53.65,
+   "dir": -1
+  },
+  {
+   "id": "456-t2",
+   "line": "456",
+   "axis": "v",
+   "at": 8.5,
+   "range": [
+    -250.0,
+    259.5
+   ],
+   "rail": -53.65,
+   "dir": 1
+  },
+  {
+   "id": "456-t3",
+   "line": "456",
+   "axis": "v",
+   "at": 47.0,
+   "range": [
+    -250.0,
+    259.5
+   ],
+   "rail": -53.65,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Easement - Street",
+    40.751653,
+    -73.977753
+   ],
+   [
+    "Easement - Street",
+    40.7517049,
+    -73.9760214
+   ],
+   [
+    "Easement - Street",
+    40.7517166,
+    -73.9777087
+   ]
+  ]
+ },
+ "view": {
+  "short": "Grand Central-42 St 4 5 6"
+ }
+}

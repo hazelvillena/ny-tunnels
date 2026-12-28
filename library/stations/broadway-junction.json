@@ -1,0 +1,39 @@
+{
+ "complex": "621",
+ "name": "Broadway Junction",
+ "src_default": "wp-broadway-junction",
+ "stations": {
+  "184": {
+   "routes": [
+    "A",
+    "C"
+   ],
+   "platform": "2 island",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 island platforms; cross-platform interchange; tracks 4"
+   ]
+  },
+  "92": {
+   "routes": [
+    "J",
+    "Z"
+   ],
+   "platform": "2 island",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 island platforms; cross-platform interchange; tracks 3"
+   ]
+  },
+  "132": {
+   "routes": [
+    "L"
+   ],
+   "platform": "1 island, 1 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; 1 side platform (southbound only); tracks 2"
+   ]
+  }
+ }
+}

@@ -1,0 +1,526 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 107 (side); edit by hand only to art-direct",
+ "template": "side",
+ "id": "broad-st-jz",
+ "name": "Broad St",
+ "blurb": "J Z · Jamaica line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "M23",
+ "bearing_deg": 25.9,
+ "frame_note": "v runs along the track (bearing 25.9). Origin: GTFS stop M23. Feet.",
+ "streets": [],
+ "lines": {
+  "jz": {
+   "name": "J Z",
+   "routes": [
+    "J",
+    "Z"
+   ],
+   "stop": "M23",
+   "street": "Broad St",
+   "station": "Broad St",
+   "layout": "2 tracks, side platforms",
+   "color": "#8E5C33",
+   "mrn": "107",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "jz-box",
+   "line": "jz",
+   "rect": [
+    -34.0,
+    -260.5,
+    41.5,
+    244.0
+   ],
+   "floor": -35.51,
+   "ceil": -17.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -234.0,
+    -460.5,
+    241.5,
+    444.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "jz-p0",
+   "name": "J Z platform 1",
+   "line": "jz",
+   "kind": "platform",
+   "rect": [
+    -34.0,
+    -260.5,
+    -9.0,
+    241.5
+   ],
+   "z": -30.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "jz-p1",
+   "name": "J Z platform 2",
+   "line": "jz",
+   "kind": "platform",
+   "rect": [
+    16.5,
+    -251.5,
+    41.5,
+    244.0
+   ],
+   "z": -30.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "jz-mzs",
+   "name": "South mezzanine",
+   "line": "jz",
+   "kind": "mezzanine",
+   "rect": [
+    -34.0,
+    -182.5,
+    41.5,
+    -146.5
+   ],
+   "z": -17.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -164.5,
+     "from": -33.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 11 turnstiles at this station; drawn 6 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       6
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "jz-mzs-st0",
+   "name": "Stair down to J Z platform 1",
+   "line": "jz",
+   "kind": "stair",
+   "rect": [
+    -24.5,
+    -146.5,
+    -18.5,
+    -120.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -17.0,
+    "z1": -30.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "jz-mzs-st1",
+   "name": "Stair down to J Z platform 2",
+   "line": "jz",
+   "kind": "stair",
+   "rect": [
+    26.0,
+    -146.5,
+    32.0,
+    -120.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -17.0,
+    "z1": -30.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "jz",
+   "kind": "stair",
+   "rect": [
+    -72.0,
+    -182.5,
+    -34.0,
+    -176.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -17.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "jz",
+   "kind": "stair",
+   "rect": [
+    -72.0,
+    -175.5,
+    -34.0,
+    -169.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -17.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "jz",
+   "kind": "stair",
+   "rect": [
+    41.5,
+    -182.5,
+    79.5,
+    -176.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -17.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "jz",
+   "kind": "stair",
+   "rect": [
+    41.5,
+    -170.5,
+    79.5,
+    -164.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -17.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "e4",
+   "name": "Street stair 5",
+   "line": "jz",
+   "kind": "stair",
+   "rect": [
+    -72.0,
+    -152.5,
+    -34.0,
+    -146.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -17.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 4
+  },
+  {
+   "id": "jz-mzn",
+   "name": "North mezzanine",
+   "line": "jz",
+   "kind": "mezzanine",
+   "rect": [
+    -34.0,
+    177.0,
+    41.5,
+    213.0
+   ],
+   "z": -17.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 195.0,
+     "from": -33.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 11 turnstiles at this station; drawn 5 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       5
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "jz-mzn-st0",
+   "name": "Stair down to J Z platform 1",
+   "line": "jz",
+   "kind": "stair",
+   "rect": [
+    -24.5,
+    151.0,
+    -18.5,
+    177.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -30.0,
+    "z1": -17.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "jz-mzn-st1",
+   "name": "Stair down to J Z platform 2",
+   "line": "jz",
+   "kind": "stair",
+   "rect": [
+    26.0,
+    151.0,
+    32.0,
+    177.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -30.0,
+    "z1": -17.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e5",
+   "name": "Street stair 6",
+   "line": "jz",
+   "kind": "stair",
+   "rect": [
+    41.5,
+    195.0,
+    79.5,
+    201.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -17.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 5
+  },
+  {
+   "id": "e6",
+   "name": "Street stair 7",
+   "line": "jz",
+   "kind": "stair",
+   "rect": [
+    41.5,
+    207.0,
+    79.5,
+    213.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -17.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 6
+  }
+ ],
+ "tracks": [
+  {
+   "id": "jz-t0",
+   "line": "jz",
+   "axis": "v",
+   "at": -2.5,
+   "range": [
+    -260.5,
+    241.5
+   ],
+   "rail": -33.76,
+   "dir": 1
+  },
+  {
+   "id": "jz-t1",
+   "line": "jz",
+   "axis": "v",
+   "at": 10.0,
+   "range": [
+    -251.5,
+    244.0
+   ],
+   "rail": -33.76,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.705747,
+    -74.011554
+   ],
+   [
+    "Stair",
+    40.7059737,
+    -74.0112223
+   ],
+   [
+    "Stair",
+    40.706001,
+    -74.011497
+   ],
+   [
+    "Stair",
+    40.7061973,
+    -74.0110885
+   ],
+   [
+    "Stair",
+    40.706439,
+    -74.011263
+   ],
+   [
+    "Stair",
+    40.706887,
+    -74.010687
+   ],
+   [
+    "Stair",
+    40.706911,
+    -74.010494
+   ],
+   [
+    "Easement - Street",
+    40.7080774,
+    -74.0097526
+   ]
+  ]
+ },
+ "view": {
+  "short": "Broad St"
+ },
+ "lint": [
+  "entrance 8: the MTA point lies 438 ft from the platforms (a passage, or a misfiled record); not drawn"
+ ]
+}

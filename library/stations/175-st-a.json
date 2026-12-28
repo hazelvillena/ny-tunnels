@@ -1,0 +1,17 @@
+{
+ "complex": "147",
+ "name": "175 St",
+ "src_default": "wp-175-st-a",
+ "stations": {
+  "147": {
+   "routes": [
+    "A"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2"
+   ]
+  }
+ }
+}

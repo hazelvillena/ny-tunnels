@@ -1,16 +1,38 @@
 """Load the reference library (library/) and lint a complex against it.
     python3 pipeline/library.py            # check the library itself
 Lint findings are warnings: they flag where a layout disagrees with records or standards."""
-import json, os, sys
+import collections, json, os, re, sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "library")
 CONF = ("record", "source", "standard", "historic", "vendor", "inferred")
 TOPICS = ("track", "tunnel", "platform", "cars", "circulation", "fittings", "entrances")
 
+PAINTS = json.load(open(os.path.join(ROOT, "paints.json")))
+
+
+def shade(words):
+    """The hex a colour name is drawn in: its named paints mixed, then lightened or deepened by its tone words."""
+    names = re.findall(r"[a-z]+", words.lower())
+    paints, tones = [PAINTS["paint"][n] for n in names if n in PAINTS["paint"]], [PAINTS["tone"][n] for n in names if n in PAINTS["tone"]]
+    named = [n for n in names if n in PAINTS["own"]]  # "hunter green" is hunter
+    if named:
+        paints = [PAINTS["paint"][named[-1]]]
+    if not paints:
+        return None
+    rgb = [sum(int(p[i:i + 2], 16) for p in paints) / len(paints) for i in (1, 3, 5)]
+    for t in tones:
+        rgb = [c + (255 - c) * t if t > 0 else c * (1 + t) for c in rgb]
+    return "#" + "".join(f"{round(c):02x}" for c in rgb)
+
 
 def load():
     lib = {"sources": json.load(open(os.path.join(ROOT, "sources.json"))),
-           "typology": json.load(open(os.path.join(ROOT, "typology.json")))}
+           "typology": json.load(open(os.path.join(ROOT, "typology.json"))),
+           "people": json.load(open(os.path.join(ROOT, "people.json")))}
+    # what most articles say of an elevated station's frame and windscreen: the rule where one says nothing
+    lib["colors"] = json.load(open(os.path.join(ROOT, "colors.json")))
+    lib["seen"] = json.load(open(os.path.join(ROOT, "seen.json")))
+    lib["usual"] = {k: collections.Counter(c[k] for c in lib["colors"].values() if k in c).most_common(1)[0][0] for k in ("windscreen", "frame")}
     for t in TOPICS:
         doc = json.load(open(os.path.join(ROOT, f"{t}.json")))
         lib[t] = doc
@@ -51,6 +73,19 @@ def check(lib):
         errs += [f"typology.{f}: unknown ref {r}" for r in fam.get("ref", []) if not _entry(lib, r)]
     tiles = {t["id"] for t in lib["typology"]["families"]["wall_tile"]["types"]}
     errs += [f"typology.wall.{t['id']}: unknown tile {t['tile']}" for t in lib["typology"]["families"]["wall"]["types"] if t.get("tile") and t["tile"] not in tiles]
+    floors = {t["id"] for t in lib["typology"]["families"]["floor"]["types"]}
+    for k, c in lib["seen"].items():  # what a station's photo shows
+        errs += [f"seen.{k}: unknown floor {c.get('floor')}"] * (c.get("floor") not in (None, *floors))
+        errs += [f"seen.{k}: no floor shade for {c[f]}" for f in ("color", "panel") if f in c and c[f] not in PAINTS["floor"]]
+        errs += [f"seen.{k}: no shade for {c[f]}" for f in ("columns", "trim", "tablet", "field") if f in c and not shade(c[f])]
+        errs += [f"seen.{k}: needs a photo or a source"] * (not c.get("photo") and c.get("src") not in lib["sources"])
+    errs += [f"colors.{k}: unknown source {c['src']}" for k, c in lib["colors"].items() if c["src"] not in lib["sources"]]
+    # people (library/people.json): each persona says who they are, and no colour list is empty
+    ps = lib["people"]["personas"]
+    errs += [f"people.{p['id']}: needs a name, a note, a height in ft and a share" for p in ps if not (p.get("name") and p.get("note") and 3 < p.get("h", 0) < 7 and "share" in p)]
+    errs += [f"people.{p['id']}: no colours for {k}" for p in ps for k, v in p["color"].items() if not v]
+    if len({p["id"] for p in ps}) != len(ps):
+        errs.append("people: duplicate id")
     for k, c in lib["cars"]["classes"].items():
         errs += [f"cars.{k}: unknown source {s}" for s in c["src"] if s not in lib["sources"]]
     return errs
@@ -84,6 +119,11 @@ def v(lib, topic, key):
 def division(lib, routes):
     divs = {lib["cars"]["classes"][lib["cars"]["routes"][r]["cls"]]["div"] for r in routes if r in lib["cars"]["routes"]}
     return divs.pop() if len(divs) == 1 else None
+
+
+def car_key(route, stop=None):
+    """The library/cars.json key of a route bullet: the three shuttles share a bullet, not a train."""
+    return {"9": "GS", "S": "FS", "H": "H"}.get((stop or "")[:1], route) if route == "S" else route
 
 
 def consist(lib, route):
@@ -139,8 +179,9 @@ def lint(lib, lay, station):
         if not f or "tracks" not in f:
             continue
         n, plats = sum(t["line"] == k for t in lay["tracks"]), sum(r.get("line") == k and r.get("kind") == "platform" for r in lay["rooms"])
-        want = int(f["platform"].split()[0])
-        if n != f["tracks"] or plats != want:
+        want = sum(int(n) for n in re.findall(r"\d+", f["platform"]))
+        # (a track out of use may be gone: the MTA's survey says, pipeline/template.py)
+        if not f.get("in_use", f["tracks"]) <= n <= f["tracks"] or plats != want:
             out.append(f"tracks: {k} draws {n} tracks and {plats} platforms, source says {f['tracks']} and {f['platform']}")
     # R-train: the longest consist must fit its platform
     for k, ln in lay["lines"].items():

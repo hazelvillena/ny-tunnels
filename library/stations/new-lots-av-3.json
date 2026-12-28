@@ -1,0 +1,17 @@
+{
+ "complex": "352",
+ "name": "New Lots Av",
+ "src_default": "wp-new-lots-av-3",
+ "stations": {
+  "352": {
+   "routes": [
+    "3"
+   ],
+   "platform": "1 island",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 1 island platform; tracks 2"
+   ]
+  }
+ }
+}

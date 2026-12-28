@@ -1,0 +1,17 @@
+{
+ "complex": "257",
+ "name": "Sutphin Blvd",
+ "src_default": "wp-sutphin-blvd-f",
+ "stations": {
+  "257": {
+   "routes": [
+    "F"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

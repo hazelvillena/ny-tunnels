@@ -1,0 +1,597 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 447 (express); edit by hand only to art-direct",
+ "template": "express",
+ "id": "flushing-main-st-7",
+ "name": "Flushing-Main St",
+ "blurb": "7 · Flushing line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "701",
+ "bearing_deg": 70.0,
+ "frame_note": "v runs along the track (bearing 70.0). Origin: GTFS stop 701. Feet.",
+ "streets": [],
+ "lines": {
+  "7": {
+   "name": "7",
+   "routes": [
+    "7"
+   ],
+   "stop": "701",
+   "street": "Flushing-Main St",
+   "station": "Flushing-Main St",
+   "layout": "3 tracks, two island platforms",
+   "color": "#9A38A1",
+   "mrn": "447",
+   "structure": "subway",
+   "tunnel": [
+    300,
+    0
+   ]
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "7-box",
+   "line": "7",
+   "rect": [
+    -27.0,
+    -285.5,
+    38.0,
+    285.5
+   ],
+   "floor": -42.8,
+   "ceil": -24.9,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -227.0,
+    -485.5,
+    238.0,
+    485.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "7-p0",
+   "name": "7 platform 1",
+   "line": "7",
+   "kind": "platform",
+   "rect": [
+    -15.0,
+    -285.5,
+    -0.5,
+    285.5
+   ],
+   "z": -37.4,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "7-p1",
+   "name": "7 platform 2",
+   "line": "7",
+   "kind": "platform",
+   "rect": [
+    11.5,
+    -285.5,
+    26.0,
+    285.5
+   ],
+   "z": -37.4,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "7-mzs",
+   "name": "South mezzanine",
+   "line": "7",
+   "kind": "mezzanine",
+   "rect": [
+    -27.0,
+    -82.0,
+    38.0,
+    -46.0
+   ],
+   "z": -24.4,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -64.0,
+     "from": -26.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 31 turnstiles at this station; drawn 16 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       16
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "7-mzs-st0",
+   "name": "Stair down to 7 platform 1",
+   "line": "7",
+   "kind": "stair",
+   "rect": [
+    -11.0,
+    -46.0,
+    -5.0,
+    -20.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -24.4,
+    "z1": -37.4
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "7-mzs-st1",
+   "name": "Stair down to 7 platform 2",
+   "line": "7",
+   "kind": "stair",
+   "rect": [
+    16.0,
+    -46.0,
+    22.0,
+    -20.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -24.4,
+    "z1": -37.4
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "7",
+   "kind": "escalator",
+   "rect": [
+    38.0,
+    -82.0,
+    87.0,
+    -76.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -24.4,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e4",
+   "name": "Street stair 5",
+   "line": "7",
+   "kind": "escalator",
+   "rect": [
+    -76.0,
+    -82.0,
+    -27.0,
+    -76.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -24.4
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 4
+  },
+  {
+   "id": "e6",
+   "name": "Street stair 7",
+   "line": "7",
+   "kind": "escalator",
+   "rect": [
+    -76.0,
+    -75.0,
+    -27.0,
+    -69.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -24.4
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 6
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "7",
+   "kind": "escalator",
+   "rect": [
+    38.0,
+    -75.0,
+    87.0,
+    -69.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -24.4,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e8",
+   "name": "Street stair 9",
+   "line": "7",
+   "kind": "escalator",
+   "rect": [
+    -76.0,
+    -63.5,
+    -27.0,
+    -57.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -24.4
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 8
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "7",
+   "kind": "escalator",
+   "rect": [
+    38.0,
+    -62.5,
+    87.0,
+    -56.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -24.4,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "7",
+   "kind": "escalator",
+   "rect": [
+    38.0,
+    -52.0,
+    87.0,
+    -46.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -24.4,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "e7",
+   "name": "Street stair 8",
+   "line": "7",
+   "kind": "escalator",
+   "rect": [
+    -76.0,
+    -52.0,
+    -27.0,
+    -46.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -24.4
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 7
+  },
+  {
+   "id": "7-mzn",
+   "name": "North mezzanine",
+   "line": "7",
+   "kind": "mezzanine",
+   "rect": [
+    -27.0,
+    249.5,
+    38.0,
+    285.5
+   ],
+   "z": -24.4,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 267.5,
+     "from": -26.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 31 turnstiles at this station; drawn 15 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       15
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "7-mzn-st0",
+   "name": "Stair down to 7 platform 1",
+   "line": "7",
+   "kind": "stair",
+   "rect": [
+    -11.0,
+    223.5,
+    -5.0,
+    249.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -37.4,
+    "z1": -24.4
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "7-mzn-st1",
+   "name": "Stair down to 7 platform 2",
+   "line": "7",
+   "kind": "stair",
+   "rect": [
+    16.0,
+    223.5,
+    22.0,
+    249.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -37.4,
+    "z1": -24.4
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e9",
+   "name": "Street stair 10",
+   "line": "7",
+   "kind": "escalator",
+   "rect": [
+    26.0,
+    285.5,
+    32.0,
+    334.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -24.4,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 9
+  }
+ ],
+ "tracks": [
+  {
+   "id": "7-t0",
+   "line": "7",
+   "axis": "v",
+   "at": -21.0,
+   "range": [
+    -285.5,
+    285.5
+   ],
+   "rail": -41.05,
+   "dir": -1
+  },
+  {
+   "id": "7-t1",
+   "line": "7",
+   "axis": "v",
+   "at": 5.5,
+   "range": [
+    -285.5,
+    285.5
+   ],
+   "rail": -41.05,
+   "dir": -1
+  },
+  {
+   "id": "7-t2",
+   "line": "7",
+   "axis": "v",
+   "at": 32.0,
+   "range": [
+    -285.5,
+    285.5
+   ],
+   "rail": -41.05,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.7593515,
+    -73.8305917
+   ],
+   [
+    "Stair",
+    40.7593778,
+    -73.8301544
+   ],
+   [
+    "Stair",
+    40.7594201,
+    -73.8303054
+   ],
+   [
+    "Stair",
+    40.7594606,
+    -73.8299149
+   ],
+   [
+    "Stair",
+    40.7594937,
+    -73.8306493
+   ],
+   [
+    "Stair",
+    40.7595554,
+    -73.8298645
+   ],
+   [
+    "Stair",
+    40.7595971,
+    -73.8304171
+   ],
+   [
+    "Stair",
+    40.7597211,
+    -73.8299523
+   ],
+   [
+    "Stair",
+    40.7597388,
+    -73.8303311
+   ],
+   [
+    "Stair",
+    40.7599602,
+    -73.828416
+   ]
+  ]
+ },
+ "view": {
+  "short": "Flushing-Main St"
+ },
+ "lint": [
+  "entrance 6: no room left for its stair at the south mezzanine; not drawn"
+ ]
+}

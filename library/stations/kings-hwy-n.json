@@ -1,0 +1,18 @@
+{
+ "complex": "77",
+ "name": "Kings Hwy",
+ "src_default": "wp-kings-hwy-n",
+ "stations": {
+  "77": {
+   "routes": [
+    "N"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "in_use": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4 (2 in regular service)"
+   ]
+  }
+ }
+}

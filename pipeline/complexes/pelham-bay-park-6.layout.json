@@ -1,0 +1,266 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 360 (island, elevated); edit by hand only to art-direct",
+ "template": "island, elevated",
+ "id": "pelham-bay-park-6",
+ "name": "Pelham Bay Park",
+ "blurb": "6 · Pelham line, elevated. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "601",
+ "bearing_deg": 58.4,
+ "frame_note": "v runs along the track (bearing 58.4). Origin: GTFS stop 601. Feet.",
+ "streets": [],
+ "lines": {
+  "6": {
+   "name": "6",
+   "routes": [
+    "6"
+   ],
+   "stop": "601",
+   "street": "Pelham Bay Park",
+   "station": "Pelham Bay Park",
+   "layout": "2 tracks, island platform, elevated",
+   "color": "#009952",
+   "mrn": "360",
+   "structure": "elevated",
+   "tunnel": [
+    300,
+    0
+   ]
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "6-box",
+   "line": "6",
+   "rect": [
+    -20.5,
+    -231.5,
+    18.5,
+    313.0
+   ],
+   "floor": 24.1,
+   "ceil": 40.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -220.5,
+    -431.5,
+    218.5,
+    513.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "6-p0",
+   "name": "6 platform",
+   "line": "6",
+   "kind": "platform",
+   "rect": [
+    -8.5,
+    -231.5,
+    6.5,
+    313.0
+   ],
+   "z": 29.5,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "6-mz",
+   "name": "Mezzanine",
+   "line": "6",
+   "kind": "mezzanine",
+   "rect": [
+    -20.5,
+    277.0,
+    18.5,
+    313.0
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 295.0,
+     "from": -19.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 7 turnstiles at this station; drawn 7 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       7
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "6-mz-st0",
+   "name": "Stair up to 6 platform",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    -4.0,
+    246.0,
+    2.0,
+    277.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 29.5,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    18.5,
+    307.0,
+    46.5,
+    313.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
+    -48.5,
+    307.0,
+    -20.5,
+    313.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  }
+ ],
+ "tracks": [
+  {
+   "id": "6-t0",
+   "line": "6",
+   "axis": "v",
+   "at": -14.5,
+   "range": [
+    -231.5,
+    313.0
+   ],
+   "rail": 25.85,
+   "dir": -1
+  },
+  {
+   "id": "6-t1",
+   "line": "6",
+   "axis": "v",
+   "at": 12.5,
+   "range": [
+    -231.5,
+    313.0
+   ],
+   "rail": 25.85,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.852824,
+    -73.827035
+   ],
+   [
+    "Stair",
+    40.853012,
+    -73.827172
+   ]
+  ]
+ },
+ "view": {
+  "short": "Pelham Bay Park"
+ }
+}

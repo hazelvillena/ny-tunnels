@@ -1,0 +1,459 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 622 (express); edit by hand only to art-direct",
+ "template": "express",
+ "id": "brooklyn-bridge-city-hall-chambers-st-jz",
+ "name": "Chambers St",
+ "blurb": "J Z · Jamaica line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "M21",
+ "bearing_deg": 36.1,
+ "hub": {
+  "id": "brooklyn-bridge-city-hall-chambers-st",
+  "name": "Brooklyn Bridge-City Hall/Chambers St"
+ },
+ "frame_note": "v runs along the track (bearing 36.1). Origin: GTFS stop M21. Feet.",
+ "streets": [],
+ "lines": {
+  "jz": {
+   "name": "J Z",
+   "routes": [
+    "J",
+    "Z"
+   ],
+   "stop": "M21",
+   "street": "Chambers St",
+   "station": "Chambers St",
+   "layout": "4 tracks, two island platforms",
+   "color": "#8E5C33",
+   "mrn": "105",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "jz-box",
+   "line": "jz",
+   "rect": [
+    -84.5,
+    -322.5,
+    7.0,
+    159.5
+   ],
+   "floor": -35.51,
+   "ceil": -17.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -284.5,
+    -522.5,
+    207.0,
+    359.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "jz-p0",
+   "name": "J Z platform 1",
+   "line": "jz",
+   "kind": "platform",
+   "rect": [
+    -71.5,
+    -319.0,
+    -56.0,
+    158.5
+   ],
+   "z": -30.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "jz-p1",
+   "name": "J Z platform 2",
+   "line": "jz",
+   "kind": "platform",
+   "rect": [
+    -21.0,
+    -322.5,
+    -6.0,
+    159.5
+   ],
+   "z": -30.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "jz-mzs",
+   "name": "South mezzanine",
+   "line": "jz",
+   "kind": "mezzanine",
+   "rect": [
+    -84.5,
+    -291.0,
+    7.0,
+    -255.0
+   ],
+   "z": -17.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -273.0,
+     "from": -83.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 11 turnstiles at this station; drawn 6 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       6
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "jz-mzs-st0",
+   "name": "Stair down to J Z platform 1",
+   "line": "jz",
+   "kind": "stair",
+   "rect": [
+    -67.0,
+    -255.0,
+    -61.0,
+    -229.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -17.0,
+    "z1": -30.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "jz-mzs-st1",
+   "name": "Stair down to J Z platform 2",
+   "line": "jz",
+   "kind": "stair",
+   "rect": [
+    -16.5,
+    -255.0,
+    -10.5,
+    -229.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -17.0,
+    "z1": -30.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "jz",
+   "kind": "stair",
+   "rect": [
+    7.0,
+    -279.0,
+    45.0,
+    -273.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -17.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "jz-mzn",
+   "name": "North mezzanine",
+   "line": "jz",
+   "kind": "mezzanine",
+   "rect": [
+    -84.5,
+    123.5,
+    7.0,
+    159.5
+   ],
+   "z": -17.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 141.5,
+     "from": -83.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 11 turnstiles at this station; drawn 5 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       5
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "jz-mzn-st0",
+   "name": "Stair down to J Z platform 1",
+   "line": "jz",
+   "kind": "stair",
+   "rect": [
+    -67.0,
+    97.5,
+    -61.0,
+    123.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -30.0,
+    "z1": -17.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "jz-mzn-st1",
+   "name": "Stair down to J Z platform 2",
+   "line": "jz",
+   "kind": "stair",
+   "rect": [
+    -16.5,
+    97.5,
+    -10.5,
+    123.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -30.0,
+    "z1": -17.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "jz",
+   "kind": "stair",
+   "rect": [
+    -122.5,
+    153.5,
+    -84.5,
+    159.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -17.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "jz",
+   "kind": "stair",
+   "rect": [
+    -122.5,
+    146.5,
+    -84.5,
+    152.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -17.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "jz-to-456",
+   "name": "Transfer to the 4 5 6",
+   "line": "jz",
+   "kind": "passage",
+   "rect": [
+    7.0,
+    -269.0,
+    15.0,
+    -259.0
+   ],
+   "z": -17.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "transfer": "brooklyn-bridge-city-hall-chambers-st-456"
+  }
+ ],
+ "tracks": [
+  {
+   "id": "jz-t0",
+   "line": "jz",
+   "axis": "v",
+   "at": -78.0,
+   "range": [
+    -319.0,
+    158.5
+   ],
+   "rail": -33.76,
+   "dir": -1
+  },
+  {
+   "id": "jz-t1",
+   "line": "jz",
+   "axis": "v",
+   "at": -49.5,
+   "range": [
+    -319.0,
+    158.5
+   ],
+   "rail": -33.76,
+   "dir": -1
+  },
+  {
+   "id": "jz-t2",
+   "line": "jz",
+   "axis": "v",
+   "at": -27.5,
+   "range": [
+    -322.5,
+    159.5
+   ],
+   "rail": -33.76,
+   "dir": 1
+  },
+  {
+   "id": "jz-t3",
+   "line": "jz",
+   "axis": "v",
+   "at": 0.5,
+   "range": [
+    -322.5,
+    159.5
+   ],
+   "rail": -33.76,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.7139166,
+    -74.0036413
+   ],
+   [
+    "Easement - Street",
+    40.712699,
+    -74.004099
+   ],
+   [
+    "Stair",
+    40.714199,
+    -74.003187
+   ]
+  ]
+ },
+ "view": {
+  "short": "Chambers St J Z"
+ }
+}

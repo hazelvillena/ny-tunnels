@@ -1,0 +1,18 @@
+{
+ "complex": "159",
+ "name": "81 St-Museum of Natural History",
+ "src_default": "wp-81-st-museum-of-natural-history-cb",
+ "stations": {
+  "159": {
+   "routes": [
+    "C",
+    "B"
+   ],
+   "platform": "2 side, stacked",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms (1 on each level); tracks 4 (2 on each level)"
+   ]
+  }
+ }
+}

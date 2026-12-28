@@ -1,0 +1,17 @@
+{
+ "complex": "176",
+ "name": "Lafayette Av",
+ "src_default": "wp-lafayette-av-c",
+ "stations": {
+  "176": {
+   "routes": [
+    "C"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

@@ -1,0 +1,478 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 215 (express); edit by hand only to art-direct",
+ "template": "express",
+ "id": "tremont-av-bd",
+ "name": "Tremont Av",
+ "blurb": "B D · Concourse line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "D07",
+ "bearing_deg": 31.4,
+ "frame_note": "v runs along the track (bearing 31.4). Origin: GTFS stop D07. Feet.",
+ "streets": [],
+ "lines": {
+  "bd": {
+   "name": "B D",
+   "routes": [
+    "B",
+    "D"
+   ],
+   "stop": "D07",
+   "street": "Tremont Av",
+   "station": "Tremont Av",
+   "layout": "3 tracks, two island platforms",
+   "color": "#EB6800",
+   "mrn": "215",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "bd-box",
+   "line": "bd",
+   "rect": [
+    -45.5,
+    -287.0,
+    38.0,
+    356.0
+   ],
+   "floor": -45.51,
+   "ceil": -27.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -245.5,
+    -487.0,
+    238.0,
+    556.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "bd-p0",
+   "name": "B D platform 1",
+   "line": "bd",
+   "kind": "platform",
+   "rect": [
+    -32.5,
+    -287.0,
+    -10.5,
+    355.5
+   ],
+   "z": -40.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "bd-p1",
+   "name": "B D platform 2",
+   "line": "bd",
+   "kind": "platform",
+   "rect": [
+    3.0,
+    -286.5,
+    25.0,
+    356.0
+   ],
+   "z": -40.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "bd-mzs",
+   "name": "South mezzanine",
+   "line": "bd",
+   "kind": "mezzanine",
+   "rect": [
+    -45.5,
+    -219.0,
+    38.0,
+    -183.0
+   ],
+   "z": -27.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -201.0,
+     "from": -44.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 6 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       3
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bd-mzs-st0",
+   "name": "Stair down to B D platform 1",
+   "line": "bd",
+   "kind": "stair",
+   "rect": [
+    -24.5,
+    -183.0,
+    -18.5,
+    -157.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -27.0,
+    "z1": -40.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "bd-mzs-st1",
+   "name": "Stair down to B D platform 2",
+   "line": "bd",
+   "kind": "stair",
+   "rect": [
+    11.0,
+    -183.0,
+    17.0,
+    -157.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -27.0,
+    "z1": -40.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "bd",
+   "kind": "escalator",
+   "rect": [
+    -98.5,
+    -219.0,
+    -45.5,
+    -213.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -27.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "bd",
+   "kind": "escalator",
+   "rect": [
+    -98.5,
+    -207.0,
+    -45.5,
+    -201.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -27.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "bd",
+   "kind": "escalator",
+   "rect": [
+    38.0,
+    -207.0,
+    91.0,
+    -201.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -27.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "bd-mzn",
+   "name": "North mezzanine",
+   "line": "bd",
+   "kind": "mezzanine",
+   "rect": [
+    -45.5,
+    280.0,
+    38.0,
+    316.0
+   ],
+   "z": -27.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 298.0,
+     "from": -44.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 6 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       3
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bd-mzn-st0",
+   "name": "Stair down to B D platform 1",
+   "line": "bd",
+   "kind": "stair",
+   "rect": [
+    -24.5,
+    254.0,
+    -18.5,
+    280.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -40.0,
+    "z1": -27.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "bd-mzn-st1",
+   "name": "Stair down to B D platform 2",
+   "line": "bd",
+   "kind": "stair",
+   "rect": [
+    11.0,
+    254.0,
+    17.0,
+    280.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -40.0,
+    "z1": -27.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "bd",
+   "kind": "escalator",
+   "rect": [
+    -98.5,
+    298.0,
+    -45.5,
+    304.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -27.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "e4",
+   "name": "Street stair 5",
+   "line": "bd",
+   "kind": "escalator",
+   "rect": [
+    38.0,
+    310.0,
+    91.0,
+    316.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -27.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 4
+  }
+ ],
+ "tracks": [
+  {
+   "id": "bd-t0",
+   "line": "bd",
+   "axis": "v",
+   "at": -39.0,
+   "range": [
+    -287.0,
+    355.5
+   ],
+   "rail": -43.76,
+   "dir": -1
+  },
+  {
+   "id": "bd-t1",
+   "line": "bd",
+   "axis": "v",
+   "at": -4.0,
+   "range": [
+    -287.0,
+    355.5
+   ],
+   "rail": -43.76,
+   "dir": -1
+  },
+  {
+   "id": "bd-t2",
+   "line": "bd",
+   "axis": "v",
+   "at": 31.5,
+   "range": [
+    -286.5,
+    356.0
+   ],
+   "rail": -43.76,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.849864,
+    -73.906084
+   ],
+   [
+    "Stair",
+    40.849968,
+    -73.905226
+   ],
+   [
+    "Stair",
+    40.8501336,
+    -73.9058403
+   ],
+   [
+    "Stair",
+    40.851052,
+    -73.905093
+   ],
+   [
+    "Stair",
+    40.851176,
+    -73.904263
+   ]
+  ]
+ },
+ "view": {
+  "short": "Tremont Av"
+ }
+}

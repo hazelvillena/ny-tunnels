@@ -1,0 +1,268 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 444 (side); edit by hand only to art-direct",
+ "template": "side",
+ "id": "gun-hill-rd-5",
+ "name": "Gun Hill Rd",
+ "blurb": "5 · Dyre Av line, open cut. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "503",
+ "bearing_deg": 32.8,
+ "frame_note": "v runs along the track (bearing 32.8). Origin: GTFS stop 503. Feet.",
+ "streets": [],
+ "lines": {
+  "5": {
+   "name": "5",
+   "routes": [
+    "5"
+   ],
+   "stop": "503",
+   "street": "Gun Hill Rd",
+   "station": "Gun Hill Rd",
+   "layout": "3 tracks, side platforms",
+   "color": "#009952",
+   "mrn": "444",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "5-box",
+   "line": "5",
+   "rect": [
+    -37.5,
+    -264.5,
+    41.0,
+    220.0
+   ],
+   "floor": -25.4,
+   "ceil": -7.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -237.5,
+    -464.5,
+    241.0,
+    420.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "5-p0",
+   "name": "5 platform 1",
+   "line": "5",
+   "kind": "platform",
+   "rect": [
+    -37.5,
+    -262.5,
+    -24.0,
+    220.0
+   ],
+   "z": -20.0,
+   "edge": [
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "5-p1",
+   "name": "5 platform 2",
+   "line": "5",
+   "kind": "platform",
+   "rect": [
+    24.5,
+    -264.5,
+    41.0,
+    220.0
+   ],
+   "z": -20.0,
+   "edge": [
+    "u0"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "5-house",
+   "name": "Station house",
+   "line": "5",
+   "kind": "mezzanine",
+   "rect": [
+    -37.5,
+    184.0,
+    41.0,
+    220.0
+   ],
+   "z": 0,
+   "ceil": 12.0,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "entrance": 0,
+   "fare": [
+    {
+     "axis": "u",
+     "at": 202.0,
+     "from": -36.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 6 turnstiles at this station; drawn 6 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       6
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "5-house-st0",
+   "name": "Stair down to 5 platform 1",
+   "line": "5",
+   "kind": "stair",
+   "rect": [
+    -34.0,
+    142.0,
+    -28.0,
+    184.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -20.0,
+    "z1": 0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "5-house-st1",
+   "name": "Stair down to 5 platform 2",
+   "line": "5",
+   "kind": "stair",
+   "rect": [
+    30.0,
+    142.0,
+    36.0,
+    184.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -20.0,
+    "z1": 0
+   },
+   "src": [
+    "est"
+   ]
+  }
+ ],
+ "tracks": [
+  {
+   "id": "5-t0",
+   "line": "5",
+   "axis": "v",
+   "at": -18.0,
+   "range": [
+    -262.5,
+    220.0
+   ],
+   "rail": -23.65,
+   "dir": 1
+  },
+  {
+   "id": "5-t1",
+   "line": "5",
+   "axis": "v",
+   "at": 0.0,
+   "range": [
+    -262.5,
+    220.0
+   ],
+   "rail": -23.65,
+   "dir": 0,
+   "express": [],
+   "through": true
+  },
+  {
+   "id": "5-t2",
+   "line": "5",
+   "axis": "v",
+   "at": 18.5,
+   "range": [
+    -264.5,
+    220.0
+   ],
+   "rail": -23.65,
+   "dir": -1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Station House",
+    40.870117,
+    -73.845869
+   ]
+  ]
+ },
+ "view": {
+  "short": "Gun Hill Rd"
+ }
+}

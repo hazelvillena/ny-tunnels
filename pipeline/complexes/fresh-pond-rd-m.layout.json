@@ -1,0 +1,349 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 109 (island, elevated); edit by hand only to art-direct",
+ "template": "island, elevated",
+ "id": "fresh-pond-rd-m",
+ "name": "Fresh Pond Rd",
+ "blurb": "M · Myrtle Av line, elevated. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "M04",
+ "bearing_deg": 252.3,
+ "frame_note": "v runs along the track (bearing 252.3). Origin: GTFS stop M04. Feet.",
+ "streets": [],
+ "lines": {
+  "m": {
+   "name": "M",
+   "routes": [
+    "M"
+   ],
+   "stop": "M04",
+   "street": "Fresh Pond Rd",
+   "station": "Fresh Pond Rd",
+   "layout": "2 tracks, island platform, elevated",
+   "color": "#EB6800",
+   "mrn": "109",
+   "structure": "elevated"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "m-box",
+   "line": "m",
+   "rect": [
+    -13.5,
+    -217.0,
+    51.0,
+    307.5
+   ],
+   "floor": 24.49,
+   "ceil": 41.0,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -213.5,
+    -417.0,
+    251.0,
+    507.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "m-p0",
+   "name": "M platform",
+   "line": "m",
+   "kind": "platform",
+   "rect": [
+    -0.5,
+    -217.0,
+    38.0,
+    307.5
+   ],
+   "z": 30.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "m-mzs",
+   "name": "South mezzanine",
+   "line": "m",
+   "kind": "mezzanine",
+   "rect": [
+    -13.5,
+    -72.5,
+    51.0,
+    -36.5
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -54.5,
+     "from": -12.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 8 turnstiles at this station; drawn 4 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       4
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m-mzs-st0",
+   "name": "Stair up to M platform",
+   "line": "m",
+   "kind": "stair",
+   "rect": [
+    16.0,
+    -36.5,
+    22.0,
+    -5.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 14.0,
+    "z1": 30.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "m",
+   "kind": "stair",
+   "rect": [
+    -41.5,
+    -72.5,
+    -13.5,
+    -66.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "m",
+   "kind": "stair",
+   "rect": [
+    -41.5,
+    -60.5,
+    -13.5,
+    -54.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "m-mzn",
+   "name": "North mezzanine",
+   "line": "m",
+   "kind": "mezzanine",
+   "rect": [
+    -13.5,
+    167.0,
+    51.0,
+    203.0
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 185.0,
+     "from": -12.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 8 turnstiles at this station; drawn 4 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       4
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m-mzn-st0",
+   "name": "Stair up to M platform",
+   "line": "m",
+   "kind": "stair",
+   "rect": [
+    16.0,
+    136.0,
+    22.0,
+    167.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "m",
+   "kind": "stair",
+   "rect": [
+    -41.5,
+    185.0,
+    -13.5,
+    191.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  }
+ ],
+ "tracks": [
+  {
+   "id": "m-t0",
+   "line": "m",
+   "axis": "v",
+   "at": -7.0,
+   "range": [
+    -217.0,
+    307.5
+   ],
+   "rail": 26.24,
+   "dir": -1
+  },
+  {
+   "id": "m-t1",
+   "line": "m",
+   "axis": "v",
+   "at": 44.5,
+   "range": [
+    -217.0,
+    307.5
+   ],
+   "rail": 26.24,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.7060033,
+    -73.8965041
+   ],
+   [
+    "Stair",
+    40.7061721,
+    -73.895749
+   ],
+   [
+    "Stair",
+    40.7062104,
+    -73.8955923
+   ]
+  ]
+ },
+ "view": {
+  "short": "Fresh Pond Rd"
+ }
+}

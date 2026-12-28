@@ -1,0 +1,320 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 293 (island, elevated); edit by hand only to art-direct",
+ "template": "island, elevated",
+ "id": "van-cortlandt-park-242-st-1",
+ "name": "Van Cortlandt Park-242 St",
+ "blurb": "1 · Broadway - 7Av line, elevated. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "101",
+ "bearing_deg": 20.6,
+ "frame_note": "v runs along the track (bearing 20.6). Origin: GTFS stop 101. Feet.",
+ "streets": [],
+ "lines": {
+  "1": {
+   "name": "1",
+   "routes": [
+    "1"
+   ],
+   "stop": "101",
+   "street": "Van Cortlandt Park-242 St",
+   "station": "Van Cortlandt Park-242 St",
+   "layout": "2 tracks, island platform, elevated",
+   "color": "#D82233",
+   "mrn": "293",
+   "structure": "elevated",
+   "tunnel": [
+    300,
+    0
+   ]
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "1-box",
+   "line": "1",
+   "rect": [
+    -22.5,
+    -283.0,
+    16.5,
+    253.0
+   ],
+   "floor": 24.6,
+   "ceil": 41.0,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -222.5,
+    -483.0,
+    216.5,
+    453.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "1-p0",
+   "name": "1 platform",
+   "line": "1",
+   "kind": "platform",
+   "rect": [
+    -10.5,
+    -283.0,
+    4.5,
+    253.0
+   ],
+   "z": 30.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "1-mz",
+   "name": "Mezzanine",
+   "line": "1",
+   "kind": "mezzanine",
+   "rect": [
+    -22.5,
+    217.0,
+    16.5,
+    253.0
+   ],
+   "z": 14.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 235.0,
+     "from": -21.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 6 turnstiles at this station; drawn 6 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       6
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "1-mz-st0",
+   "name": "Stair up to 1 platform",
+   "line": "1",
+   "kind": "stair",
+   "rect": [
+    -6.0,
+    186.0,
+    0.0,
+    217.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "1",
+   "kind": "stair",
+   "rect": [
+    -50.5,
+    235.0,
+    -22.5,
+    241.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "1",
+   "kind": "stair",
+   "rect": [
+    16.5,
+    235.0,
+    44.5,
+    241.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "1",
+   "kind": "stair",
+   "rect": [
+    16.5,
+    247.0,
+    44.5,
+    253.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "1",
+   "kind": "stair",
+   "rect": [
+    -50.5,
+    247.0,
+    -22.5,
+    253.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  }
+ ],
+ "tracks": [
+  {
+   "id": "1-t0",
+   "line": "1",
+   "axis": "v",
+   "at": -16.5,
+   "range": [
+    -283.0,
+    253.0
+   ],
+   "rail": 26.35,
+   "dir": -1
+  },
+  {
+   "id": "1-t1",
+   "line": "1",
+   "axis": "v",
+   "at": 10.5,
+   "range": [
+    -283.0,
+    253.0
+   ],
+   "rail": 26.35,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.889683,
+    -73.897925
+   ],
+   [
+    "Stair",
+    40.889783,
+    -73.898432
+   ],
+   [
+    "Stair",
+    40.889946,
+    -73.897798
+   ],
+   [
+    "Stair",
+    40.890136,
+    -73.898257
+   ]
+  ]
+ },
+ "view": {
+  "short": "Van Cortlandt Park-242 St"
+ }
+}

@@ -1,0 +1,346 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 617 (island); edit by hand only to art-direct",
+ "template": "island",
+ "id": "atlantic-av-barclays-ctr-bq",
+ "name": "Atlantic Av-Barclays Ctr",
+ "blurb": "B Q · Broadway - Brighton line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "D24",
+ "bearing_deg": 351.9,
+ "hub": {
+  "id": "atlantic-av-barclays-ctr",
+  "name": "Atlantic Av-Barclays Ctr"
+ },
+ "frame_note": "v runs along the track (bearing 351.9). Origin: GTFS stop D24. Feet.",
+ "streets": [],
+ "lines": {
+  "bq": {
+   "name": "B Q",
+   "routes": [
+    "B",
+    "Q"
+   ],
+   "stop": "D24",
+   "street": "Atlantic Av-Barclays Ctr",
+   "station": "Atlantic Av-Barclays Ctr",
+   "layout": "2 tracks, island platform",
+   "color": "#EB6800",
+   "mrn": "40",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "bq-box",
+   "line": "bq",
+   "rect": [
+    -29.5,
+    -333.0,
+    15.0,
+    278.0
+   ],
+   "floor": -65.51,
+   "ceil": -47.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -229.5,
+    -533.0,
+    215.0,
+    478.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "bq-p0",
+   "name": "B Q platform",
+   "line": "bq",
+   "kind": "platform",
+   "rect": [
+    -16.5,
+    -333.0,
+    2.0,
+    278.0
+   ],
+   "z": -60.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "bq-mzs",
+   "name": "South mezzanine",
+   "line": "bq",
+   "kind": "mezzanine",
+   "rect": [
+    -29.5,
+    -333.0,
+    15.0,
+    -297.0
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -315.0,
+     "from": -28.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bq-mzs-st0",
+   "name": "Escalators down to B Q platform",
+   "line": "bq",
+   "kind": "escalator",
+   "rect": [
+    -10.0,
+    -297.0,
+    -4.0,
+    -218.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -18.0,
+    "z1": -60.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "bq",
+   "kind": "stair",
+   "rect": [
+    15.0,
+    -333.0,
+    54.0,
+    -327.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "bq-mzn",
+   "name": "North mezzanine",
+   "line": "bq",
+   "kind": "mezzanine",
+   "rect": [
+    -29.5,
+    242.0,
+    15.0,
+    278.0
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 260.0,
+     "from": -28.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bq-mzn-st0",
+   "name": "Escalators down to B Q platform",
+   "line": "bq",
+   "kind": "escalator",
+   "rect": [
+    -10.0,
+    163.0,
+    -4.0,
+    242.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -60.0,
+    "z1": -18.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "bq",
+   "kind": "stair",
+   "rect": [
+    -68.5,
+    272.0,
+    -29.5,
+    278.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "bq-to-2345",
+   "name": "Transfer to the 2 3 4 5",
+   "line": "bq",
+   "kind": "passage",
+   "rect": [
+    -37.5,
+    246.0,
+    -29.5,
+    256.0
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "transfer": "atlantic-av-barclays-ctr-2345"
+  }
+ ],
+ "tracks": [
+  {
+   "id": "bq-t0",
+   "line": "bq",
+   "axis": "v",
+   "at": -23.0,
+   "range": [
+    -333.0,
+    278.0
+   ],
+   "rail": -63.76,
+   "dir": -1
+  },
+  {
+   "id": "bq-t1",
+   "line": "bq",
+   "axis": "v",
+   "at": 8.5,
+   "range": [
+    -333.0,
+    278.0
+   ],
+   "rail": -63.76,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Easement - Street",
+    40.6834124,
+    -73.9765033
+   ],
+   [
+    "Easement - Street",
+    40.6852595,
+    -73.9775209
+   ]
+  ]
+ },
+ "view": {
+  "short": "Atlantic Av-Barclays Ctr B Q"
+ }
+}

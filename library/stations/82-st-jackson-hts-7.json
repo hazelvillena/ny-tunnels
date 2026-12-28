@@ -1,0 +1,17 @@
+{
+ "complex": "453",
+ "name": "82 St-Jackson Hts",
+ "src_default": "wp-82-st-jackson-hts-7",
+ "stations": {
+  "453": {
+   "routes": [
+    "7"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3"
+   ]
+  }
+ }
+}

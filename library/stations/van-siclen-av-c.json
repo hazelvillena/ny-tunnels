@@ -1,0 +1,17 @@
+{
+ "complex": "186",
+ "name": "Van Siclen Av",
+ "src_default": "wp-van-siclen-av-c",
+ "stations": {
+  "186": {
+   "routes": [
+    "C"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

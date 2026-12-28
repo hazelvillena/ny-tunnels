@@ -1,0 +1,17 @@
+{
+ "complex": "126",
+ "name": "Jefferson St",
+ "src_default": "wp-jefferson-st-l",
+ "stations": {
+  "126": {
+   "routes": [
+    "L"
+   ],
+   "platform": "2 side",
+   "tracks": 2,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 2"
+   ]
+  }
+ }
+}

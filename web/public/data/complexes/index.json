@@ -7,6 +7,7 @@
    "file": "fulton.json",
    "anchor_stop": "418",
    "built": "Dec 28, 2026",
+   "riders": 36716380,
    "stops": [
     "418",
     "R25",
@@ -27,6 +28,7 @@
    "anchor_stop": "R43",
    "built": "Dec 28, 2026",
    "template": "side",
+   "riders": 1161148,
    "stops": [
     "R43"
    ]
@@ -39,6 +41,7 @@
    "anchor_stop": "A57",
    "built": "Dec 28, 2026",
    "template": "island",
+   "riders": 979924,
    "stops": [
     "A57"
    ]
@@ -51,6 +54,7 @@
    "anchor_stop": "249",
    "built": "Dec 28, 2026",
    "template": "stacked",
+   "riders": 967997,
    "stops": [
     "249"
    ]
@@ -63,6 +67,7 @@
    "anchor_stop": "J30",
    "built": "Dec 28, 2026",
    "template": "side, elevated",
+   "riders": 962558,
    "stops": [
     "J30"
    ]
@@ -75,6 +80,7 @@
    "anchor_stop": "L08",
    "built": "Dec 28, 2026",
    "template": "island",
+   "riders": 9344859,
    "stops": [
     "L08"
    ]
@@ -87,6 +93,7 @@
    "anchor_stop": "123",
    "built": "Dec 28, 2026",
    "template": "express",
+   "riders": 9163643,
    "stops": [
     "123"
    ]
@@ -99,6 +106,7 @@
    "anchor_stop": "R14",
    "built": "Dec 28, 2026",
    "template": "express",
+   "riders": 8332516,
    "stops": [
     "R14"
    ]
@@ -111,6 +119,7 @@
    "anchor_stop": "120",
    "built": "Dec 28, 2026",
    "template": "express",
+   "riders": 8250494,
    "stops": [
     "120"
    ]
@@ -123,6 +132,7 @@
    "anchor_stop": "R15",
    "built": "Dec 28, 2026",
    "template": "side",
+   "riders": 7238830,
    "stops": [
     "R15"
    ]
@@ -135,6 +145,7 @@
    "anchor_stop": "L06",
    "built": "Dec 28, 2026",
    "template": "side",
+   "riders": 6861777,
    "stops": [
     "L06"
    ]
@@ -147,6 +158,7 @@
    "anchor_stop": "627",
    "built": "Dec 28, 2026",
    "template": "side",
+   "riders": 6450643,
    "stops": [
     "627"
    ]
@@ -159,6 +171,7 @@
    "anchor_stop": "632",
    "built": "Dec 28, 2026",
    "template": "side",
+   "riders": 6299061,
    "stops": [
     "632"
    ]
@@ -171,6 +184,7 @@
    "anchor_stop": "126",
    "built": "Dec 28, 2026",
    "template": "side",
+   "riders": 6157630,
    "stops": [
     "126"
    ]
@@ -183,6 +197,7 @@
    "anchor_stop": "G08",
    "built": "Dec 28, 2026",
    "template": "express",
+   "riders": 6143430,
    "stops": [
     "G08"
    ]
@@ -195,6 +210,7 @@
    "anchor_stop": "634",
    "built": "Dec 28, 2026",
    "template": "side",
+   "riders": 5797889,
    "stops": [
     "634"
    ]
@@ -207,6 +223,7 @@
    "anchor_stop": "D22",
    "built": "Dec 28, 2026",
    "template": "side",
+   "riders": 5749176,
    "stops": [
     "D22"
    ]
@@ -219,6 +236,7 @@
    "anchor_stop": "R30",
    "built": "Dec 28, 2026",
    "template": "express",
+   "riders": 5453719,
    "stops": [
     "R30"
    ]
@@ -231,6 +249,7 @@
    "anchor_stop": "628",
    "built": "Dec 28, 2026",
    "template": "side",
+   "riders": 5283611,
    "stops": [
     "628"
    ]
@@ -243,6 +262,7 @@
    "anchor_stop": "621",
    "built": "Dec 28, 2026",
    "template": "stacked",
+   "riders": 5182019,
    "stops": [
     "621"
    ]
@@ -255,6 +275,7 @@
    "anchor_stop": "250",
    "built": "Dec 28, 2026",
    "template": "stacked",
+   "riders": 5017661,
    "stops": [
     "250"
    ]
@@ -267,6 +288,7 @@
    "anchor_stop": "A30",
    "built": "Dec 28, 2026",
    "template": "side",
+   "riders": 4970363,
    "stops": [
     "A30"
    ]
@@ -279,6 +301,7 @@
    "anchor_stop": "124",
    "built": "Dec 28, 2026",
    "template": "side",
+   "riders": 4925860,
    "stops": [
     "124"
    ]
@@ -291,6 +314,7 @@
    "anchor_stop": "R19",
    "built": "Dec 28, 2026",
    "template": "side",
+   "riders": 4686801,
    "stops": [
     "R19"
    ]
@@ -303,8 +327,6320 @@
    "anchor_stop": "633",
    "built": "Dec 28, 2026",
    "template": "side",
+   "riders": 4593011,
    "stops": [
     "633"
+   ]
+  },
+  {
+   "id": "times-sq-42-st-s",
+   "name": "Times Sq-42 St",
+   "short": "Times Sq-42 St S",
+   "file": "times-sq-42-st-s.json",
+   "anchor_stop": "902",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "hub": {
+    "id": "times-sq-42-st",
+    "name": "Times Sq-42 St"
+   },
+   "riders": 45136247,
+   "stops": [
+    "902"
+   ]
+  },
+  {
+   "id": "times-sq-42-st-nqrw",
+   "name": "Times Sq-42 St",
+   "short": "Times Sq-42 St N Q R W",
+   "file": "times-sq-42-st-nqrw.json",
+   "anchor_stop": "R16",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "hub": {
+    "id": "times-sq-42-st",
+    "name": "Times Sq-42 St"
+   },
+   "riders": 45136247,
+   "stops": [
+    "R16"
+   ]
+  },
+  {
+   "id": "times-sq-42-st-123",
+   "name": "Times Sq-42 St",
+   "short": "Times Sq-42 St 1 2 3",
+   "file": "times-sq-42-st-123.json",
+   "anchor_stop": "127",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "hub": {
+    "id": "times-sq-42-st",
+    "name": "Times Sq-42 St"
+   },
+   "riders": 45136247,
+   "stops": [
+    "127"
+   ]
+  },
+  {
+   "id": "times-sq-42-st-ace",
+   "name": "42 St-Port Authority Bus Terminal",
+   "short": "42 St-Port Authority Bus Terminal A C E",
+   "file": "times-sq-42-st-ace.json",
+   "anchor_stop": "A27",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "hub": {
+    "id": "times-sq-42-st",
+    "name": "Times Sq-42 St"
+   },
+   "riders": 45136247,
+   "stops": [
+    "A27"
+   ]
+  },
+  {
+   "id": "times-sq-42-st-7",
+   "name": "Times Sq-42 St",
+   "short": "Times Sq-42 St 7",
+   "file": "times-sq-42-st-7.json",
+   "anchor_stop": "725",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "hub": {
+    "id": "times-sq-42-st",
+    "name": "Times Sq-42 St"
+   },
+   "riders": 45136247,
+   "stops": [
+    "725"
+   ]
+  },
+  {
+   "id": "grand-central-42-st-s",
+   "name": "Grand Central-42 St",
+   "short": "Grand Central-42 St S",
+   "file": "grand-central-42-st-s.json",
+   "anchor_stop": "901",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "hub": {
+    "id": "grand-central-42-st",
+    "name": "Grand Central-42 St"
+   },
+   "riders": 34670919,
+   "stops": [
+    "901"
+   ]
+  },
+  {
+   "id": "grand-central-42-st-456",
+   "name": "Grand Central-42 St",
+   "short": "Grand Central-42 St 4 5 6",
+   "file": "grand-central-42-st-456.json",
+   "anchor_stop": "631",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "hub": {
+    "id": "grand-central-42-st",
+    "name": "Grand Central-42 St"
+   },
+   "riders": 34670919,
+   "stops": [
+    "631"
+   ]
+  },
+  {
+   "id": "grand-central-42-st-7",
+   "name": "Grand Central-42 St",
+   "short": "Grand Central-42 St 7",
+   "file": "grand-central-42-st-7.json",
+   "anchor_stop": "723",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "hub": {
+    "id": "grand-central-42-st",
+    "name": "Grand Central-42 St"
+   },
+   "riders": 34670919,
+   "stops": [
+    "723"
+   ]
+  },
+  {
+   "id": "34-st-herald-sq-nqrw",
+   "name": "34 St-Herald Sq",
+   "short": "34 St-Herald Sq N Q R W",
+   "file": "34-st-herald-sq-nqrw.json",
+   "anchor_stop": "R17",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "hub": {
+    "id": "34-st-herald-sq",
+    "name": "34 St-Herald Sq"
+   },
+   "riders": 24921633,
+   "stops": [
+    "R17"
+   ]
+  },
+  {
+   "id": "34-st-herald-sq-bdfm",
+   "name": "34 St-Herald Sq",
+   "short": "34 St-Herald Sq B D F M",
+   "file": "34-st-herald-sq-bdfm.json",
+   "anchor_stop": "D17",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "hub": {
+    "id": "34-st-herald-sq",
+    "name": "34 St-Herald Sq"
+   },
+   "riders": 24921633,
+   "stops": [
+    "D17"
+   ]
+  },
+  {
+   "id": "14-st-union-sq-456",
+   "name": "14 St-Union Sq",
+   "short": "14 St-Union Sq 4 5 6",
+   "file": "14-st-union-sq-456.json",
+   "anchor_stop": "635",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "hub": {
+    "id": "14-st-union-sq",
+    "name": "14 St-Union Sq"
+   },
+   "riders": 22982274,
+   "stops": [
+    "635"
+   ]
+  },
+  {
+   "id": "14-st-union-sq-nqrw",
+   "name": "14 St-Union Sq",
+   "short": "14 St-Union Sq N Q R W",
+   "file": "14-st-union-sq-nqrw.json",
+   "anchor_stop": "R20",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "hub": {
+    "id": "14-st-union-sq",
+    "name": "14 St-Union Sq"
+   },
+   "riders": 22982274,
+   "stops": [
+    "R20"
+   ]
+  },
+  {
+   "id": "14-st-union-sq-l",
+   "name": "14 St-Union Sq",
+   "short": "14 St-Union Sq L",
+   "file": "14-st-union-sq-l.json",
+   "anchor_stop": "L03",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "hub": {
+    "id": "14-st-union-sq",
+    "name": "14 St-Union Sq"
+   },
+   "riders": 22982274,
+   "stops": [
+    "L03"
+   ]
+  },
+  {
+   "id": "34-st-penn-station-ace",
+   "name": "34 St-Penn Station",
+   "short": "34 St-Penn Station",
+   "file": "34-st-penn-station-ace.json",
+   "anchor_stop": "A28",
+   "built": "Dec 28, 2026",
+   "template": "local-express",
+   "riders": 19891577,
+   "stops": [
+    "A28"
+   ]
+  },
+  {
+   "id": "34-st-penn-station-123",
+   "name": "34 St-Penn Station",
+   "short": "34 St-Penn Station",
+   "file": "34-st-penn-station-123.json",
+   "anchor_stop": "128",
+   "built": "Dec 28, 2026",
+   "template": "local-express",
+   "riders": 16896133,
+   "stops": [
+    "128"
+   ]
+  },
+  {
+   "id": "59-st-columbus-circle-1",
+   "name": "59 St-Columbus Circle",
+   "short": "59 St-Columbus Circle 1",
+   "file": "59-st-columbus-circle-1.json",
+   "anchor_stop": "125",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "hub": {
+    "id": "59-st-columbus-circle",
+    "name": "59 St-Columbus Circle"
+   },
+   "riders": 16273277,
+   "stops": [
+    "125"
+   ]
+  },
+  {
+   "id": "59-st-columbus-circle-acbd",
+   "name": "59 St-Columbus Circle",
+   "short": "59 St-Columbus Circle A C B D",
+   "file": "59-st-columbus-circle-acbd.json",
+   "anchor_stop": "A24",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "hub": {
+    "id": "59-st-columbus-circle",
+    "name": "59 St-Columbus Circle"
+   },
+   "riders": 16273277,
+   "stops": [
+    "A24"
+   ]
+  },
+  {
+   "id": "jackson-hts-roosevelt-av-74-st-7",
+   "name": "74 St-Broadway",
+   "short": "74 St-Broadway 7",
+   "file": "jackson-hts-roosevelt-av-74-st-7.json",
+   "anchor_stop": "710",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "hub": {
+    "id": "jackson-hts-roosevelt-av-74-st",
+    "name": "Jackson Hts-Roosevelt Av/74 St"
+   },
+   "riders": 13958822,
+   "stops": [
+    "710"
+   ]
+  },
+  {
+   "id": "jackson-hts-roosevelt-av-74-st-efmr",
+   "name": "Jackson Hts-Roosevelt Av",
+   "short": "Jackson Hts-Roosevelt Av E F M R",
+   "file": "jackson-hts-roosevelt-av-74-st-efmr.json",
+   "anchor_stop": "G14",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "hub": {
+    "id": "jackson-hts-roosevelt-av-74-st",
+    "name": "Jackson Hts-Roosevelt Av/74 St"
+   },
+   "riders": 13958822,
+   "stops": [
+    "G14"
+   ]
+  },
+  {
+   "id": "flushing-main-st-7",
+   "name": "Flushing-Main St",
+   "short": "Flushing-Main St",
+   "file": "flushing-main-st-7.json",
+   "anchor_stop": "701",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "riders": 13918538,
+   "stops": [
+    "701"
+   ]
+  },
+  {
+   "id": "lexington-av-51-53-sts-6",
+   "name": "51 St",
+   "short": "51 St 6",
+   "file": "lexington-av-51-53-sts-6.json",
+   "anchor_stop": "630",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "hub": {
+    "id": "lexington-av-51-53-sts",
+    "name": "Lexington Av/51-53 Sts"
+   },
+   "riders": 13625190,
+   "stops": [
+    "630"
+   ]
+  },
+  {
+   "id": "lexington-av-51-53-sts-ef",
+   "name": "Lexington Av/53 St",
+   "short": "Lexington Av/53 St E F",
+   "file": "lexington-av-51-53-sts-ef.json",
+   "anchor_stop": "F11",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "hub": {
+    "id": "lexington-av-51-53-sts",
+    "name": "Lexington Av/51-53 Sts"
+   },
+   "riders": 13625190,
+   "stops": [
+    "F11"
+   ]
+  },
+  {
+   "id": "47-50-sts-rockefeller-ctr-bdfm",
+   "name": "47-50 Sts-Rockefeller Ctr",
+   "short": "47-50 Sts-Rockefeller Ctr",
+   "file": "47-50-sts-rockefeller-ctr-bdfm.json",
+   "anchor_stop": "D15",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "riders": 13141514,
+   "stops": [
+    "D15"
+   ]
+  },
+  {
+   "id": "42-st-bryant-pk-5-av-7",
+   "name": "5 Av",
+   "short": "5 Av 7",
+   "file": "42-st-bryant-pk-5-av-7.json",
+   "anchor_stop": "724",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "hub": {
+    "id": "42-st-bryant-pk-5-av",
+    "name": "42 St-Bryant Pk/5 Av"
+   },
+   "riders": 12636396,
+   "stops": [
+    "724"
+   ]
+  },
+  {
+   "id": "42-st-bryant-pk-5-av-bdfm",
+   "name": "42 St-Bryant Pk",
+   "short": "42 St-Bryant Pk B D F M",
+   "file": "42-st-bryant-pk-5-av-bdfm.json",
+   "anchor_stop": "D16",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "hub": {
+    "id": "42-st-bryant-pk-5-av",
+    "name": "42 St-Bryant Pk/5 Av"
+   },
+   "riders": 12636396,
+   "stops": [
+    "D16"
+   ]
+  },
+  {
+   "id": "w-4-st-wash-sq-ace",
+   "name": "W 4 St-Wash Sq",
+   "short": "W 4 St-Wash Sq A C E",
+   "file": "w-4-st-wash-sq-ace.json",
+   "anchor_stop": "A32",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "hub": {
+    "id": "w-4-st-wash-sq",
+    "name": "W 4 St-Wash Sq"
+   },
+   "riders": 11931444,
+   "stops": [
+    "A32"
+   ]
+  },
+  {
+   "id": "w-4-st-wash-sq-bdfm",
+   "name": "W 4 St-Wash Sq",
+   "short": "W 4 St-Wash Sq B D F M",
+   "file": "w-4-st-wash-sq-bdfm.json",
+   "anchor_stop": "D20",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "hub": {
+    "id": "w-4-st-wash-sq",
+    "name": "W 4 St-Wash Sq"
+   },
+   "riders": 11931444,
+   "stops": [
+    "D20"
+   ]
+  },
+  {
+   "id": "14-st-8-av-l",
+   "name": "8 Av",
+   "short": "8 Av L",
+   "file": "14-st-8-av-l.json",
+   "anchor_stop": "L01",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "hub": {
+    "id": "14-st-8-av",
+    "name": "14 St/8 Av"
+   },
+   "riders": 11605019,
+   "stops": [
+    "L01"
+   ]
+  },
+  {
+   "id": "14-st-8-av-ace",
+   "name": "14 St",
+   "short": "14 St A C E",
+   "file": "14-st-8-av-ace.json",
+   "anchor_stop": "A31",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "hub": {
+    "id": "14-st-8-av",
+    "name": "14 St/8 Av"
+   },
+   "riders": 11605019,
+   "stops": [
+    "A31"
+   ]
+  },
+  {
+   "id": "canal-st-rw",
+   "name": "Canal St",
+   "short": "Canal St R W",
+   "file": "canal-st-rw.json",
+   "anchor_stop": "R23",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "hub": {
+    "id": "canal-st",
+    "name": "Canal St"
+   },
+   "riders": 11572779,
+   "stops": [
+    "R23"
+   ]
+  },
+  {
+   "id": "canal-st-6",
+   "name": "Canal St",
+   "short": "Canal St 6",
+   "file": "canal-st-6.json",
+   "anchor_stop": "639",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "hub": {
+    "id": "canal-st",
+    "name": "Canal St"
+   },
+   "riders": 11572779,
+   "stops": [
+    "639"
+   ]
+  },
+  {
+   "id": "canal-st-jz",
+   "name": "Canal St",
+   "short": "Canal St J Z",
+   "file": "canal-st-jz.json",
+   "anchor_stop": "M20",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "hub": {
+    "id": "canal-st",
+    "name": "Canal St"
+   },
+   "riders": 11572779,
+   "stops": [
+    "M20"
+   ]
+  },
+  {
+   "id": "canal-st-nq",
+   "name": "Canal St",
+   "short": "Canal St N Q",
+   "file": "canal-st-nq.json",
+   "anchor_stop": "Q01",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "hub": {
+    "id": "canal-st",
+    "name": "Canal St"
+   },
+   "riders": 11572779,
+   "stops": [
+    "Q01"
+   ]
+  },
+  {
+   "id": "14-st-6-av-123",
+   "name": "14 St",
+   "short": "14 St 1 2 3",
+   "file": "14-st-6-av-123.json",
+   "anchor_stop": "132",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "hub": {
+    "id": "14-st-6-av",
+    "name": "14 St/6 Av"
+   },
+   "riders": 11307903,
+   "stops": [
+    "132"
+   ]
+  },
+  {
+   "id": "14-st-6-av-l",
+   "name": "6 Av",
+   "short": "6 Av L",
+   "file": "14-st-6-av-l.json",
+   "anchor_stop": "L02",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "hub": {
+    "id": "14-st-6-av",
+    "name": "14 St/6 Av"
+   },
+   "riders": 11307903,
+   "stops": [
+    "L02"
+   ]
+  },
+  {
+   "id": "14-st-6-av-fm",
+   "name": "14 St",
+   "short": "14 St F M",
+   "file": "14-st-6-av-fm.json",
+   "anchor_stop": "D19",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "hub": {
+    "id": "14-st-6-av",
+    "name": "14 St/6 Av"
+   },
+   "riders": 11307903,
+   "stops": [
+    "D19"
+   ]
+  },
+  {
+   "id": "lexington-av-59-st-456",
+   "name": "59 St",
+   "short": "59 St 4 5 6",
+   "file": "lexington-av-59-st-456.json",
+   "anchor_stop": "629",
+   "built": "Dec 28, 2026",
+   "template": "stacked-side",
+   "hub": {
+    "id": "lexington-av-59-st",
+    "name": "Lexington Av/59 St"
+   },
+   "riders": 11067035,
+   "stops": [
+    "629"
+   ]
+  },
+  {
+   "id": "lexington-av-59-st-nrw",
+   "name": "Lexington Av/59 St",
+   "short": "Lexington Av/59 St N R W",
+   "file": "lexington-av-59-st-nrw.json",
+   "anchor_stop": "R11",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "hub": {
+    "id": "lexington-av-59-st",
+    "name": "Lexington Av/59 St"
+   },
+   "riders": 11067035,
+   "stops": [
+    "R11"
+   ]
+  },
+  {
+   "id": "atlantic-av-barclays-ctr-2345",
+   "name": "Atlantic Av-Barclays Ctr",
+   "short": "Atlantic Av-Barclays Ctr 2 3 4 5",
+   "file": "atlantic-av-barclays-ctr-2345.json",
+   "anchor_stop": "235",
+   "built": "Dec 28, 2026",
+   "template": "local-express",
+   "hub": {
+    "id": "atlantic-av-barclays-ctr",
+    "name": "Atlantic Av-Barclays Ctr"
+   },
+   "riders": 10507655,
+   "stops": [
+    "235"
+   ]
+  },
+  {
+   "id": "atlantic-av-barclays-ctr-dnr",
+   "name": "Atlantic Av-Barclays Ctr",
+   "short": "Atlantic Av-Barclays Ctr D N R",
+   "file": "atlantic-av-barclays-ctr-dnr.json",
+   "anchor_stop": "R31",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "hub": {
+    "id": "atlantic-av-barclays-ctr",
+    "name": "Atlantic Av-Barclays Ctr"
+   },
+   "riders": 10507655,
+   "stops": [
+    "R31"
+   ]
+  },
+  {
+   "id": "atlantic-av-barclays-ctr-bq",
+   "name": "Atlantic Av-Barclays Ctr",
+   "short": "Atlantic Av-Barclays Ctr B Q",
+   "file": "atlantic-av-barclays-ctr-bq.json",
+   "anchor_stop": "D24",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "hub": {
+    "id": "atlantic-av-barclays-ctr",
+    "name": "Atlantic Av-Barclays Ctr"
+   },
+   "riders": 10507655,
+   "stops": [
+    "D24"
+   ]
+  },
+  {
+   "id": "broadway-lafayette-st-bleecker-st-6",
+   "name": "Bleecker St",
+   "short": "Bleecker St 6",
+   "file": "broadway-lafayette-st-bleecker-st-6.json",
+   "anchor_stop": "637",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "hub": {
+    "id": "broadway-lafayette-st-bleecker-st",
+    "name": "Broadway-Lafayette St/Bleecker St"
+   },
+   "riders": 10446633,
+   "stops": [
+    "637"
+   ]
+  },
+  {
+   "id": "broadway-lafayette-st-bleecker-st-bdfm",
+   "name": "Broadway-Lafayette St",
+   "short": "Broadway-Lafayette St B D F M",
+   "file": "broadway-lafayette-st-bleecker-st-bdfm.json",
+   "anchor_stop": "D21",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "hub": {
+    "id": "broadway-lafayette-st-bleecker-st",
+    "name": "Broadway-Lafayette St/Bleecker St"
+   },
+   "riders": 10446633,
+   "stops": [
+    "D21"
+   ]
+  },
+  {
+   "id": "86-st-456",
+   "name": "86 St",
+   "short": "86 St",
+   "file": "86-st-456.json",
+   "anchor_stop": "626",
+   "built": "Dec 28, 2026",
+   "template": "stacked-side",
+   "riders": 10022766,
+   "stops": [
+    "626"
+   ]
+  },
+  {
+   "id": "jay-st-metrotech-r",
+   "name": "Jay St-MetroTech",
+   "short": "Jay St-MetroTech R",
+   "file": "jay-st-metrotech-r.json",
+   "anchor_stop": "R29",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "hub": {
+    "id": "jay-st-metrotech",
+    "name": "Jay St-MetroTech"
+   },
+   "riders": 8006380,
+   "stops": [
+    "R29"
+   ]
+  },
+  {
+   "id": "jay-st-metrotech-acf",
+   "name": "Jay St-MetroTech",
+   "short": "Jay St-MetroTech A C F",
+   "file": "jay-st-metrotech-acf.json",
+   "anchor_stop": "A41",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "hub": {
+    "id": "jay-st-metrotech",
+    "name": "Jay St-MetroTech"
+   },
+   "riders": 8006380,
+   "stops": [
+    "A41"
+   ]
+  },
+  {
+   "id": "delancey-st-essex-st-mjz",
+   "name": "Delancey St-Essex St",
+   "short": "Delancey St-Essex St M J Z",
+   "file": "delancey-st-essex-st-mjz.json",
+   "anchor_stop": "M18",
+   "built": "Dec 28, 2026",
+   "template": "island-side",
+   "hub": {
+    "id": "delancey-st-essex-st",
+    "name": "Delancey St-Essex St"
+   },
+   "riders": 7733947,
+   "stops": [
+    "M18"
+   ]
+  },
+  {
+   "id": "delancey-st-essex-st-f",
+   "name": "Delancey St-Essex St",
+   "short": "Delancey St-Essex St F",
+   "file": "delancey-st-essex-st-f.json",
+   "anchor_stop": "F15",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "hub": {
+    "id": "delancey-st-essex-st",
+    "name": "Delancey St-Essex St"
+   },
+   "riders": 7733947,
+   "stops": [
+    "F15"
+   ]
+  },
+  {
+   "id": "sutphin-blvd-archer-av-jfk-airport-ejz",
+   "name": "Sutphin Blvd-Archer Av-JFK Airport",
+   "short": "Sutphin Blvd-Archer Av-JFK Airport",
+   "file": "sutphin-blvd-archer-av-jfk-airport-ejz.json",
+   "anchor_stop": "G06",
+   "built": "Dec 28, 2026",
+   "template": "stacked",
+   "riders": 6951245,
+   "stops": [
+    "G06"
+   ]
+  },
+  {
+   "id": "72-st-q",
+   "name": "72 St",
+   "short": "72 St",
+   "file": "72-st-q.json",
+   "anchor_stop": "Q03",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "riders": 6922124,
+   "stops": [
+    "Q03"
+   ]
+  },
+  {
+   "id": "125-st-acbd",
+   "name": "125 St",
+   "short": "125 St",
+   "file": "125-st-acbd.json",
+   "anchor_stop": "A15",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "riders": 6109385,
+   "stops": [
+    "A15"
+   ]
+  },
+  {
+   "id": "jamaica-center-parsons-archer-ejz",
+   "name": "Jamaica Center-Parsons/Archer",
+   "short": "Jamaica Center-Parsons/Archer",
+   "file": "jamaica-center-parsons-archer-ejz.json",
+   "anchor_stop": "G05",
+   "built": "Dec 28, 2026",
+   "template": "stacked",
+   "riders": 6012436,
+   "stops": [
+    "G05"
+   ]
+  },
+  {
+   "id": "86-st-q",
+   "name": "86 St",
+   "short": "86 St",
+   "file": "86-st-q.json",
+   "anchor_stop": "Q04",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "riders": 5982981,
+   "stops": [
+    "Q04"
+   ]
+  },
+  {
+   "id": "junction-blvd-7",
+   "name": "Junction Blvd",
+   "short": "Junction Blvd",
+   "file": "junction-blvd-7.json",
+   "anchor_stop": "707",
+   "built": "Dec 28, 2026",
+   "template": "express, elevated",
+   "riders": 5980355,
+   "stops": [
+    "707"
+   ]
+  },
+  {
+   "id": "kew-gardens-union-tpke-ef",
+   "name": "Kew Gardens-Union Tpke",
+   "short": "Kew Gardens-Union Tpke",
+   "file": "kew-gardens-union-tpke-ef.json",
+   "anchor_stop": "F06",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "riders": 4920439,
+   "stops": [
+    "F06"
+   ]
+  },
+  {
+   "id": "bowling-green-45",
+   "name": "Bowling Green",
+   "short": "Bowling Green",
+   "file": "bowling-green-45.json",
+   "anchor_stop": "420",
+   "built": "Dec 28, 2026",
+   "template": "island-side",
+   "riders": 4795529,
+   "stops": [
+    "420"
+   ]
+  },
+  {
+   "id": "103-st-corona-plaza-7",
+   "name": "103 St-Corona Plaza",
+   "short": "103 St-Corona Plaza",
+   "file": "103-st-corona-plaza-7.json",
+   "anchor_stop": "706",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 4515657,
+   "stops": [
+    "706"
+   ]
+  },
+  {
+   "id": "2-av-f",
+   "name": "2 Av",
+   "short": "2 Av",
+   "file": "2-av-f.json",
+   "anchor_stop": "F14",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "riders": 4512234,
+   "stops": [
+    "F14"
+   ]
+  },
+  {
+   "id": "vernon-blvd-jackson-av-7",
+   "name": "Vernon Blvd-Jackson Av",
+   "short": "Vernon Blvd-Jackson Av",
+   "file": "vernon-blvd-jackson-av-7.json",
+   "anchor_stop": "721",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 4410756,
+   "stops": [
+    "721"
+   ]
+  },
+  {
+   "id": "7-av-ebd",
+   "name": "7 Av",
+   "short": "7 Av",
+   "file": "7-av-ebd.json",
+   "anchor_stop": "D14",
+   "built": "Dec 28, 2026",
+   "template": "stacked",
+   "riders": 4338839,
+   "stops": [
+    "D14"
+   ]
+  },
+  {
+   "id": "woodhaven-blvd-mr",
+   "name": "Woodhaven Blvd",
+   "short": "Woodhaven Blvd",
+   "file": "woodhaven-blvd-mr.json",
+   "anchor_stop": "G11",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 4306797,
+   "stops": [
+    "G11"
+   ]
+  },
+  {
+   "id": "nostrand-av-ac",
+   "name": "Nostrand Av",
+   "short": "Nostrand Av",
+   "file": "nostrand-av-ac.json",
+   "anchor_stop": "A46",
+   "built": "Dec 28, 2026",
+   "template": "stacked-side",
+   "riders": 4199356,
+   "stops": [
+    "A46"
+   ]
+  },
+  {
+   "id": "grand-av-newtown-mr",
+   "name": "Grand Av-Newtown",
+   "short": "Grand Av-Newtown",
+   "file": "grand-av-newtown-mr.json",
+   "anchor_stop": "G12",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 4197527,
+   "stops": [
+    "G12"
+   ]
+  },
+  {
+   "id": "wall-st-23",
+   "name": "Wall St",
+   "short": "Wall St",
+   "file": "wall-st-23.json",
+   "anchor_stop": "230",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "riders": 4190081,
+   "stops": [
+    "230"
+   ]
+  },
+  {
+   "id": "canal-st-ace",
+   "name": "Canal St",
+   "short": "Canal St",
+   "file": "canal-st-ace.json",
+   "anchor_stop": "A34",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "riders": 4176516,
+   "stops": [
+    "A34"
+   ]
+  },
+  {
+   "id": "8-st-nyu-rw",
+   "name": "8 St-NYU",
+   "short": "8 St-NYU",
+   "file": "8-st-nyu-rw.json",
+   "anchor_stop": "R21",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 4100476,
+   "stops": [
+    "R21"
+   ]
+  },
+  {
+   "id": "96-st-q",
+   "name": "96 St",
+   "short": "96 St",
+   "file": "96-st-q.json",
+   "anchor_stop": "Q05",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "riders": 4087784,
+   "stops": [
+    "Q05"
+   ]
+  },
+  {
+   "id": "kings-hwy-bq",
+   "name": "Kings Hwy",
+   "short": "Kings Hwy",
+   "file": "kings-hwy-bq.json",
+   "anchor_stop": "D35",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "riders": 4083619,
+   "stops": [
+    "D35"
+   ]
+  },
+  {
+   "id": "86-st-1",
+   "name": "86 St",
+   "short": "86 St",
+   "file": "86-st-1.json",
+   "anchor_stop": "121",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 4081572,
+   "stops": [
+    "121"
+   ]
+  },
+  {
+   "id": "90-st-elmhurst-av-7",
+   "name": "90 St-Elmhurst Av",
+   "short": "90 St-Elmhurst Av",
+   "file": "90-st-elmhurst-av-7.json",
+   "anchor_stop": "708",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 4070329,
+   "stops": [
+    "708"
+   ]
+  },
+  {
+   "id": "5-av-53-st-ef",
+   "name": "5 Av/53 St",
+   "short": "5 Av/53 St",
+   "file": "5-av-53-st-ef.json",
+   "anchor_stop": "F12",
+   "built": "Dec 28, 2026",
+   "template": "stacked",
+   "riders": 4028180,
+   "stops": [
+    "F12"
+   ]
+  },
+  {
+   "id": "york-st-f",
+   "name": "York St",
+   "short": "York St",
+   "file": "york-st-f.json",
+   "anchor_stop": "F18",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "riders": 3942755,
+   "stops": [
+    "F18"
+   ]
+  },
+  {
+   "id": "61-st-woodside-7",
+   "name": "61 St-Woodside",
+   "short": "61 St-Woodside",
+   "file": "61-st-woodside-7.json",
+   "anchor_stop": "712",
+   "built": "Dec 28, 2026",
+   "template": "express, elevated",
+   "riders": 3885870,
+   "stops": [
+    "712"
+   ]
+  },
+  {
+   "id": "flatbush-av-brooklyn-college-25",
+   "name": "Flatbush Av-Brooklyn College",
+   "short": "Flatbush Av-Brooklyn College",
+   "file": "flatbush-av-brooklyn-college-25.json",
+   "anchor_stop": "247",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 3885517,
+   "stops": [
+    "247"
+   ]
+  },
+  {
+   "id": "chambers-st-123",
+   "name": "Chambers St",
+   "short": "Chambers St",
+   "file": "chambers-st-123.json",
+   "anchor_stop": "137",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "riders": 3856925,
+   "stops": [
+    "137"
+   ]
+  },
+  {
+   "id": "spring-st-ce",
+   "name": "Spring St",
+   "short": "Spring St",
+   "file": "spring-st-ce.json",
+   "anchor_stop": "A33",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 3851254,
+   "stops": [
+    "A33"
+   ]
+  },
+  {
+   "id": "96-st-6",
+   "name": "96 St",
+   "short": "96 St",
+   "file": "96-st-6.json",
+   "anchor_stop": "625",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 3829827,
+   "stops": [
+    "625"
+   ]
+  },
+  {
+   "id": "astor-pl-6",
+   "name": "Astor Pl",
+   "short": "Astor Pl",
+   "file": "astor-pl-6.json",
+   "anchor_stop": "636",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 3827368,
+   "stops": [
+    "636"
+   ]
+  },
+  {
+   "id": "lexington-av-63-st-mq",
+   "name": "Lexington Av/63 St",
+   "short": "Lexington Av/63 St",
+   "file": "lexington-av-63-st-mq.json",
+   "anchor_stop": "B08",
+   "built": "Dec 28, 2026",
+   "template": "stacked",
+   "riders": 3795651,
+   "stops": [
+    "B08"
+   ]
+  },
+  {
+   "id": "3-av-149-st-25",
+   "name": "3 Av-149 St",
+   "short": "3 Av-149 St",
+   "file": "3-av-149-st-25.json",
+   "anchor_stop": "221",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 3755754,
+   "stops": [
+    "221"
+   ]
+  },
+  {
+   "id": "jamaica-179-st-f",
+   "name": "Jamaica-179 St",
+   "short": "Jamaica-179 St",
+   "file": "jamaica-179-st-f.json",
+   "anchor_stop": "F01",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "riders": 3754789,
+   "stops": [
+    "F01"
+   ]
+  },
+  {
+   "id": "36-st-dnr",
+   "name": "36 St",
+   "short": "36 St",
+   "file": "36-st-dnr.json",
+   "anchor_stop": "R36",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "riders": 3741382,
+   "stops": [
+    "R36"
+   ]
+  },
+  {
+   "id": "prince-st-rw",
+   "name": "Prince St",
+   "short": "Prince St",
+   "file": "prince-st-rw.json",
+   "anchor_stop": "R22",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 3737691,
+   "stops": [
+    "R22"
+   ]
+  },
+  {
+   "id": "east-broadway-f",
+   "name": "East Broadway",
+   "short": "East Broadway",
+   "file": "east-broadway-f.json",
+   "anchor_stop": "F16",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "riders": 3725165,
+   "stops": [
+    "F16"
+   ]
+  },
+  {
+   "id": "79-st-1",
+   "name": "79 St",
+   "short": "79 St",
+   "file": "79-st-1.json",
+   "anchor_stop": "122",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 3684380,
+   "stops": [
+    "122"
+   ]
+  },
+  {
+   "id": "5-av-59-st-nrw",
+   "name": "5 Av/59 St",
+   "short": "5 Av/59 St",
+   "file": "5-av-59-st-nrw.json",
+   "anchor_stop": "R13",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 3631268,
+   "stops": [
+    "R13"
+   ]
+  },
+  {
+   "id": "wall-st-45",
+   "name": "Wall St",
+   "short": "Wall St",
+   "file": "wall-st-45.json",
+   "anchor_stop": "419",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 3616474,
+   "stops": [
+    "419"
+   ]
+  },
+  {
+   "id": "111-st-7",
+   "name": "111 St",
+   "short": "111 St",
+   "file": "111-st-7.json",
+   "anchor_stop": "705",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 3507443,
+   "stops": [
+    "705"
+   ]
+  },
+  {
+   "id": "82-st-jackson-hts-7",
+   "name": "82 St-Jackson Hts",
+   "short": "82 St-Jackson Hts",
+   "file": "82-st-jackson-hts-7.json",
+   "anchor_stop": "709",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 3461841,
+   "stops": [
+    "709"
+   ]
+  },
+  {
+   "id": "houston-st-1",
+   "name": "Houston St",
+   "short": "Houston St",
+   "file": "houston-st-1.json",
+   "anchor_stop": "134",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 3376374,
+   "stops": [
+    "134"
+   ]
+  },
+  {
+   "id": "queens-plaza-efr",
+   "name": "Queens Plaza",
+   "short": "Queens Plaza",
+   "file": "queens-plaza-efr.json",
+   "anchor_stop": "G21",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "riders": 4264070,
+   "stops": [
+    "G21"
+   ]
+  },
+  {
+   "id": "astoria-ditmars-blvd-nw",
+   "name": "Astoria-Ditmars Blvd",
+   "short": "Astoria-Ditmars Blvd",
+   "file": "astoria-ditmars-blvd-nw.json",
+   "anchor_stop": "R01",
+   "built": "Dec 28, 2026",
+   "template": "island, elevated",
+   "riders": 3358528,
+   "stops": [
+    "R01"
+   ]
+  },
+  {
+   "id": "utica-av-ac",
+   "name": "Utica Av",
+   "short": "Utica Av",
+   "file": "utica-av-ac.json",
+   "anchor_stop": "A48",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "riders": 3333602,
+   "stops": [
+    "A48"
+   ]
+  },
+  {
+   "id": "spring-st-6",
+   "name": "Spring St",
+   "short": "Spring St",
+   "file": "spring-st-6.json",
+   "anchor_stop": "638",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 3301551,
+   "stops": [
+    "638"
+   ]
+  },
+  {
+   "id": "125-st-23",
+   "name": "125 St",
+   "short": "125 St",
+   "file": "125-st-23.json",
+   "anchor_stop": "225",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 3247968,
+   "stops": [
+    "225"
+   ]
+  },
+  {
+   "id": "81-st-museum-of-natural-history-cb",
+   "name": "81 St-Museum of Natural History",
+   "short": "81 St-Museum of Natural History",
+   "file": "81-st-museum-of-natural-history-cb.json",
+   "anchor_stop": "A21",
+   "built": "Dec 28, 2026",
+   "template": "stacked",
+   "riders": 3205539,
+   "stops": [
+    "A21"
+   ]
+  },
+  {
+   "id": "46-st-bliss-st-7",
+   "name": "46 St-Bliss St",
+   "short": "46 St-Bliss St",
+   "file": "46-st-bliss-st-7.json",
+   "anchor_stop": "714",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 3193966,
+   "stops": [
+    "714"
+   ]
+  },
+  {
+   "id": "23-st-1",
+   "name": "23 St",
+   "short": "23 St",
+   "file": "23-st-1.json",
+   "anchor_stop": "130",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 3190149,
+   "stops": [
+    "130"
+   ]
+  },
+  {
+   "id": "christopher-st-stonewall-1",
+   "name": "Christopher St-Stonewall",
+   "short": "Christopher St-Stonewall",
+   "file": "christopher-st-stonewall-1.json",
+   "anchor_stop": "133",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 3148550,
+   "stops": [
+    "133"
+   ]
+  },
+  {
+   "id": "church-av-bq",
+   "name": "Church Av",
+   "short": "Church Av",
+   "file": "church-av-bq.json",
+   "anchor_stop": "D28",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "riders": 3141548,
+   "stops": [
+    "D28"
+   ]
+  },
+  {
+   "id": "28-st-1",
+   "name": "28 St",
+   "short": "28 St",
+   "file": "28-st-1.json",
+   "anchor_stop": "129",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 3125817,
+   "stops": [
+    "129"
+   ]
+  },
+  {
+   "id": "28-st-rw",
+   "name": "28 St",
+   "short": "28 St",
+   "file": "28-st-rw.json",
+   "anchor_stop": "R18",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 3124839,
+   "stops": [
+    "R18"
+   ]
+  },
+  {
+   "id": "116-st-columbia-university-1",
+   "name": "116 St-Columbia University",
+   "short": "116 St-Columbia University",
+   "file": "116-st-columbia-university-1.json",
+   "anchor_stop": "117",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 3080021,
+   "stops": [
+    "117"
+   ]
+  },
+  {
+   "id": "30-av-nw",
+   "name": "30 Av",
+   "short": "30 Av",
+   "file": "30-av-nw.json",
+   "anchor_stop": "R04",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 3053771,
+   "stops": [
+    "R04"
+   ]
+  },
+  {
+   "id": "elmhurst-av-mr",
+   "name": "Elmhurst Av",
+   "short": "Elmhurst Av",
+   "file": "elmhurst-av-mr.json",
+   "anchor_stop": "G13",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 3034699,
+   "stops": [
+    "G13"
+   ]
+  },
+  {
+   "id": "63-dr-rego-park-mr",
+   "name": "63 Dr-Rego Park",
+   "short": "63 Dr-Rego Park",
+   "file": "63-dr-rego-park-mr.json",
+   "anchor_stop": "G10",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 3030016,
+   "stops": [
+    "G10"
+   ]
+  },
+  {
+   "id": "marcy-av-mjz",
+   "name": "Marcy Av",
+   "short": "Marcy Av",
+   "file": "marcy-av-mjz.json",
+   "anchor_stop": "M16",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 2990191,
+   "stops": [
+    "M16"
+   ]
+  },
+  {
+   "id": "dekalb-av-l",
+   "name": "DeKalb Av",
+   "short": "DeKalb Av",
+   "file": "dekalb-av-l.json",
+   "anchor_stop": "L16",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 2977273,
+   "stops": [
+    "L16"
+   ]
+  },
+  {
+   "id": "hoyt-schermerhorn-sts-acg",
+   "name": "Hoyt-Schermerhorn Sts",
+   "short": "Hoyt-Schermerhorn Sts",
+   "file": "hoyt-schermerhorn-sts-acg.json",
+   "anchor_stop": "A42",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "riders": 2974357,
+   "stops": [
+    "A42"
+   ]
+  },
+  {
+   "id": "carroll-st-fg",
+   "name": "Carroll St",
+   "short": "Carroll St",
+   "file": "carroll-st-fg.json",
+   "anchor_stop": "F21",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 2966235,
+   "stops": [
+    "F21"
+   ]
+  },
+  {
+   "id": "myrtle-av-mjz",
+   "name": "Myrtle Av",
+   "short": "Myrtle Av",
+   "file": "myrtle-av-mjz.json",
+   "anchor_stop": "M11",
+   "built": "Dec 28, 2026",
+   "template": "express, elevated",
+   "riders": 2907438,
+   "stops": [
+    "M11"
+   ]
+  },
+  {
+   "id": "57-st-m",
+   "name": "57 St",
+   "short": "57 St",
+   "file": "57-st-m.json",
+   "anchor_stop": "B10",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "riders": 2874901,
+   "stops": [
+    "B10"
+   ]
+  },
+  {
+   "id": "cathedral-pkwy-1",
+   "name": "Cathedral Pkwy (110 St)",
+   "short": "Cathedral Pkwy (110 St)",
+   "file": "cathedral-pkwy-1.json",
+   "anchor_stop": "118",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 2839596,
+   "stops": [
+    "118"
+   ]
+  },
+  {
+   "id": "7-av-fg",
+   "name": "7 Av",
+   "short": "7 Av",
+   "file": "7-av-fg.json",
+   "anchor_stop": "F24",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "riders": 2829632,
+   "stops": [
+    "F24"
+   ]
+  },
+  {
+   "id": "116-st-6",
+   "name": "116 St",
+   "short": "116 St",
+   "file": "116-st-6.json",
+   "anchor_stop": "622",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 2829613,
+   "stops": [
+    "622"
+   ]
+  },
+  {
+   "id": "high-st-ac",
+   "name": "High St",
+   "short": "High St",
+   "file": "high-st-ac.json",
+   "anchor_stop": "A40",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "riders": 2794519,
+   "stops": [
+    "A40"
+   ]
+  },
+  {
+   "id": "broadway-nw",
+   "name": "Broadway",
+   "short": "Broadway",
+   "file": "broadway-nw.json",
+   "anchor_stop": "R05",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 2777762,
+   "stops": [
+    "R05"
+   ]
+  },
+  {
+   "id": "steinway-st-mr",
+   "name": "Steinway St",
+   "short": "Steinway St",
+   "file": "steinway-st-mr.json",
+   "anchor_stop": "G19",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 2775019,
+   "stops": [
+    "G19"
+   ]
+  },
+  {
+   "id": "canarsie-rockaway-pkwy-l",
+   "name": "Canarsie-Rockaway Pkwy",
+   "short": "Canarsie-Rockaway Pkwy",
+   "file": "canarsie-rockaway-pkwy-l.json",
+   "anchor_stop": "L29",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "riders": 2738227,
+   "stops": [
+    "L29"
+   ]
+  },
+  {
+   "id": "103-st-1",
+   "name": "103 St",
+   "short": "103 St",
+   "file": "103-st-1.json",
+   "anchor_stop": "119",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 2730233,
+   "stops": [
+    "119"
+   ]
+  },
+  {
+   "id": "103-st-6",
+   "name": "103 St",
+   "short": "103 St",
+   "file": "103-st-6.json",
+   "anchor_stop": "624",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 2704260,
+   "stops": [
+    "624"
+   ]
+  },
+  {
+   "id": "parkchester-6",
+   "name": "Parkchester",
+   "short": "Parkchester",
+   "file": "parkchester-6.json",
+   "anchor_stop": "608",
+   "built": "Dec 28, 2026",
+   "template": "express, elevated",
+   "riders": 2656444,
+   "stops": [
+    "608"
+   ]
+  },
+  {
+   "id": "137-st-city-college-1",
+   "name": "137 St-City College",
+   "short": "137 St-City College",
+   "file": "137-st-city-college-1.json",
+   "anchor_stop": "115",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 2624188,
+   "stops": [
+    "115"
+   ]
+  },
+  {
+   "id": "sheepshead-bay-bq",
+   "name": "Sheepshead Bay",
+   "short": "Sheepshead Bay",
+   "file": "sheepshead-bay-bq.json",
+   "anchor_stop": "D39",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "riders": 2613837,
+   "stops": [
+    "D39"
+   ]
+  },
+  {
+   "id": "86-st-r",
+   "name": "86 St",
+   "short": "86 St",
+   "file": "86-st-r.json",
+   "anchor_stop": "R44",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "riders": 2601460,
+   "stops": [
+    "R44"
+   ]
+  },
+  {
+   "id": "8-av-n",
+   "name": "8 Av",
+   "short": "8 Av",
+   "file": "8-av-n.json",
+   "anchor_stop": "N02",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 2581216,
+   "stops": [
+    "N02"
+   ]
+  },
+  {
+   "id": "72-st-cb",
+   "name": "72 St",
+   "short": "72 St",
+   "file": "72-st-cb.json",
+   "anchor_stop": "A22",
+   "built": "Dec 28, 2026",
+   "template": "stacked",
+   "riders": 2536587,
+   "stops": [
+    "A22"
+   ]
+  },
+  {
+   "id": "greenpoint-av-g",
+   "name": "Greenpoint Av",
+   "short": "Greenpoint Av",
+   "file": "greenpoint-av-g.json",
+   "anchor_stop": "G26",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 2503714,
+   "stops": [
+    "G26"
+   ]
+  },
+  {
+   "id": "86-st-cb",
+   "name": "86 St",
+   "short": "86 St",
+   "file": "86-st-cb.json",
+   "anchor_stop": "A20",
+   "built": "Dec 28, 2026",
+   "template": "stacked",
+   "riders": 2502462,
+   "stops": [
+    "A20"
+   ]
+  },
+  {
+   "id": "135-st-23",
+   "name": "135 St",
+   "short": "135 St",
+   "file": "135-st-23.json",
+   "anchor_stop": "224",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 2447805,
+   "stops": [
+    "224"
+   ]
+  },
+  {
+   "id": "brighton-beach-bq",
+   "name": "Brighton Beach",
+   "short": "Brighton Beach",
+   "file": "brighton-beach-bq.json",
+   "anchor_stop": "D40",
+   "built": "Dec 28, 2026",
+   "template": "express, elevated",
+   "riders": 2435757,
+   "stops": [
+    "D40"
+   ]
+  },
+  {
+   "id": "nassau-av-g",
+   "name": "Nassau Av",
+   "short": "Nassau Av",
+   "file": "nassau-av-g.json",
+   "anchor_stop": "G28",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 2410976,
+   "stops": [
+    "G28"
+   ]
+  },
+  {
+   "id": "prospect-park-bqs",
+   "name": "Prospect Park",
+   "short": "Prospect Park",
+   "file": "prospect-park-bqs.json",
+   "anchor_stop": "D26",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "riders": 2393999,
+   "stops": [
+    "D26"
+   ]
+  },
+  {
+   "id": "astoria-blvd-nw",
+   "name": "Astoria Blvd",
+   "short": "Astoria Blvd",
+   "file": "astoria-blvd-nw.json",
+   "anchor_stop": "R03",
+   "built": "Dec 28, 2026",
+   "template": "express, elevated",
+   "riders": 2392833,
+   "stops": [
+    "R03"
+   ]
+  },
+  {
+   "id": "21-st-queensbridge-m",
+   "name": "21 St-Queensbridge",
+   "short": "21 St-Queensbridge",
+   "file": "21-st-queensbridge-m.json",
+   "anchor_stop": "B04",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 2373979,
+   "stops": [
+    "B04"
+   ]
+  },
+  {
+   "id": "40-st-lowery-st-7",
+   "name": "40 St-Lowery St",
+   "short": "40 St-Lowery St",
+   "file": "40-st-lowery-st-7.json",
+   "anchor_stop": "715",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 2369861,
+   "stops": [
+    "715"
+   ]
+  },
+  {
+   "id": "jefferson-st-l",
+   "name": "Jefferson St",
+   "short": "Jefferson St",
+   "file": "jefferson-st-l.json",
+   "anchor_stop": "L15",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 2339596,
+   "stops": [
+    "L15"
+   ]
+  },
+  {
+   "id": "graham-av-l",
+   "name": "Graham Av",
+   "short": "Graham Av",
+   "file": "graham-av-l.json",
+   "anchor_stop": "L11",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 2300436,
+   "stops": [
+    "L11"
+   ]
+  },
+  {
+   "id": "175-st-a",
+   "name": "175 St",
+   "short": "175 St",
+   "file": "175-st-a.json",
+   "anchor_stop": "A07",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "riders": 2295591,
+   "stops": [
+    "A07"
+   ]
+  },
+  {
+   "id": "mets-willets-point-7",
+   "name": "Mets-Willets Point",
+   "short": "Mets-Willets Point",
+   "file": "mets-willets-point-7.json",
+   "anchor_stop": "702",
+   "built": "Dec 28, 2026",
+   "template": "local-express, elevated",
+   "riders": 2286358,
+   "stops": [
+    "702"
+   ]
+  },
+  {
+   "id": "110-st-6",
+   "name": "110 St",
+   "short": "110 St",
+   "file": "110-st-6.json",
+   "anchor_stop": "623",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 2230840,
+   "stops": [
+    "623"
+   ]
+  },
+  {
+   "id": "nevins-st-2345",
+   "name": "Nevins St",
+   "short": "Nevins St",
+   "file": "nevins-st-2345.json",
+   "anchor_stop": "234",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "riders": 2225214,
+   "stops": [
+    "234"
+   ]
+  },
+  {
+   "id": "181-st-a",
+   "name": "181 St",
+   "short": "181 St",
+   "file": "181-st-a.json",
+   "anchor_stop": "A06",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 2176370,
+   "stops": [
+    "A06"
+   ]
+  },
+  {
+   "id": "53-st-r",
+   "name": "53 St",
+   "short": "53 St",
+   "file": "53-st-r.json",
+   "anchor_stop": "R40",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 2148121,
+   "stops": [
+    "R40"
+   ]
+  },
+  {
+   "id": "96-st-cb",
+   "name": "96 St",
+   "short": "96 St",
+   "file": "96-st-cb.json",
+   "anchor_stop": "A19",
+   "built": "Dec 28, 2026",
+   "template": "stacked",
+   "riders": 2142068,
+   "stops": [
+    "A19"
+   ]
+  },
+  {
+   "id": "bedford-nostrand-avs-g",
+   "name": "Bedford-Nostrand Avs",
+   "short": "Bedford-Nostrand Avs",
+   "file": "bedford-nostrand-avs-g.json",
+   "anchor_stop": "G33",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "riders": 2129811,
+   "stops": [
+    "G33"
+   ]
+  },
+  {
+   "id": "7-av-bq",
+   "name": "7 Av",
+   "short": "7 Av",
+   "file": "7-av-bq.json",
+   "anchor_stop": "D25",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 2070624,
+   "stops": [
+    "D25"
+   ]
+  },
+  {
+   "id": "union-st-r",
+   "name": "Union St",
+   "short": "Union St",
+   "file": "union-st-r.json",
+   "anchor_stop": "R32",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 2060232,
+   "stops": [
+    "R32"
+   ]
+  },
+  {
+   "id": "181-st-1",
+   "name": "181 St",
+   "short": "181 St",
+   "file": "181-st-1.json",
+   "anchor_stop": "111",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 2055730,
+   "stops": [
+    "111"
+   ]
+  },
+  {
+   "id": "roosevelt-island-m",
+   "name": "Roosevelt Island",
+   "short": "Roosevelt Island",
+   "file": "roosevelt-island-m.json",
+   "anchor_stop": "B06",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 2055171,
+   "stops": [
+    "B06"
+   ]
+  },
+  {
+   "id": "church-av-25",
+   "name": "Church Av",
+   "short": "Church Av",
+   "file": "church-av-25.json",
+   "anchor_stop": "244",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 2049968,
+   "stops": [
+    "244"
+   ]
+  },
+  {
+   "id": "church-av-fg",
+   "name": "Church Av",
+   "short": "Church Av",
+   "file": "church-av-fg.json",
+   "anchor_stop": "F27",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "riders": 2032761,
+   "stops": [
+    "F27"
+   ]
+  },
+  {
+   "id": "157-st-1",
+   "name": "157 St",
+   "short": "157 St",
+   "file": "157-st-1.json",
+   "anchor_stop": "113",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 2032088,
+   "stops": [
+    "113"
+   ]
+  },
+  {
+   "id": "116-st-23",
+   "name": "116 St",
+   "short": "116 St",
+   "file": "116-st-23.json",
+   "anchor_stop": "226",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 2029088,
+   "stops": [
+    "226"
+   ]
+  },
+  {
+   "id": "hunts-point-av-6",
+   "name": "Hunts Point Av",
+   "short": "Hunts Point Av",
+   "file": "hunts-point-av-6.json",
+   "anchor_stop": "613",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "riders": 2007961,
+   "stops": [
+    "613"
+   ]
+  },
+  {
+   "id": "morgan-av-l",
+   "name": "Morgan Av",
+   "short": "Morgan Av",
+   "file": "morgan-av-l.json",
+   "anchor_stop": "L14",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1946177,
+   "stops": [
+    "L14"
+   ]
+  },
+  {
+   "id": "newkirk-plaza-bq",
+   "name": "Newkirk Plaza",
+   "short": "Newkirk Plaza",
+   "file": "newkirk-plaza-bq.json",
+   "anchor_stop": "D31",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "riders": 1933940,
+   "stops": [
+    "D31"
+   ]
+  },
+  {
+   "id": "45-st-r",
+   "name": "45 St",
+   "short": "45 St",
+   "file": "45-st-r.json",
+   "anchor_stop": "R39",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1919250,
+   "stops": [
+    "R39"
+   ]
+  },
+  {
+   "id": "flushing-av-mj",
+   "name": "Flushing Av",
+   "short": "Flushing Av",
+   "file": "flushing-av-mj.json",
+   "anchor_stop": "M12",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 1915716,
+   "stops": [
+    "M12"
+   ]
+  },
+  {
+   "id": "46-st-mr",
+   "name": "46 St",
+   "short": "46 St",
+   "file": "46-st-mr.json",
+   "anchor_stop": "G18",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1905120,
+   "stops": [
+    "G18"
+   ]
+  },
+  {
+   "id": "33-st-rawson-st-7",
+   "name": "33 St-Rawson St",
+   "short": "33 St-Rawson St",
+   "file": "33-st-rawson-st-7.json",
+   "anchor_stop": "716",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 1897444,
+   "stops": [
+    "716"
+   ]
+  },
+  {
+   "id": "clinton-washington-avs-c",
+   "name": "Clinton-Washington Avs",
+   "short": "Clinton-Washington Avs",
+   "file": "clinton-washington-avs-c.json",
+   "anchor_stop": "A44",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1896856,
+   "stops": [
+    "A44"
+   ]
+  },
+  {
+   "id": "inwood-207-st-a",
+   "name": "Inwood-207 St",
+   "short": "Inwood-207 St",
+   "file": "inwood-207-st-a.json",
+   "anchor_stop": "A02",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "riders": 1895849,
+   "stops": [
+    "A02"
+   ]
+  },
+  {
+   "id": "fordham-rd-4",
+   "name": "Fordham Rd",
+   "short": "Fordham Rd",
+   "file": "fordham-rd-4.json",
+   "anchor_stop": "407",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 1883017,
+   "stops": [
+    "407"
+   ]
+  },
+  {
+   "id": "125-st-1",
+   "name": "125 St",
+   "short": "125 St",
+   "file": "125-st-1.json",
+   "anchor_stop": "116",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 1875437,
+   "stops": [
+    "116"
+   ]
+  },
+  {
+   "id": "halsey-st-l",
+   "name": "Halsey St",
+   "short": "Halsey St",
+   "file": "halsey-st-l.json",
+   "anchor_stop": "L19",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1870876,
+   "stops": [
+    "L19"
+   ]
+  },
+  {
+   "id": "18-st-1",
+   "name": "18 St",
+   "short": "18 St",
+   "file": "18-st-1.json",
+   "anchor_stop": "131",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1842994,
+   "stops": [
+    "131"
+   ]
+  },
+  {
+   "id": "231-st-1",
+   "name": "231 St",
+   "short": "231 St",
+   "file": "231-st-1.json",
+   "anchor_stop": "104",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 1840725,
+   "stops": [
+    "104"
+   ]
+  },
+  {
+   "id": "e-180-st-25",
+   "name": "E 180 St",
+   "short": "E 180 St",
+   "file": "e-180-st-25.json",
+   "anchor_stop": "213",
+   "built": "Dec 28, 2026",
+   "template": "express, elevated",
+   "riders": 1823752,
+   "stops": [
+    "213"
+   ]
+  },
+  {
+   "id": "winthrop-st-25",
+   "name": "Winthrop St",
+   "short": "Winthrop St",
+   "file": "winthrop-st-25.json",
+   "anchor_stop": "243",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1795618,
+   "stops": [
+    "243"
+   ]
+  },
+  {
+   "id": "67-av-mr",
+   "name": "67 Av",
+   "short": "67 Av",
+   "file": "67-av-mr.json",
+   "anchor_stop": "G09",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1794514,
+   "stops": [
+    "G09"
+   ]
+  },
+  {
+   "id": "bay-ridge-av-r",
+   "name": "Bay Ridge Av",
+   "short": "Bay Ridge Av",
+   "file": "bay-ridge-av-r.json",
+   "anchor_stop": "R42",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1791761,
+   "stops": [
+    "R42"
+   ]
+  },
+  {
+   "id": "3-av-l",
+   "name": "3 Av",
+   "short": "3 Av",
+   "file": "3-av-l.json",
+   "anchor_stop": "L05",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1777860,
+   "stops": [
+    "L05"
+   ]
+  },
+  {
+   "id": "3-av-138-st-6",
+   "name": "3 Av-138 St",
+   "short": "3 Av-138 St",
+   "file": "3-av-138-st-6.json",
+   "anchor_stop": "619",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "riders": 1777583,
+   "stops": [
+    "619"
+   ]
+  },
+  {
+   "id": "rector-st-1",
+   "name": "Rector St",
+   "short": "Rector St",
+   "file": "rector-st-1.json",
+   "anchor_stop": "139",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1774477,
+   "stops": [
+    "139"
+   ]
+  },
+  {
+   "id": "fordham-rd-bd",
+   "name": "Fordham Rd",
+   "short": "Fordham Rd",
+   "file": "fordham-rd-bd.json",
+   "anchor_stop": "D05",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "riders": 1744887,
+   "stops": [
+    "D05"
+   ]
+  },
+  {
+   "id": "euclid-av-ac",
+   "name": "Euclid Av",
+   "short": "Euclid Av",
+   "file": "euclid-av-ac.json",
+   "anchor_stop": "A55",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "riders": 1725447,
+   "stops": [
+    "A55"
+   ]
+  },
+  {
+   "id": "110-st-malcolm-x-plaza-23",
+   "name": "110 St-Malcolm X Plaza",
+   "short": "110 St-Malcolm X Plaza",
+   "file": "110-st-malcolm-x-plaza-23.json",
+   "anchor_stop": "227",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "riders": 1724630,
+   "stops": [
+    "227"
+   ]
+  },
+  {
+   "id": "montrose-av-l",
+   "name": "Montrose Av",
+   "short": "Montrose Av",
+   "file": "montrose-av-l.json",
+   "anchor_stop": "L13",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1723698,
+   "stops": [
+    "L13"
+   ]
+  },
+  {
+   "id": "cathedral-pkwy-cb",
+   "name": "Cathedral Pkwy (110 St)",
+   "short": "Cathedral Pkwy (110 St)",
+   "file": "cathedral-pkwy-cb.json",
+   "anchor_stop": "A17",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1719813,
+   "stops": [
+    "A17"
+   ]
+  },
+  {
+   "id": "169-st-f",
+   "name": "169 St",
+   "short": "169 St",
+   "file": "169-st-f.json",
+   "anchor_stop": "F02",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1678035,
+   "stops": [
+    "F02"
+   ]
+  },
+  {
+   "id": "tremont-av-bd",
+   "name": "Tremont Av",
+   "short": "Tremont Av",
+   "file": "tremont-av-bd.json",
+   "anchor_stop": "D07",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "riders": 1670336,
+   "stops": [
+    "D07"
+   ]
+  },
+  {
+   "id": "grand-army-plaza-23",
+   "name": "Grand Army Plaza",
+   "short": "Grand Army Plaza",
+   "file": "grand-army-plaza-23.json",
+   "anchor_stop": "237",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "riders": 1649959,
+   "stops": [
+    "237"
+   ]
+  },
+  {
+   "id": "167-st-bd",
+   "name": "167 St",
+   "short": "167 St",
+   "file": "167-st-bd.json",
+   "anchor_stop": "D10",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1639315,
+   "stops": [
+    "D10"
+   ]
+  },
+  {
+   "id": "hoyt-st-23",
+   "name": "Hoyt St",
+   "short": "Hoyt St",
+   "file": "hoyt-st-23.json",
+   "anchor_stop": "233",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1637203,
+   "stops": [
+    "233"
+   ]
+  },
+  {
+   "id": "145-st-1",
+   "name": "145 St",
+   "short": "145 St",
+   "file": "145-st-1.json",
+   "anchor_stop": "114",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1631438,
+   "stops": [
+    "114"
+   ]
+  },
+  {
+   "id": "bay-pkwy-d",
+   "name": "Bay Pkwy",
+   "short": "Bay Pkwy",
+   "file": "bay-pkwy-d.json",
+   "anchor_stop": "B21",
+   "built": "Dec 28, 2026",
+   "template": "express, elevated",
+   "riders": 1595440,
+   "stops": [
+    "B21"
+   ]
+  },
+  {
+   "id": "191-st-1",
+   "name": "191 St",
+   "short": "191 St",
+   "file": "191-st-1.json",
+   "anchor_stop": "110",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1591139,
+   "stops": [
+    "110"
+   ]
+  },
+  {
+   "id": "kingston-throop-avs-c",
+   "name": "Kingston-Throop Avs",
+   "short": "Kingston-Throop Avs",
+   "file": "kingston-throop-avs-c.json",
+   "anchor_stop": "A47",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1572314,
+   "stops": [
+    "A47"
+   ]
+  },
+  {
+   "id": "167-st-4",
+   "name": "167 St",
+   "short": "167 St",
+   "file": "167-st-4.json",
+   "anchor_stop": "413",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 1537605,
+   "stops": [
+    "413"
+   ]
+  },
+  {
+   "id": "36-av-nw",
+   "name": "36 Av",
+   "short": "36 Av",
+   "file": "36-av-nw.json",
+   "anchor_stop": "R06",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 1535072,
+   "stops": [
+    "R06"
+   ]
+  },
+  {
+   "id": "bay-pkwy-n",
+   "name": "Bay Pkwy",
+   "short": "Bay Pkwy",
+   "file": "bay-pkwy-n.json",
+   "anchor_stop": "N07",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1531260,
+   "stops": [
+    "N07"
+   ]
+  },
+  {
+   "id": "kingsbridge-rd-4",
+   "name": "Kingsbridge Rd",
+   "short": "Kingsbridge Rd",
+   "file": "kingsbridge-rd-4.json",
+   "anchor_stop": "406",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 1517827,
+   "stops": [
+    "406"
+   ]
+  },
+  {
+   "id": "fulton-st-g",
+   "name": "Fulton St",
+   "short": "Fulton St",
+   "file": "fulton-st-g.json",
+   "anchor_stop": "G36",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1513101,
+   "stops": [
+    "G36"
+   ]
+  },
+  {
+   "id": "grand-st-l",
+   "name": "Grand St",
+   "short": "Grand St",
+   "file": "grand-st-l.json",
+   "anchor_stop": "L12",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1501124,
+   "stops": [
+    "L12"
+   ]
+  },
+  {
+   "id": "parsons-blvd-f",
+   "name": "Parsons Blvd",
+   "short": "Parsons Blvd",
+   "file": "parsons-blvd-f.json",
+   "anchor_stop": "F03",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "riders": 1490007,
+   "stops": [
+    "F03"
+   ]
+  },
+  {
+   "id": "simpson-st-25",
+   "name": "Simpson St",
+   "short": "Simpson St",
+   "file": "simpson-st-25.json",
+   "anchor_stop": "217",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 1459018,
+   "stops": [
+    "217"
+   ]
+  },
+  {
+   "id": "dyckman-st-a",
+   "name": "Dyckman St",
+   "short": "Dyckman St",
+   "file": "dyckman-st-a.json",
+   "anchor_stop": "A03",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1458960,
+   "stops": [
+    "A03"
+   ]
+  },
+  {
+   "id": "fort-hamilton-pkwy-n",
+   "name": "Fort Hamilton Pkwy",
+   "short": "Fort Hamilton Pkwy",
+   "file": "fort-hamilton-pkwy-n.json",
+   "anchor_stop": "N03",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1457711,
+   "stops": [
+    "N03"
+   ]
+  },
+  {
+   "id": "mosholu-pkwy-4",
+   "name": "Mosholu Pkwy",
+   "short": "Mosholu Pkwy",
+   "file": "mosholu-pkwy-4.json",
+   "anchor_stop": "402",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 1431622,
+   "stops": [
+    "402"
+   ]
+  },
+  {
+   "id": "franklin-st-1",
+   "name": "Franklin St",
+   "short": "Franklin St",
+   "file": "franklin-st-1.json",
+   "anchor_stop": "136",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1425936,
+   "stops": [
+    "136"
+   ]
+  },
+  {
+   "id": "broad-st-jz",
+   "name": "Broad St",
+   "short": "Broad St",
+   "file": "broad-st-jz.json",
+   "anchor_stop": "M23",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1420639,
+   "stops": [
+    "M23"
+   ]
+  },
+  {
+   "id": "newkirk-av-little-haiti-25",
+   "name": "Newkirk Av-Little Haiti",
+   "short": "Newkirk Av-Little Haiti",
+   "file": "newkirk-av-little-haiti-25.json",
+   "anchor_stop": "246",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1415844,
+   "stops": [
+    "246"
+   ]
+  },
+  {
+   "id": "116-st-cb",
+   "name": "116 St",
+   "short": "116 St",
+   "file": "116-st-cb.json",
+   "anchor_stop": "A16",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1396523,
+   "stops": [
+    "A16"
+   ]
+  },
+  {
+   "id": "15-st-prospect-park-fg",
+   "name": "15 St-Prospect Park",
+   "short": "15 St-Prospect Park",
+   "file": "15-st-prospect-park-fg.json",
+   "anchor_stop": "F25",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "riders": 1392575,
+   "stops": [
+    "F25"
+   ]
+  },
+  {
+   "id": "207-st-1",
+   "name": "207 St",
+   "short": "207 St",
+   "file": "207-st-1.json",
+   "anchor_stop": "108",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 1386825,
+   "stops": [
+    "108"
+   ]
+  },
+  {
+   "id": "parkside-av-q",
+   "name": "Parkside Av",
+   "short": "Parkside Av",
+   "file": "parkside-av-q.json",
+   "anchor_stop": "D27",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1375527,
+   "stops": [
+    "D27"
+   ]
+  },
+  {
+   "id": "prospect-av-r",
+   "name": "Prospect Av",
+   "short": "Prospect Av",
+   "file": "prospect-av-r.json",
+   "anchor_stop": "R34",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1373029,
+   "stops": [
+    "R34"
+   ]
+  },
+  {
+   "id": "bedford-park-blvd-bd",
+   "name": "Bedford Park Blvd",
+   "short": "Bedford Park Blvd",
+   "file": "bedford-park-blvd-bd.json",
+   "anchor_stop": "D03",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "riders": 1372221,
+   "stops": [
+    "D03"
+   ]
+  },
+  {
+   "id": "79-st-d",
+   "name": "79 St",
+   "short": "79 St",
+   "file": "79-st-d.json",
+   "anchor_stop": "B18",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 1371139,
+   "stops": [
+    "B18"
+   ]
+  },
+  {
+   "id": "pelham-pkwy-25",
+   "name": "Pelham Pkwy",
+   "short": "Pelham Pkwy",
+   "file": "pelham-pkwy-25.json",
+   "anchor_stop": "211",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 1369205,
+   "stops": [
+    "211"
+   ]
+  },
+  {
+   "id": "burnside-av-4",
+   "name": "Burnside Av",
+   "short": "Burnside Av",
+   "file": "burnside-av-4.json",
+   "anchor_stop": "409",
+   "built": "Dec 28, 2026",
+   "template": "express, elevated",
+   "riders": 1347869,
+   "stops": [
+    "409"
+   ]
+  },
+  {
+   "id": "clinton-washington-avs-g",
+   "name": "Clinton-Washington Avs",
+   "short": "Clinton-Washington Avs",
+   "file": "clinton-washington-avs-g.json",
+   "anchor_stop": "G35",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1341287,
+   "stops": [
+    "G35"
+   ]
+  },
+  {
+   "id": "170-st-bd",
+   "name": "170 St",
+   "short": "170 St",
+   "file": "170-st-bd.json",
+   "anchor_stop": "D09",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1340918,
+   "stops": [
+    "D09"
+   ]
+  },
+  {
+   "id": "clark-st-23",
+   "name": "Clark St",
+   "short": "Clark St",
+   "file": "clark-st-23.json",
+   "anchor_stop": "231",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "riders": 1332430,
+   "stops": [
+    "231"
+   ]
+  },
+  {
+   "id": "fort-hamilton-pkwy-fg",
+   "name": "Fort Hamilton Pkwy",
+   "short": "Fort Hamilton Pkwy",
+   "file": "fort-hamilton-pkwy-fg.json",
+   "anchor_stop": "F26",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1331118,
+   "stops": [
+    "F26"
+   ]
+  },
+  {
+   "id": "dyckman-st-1",
+   "name": "Dyckman St",
+   "short": "Dyckman St",
+   "file": "dyckman-st-1.json",
+   "anchor_stop": "109",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 1328328,
+   "stops": [
+    "109"
+   ]
+  },
+  {
+   "id": "canal-st-1",
+   "name": "Canal St",
+   "short": "Canal St",
+   "file": "canal-st-1.json",
+   "anchor_stop": "135",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1318067,
+   "stops": [
+    "135"
+   ]
+  },
+  {
+   "id": "avenue-u-q",
+   "name": "Avenue U",
+   "short": "Avenue U",
+   "file": "avenue-u-q.json",
+   "anchor_stop": "D37",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1317485,
+   "stops": [
+    "D37"
+   ]
+  },
+  {
+   "id": "lafayette-av-c",
+   "name": "Lafayette Av",
+   "short": "Lafayette Av",
+   "file": "lafayette-av-c.json",
+   "anchor_stop": "A43",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1316600,
+   "stops": [
+    "A43"
+   ]
+  },
+  {
+   "id": "rector-st-rw",
+   "name": "Rector St",
+   "short": "Rector St",
+   "file": "rector-st-rw.json",
+   "anchor_stop": "R26",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1315740,
+   "stops": [
+    "R26"
+   ]
+  },
+  {
+   "id": "18-av-d",
+   "name": "18 Av",
+   "short": "18 Av",
+   "file": "18-av-d.json",
+   "anchor_stop": "B19",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 1313819,
+   "stops": [
+    "B19"
+   ]
+  },
+  {
+   "id": "174-st-25",
+   "name": "174 St",
+   "short": "174 St",
+   "file": "174-st-25.json",
+   "anchor_stop": "215",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 1295894,
+   "stops": [
+    "215"
+   ]
+  },
+  {
+   "id": "9-av-d",
+   "name": "9 Av",
+   "short": "9 Av",
+   "file": "9-av-d.json",
+   "anchor_stop": "B12",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "riders": 1290453,
+   "stops": [
+    "B12"
+   ]
+  },
+  {
+   "id": "prospect-av-25",
+   "name": "Prospect Av",
+   "short": "Prospect Av",
+   "file": "prospect-av-25.json",
+   "anchor_stop": "219",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 1279342,
+   "stops": [
+    "219"
+   ]
+  },
+  {
+   "id": "sterling-st-25",
+   "name": "Sterling St",
+   "short": "Sterling St",
+   "file": "sterling-st-25.json",
+   "anchor_stop": "242",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1278323,
+   "stops": [
+    "242"
+   ]
+  },
+  {
+   "id": "kings-hwy-n",
+   "name": "Kings Hwy",
+   "short": "Kings Hwy",
+   "file": "kings-hwy-n.json",
+   "anchor_stop": "N08",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1272514,
+   "stops": [
+    "N08"
+   ]
+  },
+  {
+   "id": "sutter-av-rutland-rd-3",
+   "name": "Sutter Av-Rutland Rd",
+   "short": "Sutter Av-Rutland Rd",
+   "file": "sutter-av-rutland-rd-3.json",
+   "anchor_stop": "251",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 1270446,
+   "stops": [
+    "251"
+   ]
+  },
+  {
+   "id": "norwood-205-st-d",
+   "name": "Norwood-205 St",
+   "short": "Norwood-205 St",
+   "file": "norwood-205-st-d.json",
+   "anchor_stop": "D01",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "riders": 1264590,
+   "stops": [
+    "D01"
+   ]
+  },
+  {
+   "id": "ralph-av-c",
+   "name": "Ralph Av",
+   "short": "Ralph Av",
+   "file": "ralph-av-c.json",
+   "anchor_stop": "A49",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1255984,
+   "stops": [
+    "A49"
+   ]
+  },
+  {
+   "id": "classon-av-g",
+   "name": "Classon Av",
+   "short": "Classon Av",
+   "file": "classon-av-g.json",
+   "anchor_stop": "G34",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1255732,
+   "stops": [
+    "G34"
+   ]
+  },
+  {
+   "id": "bay-ridge-95-st-r",
+   "name": "Bay Ridge-95 St",
+   "short": "Bay Ridge-95 St",
+   "file": "bay-ridge-95-st-r.json",
+   "anchor_stop": "R45",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "riders": 1231807,
+   "stops": [
+    "R45"
+   ]
+  },
+  {
+   "id": "fresh-pond-rd-m",
+   "name": "Fresh Pond Rd",
+   "short": "Fresh Pond Rd",
+   "file": "fresh-pond-rd-m.json",
+   "anchor_stop": "M04",
+   "built": "Dec 28, 2026",
+   "template": "island, elevated",
+   "riders": 1226767,
+   "stops": [
+    "M04"
+   ]
+  },
+  {
+   "id": "elder-av-6",
+   "name": "Elder Av",
+   "short": "Elder Av",
+   "file": "elder-av-6.json",
+   "anchor_stop": "611",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 1220043,
+   "stops": [
+    "611"
+   ]
+  },
+  {
+   "id": "cortelyou-rd-q",
+   "name": "Cortelyou Rd",
+   "short": "Cortelyou Rd",
+   "file": "cortelyou-rd-q.json",
+   "anchor_stop": "D30",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1209196,
+   "stops": [
+    "D30"
+   ]
+  },
+  {
+   "id": "ozone-park-lefferts-blvd-a",
+   "name": "Ozone Park-Lefferts Blvd",
+   "short": "Ozone Park-Lefferts Blvd",
+   "file": "ozone-park-lefferts-blvd-a.json",
+   "anchor_stop": "A65",
+   "built": "Dec 28, 2026",
+   "template": "island, elevated",
+   "riders": 1197817,
+   "stops": [
+    "A65"
+   ]
+  },
+  {
+   "id": "avenue-m-q",
+   "name": "Avenue M",
+   "short": "Avenue M",
+   "file": "avenue-m-q.json",
+   "anchor_stop": "D34",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1193376,
+   "stops": [
+    "D34"
+   ]
+  },
+  {
+   "id": "kingsbridge-rd-bd",
+   "name": "Kingsbridge Rd",
+   "short": "Kingsbridge Rd",
+   "file": "kingsbridge-rd-bd.json",
+   "anchor_stop": "D04",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "riders": 1188991,
+   "stops": [
+    "D04"
+   ]
+  },
+  {
+   "id": "morrison-av-soundview-6",
+   "name": "Morrison Av-Soundview",
+   "short": "Morrison Av-Soundview",
+   "file": "morrison-av-soundview-6.json",
+   "anchor_stop": "610",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 1188324,
+   "stops": [
+    "610"
+   ]
+  },
+  {
+   "id": "west-farms-sq-e-tremont-av-25",
+   "name": "West Farms Sq-E Tremont Av",
+   "short": "West Farms Sq-E Tremont Av",
+   "file": "west-farms-sq-e-tremont-av-25.json",
+   "anchor_stop": "214",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 1174254,
+   "stops": [
+    "214"
+   ]
+  },
+  {
+   "id": "135-st-cb",
+   "name": "135 St",
+   "short": "135 St",
+   "file": "135-st-cb.json",
+   "anchor_stop": "A14",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1167657,
+   "stops": [
+    "A14"
+   ]
+  },
+  {
+   "id": "18-av-n",
+   "name": "18 Av",
+   "short": "18 Av",
+   "file": "18-av-n.json",
+   "anchor_stop": "N05",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1163525,
+   "stops": [
+    "N05"
+   ]
+  },
+  {
+   "id": "gun-hill-rd-25",
+   "name": "Gun Hill Rd",
+   "short": "Gun Hill Rd",
+   "file": "gun-hill-rd-25.json",
+   "anchor_stop": "208",
+   "built": "Dec 28, 2026",
+   "template": "express, elevated",
+   "riders": 1157759,
+   "stops": [
+    "208"
+   ]
+  },
+  {
+   "id": "170-st-4",
+   "name": "170 St",
+   "short": "170 St",
+   "file": "170-st-4.json",
+   "anchor_stop": "412",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 1144066,
+   "stops": [
+    "412"
+   ]
+  },
+  {
+   "id": "avenue-j-q",
+   "name": "Avenue J",
+   "short": "Avenue J",
+   "file": "avenue-j-q.json",
+   "anchor_stop": "D33",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1136741,
+   "stops": [
+    "D33"
+   ]
+  },
+  {
+   "id": "20-av-d",
+   "name": "20 Av",
+   "short": "20 Av",
+   "file": "20-av-d.json",
+   "anchor_stop": "B20",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 1133178,
+   "stops": [
+    "B20"
+   ]
+  },
+  {
+   "id": "briarwood-ef",
+   "name": "Briarwood",
+   "short": "Briarwood",
+   "file": "briarwood-ef.json",
+   "anchor_stop": "F05",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1117574,
+   "stops": [
+    "F05"
+   ]
+  },
+  {
+   "id": "jackson-av-25",
+   "name": "Jackson Av",
+   "short": "Jackson Av",
+   "file": "jackson-av-25.json",
+   "anchor_stop": "220",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 1115807,
+   "stops": [
+    "220"
+   ]
+  },
+  {
+   "id": "rockaway-av-c",
+   "name": "Rockaway Av",
+   "short": "Rockaway Av",
+   "file": "rockaway-av-c.json",
+   "anchor_stop": "A50",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1107376,
+   "stops": [
+    "A50"
+   ]
+  },
+  {
+   "id": "71-st-d",
+   "name": "71 St",
+   "short": "71 St",
+   "file": "71-st-d.json",
+   "anchor_stop": "B17",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 1083874,
+   "stops": [
+    "B17"
+   ]
+  },
+  {
+   "id": "bergen-st-23",
+   "name": "Bergen St",
+   "short": "Bergen St",
+   "file": "bergen-st-23.json",
+   "anchor_stop": "236",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1080406,
+   "stops": [
+    "236"
+   ]
+  },
+  {
+   "id": "castle-hill-av-6",
+   "name": "Castle Hill Av",
+   "short": "Castle Hill Av",
+   "file": "castle-hill-av-6.json",
+   "anchor_stop": "607",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 1072289,
+   "stops": [
+    "607"
+   ]
+  },
+  {
+   "id": "forest-av-m",
+   "name": "Forest Av",
+   "short": "Forest Av",
+   "file": "forest-av-m.json",
+   "anchor_stop": "M05",
+   "built": "Dec 28, 2026",
+   "template": "island, elevated",
+   "riders": 1068792,
+   "stops": [
+    "M05"
+   ]
+  },
+  {
+   "id": "beverly-rd-25",
+   "name": "Beverly Rd",
+   "short": "Beverly Rd",
+   "file": "beverly-rd-25.json",
+   "anchor_stop": "245",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1064238,
+   "stops": [
+    "245"
+   ]
+  },
+  {
+   "id": "new-lots-av-3",
+   "name": "New Lots Av",
+   "short": "New Lots Av",
+   "file": "new-lots-av-3.json",
+   "anchor_stop": "257",
+   "built": "Dec 28, 2026",
+   "template": "island, elevated",
+   "riders": 1062253,
+   "stops": [
+    "257"
+   ]
+  },
+  {
+   "id": "103-st-cb",
+   "name": "103 St",
+   "short": "103 St",
+   "file": "103-st-cb.json",
+   "anchor_stop": "A18",
+   "built": "Dec 28, 2026",
+   "template": "stacked",
+   "riders": 1049733,
+   "stops": [
+    "A18"
+   ]
+  },
+  {
+   "id": "far-rockaway-mott-av-a",
+   "name": "Far Rockaway-Mott Av",
+   "short": "Far Rockaway-Mott Av",
+   "file": "far-rockaway-mott-av-a.json",
+   "anchor_stop": "H11",
+   "built": "Dec 28, 2026",
+   "template": "island, elevated",
+   "riders": 1038970,
+   "stops": [
+    "H11"
+   ]
+  },
+  {
+   "id": "jamaica-van-wyck-e",
+   "name": "Jamaica-Van Wyck",
+   "short": "Jamaica-Van Wyck",
+   "file": "jamaica-van-wyck-e.json",
+   "anchor_stop": "G07",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "riders": 1029426,
+   "stops": [
+    "G07"
+   ]
+  },
+  {
+   "id": "woodhaven-blvd-jz",
+   "name": "Woodhaven Blvd",
+   "short": "Woodhaven Blvd",
+   "file": "woodhaven-blvd-jz.json",
+   "anchor_stop": "J15",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 1021051,
+   "stops": [
+    "J15"
+   ]
+  },
+  {
+   "id": "bowery-jz",
+   "name": "Bowery",
+   "short": "Bowery",
+   "file": "bowery-jz.json",
+   "anchor_stop": "M19",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "riders": 1002766,
+   "stops": [
+    "M19"
+   ]
+  },
+  {
+   "id": "lorimer-st-mj",
+   "name": "Lorimer St",
+   "short": "Lorimer St",
+   "file": "lorimer-st-mj.json",
+   "anchor_stop": "M13",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 1000009,
+   "stops": [
+    "M13"
+   ]
+  },
+  {
+   "id": "brook-av-6",
+   "name": "Brook Av",
+   "short": "Brook Av",
+   "file": "brook-av-6.json",
+   "anchor_stop": "618",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 997094,
+   "stops": [
+    "618"
+   ]
+  },
+  {
+   "id": "wilson-av-l",
+   "name": "Wilson Av",
+   "short": "Wilson Av",
+   "file": "wilson-av-l.json",
+   "anchor_stop": "L20",
+   "built": "Dec 28, 2026",
+   "template": "stacked",
+   "riders": 995225,
+   "stops": [
+    "L20"
+   ]
+  },
+  {
+   "id": "kosciuszko-st-j",
+   "name": "Kosciuszko St",
+   "short": "Kosciuszko St",
+   "file": "kosciuszko-st-j.json",
+   "anchor_stop": "J31",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 992472,
+   "stops": [
+    "J31"
+   ]
+  },
+  {
+   "id": "saratoga-av-3",
+   "name": "Saratoga Av",
+   "short": "Saratoga Av",
+   "file": "saratoga-av-3.json",
+   "anchor_stop": "252",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 992367,
+   "stops": [
+    "252"
+   ]
+  },
+  {
+   "id": "myrtle-willoughby-avs-g",
+   "name": "Myrtle-Willoughby Avs",
+   "short": "Myrtle-Willoughby Avs",
+   "file": "myrtle-willoughby-avs-g.json",
+   "anchor_stop": "G32",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 991485,
+   "stops": [
+    "G32"
+   ]
+  },
+  {
+   "id": "fort-hamilton-pkwy-d",
+   "name": "Fort Hamilton Pkwy",
+   "short": "Fort Hamilton Pkwy",
+   "file": "fort-hamilton-pkwy-d.json",
+   "anchor_stop": "B13",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 974595,
+   "stops": [
+    "B13"
+   ]
+  },
+  {
+   "id": "238-st-1",
+   "name": "238 St",
+   "short": "238 St",
+   "file": "238-st-1.json",
+   "anchor_stop": "103",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 974081,
+   "stops": [
+    "103"
+   ]
+  },
+  {
+   "id": "knickerbocker-av-m",
+   "name": "Knickerbocker Av",
+   "short": "Knickerbocker Av",
+   "file": "knickerbocker-av-m.json",
+   "anchor_stop": "M09",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 960998,
+   "stops": [
+    "M09"
+   ]
+  },
+  {
+   "id": "190-st-a",
+   "name": "190 St",
+   "short": "190 St",
+   "file": "190-st-a.json",
+   "anchor_stop": "A05",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 956986,
+   "stops": [
+    "A05"
+   ]
+  },
+  {
+   "id": "20-av-n",
+   "name": "20 Av",
+   "short": "20 Av",
+   "file": "20-av-n.json",
+   "anchor_stop": "N06",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 954581,
+   "stops": [
+    "N06"
+   ]
+  },
+  {
+   "id": "182-183-sts-bd",
+   "name": "182-183 Sts",
+   "short": "182-183 Sts",
+   "file": "182-183-sts-bd.json",
+   "anchor_stop": "D06",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 930847,
+   "stops": [
+    "D06"
+   ]
+  },
+  {
+   "id": "36-st-mr",
+   "name": "36 St",
+   "short": "36 St",
+   "file": "36-st-mr.json",
+   "anchor_stop": "G20",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 928716,
+   "stops": [
+    "G20"
+   ]
+  },
+  {
+   "id": "marble-hill-225-st-1",
+   "name": "Marble Hill-225 St",
+   "short": "Marble Hill-225 St",
+   "file": "marble-hill-225-st-1.json",
+   "anchor_stop": "106",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 924432,
+   "stops": [
+    "106"
+   ]
+  },
+  {
+   "id": "hunters-point-av-7",
+   "name": "Hunters Point Av",
+   "short": "Hunters Point Av",
+   "file": "hunters-point-av-7.json",
+   "anchor_stop": "720",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 916223,
+   "stops": [
+    "720"
+   ]
+  },
+  {
+   "id": "sutphin-blvd-f",
+   "name": "Sutphin Blvd",
+   "short": "Sutphin Blvd",
+   "file": "sutphin-blvd-f.json",
+   "anchor_stop": "F04",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 908861,
+   "stops": [
+    "F04"
+   ]
+  },
+  {
+   "id": "80-st-a",
+   "name": "80 St",
+   "short": "80 St",
+   "file": "80-st-a.json",
+   "anchor_stop": "A59",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 908085,
+   "stops": [
+    "A59"
+   ]
+  },
+  {
+   "id": "176-st-4",
+   "name": "176 St",
+   "short": "176 St",
+   "file": "176-st-4.json",
+   "anchor_stop": "410",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 903320,
+   "stops": [
+    "410"
+   ]
+  },
+  {
+   "id": "39-av-dutch-kills-nw",
+   "name": "39 Av-Dutch Kills",
+   "short": "39 Av-Dutch Kills",
+   "file": "39-av-dutch-kills-nw.json",
+   "anchor_stop": "R08",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 898522,
+   "stops": [
+    "R08"
+   ]
+  },
+  {
+   "id": "rockaway-av-3",
+   "name": "Rockaway Av",
+   "short": "Rockaway Av",
+   "file": "rockaway-av-3.json",
+   "anchor_stop": "253",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 898015,
+   "stops": [
+    "253"
+   ]
+  },
+  {
+   "id": "52-st-7",
+   "name": "52 St",
+   "short": "52 St",
+   "file": "52-st-7.json",
+   "anchor_stop": "713",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 896111,
+   "stops": [
+    "713"
+   ]
+  },
+  {
+   "id": "central-av-m",
+   "name": "Central Av",
+   "short": "Central Av",
+   "file": "central-av-m.json",
+   "anchor_stop": "M10",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 885711,
+   "stops": [
+    "M10"
+   ]
+  },
+  {
+   "id": "25-st-r",
+   "name": "25 St",
+   "short": "25 St",
+   "file": "25-st-r.json",
+   "anchor_stop": "R35",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 881829,
+   "stops": [
+    "R35"
+   ]
+  },
+  {
+   "id": "westchester-sq-e-tremont-av-6",
+   "name": "Westchester Sq-E Tremont Av",
+   "short": "Westchester Sq-E Tremont Av",
+   "file": "westchester-sq-e-tremont-av-6.json",
+   "anchor_stop": "604",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 881801,
+   "stops": [
+    "604"
+   ]
+  },
+  {
+   "id": "avenue-u-n",
+   "name": "Avenue U",
+   "short": "Avenue U",
+   "file": "avenue-u-n.json",
+   "anchor_stop": "N09",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 881494,
+   "stops": [
+    "N09"
+   ]
+  },
+  {
+   "id": "174-175-sts-bd",
+   "name": "174-175 Sts",
+   "short": "174-175 Sts",
+   "file": "174-175-sts-bd.json",
+   "anchor_stop": "D08",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 880174,
+   "stops": [
+    "D08"
+   ]
+  },
+  {
+   "id": "halsey-st-j",
+   "name": "Halsey St",
+   "short": "Halsey St",
+   "file": "halsey-st-j.json",
+   "anchor_stop": "J29",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 876059,
+   "stops": [
+    "J29"
+   ]
+  },
+  {
+   "id": "25-av-d",
+   "name": "25 Av",
+   "short": "25 Av",
+   "file": "25-av-d.json",
+   "anchor_stop": "B22",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 864515,
+   "stops": [
+    "B22"
+   ]
+  },
+  {
+   "id": "middle-village-metropolitan-av-m",
+   "name": "Middle Village-Metropolitan Av",
+   "short": "Middle Village-Metropolitan Av",
+   "file": "middle-village-metropolitan-av-m.json",
+   "anchor_stop": "M01",
+   "built": "Dec 28, 2026",
+   "template": "island, elevated",
+   "riders": 858742,
+   "stops": [
+    "M01"
+   ]
+  },
+  {
+   "id": "183-st-4",
+   "name": "183 St",
+   "short": "183 St",
+   "file": "183-st-4.json",
+   "anchor_stop": "408",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 855083,
+   "stops": [
+    "408"
+   ]
+  },
+  {
+   "id": "neck-rd-q",
+   "name": "Neck Rd",
+   "short": "Neck Rd",
+   "file": "neck-rd-q.json",
+   "anchor_stop": "D38",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 849807,
+   "stops": [
+    "D38"
+   ]
+  },
+  {
+   "id": "eastchester-dyre-av-5",
+   "name": "Eastchester-Dyre Av",
+   "short": "Eastchester-Dyre Av",
+   "file": "eastchester-dyre-av-5.json",
+   "anchor_stop": "501",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "riders": 846321,
+   "stops": [
+    "501"
+   ]
+  },
+  {
+   "id": "65-st-mr",
+   "name": "65 St",
+   "short": "65 St",
+   "file": "65-st-mr.json",
+   "anchor_stop": "G15",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 844335,
+   "stops": [
+    "G15"
+   ]
+  },
+  {
+   "id": "beverley-rd-q",
+   "name": "Beverley Rd",
+   "short": "Beverley Rd",
+   "file": "beverley-rd-q.json",
+   "anchor_stop": "D29",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 823199,
+   "stops": [
+    "D29"
+   ]
+  },
+  {
+   "id": "crescent-st-jz",
+   "name": "Crescent St",
+   "short": "Crescent St",
+   "file": "crescent-st-jz.json",
+   "anchor_stop": "J20",
+   "built": "Dec 28, 2026",
+   "template": "island, elevated",
+   "riders": 820833,
+   "stops": [
+    "J20"
+   ]
+  },
+  {
+   "id": "ditmas-av-f",
+   "name": "Ditmas Av",
+   "short": "Ditmas Av",
+   "file": "ditmas-av-f.json",
+   "anchor_stop": "F29",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 817974,
+   "stops": [
+    "F29"
+   ]
+  },
+  {
+   "id": "bedford-park-blvd-lehman-college-4",
+   "name": "Bedford Park Blvd-Lehman College",
+   "short": "Bedford Park Blvd-Lehman College",
+   "file": "bedford-park-blvd-lehman-college-4.json",
+   "anchor_stop": "405",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 816944,
+   "stops": [
+    "405"
+   ]
+  },
+  {
+   "id": "st-lawrence-av-6",
+   "name": "St Lawrence Av",
+   "short": "St Lawrence Av",
+   "file": "st-lawrence-av-6.json",
+   "anchor_stop": "609",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 796829,
+   "stops": [
+    "609"
+   ]
+  },
+  {
+   "id": "mt-eden-av-4",
+   "name": "Mt Eden Av",
+   "short": "Mt Eden Av",
+   "file": "mt-eden-av-4.json",
+   "anchor_stop": "411",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 794831,
+   "stops": [
+    "411"
+   ]
+  },
+  {
+   "id": "allerton-av-25",
+   "name": "Allerton Av",
+   "short": "Allerton Av",
+   "file": "allerton-av-25.json",
+   "anchor_stop": "210",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 792059,
+   "stops": [
+    "210"
+   ]
+  },
+  {
+   "id": "e-149-st-6",
+   "name": "E 149 St",
+   "short": "E 149 St",
+   "file": "e-149-st-6.json",
+   "anchor_stop": "615",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 791605,
+   "stops": [
+    "615"
+   ]
+  },
+  {
+   "id": "nostrand-av-3",
+   "name": "Nostrand Av",
+   "short": "Nostrand Av",
+   "file": "nostrand-av-3.json",
+   "anchor_stop": "248",
+   "built": "Dec 28, 2026",
+   "template": "stacked",
+   "riders": 790007,
+   "stops": [
+    "248"
+   ]
+  },
+  {
+   "id": "gun-hill-rd-5",
+   "name": "Gun Hill Rd",
+   "short": "Gun Hill Rd",
+   "file": "gun-hill-rd-5.json",
+   "anchor_stop": "503",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 786681,
+   "stops": [
+    "503"
+   ]
+  },
+  {
+   "id": "president-st-medgar-evers-college-25",
+   "name": "President St-Medgar Evers College",
+   "short": "President St-Medgar Evers College",
+   "file": "president-st-medgar-evers-college-25.json",
+   "anchor_stop": "241",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "riders": 781262,
+   "stops": [
+    "241"
+   ]
+  },
+  {
+   "id": "broadway-g",
+   "name": "Broadway",
+   "short": "Broadway",
+   "file": "broadway-g.json",
+   "anchor_stop": "G30",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 780649,
+   "stops": [
+    "G30"
+   ]
+  },
+  {
+   "id": "new-lots-av-l",
+   "name": "New Lots Av",
+   "short": "New Lots Av",
+   "file": "new-lots-av-l.json",
+   "anchor_stop": "L27",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 758826,
+   "stops": [
+    "L27"
+   ]
+  },
+  {
+   "id": "75-av-ef",
+   "name": "75 Av",
+   "short": "75 Av",
+   "file": "75-av-ef.json",
+   "anchor_stop": "F07",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 753577,
+   "stops": [
+    "F07"
+   ]
+  },
+  {
+   "id": "18-av-f",
+   "name": "18 Av",
+   "short": "18 Av",
+   "file": "18-av-f.json",
+   "anchor_stop": "F30",
+   "built": "Dec 28, 2026",
+   "template": "express, elevated",
+   "riders": 750367,
+   "stops": [
+    "F30"
+   ]
+  },
+  {
+   "id": "50-st-d",
+   "name": "50 St",
+   "short": "50 St",
+   "file": "50-st-d.json",
+   "anchor_stop": "B14",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 740397,
+   "stops": [
+    "B14"
+   ]
+  },
+  {
+   "id": "pennsylvania-av-3",
+   "name": "Pennsylvania Av",
+   "short": "Pennsylvania Av",
+   "file": "pennsylvania-av-3.json",
+   "anchor_stop": "255",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 720320,
+   "stops": [
+    "255"
+   ]
+  },
+  {
+   "id": "buhre-av-6",
+   "name": "Buhre Av",
+   "short": "Buhre Av",
+   "file": "buhre-av-6.json",
+   "anchor_stop": "602",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 712212,
+   "stops": [
+    "602"
+   ]
+  },
+  {
+   "id": "233-st-25",
+   "name": "233 St",
+   "short": "233 St",
+   "file": "233-st-25.json",
+   "anchor_stop": "205",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 701300,
+   "stops": [
+    "205"
+   ]
+  },
+  {
+   "id": "85-st-forest-pkwy-j",
+   "name": "85 St-Forest Pkwy",
+   "short": "85 St-Forest Pkwy",
+   "file": "85-st-forest-pkwy-j.json",
+   "anchor_stop": "J16",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 674472,
+   "stops": [
+    "J16"
+   ]
+  },
+  {
+   "id": "van-siclen-av-c",
+   "name": "Van Siclen Av",
+   "short": "Van Siclen Av",
+   "file": "van-siclen-av-c.json",
+   "anchor_stop": "A53",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 671927,
+   "stops": [
+    "A53"
+   ]
+  },
+  {
+   "id": "intervale-av-25",
+   "name": "Intervale Av",
+   "short": "Intervale Av",
+   "file": "intervale-av-25.json",
+   "anchor_stop": "218",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 668133,
+   "stops": [
+    "218"
+   ]
+  },
+  {
+   "id": "avenue-h-q",
+   "name": "Avenue H",
+   "short": "Avenue H",
+   "file": "avenue-h-q.json",
+   "anchor_stop": "D32",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 653233,
+   "stops": [
+    "D32"
+   ]
+  },
+  {
+   "id": "seneca-av-m",
+   "name": "Seneca Av",
+   "short": "Seneca Av",
+   "file": "seneca-av-m.json",
+   "anchor_stop": "M06",
+   "built": "Dec 28, 2026",
+   "template": "island, elevated",
+   "riders": 642489,
+   "stops": [
+    "M06"
+   ]
+  },
+  {
+   "id": "harlem-148-st-3",
+   "name": "Harlem-148 St",
+   "short": "Harlem-148 St",
+   "file": "harlem-148-st-3.json",
+   "anchor_stop": "301",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "riders": 633360,
+   "stops": [
+    "301"
+   ]
+  },
+  {
+   "id": "w-8-st-ny-aquarium-fq",
+   "name": "W 8 St-NY Aquarium",
+   "short": "W 8 St-NY Aquarium",
+   "file": "w-8-st-ny-aquarium-fq.json",
+   "anchor_stop": "D42",
+   "built": "Dec 28, 2026",
+   "template": "stacked-side, elevated",
+   "riders": 630407,
+   "stops": [
+    "D42"
+   ]
+  },
+  {
+   "id": "bay-50-st-d",
+   "name": "Bay 50 St",
+   "short": "Bay 50 St",
+   "file": "bay-50-st-d.json",
+   "anchor_stop": "B23",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 630339,
+   "stops": [
+    "B23"
+   ]
+  },
+  {
+   "id": "145-st-3",
+   "name": "145 St",
+   "short": "145 St",
+   "file": "145-st-3.json",
+   "anchor_stop": "302",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 622586,
+   "stops": [
+    "302"
+   ]
+  },
+  {
+   "id": "hewes-st-mj",
+   "name": "Hewes St",
+   "short": "Hewes St",
+   "file": "hewes-st-mj.json",
+   "anchor_stop": "M14",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 622271,
+   "stops": [
+    "M14"
+   ]
+  },
+  {
+   "id": "livonia-av-l",
+   "name": "Livonia Av",
+   "short": "Livonia Av",
+   "file": "livonia-av-l.json",
+   "anchor_stop": "L26",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 621105,
+   "stops": [
+    "L26"
+   ]
+  },
+  {
+   "id": "kings-hwy-f",
+   "name": "Kings Hwy",
+   "short": "Kings Hwy",
+   "file": "kings-hwy-f.json",
+   "anchor_stop": "F35",
+   "built": "Dec 28, 2026",
+   "template": "express, elevated",
+   "riders": 616897,
+   "stops": [
+    "F35"
+   ]
+  },
+  {
+   "id": "75-st-elderts-ln-jz",
+   "name": "75 St-Elderts Ln",
+   "short": "75 St-Elderts Ln",
+   "file": "75-st-elderts-ln-jz.json",
+   "anchor_stop": "J17",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 616060,
+   "stops": [
+    "J17"
+   ]
+  },
+  {
+   "id": "69-st-7",
+   "name": "69 St",
+   "short": "69 St",
+   "file": "69-st-7.json",
+   "anchor_stop": "711",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 614908,
+   "stops": [
+    "711"
+   ]
+  },
+  {
+   "id": "east-105-st-l",
+   "name": "East 105 St",
+   "short": "East 105 St",
+   "file": "east-105-st-l.json",
+   "anchor_stop": "L28",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "riders": 612692,
+   "stops": [
+    "L28"
+   ]
+  },
+  {
+   "id": "pelham-pkwy-5",
+   "name": "Pelham Pkwy",
+   "short": "Pelham Pkwy",
+   "file": "pelham-pkwy-5.json",
+   "anchor_stop": "504",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "riders": 611534,
+   "stops": [
+    "504"
+   ]
+  },
+  {
+   "id": "longwood-av-6",
+   "name": "Longwood Av",
+   "short": "Longwood Av",
+   "file": "longwood-av-6.json",
+   "anchor_stop": "614",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 611102,
+   "stops": [
+    "614"
+   ]
+  },
+  {
+   "id": "liberty-av-c",
+   "name": "Liberty Av",
+   "short": "Liberty Av",
+   "file": "liberty-av-c.json",
+   "anchor_stop": "A52",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 596912,
+   "stops": [
+    "A52"
+   ]
+  },
+  {
+   "id": "sutter-av-l",
+   "name": "Sutter Av",
+   "short": "Sutter Av",
+   "file": "sutter-av-l.json",
+   "anchor_stop": "L25",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 591335,
+   "stops": [
+    "L25"
+   ]
+  },
+  {
+   "id": "bushwick-av-aberdeen-st-l",
+   "name": "Bushwick Av-Aberdeen St",
+   "short": "Bushwick Av-Aberdeen St",
+   "file": "bushwick-av-aberdeen-st-l.json",
+   "anchor_stop": "L21",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 587512,
+   "stops": [
+    "L21"
+   ]
+  },
+  {
+   "id": "155-st-bd",
+   "name": "155 St",
+   "short": "155 St",
+   "file": "155-st-bd.json",
+   "anchor_stop": "D12",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 578849,
+   "stops": [
+    "D12"
+   ]
+  },
+  {
+   "id": "flushing-av-g",
+   "name": "Flushing Av",
+   "short": "Flushing Av",
+   "file": "flushing-av-g.json",
+   "anchor_stop": "G31",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 571692,
+   "stops": [
+    "G31"
+   ]
+  },
+  {
+   "id": "baychester-av-5",
+   "name": "Baychester Av",
+   "short": "Baychester Av",
+   "file": "baychester-av-5.json",
+   "anchor_stop": "502",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 568420,
+   "stops": [
+    "502"
+   ]
+  },
+  {
+   "id": "shepherd-av-c",
+   "name": "Shepherd Av",
+   "short": "Shepherd Av",
+   "file": "shepherd-av-c.json",
+   "anchor_stop": "A54",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 566539,
+   "stops": [
+    "A54"
+   ]
+  },
+  {
+   "id": "225-st-25",
+   "name": "225 St",
+   "short": "225 St",
+   "file": "225-st-25.json",
+   "anchor_stop": "206",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 566412,
+   "stops": [
+    "206"
+   ]
+  },
+  {
+   "id": "155-st-c",
+   "name": "155 St",
+   "short": "155 St",
+   "file": "155-st-c.json",
+   "anchor_stop": "A11",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 551397,
+   "stops": [
+    "A11"
+   ]
+  },
+  {
+   "id": "nereid-av-25",
+   "name": "Nereid Av",
+   "short": "Nereid Av",
+   "file": "nereid-av-25.json",
+   "anchor_stop": "204",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 547941,
+   "stops": [
+    "204"
+   ]
+  },
+  {
+   "id": "avenue-x-f",
+   "name": "Avenue X",
+   "short": "Avenue X",
+   "file": "avenue-x-f.json",
+   "anchor_stop": "F38",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 543097,
+   "stops": [
+    "F38"
+   ]
+  },
+  {
+   "id": "219-st-25",
+   "name": "219 St",
+   "short": "219 St",
+   "file": "219-st-25.json",
+   "anchor_stop": "207",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 540510,
+   "stops": [
+    "207"
+   ]
+  },
+  {
+   "id": "cypress-av-6",
+   "name": "Cypress Av",
+   "short": "Cypress Av",
+   "file": "cypress-av-6.json",
+   "anchor_stop": "617",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 540044,
+   "stops": [
+    "617"
+   ]
+  },
+  {
+   "id": "morris-park-5",
+   "name": "Morris Park",
+   "short": "Morris Park",
+   "file": "morris-park-5.json",
+   "anchor_stop": "505",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 539136,
+   "stops": [
+    "505"
+   ]
+  },
+  {
+   "id": "86-st-n",
+   "name": "86 St",
+   "short": "86 St",
+   "file": "86-st-n.json",
+   "anchor_stop": "N10",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 536435,
+   "stops": [
+    "N10"
+   ]
+  },
+  {
+   "id": "van-siclen-av-jz",
+   "name": "Van Siclen Av",
+   "short": "Van Siclen Av",
+   "file": "van-siclen-av-jz.json",
+   "anchor_stop": "J23",
+   "built": "Dec 28, 2026",
+   "template": "island, elevated",
+   "riders": 526115,
+   "stops": [
+    "J23"
+   ]
+  },
+  {
+   "id": "chauncey-st-jz",
+   "name": "Chauncey St",
+   "short": "Chauncey St",
+   "file": "chauncey-st-jz.json",
+   "anchor_stop": "J28",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 524550,
+   "stops": [
+    "J28"
+   ]
+  },
+  {
+   "id": "104-st-jz",
+   "name": "104 St",
+   "short": "104 St",
+   "file": "104-st-jz.json",
+   "anchor_stop": "J14",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 520768,
+   "stops": [
+    "J14"
+   ]
+  },
+  {
+   "id": "avenue-n-f",
+   "name": "Avenue N",
+   "short": "Avenue N",
+   "file": "avenue-n-f.json",
+   "anchor_stop": "F33",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 517120,
+   "stops": [
+    "F33"
+   ]
+  },
+  {
+   "id": "88-st-a",
+   "name": "88 St",
+   "short": "88 St",
+   "file": "88-st-a.json",
+   "anchor_stop": "A60",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 512111,
+   "stops": [
+    "A60"
+   ]
+  },
+  {
+   "id": "215-st-1",
+   "name": "215 St",
+   "short": "215 St",
+   "file": "215-st-1.json",
+   "anchor_stop": "107",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 499779,
+   "stops": [
+    "107"
+   ]
+  },
+  {
+   "id": "avenue-p-f",
+   "name": "Avenue P",
+   "short": "Avenue P",
+   "file": "avenue-p-f.json",
+   "anchor_stop": "F34",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 497220,
+   "stops": [
+    "F34"
+   ]
+  },
+  {
+   "id": "van-siclen-av-3",
+   "name": "Van Siclen Av",
+   "short": "Van Siclen Av",
+   "file": "van-siclen-av-3.json",
+   "anchor_stop": "256",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 488286,
+   "stops": [
+    "256"
+   ]
+  },
+  {
+   "id": "121-st-jz",
+   "name": "121 St",
+   "short": "121 St",
+   "file": "121-st-jz.json",
+   "anchor_stop": "J12",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 487544,
+   "stops": [
+    "J12"
+   ]
+  },
+  {
+   "id": "burke-av-25",
+   "name": "Burke Av",
+   "short": "Burke Av",
+   "file": "burke-av-25.json",
+   "anchor_stop": "209",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 483144,
+   "stops": [
+    "209"
+   ]
+  },
+  {
+   "id": "beach-67-st-a",
+   "name": "Beach 67 St",
+   "short": "Beach 67 St",
+   "file": "beach-67-st-a.json",
+   "anchor_stop": "H06",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 474354,
+   "stops": [
+    "H06"
+   ]
+  },
+  {
+   "id": "111-st-j",
+   "name": "111 St",
+   "short": "111 St",
+   "file": "111-st-j.json",
+   "anchor_stop": "J13",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 466213,
+   "stops": [
+    "J13"
+   ]
+  },
+  {
+   "id": "bronx-park-east-25",
+   "name": "Bronx Park East",
+   "short": "Bronx Park East",
+   "file": "bronx-park-east-25.json",
+   "anchor_stop": "212",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 454565,
+   "stops": [
+    "212"
+   ]
+  },
+  {
+   "id": "zerega-av-6",
+   "name": "Zerega Av",
+   "short": "Zerega Av",
+   "file": "zerega-av-6.json",
+   "anchor_stop": "606",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 447499,
+   "stops": [
+    "606"
+   ]
+  },
+  {
+   "id": "norwood-av-jz",
+   "name": "Norwood Av",
+   "short": "Norwood Av",
+   "file": "norwood-av-jz.json",
+   "anchor_stop": "J21",
+   "built": "Dec 28, 2026",
+   "template": "island, elevated",
+   "riders": 435271,
+   "stops": [
+    "J21"
+   ]
+  },
+  {
+   "id": "55-st-d",
+   "name": "55 St",
+   "short": "55 St",
+   "file": "55-st-d.json",
+   "anchor_stop": "B15",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 414476,
+   "stops": [
+    "B15"
+   ]
+  },
+  {
+   "id": "cleveland-st-j",
+   "name": "Cleveland St",
+   "short": "Cleveland St",
+   "file": "cleveland-st-j.json",
+   "anchor_stop": "J22",
+   "built": "Dec 28, 2026",
+   "template": "island, elevated",
+   "riders": 408727,
+   "stops": [
+    "J22"
+   ]
+  },
+  {
+   "id": "111-st-a",
+   "name": "111 St",
+   "short": "111 St",
+   "file": "111-st-a.json",
+   "anchor_stop": "A64",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 399392,
+   "stops": [
+    "A64"
+   ]
+  },
+  {
+   "id": "avenue-u-f",
+   "name": "Avenue U",
+   "short": "Avenue U",
+   "file": "avenue-u-f.json",
+   "anchor_stop": "F36",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 389889,
+   "stops": [
+    "F36"
+   ]
+  },
+  {
+   "id": "middletown-rd-6",
+   "name": "Middletown Rd",
+   "short": "Middletown Rd",
+   "file": "middletown-rd-6.json",
+   "anchor_stop": "603",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 381627,
+   "stops": [
+    "603"
+   ]
+  },
+  {
+   "id": "alabama-av-jz",
+   "name": "Alabama Av",
+   "short": "Alabama Av",
+   "file": "alabama-av-jz.json",
+   "anchor_stop": "J24",
+   "built": "Dec 28, 2026",
+   "template": "island, elevated",
+   "riders": 381501,
+   "stops": [
+    "J24"
+   ]
+  },
+  {
+   "id": "104-st-a",
+   "name": "104 St",
+   "short": "104 St",
+   "file": "104-st-a.json",
+   "anchor_stop": "A63",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 348198,
+   "stops": [
+    "A63"
+   ]
+  },
+  {
+   "id": "beach-60-st-a",
+   "name": "Beach 60 St",
+   "short": "Beach 60 St",
+   "file": "beach-60-st-a.json",
+   "anchor_stop": "H07",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 346648,
+   "stops": [
+    "H07"
+   ]
+  },
+  {
+   "id": "whitlock-av-6",
+   "name": "Whitlock Av",
+   "short": "Whitlock Av",
+   "file": "whitlock-av-6.json",
+   "anchor_stop": "612",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 339766,
+   "stops": [
+    "612"
+   ]
+  },
+  {
+   "id": "e-143-st-st-mary-s-st-6",
+   "name": "E 143 St-St Mary's St",
+   "short": "E 143 St-St Mary's St",
+   "file": "e-143-st-st-mary-s-st-6.json",
+   "anchor_stop": "616",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 339311,
+   "stops": [
+    "616"
+   ]
+  },
+  {
+   "id": "neptune-av-f",
+   "name": "Neptune Av",
+   "short": "Neptune Av",
+   "file": "neptune-av-f.json",
+   "anchor_stop": "F39",
+   "built": "Dec 28, 2026",
+   "template": "island, elevated",
+   "riders": 327701,
+   "stops": [
+    "F39"
+   ]
+  },
+  {
+   "id": "21-st-g",
+   "name": "21 St",
+   "short": "21 St",
+   "file": "21-st-g.json",
+   "anchor_stop": "G24",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "riders": 297628,
+   "stops": [
+    "G24"
+   ]
+  },
+  {
+   "id": "avenue-i-f",
+   "name": "Avenue I",
+   "short": "Avenue I",
+   "file": "avenue-i-f.json",
+   "anchor_stop": "F31",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 291856,
+   "stops": [
+    "F31"
+   ]
+  },
+  {
+   "id": "beach-25-st-a",
+   "name": "Beach 25 St",
+   "short": "Beach 25 St",
+   "file": "beach-25-st-a.json",
+   "anchor_stop": "H10",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 266886,
+   "stops": [
+    "H10"
+   ]
+  },
+  {
+   "id": "cypress-hills-j",
+   "name": "Cypress Hills",
+   "short": "Cypress Hills",
+   "file": "cypress-hills-j.json",
+   "anchor_stop": "J19",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 209400,
+   "stops": [
+    "J19"
+   ]
+  },
+  {
+   "id": "beach-90-st-as",
+   "name": "Beach 90 St",
+   "short": "Beach 90 St",
+   "file": "beach-90-st-as.json",
+   "anchor_stop": "H12",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 201002,
+   "stops": [
+    "H12"
+   ]
+  },
+  {
+   "id": "bay-pkwy-f",
+   "name": "Bay Pkwy",
+   "short": "Bay Pkwy",
+   "file": "bay-pkwy-f.json",
+   "anchor_stop": "F32",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 188414,
+   "stops": [
+    "F32"
+   ]
+  },
+  {
+   "id": "rockaway-park-beach-116-st-as",
+   "name": "Rockaway Park-Beach 116 St",
+   "short": "Rockaway Park-Beach 116 St",
+   "file": "rockaway-park-beach-116-st-as.json",
+   "anchor_stop": "H15",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "riders": 186949,
+   "stops": [
+    "H15"
+   ]
+  },
+  {
+   "id": "aqueduct-n-conduit-av-a",
+   "name": "Aqueduct-N Conduit Av",
+   "short": "Aqueduct-N Conduit Av",
+   "file": "aqueduct-n-conduit-av-a.json",
+   "anchor_stop": "H02",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 183711,
+   "stops": [
+    "H02"
+   ]
+  },
+  {
+   "id": "beach-36-st-a",
+   "name": "Beach 36 St",
+   "short": "Beach 36 St",
+   "file": "beach-36-st-a.json",
+   "anchor_stop": "H09",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 156565,
+   "stops": [
+    "H09"
+   ]
+  },
+  {
+   "id": "beach-44-st-a",
+   "name": "Beach 44 St",
+   "short": "Beach 44 St",
+   "file": "beach-44-st-a.json",
+   "anchor_stop": "H08",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 121638,
+   "stops": [
+    "H08"
+   ]
+  },
+  {
+   "id": "beach-98-st-as",
+   "name": "Beach 98 St",
+   "short": "Beach 98 St",
+   "file": "beach-98-st-as.json",
+   "anchor_stop": "H13",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 86079,
+   "stops": [
+    "H13"
+   ]
+  },
+  {
+   "id": "beach-105-st-as",
+   "name": "Beach 105 St",
+   "short": "Beach 105 St",
+   "file": "beach-105-st-as.json",
+   "anchor_stop": "H14",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 64543,
+   "stops": [
+    "H14"
+   ]
+  },
+  {
+   "id": "broad-channel-as",
+   "name": "Broad Channel",
+   "short": "Broad Channel",
+   "file": "broad-channel-as.json",
+   "anchor_stop": "H04",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 60775,
+   "stops": [
+    "H04"
+   ]
+  },
+  {
+   "id": "tompkinsville-sir",
+   "name": "Tompkinsville",
+   "short": "Tompkinsville",
+   "file": "tompkinsville-sir.json",
+   "anchor_stop": "S30",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "riders": 0,
+   "stops": [
+    "S30"
+   ]
+  },
+  {
+   "id": "stapleton-sir",
+   "name": "Stapleton",
+   "short": "Stapleton",
+   "file": "stapleton-sir.json",
+   "anchor_stop": "S29",
+   "built": "Dec 28, 2026",
+   "template": "island, elevated",
+   "riders": 0,
+   "stops": [
+    "S29"
+   ]
+  },
+  {
+   "id": "clifton-sir",
+   "name": "Clifton",
+   "short": "Clifton",
+   "file": "clifton-sir.json",
+   "anchor_stop": "S28",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 0,
+   "stops": [
+    "S28"
+   ]
+  },
+  {
+   "id": "grasmere-sir",
+   "name": "Grasmere",
+   "short": "Grasmere",
+   "file": "grasmere-sir.json",
+   "anchor_stop": "S27",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "riders": 0,
+   "stops": [
+    "S27"
+   ]
+  },
+  {
+   "id": "old-town-sir",
+   "name": "Old Town",
+   "short": "Old Town",
+   "file": "old-town-sir.json",
+   "anchor_stop": "S26",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 0,
+   "stops": [
+    "S26"
+   ]
+  },
+  {
+   "id": "dongan-hills-sir",
+   "name": "Dongan Hills",
+   "short": "Dongan Hills",
+   "file": "dongan-hills-sir.json",
+   "anchor_stop": "S25",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 0,
+   "stops": [
+    "S25"
+   ]
+  },
+  {
+   "id": "jefferson-av-sir",
+   "name": "Jefferson Av",
+   "short": "Jefferson Av",
+   "file": "jefferson-av-sir.json",
+   "anchor_stop": "S24",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 0,
+   "stops": [
+    "S24"
+   ]
+  },
+  {
+   "id": "grant-city-sir",
+   "name": "Grant City",
+   "short": "Grant City",
+   "file": "grant-city-sir.json",
+   "anchor_stop": "S23",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 0,
+   "stops": [
+    "S23"
+   ]
+  },
+  {
+   "id": "new-dorp-sir",
+   "name": "New Dorp",
+   "short": "New Dorp",
+   "file": "new-dorp-sir.json",
+   "anchor_stop": "S22",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 0,
+   "stops": [
+    "S22"
+   ]
+  },
+  {
+   "id": "oakwood-heights-sir",
+   "name": "Oakwood Heights",
+   "short": "Oakwood Heights",
+   "file": "oakwood-heights-sir.json",
+   "anchor_stop": "S21",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 0,
+   "stops": [
+    "S21"
+   ]
+  },
+  {
+   "id": "bay-terrace-sir",
+   "name": "Bay Terrace",
+   "short": "Bay Terrace",
+   "file": "bay-terrace-sir.json",
+   "anchor_stop": "S20",
+   "built": "Dec 28, 2026",
+   "template": "island, elevated",
+   "riders": 0,
+   "stops": [
+    "S20"
+   ]
+  },
+  {
+   "id": "great-kills-sir",
+   "name": "Great Kills",
+   "short": "Great Kills",
+   "file": "great-kills-sir.json",
+   "anchor_stop": "S19",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 0,
+   "stops": [
+    "S19"
+   ]
+  },
+  {
+   "id": "eltingville-sir",
+   "name": "Eltingville",
+   "short": "Eltingville",
+   "file": "eltingville-sir.json",
+   "anchor_stop": "S18",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 0,
+   "stops": [
+    "S18"
+   ]
+  },
+  {
+   "id": "annadale-sir",
+   "name": "Annadale",
+   "short": "Annadale",
+   "file": "annadale-sir.json",
+   "anchor_stop": "S17",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 0,
+   "stops": [
+    "S17"
+   ]
+  },
+  {
+   "id": "huguenot-sir",
+   "name": "Huguenot",
+   "short": "Huguenot",
+   "file": "huguenot-sir.json",
+   "anchor_stop": "S16",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 0,
+   "stops": [
+    "S16"
+   ]
+  },
+  {
+   "id": "prince-s-bay-sir",
+   "name": "Prince's Bay",
+   "short": "Prince's Bay",
+   "file": "prince-s-bay-sir.json",
+   "anchor_stop": "S15",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 0,
+   "stops": [
+    "S15"
+   ]
+  },
+  {
+   "id": "pleasant-plains-sir",
+   "name": "Pleasant Plains",
+   "short": "Pleasant Plains",
+   "file": "pleasant-plains-sir.json",
+   "anchor_stop": "S14",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 0,
+   "stops": [
+    "S14"
+   ]
+  },
+  {
+   "id": "richmond-valley-sir",
+   "name": "Richmond Valley",
+   "short": "Richmond Valley",
+   "file": "richmond-valley-sir.json",
+   "anchor_stop": "S13",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 0,
+   "stops": [
+    "S13"
+   ]
+  },
+  {
+   "id": "tottenville-sir",
+   "name": "Tottenville",
+   "short": "Tottenville",
+   "file": "tottenville-sir.json",
+   "anchor_stop": "S09",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "riders": 0,
+   "stops": [
+    "S09"
+   ]
+  },
+  {
+   "id": "59-st-nr",
+   "name": "59 St",
+   "short": "59 St",
+   "file": "59-st-nr.json",
+   "anchor_stop": "R41",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "riders": 3010405,
+   "stops": [
+    "R41"
+   ]
+  },
+  {
+   "id": "rockaway-blvd-a",
+   "name": "Rockaway Blvd",
+   "short": "Rockaway Blvd",
+   "file": "rockaway-blvd-a.json",
+   "anchor_stop": "A61",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 1375396,
+   "stops": [
+    "A61"
+   ]
+  },
+  {
+   "id": "138-st-grand-concourse-45",
+   "name": "138 St-Grand Concourse",
+   "short": "138 St-Grand Concourse",
+   "file": "138-st-grand-concourse-45.json",
+   "anchor_stop": "416",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 873969,
+   "stops": [
+    "416"
+   ]
+  },
+  {
+   "id": "freeman-st-25",
+   "name": "Freeman St",
+   "short": "Freeman St",
+   "file": "freeman-st-25.json",
+   "anchor_stop": "216",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 863005,
+   "stops": [
+    "216"
+   ]
+  },
+  {
+   "id": "junius-st-3",
+   "name": "Junius St",
+   "short": "Junius St",
+   "file": "junius-st-3.json",
+   "anchor_stop": "254",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 521738,
+   "stops": [
+    "254"
+   ]
+  },
+  {
+   "id": "whitehall-st-south-ferry-rw",
+   "name": "Whitehall St-South Ferry",
+   "short": "Whitehall St-South Ferry R W",
+   "file": "whitehall-st-south-ferry-rw.json",
+   "anchor_stop": "R27",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "hub": {
+    "id": "whitehall-st-south-ferry",
+    "name": "Whitehall St-South Ferry"
+   },
+   "riders": 6533663,
+   "stops": [
+    "R27"
+   ]
+  },
+  {
+   "id": "whitehall-st-south-ferry-1",
+   "name": "South Ferry",
+   "short": "South Ferry 1",
+   "file": "whitehall-st-south-ferry-1.json",
+   "anchor_stop": "142",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "hub": {
+    "id": "whitehall-st-south-ferry",
+    "name": "Whitehall St-South Ferry"
+   },
+   "riders": 6533663,
+   "stops": [
+    "142"
+   ]
+  },
+  {
+   "id": "court-sq-23-st-7",
+   "name": "Court Sq",
+   "short": "Court Sq 7",
+   "file": "court-sq-23-st-7.json",
+   "anchor_stop": "719",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "hub": {
+    "id": "court-sq-23-st",
+    "name": "Court Sq-23 St"
+   },
+   "riders": 6454078,
+   "stops": [
+    "719"
+   ]
+  },
+  {
+   "id": "court-sq-23-st-g",
+   "name": "Court Sq",
+   "short": "Court Sq G",
+   "file": "court-sq-23-st-g.json",
+   "anchor_stop": "G22",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "hub": {
+    "id": "court-sq-23-st",
+    "name": "Court Sq-23 St"
+   },
+   "riders": 6454078,
+   "stops": [
+    "G22"
+   ]
+  },
+  {
+   "id": "court-sq-23-st-ef",
+   "name": "Court Sq-23 St",
+   "short": "Court Sq-23 St E F",
+   "file": "court-sq-23-st-ef.json",
+   "anchor_stop": "F09",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "hub": {
+    "id": "court-sq-23-st",
+    "name": "Court Sq-23 St"
+   },
+   "riders": 6454078,
+   "stops": [
+    "F09"
+   ]
+  },
+  {
+   "id": "161-st-yankee-stadium-4",
+   "name": "161 St-Yankee Stadium",
+   "short": "161 St-Yankee Stadium 4",
+   "file": "161-st-yankee-stadium-4.json",
+   "anchor_stop": "414",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "hub": {
+    "id": "161-st-yankee-stadium",
+    "name": "161 St-Yankee Stadium"
+   },
+   "riders": 5567653,
+   "stops": [
+    "414"
+   ]
+  },
+  {
+   "id": "161-st-yankee-stadium-bd",
+   "name": "161 St-Yankee Stadium",
+   "short": "161 St-Yankee Stadium B D",
+   "file": "161-st-yankee-stadium-bd.json",
+   "anchor_stop": "D11",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "hub": {
+    "id": "161-st-yankee-stadium",
+    "name": "161 St-Yankee Stadium"
+   },
+   "riders": 5567653,
+   "stops": [
+    "D11"
+   ]
+  },
+  {
+   "id": "myrtle-wyckoff-avs-m",
+   "name": "Myrtle-Wyckoff Avs",
+   "short": "Myrtle-Wyckoff Avs M",
+   "file": "myrtle-wyckoff-avs-m.json",
+   "anchor_stop": "M08",
+   "built": "Dec 28, 2026",
+   "template": "island, elevated",
+   "hub": {
+    "id": "myrtle-wyckoff-avs",
+    "name": "Myrtle-Wyckoff Avs"
+   },
+   "riders": 5121893,
+   "stops": [
+    "M08"
+   ]
+  },
+  {
+   "id": "myrtle-wyckoff-avs-l",
+   "name": "Myrtle-Wyckoff Avs",
+   "short": "Myrtle-Wyckoff Avs L",
+   "file": "myrtle-wyckoff-avs-l.json",
+   "anchor_stop": "L17",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "hub": {
+    "id": "myrtle-wyckoff-avs",
+    "name": "Myrtle-Wyckoff Avs"
+   },
+   "riders": 5121893,
+   "stops": [
+    "L17"
+   ]
+  },
+  {
+   "id": "168-st-washington-hts-ac",
+   "name": "168 St",
+   "short": "168 St A C",
+   "file": "168-st-washington-hts-ac.json",
+   "anchor_stop": "A09",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "hub": {
+    "id": "168-st-washington-hts",
+    "name": "168 St-Washington Hts"
+   },
+   "riders": 4886245,
+   "stops": [
+    "A09"
+   ]
+  },
+  {
+   "id": "168-st-washington-hts-1",
+   "name": "168 St-Washington Hts",
+   "short": "168 St-Washington Hts 1",
+   "file": "168-st-washington-hts-1.json",
+   "anchor_stop": "112",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "hub": {
+    "id": "168-st-washington-hts",
+    "name": "168 St-Washington Hts"
+   },
+   "riders": 4886245,
+   "stops": [
+    "112"
+   ]
+  },
+  {
+   "id": "metropolitan-av-lorimer-st-l",
+   "name": "Lorimer St",
+   "short": "Lorimer St L",
+   "file": "metropolitan-av-lorimer-st-l.json",
+   "anchor_stop": "L10",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "hub": {
+    "id": "metropolitan-av-lorimer-st",
+    "name": "Metropolitan Av/Lorimer St"
+   },
+   "riders": 4443504,
+   "stops": [
+    "L10"
+   ]
+  },
+  {
+   "id": "metropolitan-av-lorimer-st-g",
+   "name": "Metropolitan Av",
+   "short": "Metropolitan Av G",
+   "file": "metropolitan-av-lorimer-st-g.json",
+   "anchor_stop": "G29",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "hub": {
+    "id": "metropolitan-av-lorimer-st",
+    "name": "Metropolitan Av/Lorimer St"
+   },
+   "riders": 4443504,
+   "stops": [
+    "G29"
+   ]
+  },
+  {
+   "id": "franklin-av-medgar-evers-college-botanic-garden-s",
+   "name": "Botanic Garden",
+   "short": "Botanic Garden S",
+   "file": "franklin-av-medgar-evers-college-botanic-garden-s.json",
+   "anchor_stop": "S04",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "hub": {
+    "id": "franklin-av-medgar-evers-college-botanic-garden",
+    "name": "Franklin Av-Medgar Evers College/Botanic Garden"
+   },
+   "riders": 3499508,
+   "stops": [
+    "S04"
+   ]
+  },
+  {
+   "id": "franklin-av-medgar-evers-college-botanic-garden-2345",
+   "name": "Franklin Av-Medgar Evers College",
+   "short": "Franklin Av-Medgar Evers College 2 3 4 5",
+   "file": "franklin-av-medgar-evers-college-botanic-garden-2345.json",
+   "anchor_stop": "239",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "hub": {
+    "id": "franklin-av-medgar-evers-college-botanic-garden",
+    "name": "Franklin Av-Medgar Evers College/Botanic Garden"
+   },
+   "riders": 3499508,
+   "stops": [
+    "239"
+   ]
+  },
+  {
+   "id": "4-av-9-st-r",
+   "name": "4 Av-9 St",
+   "short": "4 Av-9 St R",
+   "file": "4-av-9-st-r.json",
+   "anchor_stop": "R33",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "hub": {
+    "id": "4-av-9-st",
+    "name": "4 Av-9 St"
+   },
+   "riders": 3044502,
+   "stops": [
+    "R33"
+   ]
+  },
+  {
+   "id": "4-av-9-st-fg",
+   "name": "4 Av-9 St",
+   "short": "4 Av-9 St F G",
+   "file": "4-av-9-st-fg.json",
+   "anchor_stop": "F23",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "hub": {
+    "id": "4-av-9-st",
+    "name": "4 Av-9 St"
+   },
+   "riders": 3044502,
+   "stops": [
+    "F23"
+   ]
+  },
+  {
+   "id": "149-st-hostos-4",
+   "name": "149 St-Hostos",
+   "short": "149 St-Hostos 4",
+   "file": "149-st-hostos-4.json",
+   "anchor_stop": "415",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "hub": {
+    "id": "149-st-hostos",
+    "name": "149 St-Hostos"
+   },
+   "riders": 2388828,
+   "stops": [
+    "415"
+   ]
+  },
+  {
+   "id": "149-st-hostos-25",
+   "name": "149 St-Hostos",
+   "short": "149 St-Hostos 2 5",
+   "file": "149-st-hostos-25.json",
+   "anchor_stop": "222",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "hub": {
+    "id": "149-st-hostos",
+    "name": "149 St-Hostos"
+   },
+   "riders": 2388828,
+   "stops": [
+    "222"
+   ]
+  },
+  {
+   "id": "23-st-fm",
+   "name": "23 St",
+   "short": "23 St",
+   "file": "23-st-fm.json",
+   "anchor_stop": "D18",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 6380971,
+   "stops": [
+    "D18"
+   ]
+  },
+  {
+   "id": "borough-hall-court-st-r",
+   "name": "Court St",
+   "short": "Court St R",
+   "file": "borough-hall-court-st-r.json",
+   "anchor_stop": "R28",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "hub": {
+    "id": "borough-hall-court-st",
+    "name": "Borough Hall/Court St"
+   },
+   "riders": 6213132,
+   "stops": [
+    "R28"
+   ]
+  },
+  {
+   "id": "borough-hall-court-st-45",
+   "name": "Borough Hall",
+   "short": "Borough Hall 4 5",
+   "file": "borough-hall-court-st-45.json",
+   "anchor_stop": "423",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "hub": {
+    "id": "borough-hall-court-st",
+    "name": "Borough Hall/Court St"
+   },
+   "riders": 6213132,
+   "stops": [
+    "423"
+   ]
+  },
+  {
+   "id": "borough-hall-court-st-23",
+   "name": "Borough Hall",
+   "short": "Borough Hall 2 3",
+   "file": "borough-hall-court-st-23.json",
+   "anchor_stop": "232",
+   "built": "Dec 28, 2026",
+   "template": "stacked",
+   "hub": {
+    "id": "borough-hall-court-st",
+    "name": "Borough Hall/Court St"
+   },
+   "riders": 6213132,
+   "stops": [
+    "232"
+   ]
+  },
+  {
+   "id": "brooklyn-bridge-city-hall-chambers-st-456",
+   "name": "Brooklyn Bridge-City Hall",
+   "short": "Brooklyn Bridge-City Hall 4 5 6",
+   "file": "brooklyn-bridge-city-hall-chambers-st-456.json",
+   "anchor_stop": "640",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "hub": {
+    "id": "brooklyn-bridge-city-hall-chambers-st",
+    "name": "Brooklyn Bridge-City Hall/Chambers St"
+   },
+   "riders": 5877979,
+   "stops": [
+    "640"
+   ]
+  },
+  {
+   "id": "brooklyn-bridge-city-hall-chambers-st-jz",
+   "name": "Chambers St",
+   "short": "Chambers St J Z",
+   "file": "brooklyn-bridge-city-hall-chambers-st-jz.json",
+   "anchor_stop": "M21",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "hub": {
+    "id": "brooklyn-bridge-city-hall-chambers-st",
+    "name": "Brooklyn Bridge-City Hall/Chambers St"
+   },
+   "riders": 5877979,
+   "stops": [
+    "M21"
+   ]
+  },
+  {
+   "id": "coney-island-stillwell-av-dfnq",
+   "name": "Coney Island-Stillwell Av",
+   "short": "Coney Island-Stillwell Av",
+   "file": "coney-island-stillwell-av-dfnq.json",
+   "anchor_stop": "D43",
+   "built": "Dec 28, 2026",
+   "template": "islands, elevated",
+   "riders": 3355520,
+   "stops": [
+    "D43"
+   ]
+  },
+  {
+   "id": "bergen-st-fg",
+   "name": "Bergen St",
+   "short": "Bergen St",
+   "file": "bergen-st-fg.json",
+   "anchor_stop": "F20",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 2883475,
+   "stops": [
+    "F20"
+   ]
+  },
+  {
+   "id": "broadway-junction-jz",
+   "name": "Broadway Junction",
+   "short": "Broadway Junction J Z",
+   "file": "broadway-junction-jz.json",
+   "anchor_stop": "J27",
+   "built": "Dec 28, 2026",
+   "template": "express, elevated",
+   "hub": {
+    "id": "broadway-junction",
+    "name": "Broadway Junction"
+   },
+   "riders": 2027197,
+   "stops": [
+    "J27"
+   ]
+  },
+  {
+   "id": "broadway-junction-l",
+   "name": "Broadway Junction",
+   "short": "Broadway Junction L",
+   "file": "broadway-junction-l.json",
+   "anchor_stop": "L22",
+   "built": "Dec 28, 2026",
+   "template": "island-side, elevated",
+   "hub": {
+    "id": "broadway-junction",
+    "name": "Broadway Junction"
+   },
+   "riders": 2027197,
+   "stops": [
+    "L22"
+   ]
+  },
+  {
+   "id": "broadway-junction-ac",
+   "name": "Broadway Junction",
+   "short": "Broadway Junction A C",
+   "file": "broadway-junction-ac.json",
+   "anchor_stop": "A51",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "hub": {
+    "id": "broadway-junction",
+    "name": "Broadway Junction"
+   },
+   "riders": 2027197,
+   "stops": [
+    "A51"
+   ]
+  },
+  {
+   "id": "franklin-av-s",
+   "name": "Franklin Av",
+   "short": "Franklin Av S",
+   "file": "franklin-av-s.json",
+   "anchor_stop": "S01",
+   "built": "Dec 28, 2026",
+   "template": "one-side, elevated",
+   "hub": {
+    "id": "franklin-av",
+    "name": "Franklin Av"
+   },
+   "riders": 1320019,
+   "stops": [
+    "S01"
+   ]
+  },
+  {
+   "id": "franklin-av-c",
+   "name": "Franklin Av",
+   "short": "Franklin Av C",
+   "file": "franklin-av-c.json",
+   "anchor_stop": "A45",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "hub": {
+    "id": "franklin-av",
+    "name": "Franklin Av"
+   },
+   "riders": 1320019,
+   "stops": [
+    "A45"
+   ]
+  },
+  {
+   "id": "city-hall-rw",
+   "name": "City Hall",
+   "short": "City Hall",
+   "file": "city-hall-rw.json",
+   "anchor_stop": "R24",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "riders": 1195127,
+   "stops": [
+    "R24"
+   ]
+  },
+  {
+   "id": "pelham-bay-park-6",
+   "name": "Pelham Bay Park",
+   "short": "Pelham Bay Park",
+   "file": "pelham-bay-park-6.json",
+   "anchor_stop": "601",
+   "built": "Dec 28, 2026",
+   "template": "island, elevated",
+   "riders": 1131292,
+   "stops": [
+    "601"
+   ]
+  },
+  {
+   "id": "eastern-pkwy-brooklyn-museum-23",
+   "name": "Eastern Pkwy-Brooklyn Museum",
+   "short": "Eastern Pkwy-Brooklyn Museum",
+   "file": "eastern-pkwy-brooklyn-museum-23.json",
+   "anchor_stop": "238",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1130630,
+   "stops": [
+    "238"
+   ]
+  },
+  {
+   "id": "62-st-new-utrecht-av-n",
+   "name": "New Utrecht Av",
+   "short": "New Utrecht Av N",
+   "file": "62-st-new-utrecht-av-n.json",
+   "anchor_stop": "N04",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "hub": {
+    "id": "62-st-new-utrecht-av",
+    "name": "62 St/New Utrecht Av"
+   },
+   "riders": 1126225,
+   "stops": [
+    "N04"
+   ]
+  },
+  {
+   "id": "62-st-new-utrecht-av-d",
+   "name": "62 St",
+   "short": "62 St D",
+   "file": "62-st-new-utrecht-av-d.json",
+   "anchor_stop": "B16",
+   "built": "Dec 28, 2026",
+   "template": "express, elevated",
+   "hub": {
+    "id": "62-st-new-utrecht-av",
+    "name": "62 St/New Utrecht Av"
+   },
+   "riders": 1126225,
+   "stops": [
+    "B16"
+   ]
+  },
+  {
+   "id": "woodlawn-4",
+   "name": "Woodlawn",
+   "short": "Woodlawn",
+   "file": "woodlawn-4.json",
+   "anchor_stop": "401",
+   "built": "Dec 28, 2026",
+   "template": "island, elevated",
+   "riders": 1062002,
+   "stops": [
+    "401"
+   ]
+  },
+  {
+   "id": "smith-9-sts-fg",
+   "name": "Smith-9 Sts",
+   "short": "Smith-9 Sts",
+   "file": "smith-9-sts-fg.json",
+   "anchor_stop": "F22",
+   "built": "Dec 28, 2026",
+   "template": "side, elevated",
+   "riders": 1060846,
+   "stops": [
+    "F22"
+   ]
+  },
+  {
+   "id": "van-cortlandt-park-242-st-1",
+   "name": "Van Cortlandt Park-242 St",
+   "short": "Van Cortlandt Park-242 St",
+   "file": "van-cortlandt-park-242-st-1.json",
+   "anchor_stop": "101",
+   "built": "Dec 28, 2026",
+   "template": "island, elevated",
+   "riders": 971174,
+   "stops": [
+    "101"
+   ]
+  },
+  {
+   "id": "howard-beach-jfk-airport-a",
+   "name": "Howard Beach-JFK Airport",
+   "short": "Howard Beach-JFK Airport",
+   "file": "howard-beach-jfk-airport-a.json",
+   "anchor_stop": "H03",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 955312,
+   "stops": [
+    "H03"
+   ]
+  },
+  {
+   "id": "163-st-amsterdam-av-c",
+   "name": "163 St-Amsterdam Av",
+   "short": "163 St-Amsterdam Av",
+   "file": "163-st-amsterdam-av-c.json",
+   "anchor_stop": "A10",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 890931,
+   "stops": [
+    "A10"
+   ]
+  },
+  {
+   "id": "wakefield-241-st-2",
+   "name": "Wakefield-241 St",
+   "short": "Wakefield-241 St",
+   "file": "wakefield-241-st-2.json",
+   "anchor_stop": "201",
+   "built": "Dec 28, 2026",
+   "template": "island, elevated",
+   "riders": 880309,
+   "stops": [
+    "201"
+   ]
+  },
+  {
+   "id": "ocean-pkwy-q",
+   "name": "Ocean Pkwy",
+   "short": "Ocean Pkwy",
+   "file": "ocean-pkwy-q.json",
+   "anchor_stop": "D41",
+   "built": "Dec 28, 2026",
+   "template": "express, elevated",
+   "riders": 608019,
+   "stops": [
+    "D41"
+   ]
+  },
+  {
+   "id": "atlantic-av-l",
+   "name": "Atlantic Av",
+   "short": "Atlantic Av",
+   "file": "atlantic-av-l.json",
+   "anchor_stop": "L24",
+   "built": "Dec 28, 2026",
+   "template": "island, elevated",
+   "riders": 556450,
+   "stops": [
+    "L24"
+   ]
+  },
+  {
+   "id": "park-pl-s",
+   "name": "Park Pl",
+   "short": "Park Pl",
+   "file": "park-pl-s.json",
+   "anchor_stop": "S03",
+   "built": "Dec 28, 2026",
+   "template": "one-side",
+   "riders": 398060,
+   "stops": [
+    "S03"
+   ]
+  },
+  {
+   "id": "aqueduct-racetrack-a",
+   "name": "Aqueduct Racetrack",
+   "short": "Aqueduct Racetrack",
+   "file": "aqueduct-racetrack-a.json",
+   "anchor_stop": "H01",
+   "built": "Dec 28, 2026",
+   "template": "one-side",
+   "riders": 167490,
+   "stops": [
+    "H01"
+   ]
+  },
+  {
+   "id": "50-st-ce",
+   "name": "50 St",
+   "short": "50 St",
+   "file": "50-st-ce.json",
+   "anchor_stop": "A25",
+   "built": "Dec 28, 2026",
+   "template": "stacked-side",
+   "riders": 5730921,
+   "stops": [
+    "A25"
+   ]
+  },
+  {
+   "id": "145-st-ac",
+   "name": "145 St",
+   "short": "145 St A C",
+   "file": "145-st-ac.json",
+   "anchor_stop": "A12",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "hub": {
+    "id": "145-st",
+    "name": "145 St"
+   },
+   "riders": 4872694,
+   "stops": [
+    "A12"
+   ]
+  },
+  {
+   "id": "145-st-bd",
+   "name": "145 St",
+   "short": "145 St B D",
+   "file": "145-st-bd.json",
+   "anchor_stop": "D13",
+   "built": "Dec 28, 2026",
+   "template": "express",
+   "hub": {
+    "id": "145-st",
+    "name": "145 St"
+   },
+   "riders": 4872694,
+   "stops": [
+    "D13"
+   ]
+  },
+  {
+   "id": "queensboro-plaza",
+   "name": "Queensboro Plaza",
+   "short": "Queensboro Plaza",
+   "file": "queensboro-plaza.json",
+   "anchor_stop": "R09",
+   "built": "Dec 28, 2026",
+   "template": "stacked, elevated",
+   "riders": 3422964,
+   "stops": [
+    "R09",
+    "718"
+   ]
+  },
+  {
+   "id": "northern-blvd-mr",
+   "name": "Northern Blvd",
+   "short": "Northern Blvd",
+   "file": "northern-blvd-mr.json",
+   "anchor_stop": "G16",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 1437955,
+   "stops": [
+    "G16"
+   ]
+  },
+  {
+   "id": "arthur-kill-sir",
+   "name": "Arthur Kill",
+   "short": "Arthur Kill",
+   "file": "arthur-kill-sir.json",
+   "anchor_stop": "S11",
+   "built": "Dec 28, 2026",
+   "template": "side",
+   "riders": 0,
+   "stops": [
+    "S11"
+   ]
+  },
+  {
+   "id": "34-st-hudson-yards-7",
+   "name": "34 St-Hudson Yards",
+   "short": "34 St-Hudson Yards",
+   "file": "34-st-hudson-yards-7.json",
+   "anchor_stop": "726",
+   "built": "Dec 28, 2026",
+   "template": "island",
+   "riders": 6836310,
+   "stops": [
+    "726"
+   ]
+  },
+  {
+   "id": "st-george-sir",
+   "name": "St George",
+   "short": "St George",
+   "file": "st-george-sir.json",
+   "anchor_stop": "S31",
+   "built": "Dec 28, 2026",
+   "template": "islands",
+   "riders": 0,
+   "stops": [
+    "S31"
    ]
   }
  ]

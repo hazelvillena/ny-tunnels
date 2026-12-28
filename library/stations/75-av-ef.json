@@ -1,0 +1,18 @@
+{
+ "complex": "260",
+ "name": "75 Av",
+ "src_default": "wp-75-av-ef",
+ "stations": {
+  "260": {
+   "routes": [
+    "E",
+    "F"
+   ],
+   "platform": "2 side",
+   "tracks": 4,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 4"
+   ]
+  }
+ }
+}

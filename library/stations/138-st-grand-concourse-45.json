@@ -1,0 +1,18 @@
+{
+ "complex": "391",
+ "name": "138 St-Grand Concourse",
+ "src_default": "wp-138-st-grand-concourse-45",
+ "stations": {
+  "391": {
+   "routes": [
+    "4",
+    "5"
+   ],
+   "platform": "2 side",
+   "tracks": 3,
+   "facts": [
+    "Infobox: 2 side platforms; tracks 3"
+   ]
+  }
+ }
+}

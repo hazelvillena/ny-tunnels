@@ -1,0 +1,418 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 602 (island); edit by hand only to art-direct",
+ "template": "island",
+ "id": "14-st-union-sq-l",
+ "name": "14 St-Union Sq",
+ "blurb": "L · Canarsie line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "L03",
+ "bearing_deg": 299.1,
+ "hub": {
+  "id": "14-st-union-sq",
+  "name": "14 St-Union Sq"
+ },
+ "frame_note": "v runs along the track (bearing 299.1). Origin: GTFS stop L03. Feet.",
+ "streets": [],
+ "lines": {
+  "l": {
+   "name": "L",
+   "routes": [
+    "L"
+   ],
+   "stop": "L03",
+   "street": "14 St-Union Sq",
+   "station": "14 St-Union Sq",
+   "layout": "2 tracks, island platform",
+   "color": "#7C858C",
+   "mrn": "117",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "l-box",
+   "line": "l",
+   "rect": [
+    -26.5,
+    -256.0,
+    25.5,
+    280.5
+   ],
+   "floor": -55.51,
+   "ceil": -37.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -226.5,
+    -456.0,
+    225.5,
+    480.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "l-p0",
+   "name": "L platform",
+   "line": "l",
+   "kind": "platform",
+   "rect": [
+    -13.5,
+    -256.0,
+    12.5,
+    280.5
+   ],
+   "z": -50.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "l-mzs",
+   "name": "South mezzanine",
+   "line": "l",
+   "kind": "mezzanine",
+   "rect": [
+    -26.5,
+    -185.5,
+    25.5,
+    -149.5
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -167.5,
+     "from": -25.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "l-mzs-st0",
+   "name": "Escalators down to L platform",
+   "line": "l",
+   "kind": "escalator",
+   "rect": [
+    -3.5,
+    -149.5,
+    2.5,
+    -87.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -18.0,
+    "z1": -50.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "l",
+   "kind": "stair",
+   "rect": [
+    -65.5,
+    -185.5,
+    -26.5,
+    -179.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "l",
+   "kind": "stair",
+   "rect": [
+    -65.5,
+    -173.5,
+    -26.5,
+    -167.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "l-mzn",
+   "name": "North mezzanine",
+   "line": "l",
+   "kind": "mezzanine",
+   "rect": [
+    -26.5,
+    90.0,
+    25.5,
+    126.0
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 108.0,
+     "from": -25.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "l-mzn-st0",
+   "name": "Escalators down to L platform",
+   "line": "l",
+   "kind": "escalator",
+   "rect": [
+    -3.5,
+    28.0,
+    2.5,
+    90.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -50.0,
+    "z1": -18.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "l",
+   "kind": "stair",
+   "rect": [
+    -65.5,
+    108.0,
+    -26.5,
+    114.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "l",
+   "kind": "stair",
+   "rect": [
+    -65.5,
+    120.0,
+    -26.5,
+    126.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "l-to-456",
+   "name": "Transfer to the 4 5 6",
+   "line": "l",
+   "kind": "passage",
+   "rect": [
+    -34.5,
+    -163.5,
+    -26.5,
+    -153.5
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "transfer": "14-st-union-sq-456"
+  },
+  {
+   "id": "l-to-nqrw",
+   "name": "Transfer to the N Q R W",
+   "line": "l",
+   "kind": "passage",
+   "rect": [
+    25.5,
+    -163.5,
+    33.5,
+    -153.5
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "transfer": "14-st-union-sq-nqrw"
+  }
+ ],
+ "tracks": [
+  {
+   "id": "l-t0",
+   "line": "l",
+   "axis": "v",
+   "at": -20.0,
+   "range": [
+    -256.0,
+    280.5
+   ],
+   "rail": -53.76,
+   "dir": -1
+  },
+  {
+   "id": "l-t1",
+   "line": "l",
+   "axis": "v",
+   "at": 19.0,
+   "range": [
+    -256.0,
+    280.5
+   ],
+   "rail": -53.76,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.7344735,
+    -73.9901619
+   ],
+   [
+    "Stair",
+    40.7345416,
+    -73.9903207
+   ],
+   [
+    "Stair",
+    40.734755,
+    -73.990991
+   ],
+   [
+    "Stair",
+    40.7348918,
+    -73.9913166
+   ]
+  ]
+ },
+ "view": {
+  "short": "14 St-Union Sq L"
+ }
+}

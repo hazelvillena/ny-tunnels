@@ -1,0 +1,450 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 289 (express); edit by hand only to art-direct",
+ "template": "express",
+ "id": "bedford-nostrand-avs-g",
+ "name": "Bedford-Nostrand Avs",
+ "blurb": "G · Crosstown line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "G33",
+ "bearing_deg": 81.3,
+ "frame_note": "v runs along the track (bearing 81.3). Origin: GTFS stop G33. Feet.",
+ "streets": [],
+ "lines": {
+  "g": {
+   "name": "G",
+   "routes": [
+    "G"
+   ],
+   "stop": "G33",
+   "street": "Bedford-Nostrand Avs",
+   "station": "Bedford-Nostrand Avs",
+   "layout": "3 tracks, two island platforms",
+   "color": "#799534",
+   "mrn": "289",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "g-box",
+   "line": "g",
+   "rect": [
+    -33.5,
+    -248.0,
+    29.5,
+    366.0
+   ],
+   "floor": -45.51,
+   "ceil": -27.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -233.5,
+    -448.0,
+    229.5,
+    566.0
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "g-p0",
+   "name": "G platform 1",
+   "line": "g",
+   "kind": "platform",
+   "rect": [
+    -20.5,
+    -247.0,
+    -8.5,
+    366.0
+   ],
+   "z": -40.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "g-p1",
+   "name": "G platform 2",
+   "line": "g",
+   "kind": "platform",
+   "rect": [
+    4.5,
+    -248.0,
+    16.5,
+    366.0
+   ],
+   "z": -40.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "g-mzs",
+   "name": "South mezzanine",
+   "line": "g",
+   "kind": "mezzanine",
+   "rect": [
+    -33.5,
+    -248.0,
+    29.5,
+    -212.0
+   ],
+   "z": -27.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -230.0,
+     "from": -32.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "g-mzs-st0",
+   "name": "Stair down to G platform 1",
+   "line": "g",
+   "kind": "stair",
+   "rect": [
+    -17.5,
+    -212.0,
+    -11.5,
+    -186.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -27.0,
+    "z1": -40.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "g-mzs-st1",
+   "name": "Stair down to G platform 2",
+   "line": "g",
+   "kind": "stair",
+   "rect": [
+    7.5,
+    -212.0,
+    13.5,
+    -186.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -27.0,
+    "z1": -40.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "g",
+   "kind": "escalator",
+   "rect": [
+    -86.5,
+    -248.0,
+    -33.5,
+    -242.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -27.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "g",
+   "kind": "escalator",
+   "rect": [
+    29.5,
+    -248.0,
+    82.5,
+    -242.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -27.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "g-mzn",
+   "name": "North mezzanine",
+   "line": "g",
+   "kind": "mezzanine",
+   "rect": [
+    -33.5,
+    330.0,
+    29.5,
+    366.0
+   ],
+   "z": -27.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 348.0,
+     "from": -32.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 1 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       1
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "g-mzn-st0",
+   "name": "Stair down to G platform 1",
+   "line": "g",
+   "kind": "stair",
+   "rect": [
+    -17.5,
+    304.0,
+    -11.5,
+    330.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -40.0,
+    "z1": -27.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "g-mzn-st1",
+   "name": "Stair down to G platform 2",
+   "line": "g",
+   "kind": "stair",
+   "rect": [
+    7.5,
+    304.0,
+    13.5,
+    330.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -40.0,
+    "z1": -27.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "g",
+   "kind": "escalator",
+   "rect": [
+    29.5,
+    360.0,
+    82.5,
+    366.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -27.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "g",
+   "kind": "escalator",
+   "rect": [
+    -86.5,
+    360.0,
+    -33.5,
+    366.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -27.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  }
+ ],
+ "tracks": [
+  {
+   "id": "g-t0",
+   "line": "g",
+   "axis": "v",
+   "at": -27.0,
+   "range": [
+    -247.0,
+    366.0
+   ],
+   "rail": -43.76,
+   "dir": -1
+  },
+  {
+   "id": "g-t1",
+   "line": "g",
+   "axis": "v",
+   "at": -2.0,
+   "range": [
+    -247.0,
+    366.0
+   ],
+   "rail": -43.76,
+   "dir": -1
+  },
+  {
+   "id": "g-t2",
+   "line": "g",
+   "axis": "v",
+   "at": 23.0,
+   "range": [
+    -248.0,
+    366.0
+   ],
+   "rail": -43.76,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.689367,
+    -73.954957
+   ],
+   [
+    "Stair",
+    40.6895625,
+    -73.9549988
+   ],
+   [
+    "Stair",
+    40.689757,
+    -73.951612
+   ],
+   [
+    "Stair",
+    40.689995,
+    -73.951616
+   ]
+  ]
+ },
+ "view": {
+  "short": "Bedford-Nostrand Avs"
+ }
+}

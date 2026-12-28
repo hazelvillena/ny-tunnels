@@ -1,0 +1,339 @@
+{
+ "_note": "Drafted by pipeline/template.py from open complex 610 (island); edit by hand only to art-direct",
+ "template": "island",
+ "id": "grand-central-42-st-7",
+ "name": "Grand Central-42 St",
+ "blurb": "7 · Flushing line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
+ "anchor_stop": "723",
+ "bearing_deg": 118.4,
+ "hub": {
+  "id": "grand-central-42-st",
+  "name": "Grand Central-42 St"
+ },
+ "frame_note": "v runs along the track (bearing 118.4). Origin: GTFS stop 723. Feet.",
+ "streets": [],
+ "lines": {
+  "7": {
+   "name": "7",
+   "routes": [
+    "7"
+   ],
+   "stop": "723",
+   "street": "Grand Central-42 St",
+   "station": "Grand Central-42 St",
+   "layout": "2 tracks, island platform",
+   "color": "#9A38A1",
+   "mrn": "465",
+   "structure": "subway"
+  }
+ },
+ "src": {
+  "gtfs": {
+   "id": "mta-gtfs",
+   "class": "derived",
+   "note": "Placed on the GTFS stop, aligned to its track"
+  },
+  "osm": {
+   "id": "osm-platforms",
+   "class": "derived",
+   "note": "Platform outline and level from OpenStreetMap"
+  },
+  "est": {
+   "id": "estimate",
+   "class": "estimated",
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+  },
+  "ent": {
+   "id": "mta-entrances",
+   "class": "sourced"
+  },
+  "amen": {
+   "id": "mta-amenities",
+   "class": "derived"
+  }
+ },
+ "shells": [
+  {
+   "id": "7-box",
+   "line": "7",
+   "rect": [
+    -32.0,
+    -322.0,
+    22.5,
+    308.5
+   ],
+   "floor": -85.4,
+   "ceil": -67.5,
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  }
+ ],
+ "floors": {
+  "default": "concrete"
+ },
+ "rooms": [
+  {
+   "id": "street",
+   "name": "Street level",
+   "kind": "street",
+   "rect": [
+    -232.0,
+    -522.0,
+    222.5,
+    508.5
+   ],
+   "z": 0,
+   "src": [
+    "gtfs"
+   ]
+  },
+  {
+   "id": "7-p0",
+   "name": "7 platform",
+   "line": "7",
+   "kind": "platform",
+   "rect": [
+    -20.0,
+    -322.0,
+    10.5,
+    308.5
+   ],
+   "z": -80.0,
+   "edge": [
+    "u0",
+    "u1"
+   ],
+   "src": [
+    "gtfs",
+    "osm",
+    "est"
+   ]
+  },
+  {
+   "id": "7-mz",
+   "name": "Mezzanine",
+   "line": "7",
+   "kind": "mezzanine",
+   "rect": [
+    -32.0,
+    140.0,
+    22.5,
+    176.0
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 158.0,
+     "from": -31.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 5 turnstiles at this station; drawn 5 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       5
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "7-mz-st0",
+   "name": "Escalators down to 7 platform",
+   "line": "7",
+   "kind": "escalator",
+   "rect": [
+    -8.0,
+    26.0,
+    -2.0,
+    140.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -80.0,
+    "z1": -18.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "7",
+   "kind": "stair",
+   "rect": [
+    22.5,
+    158.0,
+    61.5,
+    164.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "7",
+   "kind": "stair",
+   "rect": [
+    22.5,
+    165.0,
+    61.5,
+    171.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "7",
+   "kind": "stair",
+   "rect": [
+    -71.0,
+    163.0,
+    -32.0,
+    169.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "7",
+   "kind": "stair",
+   "rect": [
+    -71.0,
+    170.0,
+    -32.0,
+    176.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "7-to-456",
+   "name": "Transfer to the 4 5 6",
+   "line": "7",
+   "kind": "passage",
+   "rect": [
+    -40.0,
+    144.0,
+    -32.0,
+    154.0
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "transfer": "grand-central-42-st-456"
+  }
+ ],
+ "tracks": [
+  {
+   "id": "7-t0",
+   "line": "7",
+   "axis": "v",
+   "at": -26.0,
+   "range": [
+    -322.0,
+    308.5
+   ],
+   "rail": -83.65,
+   "dir": -1
+  },
+  {
+   "id": "7-t1",
+   "line": "7",
+   "axis": "v",
+   "at": 16.5,
+   "range": [
+    -322.0,
+    308.5
+   ],
+   "rail": -83.65,
+   "dir": 1
+  }
+ ],
+ "equipment": [],
+ "entrances": {
+  "url": "https://data.ny.gov/d/i9wp-a4ja",
+  "retrieved": "",
+  "rows": [
+   [
+    "Stair",
+    40.7512246,
+    -73.9757784
+   ],
+   [
+    "Stair",
+    40.7512898,
+    -73.9759395
+   ],
+   [
+    "Easement - Street",
+    40.7513391,
+    -73.975424
+   ],
+   [
+    "Easement - Street",
+    40.7508941,
+    -73.9751175
+   ]
+  ]
+ },
+ "view": {
+  "short": "Grand Central-42 St 7"
+ }
+}
