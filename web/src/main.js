@@ -454,7 +454,7 @@ onKey('v3', () => { if (mode === 'station') { fx.setView('plan'); ui.showView('p
 onKey('v4', () => { if (mode === 'station') { fx.setView('walk'); ui.showView('walk'); } });
 // first visit: what you can do here, once (index.html); any first move of your own closes it
 const FIRST = ['nyt-welcome', 'nyt-intro', 'nyt-onboarded-2'], busiest = drawnPlaces.toSorted((a, b) => b.rank - a.rank).slice(0, 5);
-const welcomed = () => { if ($('welcome').hidden) return; for (const k of FIRST) localStorage.setItem(k, '1'); $('welcome').hidden = true; };
+const welcomed = () => { if ($('welcome').hidden) return; for (const k of FIRST) localStorage.setItem(k, '1'); $('welcome').hidden = $('intro').hidden = true; };
 $('w-in').textContent = `Go inside ${busiest[0].name}`; $('w-in').onclick = () => { welcomed(); openComplex(busiest[0].id); };
 for (const b of [$('w-look'), $('welcome').firstChild]) b.onclick = welcomed;
 rig.cc.addEventListener('control', welcomed);
