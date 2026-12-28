@@ -354,6 +354,9 @@ def main():
             json.dump(doc, open(os.path.join(sdir, f), "w"), separators=(",", ":"))
             n_streets += 1
 
+    import interiors  # it reads the complexes just written
+    interiors.write(raw, out)
+
     print(f"complexes {len(recs)}, stops {sum(len(r['stops']) for r in recs.values())}, entrances {n_ent}, "
           f"elevators+escalators {n_eq} (rise known {sum(e['rise_ft'] is not None for r in recs.values() for e in r['equipment'])}), "
           f"with fare counts {sum(bool(r['fare']) for r in recs.values())}, with ridership {len(ridership)}, "

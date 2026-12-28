@@ -28,6 +28,19 @@ class Rules(unittest.TestCase):
         self.assertEqual(z, -21.0)
         self.assertIn("disagree by 10 ft", note)
 
+    def test_an_escalators_landings_are_read_from_what_it_serves(self):
+        said = lambda t: rules.landings({"kind": "escalator", "serving": t})
+        self.assertEqual(said("mezzanine to 21 St & 41 Ave (NE corner)"), ["mezzanine_1", "street"])
+        self.assertEqual(said("Jamaica 179 St-bound platform to mezzanine"), ["platform", "mezzanine_1"])
+        self.assertEqual(said("upper mezzanine (41 St & 7 Ave) to 7 platform for service in both directions"), ["upper mezzanine", "platform"])
+        self.assertEqual(said("central mezzanine above 7 platform to main mezzanine for access to street and 4/5/6/S service"), ["central mezzanine", "mezzanine_1"])
+        self.assertEqual(said("downtown 4/5 platform to downtown 6 platform"), [])
+
+    def test_escalator_rises_reach_a_platform_no_elevator_does(self):
+        eq = [{"kind": "escalator", "serving": "Parsons Blvd & Archer Ave (SW corner) to mezzanine", "rise_ft": 18.0},
+              {"kind": "escalator", "serving": "platform to mezzanine for street", "rise_ft": 11.0}]
+        self.assertEqual(rules.depth_from_rises(cx("Subway", eq))["X01"][0], -29.0)
+
     def test_track_follows_its_shape(self):
         t = {"axis": "v", "at": 6.5, "range": [0, 500]}
         self.assertEqual(rules.track_src(t, [[(0, -100), (0, 600)]])["class"], "derived")

@@ -29,7 +29,7 @@
   checksum: sha256:572eaf8ff298767ce6054a02cf7c03a691bab07959032028f8ff5c73e02719bc
 - id: mta-stations
   name: "MTA Subway Stations"
-  url: "https://data.ny.gov/api/views/39hk-dx4f/rows.csv?accessType=DOWNLOAD"
+  url: "https://data.ny.gov/resource/39hk-dx4f.csv?$limit=5000"
   publisher: "MTA / data.ny.gov"
   license: "NYS open data"
   used_for: "stop list, structure, division, routes, ADA (system.json and open/)"
@@ -135,6 +135,15 @@
   refresh_every_days: 30
   accessed: 2026-12-07
   checksum: sha256:4ca42dbee3675750be7f5ca9801dc990685106ff3a2a498ca4a53f3fba5c1dd3
+- id: osm-subway-interiors
+  name: "OpenStreetMap stairs, escalators and corridors in NYC subway stations"
+  url: "https://overpass-api.de/api/interpreter"
+  publisher: "OpenStreetMap contributors"
+  license: "ODbL"
+  used_for: "stairs, escalators and corridors inside each station (open/interiors.json; pipeline/fetch/interiors.py)"
+  refresh_every_days: 30
+  accessed: 2026-12-28
+  checksum: sha256:a3d179ce9328af9fff92e742252d6ed70f0abbad74ee1f92f24e0065d2e1bfec
 - id: nyc-boroughs
   name: "NYC borough boundaries (shoreline clipped)"
   url: "https://raw.githubusercontent.com/dwillis/nyc-maps/master/boroughs.geojson"

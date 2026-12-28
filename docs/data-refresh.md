@@ -81,6 +81,7 @@ Add an entry to `pipeline/fetch/sources.json`. `kind` is one of:
 | mta-rolling-stock | Subway Rolling Stock (kir5-i9xt) | 90 d | open/rolling-stock.json |
 | osm-subway-platforms | OpenStreetMap subway platforms in NYC | 30 d | open/ platform outlines and lengths |
 | osm-subway-tracks | OpenStreetMap subway tracks in NYC (`railway=subway`, one way per track) | 30 d | open/ tracks near each complex; `track-coverage.json` |
+| osm-subway-interiors | OpenStreetMap stairs, escalators and corridors in stations | 30 d | open/interiors.json: each flight, its levels and the platforms it lands on |
 | nyc-boroughs | Borough boundaries, shoreline clipped | 180 d | system.json coast and land test |
 | nyc-planimetric-curbs | NYC Planimetric Curbs (5xvt-8cbk) | 180 d | open/streets/ for drawn complexes |
 | nyc-planimetric-sidewalks | NYC Planimetric Sidewalk (52n9-sdep) | 180 d | open/streets/ for drawn complexes |

@@ -136,6 +136,16 @@
   "rows": 612,
   "complexes": 25
  },
+ "osm-subway-interiors": {
+  "url": "https://overpass-api.de/api/interpreter",
+  "retrieved": "2026-12-28",
+  "sha256": "a3d179ce9328af9fff92e742252d6ed70f0abbad74ee1f92f24e0065d2e1bfec",
+  "bytes": 3094951,
+  "changed": true,
+  "status": "ok",
+  "rows": 8982,
+  "endpoint": "https://overpass.private.coffee/api/interpreter"
+ },
  "osm-subway-platforms": {
   "url": "https://overpass-api.de/api/interpreter",
   "retrieved": "2026-12-07",

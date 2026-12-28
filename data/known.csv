@@ -1,0 +1,446 @@
+id,station,borough,riders,structure,platforms mapped,curved platforms,mapped stairs,drawn stairs,mapped corridors,entrances,elevators,escalators,machines drawn,machines with a rise,depths,depth by rises,plan,ready
+611,"Times Sq-42 St/Port Authority Bus Terminal (1,2,3,7,A,C,E,N,Q,R,W,S)",M,45136247,Subway,8,0,46,21,9,28,10,10,0,5,default,,,map
+610,"Grand Central-42 St (4,5,6,7,S)",M,34670919,Subway,4,1,0,12,0,22,8,18,0,11,documented,,feis-175-park feis-east-midtown,plan
+607,"34 St-Herald Sq (B,D,F,M,N,Q,R,W)",M,24921633,Subway,4,0,21,12,0,19,6,12,0,13,default,,feis-penn-area,plan
+602,"14 St-Union Sq (4,5,6,L,N,Q,R,W)",M,22982274,Subway,5,2,25,10,0,9,4,3,0,3,default,,,map
+164,"34 St-Penn Station (A,C,E)",M,19891577,Subway,3,0,0,12,0,17,4,0,0,4,rises,A28 -16.6 ft,feis-penn-area,plan
+628,"Fulton St (2,3,4,5,A,C,J,Z)",M,18868829,Subway,6,2,20,29,4,28,17,12,8,3,estimated,,,map
+318,"34 St-Penn Station (1,2,3)",M,16896133,Subway,3,0,0,9,0,11,5,0,0,2,rises,128 -66.5 ft,feis-penn-area,plan
+614,"59 St-Columbus Circle (1,A,C,B,D)",M,16273277,Subway,4,2,6,13,4,18,6,2,0,1,default,,,rule
+616,"Jackson Hts-Roosevelt Av/74 St-Broadway (7,E,F,M,R)",Q,13958822,Elevated; Subway,4,2,16,8,8,9,4,5,0,9,default,,,map
+447,Flushing-Main St (7),Q,13918538,Subway,2,2,0,4,0,14,1,3,0,4,rises,701 -40.5 ft,,rule
+612,"Lexington Av/51-53 Sts (6,E,F)",M,13625190,Subway,3,0,0,15,0,21,4,8,0,6,default,,feis-east-midtown,plan
+624,"Chambers St/WTC/Park Place/Cortlandt St (2,3,A,C,E,R,W)",M,13528817,Subway,5,1,15,29,0,35,8,3,8,3,estimated,,,map
+225,"47-50 Sts-Rockefeller Ctr (B,D,F,M)",M,13141514,Subway,2,0,0,6,0,23,3,0,0,0,default,,feis-east-midtown,plan
+609,"42 St-Bryant Pk/5 Av (7,B,D,F,M)",M,12636396,Subway,3,1,0,8,1,14,5,0,0,0,default,,feis-east-midtown,plan
+167,"W 4 St-Wash Sq (A,C,E,B,D,F,M)",M,11931444,Subway,4,0,0,6,0,6,3,2,0,3,default,,,rule
+618,"14 St/8 Av (A,C,E,L)",M,11605019,Subway,3,0,0,5,0,11,4,0,0,4,default,,,rule
+623,"Canal St (6,J,Z,N,Q,R,W)",M,11572779,Subway,7,0,0,16,0,15,2,0,0,2,documented,639 -14.9 ft,,rule
+601,"14 St/6 Av (1,2,3,L,F,M)",M,11307903,Subway,7,0,0,9,4,20,9,0,0,9,default,,,rule
+613,"Lexington Av/59 St (4,5,6,N,R,W)",M,11067035,Subway,5,0,0,9,2,12,0,7,0,6,documented,,feis-east-midtown,plan
+617,"Atlantic Av-Barclays Ctr (2,3,4,5,B,D,N,Q,R)",Bk,10507655,Subway,6,2,32,9,0,9,10,3,0,8,documented,,,map
+619,"Broadway-Lafayette St/Bleecker St (6,B,D,F,M)",M,10446633,Subway,4,1,0,8,0,13,5,1,0,1,estimated,,,rule
+397,"86 St (4,5,6)",M,10022766,Subway,4,0,0,6,0,9,1,0,0,0,estimated,,,rule
+120,Bedford Av (L),Bk,9344859,Subway,1,0,0,2,0,9,2,0,0,0,default,,,rule
+313,"72 St (1,2,3)",M,9163643,Subway,2,0,0,2,0,4,2,0,0,2,default,,,rule
+9,"57 St-7 Av (N,Q,R,W)",M,8332516,Subway,2,0,0,4,0,10,4,0,0,3,default,,,rule
+310,"96 St (1,2,3)",M,8250494,Subway,2,0,0,6,0,6,2,0,0,0,default,,,rule
+636,"Jay St-MetroTech (A,C,F,R)",Bk,8006380,Subway,3,0,0,8,0,17,5,4,0,4,default,,,rule
+625,"Delancey St-Essex St (F,M,J,Z)",M,7733947,Subway,4,3,10,4,0,8,0,2,0,2,default,F15 -38 ft,,map
+10,"49 St (N,R,W)",M,7238830,Subway,2,0,0,4,0,7,1,0,0,0,default,,,rule
+279,"Sutphin Blvd-Archer Av-JFK Airport (E,J,Z)",Q,6951245,Subway,2,0,0,3,2,6,5,6,0,4,default,,,rule
+477,72 St (Q),M,6922124,Subway,1,0,0,2,0,4,7,10,0,0,estimated,,,rule
+119,1 Av (L),M,6861777,Subway,2,0,0,4,0,10,2,0,0,0,default,,,rule
+471,34 St-Hudson Yards (7),M,6836310,Subway,1,0,0,2,9,3,4,16,0,10,estimated,,,rule
+635,"Whitehall St-South Ferry (1,R,W)",M,6533663,Subway,3,3,0,6,0,9,2,10,0,5,default,,,rule
+606,"Court Sq-23 St (7,E,F,G)",Q,6454078,Elevated; Subway,5,0,0,9,0,10,5,4,0,1,default,,,rule
+398,77 St (6),M,6450643,Subway,2,0,0,8,0,8,0,0,0,0,default,,,rule
+228,"23 St (F,M)",M,6380971,Subway,4,0,0,2,0,8,0,0,0,0,default,,,rule
+403,33 St (6),M,6299061,Subway,2,0,0,9,0,9,0,0,0,0,default,,,rule
+620,"Borough Hall/Court St (2,3,4,5,R)",Bk,6213132,Subway,5,4,17,7,0,12,7,3,0,7,default,423 -31.3 ft,,map
+316,50 St (1),M,6157630,Subway,2,0,0,6,0,6,0,0,0,0,default,,,rule
+261,"Forest Hills-71 Av (E,F,M,R)",Q,6143430,Subway,2,0,0,6,0,6,3,0,0,0,default,,,rule
+153,"125 St (A,C,B,D)",M,6109385,Subway,2,2,0,4,0,7,3,0,0,2,default,,,rule
+278,"Jamaica Center-Parsons/Archer (E,J,Z)",Q,6012436,Subway,2,0,11,7,2,7,2,10,0,10,default,G05 -53 ft,,map
+476,86 St (Q),M,5982981,Subway,1,0,0,1,0,4,2,13,0,0,estimated,,,rule
+451,Junction Blvd (7),Q,5980355,Elevated,2,0,0,2,0,5,3,0,0,0,default,,,rule
+622,"Brooklyn Bridge-City Hall/Chambers St (4,5,6,J,Z)",M,5877979,Subway,4,2,0,10,2,10,5,0,0,0,default,,,rule
+405,23 St-Baruch College (6),M,5797889,Subway,2,0,0,10,0,13,2,0,0,0,default,,,rule
+231,"Grand St (B,D)",M,5749176,Subway,2,0,0,2,0,3,0,0,0,0,default,,,rule
+162,"50 St (C,E)",M,5730921,Subway,4,0,0,14,0,9,2,2,0,0,default,,,rule
+604,"161 St-Yankee Stadium (4,B,D)",Bx,5567653,Elevated; Subway,4,3,0,8,2,16,5,2,0,7,default,,,rule
+26,"DeKalb Av (B,Q,R)",Bk,5453719,Subway,2,0,0,4,2,6,3,2,0,3,default,,,rule
+399,68 St-Hunter College (6),M,5283611,Subway,2,0,0,2,0,6,3,0,0,0,estimated,,,rule
+392,"125 St (4,5,6)",M,5182019,Subway,2,0,0,3,0,5,2,0,0,0,estimated,,,rule
+630,"Myrtle-Wyckoff Avs (M,L)",Bk,5121893,Elevated; Subway,3,0,0,2,0,3,3,2,0,2,default,,,rule
+345,"Crown Hts-Utica Av (3,4)",Bk,5017661,Subway,2,0,0,4,0,7,2,0,0,2,rises,250 -39.2 ft,,rule
+165,"23 St (C,E)",M,4970363,Subway,2,0,0,6,0,11,0,0,0,0,default,,,rule
+314,66 St-Lincoln Center (1),M,4925860,Subway,2,0,0,5,0,8,2,0,0,2,rises,124 -13.6 ft,,rule
+259,"Kew Gardens-Union Tpke (E,F)",Q,4920439,Subway,2,2,0,6,1,7,4,0,0,0,default,,,rule
+605,"168 St-Washington Hts (1,A,C)",M,4886245,Subway,4,1,19,6,0,8,7,0,0,4,default,,,map
+151,"145 St (A,C,B,D)",M,4872694,Subway,4,0,0,6,0,6,0,2,0,2,default,,,rule
+414,"Bowling Green (4,5)",M,4795529,Subway,2,1,0,4,0,6,2,9,0,9,estimated,420 -63 ft,,rule
+14,"23 St (R,W)",M,4686801,Subway,2,0,0,2,0,8,0,0,0,0,default,,,rule
+404,28 St (6),M,4593011,Subway,2,0,0,6,0,8,1,0,0,0,default,,,rule
+450,103 St-Corona Plaza (7),Q,4515657,Elevated,2,0,0,2,0,4,0,0,0,0,default,,,rule
+232,2 Av (F),M,4512234,Subway,2,0,0,4,0,4,0,0,0,0,default,,,rule
+629,"Metropolitan Av/Lorimer St (G,L)",Bk,4443504,Subway,4,2,6,10,0,11,6,0,0,6,rises,G29 -30.7 ft; L10 -26.7 ft,,rule
+464,Vernon Blvd-Jackson Av (7),Q,4410756,Subway,2,0,0,8,0,8,0,0,0,0,default,,,rule
+277,"7 Av (E,B,D)",M,4338839,Subway,2,0,0,5,2,4,0,2,0,2,default,,,rule
+328,WTC Cortlandt (1),M,4318734,Subway,3,0,0,29,0,9,7,1,8,3,rises,138 -20.4 ft,,rule
+264,"Woodhaven Blvd (M,R)",Q,4306797,Subway,2,2,0,6,0,4,0,0,0,0,default,,,rule
+273,"Queens Plaza (E,F,R)",Q,4264070,Subway,2,2,0,6,0,8,3,0,0,3,default,,,rule
+179,"Nostrand Av (A,C)",Bk,4199356,Subway,4,0,0,6,0,6,0,0,0,0,default,,,rule
+265,"Grand Av-Newtown (M,R)",Q,4197527,Subway,2,0,0,4,0,5,0,0,0,0,default,,,rule
+333,"Wall St (2,3)",M,4190081,Subway,1,0,0,5,0,8,0,1,0,0,default,,,rule
+169,"Canal St (A,C,E)",M,4176516,Subway,2,0,0,6,0,6,0,0,0,0,default,,,rule
+16,"8 St-NYU (R,W)",M,4100476,Subway,2,0,0,4,0,8,0,0,0,0,default,,,rule
+475,96 St (Q),M,4087784,Subway,1,0,0,1,0,4,2,9,0,0,estimated,,,rule
+51,"Kings Hwy (B,Q)",Bk,4083619,Open Cut,2,0,0,4,0,3,2,0,0,0,default,,,rule
+311,86 St (1),M,4081572,Subway,2,0,0,5,0,5,0,0,0,0,default,,,rule
+452,90 St-Elmhurst Av (7),Q,4070329,Elevated,2,0,0,2,0,3,0,0,0,0,default,,,rule
+276,"5 Av/53 St (E,F)",M,4028180,Subway,2,0,0,6,0,5,0,4,0,4,estimated,,feis-east-midtown,plan
+235,York St (F),Bk,3942755,Subway,1,0,0,1,0,1,0,0,0,0,default,,,rule
+456,61 St-Woodside (7),Q,3885870,Elevated,2,0,0,2,0,4,5,1,0,1,default,,,rule
+359,"Flatbush Av-Brooklyn College (2,5)",Bk,3885517,Subway,2,0,0,4,0,8,1,0,0,1,rises,247 -51.3 ft,,rule
+327,"Chambers St (1,2,3)",M,3856925,Subway,2,0,0,2,0,6,3,0,0,0,estimated,,,rule
+168,"Spring St (C,E)",M,3851254,Subway,2,0,0,4,0,3,1,0,0,0,default,,,rule
+396,96 St (6),M,3829827,Subway,2,0,0,4,0,4,0,0,0,0,default,,,rule
+407,Astor Pl (6),M,3827368,Subway,2,2,0,2,0,2,0,0,0,0,default,,,rule
+223,"Lexington Av/63 St (M,Q)",M,3795651,Subway,2,0,0,4,0,7,7,12,0,10,documented,B08 -107.2 ft,,rule
+434,"3 Av-149 St (2,5)",Bx,3755754,Subway,2,0,0,6,0,8,2,0,0,2,rises,221 -15.8 ft,,rule
+254,Jamaica-179 St (F),Q,3754789,Subway,2,0,0,15,0,16,3,0,0,3,rises,F01 -25.7 ft,,rule
+32,"36 St (D,N,R)",Bk,3741382,Subway,2,0,0,2,0,3,0,0,0,0,default,,,rule
+17,"Prince St (R,W)",M,3737691,Subway,2,0,0,2,0,4,0,0,0,0,default,,,rule
+234,East Broadway (F),M,3725165,Subway,1,1,0,2,0,4,0,1,0,1,default,,,rule
+312,79 St (1),M,3684380,Subway,2,0,0,4,0,4,0,0,0,0,default,,,rule
+8,"5 Av/59 St (N,R,W)",M,3631268,Subway,2,0,0,4,0,7,0,0,0,0,default,,,rule
+413,"Wall St (4,5)",M,3616474,Subway,2,0,0,8,1,10,0,0,0,0,default,,,rule
+449,111 St (7),Q,3507443,Elevated,2,0,0,2,0,3,0,0,0,0,default,,,rule
+626,"Franklin Av-Medgar Evers College/Botanic Garden (2,3,4,5,S)",Bk,3499508,Open Cut; Subway,4,0,0,9,0,5,0,0,0,0,default,,,rule
+453,82 St-Jackson Hts (7),Q,3461841,Elevated,2,0,0,2,0,3,0,0,0,0,default,,,rule
+461,"Queensboro Plaza (7,N,W)",Q,3422964,Elevated,2,0,0,3,0,3,3,0,0,0,default,,,rule
+324,Houston St (1),M,3376374,Subway,2,0,0,8,0,8,0,0,0,0,default,,,rule
+1,"Astoria-Ditmars Blvd (N,W)",Q,3358528,Elevated,1,0,0,1,0,5,0,0,0,0,default,,,rule
+58,"Coney Island-Stillwell Av (D,F,N,Q)",Bk,3355520,Viaduct,4,0,0,4,0,3,3,0,0,2,default,,,rule
+181,"Utica Av (A,C)",Bk,3333602,Subway,2,0,0,4,0,5,3,0,0,0,default,,,rule
+409,Spring St (6),M,3301551,Subway,2,2,0,4,0,4,0,0,0,0,default,,,rule
+439,"125 St (2,3)",M,3247968,Subway,2,0,0,4,0,4,0,0,0,0,default,,,rule
+159,"81 St-Museum of Natural History (C,B)",M,3205539,Subway,2,0,0,5,0,4,0,0,0,0,default,,,rule
+458,46 St-Bliss St (7),Q,3193966,Elevated,2,0,0,4,0,7,0,0,0,0,default,,,rule
+320,23 St (1),M,3190149,Subway,2,0,0,4,0,4,0,0,0,0,default,,,rule
+323,Christopher St-Stonewall (1),M,3148550,Subway,2,0,0,5,0,5,0,0,0,0,default,,,rule
+44,"Church Av (B,Q)",Bk,3141548,Open Cut,2,0,0,4,0,2,2,0,0,2,default,,,rule
+319,28 St (1),M,3125817,Subway,2,0,0,6,2,6,0,0,0,0,default,,,rule
+13,"28 St (R,W)",M,3124839,Subway,2,0,0,2,0,4,0,0,0,0,default,,,rule
+307,116 St-Columbia University (1),M,3080021,Subway,2,0,0,5,1,5,0,0,0,0,default,,,rule
+3,"30 Av (N,W)",Q,3053771,Elevated,2,0,0,2,0,5,0,0,0,0,default,,,rule
+608,"4 Av-9 St (F,G,R)",Bk,3044502,Subway; Viaduct,4,2,3,4,0,5,0,0,0,0,default,,,rule
+266,"Elmhurst Av (M,R)",Q,3034699,Subway,1,1,0,4,0,5,0,0,0,0,default,,,rule
+263,"63 Dr-Rego Park (M,R)",Q,3030016,Subway,2,0,0,6,0,6,0,0,0,0,default,,,rule
+35,"59 St (N,R)",Bk,3010405,Subway,2,0,0,4,0,6,3,0,0,2,default,,,rule
+101,"Marcy Av (M,J,Z)",Bk,2990191,Elevated,2,0,0,4,0,8,2,0,0,0,default,,,rule
+127,DeKalb Av (L),Bk,2977273,Subway,2,0,0,4,0,8,0,0,0,0,default,,,rule
+175,"Hoyt-Schermerhorn Sts (A,C,G)",Bk,2974357,Subway,2,0,0,4,0,2,2,0,0,0,default,,,rule
+237,"Carroll St (F,G)",Bk,2966235,Subway,2,0,0,4,0,5,0,0,0,0,default,,,rule
+97,"Myrtle Av (M,J,Z)",Bk,2907438,Elevated,2,0,0,2,0,2,0,0,0,0,default,,,rule
+236,"Bergen St (F,G)",Bk,2883475,Subway,2,0,0,4,0,6,0,0,0,0,default,,,rule
+224,57 St (M),M,2874901,Subway,1,0,0,8,0,8,2,0,0,2,rises,B10 -10.4 ft,,rule
+308,Cathedral Pkwy (110 St) (1),M,2839596,Subway,2,0,0,3,0,3,0,0,0,0,default,,,rule
+240,"7 Av (F,G)",Bk,2829632,Subway,2,0,0,6,0,9,3,0,0,3,rises,F24 -23.3 ft,,rule
+393,116 St (6),M,2829613,Subway,2,0,0,4,0,4,0,0,0,0,default,,,rule
+173,"High St (A,C)",Bk,2794519,Subway,1,1,0,1,1,3,0,5,0,5,default,,,rule
+4,"Broadway (N,W)",Q,2777762,Elevated,2,0,0,4,0,5,0,0,0,0,default,,,rule
+271,"Steinway St (M,R)",Q,2775019,Subway,2,0,0,4,0,4,0,0,0,0,default,,,rule
+138,Canarsie-Rockaway Pkwy (L),Bk,2738227,At Grade,1,0,0,0,0,4,0,0,0,0,default,,,rule
+309,103 St (1),M,2730233,Subway,2,2,0,5,0,5,0,0,0,0,default,,,rule
+395,103 St (6),M,2704260,Subway,2,0,0,2,0,2,0,0,0,0,default,,,rule
+366,Parkchester (6),Bx,2656444,Elevated,2,0,0,2,0,2,2,1,0,3,rises,608 28.2 ft,,rule
+305,137 St-City College (1),M,2624188,Subway,2,0,0,4,0,4,5,0,0,2,rises,115 -16.8 ft,,rule
+54,"Sheepshead Bay (B,Q)",Bk,2613837,Open Cut,2,2,0,4,0,2,2,0,0,2,default,,,rule
+38,86 St (R),Bk,2601460,Subway,1,0,0,2,0,6,2,0,0,0,default,,,rule
+71,8 Av (N),Bk,2581216,Open Cut,2,2,0,4,0,2,2,0,0,0,default,,,rule
+160,"72 St (C,B)",M,2536587,Subway,2,0,0,4,0,3,0,0,0,0,default,,,rule
+283,Greenpoint Av (G),Bk,2503714,Subway,2,0,0,4,0,6,3,0,0,1,default,,,rule
+158,"86 St (C,B)",M,2502462,Subway,2,0,0,7,0,5,0,0,0,0,default,,,rule
+438,"135 St (2,3)",M,2447805,Subway,2,0,0,4,0,6,2,0,0,0,default,,,rule
+55,"Brighton Beach (B,Q)",Bk,2435757,Elevated,2,0,0,4,0,8,0,1,0,1,default,,,rule
+284,Nassau Av (G),Bk,2410976,Subway,2,0,0,4,0,6,0,0,0,0,default,,,rule
+42,"Prospect Park (B,Q,S)",Bk,2393999,Open Cut,2,0,0,4,0,2,2,0,0,2,default,,,rule
+2,"Astoria Blvd (N,W)",Q,2392833,Elevated,2,0,0,4,0,6,4,0,0,4,default,,,rule
+603,"149 St-Hostos (2,4,5)",Bx,2388828,Subway,4,0,0,7,0,4,3,0,0,3,default,,,rule
+221,21 St-Queensbridge (M),Q,2373979,Subway,2,0,0,2,0,4,3,6,0,6,estimated,B04 -22 ft,,rule
+459,40 St-Lowery St (7),Q,2369861,Elevated,2,0,0,2,0,5,0,0,0,0,default,,,rule
+126,Jefferson St (L),Bk,2339596,Subway,2,0,0,4,0,6,0,0,0,0,default,,,rule
+122,Graham Av (L),Bk,2300436,Subway,2,0,0,2,0,4,0,0,0,0,default,,,rule
+147,175 St (A),M,2295591,Subway,1,0,0,2,0,8,2,0,0,2,rises,A07 -32.7 ft,,rule
+448,Mets-Willets Point (7),Q,2286358,Elevated,3,0,0,3,0,6,0,0,0,0,default,,,rule
+394,110 St (6),M,2230840,Subway,2,0,0,4,0,4,0,0,0,0,default,,,rule
+337,"Nevins St (2,3,4,5)",Bk,2225214,Subway,2,0,0,4,0,4,0,0,0,0,default,,,rule
+146,181 St (A),M,2176370,Subway,2,0,0,2,0,6,5,3,0,5,estimated,,,rule
+34,53 St (R),Bk,2148121,Subway,2,0,0,4,0,5,0,0,0,0,default,,,rule
+157,"96 St (C,B)",M,2142068,Subway,2,0,0,5,0,3,0,0,0,0,default,,,rule
+289,Bedford-Nostrand Avs (G),Bk,2129811,Subway,2,0,0,4,0,4,0,0,0,0,default,,,rule
+41,"7 Av (B,Q)",Bk,2070624,Subway,2,0,0,2,0,2,0,0,0,0,default,,,rule
+28,Union St (R),Bk,2060232,Subway,2,0,0,2,0,4,0,0,0,0,default,,,rule
+301,181 St (1),M,2055730,Subway,2,0,0,4,0,2,4,0,0,4,estimated,,,rule
+222,Roosevelt Island (M),M,2055171,Subway,2,0,0,2,0,1,2,10,0,10,documented,B06 -88 ft,,rule
+356,"Church Av (2,5)",Bk,2049968,Subway,2,0,0,5,0,7,2,0,0,1,rises,244 -17.6 ft,,rule
+243,"Church Av (F,G)",Bk,2032761,Subway,2,0,0,4,0,7,3,0,0,0,default,,,rule
+303,157 St (1),M,2032088,Subway,2,0,0,4,0,4,0,0,0,0,default,,,rule
+440,"116 St (2,3)",M,2029088,Subway,2,0,0,4,4,4,0,0,0,0,default,,,rule
+621,"Broadway Junction (A,C,J,Z,L)",Bk,2027197,Elevated; Subway,6,1,2,6,0,1,2,3,0,3,default,,,rule
+371,Hunts Point Av (6),Bx,2007961,Subway,2,0,0,4,0,4,3,0,0,0,estimated,,,rule
+125,Morgan Av (L),Bk,1946177,Subway,2,0,0,4,0,3,0,0,0,0,default,,,rule
+47,"Newkirk Plaza (B,Q)",Bk,1933940,Open Cut,6,0,0,2,1,2,0,0,0,0,default,,,rule
+33,45 St (R),Bk,1919250,Subway,2,0,0,2,0,4,0,0,0,0,default,,,rule
+98,"Flushing Av (M,J)",Bk,1915716,Elevated,2,0,0,4,0,6,3,0,0,3,default,,,rule
+270,"46 St (M,R)",Q,1905120,Subway,2,0,0,4,0,4,0,0,0,0,default,,,rule
+460,33 St-Rawson St (7),Q,1897444,Elevated,2,0,0,4,0,7,0,0,0,0,default,,,rule
+177,Clinton-Washington Avs (C),Bk,1896856,Subway,2,0,0,4,0,6,0,0,0,0,default,,,rule
+143,Inwood-207 St (A),M,1895849,Subway,1,0,0,2,0,6,2,0,0,0,default,,,rule
+382,Fordham Rd (4),Bx,1883017,Elevated,2,0,0,2,0,5,3,0,0,3,rises,407 30.7 ft,,rule
+306,125 St (1),M,1875437,Elevated,2,0,0,2,0,4,0,3,0,3,default,,,rule
+129,Halsey St (L),Q,1870876,Subway,2,0,0,4,0,6,0,0,0,0,default,,,rule
+321,18 St (1),M,1842994,Subway,2,0,0,6,0,6,0,0,0,0,default,,,rule
+295,231 St (1),Bx,1840725,Elevated,2,0,0,4,0,6,2,0,0,0,default,,,rule
+426,"E 180 St (2,5)",Bx,1823752,Elevated,2,0,0,4,0,2,2,0,0,0,default,,,rule
+355,"Winthrop St (2,5)",Bk,1795618,Subway,2,0,0,2,0,2,0,0,0,0,default,,,rule
+262,"67 Av (M,R)",Q,1794514,Subway,2,2,0,4,0,4,0,0,0,0,default,,,rule
+36,Bay Ridge Av (R),Bk,1791761,Subway,2,0,0,4,0,3,0,0,0,0,default,,,rule
+118,3 Av (L),M,1777860,Subway,2,0,0,2,0,4,0,0,0,0,default,,,rule
+377,3 Av-138 St (6),Bx,1777583,Subway,2,0,0,7,0,7,0,0,0,0,default,,,rule
+329,Rector St (1),M,1774477,Subway,1,0,0,6,1,6,0,0,0,0,default,,,rule
+213,"Fordham Rd (B,D)",Bx,1744887,Subway,2,1,0,4,0,6,0,0,0,0,default,,,rule
+188,"Euclid Av (A,C)",Bk,1725447,Subway,2,0,0,4,0,5,3,0,0,2,rises,A55 -25.1 ft,,rule
+441,"110 St-Malcolm X Plaza (2,3)",M,1724630,Subway,1,1,0,2,0,2,0,0,0,0,default,,,rule
+124,Montrose Av (L),Bk,1723698,Subway,2,0,0,2,0,2,0,0,0,0,default,,,rule
+155,"Cathedral Pkwy (110 St) (C,B)",M,1719813,Subway,2,0,0,4,0,3,0,0,0,0,default,,,rule
+255,169 St (F),Q,1678035,Subway,2,0,0,4,0,8,0,0,0,0,default,,,rule
+215,"Tremont Av (B,D)",Bx,1670336,Subway,2,0,0,4,0,6,3,0,0,0,default,,,rule
+340,"Grand Army Plaza (2,3)",Bk,1649959,Subway,1,0,0,4,0,4,0,0,0,0,default,,,rule
+218,"167 St (B,D)",Bx,1639315,Subway,2,2,0,4,0,6,0,0,0,0,default,,,rule
+336,"Hoyt St (2,3)",Bk,1637203,Subway,2,0,0,4,0,6,1,0,0,0,estimated,,,rule
+304,145 St (1),M,1631438,Subway,2,0,0,3,0,3,0,0,0,0,default,,,rule
+68,Bay Pkwy (D),Bk,1595440,Elevated,2,0,0,2,0,5,3,0,0,0,default,,,rule
+300,191 St (1),M,1591139,Subway,2,0,0,2,1,2,4,0,0,2,documented,,,rule
+180,Kingston-Throop Avs (C),Bk,1572314,Subway,2,0,0,4,0,4,0,0,0,0,default,,,rule
+388,167 St (4),Bx,1537605,Elevated,2,0,0,2,0,4,0,0,0,0,default,,,rule
+5,"36 Av (N,W)",Q,1535072,Elevated,2,0,0,2,0,3,0,0,0,0,default,,,rule
+76,Bay Pkwy (N),Bk,1531260,Open Cut,2,0,0,4,0,2,0,0,0,0,default,,,rule
+381,Kingsbridge Rd (4),Bx,1517827,Elevated,2,0,0,2,0,3,0,0,0,0,default,,,rule
+292,Fulton St (G),Bk,1513101,Subway,2,0,0,4,0,4,0,0,0,0,default,,,rule
+123,Grand St (L),Bk,1501124,Subway,2,2,0,4,0,6,2,0,0,2,rises,L12 -20.6 ft,,rule
+256,Parsons Blvd (F),Q,1490007,Subway,2,0,0,4,0,6,0,0,0,0,default,,,rule
+430,"Simpson St (2,5)",Bx,1459018,Elevated,2,0,0,2,0,6,2,0,0,0,default,,,rule
+144,Dyckman St (A),M,1458960,Subway,2,2,0,2,0,7,0,0,0,0,default,,,rule
+72,Fort Hamilton Pkwy (N),Bk,1457711,Open Cut,2,0,0,4,0,2,0,0,0,0,default,,,rule
+269,"Northern Blvd (M,R)",Q,1437955,Subway,2,0,0,2,0,2,2,0,0,1,rises,G16 -16.8 ft,,rule
+379,Mosholu Pkwy (4),Bx,1431622,Elevated,2,0,0,4,0,4,2,0,0,2,default,,,rule
+326,Franklin St (1),M,1425936,Subway,2,0,0,5,0,5,0,0,0,0,default,,,rule
+107,"Broad St (J,Z)",M,1420639,Subway,2,2,0,4,1,9,0,0,0,0,default,,,rule
+358,"Newkirk Av-Little Haiti (2,5)",Bk,1415844,Subway,2,0,0,3,0,3,0,0,0,0,default,,,rule
+154,"116 St (C,B)",M,1396523,Subway,2,0,0,2,0,4,0,0,0,0,default,,,rule
+241,"15 St-Prospect Park (F,G)",Bk,1392575,Subway,1,0,0,3,0,6,0,0,0,0,default,,,rule
+298,207 St (1),M,1386825,Elevated,2,0,0,2,0,4,0,0,0,0,default,,,rule
+43,Parkside Av (Q),Bk,1375527,Open Cut,2,2,0,3,0,2,0,0,0,0,default,,,rule
+192,Rockaway Blvd (A),Q,1375396,Elevated,2,2,0,4,0,4,2,0,0,2,default,,,rule
+30,Prospect Av (R),Bk,1373029,Subway,2,2,0,2,0,3,0,0,0,0,default,,,rule
+211,"Bedford Park Blvd (B,D)",Bx,1372221,Subway,2,2,0,4,3,6,3,0,0,3,rises,D03 -35.7 ft,,rule
+65,79 St (D),Bk,1371139,Elevated,2,0,0,4,0,4,0,0,0,0,default,,,rule
+424,"Pelham Pkwy (2,5)",Bx,1369205,Elevated,2,0,0,4,0,5,3,2,0,0,default,,,rule
+384,Burnside Av (4),Bx,1347869,Elevated,2,0,0,2,0,4,0,0,0,0,default,,,rule
+291,Clinton-Washington Avs (G),Bk,1341287,Subway,2,0,0,4,0,4,0,0,0,0,default,,,rule
+217,"170 St (B,D)",Bx,1340918,Subway,2,2,0,4,0,5,0,0,0,0,default,,,rule
+334,"Clark St (2,3)",Bk,1332430,Subway,1,0,0,1,0,2,3,0,0,0,estimated,,,rule
+242,"Fort Hamilton Pkwy (F,G)",Bk,1331118,Subway,2,2,0,4,0,4,0,0,0,0,default,,,rule
+299,Dyckman St (1),M,1328328,Elevated,2,1,0,2,0,1,3,0,0,1,default,,,rule
+627,"Franklin Av (C,S)",Bk,1320019,Elevated; Subway,3,0,0,3,0,2,2,1,0,1,default,S01 30 ft,,rule
+325,Canal St (1),M,1318067,Subway,2,0,0,4,0,4,0,0,0,0,default,,,rule
+52,Avenue U (Q),Bk,1317485,Open Cut,2,0,0,2,0,2,0,0,0,0,default,,,rule
+176,Lafayette Av (C),Bk,1316600,Subway,2,0,0,4,0,9,0,0,0,0,default,,,rule
+22,"Rector St (R,W)",M,1315740,Subway,3,0,0,4,6,9,0,0,0,0,default,,,rule
+66,18 Av (D),Bk,1313819,Elevated,2,0,0,2,0,3,0,0,0,0,default,,,rule
+428,"174 St (2,5)",Bx,1295894,Elevated,2,2,0,2,0,4,0,0,0,0,default,,,rule
+59,9 Av (D),Bk,1290453,Open Cut,2,0,0,2,0,1,2,0,0,0,default,,,rule
+432,"Prospect Av (2,5)",Bx,1279342,Elevated,2,0,0,2,0,5,0,0,0,0,default,,,rule
+354,"Sterling St (2,5)",Bk,1278323,Subway,2,0,0,2,0,2,0,0,0,0,default,,,rule
+77,Kings Hwy (N),Bk,1272514,Open Cut,2,0,0,4,0,2,0,0,0,0,default,,,rule
+346,Sutter Av-Rutland Rd (3),Bk,1270446,Elevated,2,0,0,2,0,3,0,0,0,0,default,,,rule
+210,Norwood-205 St (D),Bx,1264590,Subway,1,0,0,2,0,4,0,1,0,1,default,,,rule
+182,Ralph Av (C),Bk,1255984,Subway,2,0,0,2,0,3,0,0,0,0,default,,,rule
+290,Classon Av (G),Bk,1255732,Subway,2,0,0,2,0,3,0,0,0,0,default,,,rule
+39,Bay Ridge-95 St (R),Bk,1231807,Subway,1,0,0,2,0,5,2,0,0,2,default,,,rule
+109,Fresh Pond Rd (M),Q,1226767,Elevated,1,1,0,2,0,3,1,0,0,0,default,,,rule
+369,Elder Av (6),Bx,1220043,Elevated,2,0,0,2,0,2,0,0,0,0,default,,,rule
+46,Cortelyou Rd (Q),Bk,1209196,Open Cut,2,0,0,2,0,1,0,0,0,0,default,,,rule
+195,Ozone Park-Lefferts Blvd (A),Q,1197817,Elevated,1,0,0,2,0,5,2,0,0,0,default,,,rule
+20,"City Hall (R,W)",M,1195127,Subway,1,0,0,1,0,3,0,0,0,0,default,,,rule
+50,Avenue M (Q),Bk,1193376,Open Cut,2,1,0,2,0,3,0,0,0,0,default,,,rule
+212,"Kingsbridge Rd (B,D)",Bx,1188991,Subway,2,0,0,4,3,6,3,0,0,0,default,,,rule
+368,Morrison Av-Soundview (6),Bx,1188324,Elevated,2,0,0,2,0,3,0,0,0,0,default,,,rule
+427,"West Farms Sq-E Tremont Av (2,5)",Bx,1174254,Elevated,2,2,0,2,0,5,0,1,0,1,default,,,rule
+152,"135 St (C,B)",M,1167657,Subway,2,0,0,4,0,6,0,0,0,0,default,,,rule
+74,18 Av (N),Bk,1163525,Open Cut,2,0,0,4,0,2,0,0,0,0,default,,,rule
+37,77 St (R),Bk,1161148,Subway,2,0,0,2,0,2,0,0,0,0,default,,,rule
+421,"Gun Hill Rd (2,5)",Bx,1157759,Elevated,2,0,0,2,0,3,2,2,0,2,default,,,rule
+387,170 St (4),Bx,1144066,Elevated,2,0,0,4,0,5,3,0,0,0,default,,,rule
+49,Avenue J (Q),Bk,1136741,Open Cut,2,0,0,2,0,4,0,0,0,0,default,,,rule
+67,20 Av (D),Bk,1133178,Elevated,2,0,0,2,0,4,0,0,0,0,default,,,rule
+360,Pelham Bay Park (6),Bx,1131292,Elevated,1,0,0,1,0,5,2,2,0,2,rises,601 29.5 ft,,rule
+341,"Eastern Pkwy-Brooklyn Museum (2,3)",Bk,1130630,Subway,2,0,0,2,0,3,3,0,0,0,default,,,rule
+615,"62 St/New Utrecht Av (D,N)",Bk,1126225,Elevated; Open Cut,4,1,4,6,0,5,4,0,0,0,default,,,rule
+258,"Briarwood (E,F)",Q,1117574,Subway,2,0,0,4,0,4,1,0,0,0,default,,,rule
+433,"Jackson Av (2,5)",Bx,1115807,Elevated,2,1,0,4,0,4,0,0,0,0,default,,,rule
+183,Rockaway Av (C),Bk,1107376,Subway,2,0,0,4,0,6,0,0,0,0,default,,,rule
+64,71 St (D),Bk,1083874,Elevated,2,0,0,4,0,6,0,0,0,0,default,,,rule
+339,"Bergen St (2,3)",Bk,1080406,Subway,2,0,0,5,0,5,0,0,0,0,default,,,rule
+365,Castle Hill Av (6),Bx,1072289,Elevated,2,0,0,2,0,2,0,0,0,0,default,,,rule
+110,Forest Av (M),Q,1068792,Elevated,1,0,0,1,0,2,0,0,0,0,default,,,rule
+357,"Beverly Rd (2,5)",Bk,1064238,Subway,2,0,0,2,0,2,0,0,0,0,default,,,rule
+352,New Lots Av (3),Bk,1062253,Elevated,1,0,0,1,0,2,0,0,0,0,default,,,rule
+378,Woodlawn (4),Bx,1062002,Elevated,1,0,0,1,0,2,0,0,0,0,default,,,rule
+238,"Smith-9 Sts (F,G)",Bk,1060846,Viaduct,2,2,0,2,0,1,0,6,0,6,documented,,,rule
+156,"103 St (C,B)",M,1049733,Subway,2,0,0,3,0,1,0,0,0,0,default,,,rule
+209,Far Rockaway-Mott Av (A),Q,1038970,Viaduct,1,0,0,1,0,1,2,0,0,0,default,,,rule
+280,Jamaica-Van Wyck (E),Q,1029426,Subway,1,0,0,1,0,3,2,5,0,5,default,G07 -41 ft,,rule
+83,"Woodhaven Blvd (J,Z)",Q,1021051,Elevated,2,2,0,4,0,3,2,0,0,0,default,,,rule
+103,"Bowery (J,Z)",M,1002766,Subway,1,0,0,2,0,2,0,1,0,1,default,,,rule
+99,"Lorimer St (M,J)",Bk,1000009,Elevated,2,0,0,4,0,4,0,0,0,0,default,,,rule
+376,Brook Av (6),Bx,997094,Subway,2,0,0,4,0,4,0,0,0,0,default,,,rule
+130,Wilson Av (L),Bk,995225,Subway,2,0,0,3,0,1,0,0,0,0,default,,,rule
+96,Kosciuszko St (J),Bk,992472,Elevated,2,0,0,2,0,2,0,0,0,0,default,,,rule
+347,Saratoga Av (3),Bk,992367,Elevated,2,0,0,2,0,3,0,0,0,0,default,,,rule
+288,Myrtle-Willoughby Avs (G),Bk,991485,Subway,2,0,0,2,0,2,0,0,0,0,default,,,rule
+189,Grant Av (A),Bk,979924,Subway,1,0,0,1,0,1,0,0,0,0,default,,,rule
+60,Fort Hamilton Pkwy (D),Bk,974595,Elevated,2,0,0,4,0,4,0,0,0,0,default,,,rule
+294,238 St (1),Bx,974081,Elevated,2,2,0,2,0,3,0,0,0,0,default,,,rule
+293,Van Cortlandt Park-242 St (1),Bx,971174,Elevated,1,0,0,1,0,4,0,0,0,0,default,,,rule
+344,Kingston Av (3),Bk,967997,Subway,2,0,0,4,0,2,0,0,0,0,default,,,rule
+95,"Gates Av (J,Z)",Bk,962558,Elevated,2,0,0,2,0,2,0,0,0,0,default,,,rule
+113,Knickerbocker Av (M),Bk,960998,Elevated,2,0,0,2,0,2,0,0,0,0,default,,,rule
+145,190 St (A),M,956986,Subway,2,0,0,2,2,2,3,0,0,0,documented,,,rule
+198,Howard Beach-JFK Airport (A),Q,955312,At Grade,2,0,0,0,0,4,6,4,0,0,default,,,rule
+75,20 Av (N),Bk,954581,Open Cut,2,2,2,2,0,1,0,0,0,0,default,,,rule
+214,"182-183 Sts (B,D)",Bx,930847,Subway,2,2,0,2,0,4,0,0,0,0,default,,,rule
+272,"36 St (M,R)",Q,928716,Subway,2,0,0,6,0,5,0,0,0,0,default,,,rule
+296,Marble Hill-225 St (1),M,924432,Elevated,2,0,0,2,0,2,0,0,0,0,default,,,rule
+463,Hunters Point Av (7),Q,916223,Subway,2,2,0,3,0,3,0,0,0,0,default,,,rule
+257,Sutphin Blvd (F),Q,908861,Subway,2,0,0,4,0,5,0,0,0,0,default,,,rule
+190,80 St (A),Q,908085,Elevated,2,0,0,4,0,4,0,0,0,0,default,,,rule
+385,176 St (4),Bx,903320,Elevated,2,0,0,2,0,2,0,0,0,0,default,,,rule
+6,"39 Av-Dutch Kills (N,W)",Q,898522,Elevated,2,0,0,2,0,2,0,0,0,0,default,,,rule
+348,Rockaway Av (3),Bk,898015,Elevated,2,0,0,2,0,2,0,0,0,0,default,,,rule
+457,52 St (7),Q,896111,Elevated,2,0,0,4,0,5,0,0,0,0,default,,,rule
+149,163 St-Amsterdam Av (C),M,890931,Subway,2,2,0,4,0,3,0,0,0,0,default,,,rule
+114,Central Av (M),Bk,885711,Elevated,2,0,0,2,0,2,0,0,0,0,default,,,rule
+31,25 St (R),Bk,881829,Subway,2,0,0,2,0,2,0,0,0,0,default,,,rule
+363,Westchester Sq-E Tremont Av (6),Bx,881801,Elevated,2,0,0,2,0,1,5,0,0,0,default,,,rule
+78,Avenue U (N),Bk,881494,Open Cut,2,0,0,4,0,2,0,0,0,0,default,,,rule
+416,Wakefield-241 St (2),Bx,880309,Elevated,1,0,0,1,0,3,0,0,0,0,default,,,rule
+216,"174-175 Sts (B,D)",Bx,880174,Subway,2,2,0,4,2,4,0,0,0,0,default,,,rule
+94,Halsey St (J),Bk,876059,Elevated,2,0,0,2,0,2,0,0,0,0,default,,,rule
+391,"138 St-Grand Concourse (4,5)",Bx,873969,Subway,2,0,0,3,0,3,0,0,0,0,default,,,rule
+69,25 Av (D),Bk,864515,Elevated,2,0,0,2,0,4,0,0,0,0,default,,,rule
+429,"Freeman St (2,5)",Bx,863005,Elevated,2,2,0,2,0,4,0,0,0,0,default,,,rule
+108,Middle Village-Metropolitan Av (M),Q,858742,Elevated,1,0,0,1,0,1,0,0,0,0,default,,,rule
+383,183 St (4),Bx,855083,Elevated,2,0,0,2,0,3,0,0,0,0,default,,,rule
+53,Neck Rd (Q),Bk,849807,Open Cut,2,0,0,2,0,3,0,0,0,0,default,,,rule
+442,Eastchester-Dyre Av (5),Bx,846321,At Grade,1,0,0,0,0,1,0,0,0,0,default,,,rule
+268,"65 St (M,R)",Q,844335,Subway,2,0,0,2,0,2,0,0,0,0,default,,,rule
+45,Beverley Rd (Q),Bk,823199,Open Cut,2,2,0,2,0,1,0,0,0,0,default,,,rule
+87,"Crescent St (J,Z)",Bk,820833,Elevated,1,0,0,1,0,2,0,0,0,0,default,,,rule
+244,Ditmas Av (F),Bk,817974,Elevated,2,0,0,4,0,4,0,0,0,0,default,,,rule
+380,Bedford Park Blvd-Lehman College (4),Bx,816944,Elevated,2,0,0,2,0,1,1,0,0,0,default,,,rule
+367,St Lawrence Av (6),Bx,796829,Elevated,2,0,0,2,0,2,0,0,0,0,default,,,rule
+386,Mt Eden Av (4),Bx,794831,Elevated,2,0,0,2,0,2,0,0,0,0,default,,,rule
+423,"Allerton Av (2,5)",Bx,792059,Elevated,2,0,0,2,0,2,0,0,0,0,default,,,rule
+373,E 149 St (6),Bx,791605,Subway,2,2,0,4,0,6,2,0,0,2,rises,615 -16.2 ft,,rule
+343,Nostrand Av (3),Bk,790007,Subway,2,0,0,4,0,2,0,0,0,0,default,,,rule
+444,Gun Hill Rd (5),Bx,786681,Open Cut,2,0,0,2,0,1,2,0,0,0,default,,,rule
+353,"President St-Medgar Evers College (2,5)",Bk,781262,Subway,2,0,0,2,0,2,0,1,0,1,default,,,rule
+286,Broadway (G),Bk,780649,Subway,2,0,0,2,0,4,0,0,0,0,default,,,rule
+136,New Lots Av (L),Bk,758826,Elevated,2,0,0,2,0,1,0,0,0,0,default,,,rule
+260,"75 Av (E,F)",Q,753577,Subway,2,2,0,4,0,3,0,0,0,0,default,,,rule
+245,18 Av (F),Bk,750367,Elevated,2,0,0,4,0,4,0,0,0,0,default,,,rule
+61,50 St (D),Bk,740397,Elevated,2,0,0,2,0,4,0,0,0,0,default,,,rule
+350,Pennsylvania Av (3),Bk,720320,Elevated,2,0,0,2,0,2,0,0,0,0,default,,,rule
+361,Buhre Av (6),Bx,712212,Elevated,2,0,0,2,0,3,0,0,0,0,default,,,rule
+418,"233 St (2,5)",Bx,701300,Elevated,2,0,0,2,0,3,3,0,0,0,default,,,rule
+84,85 St-Forest Pkwy (J),Q,674472,Elevated,2,2,0,2,0,2,0,0,0,0,default,,,rule
+186,Van Siclen Av (C),Bk,671927,Subway,2,0,0,2,0,4,0,0,0,0,default,,,rule
+431,"Intervale Av (2,5)",Bx,668133,Elevated,2,0,0,2,0,3,0,1,0,1,default,,,rule
+48,Avenue H (Q),Bk,653233,Open Cut,2,0,0,2,1,6,0,0,0,0,default,,,rule
+111,Seneca Av (M),Q,642489,Elevated,1,0,0,1,0,2,0,0,0,0,default,,,rule
+436,Harlem-148 St (3),M,633360,Subway,1,0,0,1,0,1,0,0,0,0,default,,,rule
+57,"W 8 St-NY Aquarium (F,Q)",Bk,630407,Elevated,4,1,0,8,0,4,0,1,0,1,default,,,rule
+70,Bay 50 St (D),Bk,630339,Elevated,2,0,0,2,0,4,0,0,0,0,default,,,rule
+437,145 St (3),M,622586,Subway,2,0,0,4,4,4,0,0,0,0,default,,,rule
+100,"Hewes St (M,J)",Bk,622271,Elevated,2,0,0,4,0,4,0,0,0,0,default,,,rule
+135,Livonia Av (L),Bk,621105,Elevated,2,0,0,2,0,2,2,0,0,0,default,,,rule
+250,Kings Hwy (F),Bk,616897,Elevated,2,0,0,4,0,4,3,0,0,3,rises,F35 28.7 ft,,rule
+85,"75 St-Elderts Ln (J,Z)",Q,616060,Elevated,2,0,0,2,0,2,0,0,0,0,default,,,rule
+455,69 St (7),Q,614908,Elevated,2,0,0,2,0,2,0,0,0,0,default,,,rule
+137,East 105 St (L),Bk,612692,At Grade,1,0,0,0,0,2,0,0,0,0,default,,,rule
+445,Pelham Pkwy (5),Bx,611534,Open Cut,2,0,0,2,0,1,0,0,0,0,default,,,rule
+372,Longwood Av (6),Bx,611102,Subway,2,0,0,4,0,4,0,0,0,0,default,,,rule
+56,Ocean Pkwy (Q),Bk,608019,Elevated,2,2,0,4,0,6,0,0,0,0,default,,,rule
+185,Liberty Av (C),Bk,596912,Subway,2,0,0,2,0,4,0,0,0,0,default,,,rule
+134,Sutter Av (L),Bk,591335,Elevated,2,0,0,2,0,1,0,0,0,0,default,,,rule
+131,Bushwick Av-Aberdeen St (L),Bk,587512,Subway,2,2,0,2,0,1,0,0,0,0,default,,,rule
+220,"155 St (B,D)",M,578849,Subway,2,2,0,2,0,1,0,0,0,0,default,,,rule
+287,Flushing Av (G),Bk,571692,Subway,2,2,0,2,0,2,0,0,0,0,default,,,rule
+443,Baychester Av (5),Bx,568420,Open Cut,2,0,0,2,0,2,0,0,0,0,default,,,rule
+187,Shepherd Av (C),Bk,566539,Subway,2,0,0,2,0,4,0,0,0,0,default,,,rule
+419,"225 St (2,5)",Bx,566412,Elevated,2,0,0,2,0,2,0,0,0,0,default,,,rule
+133,Atlantic Av (L),Bk,556450,Elevated,1,0,0,1,0,3,0,0,0,0,default,,,rule
+150,155 St (C),M,551397,Subway,2,0,0,2,0,6,0,0,0,0,default,,,rule
+417,"Nereid Av (2,5)",Bx,547941,Elevated,2,0,0,2,0,2,1,0,0,0,default,,,rule
+252,Avenue X (F),Bk,543097,Elevated,2,0,0,2,0,2,0,0,0,0,default,,,rule
+420,"219 St (2,5)",Bx,540510,Elevated,2,0,0,2,0,2,0,0,0,0,default,,,rule
+375,Cypress Av (6),Bx,540044,Subway,2,0,0,4,0,4,0,0,0,0,default,,,rule
+446,Morris Park (5),Bx,539136,Open Cut,6,0,0,2,0,1,0,0,0,0,default,,,rule
+79,86 St (N),Bk,536435,Open Cut,4,0,2,2,0,1,5,0,0,0,default,,,rule
+90,"Van Siclen Av (J,Z)",Bk,526115,Elevated,1,0,0,1,0,2,0,0,0,0,default,,,rule
+93,"Chauncey St (J,Z)",Bk,524550,Elevated,2,0,0,2,0,2,0,0,0,0,default,,,rule
+349,Junius St (3),Bk,521738,Elevated,2,0,0,2,0,2,0,0,0,0,default,,,rule
+82,"104 St (J,Z)",Q,520768,Elevated,2,0,0,2,0,2,0,0,0,0,default,,,rule
+248,Avenue N (F),Bk,517120,Elevated,2,0,0,4,0,4,0,0,0,0,default,,,rule
+191,88 St (A),Q,512111,Elevated,2,0,0,2,0,2,0,0,0,0,default,,,rule
+297,215 St (1),M,499779,Elevated,2,0,0,2,0,4,0,0,0,0,default,,,rule
+249,Avenue P (F),Bk,497220,Elevated,2,0,0,2,0,2,0,0,0,0,default,,,rule
+351,Van Siclen Av (3),Bk,488286,Elevated,2,0,0,2,0,2,0,0,0,0,default,,,rule
+80,"121 St (J,Z)",Q,487544,Elevated,2,0,0,4,0,4,0,0,0,0,default,,,rule
+422,"Burke Av (2,5)",Bx,483144,Elevated,2,0,0,2,0,2,0,0,0,0,default,,,rule
+204,Beach 67 St (A),Q,474354,Viaduct,2,0,0,6,0,7,2,0,0,1,rises,H06 21.5 ft,,rule
+81,111 St (J),Q,466213,Elevated,2,2,0,2,0,2,0,0,0,0,default,,,rule
+425,"Bronx Park East (2,5)",Bx,454565,Elevated,2,0,0,4,0,3,0,0,0,0,default,,,rule
+364,Zerega Av (6),Bx,447499,Elevated,2,0,0,2,0,2,0,0,0,0,default,,,rule
+88,"Norwood Av (J,Z)",Bk,435271,Elevated,1,0,0,1,0,2,0,0,0,0,default,,,rule
+62,55 St (D),Bk,414476,Elevated,2,2,0,2,0,3,0,0,0,0,default,,,rule
+89,Cleveland St (J),Bk,408727,Elevated,1,0,0,1,0,2,0,0,0,0,default,,,rule
+194,111 St (A),Q,399392,Elevated,2,0,0,4,0,4,0,0,0,0,default,,,rule
+141,Park Pl (S),Bk,398060,Open Cut,1,0,0,1,0,2,0,0,0,0,default,,,rule
+251,Avenue U (F),Bk,389889,Elevated,2,0,0,4,0,4,0,0,0,0,default,,,rule
+362,Middletown Rd (6),Bx,381627,Elevated,2,0,0,2,0,2,0,0,0,0,default,,,rule
+91,"Alabama Av (J,Z)",Bk,381501,Elevated,1,0,0,1,0,2,0,0,0,0,default,,,rule
+193,104 St (A),Q,348198,Elevated,2,2,0,4,0,4,0,0,0,0,default,,,rule
+205,Beach 60 St (A),Q,346648,Viaduct,2,2,0,4,0,5,0,0,0,0,default,,,rule
+370,Whitlock Av (6),Bx,339766,Elevated,2,0,0,2,0,2,0,0,0,0,default,,,rule
+374,E 143 St-St Mary's St (6),Bx,339311,Subway,2,0,0,4,0,4,0,0,0,0,default,,,rule
+253,Neptune Av (F),Bk,327701,Elevated,1,0,0,1,0,2,0,0,0,0,default,,,rule
+282,21 St (G),Q,297628,Subway,1,0,0,1,0,3,0,0,0,0,default,,,rule
+246,Avenue I (F),Bk,291856,Elevated,2,0,0,4,0,4,0,0,0,0,default,,,rule
+208,Beach 25 St (A),Q,266886,Viaduct,2,2,0,2,0,3,0,0,0,0,default,,,rule
+86,Cypress Hills (J),Bk,209400,Elevated,2,0,0,4,0,3,0,0,0,0,default,,,rule
+200,"Beach 90 St (A,S)",Q,201002,Viaduct,2,0,0,2,0,4,0,0,0,0,default,,,rule
+247,Bay Pkwy (F),Bk,188414,Elevated,2,0,0,2,0,3,0,0,0,0,default,,,rule
+203,"Rockaway Park-Beach 116 St (A,S)",Q,186949,At Grade,1,0,0,0,0,1,1,0,0,0,default,,,rule
+197,Aqueduct-N Conduit Av (A),Q,183711,At Grade,2,0,0,0,0,3,0,0,0,0,default,,,rule
+196,Aqueduct Racetrack (A),Q,167490,At Grade,1,1,0,0,0,4,1,0,0,0,default,,,rule
+207,Beach 36 St (A),Q,156565,Viaduct,2,0,0,2,0,4,0,0,0,0,default,,,rule
+206,Beach 44 St (A),Q,121638,Viaduct,2,0,0,2,0,4,0,0,0,0,default,,,rule
+201,"Beach 98 St (A,S)",Q,86079,Viaduct,2,1,0,2,0,3,0,0,0,0,default,,,rule
+202,"Beach 105 St (A,S)",Q,64543,Viaduct,2,0,0,2,0,3,0,0,0,0,default,,,rule
+199,"Broad Channel (A,S)",Q,60775,At Grade,2,2,0,2,0,1,0,0,0,0,default,,,rule
+501,St George (SIR),SI,0,Open Cut,9,0,0,2,0,2,0,0,0,0,default,,,rule
+502,Tompkinsville (SIR),SI,0,At Grade,1,0,0,0,0,1,0,0,0,0,default,,,rule
+503,Stapleton (SIR),SI,0,Elevated,1,0,0,2,0,2,0,0,0,0,default,,,rule
+504,Clifton (SIR),SI,0,Elevated,2,2,0,4,0,4,0,0,0,0,default,,,rule
+505,Grasmere (SIR),SI,0,Open Cut,1,0,0,1,0,1,0,0,0,0,default,,,rule
+506,Old Town (SIR),SI,0,Embankment,2,1,0,3,0,3,0,0,0,0,default,,,rule
+507,Dongan Hills (SIR),SI,0,Embankment,2,0,0,4,0,6,0,0,0,0,default,,,rule
+508,Jefferson Av (SIR),SI,0,Embankment,2,0,0,2,0,2,0,0,0,0,default,,,rule
+509,Grant City (SIR),SI,0,Open Cut,2,0,0,2,0,4,0,0,0,0,default,,,rule
+510,New Dorp (SIR),SI,0,Open Cut,2,0,0,4,2,5,0,0,0,0,default,,,rule
+511,Oakwood Heights (SIR),SI,0,Open Cut,2,0,0,4,0,4,0,0,0,0,default,,,rule
+512,Bay Terrace (SIR),SI,0,Embankment,1,0,0,1,0,3,0,0,0,0,default,,,rule
+513,Great Kills (SIR),SI,0,Open Cut,2,0,0,2,0,4,0,0,0,0,default,,,rule
+514,Eltingville (SIR),SI,0,Embankment,2,0,0,3,0,3,0,0,0,0,default,,,rule
+515,Annadale (SIR),SI,0,Open Cut,2,0,0,4,2,4,0,0,0,0,default,,,rule
+516,Huguenot (SIR),SI,0,Open Cut,2,0,0,2,0,2,0,0,0,0,default,,,rule
+517,Prince's Bay (SIR),SI,0,Open Cut,2,2,0,3,0,3,0,0,0,0,default,,,rule
+518,Pleasant Plains (SIR),SI,0,Embankment,2,0,0,2,0,2,0,0,0,0,default,,,rule
+519,Richmond Valley (SIR),SI,0,Open Cut,2,0,0,4,0,4,0,0,0,0,default,,,rule
+522,Tottenville (SIR),SI,0,At Grade,1,0,0,0,0,4,0,0,0,0,default,,,rule
+523,Arthur Kill (SIR),SI,0,At Grade,2,0,0,0,0,3,0,0,0,0,default,,,rule

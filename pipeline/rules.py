@@ -26,18 +26,41 @@ def named_routes(text):
     return [x for g in out for x in g if x]
 
 
+# mezzanines from the street down (an el counts them the other way); an escalator's record names its ends in either order
+DOWN = ("street", "upper mezzanine", "mezzanine_1", "transfer mezzanine", "intermediate mezzanine", "central mezzanine",
+        "western mezzanine", "eastern mezzanine", "mezzanine_2", "lower mezzanine", "platform")
+
+
+def landings(e):
+    """Where an elevator or escalator stops, first to last: an elevator's own record says; an escalator's is read from the
+    MTA's words for what it serves ("mezzanine to 7 platform for ..."). [] where the words name no single place."""
+    if e.get("links") or e.get("kind") != "escalator":
+        return e.get("links") or []
+    def place(text):
+        m = re.search(r"(?:(upper|lower|intermediate|central|western|eastern|transfer)\s+)?(mezzanine|platform)", text, re.I)
+        if not m:
+            return "street" if re.search(r"\b(street|St|Ave?|Blvd|Sq|entrance|corner)\b", text) else None
+        return "platform" if m[2].lower() == "platform" else f"{m[1].lower()} mezzanine" if m[1] else "mezzanine_1"
+    ends = re.split(r"\s+to\s+", re.split(r"\s(?:for|and access)\s", e.get("serving") or "")[0], maxsplit=1)
+    got = [place(t) for t in ends]
+    return got if len(got) == 2 and None not in got and got[0] != got[1] else []
+
+
 def depth_from_rises(cx):
     """Platform level per GTFS stop from one complex's elevator and escalator records.
 
-    Every record with a rise and its landings (street, mezzanine_1, mezzanine_2, platform; first to last) is an
+    Every record with a rise and its landings (street, mezzanines, platform; first to last) is an
     edge of that rise. Levels are walked out from the street (0), summing rises: down for a subway, up for an
     elevated line. A level reached more than one way takes the median. Returns {gtfs_stop_id: (z, note)}."""
     stops = {s["station_mrn"]: s for s in cx.get("stops", [])}
     edges = {}
     for e in cx.get("equipment", []):
-        links, rise, mrn = e.get("links") or [], e.get("rise_ft"), e.get("station_mrn")
+        links, rise, mrn = landings(e), e.get("rise_ft"), e.get("station_mrn")
         if len(links) < 2 or not rise or mrn not in stops or set(named_routes(e.get("serving", ""))) - set(stops[mrn]["routes"]):
             continue  # a record that names another station's routes is filed under the wrong station
+        if e.get("kind") == "escalator":
+            up = stops[mrn]["structure"].split(";")[0].strip() in UP
+            links = sorted(links, key=lambda l: DOWN.index(l) * (-1 if up and "mezzanine" in l else 1) + 20 * (up and l != "street"))
         key = lambda l: "street" if l == "street" else (mrn, l)
         edges.setdefault(key(links[0]), []).append((key(links[-1]), rise, e["code"]))
         edges.setdefault(key(links[-1]), []).append((key(links[0]), -rise, e["code"]))
