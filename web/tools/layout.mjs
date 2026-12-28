@@ -90,7 +90,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     await p.addInitScript(first => { localStorage.setItem('nyt-onboarded-2', '1'); if (!first) for (const k of ['nyt-intro', 'nyt-welcome']) localStorage.setItem(k, '1'); }, !!first);
     await p.goto(BASE + hash);
     await p.waitForFunction(() => window.__nyt && document.getElementById('loading')?.hidden !== false, null, { timeout: 60000 }).catch(() => {});
-    await p.waitForTimeout(hash === '#map' ? 2500 : 5000);
+    await p.waitForTimeout(5000); // the landing closes in for two seconds, a station takes as long to draw
     for (const step of [].concat(js || [])) {
       if (step === 'pick') { const [x, y] = await p.evaluate(PICK); await p.mouse.click(x, y); }
       else await p.evaluate(step);
