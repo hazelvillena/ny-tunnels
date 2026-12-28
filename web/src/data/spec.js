@@ -1,6 +1,7 @@
 // Station spec checks shared by the loader and tests (ADR 0004).
 import { runOf, turnedOut } from '../core/shape.js';
 import { bent } from '../core/bend.js';
+const HALL = 10, LOW = 6, FLOOR = 1.5; // ft: a hall's headroom where the data gives none, the least one can have, a floor's thickness
 const CLASSES = new Set(['sourced', 'derived', 'estimated', 'artistic']);
 export function validateSpec(spec) {
   const errs = [];
@@ -22,6 +23,11 @@ export function validateSpec(spec) {
 // defaults (start, overview, section cuts, depth range) from the data. A layout's `view` block overrides any of them.
 export function normalizeSpec(spec) {
   const s = { streets: [], entrances: [], equipment: [], tracks: [], shells: [], rooms: [], lines: {}, view: {}, ...spec };
+  // a hall or a box ends under the floor of what is built over it
+  const meets = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3], floors = [...s.shells.map(x => [x.rect, x.floor]), ...s.rooms.filter(r => !r.ramp && r.kind !== 'street' && !r.poly).map(r => [r.rect, r.z])];
+  const under = (rect, z, top) => floors.reduce((t, [over, f]) => (f > z + LOW && meets(rect, over) ? Math.min(t, f - FLOOR) : t), top);
+  s.shells = s.shells.map(x => ({ ...x, ceil: under(x.rect, x.floor, x.ceil) }));
+  s.rooms = s.rooms.map(r => (r.ramp || r.kind === 'street' || r.kind === 'platform' ? r : { ...r, ceil: under(r.rect, r.z, r.z + (r.ceil || HALL)) - r.z }));
   const ext = [Infinity, Infinity, -Infinity, -Infinity], grow = ([a, b, c, d]) => { ext[0] = Math.min(ext[0], a); ext[1] = Math.min(ext[1], b); ext[2] = Math.max(ext[2], c); ext[3] = Math.max(ext[3], d); };
   for (const r of s.rooms) if (r.kind !== 'street' && !r.mate) grow(r.rect);
   for (const sh of s.shells) grow(sh.rect);
@@ -42,8 +48,7 @@ export function normalizeSpec(spec) {
     start = { u, v, room: 'street' };
   }
   // section cuts: every street that crosses a station box, cut down its middle, longest first
-  const crosses = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
-  let sections = s.streets.filter(t => s.shells.some(sh => crosses(t.rect, sh.rect))).map(t => {
+  let sections = s.streets.filter(t => s.shells.some(sh => meets(t.rect, sh.rect))).map(t => {
     const [u0, v0, u1, v1] = t.rect, along = u1 - u0 > v1 - v0;
     return { name: t.name, axis: along ? 'v' : 'u', at: Math.round(along ? (v0 + v1) / 2 : (u0 + u1) / 2), len: Math.max(u1 - u0, v1 - v0) };
   }).sort((a, b) => b.len - a.len).slice(0, 4).map(({ len, ...c }) => c);

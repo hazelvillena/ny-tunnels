@@ -14,7 +14,7 @@ import { feedOf, runTrain } from './run.js';
 import { banks } from './bank.js';
 import { tunnelOf, TUNNEL } from './tunnels.js';
 import { along } from './approach.js';
-import { bent } from '../core/bend.js';
+import { bent, unbend } from '../core/bend.js';
 import { middleOf, turnedOut, runOf, ringOf, inside, inRing, cornersOf, sidesOf, area, areaOf, rowAt } from '../core/shape.js';
 import { typeOf, typeInfo, typed } from './types.js';
 import { columnGrid, fareInBay, inBays, overlap, clearShift, clearOf, furnish, roomColumns } from './place.js';
@@ -186,10 +186,38 @@ function slab(ring, holes, z, depth, topTex, sideColor) {
   return new THREE.Mesh(g, [top, flat(sideColor, 0.8)]);
 }
 
+// a wall's solid `runs` (along `at(s)`, s up to `end`), less where a track goes through it: `half` ft to each side of one
+// that comes nearer than a car's half width, at a height a train fills
+const CAR = 5, FILLS = [1, 11];
+function letThrough(ways, runs, at, end, z0, z1) {
+  const a = at(0), d = at(1).map((x, i) => x - a[i]);
+  for (const { pts, half } of ways) for (let i = 1; i < pts.length; i++) {
+    const p = pts[i - 1], q = pts[i], z = (p[2] + q[2]) / 2; if (z0 > z + FILLS[1] || z1 < z + FILLS[0]) continue;
+    const e = [q[0] - p[0], q[1] - p[1]], l2 = e[0] * e[0] + e[1] * e[1]; if (!l2) continue;
+    const off = s => { const w = [a[0] + d[0] * s - p[0], a[1] + d[1] * s - p[1]], k = Math.min(1, Math.max(0, (w[0] * e[0] + w[1] * e[1]) / l2)); return Math.hypot(w[0] - e[0] * k, w[1] - e[1] * k); };
+    // how far a point of the wall lies from the track falls, then rises: find its least, then where it passes `half` on each side
+    let lo = runs[0]?.[0] ?? 0, hi = end; const from = lo;
+    while (hi - lo > 0.01) { const m = (hi - lo) / 3; if (off(lo + m) < off(hi - m)) hi -= m; else lo += m; }
+    if (off(lo) > CAR) continue;
+    const edge = (far) => { if (off(far) < half) return far; let x = lo, y = far; while (Math.abs(y - x) > 0.001) { const m = (x + y) / 2; if (off(m) < half) x = m; else y = m; } return x; };
+    const [g0, g1] = [edge(from), edge(end)];
+    runs = runs.flatMap(([x, y]) => (y <= g0 || x >= g1 ? [[x, y]] : [[x, g0], [g1, y]]));
+  }
+  return runs.filter(([x, y]) => y - x >= 0.5);
+}
+// push out the outer face of a wall (`sign` of its cross axis) past the ends of its inner one, for a corner to close on
+const tanHalf = (d, e) => Math.max(-3, Math.min(3, Math.tan(Math.atan2(d[0] * e[1] - d[1] * e[0], d[0] * e[0] + d[1] * e[1]) / 2)));
+function mitre(g, run, sign, lo, hi) {
+  if (!lo && !hi) return;
+  const p = g.attributes.position, [r, c] = run === 'x' ? [0, 2] : [2, 0];
+  for (let i = 0; i < p.count; i++) if (p.array[i * 3 + c] * sign > 0) p.array[i * 3 + r] += p.array[i * 3 + r] < 0 ? -lo : hi;
+}
+
 // walls around a rect, cut where a walkable room continues outside (doorways), finish {id, tile} on the inside
+// `ways` [{ pts: [[u, v, z]...], half }]: tracks; a wall opens where one runs through it. Walls that meet at a corner are mitred, so they close it
 // `bay` {axis, origin}: walls along that axis start their finish BAY on the column lines (origin + BAY·k), so
 // pilasters meet columns and tablets sit centred between them (LPC LP-1096)
-function buildWalls(part, rect, floor, top, finish, platH, rooms, self, cap = P.cap, bay = null, lift = 0, name = '', outer = P.concrete) {
+function buildWalls(part, rect, floor, top, finish, platH, rooms, self, cap = P.cap, bay = null, lift = 0, name = '', outer = P.concrete, ways = []) {
   // `lift` raises a box's wall tops a hair so neighbouring boxes' coplanar caps never z-fight into specks
   const [u0, v0, u1, v1] = rect, T = 1.2, H = top - floor + lift, out = [];
   const sides = [
@@ -203,13 +231,17 @@ function buildWalls(part, rect, floor, top, finish, platH, rooms, self, cap = P.
   // a hall's outline takes any angle: each side is its own wall, laid along it
   if (self?.poly) {
     const ring = area(self.poly) > 0 ? self.poly : self.poly.slice().reverse();
-    for (const { a: p, d, n, len: L } of sidesOf(ring)) {
-      const at = s => [p[0] + d[0] * s + n[0] * 0.6, p[1] + d[1] * s + n[1] * 0.6], runs = [], N = Math.max(1, Math.round(L)); let start = null;
+    const all = sidesOf(ring).map(side => {
+      const { a: p, d, n, len: L } = side, at = s => [p[0] + d[0] * s + n[0] * 0.6, p[1] + d[1] * s + n[1] * 0.6], runs = [], N = Math.max(1, Math.round(L)); let start = null;
       for (let i = 0; i < N; i++) { const shut = !open(...at((i + 0.5) * L / N)); if (shut && start === null) start = i * L / N; if (!shut && start !== null) { runs.push([start, i * L / N]); start = null; } }
       if (start !== null) runs.push([start, L]);
+      return { ...side, runs: letThrough(ways, runs, at, L, floor, top) };
+    });
+    for (const [k, { a: p, d, n, len: L, runs }] of all.entries()) {
+      const [before, after] = [all.at(k - 1), all[(k + 1) % all.length]];
       for (const [a, b] of runs) {
-        const len = b - a; if (len < 0.5) continue;
-        const g = new THREE.BoxGeometry(len, H, T); g.translate(0, H / 2, 0);
+        const len = b - a, g = new THREE.BoxGeometry(len, H, T); g.translate(0, H / 2, 0);
+        mitre(g, 'x', 1, a < 0.01 && before.runs.at(-1)?.[1] > before.len - 0.01 ? T * tanHalf(before.d, d) : 0, b > L - 0.01 && after.runs[0]?.[0] < 0.01 ? T * tanHalf(d, after.d) : 0);
         const mats = [0, 1, 2, 3, 4, 5].map(i => i === 5 ? texMat(finishTexture(finish.id, finish.tile, H, platH, name, finish.paint), len / BAY, 1, SHADE[Math.abs(d[0]) > 0.7 ? 5 : 0]) : flat(outer, SHADE[i]));
         mats[2] = flat(cap);
         const m = new THREE.Mesh(g, mats), k = (a + b) / 2;
@@ -230,11 +262,17 @@ function buildWalls(part, rect, floor, top, finish, platH, rooms, self, cap = P.
       if (solid && start === null) start = s;
       if ((!solid || s + 1 > sd.b + 0.01) && start !== null) { runs.push([start, solid ? sd.b : s]); start = null; }
     }
-    for (const [a, b] of runs) {
-      if (b - a < 0.5) continue;
-      const len = b - a, horiz = sd.key[0] === 'v';
+    sd.runs = letThrough(ways, runs, sd.at, sd.b, floor, top);
+  }
+  const side = Object.fromEntries(sides.map(sd => [sd.key, sd]));
+  for (const sd of sides) {
+    for (const [a, b] of sd.runs) {
+      const len = b - a, horiz = sd.key[0] === 'v', far = sd.key[1] === '1';
       const g = new THREE.BoxGeometry(horiz ? len : T, H, horiz ? T : len);
       g.translate(0, H / 2, 0);
+      const meets = (key, end) => side[key].runs.some(r => (far ? r[1] > side[key].b - 0.01 : r[0] < side[key].a + 0.01) && end) ? T : 0;
+      const [lo, hi] = [meets(horiz ? 'u0' : 'v0', a < sd.a + 0.01), meets(horiz ? 'u1' : 'v1', b > sd.b - 0.01)];
+      if (horiz) mitre(g, 'x', far ? -1 : 1, lo, hi); else mitre(g, 'z', far ? 1 : -1, hi, lo); // three's z runs against v
       const inner = { u0: 0, u1: 1, v0: 5, v1: 4 }[sd.key];
       // face uv runs from s0 in direction d (BoxGeometry winding): u0 and v1 faces from a upward, u1 and v0 from b downward
       const d = sd.key === 'u0' || sd.key === 'v1' ? 1 : -1, s0 = d > 0 ? a : b;
@@ -281,8 +319,11 @@ function stairs(spec, part, room, color) {
   part.mesh(turnWith(r, k.mesh), null).userData.lod = 0.5; part.outline(k.body === k.mesh.geometry ? k.body : turnWith(r, k.body));
   // a rail stands rail_h over its tread: shown wherever its tread is, cut where its tread is cut
   if (k.rails) whole(typed(part.mesh(turnWith(r, k.rails), null), st, isEsc ? '' : stairText(r, st.dims)), st.dims.rail_h + 0.2).userData.lod = RAIL_PX;
-  // a stair type with pickets has the NYC street enclosure on the three closed sides of the opening
-  if (st.dims?.picket) whole(typed(part.mesh(guard(turnedSides(r, threeSides(r.rect, highEnd(r))), 0, st.dims.guard_h, st.color, st.dims.picket), null), st), st.dims.guard_h).userData.lod = RAIL_PX;
+  // a stair type with pickets has the NYC street enclosure on the three closed sides of the way down
+  if (st.dims?.picket && Math.min(r.ramp.z0, r.ramp.z1) < STREET_Z - 2) {
+    const m = whole(typed(part.mesh(guard(turnedSides(r, threeSides(r.rect, highEnd(r))), STREET_Z, st.dims.guard_h, st.color, st.dims.picket), null), st), st.dims.guard_h);
+    m.userData.lod = RAIL_PX; m.userData.railing = STREET_Z;
+  }
 }
 
 // people are pixel sprites (src/people); looks, numbers and positions are artistic, not data:
@@ -424,7 +465,8 @@ function bents(tun, part, s, ranges, el, rooms) {
 
 // a fare array drawn along u, set down along a line [u0, v0, u1, v1] of any angle
 function slanted([a, b, c, d], m) { m.geometry.rotateY(Math.atan2(d - b, c - a)); m.geometry.translate(a, 0, -b); return m; }
-export function buildComplex(spec, nav) {
+// `around`: the city's tracks round the station (approach.js), for the walls they run through
+export function buildComplex(spec, nav, around = []) {
   const root = new THREE.Group();
   const parts = { rooms: new Map(), shells: new Map(), trains: [], tunnels: [], lid: null, entrances: null };
   const floors = [], slabs = [], wallMeshes = [], labels = [], npcs = [], rats = [], panels = [], keeps = new Map(); // room id -> placed footprints
@@ -443,6 +485,12 @@ export function buildComplex(spec, nav) {
     const p = /^(tile_band|windscreen)$/.test(id) ? line.paint_src?.walls : null;
     return { id, tile: tile?.dims, type: w, paint: line.paint, extra: [where, p?.note, tile && `Field tile: ${tile.name}.`].filter(Boolean).join(' '), over: p ? { cls: p.class, refs: p.refs } : {} };
   };
+  // every track, for the walls it runs through: the station's own, as far as it goes on, and the city's round it
+  const { w: bedW, wall_t: tunnelT } = boxT.dims, half = bedW / 2 + tunnelT;
+  const ways = [...spec.tracks.map(t => {
+    const [lo, hi] = tunnelOf(spec, t).map((T, i) => (T > 0 ? t.range[i] + (i ? T : -T) : t.range[i] + (i ? -1 : 1) * (half + 1))); // one that ends here stops short of its wall
+    return { half, pts: [lo, hi].map(x => (t.axis === 'v' ? [t.at, x, t.rail] : [x, t.at, t.rail])) };
+  }), ...around.map(r => ({ half, pts: r.pts.map(p => [...unbend(spec.frame.bend || null, p[0], p[1]), p[2]]) }))];
   // ----- shells: track bed, walls, tracks (no roof is drawn, so no line stands for one: it would float across the trains) -----
   for (const [si, s] of spec.shells.entries()) {
     const line = spec.lines[s.line];
@@ -455,16 +503,16 @@ export function buildComplex(spec, nav) {
     if (through.length) part.mesh(slab(cornersOf(s.rect), through, s.floor, 1.5, P.trough, P.trough), 'ink', 30);
     else part.box(u0, u1, v0, v1, s.floor - 1.5, s.floor, P.trough, 'ink');
     slabs.push([s.floor - 1.5, s.floor]);
-    const plat = mine.find(r => r.kind === 'platform' && shellOf(r) === s);
+    const plat = mine.find(r => r.kind === 'platform' && shellOf(r) === s), own = spec.tracks.filter(t => t.line === s.line && t.rail > s.floor && t.rail < s.ceil);
     const bay = plat && (() => { const [pu0, pv0, pu1, pv1] = plat.rect, al = pv1 - pv0 > pu1 - pu0; return { axis: al ? 'v' : 'u', origin: (al ? pv0 : pu0) + 7.5 }; })();
     // the shell wears its line's colour outside and along its cut top, so a box reads as its line (visual-language.md)
     const fin = finishOf(s.finish || line.finish, line);
     // an elevated platform is open above its windscreens, under a canopy; a subway box is walled to its roof
-    const walls = buildWalls(part, s.rect, s.floor, el && plat ? plat.z + el.dims.windscreen_h : s.ceil, fin, plat ? plat.z - s.floor : 0, rooms, null, line.color || P.cap, bay, (si % 7) * 0.06, line.tablet ?? (line.station || '').toUpperCase(), line.color || P.concrete);
+    const walls = buildWalls(part, s.rect, s.floor, el && plat ? plat.z + el.dims.windscreen_h : s.ceil, fin, plat ? plat.z - s.floor : 0, rooms, null, line.color || P.cap, bay, (si % 7) * 0.06, line.tablet ?? (line.station || '').toUpperCase(), line.color || P.concrete, ways);
     for (const m of walls) typed(m, fin.type, fin.extra, fin.over);
     wallMeshes.push(...walls);
     if (el) canopies(part, mine.filter(r => r.kind === 'platform' && shellOf(r) === s), s.ceil, el, slabs, line.paint);
-    for (const t of spec.tracks.filter(t => t.line === s.line && t.rail > s.floor && t.rail < s.ceil)) {
+    for (const t of own) {
       // where the track runs is its own claim (pipeline/rules.py track_src): derived from GTFS or placed by hand
       const k = track(t, trackT.dims), where = t.src && { cls: t.src.class, refs: t.src.refs };
       typed(part.mesh(k.rails, null), trackT, t.src?.refs[0]?.note, where).userData.lod = 1.2; typed(part.mesh(k.ties, null), trackT, '', where).userData.lod = 2;
@@ -475,7 +523,7 @@ export function buildComplex(spec, nav) {
     // running tunnels past each end: trackbed, rails and two low walls, open on top so trains read inside
     // (an elevated line: the deck runs on as a viaduct, open at the sides)
     const tun = new Part(`${s.id}-tunnel`, { ...typeInfo(el || boxT, `Drawn straight for up to ${TUNNEL} ft past the station, then on the MTA’s own alignment (station/approach.js).`), t: `${line.name} ${el ? 'viaduct' : 'running tunnel'}`, cls: 'estimated' });
-    for (const t of spec.tracks.filter(t => t.line === s.line && t.rail > s.floor && t.rail < s.ceil)) {
+    for (const t of own) {
       const T = tunnelOf(spec, t);
       for (const [x0, x1] of [[t.range[0] - T[0], t.range[0]], [t.range[1], t.range[1] + T[1]]]) {
         if (x1 - x0 < 1) continue;
@@ -485,15 +533,14 @@ export function buildComplex(spec, nav) {
       }
     }
     if (el?.dims.wall_t) earthwork(tun, banks(spec, rooms).find(b => b.shell === s));
-    else if (el) bents(tun, part, s, spec.tracks.filter(t => t.line === s.line && t.rail > s.floor && t.rail < s.ceil).map(t => [t.range[0] - tunnelOf(spec, t)[0], t.range[1] + tunnelOf(spec, t)[1]]), el, rooms);
+    else if (el) bents(tun, part, s, own.map(t => [t.range[0] - tunnelOf(spec, t)[0], t.range[1] + tunnelOf(spec, t)[1]]), el, rooms);
     tun.finish(); root.add(tun.group); tun.z = s.floor; parts.tunnels.push(tun);
     // side-platform stations: a row of steel columns between the two tracks, one per roof bent (there is no roof over an elevated one)
-    const tk = spec.tracks.filter(t => t.line === s.line && t.rail > s.floor && t.rail < s.ceil);
-    if (!el && /side platforms/.test(line.layout || '') && tk.length === 2 && tk[0].axis === tk[1].axis && tk[0].rail === tk[1].rail) {
+    if (!el && /side platforms/.test(line.layout || '') && own.length === 2 && own[0].axis === own[1].axis && own[0].rail === own[1].rail) {
       const bent = typeOf(spec, 'column', 'steel_bent'), step = bent.dims.spacing;
-      const mid = (tk[0].at + tk[1].at) / 2, [a, b] = tk[0].range, pts = [];
-      for (let x = a + step / 2; x < b; x += step) pts.push(tk[0].axis === 'v' ? [mid, x] : [x, mid]);
-      typed(part.mesh(columns(pts, s.floor, s.ceil, bent.look, bent.dims.w, line.paint?.columns || P.steelDark, tk[0].axis), null), bent).userData.lod = 2;
+      const mid = (own[0].at + own[1].at) / 2, [a, b] = own[0].range, pts = [];
+      for (let x = a + step / 2; x < b; x += step) pts.push(own[0].axis === 'v' ? [mid, x] : [x, mid]);
+      typed(part.mesh(columns(pts, s.floor, s.ceil, bent.look, bent.dims.w, line.paint?.columns || P.steelDark, own[0].axis), null), bent).userData.lod = 2;
     }
     part.finish(); root.add(part.group); parts.shells.set(s.id, part);
     part.rooms = mine.filter(r => shellOf(r) === s).map(r => r.id);
@@ -517,7 +564,7 @@ export function buildComplex(spec, nav) {
       const f = part.mesh(slab(ringOf(r), cut, r.z, depth, floorTex(floorT.look, r.floor_color || floorT.color, r.floor_panel), P.concrete), 'ink', 30);
       f.userData.room = r.id; floors.push(f); slabs.push([r.z - depth, r.z]);
       // structure first (the column grid), then the estimated fittings in its bays; `keep` collects what's placed
-      const colT = typeOf(spec, 'column', line.column), shafts = lifts.filter(l => l.host === r).map(l => l.at), keep = [...r.holes, ...shafts], grid = r.kind === 'platform' && columnGrid({ ...r, holes: keep }, colT.dims.spacing);
+      const colT = typeOf(spec, 'column', line.column), shafts = lifts.filter(l => l.host === r || l.host && r.z > l.e.z0 - 1 && r.z < l.e.z1 + 1 && overlap(l.at, r.rect, 0)).map(l => l.at), keep = [...r.holes, ...shafts], grid = r.kind === 'platform' && columnGrid({ ...r, holes: keep }, colT.dims.spacing);
       for (const fc0 of r.fare || []) {
         const fc = fareInBay(fc0, grid);
         // the array from its typed devices (library/typology.json), never a generic one
@@ -555,11 +602,11 @@ export function buildComplex(spec, nav) {
       }
       if (r.shell) {
         const fin = finishOf(!line.finish || line.finish === 'windscreen' ? 'fulton-center' : line.finish, line, `In ${r.name}.`);
-        const walls = buildWalls(part, r.rect, r.z, r.z + (r.ceil || 10), fin, 0, rooms, r, P.cap, null, 0.03 + (rooms.indexOf(r) % 7) * 0.06);
+        const walls = buildWalls(part, r.rect, r.z, r.z + r.ceil, fin, 0, rooms, r, P.cap, null, 0.03 + (rooms.indexOf(r) % 7) * 0.06, '', P.concrete, ways);
         for (const m of walls) typed(m, fin.type, fin.extra, fin.over);
         wallMeshes.push(...walls);
         // furnished from the walls in: columns, then what stands or hangs there, then people in what is left
-        const pts = roomColumns(r, colT.dims.spacing, keep), top = r.z + (r.ceil || 10), cw = colT.dims.w / 2;
+        const pts = roomColumns(r, colT.dims.spacing, keep), top = r.z + r.ceil, cw = colT.dims.w / 2;
         if (pts.length) { typed(part.mesh(columns(pts, r.z, top, colT.look, colT.dims.w, line.paint?.columns || P.steelDark, 'u'), null), colT, 'Placed by rule in a wide room; positions estimated.').userData.lod = 1.6; keep.push(...pts.map(([u, v]) => [u - cw, v - cw, u + cw, v + cw])); }
         const runs = r.poly ? walls.map(m => m.userData.wall.run).filter(Boolean) : walls.map(m => { const { width: w, depth: d } = m.geometry.parameters, [nu, nv] = m.userData.wall.n, L = Math.max(nu ? d : w, 0), u = m.position.x, v = -m.position.z; return nu ? { axis: 'v', n: -nu, at: nu < 0 ? r.rect[0] : r.rect[2], a: v - L / 2, b: v + L / 2 } : { axis: 'u', n: -nv, at: nv < 0 ? r.rect[1] : r.rect[3], a: u - L / 2, b: u + L / 2 }; });
         fill(spec, part, r, line, { keep, top, walls: runs, panels });

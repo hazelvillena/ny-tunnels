@@ -466,7 +466,7 @@ function frame(now) {
   if (glide && !everyFrame && mode !== 'ride' && !(mode === 'station' && fx.view === 'walk') && slides(now, moving)) return;
   if (!everyFrame && !stale && !due) return;
   compose(now);
-  if (glide) { glide.begin(camera, passes); glide.step(); glide.show(camera); } else for (const _ of passes(camera));
+  if (glide) { glide.begin(camera, passes); glide.step(); glide.show(camera, scaled()); } else for (const _ of passes(camera));
   warm = false;
   overlay();
 }
@@ -479,7 +479,7 @@ function slides(now, moving) {
   let fresh = false;
   if (!glide.drawing && (stale || now >= nextAt || bare(glide.fits(camera)) && now > begun + 50)) { stale = false; begun = now; compose(now); glide.begin(camera, passes); }
   if (glide.drawing && glide.step(moving ? 1 : 2)) { const end = performance.now(); fresh = true; nextAt = moving ? end + Math.max(50, end - begun) : mode === 'map' ? end + 400 : 0; }
-  if (moving || fresh) { glide.show(camera); overlay(); peekStep(now); }
+  if (moving || fresh) { glide.show(camera, scaled()); overlay(); peekStep(now); }
   return true;
 }
 // everything in the drawing moved to where it is now
@@ -523,9 +523,11 @@ function compose(now) {
   scene.updateMatrixWorld();
 }
 const peekStep = now => peeks.step(now, span(), mode === 'map' && labelsOn && !(rig.flying && fx?.root.visible));
+// what the hand-drawn patterns are pinned to, and the scale
+const scaled = () => ({ origin: (fx?.root || NONE).position.clone(), pxPerFt: stage.clientHeight / span() });
 // the drawing as `cam` sees it, a pass at a time, onto the canvas or the buffer `to`
 function* passes(cam, to = null) {
-  const inside = !!fx?.root.visible, origin = (fx?.root || NONE).position.clone(), pxPerFt = stage.clientHeight / span();
+  const inside = !!fx?.root.visible, { origin, pxPerFt } = scaled();
   halftone.scene(scene, cam, { masked: mode === 'station' && inside, marks: inside, origin, pxPerFt, to });
   if (inside) { yield; yield* outline.passes(scene, cam, { pxPerFt, target: rig.target(), origin, to, ...(to && { cast: true }) }); }
   yield; halftone.sheet(to); if (inside) outline.lay(to);
