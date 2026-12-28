@@ -1,0 +1,93 @@
+{
+ "complex": "610",
+ "name": "Grand Central-42 St",
+ "src": "feis-175-park",
+ "read": "Read off the station plans in the 175 Park Avenue FEIS (figures 9-15, 9-16; NYCT 2013 and 2019), placed to about 15 ft",
+ "_note": "Points are read off the published plans and simplified, in each sheet's own px; widths and turnstile counts from the same study's tables. Heights: the MTA's elevator and escalator rises.",
+ "sheets": {
+  "mezzanine": {"px": [694, 556], "xy": [8469.1, 15190.1], "x_bearing": 119, "ft_per_px": 0.82, "page": 48, "why": "P12 on the mapped southbound platform; scale and turn from the platforms, checked on four MTA entrances"},
+  "flushing": {"px": [269, 298], "xy": [8537.0, 15238.3], "x_bearing": 118.4, "ft_per_px": 0.795, "page": 49, "why": "the platform's west end and length, as OpenStreetMap maps it"}
+ },
+ "levels": {
+  "631": {"z": -29.5, "why": "17 ft long stairs on the plan, below the mezzanine"},
+  "723": {"z": -69.4, "why": "EL244 rises 51.33 ft from it to the main mezzanine (MTA)"},
+  "901": {"z": -18.0, "why": "the passage from the main mezzanine runs onto it without stairs"}
+ },
+ "halls": [
+  {"id": "hall", "name": "Main mezzanine", "street": true, "z": -18.0, "why": "ES255 and ES256 rise 18 ft to 42 St (MTA)", "sheet": "mezzanine", "ring": [[240, 427], [262, 427], [262, 404], [55, 404], [55, 380], [285, 380], [285, 442], [690, 442], [690, 427], [805, 427], [850, 373], [925, 312], [945, 296], [962, 268], [985, 262], [990, 282], [1040, 322], [1060, 300], [1055, 262], [1010, 250], [1040, 218], [1072, 250], [1072, 280], [1088, 293], [1092, 345], [1078, 360], [1070, 378], [1035, 378], [1020, 362], [1020, 368], [940, 450], [955, 462], [1008, 462], [1008, 482], [950, 482], [950, 530], [912, 530], [912, 480], [886, 490], [835, 520], [745, 612], [712, 604], [690, 585], [672, 600], [645, 604], [640, 560], [640, 535], [547, 520], [262, 512], [262, 494], [240, 494]]},
+  {"id": "west", "name": "Western mezzanine", "z": -37.66, "why": "ES208 and ES210 descend 19.66 ft to it (MTA)", "sheet": "mezzanine", "ring": [[606, 440], [672, 440], [672, 500], [606, 500]]},
+  {"id": "central", "name": "Central mezzanine", "z": -58.0, "why": "ES205 and ES206 descend 40 ft to it (MTA)", "sheet": "flushing", "ring": [[524, 289], [541, 289], [541, 326], [592, 326], [592, 289], [609, 289], [609, 362], [402, 352], [345, 295], [345, 277], [362, 266], [372, 276], [368, 284], [410, 326], [524, 330]]},
+  {"id": "east", "name": "Eastern mezzanine", "z": -50.0, "why": "ES203 and ES204 rise 50 ft to 42 St (MTA)", "sheet": "flushing", "ring": [[1069, 283], [1101, 283], [1101, 330], [1075, 330], [1069, 315]]},
+  {"id": "madison", "name": "Madison Av mezzanine", "street": true, "z": -10.0, "why": "estimated: over the shuttle's west end, under the street", "ceil": 8.0, "sheet": "mezzanine", "ring": [[-292, 422], [-236, 422], [-236, 498], [-292, 498]]}
+ ],
+ "flights": [
+  {"id": "P10", "kind": "stair", "w": 6.42, "down": "631", "up": "hall", "sheet": "mezzanine", "at": [655, 588], "toward": [705, 538]},
+  {"id": "P12", "kind": "stair", "w": 7.5, "down": "631", "up": "hall", "sheet": "mezzanine", "at": [694, 556], "toward": [744, 506]},
+  {"id": "P14", "kind": "stair", "w": 7.5, "down": "631", "up": "hall", "sheet": "mezzanine", "at": [732, 519], "toward": [782, 469]},
+  {"id": "P16", "kind": "stair", "w": 7.5, "down": "631", "up": "hall", "sheet": "mezzanine", "at": [774, 481], "toward": [824, 431]},
+  {"id": "P18", "kind": "stair", "w": 7.5, "down": "631", "up": "hall", "sheet": "mezzanine", "at": [834, 424], "toward": [884, 374]},
+  {"id": "P20", "kind": "stair", "w": 6.5, "down": "631", "up": "hall", "sheet": "mezzanine", "at": [893, 370], "toward": [843, 420]},
+  {"id": "P22", "kind": "stair", "w": 6.5, "down": "631", "up": "hall", "sheet": "mezzanine", "at": [914, 346], "toward": [864, 396]},
+  {"id": "P24", "kind": "stair", "w": 6.5, "down": "631", "up": "hall", "sheet": "mezzanine", "at": [953, 313], "toward": [903, 363]},
+  {"id": "P26", "kind": "stair", "w": 6, "down": "631", "up": "hall", "sheet": "mezzanine", "at": [1022, 243], "toward": [972, 293]},
+  {"id": "P13", "kind": "stair", "w": 7.5, "down": "631", "up": "hall", "sheet": "mezzanine", "at": [735, 598], "toward": [785, 548]},
+  {"id": "P15", "kind": "stair", "w": 7.5, "down": "631", "up": "hall", "sheet": "mezzanine", "at": [773, 560], "toward": [823, 510]},
+  {"id": "P17", "kind": "stair", "w": 7.5, "down": "631", "up": "hall", "sheet": "mezzanine", "at": [814, 523], "toward": [864, 473]},
+  {"id": "P19", "kind": "stair", "w": 7.5, "down": "631", "up": "hall", "sheet": "mezzanine", "at": [872, 470], "toward": [922, 420]},
+  {"id": "P21", "kind": "stair", "w": 6.5, "down": "631", "up": "hall", "sheet": "mezzanine", "at": [898, 445], "toward": [848, 495]},
+  {"id": "P23", "kind": "stair", "w": 6.5, "down": "631", "up": "hall", "sheet": "mezzanine", "at": [957, 390], "toward": [907, 440]},
+  {"id": "P25", "kind": "stair", "w": 6.5, "down": "631", "up": "hall", "sheet": "mezzanine", "at": [994, 355], "toward": [944, 405]},
+  {"id": "P27", "kind": "stair", "w": 5, "down": "631", "up": "hall", "sheet": "mezzanine", "at": [1049, 302], "toward": [999, 352]},
+  {"id": "M3", "kind": "stair", "w": 10, "down": "hall", "up": "street", "sheet": "mezzanine", "low": [673, 435], "high": [673, 395], "fix": "low", "door": 12},
+  {"id": "ES255", "kind": "escalator", "w": 8, "down": "hall", "up": "street", "sheet": "mezzanine", "low": [731, 427], "high": [731, 390], "fix": "low"},
+  {"id": "ES256", "kind": "escalator", "w": 8, "down": "hall", "up": "street", "sheet": "mezzanine", "low": [742, 427], "high": [742, 390], "fix": "low"},
+  {"id": "M7", "kind": "stair", "w": 8.75, "down": "hall", "up": "street", "sheet": "mezzanine", "low": [757, 427], "high": [757, 390], "fix": "low", "door": 10},
+  {"id": "M8", "kind": "stair", "w": 17.7, "down": "hall", "up": "street", "sheet": "mezzanine", "low": [975, 272], "high": [955, 238], "fix": "low", "door": 11},
+  {"id": "M9", "kind": "stair", "w": 12.5, "down": "hall", "up": "street", "sheet": "mezzanine", "low": [1035, 367], "high": [1080, 367], "fix": "low", "door": 7},
+  {"id": "O27", "kind": "stair", "w": 10, "down": "hall", "up": "street", "sheet": "mezzanine", "low": [1088, 330], "high": [1120, 330], "fix": "low"},
+  {"id": "MB2", "kind": "stair", "w": 6, "down": "hall", "up": "street", "sheet": "mezzanine", "low": [711, 599], "high": [726, 617], "fix": "low", "door": 4},
+  {"id": "O17", "kind": "stair", "w": 8, "down": "hall", "up": "street", "sheet": "mezzanine", "low": [681, 592], "high": [675, 614], "fix": "low", "door": 5},
+  {"id": "ES208", "kind": "escalator", "w": 8, "down": "west", "up": "hall", "sheet": "mezzanine", "low": [640, 483], "high": [715, 483], "fix": "high"},
+  {"id": "ES210", "kind": "escalator", "w": 8, "down": "west", "up": "hall", "sheet": "mezzanine", "low": [640, 460], "high": [715, 460], "fix": "high"},
+  {"id": "ES205", "kind": "escalator", "w": 8, "down": "central", "up": "hall", "sheet": "mezzanine", "low": [1045, 512], "high": [935, 512], "fix": "high"},
+  {"id": "ES206", "kind": "escalator", "w": 8, "down": "central", "up": "hall", "sheet": "mezzanine", "low": [1045, 522], "high": [935, 522], "fix": "high"},
+  {"id": "ES207", "kind": "escalator", "w": 8, "down": "723", "up": "west", "sheet": "flushing", "low": [290, 305], "high": [200, 305], "fix": "low"},
+  {"id": "ES209", "kind": "escalator", "w": 8, "down": "723", "up": "west", "sheet": "flushing", "low": [290, 292], "high": [200, 292], "fix": "low"},
+  {"id": "PL2", "kind": "stair", "w": 6.5, "down": "723", "up": "central", "sheet": "flushing", "at": [511, 297], "toward": [532, 297]},
+  {"id": "PL3", "kind": "stair", "w": 6.5, "down": "723", "up": "central", "sheet": "flushing", "at": [554, 297], "toward": [532, 297]},
+  {"id": "PL5", "kind": "stair", "w": 6, "down": "723", "up": "central", "sheet": "flushing", "at": [579, 297], "toward": [600, 297]},
+  {"id": "PL6", "kind": "stair", "w": 6, "down": "723", "up": "central", "sheet": "flushing", "at": [621, 297], "toward": [600, 297]},
+  {"id": "U1", "kind": "stair", "w": 5, "down": "723", "up": "central", "sheet": "flushing", "low": [320, 312], "high": [345, 287], "fix": "high"},
+  {"id": "U6", "kind": "stair", "w": 5, "down": "723", "up": "central", "sheet": "flushing", "low": [424, 289], "high": [402, 311], "fix": "high"},
+  {"id": "U5", "kind": "stair", "w": 5, "down": "central", "up": "631", "sheet": "flushing", "at": [388, 246], "toward": [410, 220]},
+  {"id": "U2", "kind": "stair", "w": 5, "down": "central", "up": "631", "sheet": "flushing", "at": [373, 339], "toward": [340, 372]},
+  {"id": "PL9", "kind": "stair", "w": 8.75, "down": "723", "up": "east", "sheet": "flushing", "low": [1040, 297], "high": [1076, 297], "fix": "high"},
+  {"id": "ES203", "kind": "escalator", "w": 8, "down": "east", "up": "street", "sheet": "flushing", "low": [1083, 325], "high": [1083, 440], "fix": "low", "door": 13},
+  {"id": "ES204", "kind": "escalator", "w": 8, "down": "east", "up": "street", "sheet": "flushing", "low": [1094, 325], "high": [1094, 440], "fix": "low"},
+  {"id": "P3", "kind": "stair", "w": 13.5, "down": "901", "up": "madison", "sheet": "mezzanine", "low": [-215, 460], "high": [-239, 460], "fix": "high"}
+ ],
+ "gates": [
+  {"id": "R238A", "hall": "hall", "sheet": "mezzanine", "turnstiles": 8, "at": [624, 466], "toward": [650, 466], "note": "drawn 36 ft west of the plan, clear of ES210's full opening"},
+  {"id": "R238", "hall": "hall", "sheet": "mezzanine", "turnstiles": 8, "at": [748, 461], "toward": [770, 475]},
+  {"id": "R238", "hall": "hall", "sheet": "mezzanine", "turnstiles": 8, "at": [806, 447], "toward": [822, 430]},
+  {"id": "R237", "hall": "hall", "sheet": "mezzanine", "turnstiles": 7, "at": [715, 573], "toward": [728, 588]},
+  {"id": "R237B", "hall": "hall", "sheet": "mezzanine", "turnstiles": 4, "at": [930, 472], "toward": [945, 456]},
+  {"id": "R240", "hall": "hall", "sheet": "mezzanine", "turnstiles": 11, "at": [998, 318], "toward": [1015, 338]},
+  {"id": "R240A", "hall": "hall", "sheet": "mezzanine", "turnstiles": 4, "at": [1066, 309], "toward": [1080, 303]}
+ ],
+ "machines": {
+  "EL204": {"sheet": "mezzanine", "at": [718, 418], "why": "on the station plan"},
+  "EL205": {"sheet": "mezzanine", "at": [918, 427], "why": "on the station plan"},
+  "EL206": {"sheet": "mezzanine", "at": [866, 394], "why": "on the station plan"},
+  "EL244": {"sheet": "flushing", "at": [475, 298], "why": "on the station plan"},
+  "EL296": {"sheet": "mezzanine", "at": [1063, 350], "why": "on the station plan"},
+  "EL608X": {"sheet": "mezzanine", "at": [117, 392], "why": "at its recorded point, over the north passage"},
+  "EL606X": {"skip": "inside One Vanderbilt"},
+  "EL607X": {"skip": "between two floors of One Vanderbilt's hall, not drawn"}
+ },
+ "elsewhere": {
+  "9": "on Lexington Av at 43 St: the plan does not show its way in",
+  "19": "in the terminal: the plan does not show its way in",
+  "21": "in the terminal: the plan does not show its way in"
+ }
+}

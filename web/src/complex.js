@@ -576,8 +576,9 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     const c = center(), px = (x[0] + x[1]) / 2 - (l - r) / 2 * ft, py = (y[0] + y[1]) / 2 - (b - t) / 2 * ft;
     return { target: c.addScaledVector(right, px - c.dot(right)).addScaledVector(up, py - c.dot(up)), span: ft * H * (W < H ? W / H : 1) * (phone ? 0.78 : 1) }; // a phone opens closer in: the ends run off the page
   }
+  const main = nav.rooms.filter(r => r.shared && !r.ramp && r.shell).sort((a, b) => areaOf(b) - areaOf(a))[0]; // where several halls are drawn, Plan opens on the main one
   const under = nav.rooms.filter(r => !r.mate && r.z !== undefined && r.z < -1 && r.kind !== 'street').map(r => r.z);
-  const planZ = (under.length ? Math.max(...under) : -6) + 6;
+  const planZ = (main ? main.z : under.length ? Math.max(...under) : -6) + 6;
   let planCut = false; // Plan's own cut, cleared when you leave Plan
   const ACT = rig.cc.constructor.ACTION;
   function setView(name, opt = {}) {

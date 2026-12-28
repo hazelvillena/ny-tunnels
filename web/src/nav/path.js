@@ -8,11 +8,11 @@ const DOOR = 10, END = 0.6; // ft: spacing of points along a wide opening betwee
 const graphs = new WeakMap();
 
 const dist = (a, b) => Math.hypot(a.u - b.u, a.v - b.v);
-// does a segment pass through a rect's inside? (touching its edge is fine)
+// does a segment pass through a rect's inside? (touching its edge is fine, walking along it is not: the lip belongs to the stair)
 function crosses(a, b, [u0, v0, u1, v1]) {
   let lo = 0, hi = 1;
   for (const [p, d, x0, x1] of [[a.u, b.u - a.u, u0, u1], [a.v, b.v - a.v, v0, v1]]) {
-    if (Math.abs(d) < 1e-9) { if (p <= x0 + 1e-6 || p >= x1 - 1e-6) return false; continue; }
+    if (Math.abs(d) < 1e-9) { if (p < x0 || p > x1) return false; continue; }
     const s = (x0 - p) / d, t = (x1 - p) / d;
     lo = Math.max(lo, Math.min(s, t)); hi = Math.min(hi, Math.max(s, t));
   }
