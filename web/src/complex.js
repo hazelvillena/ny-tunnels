@@ -99,7 +99,8 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   let manualCut = false, autoCut = false, focusId = null;
   const AUTO_IN = 320, AUTO_OUT = 420, ray = new THREE.Raycaster(), invRoot = new THREE.Matrix4();
   // every floor of every station here, each in its own station's frame
-  const places = stations.flatMap(S => S.nav.rooms.filter(r => !r.ramp && r.kind !== 'street').map(r => ({ r, S })));
+  const places = stations.flatMap(S => S.nav.rooms.filter(r => !r.ramp && !r.mate && r.kind !== 'street' && S.cx.parts.rooms.has(r.id)).map(r => ({ r, S })));
+  const floors = stations.flatMap(S => S.cx.floors.filter(f => (S === stations[0] || f.userData.room !== 'street' && S.cx.parts.rooms.has(f.userData.room)) && nav.byId.has(f.userData.room))); // every floor you can walk from here
   const placeOf = new Map(places.map(p => [p.r.id, p])), walkable = places.filter(p => p.S === stations[0]).map(p => p.r);
   const spot = ({ S }, u, v, z) => S.root.localToWorld(S.at(u, v, z));
   const boxOfPlat = ({ r, S }) => (S.spec.shells.find(s => s.line === r.line && r.z > s.floor && r.z < s.ceil && r.rect[0] >= s.rect[0] - 0.1 && r.rect[2] <= s.rect[2] + 0.1) || r).rect;
@@ -375,7 +376,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   }
 
   // ----- HUD: breadcrumb and levels -----
-  const levels = levelsOf(spec, nav.rooms);
+  const levels = levelsOf(spec, nav.rooms.filter(r => !r.mate));
   let whereKey = '';
   function hud(z) {
     // walking: where you are; otherwise: what the view is looking at
@@ -398,7 +399,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   // click a floor to walk there; returns true if handled
   function click(ray, shift = false) {
     if (view !== 'walk') return false;
-    const hit = ray.intersectObjects(cx.floors.filter(f => f.visible && f.userData.part.style.fill > 0.5), false)[0];
+    const hit = ray.intersectObjects(floors.filter(f => f.visible && f.userData.part.style.fill > 0.5), false)[0];
     if (!hit) return false;
     const p = root.worldToLocal(hit.point.clone());
     const [u, v] = uv(p), to = { u, v, room: hit.object.userData.room };
@@ -409,7 +410,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   }
   // the floor under a ray, in any view: where "Teleport here" lands
   function floorAt(ray) {
-    const hit = ray.intersectObjects(cx.floors.filter(f => f.visible && f.userData.room && f.userData.part.style.fill > 0.5), false)[0];
+    const hit = ray.intersectObjects(floors.filter(f => f.visible && f.userData.room && f.userData.part.style.fill > 0.5), false)[0];
     if (!hit) return null;
     const p = root.worldToLocal(hit.point.clone()), r = nav.byId.get(hit.object.userData.room);
     if (!r) return null;
@@ -554,7 +555,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   const along = w => tallDir(dir => Math.abs(w.x * dir.z - w.z * dir.x)); // the one in which `w` runs most nearly up the page
   // down among the people: the platform with the most of them (of the line stopping at `stop`, if given), as the map's lens shows it
   function goInside(stop = null, gait) {
-    const all = nav.rooms.filter(r => r.kind === 'platform'), own = all.filter(r => stop && spec.lines[r.line]?.stop === stop), on = new Set((own.length ? own : all).map(r => r.id));
+    const all = nav.rooms.filter(r => r.kind === 'platform' && !r.mate), own = all.filter(r => stop && spec.lines[r.line]?.stop === stop), on = new Set((own.length ? own : all).map(r => r.id));
     const roomOf = o => o.children[0].userData.room, folk = cx.npcs.filter(o => on.has(roomOf(o))), near = o => folk.filter(p => p.position.distanceTo(o.position) < 40).length;
     const best = folk.map(o => [near(o), o]).sort((a, b) => b[0] - a[0])[0]?.[1], r = nav.byId.get(best && roomOf(best)) || all.find(x => on.has(x.id)); if (!r) { setView('axon'); return; }
     const phone = innerWidth < innerHeight, span = phone ? 90 : 110, [a, b, c, d] = r.rect; // ft across a phone, or up a wide screen
@@ -575,7 +576,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     const c = center(), px = (x[0] + x[1]) / 2 - (l - r) / 2 * ft, py = (y[0] + y[1]) / 2 - (b - t) / 2 * ft;
     return { target: c.addScaledVector(right, px - c.dot(right)).addScaledVector(up, py - c.dot(up)), span: ft * H * (W < H ? W / H : 1) * (phone ? 0.78 : 1) }; // a phone opens closer in: the ends run off the page
   }
-  const under = nav.rooms.filter(r => r.z !== undefined && r.z < -1 && r.kind !== 'street').map(r => r.z);
+  const under = nav.rooms.filter(r => !r.mate && r.z !== undefined && r.z < -1 && r.kind !== 'street').map(r => r.z);
   const planZ = (under.length ? Math.max(...under) : -6) + 6;
   let planCut = false; // Plan's own cut, cleared when you leave Plan
   const ACT = rig.cc.constructor.ACTION;

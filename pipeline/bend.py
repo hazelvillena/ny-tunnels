@@ -7,7 +7,7 @@ it back. The app does the same (web/src/core/bend.js), so everything is laid out
 import math
 
 STEP, EASE = 25.0, 60.0   # ft between samples; a heading is the mean over this much track either side
-BENT = 8.0                # ft: an outline this much out of straight is a curved platform, not a loose drawing
+BENT = 12.0               # ft: an outline this much out of straight is a curved platform, not a loose drawing
 
 
 def off_straight(pts):
@@ -77,3 +77,28 @@ def unbend(sp, U, V):
             lo, hi = (v, hi) if ahead(v) > 0 else (lo, v)
     x, y, h = _at(sp, v)
     return (U - x) * math.cos(h) - (V - y) * math.sin(h), v
+
+
+def settle(sp, outlines):
+    """The spine moved onto the platforms themselves: a surveyed track swings about where their outlines [(U, V)...] run true."""
+    from shapely.geometry import LineString, Polygon
+    shapes = [Polygon([unbend(sp, *c) for c in pts]).buffer(0) for pts in outlines]
+    lo, hi = (f(g.bounds[i] for g in shapes) for f, i in ((min, 1), (max, 3)))
+    vs = [lo + (hi - lo) * k / 60 for k in range(61)]
+    def middles(g):
+        cut = {v: g.intersection(LineString([(-1e3, v), (1e3, v)])) for v in vs if g.bounds[1] + 10 < v < g.bounds[3] - 10}
+        cut = {v: c.centroid.x for v, c in cut.items() if not c.is_empty}
+        mean = sum(cut.values()) / len(cut)
+        return {v: u - mean for v, u in cut.items()}
+    rows = [middles(g) for g in shapes]
+    off = [(v, sum(got) / len(got)) for v in vs if (got := [r[v] for r in rows if v in r])]
+    line = [bent(sp, 0, lo - 200)] + [bent(sp, u, v) for v, u in off] + [bent(sp, off[-1][1], hi + 200)]
+    return spine(line, sp[0][2], sp[-1][2])
+
+
+def outline(rect, to_xy, step=STEP):
+    """A rect's outline in the city frame, cut fine enough along v to follow a curve."""
+    u0, v0, u1, v1 = rect
+    n = max(1, math.ceil((v1 - v0) / step))
+    vs = [v0 + (v1 - v0) * i / n for i in range(n + 1)]
+    return [to_xy(u0, v) for v in vs] + [to_xy(u1, v) for v in reversed(vs)]

@@ -1,0 +1,8 @@
+{
+ "complex": "602",
+ "name": "14 St-Union Sq",
+ "_note": "Drawn from its mapped stairs (pipeline/interior.py): no published plan. Points in system.json's frame, ft.",
+ "machines": {
+  "EL217": {"at": [5128, 8850], "why": "at the northeast corner of 14 St and 4 Av, as its record says (the MTA's point for it is at another station)", "src": "mta-equipment"}
+ }
+}

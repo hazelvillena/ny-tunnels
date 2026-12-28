@@ -28,7 +28,8 @@ export function buildSection(spec, nav, axis, at) {
   const span = r => axis === 'v' ? [r[0], r[2], r[1], r[3]] : [r[1], r[3], r[0], r[2]]; // along0, along1, across0, across1
   const voids = [], solids = [];
   for (const s of spec.shells) for (const [x0, x1] of through(s)) { voids.push([x0, s.floor - 1.5, x1, s.ceil]); solids.push([x0 - 1.2, s.floor - 3, x1 + 1.2, s.ceil + 1.2]); }
-  for (const r of nav.rooms) {
+  const rooms = nav.rooms.filter(r => !r.mate);
+  for (const r of rooms) {
     if (r.kind !== 'street') for (const [x0, x1] of through(r)) {
       if (r.shell) { voids.push([x0, r.z, x1, r.z + (r.ceil || 10)]); solids.push([x0 - 1.2, r.z - 1.5, x1 + 1.2, r.z + (r.ceil || 10) + 1.2]); }
       if (r.kind === 'platform') { const sh = spec.shells.find(s => through(s).length && r.z > s.floor && r.z < s.ceil); solids.push([x0, sh ? sh.floor : r.z - 4.5, x1, r.z]); }
@@ -96,12 +97,12 @@ export function buildSection(spec, nav, axis, at) {
   // the depth ruler rides along the left edge of the screen (caller passes the along-coordinate there)
   const setRuler = x => { for (const [o, z] of ruler) o.position.copy(place(x, z, -0.1)); };
   lab(`rock line, est.`, a0 + 8, ROCK_Z - 3, 'tick');
-  for (const r of nav.rooms.filter(r => r.kind === 'platform' && through(r).length)) {
+  for (const r of rooms.filter(r => r.kind === 'platform' && through(r).length)) {
     const l = spec.lines[r.line], [x0, x1] = through(r)[0];
     lab(`<b style="color:${esc(l.color)}">●</b> ${esc(l.name)} <small>${levelTick(r.z)} ft</small>`, (x0 + x1) / 2, r.z + 13, 'lab sec', [0.5, 1]);
   }
   // the named spaces the cut passes through, in the middle of each
-  for (const r of nav.rooms.filter(r => ['concourse', 'mezzanine', 'passage'].includes(r.kind) && r.name && !/landing/i.test(r.name) && through(r).length)) {
+  for (const r of rooms.filter(r => ['concourse', 'mezzanine', 'passage'].includes(r.kind) && r.name && !/landing/i.test(r.name) && through(r).length)) {
     const [x0, x1] = through(r).sort((a, b) => b[1] - b[0] - a[1] + a[0])[0];
     if (x1 - x0 > 30) lab(`${esc(r.name)} <small>${levelTick(r.z)} ft</small>`, (x0 + x1) / 2, r.z + (r.ceil || 10) / 2, 'lab sec room', [0.5, 0.5]);
   }

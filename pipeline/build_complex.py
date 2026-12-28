@@ -4,7 +4,7 @@ MTA entrance rows and the city system.json. Usage:
 The layout file stores geometry in a local street-aligned frame (u, v in feet); this script anchors it to the
 GTFS stop position, converts entrances into that frame, resolves source tags and validates the result."""
 import csv, functools, datetime, json, math, os, sys, urllib.parse
-import library, rules
+import bend, library, rules
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MISFILED = 2500.0  # ft: an undrawn entrance further off than this belongs to another station (Queensboro Plaza has one 10,000 ft away)
@@ -67,12 +67,14 @@ def street_plan(cid, to_uv, rooms):
     path = os.path.join(HERE, "..", "web", "public", "data", "open", "streets", f"{cid}.json")
     if not os.path.exists(path):
         return None
-    from shapely.geometry import LineString, MultiPolygon, Polygon, box
+    from shapely import affinity
+    from shapely.geometry import LineString, Polygon, box
     from shapely.ops import unary_union
+    footprint = lambda r: affinity.rotate(box(*r["run"]), r["turn"]) if r.get("turn") else box(*r["rect"])
     d = json.load(open(path))
     uv = lambda pts: [to_uv(x, y) for x, y in pts]
     street = next(r for r in rooms if r["kind"] == "street")
-    stairs = unary_union([box(*r["rect"]) for r in rooms if r.get("ramp") and max(r["ramp"]["z0"], r["ramp"]["z1"]) >= 0])
+    stairs = unary_union([footprint(r) for r in rooms if r.get("ramp") and max(r["ramp"]["z0"], r["ramp"]["z1"]) >= 0])
     walks = unary_union([Polygon(uv(w["rings"][0])).buffer(0) for w in d["sidewalks"]])  # outer rings: sidewalk and block
     curbs = [LineString(uv(ln)) for c in d["curbs"] for ln in c["lines"] if len(ln) > 1]
     reach = unary_union(curbs + [walks]).convex_hull.intersection(box(*street["rect"]))
@@ -127,7 +129,10 @@ def build(cid, system_path, out_path):
     system = json.load(open(system_path))
     stops = {s["id"]: s for s in system["stations"]}
     anchor = stops[lay["anchor_stop"]]
-    to_uv = frame((anchor["x"], anchor["y"]), lay["bearing_deg"])
+    to_uv, sp = frame((anchor["x"], anchor["y"]), lay["bearing_deg"]), lay.get("bend")
+    if sp:  # a station on a curve is laid out along it (pipeline/bend.py)
+        straight = to_uv
+        to_uv = lambda x, y: bend.unbend(sp, *straight(x, y))
 
     lib = library.load()
     table = dict(lay["src"])
@@ -136,7 +141,7 @@ def build(cid, system_path, out_path):
         "id": lay["id"], "name": lay["name"], "blurb": lay.get("blurb", ""), "view": lay.get("view", {}),
         "built": datetime.date.today().strftime("%b %-d, %Y"),
         "frame": {"origin": [round(anchor["x"], 1), round(anchor["y"], 1)], "bearing_deg": lay["bearing_deg"],
-                  "note": lay["frame_note"]},
+                  "note": lay["frame_note"], **({"bend": sp} if sp else {})},
         "lines": lay["lines"], "streets": lay["streets"], "shells": [], "rooms": [], "tracks": lay["tracks"],
         "entrances": [], "stops": {},
     }
@@ -159,6 +164,10 @@ def build(cid, system_path, out_path):
     rows = {r["code"]: r for r in csv.DictReader(open(eq_path))} if os.path.exists(eq_path) else {}
     rise = {r["code"]: r for r in csv.DictReader(open(os.path.join(library.ROOT, "data", f"equipment-rise.{cid}-wtc.csv")))} \
         if os.path.exists(os.path.join(library.ROOT, "data", f"equipment-rise.{cid}-wtc.csv")) else {}
+    # a drafted station's machines are the complex's own records (open data)
+    for e in (e for cx in rules.open_complexes() for e in cx.get("equipment", []) if e["code"] in {q["code"] for q in lay.get("equipment", [])} - set(rows)):
+        rows[e["code"]] = {"code": e["code"], "type": e["kind"], "lat": e["lat"], "lon": e["lon"], "notes": e.get("serving", "")}
+        rise.setdefault(e["code"], {"escalator_rise_ft": "", "elevator_rise_ft": e.get("rise_ft", "")})
     def record(code):
         r, q = rows[code], rise.get(code, {})
         return {k: v for k, v in {"code": code, "note": r["notes"], "rise": float(q["escalator_rise_ft"] or q["elevator_rise_ft"] or 0) or None,

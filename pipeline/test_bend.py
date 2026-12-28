@@ -23,6 +23,13 @@ class Bend(unittest.TestCase):
         self.assertLess(max(us) - min(us), 1.0)
         self.assertAlmostEqual(us[40], 20, delta=1)
 
+    def test_it_settles_on_the_platforms_where_the_track_swings_about(self):
+        edge = lambda r: [(R - r * math.cos(a / 100), r * math.sin(a / 100)) for a in range(-40, 41)]
+        plat = edge(R - 10) + edge(R + 10)[::-1]
+        off = lambda sp: bend.off_straight([bend.unbend(sp, *p) for p in plat])
+        swung = bend.spine([(x + 8 * math.sin(y / 60), y) for x, y in arc], -230, 230)
+        self.assertLess(off(bend.settle(swung, [plat])), off(swung) / 2)
+
     def test_past_its_ends_it_runs_on_straight(self):
         (x0, y0), (x1, y1), (x2, y2) = (bend.bent(self.b, 0, v) for v in (400, 500, 600))
         self.assertAlmostEqual(x2 - x1, x1 - x0, places=6)

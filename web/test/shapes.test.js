@@ -15,7 +15,8 @@ const turned = { id: 'st', kind: 'stair', run: [60, 17, 84, 23], turn: 30, ramp:
 turned.rect = boundsOf(ringOf(turned));
 const spec = { lines: {}, rooms: [
   { id: 'street', kind: 'street', rect: [-200, -200, 300, 300], z: 0, src },
-  { id: 'hall', kind: 'mezzanine', rect: [0, 0, 100, 140], poly: ring, z: -12, src, open: [{ ring: [[10, 60], [16, 60], [16, 80], [10, 80]] }] },
+  { id: 'hall', kind: 'mezzanine', rect: [0, 0, 100, 140], poly: ring, z: -12, src },
+  { id: 'mate-st', kind: 'stair', rect: [10, 60, 16, 80], ramp: { axis: 'v', z0: -12, z1: -24 }, mate: true, src },
   { id: 'e0', kind: 'stair', rect: [10, 100, 16, 124], ramp: { axis: 'v', z0: -12, z1: 0 }, entrance: 0, src },
   turned, { id: 'p', kind: 'platform', rect: [50, -100, 110, 200], z: -24, src }] };
 const nav = buildNav(spec), room = id => nav.byId.get(id);
@@ -25,7 +26,7 @@ describe('a hall of any outline', () => {
     expect(nav.contains(room('hall'), 20, 50)).toBe(true);
     expect(nav.contains(room('hall'), 80, 100)).toBe(false);
   });
-  it('keeps you out of an opening another station cuts in it', () => expect(nav.contains(room('hall'), 13, 70)).toBe(false));
+  it('keeps you out of an opening another station cuts in it, and lets you down it', () => { expect(nav.contains(room('hall'), 13, 70)).toBe(false); expect(nav.portals.get('hall').has('mate-st')).toBe(true); });
   it('goes round its inner corner', () => {
     const from = { u: 20, v: 90, room: 'hall' }, p = findPath(nav, from, { u: 95, v: 10, room: 'hall' });
     expect(p.length).toBeGreaterThan(1);

@@ -1,6 +1,6 @@
 // Walkable mesh for a station complex. Pure data, no three.js (ADR 0005).
-// Rooms are rects in the complex frame (u, v feet), halls of any outline, or stairs turned to any angle (core/shape.js). Flat rooms have z; stairs and escalators
-// have a ramp {axis, z0, z1}: z0 at the low coordinate, z1 at the high one. A stair footprint is cut as a
+// Rooms are rects in the complex frame (u, v feet), halls of any outline, or stairs turned to any angle (core/shape.js);
+// a `mate` room belongs to another station of the hub, which draws it. Flat rooms have z; stairs and escalators have a ramp {axis, z0, z1}: z0 at the low coordinate, z1 at the high one. A stair footprint is cut as a
 // hole out of every flat room whose floor it passes through (not one it clears with headroom), so you enter a stair only
 // at its ends. A point belongs to a room if it is inside the rect, outside its holes, and the floor height
 // there is within STEP of where you are now.
@@ -31,8 +31,7 @@ function passing(s, r) {
 }
 
 export function buildNav(spec) {
-  // `open`: what the hub's other stations cut in this floor (their stairs down from a shared hall)
-  const rooms = spec.rooms.map(r => ({ ...r, holes: (r.open || []).map(o => Object.assign(boundsOf(o.ring), o)) }));
+  const rooms = spec.rooms.map(r => ({ ...r, holes: [] }));
   const byId = new Map(rooms.map(r => [r.id, r]));
   for (const s of rooms) {
     if (!s.ramp) continue;

@@ -36,7 +36,7 @@ export function warp(root, sp, skip = new Set()) {
   const turn = ([a, b], h) => [a * Math.cos(h) + b * Math.sin(h), b * Math.cos(h) - a * Math.sin(h)]; // a wall's way out
   const place = o => { const [x, y, h] = bent(sp, o.position.x, -o.position.z); o.position.x = x; o.position.z = -y; o.rotation.y -= h; o.traverse(c => { if (c.userData.wall) c.userData.wall.n = turn(c.userData.wall.n, h); if (c.userData.wallN) c.userData.wallN = turn(c.userData.wallN, h); }); };
   const lay = (a, k, [dx, dz], normal) => { p.fromBufferAttribute(a, k); const [x, y, h] = bent(sp, p.x + dx, -(p.z + dz)); a.setXYZ(k, x, p.y, -y); if (normal) { n.fromBufferAttribute(normal, k); const c = Math.cos(h), s = Math.sin(h); normal.setXYZ(k, n.x * c - n.z * s, n.y, n.x * s + n.z * c); } };
-  const length = g => { g.computeBoundingBox(); return g.boundingBox.max.z - g.boundingBox.min.z; };
+  const size = g => { g.computeBoundingBox(); const { min, max } = g.boundingBox; return Math.max(max.x - min.x, max.z - min.z); };
   function visit(o, off) {
     if (o.isInstancedMesh) {
       for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M); const e = M.elements, [x, y, h] = bent(sp, e[12] + off[0], -(e[14] + off[1])); e[12] = e[14] = 0; Q.makeRotationY(-h).multiply(M); Q.elements[12] = x; Q.elements[14] = -y; o.setMatrixAt(i, Q); }
@@ -59,7 +59,8 @@ export function warp(root, sp, skip = new Set()) {
   }
   function down(o, off) {
     const set = o.position.x || o.position.z || o.rotation.y;
-    if (o.isSprite || o.isCSS2DObject || (set && !(o.isMesh && !o.isInstancedMesh && !o.rotation.y && length(o.geometry) > SMALL) && !off[0] && !off[1])) { if (!off[0] && !off[1]) place(o); return; }
+    if (o.isSprite || o.isCSS2DObject || (set && !(o.isMesh && !o.isInstancedMesh && !o.rotation.x && size(o.geometry) > SMALL) && !off[0] && !off[1])) { if (!off[0] && !off[1]) place(o); return; }
+    if (o.isMesh && !o.isInstancedMesh && o.rotation.y) { o.geometry = o.geometry.clone().rotateY(o.rotation.y); o.rotation.y = 0; } // a hall's slanted wall
     const next = [off[0] + o.position.x, off[1] + o.position.z]; o.position.x = o.position.z = 0;
     visit(o, next);
   }

@@ -5,7 +5,7 @@ import { buildNav } from '../src/nav/navmesh.js';
 import { levelsOf, spread } from '../src/nav/levels.js';
 
 describe.each(complexes)('levels: %s', (id, spec) => {
-  const nav = buildNav(spec), L = levelsOf(spec, nav.rooms);
+  const nav = { rooms: buildNav(spec).rooms.filter(r => !r.mate) }, L = levelsOf(spec, nav.rooms);
   it('has the street once and every platform once', () => {
     expect(L.filter(l => l.street)).toHaveLength(1);
     const on = L.flatMap(l => l.rooms.filter(r => r.kind === 'platform').map(r => r.id)), all = nav.rooms.filter(r => r.kind === 'platform').map(r => r.id);

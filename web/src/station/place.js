@@ -30,7 +30,7 @@ export function columnGrid(r, pitch) {
 // a fare array line `at` that crosses the platform moves to the nearest bay centre, so no column stands in it;
 // its position is estimated (the record has counts, never positions), the columns are not
 export function fareInBay(fc, grid) {
-  const crosses = grid && (fc.axis === 'u') === grid.along;
+  const crosses = grid && !fc.line && (fc.axis === 'u') === grid.along;
   return crosses ? { ...fc, at: grid.bay(fc.at), moved: grid.bay(fc.at) !== fc.at } : fc;
 }
 
@@ -84,7 +84,7 @@ export function furnish(r, types, { grid = null, walls = [], keep = [], share = 
       const p = { ...(w.axis === 'u' ? { u: s, v: w.at } : { u: w.at, v: s }), z: r.z, axis: w.axis, n: w.n };
       if (!keep.some(k => overlap(footOf(t, p, 1), k))) add(t, p, keep, footOf(t, p, 0.01));
     } else if (where.startsWith('fare') && r.fare?.length && breadth > t.dims.d + 8) {
-      const f = r.fare[0], fl = f.from + 8, c = f.axis === 'u' ? [fl, f.at] : [f.at, fl], far = p => Math.hypot(p.u - c[0], p.v - c[1]);
+      const f = r.fare[0], fl = f.from + 8, c = f.line ? [(f.line[0] + f.line[2]) / 2, (f.line[1] + f.line[3]) / 2] : f.axis === 'u' ? [fl, f.at] : [f.at, fl], far = p => Math.hypot(p.u - c[0], p.v - c[1]);
       const slots = walls.flatMap(w => { const q = []; for (let s = w.a + t.dims.w / 2 + 1; s <= w.b - t.dims.w / 2 - 1; s += 0.5) q.push({ ...(w.axis === 'u' ? { u: s, v: w.at } : { u: w.at, v: s }), z: r.z, axis: w.axis, n: w.n }); return q; }).sort((a, b) => far(a) - far(b));
       for (let left = where === 'fare_one' ? 1 : n; left > 0; left--) {
         const p = slots.find(p => !keep.some(k => overlap(footOf(t, p, 4), k, 0.4))); if (!p) break;

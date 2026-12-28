@@ -6,6 +6,7 @@ import { buildNav } from '../src/nav/navmesh.js';
 import { buildComplex } from '../src/station/build.js';
 import { overlap } from '../src/station/place.js';
 
+import { inRing, cornersOf } from '../src/core/shape.js';
 import { complexes } from './complexes.js';
 
 // plan footprints [u0, v0, u1, v1] of every typed fitting in a room, one per instance; walls, mounted parts and stairs excluded
@@ -16,7 +17,7 @@ function footprints(group) {
     if (!o.isMesh || o.isLineSegments2 || !info?.facts || o.userData.wall || o.userData.mounted || /^(Street|Internal) stair/.test(info.t)) return;
     o.geometry.computeBoundingBox(); const g = o.geometry.boundingBox;
     if (o.isInstancedMesh) for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M); P.setFromMatrixPosition(M); out.push([info.t, [P.x + g.min.x, -P.z - g.max.z, P.x + g.max.x, -P.z - g.min.z]]); }
-    else { o.updateMatrix(); const b = g.clone().applyMatrix4(o.matrix); out.push([info.t, [b.min.x, -b.max.z, b.max.x, -b.min.z]]); }
+    else { o.updateMatrix(); const b = g.clone().applyMatrix4(o.matrix); out.push([info.t, [b.min.x, -b.max.z, b.max.x, -b.min.z], o]); }
   });
   return out;
 }
@@ -29,9 +30,12 @@ describe.each(complexes)('geometry lint: %s', (id, spec) => {
     for (const r of nav.rooms) {
       const part = fx.parts.rooms.get(r.id); if (!part) continue;
       const items = footprints(part.group);
-      items.forEach(([t, a], i) => {
+      // a turned opening, or a row of gates set at an angle, is less than the box round it
+      const stands = ([, a, o], h) => { if (!overlap(a, h) || !h.ring && !r.poly) return overlap(a, h); const p = o?.geometry.attributes.position; return !p || Array.from({ length: p.count }, (_, i) => [p.getX(i) + o.position.x, -p.getZ(i) - o.position.z]).some(q => inRing(h.ring || cornersOf(h), ...q)); };
+      items.forEach((it, i) => {
+        const [t, a] = it;
         for (const [t2, b] of items.slice(i + 1)) if (overlap(a, b)) found.push(`${r.id}: ${t} × ${t2}`);
-        if (r.holes.some(h => overlap(a, h))) found.push(`${r.id}: ${t} in a stair opening`);
+        if (r.holes.some(h => stands(it, h))) found.push(`${r.id}: ${t} in a stair opening`);
       });
     }
     expect(found).toEqual([]);

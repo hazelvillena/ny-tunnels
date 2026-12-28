@@ -28,7 +28,7 @@ and says so; pipeline/test_template.py checks each template against what Wikiped
 A transfer complex is drafted one stop at a time, each at its own angle (pipeline/hub.py).
 """
 import functools, glob, json, math, os, re, sys
-import library, rules
+import bend, library, rules
 from build_complex import frame
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -261,10 +261,32 @@ def whole(outlines, to_uv):
     return out
 
 
-def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None):
+def curve(st, system, to_uv, outlines):
+    """The spine (pipeline/bend.py) a station's mapped platforms follow: of the line's surveyed tracks, the one along
+    which their outlines come out straightest. None where they are straight already."""
+    if max((bend.off_straight(p["pts"]) for p in outlines), default=0) < bend.BENT:
+        return None
+    uv = [[to_uv(*c) for c in p["pts"]] for p in outlines]
+    lo, hi = (f(v for pts in uv for _, v in pts) for f in (min, max))
+    colors, best = {r["color"] for r in system["routes"] if r["name"] in st["routes"]}, None
+    for t in track_survey(os.path.join(OPEN, "..", "tracks.json")):
+        line = [to_uv(x, y) for x, y, _ in t["pts"]]
+        near = [p for p in line if abs(p[0]) < 300 and lo - 400 < p[1] < hi + 400]
+        if t.get("color") not in colors or len(near) < 4 or near[0][1] > lo and near[-1][1] > lo:
+            continue
+        sp = bend.spine(near if near[0][1] < near[-1][1] else near[::-1], lo, hi)
+        off = max(bend.off_straight([bend.unbend(sp, *c) for c in pts]) for pts in uv)
+        if not best or off < best[0]:
+            best = (off, sp)
+    return bend.settle(best[1], uv) if best else None
+
+
+def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, inside=None):
     """meet: for a stop of a transfer complex, the point (x, y) its transfer comes from. others: what the complex's
     stops drafted before it fill, [(footprint, z0, z1)] in system.json's frame, which this one keeps clear of.
-    shared: the stops of two lines that share each platform, a side each (Queensboro Plaza); the first gives the frame."""
+    shared: the stops of two lines that share each platform, a side each (Queensboro Plaza); the first gives the frame.
+    inside: for a complex whose inside is known (pipeline/interior.py), its platform levels {stop: z}: only the platforms,
+    tracks and boxes are drafted, on their true curve, and the ways between are left to it."""
     cx = json.load(open(os.path.join(OPEN, "complexes", f"{open_id}.json")))
     system = json.load(open(os.path.join(HERE, "..", "web", "public", "data", "system.json")))
     stations = {s["id"]: s for s in system["stations"]}
@@ -291,6 +313,12 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None):
     bearing = round((st["bearing"] + skew) % 360, 1) if SKEW < abs(skew) < 60 else st["bearing"]
     bearing = north(bearing, st, system)
     to_uv, to_xy = frame((st["x"], st["y"]), bearing), unframe((st["x"], st["y"]), bearing)
+    sp = curve(st, system, to_uv, [p for p in cx.get("osm_platforms", []) if len(p.get("pts", [])) > 2]) if inside else None
+    if sp:
+        straight, back = to_uv, to_xy
+        to_uv, to_xy = lambda x, y: bend.unbend(sp, *straight(x, y)), lambda u, v: back(*bend.bent(sp, u, v))
+    if inside:
+        st = {**st, "z": inside[st["id"]], "levels": [inside[st["id"]]]}
     height = library.v(lib, "platform", f"height.{car['div']}")
     canopy = library.typ(lib, "elevated", "steel_el")["dims"]["canopy_h"]
     # stair runs as the builder steps them (web/src/station/stairs.js): 7 in risers, 11 in treads, a 5 ft landing
@@ -320,7 +348,7 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None):
     shape = [[to_uv(x, y) for x, y, _ in ln] for r in system["routes"] if r["name"] in routes for ln in r["lines"]]
     centre = min((p for ln in shape for p in ln), key=lambda p: abs(p[1]))[0] if shape else 0.0  # the line's u here
     plats, bands = [], [band([to_uv(x, y) for x, y in p["pts"]]) for p in outlines]
-    bent = any(r and r[2] - r[0] > (WIDE if len(bands) > 1 else WIDEST) for r in bands)
+    bent = bool(sp) or any(r and r[2] - r[0] > (WIDE if len(bands) > 1 else WIDEST) for r in bands)
     for p, r in zip(outlines, bands):
         r = band([to_uv(x, y) for x, y in p["pts"]], True) if r and bent else r
         k = levels.index(level(p)) if stacked else 0
@@ -502,6 +530,21 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None):
         rooms.append({"id": f"{key}-p{i}", "name": f"{line['name']} platform" + (f" {i + 1}" if len(plats) > 1 else ""), "line": key,
                       "kind": "platform", "rect": p["rect"], "z": p["z"], "edge": edges, "src": ["gtfs", "osm", "est"]})
 
+    def layout(blurb, entrances, **more):
+        family = f"{kind}{', elevated' if up else ''}"
+        return {
+            "_note": f"Drafted by pipeline/template.py from open complex {open_id} ({family}); edit by hand only to art-direct",
+            "template": family,
+            "id": lid, "name": name, "blurb": f"{' '.join(st['routes'])} · {st['line']} line, {st['structure'].lower()}. {blurb}",
+            "anchor_stop": st["id"], "bearing_deg": bearing, **({"bend": sp} if sp else {}), **({"hub": hub} if hub else {}),
+            "frame_note": f"v runs along the track (bearing {bearing}{', and its curve' if sp else ''}). Origin: GTFS stop {st['id']}. Feet.",
+            "streets": [], "lines": {key: line, **extra}, "src": src, "shells": shells,
+            "rooms": rooms,
+            "tracks": [{"id": f"{key}-t{i}", "line": key, "axis": "v", **t, **({} if i in served else {"through": True})} for i, t in enumerate(tracks)] + extra_tracks,
+            "equipment": [], "entrances": {"url": "https://data.ny.gov/d/i9wp-a4ja", "retrieved": cx.get("_fetched", ""), "rows": entrances},
+            "view": {"short": name}, **more,
+        }
+
     # another railway's platforms inside our box (PATH at 23 St), with a track at each: its own line, its own ways in
     near = [r for r in (band([to_uv(*c) for c in p["pts"]]) for p in guests) if r and any(a["rect"][2] < r[0] and r[2] < b["rect"][0] for a, b in zip(plats, plats[1:]))]
     extra, extra_tracks = {}, []
@@ -513,6 +556,13 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None):
             extra_tracks.append({"id": f"path-t{i}", "line": "path", "axis": "v", "at": q(u), "range": [r[1], r[3]], "rail": round(z - height, 2), "dir": d})
             rooms.append({"id": f"path-p{i}", "name": f"PATH platform {i + 1}", "line": "path", "kind": "platform", "rect": r, "z": z, "edge": ["u1" if d < 0 else "u0"], "closed": True, "src": ["osm", "est"]})
         shells.append({"id": "path-box", "line": "path", "rect": [a[0], min(a[1], b[1]), b[2], max(a[3], b[3])], "floor": round(z - height - 1.75, 2), "ceil": round(z + BOX_HEAD, 2), "src": ["osm", "est"]})
+    if inside:  # a box's roof stays under whatever another level lays over it
+        from shapely.geometry import Polygon
+        for s in shells:
+            g = Polygon(bend.outline(s["rect"], to_xy))
+            s["ceil"] = round(min([s["ceil"]] + [lo - 0.2 for f, lo, _ in others if lo > s["floor"] + 8 and f.intersects(g)]), 2)
+        return layout("Drafted from open data: OpenStreetMap platforms, stairs and MTA entrances.", [])
+
     # entrances, grouped by where they meet the line; each group lands in one place with its own fare array:
     #   a station house entrance    a building at street level over the platforms (subway)
     #   room over (or under) them   a mezzanine across the box, centred on the group
@@ -734,20 +784,7 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None):
             t["routes"], t["color"] = stations[mine]["routes"], next(r["color"] for r in system["routes"] if r["name"] in stations[mine]["routes"])
     street = [box[0] - 200, box[1] - 200, box[2] + 200, box[3] + 200]
     rooms.insert(0, {"id": "street", "name": "Street level", "kind": "street", "rect": [q(c) for c in street], "z": 0, "src": ["gtfs"]})
-    family = f"{kind}{', elevated' if up else ''}"
-    return {
-        "_note": f"Drafted by pipeline/template.py from open complex {open_id} ({family}); edit by hand only to art-direct",
-        "template": family,
-        "id": lid, "name": name, "blurb": f"{' '.join(st['routes'])} · {st['line']} line, {st['structure'].lower()}. Drafted from open data: "
-        "OpenStreetMap platforms, MTA entrances and fare counts.",
-        "anchor_stop": st["id"], "bearing_deg": bearing, **({"hub": hub} if hub else {}),
-        "frame_note": f"v runs along the track (bearing {bearing}). Origin: GTFS stop {st['id']}. Feet.",
-        "streets": [], "lines": {key: line, **extra}, "src": src, "shells": shells,
-        "rooms": rooms,
-        "tracks": [{"id": f"{key}-t{i}", "line": key, "axis": "v", **t, **({} if i in served else {"through": True})} for i, t in enumerate(tracks)] + extra_tracks,
-        "equipment": [], "entrances": {"url": "https://data.ny.gov/d/i9wp-a4ja", "retrieved": cx.get("_fetched", ""), "rows": rows},
-        "view": {"short": name}, **({"lint": lint} if lint else {}),
-    }
+    return layout("Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.", rows, **({"lint": lint} if lint else {}))
 
 
 if __name__ == "__main__":

@@ -10,6 +10,7 @@ import { approaches } from '../src/station/approach.js';
 import { buildSection } from '../src/station/section.js';
 import { stepTrain } from '../src/station/build.js';
 import { bent } from '../src/core/bend.js';
+import { inRing, laid, ringOf } from '../src/core/shape.js';
 
 const R = 700, bend = Array.from({ length: 25 }, (_, i) => { const h = (i - 12) * 25 / R; return [(i - 12) * 25, R - R * Math.cos(h), R * Math.sin(h), h]; });
 const [, raw] = complexes.find(([id, s]) => !s.hub && s.rooms.filter(r => r.kind === 'platform').length === 2 && s.tracks.every(t => t.axis === 'v') && s.lines[Object.keys(s.lines)[0]].structure === 'subway');
@@ -49,5 +50,14 @@ describe('a hall two stations share', () => {
     const hall = { id: 'hall', name: 'Mezzanine', kind: 'mezzanine', z: -12, ceil: 9, shell: true, shared: true, line: Object.keys(raw.lines)[0], floor: 'concrete', src: { class: 'estimated', refs: [] }, rect: [-60, -400, 60, -330], poly: [[-60, -400], [20, -400], [60, -360], [20, -330], [-60, -330]] };
     const specs = [0, 1].map(() => { const s = structuredClone(raw); s.rooms.push(structuredClone(hall)); return normalizeSpec(s); });
     expect(placeStations(specs, null).map(S => S.cx.parts.rooms.has('hall'))).toEqual([true, false]);
+  });
+});
+
+describe('the first section cuts', () => {
+  const opens = (s, sp) => { for (const { axis, at } of s.view.sections) expect(s.shells.some(b => inRing(laid(ringOf(b), sp), ...(axis === 'u' ? [at, s.view.section_focus.u] : [s.view.section_focus.v, at]))), axis).toBe(true); };
+  it('open on the station wherever its curve has carried it', () => opens(make(), bend));
+  it('open on the station, not the middle of a hall that runs far past it', () => {
+    const s = structuredClone(raw); s.rooms.push({ id: 'far', name: 'Hall', kind: 'mezzanine', z: -12, ceil: 9, shell: true, shared: true, src: { class: 'estimated', refs: [] }, rect: [400, -900, 1500, -700] });
+    opens(normalizeSpec(s), null);
   });
 });

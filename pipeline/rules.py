@@ -142,7 +142,7 @@ def length_lint(rooms, lines, osm, to_uv, tol=30):
               for p in osm if len(p["pts"]) > 2]
     out = []
     for r in rooms:
-        if r.get("kind") != "platform":
+        if r.get("kind") != "platform" or r.get("mate"):
             continue
         b, routes = box(*r["rect"]), set(lines.get(r.get("line"), {}).get("routes", []))
         iou = lambda s: s[0].intersection(b).area / s[0].union(b).area

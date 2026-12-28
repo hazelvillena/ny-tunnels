@@ -386,11 +386,13 @@ function bents(tun, part, s, ranges, el, rooms) {
   typed(tun.mesh(columns(pts, STREET_Z, base - gd, el.look, cw, P.steelDark, 'v'), null), el).userData.lod = 1.5;
 }
 
+// a fare array drawn along u, set down along a line [u0, v0, u1, v1] of any angle
+function slanted([a, b, c, d], m) { m.geometry.rotateY(Math.atan2(d - b, c - a)); m.geometry.translate(a, 0, -b); return m; }
 export function buildComplex(spec, nav) {
   const root = new THREE.Group();
   const parts = { rooms: new Map(), shells: new Map(), trains: [], tunnels: [], lid: null, entrances: null };
   const floors = [], slabs = [], wallMeshes = [], labels = [], npcs = [], panels = [], keeps = new Map(); // room id -> placed footprints
-  const rooms = nav.rooms;
+  const rooms = nav.rooms, mine = rooms.filter(r => !r.mate); // a mate's rooms are walked here and drawn there
   const shellOf = r => spec.shells.find(s => r.rect[0] >= s.rect[0] - 0.1 && r.rect[2] <= s.rect[2] + 0.1 && r.rect[1] >= s.rect[1] - 0.1 && r.rect[3] <= s.rect[3] + 0.1 && (r.z ?? 0) > s.floor && (r.z ?? 0) < s.ceil);
 
   const trackT = typeOf(spec, 'track', 'ballastless_ties'), boxT = typeOf(spec, 'tunnel_box', 'cut_and_cover');
@@ -414,7 +416,7 @@ export function buildComplex(spec, nav) {
     if (through.length) part.mesh(slab(cornersOf(s.rect), through, s.floor, 1.5, P.trough, P.trough), 'ink', 30);
     else part.box(u0, u1, v0, v1, s.floor - 1.5, s.floor, P.trough, 'ink');
     slabs.push([s.floor - 1.5, s.floor]);
-    const plat = rooms.find(r => r.kind === 'platform' && shellOf(r) === s);
+    const plat = mine.find(r => r.kind === 'platform' && shellOf(r) === s);
     const bay = plat && (() => { const [pu0, pv0, pu1, pv1] = plat.rect, al = pv1 - pv0 > pu1 - pu0; return { axis: al ? 'v' : 'u', origin: (al ? pv0 : pu0) + 7.5 }; })();
     // the shell wears its line's colour outside and along its cut top, so a box reads as its line (visual-language.md)
     const fin = finishOf(s.finish || line.finish, line);
@@ -422,7 +424,7 @@ export function buildComplex(spec, nav) {
     const walls = buildWalls(part, s.rect, s.floor, el && plat ? plat.z + el.dims.windscreen_h : s.ceil, fin, plat ? plat.z - s.floor : 0, rooms, null, line.color || P.cap, bay, (si % 7) * 0.06, line.tablet ?? (line.station || '').toUpperCase(), line.color || P.concrete);
     for (const m of walls) typed(m, fin.type, fin.extra, fin.over);
     wallMeshes.push(...walls);
-    if (el) canopies(part, rooms.filter(r => r.kind === 'platform' && shellOf(r) === s), s.ceil, el, slabs, line.paint);
+    if (el) canopies(part, mine.filter(r => r.kind === 'platform' && shellOf(r) === s), s.ceil, el, slabs, line.paint);
     for (const t of spec.tracks.filter(t => t.line === s.line && t.rail > s.floor && t.rail < s.ceil)) {
       // where the track runs is its own claim (pipeline/rules.py track_src): derived from GTFS or placed by hand
       const k = track(t, trackT.dims), where = t.src && { cls: t.src.class, refs: t.src.refs };
@@ -454,14 +456,14 @@ export function buildComplex(spec, nav) {
       typed(part.mesh(columns(pts, s.floor, s.ceil, bent.look, bent.dims.w, line.paint?.columns || P.steelDark, tk[0].axis), null), bent).userData.lod = 2;
     }
     part.finish(); root.add(part.group); parts.shells.set(s.id, part);
-    part.rooms = rooms.filter(r => shellOf(r) === s).map(r => r.id);
+    part.rooms = mine.filter(r => shellOf(r) === s).map(r => r.id);
     const o = lab(`<b>${esc(line.name)}</b> ${esc(line.station || line.street)}<small>${esc(line.layout)}${line.opened ? ` · opened ${esc(line.opened)}` : ''}</small>`, 'line');
     o.position.copy(V((u0 + u1) / 2, (v0 + v1) / 2, s.ceil + 6)); o.userData.scale = 'complex'; o.userData.part = part;
     root.add(o); labels.push(o);
   }
 
   // ----- rooms -----
-  for (const r of rooms) {
+  for (const r of mine) {
     if (r.kind === 'street') continue;
     const line = spec.lines[r.line] || {};
     const laid = r.kind === 'platform' && line.paint_src?.floor; // how its floor is known, on the platform's own card
@@ -470,7 +472,7 @@ export function buildComplex(spec, nav) {
     else {
       // a platform is solid down to the trackbed and sits SEAT above it
       const depth = r.kind === 'platform' ? (r.z - ((shellOf(r)?.floor ?? r.z - 4.5)) - SEAT) : 1.5;
-      const cut = r.holes.filter(h => { const st = h.ramp ? h : rooms.find(x => x.ramp && x.rect === h); return !st || Math.abs(Math.min(st.ramp.z0, st.ramp.z1) - r.z) > 1; });
+      const cut = r.holes.filter(h => { const st = rooms.find(x => x.ramp && x.rect === h); return !st || Math.abs(Math.min(st.ramp.z0, st.ramp.z1) - r.z) > 1; });
       const floorT = typeOf(spec, 'floor', r.floor);
       const f = part.mesh(slab(ringOf(r), cut, r.z, depth, floorTex(floorT.look, r.floor_color || floorT.color, r.floor_panel), P.concrete), 'ink', 30);
       f.userData.room = r.id; floors.push(f); slabs.push([r.z - depth, r.z]);
@@ -480,7 +482,7 @@ export function buildComplex(spec, nav) {
         const fc = fareInBay(fc0, grid);
         // the array from its typed devices (library/typology.json), never a generic one
         const devs = fc.devices.flatMap(([id, n]) => Array(n).fill(spec.types.fare_control[id]));
-        const m = whole(part.mesh(fareArray(fc.axis, fc.at, fc.from, devs, r.z), null), Math.max(...devs.map(d => d.dims.h))); m.userData.lod = 1.5;
+        const m = whole(part.mesh(fc.line ? slanted(fc.line, fareArray('u', 0, 0, devs, r.z)) : fareArray(fc.axis, fc.at, fc.from, devs, r.z), null), Math.max(...devs.map(d => d.dims.h))); m.userData.lod = 1.5;
         const what = fc.devices.map(([id, n]) => `${n} × ${spec.types.fare_control[id].name}`).join(', ');
         const refs = [...new Map(fc.devices.flatMap(([id]) => spec.types.fare_control[id].src).map(x => [x.id, x])).values()];
         const facts = fc.devices.map(([id, n]) => [spec.types.fare_control[id].name, `${n}`]);
@@ -492,7 +494,7 @@ export function buildComplex(spec, nav) {
       for (const a of r.art || []) { const pm = part.mesh(wallPanel(ART[a.id], a.axis, r.rect[{ u0: 0, v0: 1, u1: 2, v1: 3 }[a.wall]], a.wall.endsWith('1') ? -1 : 1, a.at, a.at + a.w, r.z + 1.5, r.z + 1.5 + a.h), null); pm.userData.wallN = a.axis === 'v' ? [0, a.wall.endsWith('1') ? 1 : -1] : [a.wall.endsWith('1') ? 1 : -1, 0]; panels.push(pm); pm.userData.info = { ...infoFrom(a.name, a.note, r.src), facts: [['Artwork', a.name]] }; }
       // guards where a stair opens through this floor: three sides, open at the stair's arrival end
       for (const h of r.holes) {
-        const st = h.ramp ? h : rooms.find(x => x.ramp && x.rect === h);
+        const st = rooms.find(x => x.ramp && x.rect === h);
         if (!st || Math.abs(Math.max(st.ramp.z0, st.ramp.z1) - r.z) >= 1) continue;
         if (h.ring) { const it = typeOf(spec, 'stair', 'internal_stair'); whole(typed(part.mesh(guard(turnedSides(st, threeSides(runOf(st), highEnd(st))), r.z, it.dims.guard_h), null), it, 'Guard rail around the opening.'), it.dims.guard_h).userData.lod = RAIL_PX; continue; }
         const c = [Math.max(h[0], r.rect[0]), Math.max(h[1], r.rect[1]), Math.min(h[2], r.rect[2]), Math.min(h[3], r.rect[3])];
@@ -529,7 +531,7 @@ export function buildComplex(spec, nav) {
   // ----- elevators (MTA asset inventory), drawn in the room of their lowest landing -----
   for (const e of spec.equipment || []) {
     if (e.kind !== 'elevator') continue;
-    const host = rooms.filter(r => !r.ramp && r.kind !== 'street' && e.u >= r.rect[0] - 10 && e.u <= r.rect[2] + 10 && e.v >= r.rect[1] - 10 && e.v <= r.rect[3] + 10)
+    const host = mine.filter(r => !r.ramp && r.kind !== 'street' && e.u >= r.rect[0] - 10 && e.u <= r.rect[2] + 10 && e.v >= r.rect[1] - 10 && e.v <= r.rect[3] + 10)
       .sort((a, b) => Math.abs(a.z - e.z0) - Math.abs(b.z - e.z0))[0];
     const part = host && parts.rooms.get(host.id); if (!part) continue;
     // the MTA position is approximate: slide the shaft along the room until it clears columns, gates and openings
@@ -546,7 +548,7 @@ export function buildComplex(spec, nav) {
   {
     const street = rooms.find(r => r.kind === 'street');
     const lid = new Part('street', infoFrom('Street level', 'Streets drawn from the local grid; entrances from MTA data.', street.src));
-    const f = lid.mesh(slab(cornersOf(street.rect), street.holes, STREET_Z, 2, P.sidewalk, P.concrete), 'ink', 30);
+    const f = lid.mesh(slab(ringOf(street), street.holes, STREET_Z, 2, P.sidewalk, P.concrete), 'ink', 30);
     f.userData.room = 'street'; floors.push(f);
     const SL = spec.view?.street_label || { u: ((spec.bounds?.[0] ?? 0) + (spec.bounds?.[2] ?? 0)) / 2, v: ((spec.bounds?.[1] ?? 0) + (spec.bounds?.[3] ?? 0)) / 2 };
     const plan = spec.street_plan;
