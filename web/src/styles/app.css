@@ -219,26 +219,35 @@ body.touch .lab.next button{min-height:36px}
 #lib h2{font:800 clamp(26px,4vw,40px)/1.05 var(--font);margin:0 56px 6px 0}
 .modal .sub{color:var(--quiet);max-width:70ch;margin:0 0 18px}
 #lib .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:var(--s4)}
-#net[open]{display:grid;grid-template-rows:auto 1fr;overflow:hidden}
-#net > .x{position:absolute;right:var(--s3);top:var(--s3);margin:0}
-#net h2{font:800 clamp(24px,3.4vw,34px)/1.05 var(--font);margin:0 56px 4px 0}
-#net .sub{color:var(--quiet);max-width:80ch;margin:0 0 6px;font:var(--t-m)/1.4 var(--font-n)}
-#net .key{display:flex;flex-wrap:wrap;gap:4px 16px;list-style:none;padding:0;margin:0 0 8px;font:600 var(--t-s) var(--font-n)}
-#net .key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1.5px solid var(--ink)}
-#net .k-doc{background:var(--ink)}#net .k-est{background:var(--surface-2)}#net .k-todo{background:var(--rule);border-color:var(--quiet)}
-#net svg{width:100%;height:100%;border:var(--bw) solid var(--ink);background:var(--surface-2);touch-action:none;cursor:grab;user-select:none}
-#net .land path{fill:var(--surface);stroke:var(--quiet);stroke-width:calc(var(--k)*1px);opacity:.8}
-#net .routes path{fill:none;stroke-width:calc(var(--k)*2.5px);stroke-linejoin:round;stroke-linecap:round}
-#net .stops circle{r:calc(var(--k)*3px);fill:var(--surface-2);stroke:var(--ink);stroke-width:calc(var(--k)*1.2px);cursor:pointer}
-#net .stops .doc{fill:var(--ink)}
-#net .stops .todo{fill:var(--rule);stroke:var(--quiet)}
-#net svg[data-near="2"] .stops circle{r:calc(var(--k)*5px)}
-#net .names text{font:600 calc(var(--k)*9px) var(--font-n);fill:var(--ink);transform:translate(calc(var(--k)*7px),calc(var(--k)*3px));paint-order:stroke;stroke:var(--surface-2);stroke-width:calc(var(--k)*3px);pointer-events:none}
-#net svg[data-near="2"] .names text{font-size:calc(var(--k)*11px)}
-#net .names .drawn{font-weight:800}
-#net .names .cx{font:800 calc(var(--k)*14px) var(--font)}
+/* the network sheet (ui/network.js): the drawing fills it, its title block lies on it */
+#net[open]{display:block;padding:0;overflow:hidden;width:min(1500px,calc(100vw - 32px));height:calc(100dvh - 32px);max-height:none}
+#net > .x{position:absolute;right:var(--s3);top:var(--s3);margin:0;z-index:2;background:var(--surface)}
+#net > svg{display:block;width:100%;height:100%;background:var(--bg);touch-action:none;cursor:grab;user-select:none}
+#net header{position:absolute;left:var(--s4);top:var(--s4);width:300px;padding:var(--s4)}
+#net h2{font:800 26px/1.05 var(--font);margin:0 0 6px}#net .sub{margin:0 0 var(--s3);font:var(--t-m)/1.4 var(--font-n)}
+#net .layers{border-top:var(--bw) solid var(--ink)}
+#net .layers button{position:relative;display:grid;grid-template:"n c" "w c" / 1fr auto;width:100%;padding:8px 0 11px;border:0;border-bottom:1px solid var(--rule);background:none;text-align:left;cursor:pointer;font:var(--t-xs)/1.25 var(--font-n)}
+#net .layers b{font:700 var(--t-l) var(--font-n)}#net .layers small{grid-area:w;font-size:var(--t-xs);color:var(--quiet)}#net .layers em{grid-area:c;align-self:center;font:800 var(--t-xl) var(--font)}
+#net .layers i{position:absolute;left:0;right:0;bottom:-1px;height:4px;background:linear-gradient(90deg,var(--accent) calc(var(--share) * 100%),transparent 0)}
+#net .layers button[aria-pressed=false]{opacity:.45}#net .layers button[aria-pressed=false] i{background:linear-gradient(90deg,var(--quiet) calc(var(--share) * 100%),transparent 0)}
+#net .spectrum{display:grid;grid-template-columns:repeat(4,1fr);margin-top:var(--s3)}
+#net .spectrum button{display:grid;justify-items:center;padding:4px 0;border:0;border-bottom:4px solid var(--rule);background:none;cursor:pointer;font:700 var(--t-m) var(--font-n)}#net .spectrum em,#net .layers em{font-style:normal}
+#net .spectrum button:nth-child(2){border-color:#b9b9b6}#net .spectrum button:nth-child(3){border-color:var(--ink)}#net .spectrum button:nth-child(4){border-color:var(--accent)}
+#net .spectrum button:disabled{opacity:.35;cursor:default}#net .spectrum button:is(:hover,[aria-pressed=true]):not(:disabled){background:var(--surface-2)}#net .spectrum button[aria-pressed=true]{box-shadow:inset 0 0 0 var(--bw) var(--ink)}
+#net-dots circle{fill:#aab0d4}
+#net .shore path{fill:none;stroke-linejoin:round}#net .shore .w3{stroke:var(--quiet);stroke-width:calc(var(--k)*15px);opacity:.55}#net .shore .p3{stroke:var(--bg);stroke-width:calc(var(--k)*14px)}#net .shore .w2{stroke:var(--quiet);stroke-width:calc(var(--k)*7px)}#net .shore .p2{stroke:var(--bg);stroke-width:calc(var(--k)*5.8px)}
+#net .land path{fill:var(--surface-2);stroke:var(--ink);stroke-width:calc(var(--k)*1.1px);stroke-linejoin:round}
+#net .grid path{fill:none;stroke:var(--quiet);stroke-width:.8;opacity:.7}
+#net .routes path{fill:none;stroke-linejoin:round;stroke-linecap:round}#net .routes .line{stroke-width:calc(var(--k)*2.4px)}#net .routes .case{stroke:var(--surface-2);stroke-width:calc(var(--k)*4.4px)}
+#net svg[data-near="1"] .routes .line{stroke-width:calc(var(--k)*3.4px)}#net svg[data-near="2"] .routes .line{stroke-width:calc(var(--k)*5px)}#net svg[data-near="2"] .routes .case{stroke-width:calc(var(--k)*8px)}
+#net .stops g{cursor:pointer}#net .stops .off{opacity:.12}
+#net svg .o{fill:var(--surface-2);stroke:var(--ink);stroke-width:.9}#net svg .b{fill:var(--ink);stroke:var(--surface-2);stroke-width:.8}#net svg .x{stroke:var(--accent);stroke-width:1.2;fill:none}#net svg .t{fill:var(--surface-2);stroke:var(--accent);stroke-width:1.6}
+#net .names text{font:600 calc(var(--k)*11px) var(--font-n);fill:var(--ink);transform:translate(calc(var(--k)*7px),calc(var(--k)*3px));paint-order:stroke;stroke:var(--surface-2);stroke-width:calc(var(--k)*3px);pointer-events:none}
+#net .names .best{font:800 calc(var(--k)*13px) var(--font-n);transform:translate(calc(var(--k)*11px),calc(var(--k)*-4px))}
+#net .spectrum small{font:var(--t-xs) var(--font-n);color:var(--quiet);grid-column:1/3;margin-top:4px}#net .spectrum small:last-child{grid-column:3/5;text-align:right}
 #net .zoom{position:absolute;right:calc(var(--s5) + 10px);bottom:calc(var(--s5) + 10px);flex-direction:column}
 #net .pop{position:absolute;left:calc(var(--s5) + 10px);bottom:calc(var(--s5) + 10px);padding:10px 44px 10px 12px;max-width:300px;font:var(--t-m)/1.45 var(--font-n);display:grid;gap:4px}
+#net .pop .k{display:flex;gap:var(--s3);font-weight:600}#net .pop .k span{color:var(--quiet);opacity:.7}#net .pop .k span::before{content:'○ '}#net .pop .k .yes{color:var(--ink);opacity:1}#net .pop .k .yes::before{content:'● '}
 #net .pop .btn{justify-self:start;margin-top:4px}
 #lib .foot{margin-top:20px;font:var(--t-m) var(--font-n);color:var(--quiet)}
 
@@ -377,6 +386,12 @@ body:has(#place:not([hidden])) #cut{display:none}
   #card{top:auto;bottom:calc(var(--edge) + var(--s2));transform:translateX(-50%);width:calc(100vw - 2 * var(--s2));max-height:50dvh;overflow:auto}#card .nexts button,#card .btn{min-height:44px}
   /* the lines to ride, one row to swipe */
   #ridebox{width:var(--bar)}#routes{display:flex;overflow-x:auto;scrollbar-width:none;padding:10px}#routes .bullet{flex:none}.bullet{width:42px;height:42px}.speed .btn{min-height:42px;padding:0 14px;align-items:center}.speed input{height:42px}#profile{bottom:var(--foot);width:var(--bar);height:auto}#profile .read{gap:2px 12px}
+  /* the network sheet: the drawing has the page, its title block is a strip on top */
+  #net[open]{width:100vw;height:100dvh;max-width:none;border-width:4px 0 0}#net > .x{right:var(--s2);top:var(--s2)}
+  #net header{left:0;right:0;top:0;width:auto;padding:var(--s3) var(--s3) var(--s2);border-width:0 0 var(--bw);box-shadow:none}#net h2{font-size:22px;margin:2px 52px 12px 0}#net .sub,#net .layers small{display:none}
+  #net .layers{display:grid;grid-template-columns:repeat(3,1fr);gap:0 var(--s3);border:0}#net .layers button{grid-template:"n c" / 1fr auto;min-height:44px;align-items:center;padding:4px 0 8px}#net .layers em{font-size:var(--t-l)}
+  #net .spectrum{margin-top:6px}#net .spectrum button{grid-auto-flow:column;align-items:center;justify-content:center;gap:4px;min-height:40px;padding:0}
+  #net .zoom button:not([data-z="0"]){display:none}#net .zoom{right:var(--s3);bottom:var(--s4)}#net .pop{left:var(--s3);right:72px;bottom:var(--s4);max-width:none}
   #coach{width:var(--bar)}body:has(#coach:not([hidden])) :is(#navc,#cut:not(.spot)){display:none!important} /* a step has the screen, and what it points at */
 }
 @media (pointer:coarse){#menu button,#hub button,#coach button{min-height:44px}#hub button{min-width:44px;justify-content:center}.x{min-width:44px;min-height:44px}}

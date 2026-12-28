@@ -521,7 +521,7 @@ function compose(now) {
   // what's visible at this scale
   // the ground opens over a station and closes again: `sunk` runs from the map to the drawing under it
   const chunk = fx?.root || NONE; aim = mode === 'station' || rig.flying && !!fx && sp < 2600 && over(fx.root.position, sp) ? 1 : 0;
-  sunk = THREE.MathUtils.clamp(sunk + Math.sign(aim - sunk) * (reduce ? 1 : dt / SINK), 0, 1); if (Math.abs(aim - sunk) < 1e-3) sunk = aim;
+  sunk = THREE.MathUtils.clamp(sunk + Math.sign(aim - sunk) * (reduce || PLATE ? 1 : dt / SINK), 0, 1); if (Math.abs(aim - sunk) < 1e-3) sunk = aim;
   const NEAR = 9000, in_ = sunk * sunk * (3 - 2 * sunk), blend = (map, station) => map + (station - map) * in_; // ft: a station's drawing stays up until you're this far out
   const close = warm && !!fx || !!fx && sp < NEAR && in_ > 0.02; chunk.visible = close;
   const landK = blend(1, THREE.MathUtils.clamp((sp - 0.7 * NEAR) / NEAR, 0, 1));
