@@ -26,6 +26,7 @@ import { stationIndex, placesOf } from './data/find.js';
 import { createInput } from './core/input.js';
 import { DT, MAX_STEPS } from './core/loop.js';
 import { createPace } from './core/pace.js';
+import { MAP, INSIDE, nextStop, rest } from './core/stops.js';
 import { load } from './data/load.js';
 import { buildCity, MAPPED, ROUTE_ALIAS } from './city.js';
 import { buildNetwork } from './ui/network.js';
@@ -156,7 +157,7 @@ function say(text, ms = 4200) { const t = $('toast'); t.textContent = text; t.hi
 
 // ---------- the map up close ----------
 // a look inside the busiest places on screen (ui/pins.js)
-const MAP_CLOSEST = 1200, DIVE = 2400, AHEAD = 9000; // ft of view height: the closest the map goes; where it turns into the station under it; where that station's drawing is made
+const MAP_CLOSEST = 1200, DIVE = 3600, AHEAD = 9000; // ft of view height: the closest the map goes; where it turns into the station under it; where that station's drawing is made
 const onMap = (s, cam, ex = city.exag.scale.y) => new THREE.Vector3(s.x, s.z * ex, -s.y).project(cam);
 const stationBoxes = (cam, ex) => data.stations.map(s => { const p = onMap(s, cam, ex); return [p.x, p.y, p.x, p.y]; });
 // (stations a passage joins into one drawing are one place)
@@ -166,22 +167,52 @@ const peeks = createPeeks({ places: drawnPlaces, colorFor, onOpen: p => openComp
   panels: () => [...document.querySelectorAll('#top>*,#tools>*,#hud>*,#place,#compass,#navc,#hint,#card')].map(el => el.getBoundingClientRect()).filter(r => r.width).map(r => [r.left, r.top, r.right, r.bottom]) });
 for (const id of ['labels', 'peeks']) rig.through($(id));
 const over = (p, sp) => { const t = rig.over(); return Math.hypot(p.x - t.x, p.z - t.z) < sp; };
+// the drawn station nearest the middle of the screen, and how far off it is
+function nearestPlace() { const t = rig.over(), d = p => Math.hypot(p.at.x - t.x, -p.at.y - t.z), p = drawnPlaces.reduce((a, b) => (d(b) < d(a) ? b : a)); return { ...p, d: d(p) }; }
 // zooming in goes in: close over a drawn station, the map becomes its drawing
 let diving = null, diveAt = 0;
 function dive(sp) {
   if (mode !== 'map' || rig.flying) return;
   if (sp > DIVE) diving = null;
   if (sp > AHEAD) return;
-  const t = rig.over(), d = p => Math.hypot(p.at.x - t.x, -p.at.y - t.z), p = drawnPlaces.reduce((a, b) => (d(b) < d(a) ? b : a));
-  if (d(p) > sp * (TOUCH ? 0.9 : 0.45) || diving === p) return;
+  const p = nearestPlace();
+  if (p.d > sp * (TOUCH ? 0.9 : 0.45) || diving === p.id) return;
   // its drawing is made while your hand is off the map, so nothing stalls under it
   const c = registry.complexes.find(x => x.id === p.id), ready = c === here && fx || kept?.c === c;
   if (!ready && !rig.held) make(c);
-  if (sp < DIVE && (ready || !rig.held)) { diving = p; openComplex(p.id, { there: true }); }
+  if (sp < DIVE && (ready || !rig.held)) { diving = p.id; openComplex(p.id, { there: true }); }
 }
 // and zooming out comes back up: far enough over a station, you are on the map again, where you are
 const SURFACE = 6500;
-function surface(sp) { if (mode === 'station' && !rig.flying && fx.view !== 'walk' && fx.view !== 'section' && sp > SURFACE) { diving = null; history.pushState(null, '', '#map'); go('map', null, { stay: true }); } }
+const overStation = () => mode === 'station' && !rig.flying && fx.view !== 'walk' && fx.view !== 'section';
+function surface(sp) { if (overStation() && sp > SURFACE) leave({ stay: true }); }
+function leave(at) { diving = null; history.pushState(null, '', '#map'); go('map', null, at); }
+const upFrom = () => leave({ target: rig.over(), span: SURFACE });
+// let go between the two, the drawing finishes the move: in to the whole station, or out to the map
+let calm = 0, was = 0;
+function settle(now, sp) {
+  if (!rig.zoomed || rig.held || rig.flying || Math.abs(sp / was - 1) > 0.002) { was = sp; calm = now; return; }
+  if (now - calm < 160) return;
+  const dir = rig.zoomed; rig.zoomed = 0; if (!overStation()) return;
+  const all = fx.whole(), to = rest(sp, all.span, dir);
+  if (to === 'map') upFrom(); else if (to) rig.view(all.target, rig.dir(), all.span);
+}
+// a press of + or −, or a double tap, goes to the next framing (core/stops.js) about a point of the screen
+rig.pace = (dir, x = 0, y = 0) => {
+  const sp = rig.heading();
+  if (mode === 'map') {
+    const to = nextStop([wholeCity().span, ...MAP], sp, dir);
+    if (to === null && dir > 0) { const p = nearestPlace(); if (p.d < sp) openComplex(p.id); }
+    else if (to === null || to === wholeCity().span) showCity(1200);
+    else rig.zoomAt(sp / to, x, y);
+    rig.zoomed = 0; return true;
+  }
+  if (!overStation()) return false;
+  const all = fx.whole(), to = nextStop([all.span, ...INSIDE.filter(s => s < all.span / 1.6)], sp, dir);
+  if (to === null && dir < 0) upFrom(); else if (to === null) return false; else if (to === all.span) rig.view(all.target, rig.dir(), all.span);
+  else { rig.zoomAt(sp / to, x, y); rig.zoomed = 0; }
+  return true;
+};
 // a zoom leans towards what is drawn, so it never ends on blank paper
 rig.steer = (f, x, y, cam) => (mode === 'station' && fx.view === 'walk' ? [x, y] : steer(mode === 'station' ? fx.boxesOn(cam) : stationBoxes(cam, exagFor(H0 / cam.zoom / f)), f, x, y)); // the map flattens to true depth on the way in
 
@@ -213,7 +244,7 @@ function updateHud() {
   const tg = rig.target(), o = tg.clone().project(camera), n = tg.clone().add(new THREE.Vector3(0, 0, -100)).project(camera);
   narrow.setAttribute('transform', `rotate(${(Math.atan2(n.x - o.x, n.y - o.y) * 180 / Math.PI).toFixed(1)})`);
   const ftPerPx = (camera.right - camera.left) / camera.zoom / stage.clientWidth;
-  city.dots(ftPerPx);
+  city.bold(ftPerPx);
   const steps = [5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
   const ft = steps.find(f => f / ftPerPx >= 60) || 20000;
   const px = Math.round(ft / ftPerPx);
@@ -396,7 +427,7 @@ const lift = createLift($('cut'), { onView: v => ui.showView(v), onSection: () =
 const ui = createStationUI({ colorFor, onPick: d => layer.mark(d?.cls), onOpen: () => { place.close(); chrome.closeMenu(); }, refLinks: r => cards.refLinks(r), onView: () => { lift.sync(true); syncNav(); chrome.hint(fx.view); } });
 const named = e => { if (e.id) openComplex(e.id); else visit(e.stops[0].id); };
 const search = createSearch($('find-q'), $('find-list'), { index, colorFor, onPick: named, suggest: () => index.filter(e => e.id).sort((a, b) => b.routes.length - a.routes.length).slice(0, 7) });
-const names = createNames(city.exag, { index, onPick: named });
+const names = createNames(city.exag, { index, onPick: named, hoods: () => city.ground.hoods });
 const near = createNear($('near'), { scene, data, index, say,
   onMove: p => { if (fx) fx.near = p && [p.x, p.y]; },
   onFound: async (e, p, there) => {
@@ -427,8 +458,8 @@ onKey('truth', () => $('t-truth').click());
 onKey('labels', () => $('t-labels').click());
 onKey('map', () => go('map'));
 onKey('help', () => { if (mode === 'station') ui.onboard(true); else $('help').hidden = !$('help').hidden; });
-// zoom buttons and keys: in a station, zoom about the nearest drawn place so you never zoom into blank paper
-const zoomStep = f => { const c = mode === 'station' && f > 1 ? fx.contentNear() : null; if (c) rig.zoomAt(f, c.x, c.y); else rig.zoomBy(f); };
+// zoom buttons and keys: from one framing to the next; in a station, zoom about the nearest drawn place so you never zoom into blank paper
+const zoomStep = f => { const c = mode === 'station' && f > 1 ? fx.contentNear() : null; if (rig.pace(f > 1 ? 1 : -1, c?.x, c?.y)) return; if (c) rig.zoomAt(f, c.x, c.y); else rig.zoomBy(f); };
 onKey('zoomIn', () => zoomStep(1.4));
 onKey('zoomOut', () => zoomStep(1 / 1.4));
 const fit = () => {
@@ -455,12 +486,14 @@ $('help-x').addEventListener('click', () => { $('help').hidden = true; });
 onKey('back', () => { place.close(); chrome.closeMenu(); ui.close(); cards.hide(); $('help').hidden = true; }); // open modals close themselves on Esc
 
 // ---------- frame loop ----------
+const SINK = 0.7; // s for the ground to open
+let sunk = 0, aim = 0; const sinking = () => sunk !== aim || aim !== (mode === 'station' ? 1 : 0);
 let last = performance.now(), moved = last, acc = 0, lostAt = 0;
 function frame(now) {
   requestAnimationFrame(frame);
   const step = Math.min(0.1, (now - moved) / 1000); moved = now;
   if (mode === 'station' && fx.view !== 'walk') { const k = input.intent(); if (k.x || k.y) rig.cc.truck(k.x * span() * step * (k.run ? 1.2 : 0.6), -k.y * span() * step * (k.run ? 1.2 : 0.6), false); }
-  const moving = rig.update(step) || mode === 'ride' || input.active();
+  const moving = rig.update(step) || sinking() || mode === 'ride' || input.active();
   const due = pace.due(now, moving);
   if (!everyFrame && covered()) return;
   if (glide && !everyFrame && mode !== 'ride' && !(mode === 'station' && fx.view === 'walk') && slides(now, moving)) return;
@@ -490,17 +523,20 @@ function compose(now) {
   const ex = exagFor(sp);
   city.exag.scale.y = ex;
   // what's visible at this scale
-  // the station drawing stays up until you're well zoomed out (it used to vanish at 2,600 ft)
-  // on the map it shows only while you leave it: anywhere else the land and the tracks stay, however close you are
-  const NEAR = mode === 'station' ? 9000 : 2600, close = warm && !!fx || sp < NEAR && (mode === 'station' || rig.flying && !!fx && over(fx.root.position, sp));
-  const chunk = fx?.root || NONE; chunk.visible = close;
-  // the land veil fades out as you sink toward the complex instead of popping
-  const landK = mode === 'station' ? THREE.MathUtils.clamp((sp - 0.7 * NEAR) / NEAR, 0, 1) : close ? 0 : 1;
+  // the ground opens over a station and closes again: `sunk` runs from the map to the drawing under it
+  const chunk = fx?.root || NONE; aim = mode === 'station' || rig.flying && !!fx && sp < 2600 && over(fx.root.position, sp) ? 1 : 0;
+  sunk = THREE.MathUtils.clamp(sunk + Math.sign(aim - sunk) * (reduce ? 1 : dt / SINK), 0, 1); if (Math.abs(aim - sunk) < 1e-3) sunk = aim;
+  const NEAR = 9000, in_ = sunk * sunk * (3 - 2 * sunk), blend = (map, station) => map + (station - map) * in_; // ft: a station's drawing stays up until you're this far out
+  const close = warm && !!fx || !!fx && sp < NEAR && in_ > 0.02; chunk.visible = close;
+  const landK = blend(1, THREE.MathUtils.clamp((sp - 0.7 * NEAR) / NEAR, 0, 1));
   city.land.visible = landK > 0.01;
   city.fillMat.opacity = (mode === 'ride' ? 0.5 : 0.9) * landK; city.coastMat.opacity = landK;
   for (const m of city.farMats) m.opacity = landK;
-  city.sea.set(sp / stage.clientHeight, renderer.getPixelRatio(), landK * (mode === 'ride' ? 0.6 : 1));
-  const fade = mode === 'station' ? THREE.MathUtils.clamp((sp - NEAR) / 900, 0, 1) : close ? 0 : 1;
+  const ftPx = (camera.right - camera.left) / camera.zoom / stage.clientWidth;
+  city.sea.set(ftPx, renderer.getPixelRatio(), landK * (mode === 'ride' ? 0.6 : 1));
+  // the streets stay behind a station, faintly, and leave the paper to it as you come close
+  city.ground.set(sp, ftPx, renderer.getPixelRatio(), blend(mode === 'ride' ? 0.5 : 1, 0.6 * THREE.MathUtils.clamp((sp - 500) / 900, 0, 1)), close);
+  const fade = blend(1, THREE.MathUtils.clamp((sp - NEAR) / 900, 0, 1));
   for (const m of city.trackMats) m.opacity = fade;
   city.exag.visible = fade > 0.01;
   // far out the map names boroughs; zoomed in, stations (ui/names.js)
@@ -514,6 +550,7 @@ function compose(now) {
   const map = !close && mode === 'map' && labelsOn;
   peekStep(now); names.step(now, sp, camera, map && !rig.flying, ex, peeks);
   if (now - diveAt > 200) { diveAt = now; dive(sp); if (!rig.held) surface(sp); }
+  settle(now, sp);
   if (now - lostAt > 250) { lostAt = now; $('lost').hidden = TOUCH || rig.flying || rig.held || !(mode === 'station' ? chunk.visible && fx.view !== 'walk' && !fx.anyOnScreen() : mode === 'map' && !stationBoxes(camera).some(([x, y]) => Math.abs(x) < 1 && Math.abs(y) < 1)); }
   if (chunk.visible) { inkLOD(stage.clientHeight / sp, fx.view); updatePeople(camera, stage.clientHeight / sp, renderer.getPixelRatio()); }
   document.body.classList.toggle('inside', mode === 'map' && sp < wholeCity().span * 0.6);
@@ -526,9 +563,9 @@ const peekStep = now => peeks.step(now, span(), mode === 'map' && labelsOn && !(
 // the drawing as `cam` sees it, a pass at a time, onto the canvas or the buffer `to`
 function* passes(cam, to = null) {
   const inside = !!fx?.root.visible, origin = (fx?.root || NONE).position.clone(), pxPerFt = stage.clientHeight / span();
-  halftone.scene(scene, cam, { masked: mode === 'station' && inside, origin, pxPerFt, to });
+  halftone.scene(scene, cam, { masked: inside, origin, pxPerFt, to });
   if (inside) { yield; yield* outline.passes(scene, cam, { pxPerFt, target: rig.target(), origin, to, ...(to && { cast: true }) }); }
-  yield; halftone.sheet(to); if (inside) outline.lay(to);
+  yield; halftone.sheet(to); if (inside) outline.lay(to, warm ? 1 : sunk);
 }
 // names, signs and cards over it
 function overlay() {

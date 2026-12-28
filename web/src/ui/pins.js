@@ -4,6 +4,7 @@ import { esc } from '../core/html.js';
 import { bullet } from './facts.js';
 
 const SPAN = [2600, 220000]; // ft of view height the peeks show between
+const CLOSE = 340; // ms (app.css .closing)
 const ANGLES = [-60, -120, -30, -150, 60, 120, 0, 180, 90, -90];
 const hits = (a, b, m = 6) => a[0] < b[2] + m && b[0] < a[2] + m && a[1] < b[3] + m && b[1] < a[3] + m;
 
@@ -25,7 +26,7 @@ export function arrange(dots, { d, w, h, max, taken = [], tail = 26, cap = 40 })
 export function createPeeks({ places, colorFor, project, onOpen, panels }) {
   const root = document.createElement('div'); root.id = 'peeks'; root.hidden = true;
   root.innerHTML = '<svg aria-hidden="true"></svg>'; document.getElementById('labels').after(root);
-  const svg = root.firstChild, open = new Map(), touch = matchMedia('(pointer:coarse)').matches; let last = 0, hot = null;
+  const svg = root.firstChild, open = new Map(); let last = 0, hot = null, left = 0;
   function make(p) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'peek'; b.setAttribute('aria-label', `Go inside ${p.name}`);
     b.innerHTML = `<span class="lens"><img src="./img/peek/${esc(p.id)}.webp" alt="" draggable="false"></span><span class="cap"><b>${esc(p.name)}</b><span class="bul">${p.routes.slice(0, 7).map(r => bullet(r, colorFor(r))).join('')}</span></span>`;
@@ -38,11 +39,13 @@ export function createPeeks({ places, colorFor, project, onOpen, panels }) {
     shows: id => !root.hidden && !!id && [...open.keys()].some(p => p.id === id),
     rects: () => (root.hidden ? [] : [...open.values()].map(o => o.box)),
     step(now, sp, on) {
-      root.hidden = !on || sp < SPAN[0] || sp > SPAN[1]; if (root.hidden) return;
+      // going, a lens closes into its station: what you saw through it is where you are now
+      if (on && sp >= SPAN[0] && sp <= SPAN[1]) { left = 0; root.hidden = false; } else left ||= now;
+      root.classList.toggle('closing', !!left); if (left && now - left > CLOSE) root.hidden = true; if (root.hidden) return;
       const w = innerWidth, h = innerHeight, phone = w <= 700, near = 1 - Math.min(1, Math.max(0, Math.log(sp / 6000) / Math.log(100000 / 6000)));
       const d = Math.round((phone ? 92 : 118) + near * (phone ? 26 : 50));
       const at = new Map(places.map(p => [p, project(p)]));
-      if (now - last > 260) { // settle who shows and on which side; in between they ride along with their dots
+      if (now - last > 260 && !left) { // settle who shows and on which side; in between they ride along with their dots
         last = now;
         const seen = places.filter(p => { const [x, y] = at.get(p); return x > 0 && y > 0 && x < w && y < h; }).sort((a, b) => (b === hot) - (a === hot) || open.has(b) - open.has(a) && Math.abs(a.rank - b.rank) < 3 && open.has(b) - open.has(a) || b.rank - a.rank);
         const set = arrange(seen.map(p => ({ p, x: at.get(p)[0], y: at.get(p)[1], was: open.get(p)?.a })), { d, w, h, max: Math.round((phone ? 3 : 6) + near * 2), taken: panels() });
@@ -52,7 +55,7 @@ export function createPeeks({ places, colorFor, project, onOpen, panels }) {
       let lines = '';
       for (const [p, o] of open) {
         const [x, y] = at.get(p), r = d / 2, L = r + 26, t = o.a * Math.PI / 180, cx = x + Math.cos(t) * L, cy = y + Math.sin(t) * L;
-        o.box = [cx - r, cy - r, cx + r, cy + r + 40]; o.el.style.width = `${d}px`; o.el.style.transform = `translate(${(cx - r).toFixed(1)}px,${(cy - r).toFixed(1)}px)`; o.el.style.setProperty('--d', `${d}px`);
+        o.box = [cx - r, cy - r, cx + r, cy + r + 40]; o.el.style.width = `${d}px`; o.el.style.transform = `translate(${(cx - r).toFixed(1)}px,${(cy - r).toFixed(1)}px)`; o.el.style.setProperty('--d', `${d}px`); o.el.style.setProperty('--to', `${(x - cx).toFixed(1)}px ${(y - cy).toFixed(1)}px`);
         const s = Math.acos(r / L), q = k => `${(cx - Math.cos(t + k * s) * r).toFixed(1)} ${(cy - Math.sin(t + k * s) * r).toFixed(1)}`; // the two tangents from the dot
         lines += `<path d="M${q(1)}L${x.toFixed(1)} ${y.toFixed(1)}L${q(-1)}"/>`;
       }

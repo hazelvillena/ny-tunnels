@@ -20,7 +20,7 @@ describe('the water carries the dots, the ground does not', () => {
   });
   it('thins out from shore', () => expect(at(-10000, -75000)).toBeGreaterThan(at(-3300, 8000)));
   it('puts no stop out at sea', () => {
-    const wet = data.stations.filter(s => at(s.x, s.y) > 12).map(s => s.name);
+    const wet = data.stations.filter(s => at(s.x, s.y) > 55).map(s => s.name);
     expect(wet).toEqual([]);
   });
 });

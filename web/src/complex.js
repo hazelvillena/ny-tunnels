@@ -760,6 +760,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     wave(spot) { waves.send(spot.at, { on: nav.byId.get(spot.room).rect }); },
     sectionAt(room, axis) { const r = room.rect; setView('section', { axis, at: axis === 'v' ? (r[1] + r[3]) / 2 : (r[0] + r[2]) / 2, focus: axis === 'v' ? (r[0] + r[2]) / 2 : (r[1] + r[3]) / 2 }); },
     overview: { target: toWorld(VIEW.overview.u, VIEW.overview.v, VIEW.overview.z), dir: ISO.clone().applyQuaternion(root.quaternion).normalize(), span: VIEW.overview.span },
+    whole: () => frameAll(rig.dir()), // the whole station, from the side you are looking from
     sections: VIEW.sections,
     playerWorld: () => toWorld(me.state.u, me.state.v, me.state.z + 4),
     set onStart(fn) { onStart = fn; },

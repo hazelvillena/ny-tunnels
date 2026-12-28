@@ -6,6 +6,7 @@ import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { P, lineMat, segLines, L, canvasTex } from './ink.js';
 import { T } from './theme.js';
 import { createSea } from './render/sea.js';
+import { createGround } from './render/ground.js';
 import { depthKnown } from './data/depth.js';
 import { ROUTE_ALIAS } from './data/routes.js';
 
@@ -61,6 +62,7 @@ export function buildCity(data) {
     const c = segLines(pts.slice(1).flatMap(([x, y], i) => [new THREE.Vector3(pts[i][0], 0, -pts[i][1]), new THREE.Vector3(x, 0, -y)]), farCoast);
     c.renderOrder = 4.4; land.add(c);
   }
+  const ground = createGround(root, { street: P.street, park: P.park, dot: P.leaf });
   const boroLabels = { Manhattan: [9000, 30000], Brooklyn: [20000, -25000], Queens: [52000, 12000], Bronx: [30000, 62000], 'Staten Island': [-45000, -45000] };
   for (const [name, [x, y]] of Object.entries(boroLabels)) {
     const d = document.createElement('div'); d.className = 'boro'; d.textContent = name;
@@ -73,9 +75,9 @@ export function buildCity(data) {
     routeById[r.id] = r;
     // the ink underlay never writes depth, so the colour line drawn over it can't z-fight (landing jitter).
     // Both draw after the land veil, so routes keep their full MTA colour instead of fading under the ground.
-    const under = lineMat(3.8, { color: P.ink, depthWrite: false });
     const col = lineMat(2.6, { color: r.color });
-    trackMats.push(under, col);
+    const under = lineMat(3.8, { color: P.ink, depthWrite: false }); under.userData.edge = 1.2;
+    trackMats.push(col, under);
     for (const ln of r.lines) {
       const pos = ln.flatMap(([x, y, z]) => [x, z, -y]);
       const g = new LineGeometry(); g.setPositions(pos);
@@ -113,9 +115,17 @@ export function buildCity(data) {
   ];
 
 
-  // far out the stops crowd: the dots shrink so the lines stay in sight
-  const sizes = markers.map(m => m.material.size), CROWD = 160; // ft a px
-  const dots = ftPerPx => markers.forEach((m, i) => { m.material.size = sizes[i] * Math.min(1, Math.max(0.4, CROWD / ftPerPx)); });
+  // the map draws bolder as you come near: far out the stops crowd, so the dots shrink and the lines stay in sight; close
+  // over a neighbourhood a line is a band you can follow and a stop is a ring you can press. ft a px → times its usual size
+  const BOLD = [[320, 0.4, 1], [160, 1, 1], [40, 1.15, 1.1], [15, 1.5, 1.6], [4, 2.4, 2.9]]; // [ft a px, stops, lines]
+  const sizes = markers.map(m => m.material.size), widths = trackMats.map(m => m.linewidth);
+  const bold = ftPerPx => {
+    const i = Math.max(1, BOLD.findIndex(b => ftPerPx >= b[0])), [a, b] = ftPerPx < BOLD.at(-1)[0] ? [BOLD.at(-1), BOLD.at(-1)] : [BOLD[i - 1], BOLD[i]];
+    const k = a === b ? 0 : Math.min(1, Math.max(0, Math.log(a[0] / ftPerPx) / Math.log(a[0] / b[0]))), at = j => a[j] + (b[j] - a[j]) * k;
+    markers.forEach((m, j) => { m.material.size = sizes[j] * at(1); });
+    // the ink shows the same hair either side however wide the colour is
+    trackMats.forEach((m, j) => { m.linewidth = m.userData.edge ? widths[j - 1] * at(2) + m.userData.edge : widths[j] * at(2); });
+  };
   const complexes = new Set(data.stations.map(s => s.complex)).size;
-  return { root, exag, land, sea, fillMat, coastMat, farMats: [farMat, farCoast], labels, trackMats, markers, dots, routeById, stats: { complexes, stations: data.stations.length, routes: data.routes.length, doc: sets.doc.length } };
+  return { root, exag, land, sea, fillMat, coastMat, farMats: [farMat, farCoast], labels, trackMats, markers, bold, ground, routeById, stats: { complexes, stations: data.stations.length, routes: data.routes.length, doc: sets.doc.length } };
 }

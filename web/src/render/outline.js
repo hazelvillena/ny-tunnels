@@ -121,10 +121,10 @@ const SMOOTH_FRAG = `uniform sampler2D tInk; uniform vec2 texel; varying vec2 vU
     gl_FragColor = texture2D(tInk, uv);
   }`;
 // the smoothed ink, laid on the sheet at the screen's own size
-const LAY_FRAG = `uniform sampler2D tInk; varying vec2 vUv;
+const LAY_FRAG = `uniform sampler2D tInk; uniform float show; varying vec2 vUv;
   void main() {
     vec4 c = texture2D(tInk, vUv); if (c.a <= 0.003) discard;
-    gl_FragColor = sRGBTransferOETF(vec4(c.rgb / c.a, c.a));
+    gl_FragColor = sRGBTransferOETF(vec4(c.rgb / c.a, c.a * show));
   }`;
 const FINE = 2, BUDGET = 12e6; // the ink is found on a finer grid than the screen's, up to this many pixels
 
@@ -147,7 +147,7 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
   });
   const inkRT = new THREE.WebGLRenderTarget(2, 2, { depthBuffer: false }), softRT = inkRT.clone(), phone = matchMedia('(pointer:coarse)').matches;
   const smoothMat = new THREE.ShaderMaterial({ uniforms: { tInk: { value: inkRT.texture }, texel: edgeMat.uniforms.texel }, vertexShader: edgeMat.vertexShader, fragmentShader: SMOOTH_FRAG, blending: THREE.NoBlending, depthTest: false, depthWrite: false });
-  const layMat = new THREE.ShaderMaterial({ uniforms: { tInk: { value: softRT.texture } }, vertexShader: edgeMat.vertexShader, fragmentShader: LAY_FRAG, transparent: true, depthTest: false, depthWrite: false });
+  const layMat = new THREE.ShaderMaterial({ uniforms: { tInk: { value: softRT.texture }, show: { value: 1 } }, vertexShader: edgeMat.vertexShader, fragmentShader: LAY_FRAG, transparent: true, depthTest: false, depthWrite: false });
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), edgeMat), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const size = new THREE.Vector2(), hidden = [], hooks = [], lightless = [], swapped = [], people = [];
   // each mesh draws its id through an id material with its own clip planes and depth offset, so the id pass sees
@@ -260,6 +260,6 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
       quad.material = edgeMat; renderer.setRenderTarget(inkRT); renderer.clear(); renderer.render(quad, cam);
       quad.material = smoothMat; renderer.setRenderTarget(softRT); renderer.clear(); renderer.render(quad, cam);
     },
-    lay(to = null) { const auto = renderer.autoClear; renderer.autoClear = false; quad.material = layMat; renderer.setRenderTarget(to); renderer.render(quad, cam); renderer.autoClear = auto; },
+    lay(to = null, show = 1) { layMat.uniforms.show.value = show; const auto = renderer.autoClear; renderer.autoClear = false; quad.material = layMat; renderer.setRenderTarget(to); renderer.render(quad, cam); renderer.autoClear = auto; },
   };
 }

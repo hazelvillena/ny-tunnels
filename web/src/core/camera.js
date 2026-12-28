@@ -16,7 +16,7 @@ export function createRig(camera, dom, H0) {
   // pinches and button taps all count (camera-controls used the animated value and dropped most of a pinch)
   cc._zoomInternal = (delta, x, y, instant = false) => {
     const last = cc._zoomEnd, zoom = held(last * Math.pow(0.95, delta * cc.dollySpeed));
-    flight = null;
+    flight = null; if (zoom !== last) rigRef.zoomed = zoom > last ? 1 : -1;
     // what is left of earlier steps happens about this point too, so the whole way there is planned from here
     // (a step past the closest it goes included: the zoom is still on its way there)
     if (zoom >= last && zoom > camera.zoom && rigRef.steer) [x, y] = rigRef.steer(zoom / camera.zoom, x, y, headed());
@@ -33,8 +33,8 @@ export function createRig(camera, dom, H0) {
     // a hand on the drawing stops whatever it was doing, where it is
     grab() { cc.dispatchEvent({ type: 'controlstart' }); cc.getTarget(T, false); cc.getPosition(P, false); cc.setLookAt(P.x, P.y, P.z, T.x, T.y, T.z, false); cc.zoomTo(camera.zoom, false); },
     pan(dx, dy) { const k = (camera.right - camera.left) / camera.zoom / dom.getBoundingClientRect().width; cc.truck(-dx * k, -dy * k, false); settle(); },
-    zoom(f, x, y) { const [nx, ny] = spot(x, y); cc.zoomTo(held(cc._zoomEnd * f), false); about = [nx, ny]; settle(); },
-    step(f, x, y) { const [nx, ny] = spot(x, y); rigRef.zoomAt(f, nx, ny); },
+    zoom(f, x, y) { const [nx, ny] = spot(x, y); if (f !== 1) rigRef.zoomed = f > 1 ? 1 : -1; cc.zoomTo(held(cc._zoomEnd * f), false); about = [nx, ny]; settle(); },
+    step(f, x, y) { const [nx, ny] = spot(x, y); rigRef.pace?.(f > 1 ? 1 : -1, nx, ny) || rigRef.zoomAt(f, nx, ny); },
     turns: () => cc.mouseButtons.right !== A.NONE,
     // about the ground between the two fingers
     turn(a, x, y) {
@@ -87,20 +87,22 @@ export function createRig(camera, dom, H0) {
     closest: 30, // ft of view height the hand can zoom in to
     steer: null, // (factor, x, y, camera) => the screen point to zoom about, so a zoom never ends on blank paper (nav/steer.js)
     ground: 0, // ft: the height of the floor under your fingers, which two fingers turn about
+    zoomed: 0, // which way the hand last zoomed, until something takes it up (main.js): 1 in, -1 out
+    pace: null, // (dir, x, y) => true: a step of the zoom that goes to a framing of its own (core/stops.js)
     onTap: null, eager: null, onIdle: null, // a tap; does this one act without waiting for a second; the hand is off and the drawing has come to rest
     through(el) { touch.over(el); }, // something lying on the drawing that fingers may start from
     get held() { return touch.busy; }, get down() { return touch.down; },
     target: () => cc.getTarget(T, true).clone(),
     // what the middle of the screen shows at height y (Section, which looks level, has none: its target)
     over(y = 0) { const t = this.target(), d = this.dir(); return d.y > 0.1 ? t.addScaledVector(d, (y - t.y) / d.y) : t; },
-    span: () => H0 / camera.zoom,
+    span: () => H0 / camera.zoom, heading: () => H0 / cc._zoomEnd, // where the zoom under way will end
     dir: () => cc.getPosition(P, true).sub(cc.getTarget(T, true)).normalize(),
     // look at target from direction dir with `span` feet of view height
     view(target, dir, span, smooth = true, gait = {}) {
       const t0 = cc.getTarget(new THREE.Vector3(), true), sp0 = H0 / camera.zoom;
       const far = Math.hypot(target.x - t0.x, target.z - t0.z) > 1.5 * Math.max(span, sp0) || Math.abs(Math.log(span / sp0)) > 1.2;
       if (smooth && far) return this.fly(target, dir, span, gait);
-      flight = about = null; touch.stop();
+      flight = about = null; rigRef.zoomed = 0; touch.stop();
       cc.normalizeRotations();
       const d = dir.clone().normalize().multiplyScalar(dist(span));
       const done = cc.setLookAt(target.x + d.x, target.y + d.y, target.z + d.z, target.x, target.y, target.z, smooth);
@@ -116,7 +118,7 @@ export function createRig(camera, dom, H0) {
       const ms = THREE.MathUtils.clamp(Math.abs(path.S) * 520, 900, 2600) * pace;
       const a = sph(this.dir()), b = sph(dir);
       flight = { path, ms, turnBy, t: 0, y0: t0.y, y1: target.y, th0: a.th, th1: a.th + wrap(b.th - a.th), ph0: a.ph, ph1: b.ph };
-      about = null; touch.stop(); return new Promise(res => { flight.done = res; });
+      about = null; this.zoomed = 0; touch.stop(); return new Promise(res => { flight.done = res; });
     },
     get flying() { return !!flight; },
     // frame a box from the current direction (camera-controls' fitToBox snaps the view to 90° steps, which spun it)

@@ -139,7 +139,8 @@ body:not(.mode-station) #cut{display:none}
 .lab.next button+button{border-top:1px solid var(--quiet)}.lab.next span{margin-left:4px}.lab.next span::after{content:' →'}
 .lab.next i{border-color:var(--surface);font-style:normal}.lab.next button:hover,.lab.next button:focus-visible{background:var(--accent)}
 body.touch .lab.next button{min-height:36px}
-/* station names on the map */
+/* names on the map: neighbourhoods, then stations */
+.hood{font:700 10.5px/12px var(--font-n);letter-spacing:.09em;text-transform:uppercase;text-align:center;color:var(--quiet);opacity:.8;text-shadow:0 0 3px var(--surface-2),0 0 2px var(--surface-2)}.hood span{display:block;white-space:nowrap}.hood.park{color:#4d6b38}
 .sname{border:0;background:none;padding:2px 4px 2px 9px;font:600 var(--t-xs)/1.1 var(--font-n);white-space:nowrap;pointer-events:auto;cursor:pointer;text-shadow:0 0 3px var(--bg),0 0 3px var(--bg),0 0 2px var(--bg)}
 .sname.todo{color:var(--quiet);font-weight:400}.sname:hover{color:var(--accent)}
 
@@ -279,6 +280,7 @@ body:has(#place:not([hidden])) #cut{display:none}
 .peek{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;padding:0;border:0;background:none;pointer-events:auto;cursor:pointer;will-change:transform}
 .peek .lens{width:var(--d);height:var(--d);border-radius:50%;overflow:hidden;border:2.5px solid var(--ink);background:var(--surface);box-shadow:var(--shadow);transform:scale(.4);opacity:0;transition:transform .22s ease-out,opacity .16s}
 .peek.on .lens{transform:none;opacity:1}
+.closing .lens{translate:var(--to);scale:.08;opacity:0;transition:translate .32s ease-in,scale .32s ease-in,opacity .12s ease-in .22s}.closing :is(.cap,svg){opacity:0!important}#peeks svg{transition:opacity .16s}
 .peek.going{z-index:3}.peek.going .lens{transform:scale(1.18);border-color:var(--accent)}.peek.going img{transform:scale(1.25)}
 .peek img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s ease-out}
 .peek:hover,.peek:focus-visible{z-index:2;outline:none}.peek:hover img,.peek:focus-visible img{transform:scale(1.14)}.peek:hover .lens,.peek:focus-visible .lens{border-color:var(--accent)}

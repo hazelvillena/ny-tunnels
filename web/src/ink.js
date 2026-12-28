@@ -13,7 +13,7 @@ export const P = {
   soil: '#e4bd78', soilDot: '#a87f4a', rock: '#8f97b4', rockLine: '#5d6b5f',
   asphalt: '#6e6b67', road: '#b3ada2', stripe: '#f3efe6', sidewalk: '#dcdcd8', curb: '#b9b9b4',
   steel: '#d6d9db', steelDark: '#b4b9bd', glass: '#33424d',
-  wood: '#b07a45', can: '#4d5257', rat: '#8d8780', puddle: '#9fb3bd', land: '#fdfdfc',
+  wood: '#b07a45', can: '#4d5257', rat: '#8d8780', puddle: '#9fb3bd', land: '#fdfdfc', street: '#dcdcd7', park: '#e3ead6', leaf: '#5f7d49',
   skin: ['#e9c39b', '#c98e62', '#8d5a3b', '#f1d2b4', '#5e3b26'],
   cloth: ['#e07a5f', '#e0b04a', '#3d5a80', '#2f6f68', '#7a8450', '#8e5572', '#f0e6d2', '#4a4e69', '#c44536', '#2b2d42'],
 };
