@@ -16,6 +16,10 @@ export function levelsOf(spec, rooms) {
   return out.sort((a, b) => b.z - a.z);
 }
 
+// where the drawing is cut to look at a floor at `z`: over people's heads, and under any floor close over it (`over`: their
+// undersides). seat: how far a cut keeps from one
+export const openAt = (z, over, seat) => Math.min(z + 11, ...over.map(a => a - seat).filter(a => a > z + TOL));
+
 // where each level's button sits along a ruler `size` px tall: at its true height, spread so none closer than `gap`
 export function spread(ys, gap, size) {
   const y = ys.slice();

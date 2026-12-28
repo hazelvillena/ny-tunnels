@@ -89,6 +89,11 @@ describe('path + fog', () => {
       expect(m.state.room).toBe(to);
     });
   }
+  it('goes round the lip of a stair opening, not along it', () => {
+    const src = { class: 'estimated', refs: [] }, n = buildNav({ rooms: [{ id: 'a', kind: 'mezzanine', rect: [0, 0, 60, 60], z: 0, src }, { id: 'p', kind: 'platform', rect: [0, -40, 60, 60], z: -10, src }, { id: 's', kind: 'stair', rect: [20, 20, 28, 40], ramp: { axis: 'v', z0: -10, z1: 0 }, src }] });
+    let q = { u: 10, v: 40, room: 'a' };
+    for (const c of findPath(n, q, { u: 50, v: 40, room: 'a' })) { for (let k = 1; k < 8; k++) expect(n.contains(n.byId.get('a'), q.u + (c.u - q.u) * k / 8, q.v + (c.v - q.v) * k / 8)).toBe(true); q = c; }
+  });
   it('walks from the street down the Broadway stair to the 4 5', () => {
     const from = { u: -46, v: 262, room: 'street' }, to = { u: -18, v: 150, room: 'lex-sb' };
     const p = findPath(nav, from, to);

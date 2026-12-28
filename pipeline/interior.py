@@ -140,12 +140,12 @@ class Complex:
         from shapely.geometry import Polygon
         p, to = self.plan, {k: sheet(s) for k, s in self.plan["sheets"].items()}
         self.z, self.why = {s: l["z"] for s, l in p["levels"].items()}, {s: l["why"] for s, l in p["levels"].items()}
-        self.drawn = [{**h, "ring": Polygon([to[h["sheet"]](c) for c in h["ring"]]), "ceil": h.get("ceil", CEIL), "src": ["plan", "est"]} for h in p["halls"]]
+        self.drawn = [{**h, "ring": Polygon([to[h["sheet"]](c) for c in h["ring"]]), "ceil": h.get("ceil", CEIL), "src": ["plan"]} for h in p["halls"]]
         self.hall_z = self.drawn[0]["z"]
         self.flights = []
         for f in p["flights"]:
             pts = {k: to[f["sheet"]](f[k]) for k in ("at", "toward", "low", "high") if k in f}
-            self.flights.append({"door": None, "src": ["plan", "est"], **f, **pts})
+            self.flights.append({"door": None, "src": ["plan"], **f, **pts})
         self.flights = [{**f, "door": next(i for i, e in self.doors if i == f["door"])} if f["door"] is not None else f for f in self.flights]
         self.rows = [{**g, "at": to[g["sheet"]](g["at"]), "toward": to[g["sheet"]](g["toward"])} for g in p["gates"]]
         self.moved = {c: {**m, **({"at": to[m["sheet"]](m["at"])} if "sheet" in m else {})} for c, m in p.get("machines", {}).items()}

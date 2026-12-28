@@ -46,3 +46,12 @@ export function middleOf(r) {
   for (let i = 1; i < 12; i++) for (let j = 1; j < 12; j++) { const p = [a + (c - a) * i / 12, b + (e - b) * j / 12], k = Math.hypot(p[0] - u, p[1] - v); if (k < d && inRing(r.poly, ...p)) { d = k; best = p; } }
   return best;
 }
+// a room in pieces about `size` ft across, each [u0, v0, u1, v1] wholly on its floor: a hall's box is mostly the paper beside it
+export function piecesOf(r, size) {
+  const [a, b, c, d] = r.rect, nu = Math.ceil((c - a) / size), nv = Math.ceil((d - b) / size), out = [];
+  for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
+    const q = [a + (c - a) * i / nu, b + (d - b) * j / nv, a + (c - a) * (i + 1) / nu, b + (d - b) * (j + 1) / nv], m = mid(q);
+    if (plain(r) || cornersOf(q).every(p => inRing(ringOf(r), m[0] + (p[0] - m[0]) * 0.99, m[1] + (p[1] - m[1]) * 0.99))) out.push(q);
+  }
+  return out;
+}

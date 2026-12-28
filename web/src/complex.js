@@ -4,7 +4,7 @@ import { T, DARK_TEXT } from './theme.js';
 import { esc } from './core/html.js';
 import { load } from './data/load.js';
 import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
-import { middleOf, inside, plain, areaOf } from './core/shape.js';
+import { middleOf, inside, plain, areaOf, piecesOf } from './core/shape.js';
 import { createMover, WALK, RUN, STAIR } from './nav/move.js';
 import { findPath, lengthOf, byStair, onFloor } from './nav/path.js';
 import { footZ } from './station/stairs.js';
@@ -16,11 +16,11 @@ import { stepTrain, person, Part, PARTS } from './station/build.js';
 import { placeStations, passages } from './station/hub.js';
 import { tunnelOf } from './station/tunnels.js';
 import { forget } from './people/sprites.js';
-import { levelsOf } from './nav/levels.js';
+import { levelsOf, openAt } from './nav/levels.js';
 import { createLive } from './live/feed.js';
 import { buildSection, ACCENT } from './station/section.js';
 import { lookFor } from './people/cast.js';
-import { ISO, SEAT } from './kit/geom.js';
+import { ISO, SEAT, FLOOR_T } from './kit/geom.js';
 import { wash, kindOf } from './render/wash.js';
 import { ROUTE_ALIAS } from './data/routes.js';
 import { ftIn, levelShort, levelLong, levelSpan } from './data/level.js';
@@ -31,6 +31,8 @@ const WALK_MAX = 14, DASH = 400, DASH_S = 4; // s: the longest walk; ft: a telep
 const OUCH = ['oof!', 'watch it!', 'hey!', 'excuse YOU', 'ow', 'rude.'];
 
 const PIECE = 40; // ft: how finely a floor is told from the paper beside it
+const onScreen = new THREE.Vector3();
+const FLOOR = 10; // ft: the same for a hall of any outline, whose passages are narrow
 
 export async function createComplex(url, { scene, camera, rig, renderer, input, bubble, highlight, lines: network = null, tracks = null, hub = null, colorFor = null, onNext = () => {}, noLive = false }) {
   // a hub's other stations stand round this one (station/hub.js); `hub` = { url, others: [{ id, url, short }] }
@@ -64,11 +66,12 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   // the level cut, per material: structure is sliced at the cut; a fitting `clipLift` ft tall is sliced at cut + clipLift,
   // so a railing, gate or person on a floor below the cut shows whole and one above it is gone (no floating stubs)
   const cuts = new Map();
-  const cutAt = lift => { if (!cuts.has(lift)) cuts.set(lift, new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e6)); return cuts.get(lift); };
+  // `base`: the floor of a shared hall, which can lie so close over a platform that the cut passes just under it: then its fittings go too
+  const cutAt = (lift, base) => { const k = `${lift}|${base}`; if (!cuts.has(k)) cuts.set(k, { lift, base, plane: new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e6) }); return cuts.get(k).plane; };
   const sets = new Map(); // one array per (own planes, lift): the outline pass keys its id materials on it
   root.traverse(o => {
-    const own = o.userData.planes || [], lift = o.userData.clipLift || 0, key = `${own.map(p => p.uuid ?? (p.uuid = THREE.MathUtils.generateUUID())).join()}|${lift}`;
-    if (!sets.has(key)) sets.set(key, [...own, cutAt(lift)]);
+    const own = o.userData.planes || [], lift = o.userData.clipLift || 0, hall = lift && nav.byId.get(o.userData.part?.id), base = hall?.shared && hall.z !== undefined ? hall.z : -Infinity, key = `${own.map(p => p.uuid ?? (p.uuid = THREE.MathUtils.generateUUID())).join()}|${lift}|${base}`;
+    if (!sets.has(key)) sets.set(key, [...own, cutAt(lift, base)]);
     for (const m of [o.material, o.userData.occluder].flat()) if (m) m.clippingPlanes = sets.get(key);
   });
   // poché: wherever a cut opens a solid, you look at its inside faces; each solid carries a twin that draws only those,
@@ -142,11 +145,19 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     }
     return best?.r || null;
   }
+  let snug = null; // such a height: the cut stays there, whatever slab it meets elsewhere in the hub
+  // the height that opens a room: under the hall close over it, if the hub has one there
+  function openFor(r) {
+    const [a, b, c, d] = r.rect, over = nav.rooms.filter(q => q.shared && !q.ramp && q.z > r.z && q.rect[0] < c && a < q.rect[2] && q.rect[1] < d && b < q.rect[3]);
+    const z = openAt(r.z, nav.byId.get(r.id) === r ? over.map(q => q.z - FLOOR_T) : [], 3 * SEAT);
+    if (z < r.z + 11) snug = z;
+    return z;
+  }
   function autoCutStep(sp, dt) {
     if (view !== 'axon' || manualCut) return;
     // mid-flight the cut keeps heading for the flight's goal; it picks a new level once the camera settles
     const r = rig.flying ? null : sp < AUTO_IN ? pinned || focusRoom() : null; // a click at the overview selects; it doesn't strip the drawing
-    if (r) { focusId = r.id; cutGoal = Math.min(TOP - 1, r.z + 11); autoCut = true; }
+    if (r) { focusId = r.id; cutGoal = Math.min(TOP - 1, openFor(r)); autoCut = true; }
     else if (autoCut && sp > AUTO_OUT && !rig.flying) cutGoal = null;
     if (!autoCut) return;
     const goal = cutGoal ?? 0, cur = cutZ ?? 0;
@@ -518,8 +529,8 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     // the cut passes SEAT above where it rests: a cut that settles on a level never lies in that floor's plane; and
     // it never slices a slab in plan (a whole track bed would read as one black band): inside one, it rises to its top
     let z = cutZ;
-    for (let moved = on; moved;) { moved = false; for (const [a, b] of slabs) if (z > a - SEAT && z < b + SEAT) { z = b + SEAT; moved = true; } }
-    for (const [lift, pl] of cuts) pl.constant = on ? z + lift + SEAT : 1e6;
+    for (let moved = on && cutZ !== snug; moved;) { moved = false; for (const [a, b] of slabs) if (z > a - SEAT && z < b + SEAT) { z = b + SEAT; moved = true; } }
+    for (const { lift, base, plane } of cuts.values()) plane.constant = on ? z + (base > z ? 0 : lift) + SEAT : 1e6;
     for (const t of twins) t.layers[on || planes.length ? 'enable' : 'disable'](0);
     renderer.clippingPlanes = planes;
   }
@@ -608,7 +619,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       } else if (name === 'axon') {
         if (opt.stay) { applyClip(); return; } // the camera is where you brought it
         const goal = opt.target && (opt.span || 1e9) < AUTO_IN && !manualCut && roomAt(opt.target);
-        if (goal) { focusId = goal.id; cutGoal = Math.min(TOP - 1, goal.z + 11); autoCut = true; }
+        if (goal) { focusId = goal.id; cutGoal = Math.min(TOP - 1, openFor(goal)); autoCut = true; }
         const dir = opt.dir || (innerWidth < innerHeight && !opt.target && !here ? tallDir() : isoDir()), all = opt.target || here ? null : frameAll(dir);
         rig.view(opt.target || here?.target || all.target, dir, opt.span || here?.span || all?.span || VIEW.spans.axon, true, opt.gait);
       } else if (name === 'walk') {
@@ -710,7 +721,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       root.traverse(o => { const info = o.userData.info || o.userData.part?.info; if (!info || seen.has(info)) return; seen.add(info); const k = kindOf(o, o.userData.part); n[k] = (n[k] || 0) + 1; });
       return n;
     },
-    get view() { return view; }, get cutZ() { return cutZ; }, sec, setCut, deepest, top: TOP, levels, goLevel, goTo, moveSection, arrive, dispose,
+    get view() { return view; }, get cutZ() { return cutZ; }, sec, setCut, deepest, top: TOP, levels, openFor, goLevel, goTo, moveSection, arrive, dispose,
     lookingAt() { const l = root.worldToLocal(rig.over(root.position.y + (cutZ === null ? VIEW.overview.z : cutZ - 6))); return uv(l); },
     get focusZ() { return cutZ === null ? null : placeOf.get(focusId)?.r.z ?? null; },
     playerAt: () => [me.state.u, me.state.v], playerZ: () => me.state.z,
@@ -733,6 +744,11 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       const out = [];
       for (const at of places) {
         const { r, S } = at; if (view !== 'section' && cutZ !== null && r.z >= cutZ) continue;
+        if (r.poly && view !== 'section') { // a hall: only where it has floor
+          at.pieces ||= piecesOf(r, FLOOR).map(([a, b, c, d]) => [[a, b], [c, b], [c, d], [a, d]].map(p => spot(at, ...p, r.z))); // (found once: this runs at every step of a zoom)
+          for (const q of at.pieces) { const e = [Infinity, Infinity, -Infinity, -Infinity]; for (const w of q) { const { x, y } = onScreen.copy(w).project(cam); e[0] = Math.min(e[0], x); e[1] = Math.min(e[1], y); e[2] = Math.max(e[2], x); e[3] = Math.max(e[3], y); } out.push(e); }
+          continue;
+        }
         let [a, b, c, d] = r.rect;
         if (view === 'section' && S === stations[0] && !spec.frame.bend) { if (sec.axis === 'v') b = Math.max(b, sec.at); else c = Math.min(c, sec.at); if (a >= c || b >= d) continue; } // in front of the cut nothing is drawn
         const nu = Math.ceil((c - a) / PIECE), nv = Math.ceil((d - b) / PIECE), pt = []; // the corners of the pieces

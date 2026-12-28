@@ -16,7 +16,7 @@ export async function sheet(b, base, size, dpr = 1) {
 export async function closeUp(p, id, { ft, at = 'platform' }) {
   await p.evaluate(id => __nyt.open(id, { quiet: true, there: true }), id);
   await p.evaluate(async ({ ft, at }) => {
-    const { fx, rig } = __nyt, on = fx.nav.rooms.filter(r => r.kind === 'platform'), people = [];
+    const { fx, rig } = __nyt, on = fx.nav.rooms.filter(r => r.kind === 'platform' && !r.mate), people = [];
     fx.root.traverse(o => { if (o.userData.person && o.userData.person !== 'you' && o.userData.room) people.push(o); });
     const near = q => people.filter(o => o.position.distanceTo(q.position) < 40).length;
     const best = people.filter(o => on.some(r => r.id === o.userData.room)).sort((a, c) => near(c) - near(a))[0], hall = at === 'hall' && fx.nav.rooms.find(r => r.fare?.length);
@@ -27,7 +27,7 @@ export async function closeUp(p, id, { ft, at = 'platform' }) {
     if (best && !hall) { if (r.rect[2] - r.rect[0] > r.rect[3] - r.rect[1]) t.x = inside(best.position.x, r.rect[0], r.rect[2]); else t.z = inside(best.position.z, -r.rect[3], -r.rect[1]); }
     for (const x of fx.parts.trains) Object.assign(x.train, { phase: 'dwell', low: x.train.stop, timer: 1e9 });
     fx.root.traverse(o => { if (o.isCSS2DObject) o.visible = false; });
-    if (at === 'outside') { fx.setLevel(null); t.y = r.z / 2; } else fx.setCut(r.z + (r.z > 0 ? 9 : 13)); // under the canopy of an elevated platform, else over the walls
+    if (at === 'outside') { fx.setLevel(null); t.y = r.z / 2; } else fx.setCut(!hall && fx.openFor(r) < r.z + 11 ? fx.openFor(r) : r.z + (r.z > 0 ? 9 : 13)); // under a floor close above; else under the canopy of an elevated platform, or over the walls
     rig.view(fx.root.localToWorld(t), fx.overview.dir, ft, false);
     await new Promise(done => setTimeout(done, 900)); for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
   }, { ft, at });

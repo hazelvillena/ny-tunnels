@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { buildNav } from '../src/nav/navmesh.js';
 import { createMover, WALK } from '../src/nav/move.js';
 import { findPath, onFloor } from '../src/nav/path.js';
-import { ringOf, boundsOf } from '../src/core/shape.js';
+import { ringOf, boundsOf, piecesOf, areaOf, inside } from '../src/core/shape.js';
 import { bent, unbend } from '../src/core/bend.js';
 import { footZ } from '../src/station/stairs.js';
 import { DT } from '../src/core/loop.js';
@@ -32,6 +32,11 @@ describe('a hall of any outline', () => {
     expect(p.length).toBeGreaterThan(1);
     let q = from;
     for (const c of p) { for (let k = 0; k <= 20; k++) expect(nav.contains(room('hall'), q.u + (c.u - q.u) * k / 20, q.v + (c.v - q.v) * k / 20)).toBe(true); q = c; }
+  });
+  it('is looked for piece by piece, every piece on its floor and none on the paper beside it', () => {
+    const r = room('hall'), ps = piecesOf(r, 10);
+    for (const [a, b, c, d] of ps) for (const [u, v] of [[a, b], [c, b], [c, d], [a, d]]) expect(inside(r, (u * 99 + (a + c) / 2) / 100, (v * 99 + (b + d) / 2) / 100)).toBe(true);
+    expect(ps.reduce((n, [a, b, c, d]) => n + (c - a) * (d - b), 0)).toBeGreaterThan(0.8 * areaOf(r));
   });
   it('brings a point beside it onto its floor', () => { const p = onFloor(nav, { u: 60, v: 60, room: 'hall' }); expect(nav.contains(room('hall'), p.u, p.v)).toBe(true); });
 });
