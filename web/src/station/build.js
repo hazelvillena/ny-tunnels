@@ -12,7 +12,7 @@ import { P, lineMat, floorTex } from '../ink.js';
 import { CARS, DIV } from '../trains.js';
 import { feedOf, runTrain } from './run.js';
 import { banks } from './bank.js';
-import { tunnelOf, TUNNEL } from './tunnels.js';
+import { tunnelOf, TUNNEL, inBox } from './tunnels.js';
 import { along } from './approach.js';
 import { bent, unbend } from '../core/bend.js';
 import { middleOf, turnedOut, runOf, ringOf, inside, inRing, cornersOf, sidesOf, area, areaOf, rowAt } from '../core/shape.js';
@@ -462,6 +462,12 @@ export function buildComplex(spec, nav, around = []) {
     const [lo, hi] = tunnelOf(spec, t).map((T, i) => (T > 0 ? t.range[i] + (i ? T : -T) : t.range[i] + (i ? -1 : 1) * (half + 1))); // one that ends here stops short of its wall
     return { half, pts: [lo, hi].map(x => (t.axis === 'v' ? [t.at, x, t.rail] : [x, t.at, t.rail])) };
   }), ...around.map(r => ({ half, pts: r.pts.map(p => [...unbend(spec.frame.bend || null, p[0], p[1]), p[2]]) }))];
+  // the sides of a tunnel, at `x` along its track, that have a wall: not the one in the station's own box, nor in the bed of a track beside it
+  const walled = (t, x) => [-1, 1].filter(side => {
+    const c = t.at + side * (half - tunnelT / 2), [u, v] = t.axis === 'v' ? [c, x] : [x, c];
+    if (inBox(spec, [u, v, t.rail])) return false;
+    return !spec.tracks.some(o => o !== t && o.axis === t.axis && Math.abs(o.rail - t.rail) < 8 && Math.abs(o.at - c) < bedW / 2 && tunnelOf(spec, o).some((T, i) => (i ? x < o.range[1] + T : x > o.range[0] - T) && x > o.range[0] - tunnelOf(spec, o)[0] && x < o.range[1] + tunnelOf(spec, o)[1]));
+  });
   // ----- shells: track bed, walls, tracks (no roof is drawn, so no line stands for one: it would float across the trains) -----
   for (const [si, s] of spec.shells.entries()) {
     const line = spec.lines[s.line];
@@ -499,7 +505,8 @@ export function buildComplex(spec, nav, around = []) {
       for (const [x0, x1] of [[t.range[0] - T[0], t.range[0]], [t.range[1], t.range[1] + T[1]]]) {
         if (x1 - x0 < 1) continue;
         const k = track({ ...t, range: [x0, x1] }, trackT.dims); typed(tun.mesh(k.rails, null), trackT).userData.lod = 1.2; typed(tun.mesh(k.ties, null), trackT).userData.lod = 2;
-        typed(tun.mesh(tunnelBox({ ...t, range: [x0, x1] }, el ? { ...boxT.dims, wall_h: 0 } : boxT.dims), null), el || boxT);
+        const ends = [x0, ...(t.axis === 'v' ? [v0, v1] : [u0, u1]).filter(x => x > x0 + 0.1 && x < x1 - 0.1), x1]; // its walls start where the station's end
+        for (let i = 1; i < ends.length; i++) typed(tun.mesh(tunnelBox({ ...t, range: [ends[i - 1], ends[i]] }, el ? { ...boxT.dims, wall_h: 0 } : boxT.dims, el ? undefined : walled(t, (ends[i - 1] + ends[i]) / 2)), null), el || boxT);
         slabs.push([t.rail - 0.9 - boxT.dims.floor_t, t.rail - 0.9]);
       }
     }

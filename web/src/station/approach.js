@@ -222,16 +222,17 @@ export function sweep(pts, section, color) {
   return shaded(g, color);
 }
 // a tunnel's two walls: [{ id, side, pts }], pts along the wall's middle. They stand where the track runs under the
-// street, and not in the bed of another at its level: two tracks that close up, or join, share one tunnel
+// street, and not in the bed of another at its level: two tracks that close up, or join, share one tunnel. Nor `within`
+// the station's box, which has walls of its own
 const CELL = 60, BITE = 3, LEVEL = 8, SCRAP = 50; // ft: how the beds are looked up, how finely a wall is cut, how near in height is the same level, what is too short between two tracks to be a wall
-export function tunnelWalls(runs, { w, wall_t }) {
+export function tunnelWalls(runs, { w, wall_t }, within = () => false) {
   const h = w / 2 + wall_t / 2, cells = new Map(), key = (u, v) => `${Math.floor(u / CELL)},${Math.floor(v / CELL)}`;
   for (const r of runs) for (let i = 1; i < r.pts.length; i++) {
     const a = r.pts[i - 1], b = r.pts[i], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / w) || 1, at = new Set();
     for (let k = 0; k <= n; k++) for (const du of [-w, 0, w]) for (const dv of [-w, 0, w]) at.add(key(a[0] + (b[0] - a[0]) * k / n + du, a[1] + (b[1] - a[1]) * k / n + dv));
     for (const c of at) { if (!cells.has(c)) cells.set(c, []); cells.get(c).push([r.id, a, b]); }
   }
-  const free = (id, [u, v, z]) => z < STREET && !(cells.get(key(u, v)) || []).some(([other, a, b]) => {
+  const free = (id, [u, v, z]) => z < STREET && !within([u, v, z]) && !(cells.get(key(u, v)) || []).some(([other, a, b]) => {
     if (other === id) return false;
     const du = b[0] - a[0], dv = b[1] - a[1], l2 = du * du + dv * dv || 1, k = Math.min(1, Math.max(0, ((u - a[0]) * du + (v - a[1]) * dv) / l2));
     return Math.abs(a[2] + (b[2] - a[2]) * k - z) < LEVEL && Math.hypot(a[0] + du * k - u, a[1] + dv * k - v) < w / 2;
@@ -265,8 +266,8 @@ function within(pts, r) {
 }
 
 // one Part per surveyed track: tunnels keep their two low walls, viaducts stand on bents, or on a bank of earth, surface track lies on its bed
-export function approachParts(runs, Part, { track: tk, box, el }) {
-  const byId = new Map(), sides = tunnelWalls(runs, box);
+export function approachParts(runs, Part, { track: tk, box, el, inside }) {
+  const byId = new Map(), sides = tunnelWalls(runs, box, inside);
   for (const r of runs) { if (!byId.has(r.id)) byId.set(r.id, []); byId.get(r.id).push(r); }
   return [...byId].map(([id, rs]) => {
     const z = rs.flatMap(r => r.pts.map(p => p[2])), mean = z.reduce((a, b) => a + b, 0) / z.length;
