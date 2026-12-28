@@ -92,9 +92,9 @@ describe.each(complexes)('clean: %s', (id, raw) => {
     }
     expect([...bad]).toEqual([]);
   });
-  it('a street railing stands round a way down', () => {
+  it('a street railing stands round a way down, and goes when the street is cut away', () => {
     const stray = [];
-    for (const r of spec.rooms) if (r.ramp) cx.parts.rooms.get(r.id)?.group.traverse(o => { if (o.userData.railing !== undefined && Math.min(r.ramp.z0, r.ramp.z1) > o.userData.railing - 2) stray.push(r.id); });
+    for (const r of spec.rooms) if (r.ramp) cx.parts.rooms.get(r.id)?.group.traverse(o => { if (o.userData.railing !== undefined && (Math.min(r.ramp.z0, r.ramp.z1) > o.userData.railing - 2 || o.userData.base !== o.userData.railing)) stray.push(r.id); });
     expect(stray).toEqual([]);
   });
   it('nobody and nothing stands in a lift shaft', () => {

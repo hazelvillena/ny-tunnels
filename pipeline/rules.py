@@ -255,6 +255,22 @@ def track_src(track, shape_uv, near=20.0):
     return {"class": "estimated", "note": f"Placed by hand; its GTFS route shape runs {off:.0f} ft away"}
 
 
+GRADE = 1.0  # ft: an end this near the street's level is at the street
+
+
+def flight_type(z0, z1, width, wide):
+    """Which stair a flight is (library/typology.json, family stair), from the levels it joins and how wide it is drawn:
+    down from the sidewalk, up to an el, or inside; inside, one wider than `wide` ft is the kind with a middle rail."""
+    lo, hi = sorted((z0, z1))
+    return "el_stair" if lo > -GRADE else "street_stair" if abs(hi) < GRADE else "wide_stair" if width > wide else "internal_stair"
+
+
+def entrance_type(lib, stop):
+    """What stands round a stop's sidewalk stairs: the kind its photo shows (library/entrances.json), else the usual one."""
+    shown = lib["entrances"]["by_id"]["shown"]["v"]
+    return next((t for t, stops in shown.items() if stop in stops), lib["typology"]["families"]["entrance"]["default"])
+
+
 if __name__ == "__main__":
     got = rises_by_stop()
     print(f"{len(got)} stops get a platform level from summed rises")

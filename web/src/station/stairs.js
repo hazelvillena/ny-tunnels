@@ -1,4 +1,5 @@
 import { own, runOf } from '../core/shape.js';
+import { typeOf } from './types.js';
 // NYC subway stair: 7 in risers and 11 in treads ("Rapid Transit Station Design", 1920), flights of at most
 // 14 risers with landings at least 5 ft long (NYC Zoning Resolution 37-41). If the drawn run is shorter than
 // that needs, treads and landings shrink to fit and the stair says so. Escalators stay a smooth incline.
@@ -31,3 +32,5 @@ export function footZ(r, u, v, flat = 0) {
   const f = Math.min(flat, len * 0.2);
   return low + rise * Math.min(1, Math.max(0, (s - f) / (len - 2 * f)));
 }
+// the handrail types a stair type names, up its sides and down its middle
+export const railsOf = (spec, t) => Object.fromEntries(Object.entries(t.rails).map(([k, id]) => [k, typeOf(spec, 'handrail', id)]));

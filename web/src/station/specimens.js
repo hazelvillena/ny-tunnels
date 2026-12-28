@@ -4,16 +4,18 @@
 import * as THREE from 'three';
 import { P, floorTex } from '../ink.js';
 import { SHADE, solid, boxGeo } from '../kit/geom.js';
-import { columns, columnDepth, track, platformEdge, tunnelBox, bench, bin, stair, escalator, guard, threeSides } from '../kit/parts.js';
+import { columns, columnDepth, track, platformEdge, tunnelBox, bench, bin, stair, escalator, guard } from '../kit/parts.js';
 import { columnSign, elevator, entranceMarker, fareArray } from '../kit/fittings.js';
-import { amenity, posters } from '../kit/amenities.js';
+import { amenity } from '../kit/amenities.js';
+import { wallArt, picture } from '../kit/wallart.js';
+import { entrance } from '../kit/entrance.js';
 import { finishTexture, BAY } from './finishes.js';
-import { RISE, TREAD, MAX_RISERS } from './stairs.js';
+import { RISE, TREAD, MAX_RISERS, railsOf } from './stairs.js';
 import { texMat, flat } from './build.js';
 
 // presentation only: how much of a run-type (a wall, a floor, a track) the card shows, and the storey a stair,
 // escalator or elevator climbs. One flight of the most risers allowed.
-const SAMPLE = { run: 2 * BAY, wall_h: 12, opening_w: 6, climb: MAX_RISERS * RISE, floor: 12 };
+const SAMPLE = { run: 2 * BAY, wall_h: 12, opening_w: 6, wide: 10, opening_l: 14, climb: MAX_RISERS * RISE, floor: 12 };
 
 // the line a type belongs to in this complex (its colour, name and routes), else the first line
 const lines = spec => Object.values(spec.lines);
@@ -24,6 +26,7 @@ const columnPaint = (spec, t, l) => wallType(spec, t.photo?.shows)?.column || l.
 
 // a stair or escalator opening that climbs SAMPLE.climb along v
 const opening = (run) => ({ rect: [0, 0, SAMPLE.opening_w, run], ramp: { axis: 'v', z0: 0, z1: SAMPLE.climb } });
+const stairOf = (t, rails, w, risers = MAX_RISERS) => { const h = risers * RISE, k = stair({ rect: [0, 0, w, risers * TREAD + 2], ramp: { axis: 'v', z0: 0, z1: h } }, t, rails), g = new THREE.Group(); g.add(k.mesh, k.rails); return g; };
 const flight = () => SAMPLE.climb / RISE * TREAD + 2;
 
 // a finish on one face of a wall, `len` long and `h` high, as the station draws it (BAY per texture repeat)
@@ -44,13 +47,18 @@ export const SPECIMEN = {
   },
   wall: (t, spec) => wallOf(spec, t),
   wall_tile: (t, spec) => { const w = Object.values(spec.types.wall).find(w => w.tile === t.id || w.band === t.id); return w ? wallOf(spec, w, BAY) : null; },
-  stair: (t) => {
-    const r = opening(flight()), g = new THREE.Group(), k = stair(r, P.concrete, t.dims);
-    g.add(k.mesh); if (k.rails) g.add(k.rails);
-    if (t.dims.picket) g.add(guard(threeSides(r.rect, 'v1'), SAMPLE.climb, t.dims.guard_h, t.color, t.dims.picket));
-    return g;
-  },
+  stair: (t, spec) => stairOf(t, railsOf(spec, t), t.id === 'wide_stair' ? SAMPLE.wide : SAMPLE.opening_w),
+  // a rail on the stair that carries it: the first type that names it
+  handrail: (t, spec) => { const st = Object.values(spec.types.stair).find(s => Object.values(s.rails).includes(t.id)); return st && stairOf(st, { ...railsOf(spec, st), [st.rails.centre === t.id ? 'centre' : 'side']: t }, st.rails.centre === t.id ? SAMPLE.wide : SAMPLE.opening_w, 6); },
   escalator: t => escalator(opening(flight() * 1.4), t.dims, t.color).mesh,
+  // round an opening in a piece of sidewalk, over the top of its stair
+  entrance: (t, spec) => {
+    const l = lines(spec)[0], g = new THREE.Group(), [w, d] = [SAMPLE.opening_w, SAMPLE.opening_l], st = spec.types.stair.street_stair;
+    const k = entrance(t, [0, 0, w, d], 'v0', { station: l.station, routes: l.routes || [], color: l.color, globe: t.globe && spec.types.entrance_globe[t.globe], print: picture(spec.types.wall_art.wall_wrap, 1, 6, 2.4) });
+    const pave = [[-4, w + 4, -4, 0], [-4, w + 4, d, d + 4], [-4, 0, 0, d], [w, w + 4, 0, d]].map(([a, b, c, e]) => [boxGeo(a, b, c, e, -0.5, 0), P.sidewalk]);
+    const s = stair({ rect: [0, 0, w, flight()], ramp: { axis: 'v', z0: 0, z1: -SAMPLE.climb } }, st, railsOf(spec, st));
+    g.add(solid(pave), k.solid, k.fine, s.mesh, s.rails); return g;
+  },
   elevator: t => elevator(0, 0, 0, SAMPLE.climb, t.dims, t.color),
   column: (t, spec) => columns([[0, 0]], 0, SAMPLE.wall_h, t.look, t.dims.w, columnPaint(spec, t, lineWith(spec, 'column', t.id))),
   platform_edge: t => platformEdge([0, 0, 6, SAMPLE.run / 2], 'u1', 0, t.dims),
@@ -76,7 +84,8 @@ export const SPECIMEN = {
   station_house: t => entranceMarker(t),
   amenity: (t, spec) => {
     const l = lines(spec)[0], at = { u: 0, v: 0, z: 0, axis: 'u', n: -1 };
-    return t.look === 'poster' ? posters(t, [at]) : amenity(t, at, { routes: l.routes, color: l.color, text: l.station, top: SAMPLE.wall_h - 2 });
+    return amenity(t, at, { routes: l.routes, color: l.color, text: l.station, top: SAMPLE.wall_h - 2 });
   },
+  wall_art: t => wallArt(t, [{ u: 0, v: 0, z: 0, axis: 'u', n: -1, pick: t.id.length }]),
   kiosk: () => null,
 };

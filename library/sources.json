@@ -538,5 +538,12 @@
   "wp-park-pl-s": {"title": "Park Place station (BMT Franklin Avenue Line), Wikipedia", "url": "https://en.wikipedia.org/wiki/Park_Place_station_(BMT_Franklin_Avenue_Line)", "kind": "secondary"},
   "wp-aqueduct-racetrack-a": {"title": "Aqueduct Racetrack station, Wikipedia", "url": "https://en.wikipedia.org/wiki/Aqueduct_Racetrack_station", "kind": "secondary"},
   "wp-st-george-sir": {"title": "St. George Terminal, Wikipedia", "url": "https://en.wikipedia.org/wiki/St._George_Terminal", "kind": "secondary"},
-  "usgs-lidar-2017": {"title": "USGS 3DEP laser survey of New York City (2017)", "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/NY_NewYorkCity/ept.json", "kind": "record"}
+  "usgs-lidar-2017": {"title": "USGS 3DEP laser survey of New York City (2017)", "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/NY_NewYorkCity/ept.json", "kind": "record"},
+  "wide-stairs": {"title": "Handrails on wide stairways: codes and research (InspectAPedia)", "url": "https://inspectapedia.com/Stairs/Handrails-on-Wide-Stairways.php", "kind": "article"},
+  "wp-esi": {"title": "New York City Subway entrances, Enhanced Station Initiative (Wikimedia Commons)", "url": "https://commons.wikimedia.org/wiki/Category:New_York_City_Subway_entrances_(Enhanced_Station_Initiative)", "kind": "photographs"},
+  "ad-two-sheet": {"title": "Subway two-sheet, 46 by 60 in (Alluvit Media)", "url": "https://www.alluvitmedia.com/inventory/10013/82310.php", "kind": "vendor"},
+  "ad-formats": {"title": "Subway advertising formats and sizes (AdQuick)", "url": "https://www.adquick.com/media/transit/subway", "kind": "vendor"},
+  "ad-station-domination": {"title": "Rail systems and subways: advertising formats (OAAA)", "url": "https://oaaa.org/resources/rail-systems-subways/", "kind": "trade body"},
+  "mta-arts": {"title": "MTA Arts & Design: New York in Transit, a glass mosaic mural", "url": "https://www.mta.info/agency/arts-design/collection/new-york-in-transit", "kind": "agency"},
+  "wp-times-square-mural": {"title": "Times Square Mural", "url": "https://en.wikipedia.org/wiki/Times_Square_Mural", "kind": "encyclopedia"}
 }

@@ -22,6 +22,15 @@ class Rules(unittest.TestCase):
         self.assertEqual(z(stop("L", -30, "documented", 0, 0, 119), stop("F", -40, "documented", 160, 325, 29)), [-30, -40])  # a known depth stays
         self.assertEqual(z(stop("L", -30, "default", 0, 0, 29), stop("F", -40, "default", 160, 325, 29)), [-30, -40])  # side by side
 
+    def test_a_flight_is_the_stair_its_levels_make_it(self):
+        flight = lambda z0, z1, w=6: rules.flight_type(z0, z1, w, 7.34)
+        self.assertEqual([flight(0, -17), flight(-30, 0), flight(0, 14), flight(29, 14), flight(-17, -30), flight(-17, -30, 9), flight(-8.7, 7.3)],
+                         ["street_stair", "street_stair", "el_stair", "el_stair", "internal_stair", "wide_stair", "internal_stair"])
+
+    def test_a_street_stair_has_the_entrance_its_photo_shows(self):
+        lib = library.load()
+        self.assertEqual([rules.entrance_type(lib, s) for s in ("A17", "115", "R43", None)], ["dark_canopy", "steel_pylon", "green_railing", "green_railing"])
+
     def test_named_routes(self):
         self.assertEqual(rules.named_routes("Park Pl & Church St (SE corner to E Line access to downtown R/W"), ["E", "R", "W"])
         self.assertEqual(rules.named_routes("Street (SE corner of Jerome Av) to Transfer Mezzanine"), [])

@@ -228,11 +228,14 @@ def build(cid, system_path, out_path):
                 room["floor_color"] = shades[color]
                 room.update({"floor_panel": shades[panel]} if panel else {})
         if r.get("ramp"):
-            # a stair reaching the street gets the street railing; escalators are one type
-            fam = "escalator" if r["kind"] == "escalator" else "stair"
-            room["type"] = [fam, r.get("type") or ("escalator" if fam == "escalator" else
-                            "street_stair" if max(r["ramp"]["z0"], r["ramp"]["z1"]) >= 0 else "internal_stair")]
+            # which stair it is follows from where it goes and how wide it is; escalators are one type
+            fam, run, i = "escalator" if r["kind"] == "escalator" else "stair", r.get("run") or r["rect"], r["ramp"]["axis"] == "u"
+            room["type"] = [fam, r.get("type") or ("escalator" if fam == "escalator" else rules.flight_type(
+                            r["ramp"]["z0"], r["ramp"]["z1"], run[2 + i] - run[i], library.typ(lib, "stair", "wide_stair")["dims"]["centre_rail_over"]))]
             use(lib, *room["type"])
+            if room["type"][1] == "street_stair":  # what stands round it on the sidewalk
+                room["around"] = r.get("around") or rules.entrance_type(lib, lay["lines"].get(r.get("line"), {}).get("stop"))
+                use(lib, "entrance", room["around"])
         for fc in r.get("fare", []):
             for tid, _ in fc["devices"]:
                 use(lib, "fare_control", tid)

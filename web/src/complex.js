@@ -66,13 +66,13 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   // the level cut, per material: structure is sliced at the cut; a fitting `clipLift` ft tall is sliced at cut + clipLift,
   // so a railing, gate or person on a floor below the cut shows whole and one above it is gone (no floating stubs)
   const cuts = new Map();
-  // `base`: the floor a fitting stands on, which can lie so close over a platform that the cut passes at it: then the fitting goes too
+  // `base`: the floor a fitting stands on (its room's, unless it says), which can lie so close over a platform that the cut passes at it: then the fitting goes too
   // a train keeps its own plane: a section never slices one, it shows the car it meets whole (sectionPlanes)
   const cutAt = (lift, base, train) => { const k = `${lift}|${base}|${train?.id || ''}`; if (!cuts.has(k)) cuts.set(k, { lift, base, train, plane: new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e6) }); return cuts.get(k).plane; };
   const trainOf = o => stations.flatMap(S => S.cx.parts.trains).find(p => p.train.cars.includes(o.userData.car));
   const sets = new Map(); // one array per (own planes, lift): the outline pass keys its id materials on it
   const cutWith = o => {
-    const own = o.userData.planes || [], train = o.userData.car && trainOf(o), lift = o.userData.clipLift || 0, hall = lift && nav.byId.get(o.userData.part?.id), base = hall?.z ?? -Infinity, key = `${own.map(p => p.uuid ?? (p.uuid = THREE.MathUtils.generateUUID())).join()}|${lift}|${base}|${train?.id || ''}`;
+    const own = o.userData.planes || [], train = o.userData.car && trainOf(o), lift = o.userData.clipLift || 0, hall = lift && nav.byId.get(o.userData.part?.id), base = o.userData.base ?? hall?.z ?? -Infinity, key = `${own.map(p => p.uuid ?? (p.uuid = THREE.MathUtils.generateUUID())).join()}|${lift}|${base}|${train?.id || ''}`;
     if (!sets.has(key)) sets.set(key, [...own, cutAt(lift, base, train)]);
     for (const m of [o.material, o.userData.occluder].flat()) if (m) m.clippingPlanes = sets.get(key);
   };
