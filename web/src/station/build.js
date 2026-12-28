@@ -9,7 +9,7 @@ import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { P, lineMat, floorTex } from '../ink.js';
-import { CARS, DIV } from '../trains.js';
+import { consistOn } from '../trains.js';
 import { feedOf, runTrain } from './run.js';
 import { banks } from './bank.js';
 import { tunnelOf, TUNNEL } from './tunnels.js';
@@ -20,15 +20,15 @@ import { typeOf, typeInfo, typed } from './types.js';
 import { columnGrid, fareInBay, inBays, overlap, clearShift, clearOf, furnish, roomColumns } from './place.js';
 import { stairPlan } from './stairs.js';
 import { finishTexture, BAY } from './finishes.js';
-import { pixelPerson, TRUE_FT } from '../people/sprites.js';
+import { pixelPerson, redress, TRUE_FT } from '../people/sprites.js';
 import { lookFor, YOU } from '../people/cast.js';
 import { columnSign, elevator, entranceMarker, fareArray, wallPanel, MARINE_GRILL } from '../kit/fittings.js';
 import { amenity, posters } from '../kit/amenities.js';
 const ART = { 'marine-grill': MARINE_GRILL };
-import { columns, columnDepth, track, invert, cars, platformEdge, tunnelBox, bench, bin, stair as kitStair, escalator as kitEscalator, guard, threeSides } from '../kit/parts.js';
+import { columns, columnDepth, track, invert, cars, bulletTex, platformEdge, tunnelBox, bench, bin, stair as kitStair, escalator as kitEscalator, guard, threeSides } from '../kit/parts.js';
 
 // three-tone faces and the spec frame from the kit (kit/geom.js)
-import { SEAT, FLOOR_T, SHADE, V, boxGeo, solid, toned } from '../kit/geom.js';
+import { SEAT, FLOOR_T, SHADE, V, boxGeo, solid, shaded, toned } from '../kit/geom.js';
 import { ditherFade } from '../render/dither.js';
 import { wash, layerAlpha, kindOf } from '../render/wash.js';
 import { ftIn, levelShort, levelLong, levelList } from '../data/level.js';
@@ -140,7 +140,7 @@ export class Part {
       l.computeLineDistances(); this.group.add(l);
     }
     this.inkPts = []; this.thinPts = [];
-    this.group.traverse(o => { o.userData.part = this; });
+    this.group.traverse(o => { o.userData.part = this; }); this.lod = [];
     this.group.traverse(o => { if (o.isMesh && (o.userData.lod || o.userData.lodMax)) this.lod.push(o); });
     // adopt stray line materials (e.g. from people) so styling reaches them
     this.group.traverse(o => { if (o.isLineSegments2 && o.material !== this.ink && o.material !== this.thin) o.material = o.material.linewidth > 0.9 ? this.ink : this.thin; });
@@ -287,10 +287,10 @@ function stairs(spec, part, room, color) {
 
 // people are pixel sprites (src/people); looks, numbers and positions are artistic, not data:
 // one per platform_per ft of platform, most of them facing a track; one per room_per sq ft of any other room, up to
-// room_max; `looks` different people in the cast
-const CROWD = { platform_per: 18, room_per: 420, room_max: 26, looks: 60 };
+// room_max; `aboard` more to a platform who are on a train or upstairs (station/riders.js); `looks` different people in the cast
+const CROWD = { platform_per: 18, aboard: 8, room_per: 420, room_max: 26, looks: 60 };
 export function person(part, u, v, z, opt = {}) {
-  const g = new THREE.Group(); g.position.copy(V(u, v, z)); g.rotation.y = opt.rot ?? 0;
+  const g = new THREE.Group(); g.position.copy(V(u, v, z)); g.rotation.y = opt.rot ?? 0; g.userData.spot = { u, v, room: part.id, aboard: !!opt.aboard }; g.visible = !opt.aboard;
   const look = opt.look || (opt.hood ? YOU : lookFor(opt.seed ?? 0)), s = pixelPerson(look);
   s.userData.look = look;
   s.userData.info = part.info; s.userData.room = part.id; s.userData.person = opt.hood ? 'you' : 'rider'; s.userData.clipLift = TRUE_FT; g.add(s);
@@ -298,52 +298,80 @@ export function person(part, u, v, z, opt = {}) {
   return g;
 }
 
-// feet to "3 ft 7¾ in"
-// the consist a track shows: the route's class and car count from the library (R-train); lines with two routes
-// alternate by track. A line with no library class (PATH) gets a plain estimated train.
-function consistOf(line, t, i) {
-  const all = line.consist?.filter(x => !t.routes || t.routes.includes(x.route)), c = all?.[i % (all.length || 1)];
-  if (c) return c;
-  const k = CARS.find(x => x.id === line.car);
-  return { route: '', cls: k?.id || '', cars: 0, div: k?.div || 'B', len: k?.len || 51, w: k ? DIV[k.div].w : 9, h: k ? DIV[k.div].h : 12, doors: 3, door_in: 50, conf: 'estimated', src: [] };
+// whoever comes back is someone else
+export const someoneElse = g => redress(g.children[0], lookFor(Math.floor(Math.random() * CROWD.looks)));
+
+// the trains a track shows, one per route that stops there: class and car count from the library (trains.js, R-train). A
+// line the library does not have (PATH) gets a plain estimated train.
+const PLAIN = { route: '', cls: '', cars: 0, div: 'B', len: 51, w: 9, h: 12, floor: 3.76, doors: 3, door_in: 50, conf: 'estimated', src: [] };
+function consistsOf(line, t) {
+  const all = (line.consist || []).filter(x => !t.routes || t.routes.includes(x.route)).map(x => consistOn(x.route, line.stop) || x);
+  return all.length ? all : [PLAIN];
 }
+// the platforms a track stops at: the side each stands on (1 toward +across, -1 the other) and where its edge is
+const REACH = 12; // ft from the track's centre to the platform's edge, at most
+const berthsOf = (spec, t) => [-1, 1].flatMap(side => spec.rooms.flatMap(r => {
+  if (r.kind !== 'platform' || Math.abs(r.z - t.rail) > 6) return [];
+  const [a, b, lo, hi] = t.axis === 'v' ? [r.rect[0], r.rect[2], r.rect[1], r.rect[3]] : [r.rect[1], r.rect[3], r.rect[0], r.rect[2]], edge = side > 0 ? a : b, off = (edge - t.at) * side;
+  return off > 0 && off < REACH && lo < t.range[1] && hi > t.range[0] ? [{ side, room: r.id, edge }] : [];
+}));
 function train(spec, t, i) {
-  const line = spec.lines[t.line], c = consistOf(line, t, i), w = c.w || DIV[c.div].w, h = c.h || DIV[c.div].h;
-  const range = t.range[1] - t.range[0], fit = Math.max(1, Math.floor((range - 10) / (c.len + 1.5))), n = c.cars ? Math.min(c.cars, fit) : fit;
-  const floor = c.floor ?? (c.div === 'A' ? 3.646 : 3.76);
-  const what = c.cls ? `${c.cars} × ${c.cls}` : 'Car class not in the library; drawn as a plain train';
-  const s = [c.route ? `${c.route} train: ${what}` : what,
-    c.cls && `cars ${c.len} ft long, ${ftIn(w)} wide, floor ${ftIn(floor)} over the rail (${c.div} Division)`,
-    n < c.cars && `drawn ${n} cars: ${c.cars * c.len | 0} ft of train does not fit the ${range} ft platform on record`].filter(Boolean).join('. ') + '.';
-  const part = new Part(`train-${t.id}`, { t: `${line.name} train${c.cls ? `, ${c.cls} cars` : ''}`, cls: c.cls ? 'derived' : 'estimated', s, refs: (c.src || []).map(id => ({ id, class: 'sourced' })) });
-  // close up: the real car, with the route shown where the MTA shows it (side signs); far out, a map symbol in the
-  // route colour, since the side signs are too small to read (LOD, detail rule 3)
-  const wide = CARS.find(x => x.id.startsWith(c.cls))?.wide;
-  const k = cars({ n, len: c.len, w, h, doors: c.doors, doorW: (c.door_in || (wide ? 58 : 50)) / 24, id: c.cls, route: t.color || line.color }, t);
-  for (const m of k.cars) {
-    part.mesh(m.mesh, null).userData.lod = TRAIN_PX; part.mesh(m.far, null).userData.lodMax = TRAIN_PX;
-    m.mesh.userData.car = m.far.userData.car = m;
-  }
-  part.finish();
+  const line = spec.lines[t.line], all = consistsOf(line, t), sets = new Map(), range = t.range[1] - t.range[0];
+  const part = new Part(`train-${t.id}`, { t: '', cls: all[0].cls ? 'derived' : 'estimated', s: '', refs: [] });
   // where trains come from and go: through open tunnel ends; at a terminal they pull in and reverse out
   const T = tunnelOf(spec, t).map((x, i) => x + (t.path?.[i]?.len || 0)), open = d => (d > 0 ? T[1] : T[0]) > 0;
   const din = !open(-t.dir) && open(t.dir) ? -t.dir : t.dir, dout = open(din) ? din : -din;
-  const stop = din > 0 ? t.range[1] - 6 - k.L : t.range[0] + 6; // low end of the train when berthed
+  const tr = part.train = { t, bend: spec.frame?.bend, stub: tunnelOf(spec, t), T, din, dout, berths: berthsOf(spec, t), routes: all.map(c => c.route), turn: i, feed: feedOf(spec, t, T), done: [], low: -1e9 };
+  // the cars of one class. Close up: the real car, its line's bullet on each; far out, a map symbol in the route colour,
+  // its bullet on the roof while that can be read (LOD, detail rule 3)
+  const setOf = (c, color) => {
+    const n = c.cars ? Math.min(c.cars, Math.max(1, Math.floor((range - 10) / (c.len + 1.5)))) : Math.max(1, Math.floor((range - 10) / (c.len + 1.5))), key = `${c.cls}|${n}`;
+    if (sets.has(key)) return sets.get(key);
+    const k = cars({ ...c, n, doorW: c.door_in / 24, route: color, label: c.route }, t), fresh = [];
+    for (const m of k.cars) {
+      part.mesh(m.mesh, null).userData.lod = TRAIN_PX; part.mesh(m.far, null).userData.lodMax = TRAIN_PX;
+      for (const d of [-1, 1]) { m.open[d].userData.off = true; m.open[d].visible = false; m.mesh.add(m.open[d]); }
+      if (m.badge) { m.mesh.add(m.badge); m.far.add(m.roof); m.roof.userData.lod = ROOF_PX; }
+      m.mesh.traverse(o => { o.userData.car = m; o.userData.info = part.info; }); m.far.traverse(o => { o.userData.car = m; o.userData.info = part.info; });
+      fresh.push(m.mesh, m.far);
+    }
+    const set = { n, L: k.L, cars: k.cars, stop: din > 0 ? t.range[1] - 6 - k.L : t.range[0] + 6 }; // stop: low end of the train when berthed
+    sets.set(key, set); part.finish(); part.style.fill = NaN; tr.bind?.(fresh); // restyled and cut like the rest
+    return set;
+  };
+  // the train becomes the one route `r` runs (the next of the track's own when none is named); `colorOf`: the map's colours
+  tr.wear = (r = tr.routes[tr.turn++ % tr.routes.length], colorOf = tr.colorOf) => {
+    const c = all.find(x => x.route === r) || consistOn(r, line.stop) || all[0], color = (c.route && colorOf?.(c.route)) || t.color || line.color, set = setOf(c, color);
+    for (const s of sets.values()) for (const m of s.cars) m.mesh.userData.off = m.far.userData.off = s !== set;
+    if (set.route !== c.route || set.color !== color) for (const m of set.cars) { if (m.badge) { m.badge.material.map = bulletTex(c.route, color); m.roof.material.map = bulletTex(c.route, color, true); } shaded(m.far.geometry, color); }
+    set.route = c.route; set.color = color;
+    Object.assign(tr, set, { car: c.cls, w: c.w }); if (tr.phase === 'dwell') tr.low = tr.stop;
+    const what = c.cls ? `${c.cars} × ${c.cls}` : 'Car class not in the library; drawn as a plain train';
+    const s = [c.route ? `${c.route} train: ${what}` : what,
+      c.cls && `cars ${c.len} ft long, ${ftIn(c.w)} wide, floor ${ftIn(c.floor)} over the rail (${c.div} Division)`,
+      set.n < c.cars && `drawn ${set.n} cars: ${c.cars * c.len | 0} ft of train does not fit the ${range} ft platform on record`].filter(Boolean).join('. ') + '.';
+    tr.base = { t: `${c.route || line.name} train${c.cls ? `, ${c.cls} cars` : ''}`, s };
+    Object.assign(part.info, tr.base, { refs: c.src.map(id => ({ id, class: 'sourced' })) });
+  };
+  tr.wear();
   // half the trains start berthed, so a station is never empty on arrival; the rest arrive within a few seconds
   const berthed = Math.random() < 0.5;
-  part.train = { t, bend: spec.frame?.bend, stub: tunnelOf(spec, t), L: k.L, T, din, dout, stop, low: berthed ? stop : -1e9, phase: berthed ? 'dwell' : 'gone', timer: berthed ? 5 + Math.random() * 25 : 1 + Math.random() * 8, car: c.cls, n, cars: k.cars,
-    feed: feedOf(spec, t, T), base: { t: part.info.t, s: part.info.s }, done: [] };
+  Object.assign(tr, { low: berthed ? tr.stop : -1e9, phase: berthed ? 'dwell' : 'gone', timer: berthed ? 5 + Math.random() * 25 : 1 + Math.random() * 8 });
   part.group.userData.axis = t.axis;
   return part;
 }
 
-const TRAIN_PX = 2.4, RAIL_PX = 3.5; // rails and guards are thin bars: below this they break into specks
+const TRAIN_PX = 2.4, ROOF_PX = 1.1, RAIL_PX = 3.5; // rails and guards are thin bars: below this they break into specks
 export function stepTrain(part, dt, live = null, names = null) {
   runTrain(part, dt, live, names);
   const tr = part.train, { t, T } = tr, a = t.range[0] - T[0], b = t.range[1] + T[1];
   part.group.visible = tr.phase !== 'gone';
   // a car shows only inside the box or its tunnel: never running out over the street (rule 1)
-  for (const c of tr.cars) c.mesh.userData.out = c.far.userData.out = tr.low + c.a < a - 1 || tr.low + c.b > b + 1;
+  const ajar = tr.phase === 'dwell'; // its doors stand open on the platform's side
+  for (const c of tr.cars) {
+    c.mesh.userData.out = c.far.userData.out = tr.low + c.a < a - 1 || tr.low + c.b > b + 1;
+    for (const { side } of tr.berths) { const o = c.open[side]; o.userData.off = !ajar; o.visible = ajar && o.userData.styled !== false; }
+  }
   if (t.axis === 'v') part.group.position.set(0, 0, -tr.low); else part.group.position.set(tr.low, 0, 0);
   // past the straight, each car follows the real track
   const stub = tr.stub, lo = t.range[0] - stub[0], hi = t.range[1] + stub[1], ax = t.axis === 'v';
@@ -623,7 +651,7 @@ export function buildComplex(spec, nav) {
   const you = person(youPart, 0, 0, 0, { shirt: T.yellow, pants: '#2b2d42', hood: true }); youPart.finish(); root.add(youPart.group);
 
   root.traverse(o => { if (o.isMesh && !o.userData.fine) o.layers.enable(1); });
-  return { root, parts, floors, slabs, walls: wallMeshes, panels, labels, npcs, you, youPart, V };
+  return { root, parts, floors, slabs, walls: wallMeshes, panels, labels, npcs, keeps, you, youPart, V };
 }
 
 // the way a person turns to look out over a platform's edge
@@ -696,4 +724,5 @@ function platformDetails(spec, part, r, line, npcs, shell, colT, grid, keep) {
     const e = (r.edge || [])[Math.floor(rnd() * (r.edge?.length || 1))];
     npcs.push(person(part, pu, pv, z, { seed: Math.floor(rnd() * CROWD.looks), rot: e && rnd() < 0.7 ? FACE[e] + rnd() - 0.5 : rnd() * 6 }));
   }
+  if (r.edge?.length) for (let k = 0; k < CROWD.aboard; k++) npcs.push(person(part, (u0 + u1) / 2, (v0 + v1) / 2, z, { seed: Math.floor(rnd() * CROWD.looks), aboard: true }));
 }

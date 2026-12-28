@@ -1,7 +1,47 @@
 {
  "topic": "cars",
- "note": "Length over anchors/couplers as published. Doors are per side.",
+ "note": "Length over anchors/couplers as published. Doors are per side. `lines`: where the class runs, `count`: cars in service, both as of December 2026. `look` is read by eye from `photo`: `front` (web/src/kit/parts.js FRONT), `sign` (roll: a coloured bullet on a printed roll; lcd, led: one colour; colour: a full-colour screen), `ribs` (ft over the rail of the lines pressed in the side).",
  "classes": {
+  "R46": {
+   "div": "B",
+   "len": 74.71,
+   "w": 10,
+   "set": 4,
+   "src": [
+    "wp-r46",
+    "mta-rolling-stock"
+   ],
+   "note": "The oldest cars running, and going fast. The MTA list still counts 179; Wikipedia counts 56.",
+   "h": 12.08,
+   "floor": 3.76,
+   "doors": 4,
+   "door_in": 50,
+   "builder": "Pullman",
+   "years": "1975–1978",
+   "count": 179,
+   "lines": [
+    "N",
+    "Q",
+    "W"
+   ],
+   "look": {
+    "front": "silver",
+    "sign": "lcd",
+    "ribs": [
+     3.7,
+     3.95,
+     4.2,
+     4.75,
+     5.0,
+     5.25,
+     5.9
+    ]
+   },
+   "photo": {
+    "file": "File:R46 trains approaching and departing 30th Ave August 2025 1 (cropped 2).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:R46_trains_approaching_and_departing_30th_Ave_August_2025_1_(cropped_2).jpg"
+   }
+  },
   "R62": {
    "div": "A",
    "len": 51.04,
@@ -14,104 +54,25 @@
    "src": [
     "wp-r62",
     "wp-stock"
-   ]
-  },
-  "R142": {
-   "div": "A",
-   "len": 51.33,
-   "w": 8.79,
-   "h": 11.89,
-   "floor": 3.646,
-   "doors": 3,
-   "door_in": 54,
-   "set": 5,
-   "src": [
-    "wp-r142"
-   ]
-  },
-  "R160": {
-   "div": "B",
-   "len": 60.21,
-   "w": 9.77,
-   "h": 12.02,
-   "floor": 3.76,
-   "doors": 4,
-   "door_in": 50,
-   "set": [
-    4,
-    5
    ],
-   "src": [
-    "wp-r160"
-   ]
-  },
-  "R179": {
-   "div": "B",
-   "len": 60,
-   "w": 10,
-   "set": [
-    4,
-    5
+   "builder": "Kawasaki",
+   "years": "1983–1985",
+   "count": 315,
+   "lines": [
+    "3"
    ],
-   "src": [
-    "wp-stock"
-   ]
-  },
-  "R211": {
-   "div": "B",
-   "len": 60.21,
-   "w": 10,
-   "h": 12,
-   "floor": 3.76,
-   "doors": 4,
-   "door_in": 58,
-   "set": 5,
-   "src": [
-    "wp-r211"
-   ]
-  },
-  "R46": {
-   "div": "B",
-   "len": 75,
-   "w": 10,
-   "set": 4,
-   "src": [
-    "wp-stock"
-   ],
-   "note": "Barred from J, L, M, Z."
-  },
-  "R68": {
-   "div": "B",
-   "len": 75,
-   "w": 10,
-   "set": 4,
-   "src": [
-    "wp-stock"
-   ]
-  },
-  "R188": {
-   "div": "A",
-   "len": 51,
-   "w": 8.75,
-   "set": [
-    5,
-    6
-   ],
-   "src": [
-    "wp-stock"
-   ],
-   "floor": 3.646,
-   "note": "Built on the R142A: floor height as the R142A, 3 ft 7 3/4 in (inferred)."
-  },
-  "R262": {
-   "div": "A",
-   "len": 51.2,
-   "floor": 3.73,
-   "door_in": 56,
-   "src": [
-    "mta-r262-rfi"
-   ],
-   "note": "On order; open gangway."
+   "look": {
+    "front": "silver",
+    "sign": "roll",
+    "ribs": [
+     4.6,
+     5.7
+    ]
+   },
+   "photo": {
+    "file": "File:NYCSubway1551.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:NYCSubway1551.jpg"
+   }
   },
   "R62A": {
    "div": "A",
@@ -126,10 +87,173 @@
     6
    ],
    "src": [
-    "wp-stock",
-    "wp-r62"
+    "wp-r62a",
+    "mta-rolling-stock"
    ],
-   "note": "R62 sibling; dims assumed equal to R62 (inferred)."
+   "builder": "Bombardier",
+   "years": "1984–1987",
+   "count": 824,
+   "lines": [
+    "1",
+    "6",
+    "S"
+   ],
+   "look": {
+    "front": "silver",
+    "sign": "roll",
+    "ribs": [
+     4.6,
+     5.7
+    ]
+   },
+   "photo": {
+    "file": "File:Downtown 1 train approaching 125th Street station June 2026 2 (cropped).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Downtown_1_train_approaching_125th_Street_station_June_2026_2_(cropped).jpg"
+   }
+  },
+  "R68": {
+   "div": "B",
+   "len": 74.71,
+   "w": 10,
+   "set": 4,
+   "src": [
+    "wp-r68",
+    "mta-rolling-stock"
+   ],
+   "h": 12.08,
+   "floor": 3.76,
+   "doors": 4,
+   "door_in": 50,
+   "builder": "Westinghouse-Amrail",
+   "years": "1986–1988",
+   "count": 411,
+   "lines": [
+    "D",
+    "N",
+    "Q",
+    "W",
+    "S"
+   ],
+   "look": {
+    "front": "silver",
+    "sign": "roll",
+    "ribs": [
+     3.7,
+     3.95,
+     4.2,
+     4.75,
+     5.0,
+     5.25,
+     5.9
+    ]
+   },
+   "photo": {
+    "file": "File:R68 2704 on the D line at 50th Street.png",
+    "page": "https://commons.wikimedia.org/wiki/File:R68_2704_on_the_D_line_at_50th_Street.png"
+   },
+   "note": "A few single cars run the Franklin Av Shuttle."
+  },
+  "R68A": {
+   "div": "B",
+   "len": 74.71,
+   "w": 10,
+   "h": 12.08,
+   "floor": 3.76,
+   "doors": 4,
+   "door_in": 50,
+   "set": 4,
+   "builder": "Kawasaki",
+   "years": "1988–1989",
+   "count": 194,
+   "lines": [
+    "B",
+    "N",
+    "Q",
+    "W"
+   ],
+   "look": {
+    "front": "silver",
+    "sign": "roll",
+    "ribs": [
+     3.7,
+     3.95,
+     4.2,
+     4.75,
+     5.0,
+     5.25,
+     5.9
+    ]
+   },
+   "photo": {
+    "file": "File:MTA NYC Subway N train arriving at 36th Ave.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:MTA_NYC_Subway_N_train_arriving_at_36th_Ave.jpg"
+   },
+   "src": [
+    "wp-r68a",
+    "mta-rolling-stock"
+   ]
+  },
+  "R142": {
+   "div": "A",
+   "len": 51.33,
+   "w": 8.79,
+   "h": 11.89,
+   "floor": 3.646,
+   "doors": 3,
+   "door_in": 54,
+   "set": 5,
+   "src": [
+    "wp-r142"
+   ],
+   "builder": "Bombardier",
+   "years": "1999–2003",
+   "count": 1025,
+   "lines": [
+    "2",
+    "4",
+    "5"
+   ],
+   "look": {
+    "front": "red",
+    "sign": "led",
+    "ribs": [
+     5.9
+    ]
+   },
+   "photo": {
+    "file": "File:R142 2 train at East 180th Street.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:R142_2_train_at_East_180th_Street.jpg"
+   }
+  },
+  "R142A": {
+   "div": "A",
+   "len": 51.33,
+   "h": 11.89,
+   "floor": 3.646,
+   "doors": 3,
+   "door_in": 54,
+   "w": 8.6,
+   "set": 5,
+   "builder": "Kawasaki",
+   "years": "1999–2005",
+   "count": 220,
+   "lines": [
+    "4"
+   ],
+   "look": {
+    "front": "red",
+    "sign": "led",
+    "ribs": [
+     5.9
+    ]
+   },
+   "photo": {
+    "file": "File:Woodlawn Bound 4.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Woodlawn_Bound_4.jpg"
+   },
+   "src": [
+    "wp-r142a"
+   ]
   },
   "R143": {
    "div": "B",
@@ -138,11 +262,258 @@
    "set": 4,
    "src": [
     "wp-r143"
-   ]
+   ],
+   "h": 12.02,
+   "floor": 3.76,
+   "doors": 4,
+   "door_in": 50,
+   "builder": "Kawasaki",
+   "years": "2001–2003",
+   "count": 212,
+   "lines": [
+    "L"
+   ],
+   "cbtc": true,
+   "look": {
+    "front": "black",
+    "sign": "led",
+    "ribs": [
+     5.9
+    ]
+   },
+   "photo": {
+    "file": "File:R143 L Train Entering Broadway Junction.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:R143_L_Train_Entering_Broadway_Junction.jpg"
+   }
+  },
+  "R160": {
+   "div": "B",
+   "len": 60.21,
+   "w": 9.77,
+   "h": 12.02,
+   "floor": 3.76,
+   "doors": 4,
+   "door_in": 50,
+   "set": [
+    4,
+    5
+   ],
+   "src": [
+    "wp-r160",
+    "mta-rolling-stock"
+   ],
+   "builder": "Alstom (R160A), Kawasaki (R160B)",
+   "years": "2005–2010",
+   "count": 1661,
+   "lines": [
+    "E",
+    "F",
+    "J",
+    "L",
+    "M",
+    "R",
+    "Z"
+   ],
+   "look": {
+    "front": "black",
+    "sign": "led",
+    "ribs": [
+     5.9
+    ]
+   },
+   "photo": {
+    "file": "File:F Train At Kings Highway.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:F_Train_At_Kings_Highway.jpg"
+   },
+   "note": "One train also runs on the Q in the morning rush."
+  },
+  "R179": {
+   "div": "B",
+   "len": 60.5,
+   "w": 9.88,
+   "set": [
+    4,
+    5
+   ],
+   "src": [
+    "wp-r179"
+   ],
+   "h": 12.02,
+   "floor": 3.734,
+   "doors": 4,
+   "door_in": 50,
+   "builder": "Bombardier",
+   "years": "2016–2019",
+   "count": 318,
+   "lines": [
+    "A",
+    "C",
+    "J",
+    "M",
+    "Z"
+   ],
+   "look": {
+    "front": "black",
+    "sign": "led",
+    "ribs": [
+     5.9
+    ]
+   },
+   "photo": {
+    "file": "File:MTA NYC Subway A train arriving at Broad Channel.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:MTA_NYC_Subway_A_train_arriving_at_Broad_Channel.jpg"
+   },
+   "size_note": "Height drawn as the R160 (inferred): its article prints 11.14 ft, most of a foot lower than every car it runs with."
+  },
+  "R188": {
+   "div": "A",
+   "len": 51.33,
+   "w": 8.6,
+   "set": [
+    5,
+    6
+   ],
+   "src": [
+    "wp-r188"
+   ],
+   "floor": 3.646,
+   "note": "380 of the 506 are R142A cars rebuilt for the 7; the rest are new.",
+   "h": 11.89,
+   "doors": 3,
+   "door_in": 54,
+   "builder": "Kawasaki",
+   "years": "2010–2016",
+   "count": 506,
+   "lines": [
+    "7"
+   ],
+   "cbtc": true,
+   "look": {
+    "front": "red",
+    "sign": "led",
+    "ribs": [
+     5.9
+    ]
+   },
+   "photo": {
+    "file": "File:R188 7811-7821 Testing on Dyre Avenue Line.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:R188_7811-7821_Testing_on_Dyre_Avenue_Line.jpg"
+   }
+  },
+  "R211A": {
+   "div": "B",
+   "len": 60.21,
+   "w": 10,
+   "h": 12,
+   "floor": 3.76,
+   "doors": 4,
+   "door_in": 58,
+   "set": 5,
+   "src": [
+    "wp-r211",
+    "mta-rolling-stock"
+   ],
+   "builder": "Kawasaki",
+   "look": {
+    "front": "blue",
+    "sign": "colour",
+    "ribs": [
+     5.9
+    ]
+   },
+   "photo": {
+    "file": "File:R211 A train approaching 80th Street August 2025.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:R211_A_train_approaching_80th_Street_August_2025.jpg"
+   },
+   "years": "2021–present",
+   "count": 1002,
+   "lines": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "G",
+    "S"
+   ],
+   "note": "Doors 58 in wide, the widest in the fleet."
+  },
+  "R211T": {
+   "div": "B",
+   "len": 60.21,
+   "w": 10,
+   "h": 12,
+   "floor": 3.76,
+   "doors": 4,
+   "door_in": 58,
+   "set": 5,
+   "src": [
+    "wp-r211"
+   ],
+   "builder": "Kawasaki",
+   "look": {
+    "front": "blue",
+    "sign": "colour",
+    "ribs": [
+     5.9
+    ]
+   },
+   "photo": {
+    "file": "File:R211 A train approaching 80th Street August 2025.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:R211_A_train_approaching_80th_Street_August_2025.jpg"
+   },
+   "years": "2021",
+   "count": 20,
+   "lines": [
+    "G"
+   ],
+   "gangway": true,
+   "note": "Open gangways: you can walk the whole length of the train."
+  },
+  "R211S": {
+   "div": "B",
+   "len": 60.21,
+   "w": 10,
+   "h": 12,
+   "floor": 3.76,
+   "doors": 4,
+   "door_in": 58,
+   "set": 5,
+   "src": [
+    "wp-r211"
+   ],
+   "builder": "Kawasaki",
+   "look": {
+    "front": "blue",
+    "sign": "colour",
+    "ribs": [
+     5.9
+    ]
+   },
+   "photo": {
+    "file": "File:R211 A train approaching 80th Street August 2025.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:R211_A_train_approaching_80th_Street_August_2025.jpg"
+   },
+   "years": "2022–2024",
+   "count": 75,
+   "lines": [
+    "SIR"
+   ],
+   "note": "The Staten Island Railway fleet."
+  },
+  "R262": {
+   "div": "A",
+   "len": 51.2,
+   "floor": 3.73,
+   "door_in": 56,
+   "src": [
+    "mta-r262-rfi"
+   ],
+   "note": "On order; open gangway.",
+   "status": "on order"
   }
  },
  "routes": {
-  "_note": "Assignments as of 2025-26 per sources; they change. conf=source.",
+  "_note": "The class most often seen on each route, December 2026; they change. conf=source.",
   "2": {
    "cls": "R142",
    "cars": 10,
@@ -173,20 +544,21 @@
    ]
   },
   "A": {
-   "cls": "R211",
+   "cls": "R211A",
    "cars": 10,
    "src": [
     "wp-r211",
     "wp-stock"
    ],
-   "note": "also R46 in 8-car trains"
+   "note": "also R179"
   },
   "C": {
-   "cls": "R211",
+   "cls": "R211A",
    "cars": 10,
    "src": [
     "wp-r211"
-   ]
+   ],
+   "note": "also R179"
   },
   "E": {
    "cls": "R160",
@@ -203,12 +575,12 @@
    ]
   },
   "W": {
-   "cls": "R160",
-   "cars": 10,
+   "cls": "R68A",
+   "cars": 8,
    "src": [
     "wp-stock"
    ],
-   "conf": "inferred"
+   "note": "also R46, R68"
   },
   "J": {
    "cls": "R160",
@@ -248,28 +620,28 @@
    ]
   },
   "B": {
-   "cls": "R211",
+   "cls": "R211A",
    "cars": 10,
    "src": [
     "wp-r211"
    ],
-   "note": "R211A; also R68"
+   "note": "also R68A"
   },
   "D": {
-   "cls": "R211",
+   "cls": "R211A",
    "cars": 10,
    "src": [
     "wp-r211"
    ],
-   "note": "R211A since July 2026; also R68"
+   "note": "also R68"
   },
   "G": {
-   "cls": "R211",
+   "cls": "R211A",
    "cars": 5,
    "src": [
     "wp-r211"
    ],
-   "note": "R211T, open gangway"
+   "note": "also the open-gangway R211T"
   },
   "F": {
    "cls": "R160",
@@ -284,7 +656,7 @@
    "src": [
     "wp-r160"
    ],
-   "note": "4-car sets"
+   "note": "4-car sets; also R179"
   },
   "L": {
    "cls": "R143",
@@ -295,12 +667,12 @@
    "note": "also R160"
   },
   "N": {
-   "cls": "R68",
+   "cls": "R68A",
    "cars": 8,
    "src": [
-    "wp-r68"
+    "wp-r68a"
    ],
-   "note": "Coney Island R68s; R211A expected"
+   "note": "also R46, R68"
   },
   "Q": {
    "cls": "R68",
@@ -308,15 +680,38 @@
    "src": [
     "wp-r68"
    ],
-   "note": "Coney Island R68s; one R160 train in the morning rush"
+   "note": "also R46, R68A; one R160 train in the morning rush"
   },
-  "GS": {"cls": "R62A", "cars": 6, "src": ["wp-42-st-shuttle"], "note": "42 St Shuttle"}, "FS": {"cls": "R68", "cars": 2, "src": ["wp-stock"], "note": "Franklin Av Shuttle"}, "H": {"cls": "R46", "cars": 4, "src": ["wp-stock"], "conf": "inferred", "note": "Rockaway Park Shuttle; also R211"}, "SIR": {
-   "cls": "R211",
+  "GS": {
+   "cls": "R62A",
+   "cars": 6,
+   "src": [
+    "wp-42-st-shuttle"
+   ],
+   "note": "42 St Shuttle"
+  },
+  "FS": {
+   "cls": "R68",
+   "cars": 2,
+   "src": [
+    "wp-stock"
+   ],
+   "note": "Franklin Av Shuttle"
+  },
+  "H": {
+   "cls": "R211A",
+   "cars": 5,
+   "src": [
+    "mta-r211-h"
+   ],
+   "note": "Rockaway Park Shuttle"
+  },
+  "SIR": {
+   "cls": "R211S",
    "cars": 5,
    "src": [
     "wp-r211"
-   ],
-   "note": "R211S"
+   ]
   }
  },
  "entries": [

@@ -1,6 +1,6 @@
 // Where a train is and what it does next: the arrive / dwell / leave cycle of every drawn train, kept free of
 // three.js so it can be tested. `live` (src/live/feed.js), when it has a fresh board, decides when a train comes
-// and goes: it berths at the time the MTA predicts and leaves after the dwell. Without it, trains run on a
+// and goes, and which line it is (`wear`): it berths at the time the MTA predicts and leaves after the dwell. Without it, trains run on a
 // simulated timetable.
 import { dirOf } from '../live/feed.js';
 
@@ -36,14 +36,14 @@ export function runTrain(part, dt, live = null, names = null) {
     if (tr.phase === 'gone') {
       const e = evs.find(x => !tr.done.includes(x.trip) && x.dep > now + 2);
       const lead = e ? e.at - now : Infinity;
-      if (lead <= 0) { tr.phase = 'dwell'; tr.low = stop; tr.cur = e; liveInfo(part, e, names); } // already in: standing at the platform
-      else if (lead <= secs(inD)) { tr.phase = 'in'; tr.t0 = 1 - lead / secs(inD); tr.cur = e; liveInfo(part, e, names); }
+      if (lead <= 0) { tr.wear?.(e.route); tr.phase = 'dwell'; tr.low = tr.stop; tr.cur = e; liveInfo(part, e, names); } // already in: standing at the platform
+      else if (lead <= secs(inD)) { tr.wear?.(e.route); tr.phase = 'in'; tr.t0 = 1 - lead / secs(inD); tr.cur = e; liveInfo(part, e, names); }
     } else if (tr.phase === 'dwell') {
       if (tr.cur) { tr.cur = evs.find(x => x.trip === tr.cur.trip) || tr.cur; if (now >= tr.cur.dep) { tr.phase = 'out'; tr.t0 = 0; } }
       else tr.timer = Math.min(tr.timer, 3); // a simulated train still standing when the feed arrives: it leaves
     }
   } else if (tr.cur && tr.phase === 'gone') { tr.cur = null; liveInfo(part, null); }
-  if (tr.phase === 'gone' && !on && tr.timer <= 0) { tr.phase = 'in'; tr.t0 = 0; }
+  if (tr.phase === 'gone' && !on && tr.timer <= 0) { tr.wear?.(); tr.phase = 'in'; tr.t0 = 0; }
   if (tr.phase === 'in') { tr.t0 += dt / secs(inD); tr.low = stop - din * inD * (1 - ease(Math.min(1, tr.t0))); if (tr.t0 >= 1) { tr.phase = 'dwell'; tr.timer = 18 + Math.random() * 17; } }
   else if (tr.phase === 'dwell' && tr.timer <= 0 && !(on && tr.cur)) { tr.phase = 'out'; tr.t0 = 0; }
   else if (tr.phase === 'out') {

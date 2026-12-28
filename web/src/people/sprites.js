@@ -56,6 +56,14 @@ export function pixelPerson(look) {
   return s;
 }
 
+// the same sprite as another person
+export function redress(s, look) {
+  const { t, sil } = texFor(look); s.userData.look = look;
+  for (const [m, x] of [[s.material, t], [s.userData.occluder, sil]]) { const old = m.map; m.map = x.clone(); m.map.offset.copy(old.offset); old.dispose(); }
+}
+// are people drawn at this zoom at all?
+export const peopled = (pxPerFt, dpr) => pxPerFt * dpr > FADE_PX[0];
+
 const fwd = new THREE.Vector3(), cam = new THREE.Vector3(), right = new THREE.Vector3(), wp = new THREE.Vector3(), q = new THREE.Quaternion();
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 // a person faces the camera, but everything upright around them is seen from above and foreshortened: at full height they
@@ -69,7 +77,7 @@ export function updatePeople(camera, pxPerFt, dpr) {
   camera.getWorldDirection(cam); const k = upright(cam.y); cam.y = 0; cam.normalize(); right.set(-cam.z, 0, cam.x);
   for (const s of people) {
     const g = s.parent, part = s.userData.part;
-    const fade = g ? zoomFade * (part ? smooth(0.3, 0.7, part.style.fill) : 1) : 0;
+    const fade = g?.visible ? zoomFade * (part ? smooth(0.3, 0.7, part.style.fill) : 1) : 0;
     s.userData.fade.value = fade; s.userData.solid.value = fade >= 1 ? 1 : 0; s.visible = fade > 0;
     if (!s.visible) continue;
     if (overCut(g.getWorldPosition(wp).y, s.material.clippingPlanes, s.userData.clipLift || 0)) { s.visible = false; continue; }

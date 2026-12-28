@@ -8,11 +8,14 @@ import { middleOf, inside, plain, areaOf, piecesOf } from './core/shape.js';
 import { createMover, WALK, RUN, STAIR } from './nav/move.js';
 import { findPath, lengthOf, byStair, onFloor } from './nav/path.js';
 import { footZ } from './station/stairs.js';
+import { consistOn } from './trains.js';
 import { createWaves, footRing } from './render/wave.js';
 import { createFog } from './nav/fog.js';
 import { screenToFrame } from './core/input.js';
 import { validateSpec, normalizeSpec } from './data/spec.js';
-import { stepTrain, person, Part, PARTS, shown } from './station/build.js';
+import { stepTrain, person, someoneElse, Part, PARTS, shown } from './station/build.js';
+import { createRiders } from './station/riders.js';
+import { peopled } from './people/sprites.js';
 import { placeStations, passages } from './station/hub.js';
 import { tunnelOf } from './station/tunnels.js';
 import { forget } from './people/sprites.js';
@@ -69,7 +72,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   // `base`: the floor a fitting stands on, which can lie so close over a platform that the cut passes at it: then the fitting goes too
   // a train keeps its own plane: a section never slices one, it shows the car it meets whole (sectionPlanes)
   const cutAt = (lift, base, train) => { const k = `${lift}|${base}|${train?.id || ''}`; if (!cuts.has(k)) cuts.set(k, { lift, base, train, plane: new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e6) }); return cuts.get(k).plane; };
-  const trainOf = o => stations.flatMap(S => S.cx.parts.trains).find(p => p.train.cars.includes(o.userData.car));
+  const trainOf = o => o.userData.part?.train && o.userData.part;
   const sets = new Map(); // one array per (own planes, lift): the outline pass keys its id materials on it
   const cutWith = o => {
     const own = o.userData.planes || [], train = o.userData.car && trainOf(o), lift = o.userData.clipLift || 0, hall = lift && nav.byId.get(o.userData.part?.id), base = hall?.z ?? -Infinity, key = `${own.map(p => p.uuid ?? (p.uuid = THREE.MathUtils.generateUUID())).join()}|${lift}|${base}|${train?.id || ''}`;
@@ -79,14 +82,26 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   root.traverse(cutWith);
   // poché: wherever a cut opens a solid, you look at its inside faces; each solid carries a twin that draws only those,
   // flat white, clipped like it and offset like its faces, so everything cut reads as one even white fill edged in ink
-  const solids = [], twins = []; // the twins are drawn only while something is cut: a whole solid hides its own inside
-  root.traverse(o => { if (o.isMesh && !o.isLineSegments2 && !o.isSprite && !o.userData.poche) solids.push(o); });
-  for (const o of solids) {
+  let twinsOn = false; const twins = []; // drawn only while something is cut: a whole solid hides its own inside
+  const poche = o => {
     const mat = new THREE.MeshBasicMaterial({ color: T.cut, side: THREE.BackSide, transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, clippingPlanes: [].concat(o.material)[0].clippingPlanes });
     const twin = o.isInstancedMesh ? Object.assign(new THREE.InstancedMesh(o.geometry, mat, o.count), { instanceMatrix: o.instanceMatrix }) : new THREE.Mesh(o.geometry, mat);
     Object.assign(twin.userData, { poche: true, cls: o.userData.cls, alpha: o.userData.alpha }); twin.raycast = () => {}; twin.frustumCulled = o.frustumCulled;
     o.add(twin); if (!o.userData.planes?.length) twins.push(twin);
+    return twin;
+  };
+  const solidsIn = o => { const out = []; o.traverse(m => { if (m.isMesh && !m.isLineSegments2 && !m.isSprite && !m.userData.poche && !m.userData.flat) out.push(m); }); return out; };
+  solidsIn(root).forEach(poche);
+  // each train in its line's colours; one that turns up later as another class of car is cut like the rest
+  for (const S of stations) for (const { train } of S.cx.parts.trains) {
+    train.colorOf = colorFor;
+    train.bind = made => { for (const o of made) { const { planes, station } = o.parent.userData; o.traverse(m => { if (m.isMesh) { Object.assign(m.userData, { planes, station }); cutWith(m); } }); for (const m of solidsIn(o)) { const t = poche(m); t.userData.part = m.userData.part; t.layers[twinsOn ? 'enable' : 'disable'](0); } } };
+    train.wear(train.route);
   }
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // people getting on and off, fewer at a time on a phone
+  const riders = (still ? [] : stations).map(({ nav, cx, at, turn }) => createRiders({ nav, keeps: cx.keeps, trains: cx.parts.trains.map(p => p.train), people: cx.npcs.map(g => ({ g, ...g.userData.spot })), max: innerWidth < 700 ? 6 : 12,
+    put: (g, u, v, z, look) => { g.position.copy(at(u, v, z)); if (look !== null) g.rotation.y = look - turn(v); }, redress: someoneElse }));
   const toWorld = (u, v, z) => root.localToWorld(V(u, v, z));
   const VIEW = spec.view, START = VIEW.start;
   // the top of the drawing: the street for a subway, the canopy of an elevated line; an uncut view starts here
@@ -98,7 +113,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   fog.visit('street');
   let path = null, pace = WALK, goal = null, follow = false, started = false;
   const here = footRing(); cx.you.add(here); // which of the crowd is you
-  const waves = createWaves(root, { still: matchMedia('(prefers-reduced-motion: reduce)').matches });
+  const waves = createWaves(root, { still });
   let view = 'axon', cutZ = null, section = null;
   // auto cut: zoomed in on the axon with no cut of your own, the drawing cuts just above the level at the centre
   // of the screen, so you look into the station instead of at the street or the roof of the level above
@@ -271,6 +286,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     waves.step(dt, innerHeight / sp, renderer.getPixelRatio());
     presence.peers.forEach((p, i) => { const g = ghosts[i]; g.position.copy(V(p.mover.state.u, p.mover.state.v, p.mover.state.z)); g.rotation.y = p.mover.state.heading - turn(p.mover.state.v); });
     for (const S of stations) for (const t of S.cx.parts.trains) stepTrain(t, dt, live, names);
+    if (peopled(innerHeight / sp, renderer.getPixelRatio())) for (const r of riders) r.step(Math.min(dt, 0.1));
     // camera follow (dt-independent smoothing)
     if (follow && !rig.flying) {
       root.localToWorld(target.copy(V(u, v, z + 4)));
@@ -487,7 +503,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     if (room?.ramp) facts.push(['Runs', levelSpan(room.ramp.z0, room.ramp.z1)]);
     if (room?.poly) facts.push(['Floor area', `about ${Math.round(areaOf(room) / 100) * 100} sq ft (drawn)`]);
     else if (room) { const [a, b, c, d] = room.run || room.rect; facts.push(['Size', `${Math.round(Math.max(c - a, d - b))} × ${Math.round(Math.min(c - a, d - b))} ft (drawn)`]); }
-    if (line && line.routes?.length) { facts.push(['Lines', line.routes.join(' ')]); facts.push(['Layout', line.layout]); facts.push(['Opened', String(line.opened)]); if (line.car) facts.push(['Cars', line.car]); }
+    if (line && line.routes?.length) { facts.push(['Lines', line.routes.join(' ')]); facts.push(['Layout', line.layout]); facts.push(['Opened', String(line.opened)]); const cls = [...new Set(line.routes.map(r => consistOn(r, line.stop)?.cls).filter(Boolean))]; if (cls.length) facts.push(['Cars', cls.join(', ')]); }
     if (line?.stop && live.active() && (room?.kind === 'platform' || shell)) facts.push(...nextTrains(line));
     const refs = [...new Map([...(info.refs || []), ...types.flatMap(([, t]) => t.src)].map(r => [r.id || r.url || r.note, r])).values()];
     return { title: room && room.kind !== 'street' ? room.name : info.t, cls: info.cls || 'estimated', text: info.s, refs, facts, room: room?.kind === 'street' ? null : room, line, part };
@@ -539,7 +555,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     for (const { lift, base, plane } of cuts.values()) { plane.normal.set(0, -1, 0); plane.constant = !on ? 1e6 : base > z - FOOT ? Math.min(z + SEAT, base - SEAT) : z + lift + SEAT; }
     if (!planes.length) for (const { train } of cuts.values()) for (const c of train?.train.cars || []) c.mesh.userData.off = false;
     sectionPlanes(planes[0]);
-    for (const t of twins) t.layers[on || planes.length ? 'enable' : 'disable'](0);
+    twinsOn = on || planes.length > 0; for (const t of twins) t.layers[twinsOn ? 'enable' : 'disable'](0);
   }
   // everything is sliced at the section, a train of this station at the near end of the car the cut runs through (another
   // station's runs in ground this section does not open, so one the cut meets is left out)
@@ -613,7 +629,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   // down among the people: the platform with the most of them (of the line stopping at `stop`, if given), as the map's lens shows it
   function goInside(stop = null, gait) {
     const all = nav.rooms.filter(r => r.kind === 'platform' && !r.mate), own = all.filter(r => stop && spec.lines[r.line]?.stop === stop), on = new Set((own.length ? own : all).map(r => r.id));
-    const roomOf = o => o.children[0].userData.room, folk = cx.npcs.filter(o => on.has(roomOf(o))), near = o => folk.filter(p => p.position.distanceTo(o.position) < 40).length;
+    const roomOf = o => o.children[0].userData.room, folk = cx.npcs.filter(o => o.visible && on.has(roomOf(o))), near = o => folk.filter(p => p.position.distanceTo(o.position) < 40).length;
     const best = folk.map(o => [near(o), o]).sort((a, b) => b[0] - a[0])[0]?.[1], r = nav.byId.get(best && roomOf(best)) || all.find(x => on.has(x.id)); if (!r) { setView('axon'); return; }
     const phone = innerWidth < innerHeight, span = phone ? 90 : 110, [a, b, c, d] = r.rect; // ft across a phone, or up a wide screen
     const keep = (p, lo, hi) => (hi - lo < span ? (lo + hi) / 2 : THREE.MathUtils.clamp(p, lo + span / 2, hi - span / 2)), long = c - a > d - b;
@@ -762,7 +778,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   }
 
   return {
-    spec, nav, root, parts: cx.parts, you: cx.you, fog, bounds,
+    spec, nav, root, riders, parts: cx.parts, you: cx.you, fog, bounds,
     setView, goInside, setLevel, describe, select, boxOf, applyClip,
     // how many things in the drawing are known each way: every part, and every fitting with its own card
     kinds() {
