@@ -33,8 +33,9 @@ export function absent(data) {
 
 // `enter(id)` is called when a route button is pressed: the app switches mode, then calls `start(id)`
 export function createRide({ scene, city, data, rig, flyTo, cityDir, enter }) {
-  const routes = [...data.routes, ...absent(data)], stations = new Map(data.stations.map(s => [s.id, s]));
+  const routes = [...data.routes], stations = new Map(data.stations.map(s => [s.id, s]));
   const ride = { on: false, route: null, way: null, line: 0, s: 0, speed: 1, playing: true, X: null, Y: null, trains: new Map(), pick: null, sim: false, live: null };
+  for (const r of absent(data)) routes.splice(routes.findLastIndex(x => x.color === r.color) + 1, 0, r); // beside the lines it shares tracks with
   let asked = 0, looked = -LOOK, flown = false;
   const edge = lineMat(1.1), rider = new THREE.Group(), kit = new Kit(rider);
   for (let i = 0; i < 3; i++) kit.B(-130 + i * 90, -50 + i * 90, 0, 60, -25, 25, P.steel, { line: edge, faces: { py: P.steelDark } });
