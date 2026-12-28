@@ -5,6 +5,7 @@ import { banks } from './bank.js';
 import { ringOf, laid, slice } from '../core/shape.js';
 import { tunnelOf } from './tunnels.js';
 import { bent } from '../core/bend.js';
+import { stairPlan } from './stairs.js';
 
 export const AIR = 0, EARTH = 1, SOLID = 2, OPEN = 3, HOLLOW = 4;
 const STEPS = 12, HEADROOM = 8, BED = 1.5; // clear height drawn over a stair; the trackbed's depth, as the pipeline lays it out (pipeline/template.py)
@@ -25,7 +26,7 @@ export function profile(spec, nav, axis, at, [a0, a1], bottom) {
   for (const { x, bed, dims: d, open: el } of tracks) if (!el) open.push([x - d.trough_w / 2, bed - d.trough_d, x + d.trough_w / 2, bed]); // the drain between the rails
   for (const r of rooms) for (const [x0, x1] of through(r)) {
     if (r.shell) { const top = r.z + r.ceil; open.push([x0, r.z, x1, top]); solid.push([x0 - WALL, r.z - ROOF, x1 + WALL, r.z]); boxes.push({ r: [x0, r.z, x1, top], roof: null, room: r }); }
-    if (r.ramp && !r.turn && r.ramp.axis !== axis && x1 - x0 > 0.5) flights.push(shaft(x0, r.ramp.z0, x1, r.ramp.z1, ROOF));
+    if (r.ramp && !r.turn && r.ramp.axis !== axis && x1 - x0 > 0.5) flights.push(...shafts(r, x0, x1, ROOF));
     // a flight that crosses the cut is met at one height, in its own shaft
     if (r.ramp && !r.turn && r.ramp.axis === axis) { const k = axis === 'v' ? 1 : 0, f = (at - r.rect[k]) / (r.rect[k + 2] - r.rect[k]), z = r.ramp.z0 + (r.ramp.z1 - r.ramp.z0) * f; if (z < 0) { open.push([x0, z, x1, z + HEADROOM]); solid.push([x0 - WALL, z - DECK, x1 + WALL, Math.min(z + HEADROOM + ROOF, 0)]); } }
   }
@@ -105,12 +106,22 @@ export function profile(spec, nav, axis, at, [a0, a1], bottom) {
   return { tracks, ...sloped, kindAt, vaults, roofs, open, solid, girders, stages, flights };
 }
 
+// a flight's shafts, one to a run of steps and a level one to each landing between them, as its stair is built (stairs.js)
+function shafts({ kind, ramp: { z0, z1 } }, x0, x1, thick) {
+  if (kind === 'escalator') return [shaft(x0, z0, x1, z1, thick)];
+  const len = x1 - x0, { steps, risers } = stairPlan(z1 - z0, len), low = Math.min(z0, z1), k = Math.abs(z1 - z0) / risers, pts = [[0, low]];
+  for (const s of steps) if (s.landing) pts.push([s.a, low + s.k * k], [s.b, low + s.k * k]);
+  pts.push([len, Math.max(z0, z1)]);
+  const at = z1 > z0 ? pts.map(([s, z]) => [x0 + s, z]) : pts.map(([s, z]) => [x1 - s, z]).reverse();
+  return at.slice(1).map(([b, zb], i) => shaft(at[i][0], at[i][1], b, zb, thick));
+}
+
 // a stair or escalator cut along its length: a sloping shaft with clear height over the steps, in its own concrete
 function shaft(x0, z0, x1, z1, thick) {
   const k = (z1 - z0) / (x1 - x0), f = x => z0 + (x - x0) * k, band = (lo, hi) => ({ x0, x1, lo: x => f(x) + lo, hi: x => f(x) + hi });
   const within = b => (x, z) => x > x0 && x < x1 && z > b.lo(x) && z < b.hi(x), clear = band(0, HEADROOM), whole = band(-thick, HEADROOM + thick);
   // where it passes through a floor or roof between two heights: [from, to] along the cut
-  const span = (p, q) => { const at = z => (Math.abs(k) < 1e-6 ? NaN : x0 + (z - z0) / k), [a, b] = [at(p - HEADROOM), at(q - 0.1)].sort((m, n) => m - n); return Number.isNaN(a) ? [0, -1] : [Math.max(x0, a), Math.min(x1, b)]; };
+  const span = (p, q) => { if (Math.abs(k) < 1e-6) return z0 + HEADROOM > p && z0 < q - 0.1 ? [x0, x1] : [0, -1]; const at = z => x0 + (z - z0) / k, [a, b] = [at(p - HEADROOM), at(q - 0.1)].sort((m, n) => m - n); return [Math.max(x0, a), Math.min(x1, b)]; };
   return { x0, x1, f, clear, whole, inner: within(clear), outer: within(whole), span };
 }
 

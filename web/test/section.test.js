@@ -8,6 +8,7 @@ import { profile, AIR, EARTH, SOLID, OPEN } from '../src/station/profile.js';
 import { shown } from '../src/station/build.js';
 import { WEIGHT, buildSection, carsAt } from '../src/station/section.js';
 import { P } from '../src/ink.js';
+import { stairPlan } from '../src/station/stairs.js';
 
 const FAR = 2000, BOTTOM = -260;
 const cutsOf = s => { const nav = buildNav(s); return s.view.sections.map(c => profile(s, nav, c.axis, c.at, [-FAR, FAR], BOTTOM)); };
@@ -70,9 +71,9 @@ describe.each(complexes)('%s: the cut', (id, spec) => {
     for (const p of cuts) if (p.flights.length) {
       const inPoly = (poly, x, z) => poly.every((a, i) => { const b = poly[(i + 1) % poly.length]; return (b[0] - a[0]) * (z - a[1]) - (b[1] - a[1]) * (x - a[0]) >= 0; });
       for (const f of p.flights) for (let i = 1; i < 12; i++) for (const d of [-9.13, -1.07, 3.31, 8.77, 15.21]) {
-        const x = f.x0 + (f.x1 - f.x0) * i / 12.03, z = f.f(x) + d; if (z > -0.1) continue;
-        const k = kindAt(p, x, z), n = p.cells.filter(c => ![AIR, OPEN].includes(c.kind) && x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1).length + p.pieces.filter(q => q.kind === k && inPoly(q.poly, x, z)).length;
-        if (n !== ([AIR, OPEN].includes(k) ? 0 : 1)) bad.push([x, z, k, n]);
+        const X = f.x0 + (f.x1 - f.x0) * i / 12.03, z = f.f(X) + d; if (z > -0.1) continue;
+        const once = x => { const k = kindAt(p, x, z), n = p.cells.filter(c => ![AIR, OPEN].includes(c.kind) && x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1).length + p.pieces.filter(q => q.kind === k && inPoly(q.poly, x, z)).length; return n === ([AIR, OPEN].includes(k) ? 0 : 1); };
+        if (!once(X) && !once(X + 0.01)) bad.push([X, z]); // (a sample may fall on the seam between two cells)
       }
     }
     expect(bad).toEqual([]);
@@ -93,4 +94,13 @@ it('a platform is a slab over a hollow', () => {
   const [, spec] = complexes.find(([, s]) => s.shells.some(x => x.roof?.kind === 'jack')), s = normalizeSpec(structuredClone(spec)), r = s.rooms.find(x => x.kind === 'platform');
   const p = profile(s, buildNav(s), 'v', (r.rect[1] + r.rect[3]) / 2, [-FAR, FAR], BOTTOM), x = r.rect[0] + (r.rect[2] - r.rect[0]) * 0.3;
   expect(kindAt(p, x, r.z - 0.2)).toBe(SOLID); expect([SOLID, OPEN, EARTH]).not.toContain(kindAt(p, x, r.z - 1.5));
+});
+
+it('the shaft over a stair is level where its landings are', () => {
+  const src = { class: 'estimated', refs: [] }, base = structuredClone(complexes.find(([, c]) => !c.frame?.bend)[1]), s = normalizeSpec(base);
+  Object.assign(s, { shells: [], tracks: [], equipment: [], rooms: [{ id: 'street', kind: 'street', rect: [-99, -99, 99, 99], z: 0, src }, { id: 'st', kind: 'stair', rect: [0, 0, 6, 60], ramp: { axis: 'v', z0: -26, z1: 0 }, src }] });
+  const p = profile(s, buildNav(s), 'u', 3, [-FAR, FAR], BOTTOM), plan = stairPlan(26, 60), low = v => { let z = -30; while (p.kindAt(v, z) !== OPEN && z < 5) z += 0.05; return z; };
+  const x = p.kindAt(5, -20) === OPEN ? v => v : v => -v; // the cut may run against v
+  expect(plan.steps.filter(t => t.landing).length).toBe(3);
+  for (const t of plan.steps.filter(t => t.landing)) for (const k of [0.1, 0.5, 0.9]) expect(Math.abs(low(x(t.a + (t.b - t.a) * k)) - (-26 + t.k * 26 / plan.risers))).toBeLessThan(0.1);
 });
