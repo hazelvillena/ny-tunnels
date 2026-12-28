@@ -270,7 +270,7 @@ function go(m, route, at = null) {
   $('hud').hidden = m === 'ride'; $('where').hidden = m !== 'station'; $('where-city').hidden = m !== 'map'; $('hub').hidden = m !== 'station' || mates(here).length < 2; $('cut').hidden = m !== 'station'; syncNav(); $('emotes').hidden = m !== 'station' || fx.view !== 'walk'; $('ridebox').hidden = m !== 'ride';
   if (m !== 'ride') ride.stop();
   cards.hide(); place.close(); chrome.closeMenu();
-  if (m !== 'station') { fx?.clearClip(); ui.close(); delete document.body.dataset.view; }
+  if (m !== 'station') { ui.close(); delete document.body.dataset.view; }
   if (m === 'map') {
     if (!at) showCity(1800); else if (!at.stay) flyTo(at.target, rig.dir(), at.span, 1800);
     $('hint').textContent = document.body.classList.contains('touch') ? 'Pinch to zoom · tap a station' : 'Drag to move · scroll to zoom · press a station to look inside'; chrome.hint('map');
@@ -312,7 +312,7 @@ function anchorOf(h, spot) {
   };
 }
 function pick(r) {
-  const kept = h => [...renderer.clippingPlanes, ...([].concat(h.object.material)[0].clippingPlanes || [])].every(p => p.distanceToPoint(h.point) >= -0.5);
+  const kept = h => ([].concat(h.object.material)[0].clippingPlanes || []).every(p => p.distanceToPoint(h.point) >= -0.5);
   return r.intersectObjects(fx.pickables(), false).find(kept);
 }
 const ndcOf = e => { const b = renderer.domElement.getBoundingClientRect(); return new THREE.Vector2(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); };

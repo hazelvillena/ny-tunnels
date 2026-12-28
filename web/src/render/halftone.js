@@ -1,27 +1,46 @@
 // The sheet: the scene renders to a buffer, then a screen pass lays it on opaque textured paper, so stacked
-// translucent layers can't let the page show through. Earth (layer 3) is drawn as earth: stones in soil, bedding in
-// rock, pinned to the drawing; modelled surfaces stay flat.
+// translucent layers can't let the page show through. Earth (layer 3) is hatched as an engraver would:
+// diagonals that hug the work in soil, facets in rock, pinned to the drawing; modelled surfaces stay flat.
 import * as THREE from 'three';
 import { NOISE, handOf } from './noise.js';
 
 const FRAG = `uniform sampler2D tScene, tMask; uniform float useMask; uniform float unit, strength, dpr, H, grain; uniform vec2 pin; uniform vec3 paper, ink; varying vec2 vUv;
   ${NOISE}
   float tooth(vec2 p){ return 0.5 * vnoise(p / 2.2) + 0.3 * vnoise(p / 1.1 + 7.0) + 0.2 * vnoise(p / 9.0 + 3.0); }
-  // soil: stones of a few sizes scattered in fine grit
-  float soil(vec2 p){
-    float l = 0.0;
-    for (int k = 0; k < 2; k++) { vec2 q = p * (k == 0 ? 1.1 : 2.7) + float(k) * 31.0, i = floor(q), f = fract(q) - 0.5; float h = hash21(i); if (h > 0.45) { vec2 e = f - 0.28 * (vec2(hash21(i + 3.0), hash21(i + 8.0)) - 0.5); float t = h * 40.0; e = mat2(cos(t), sin(t), -sin(t), cos(t)) * e * vec2(1.0, 1.5); float r = 0.13 + 0.16 * hash21(i + 5.0) + 0.03 * vnoise(q * 6.0); l = max(l, smoothstep(0.035, 0.0, abs(length(e) - r)) * smoothstep(-0.5, 0.4, e.x + e.y + vnoise(q * 3.0))); } }
-    vec2 g = floor(p * 9.0); return max(l, step(0.93, hash21(g)) * smoothstep(0.3, 0.12, length(fract(p * 9.0) - 0.5)));
+  // earth is drawn as an engraver would, in line work alone: no dots, no stones. w is one css px in the pattern
+  // a ruled stroke, broken along its length, that swells and tapers: y in lines, x along them
+  float stroke(vec2 q, float len, float thick, float w){
+    float row = floor(q.y), x = q.x / len + 13.7 * hash21(vec2(row, 1.0)), f = fract(x), gap = 0.05 + 0.3 * hash21(vec2(floor(x), row)); // where it lifts
+    float t = thick * smoothstep(0.0, 0.3, f) * smoothstep(1.0 - gap + 0.02, 0.7 - gap, f);
+    return t < 0.02 * thick ? 0.0 : 1.0 - smoothstep(t * 0.5 - 0.35 * w, t * 0.5 + 0.35 * w, abs(fract(q.y) - 0.5));
   }
-  // rock: broken bedding lines, a few cracks across them
-  float rock(vec2 p){
-    float y = p.y * 1.3 + 1.6 * vnoise(p * vec2(0.18, 0.4)) + 0.25 * vnoise(p * 1.7), l = smoothstep(0.07, 0.02, abs(fract(y) - 0.5)) * smoothstep(0.42, 0.55, vnoise(vec2(p.x * 0.7, floor(y) * 7.3)));
-    float x = p.x * 0.45 + 0.8 * vnoise(p * vec2(0.5, 1.4) + 40.0); return max(l, smoothstep(0.03, 0.008, abs(fract(x) - 0.5)) * smoothstep(0.6, 0.7, vnoise(vec2(floor(x) * 5.1, p.y * 0.8))));
+  // how near the structure or the street is, 0 (a hand away) to 1, ragged from stroke to stroke
+  float near(float rag){
+    float s = 0.0; vec2 t = dpr / vec2(textureSize(tMask, 0));
+    for (int k = 0; k < 8; k++) { float a = 0.785398 * float(k) + 0.39; for (int r = 1; r <= 5; r++) { float d = float(r) / 5.0; if (1.05 - d > s) s = max(s, (1.05 - d) * (1.0 - texture2D(tMask, vUv + vec2(cos(a), sin(a)) * t * 64.0 * d * rag).r)); } }
+    return s;
+  }
+  const vec2 DIAG = vec2(0.70711);
+  // soil: a close diagonal hatch that hugs the work and the street and lifts off raggedly, then only short level strokes
+  float soil(vec2 p, float px){
+    vec2 d = vec2(dot(p, DIAG), dot(p, vec2(-DIAG.x, DIAG.y))) * vec2(1.0, 8.0) + vec2(0.0, 0.25 * vnoise(p * 0.8));
+    float n = near(0.65 + 0.9 * hash21(vec2(floor(d.y), 4.0))), a = stroke(d, 1.7, (0.55 + 0.6 * n) * px * 8.0, px * 8.0) * smoothstep(0.02, 0.2, n);
+    vec2 q = vec2(p.x, (p.y + 0.12 * vnoise(p * vec2(0.4, 0.6))) * 3.6); float row = floor(q.y), k = floor(q.x / 1.1 + 13.7 * hash21(vec2(row, 1.0)));
+    float b = stroke(q, 1.1, 0.7 * px * 3.6, px * 3.6) * step(hash21(vec2(k, row + 17.0)), 0.55 * smoothstep(0.25, 0.7, vnoise(p * vec2(0.22, 0.5) + 5.0)) + 0.08);
+    return max(a, b * (1.0 - smoothstep(0.0, 0.12, n)));
+  }
+  // rock: angular facets, each hatched at its own angle, some left bare; closer hatching near the work
+  float rock(vec2 p, float px){
+    vec2 q = p * vec2(0.5, 0.72) + 0.12 * vnoise(p * 1.3), c = floor(q), id; float d = 9.0;
+    for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) { vec2 n = c + vec2(float(i), float(j)), s = n + 0.1 + 0.8 * vec2(hash21(n + 3.0), hash21(n + 11.0)), v = abs(q - s); float l = max(v.x + 0.35 * v.y, v.y + 0.25 * v.x); if (l < d) { d = l; id = n; } }
+    float t = (hash21(id + 5.0) > 0.5 ? 0.95 : -0.6) + 0.5 * (hash21(id) - 0.5), n = near(1.0), k = 5.5 + 1.5 * step(0.5, hash21(id + 9.0));
+    float h = stroke(mat2(cos(t), -sin(t), sin(t), cos(t)) * p * vec2(1.0, k), 2.0, (0.65 + 0.6 * n) * px * k, px * k);
+    return h * max(step(0.4, hash21(id + 21.0)), smoothstep(0.1, 0.3, n));
   }
   void main(){
     vec4 c = texture2D(tScene, vUv);
     float earth = texture2D(tMask, vUv).r * useMask;
-    if (earth > 0.0) { vec2 p = (gl_FragCoord.xy - pin) / unit; c.rgb = mix(c.rgb, ink, strength * earth * (c.r > c.b ? soil(p) : rock(p * 1.8))); }
+    if (earth > 0.0) { vec2 p = (gl_FragCoord.xy - pin) / unit; float px = dpr / unit; c.rgb = mix(c.rgb, ink, strength * earth * (c.r > c.b ? soil(p, px) : rock(p, px))); }
     vec2 css = vec2(gl_FragCoord.x, H - gl_FragCoord.y) / dpr;
     // composite in display space, the way the browser did when the canvas was transparent
     gl_FragColor = vec4(sRGBTransferOETF(vec4(c.rgb, 1.0)).rgb + paper * (1.0 - c.a), 1.0);
@@ -29,7 +48,7 @@ const FRAG = `uniform sampler2D tScene, tMask; uniform float useMask; uniform fl
     if (grain > 0.0) gl_FragColor.rgb *= 1.0 + 0.06 * (tooth(css) - tooth(css + 1.2));
   }`;
 
-export function createHalftone(renderer, { samples = 4, strength = 0.4, paper = '#ededeb', ink = '#1f2550' } = {}) {
+export function createHalftone(renderer, { samples = 4, strength = 0.6, paper = '#ededeb', ink = '#1f2550' } = {}) {
   const rt = new THREE.WebGLRenderTarget(2, 2, { samples, colorSpace: THREE.SRGBColorSpace });
   // mask: only objects on layer 3 (earth) take the pattern when `masked` is on
   const maskRT = new THREE.WebGLRenderTarget(2, 2, { samples }), white = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });

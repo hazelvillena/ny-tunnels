@@ -34,11 +34,21 @@ Colour says what a thing is, strongest first. Each level is quieter than the one
 
 Every cut is white poché edged in ink: the level cut and the section alike fill whatever they slice with one even white, because each solid draws its own inside faces (complex.js). A person is never cut: feet above the cut and they are gone, below it and they show whole.
 
+### Sections
+
+What the knife meets is worked out once (`station/profile.js`), so a line falls only where one thing meets another.
+
+- Weights, in css px (`WEIGHT`, `station/section.js`): 2.5 where structure meets the ground, 1.9 where it meets open space, the pen (1.1) for what is seen beyond, 0.5 for the finest. Change them together.
+- Earth is line work, no dots (`render/halftone.js`): in soil a diagonal hatch hugs the structure and the street, then short level strokes; in rock, facets hatched each at its own angle. Strokes swell and taper, and keep their size on screen at any zoom.
+- A roof is drawn as it was built (`library/tunnel.json` `roof.*`): jack arches between steel beams every 5 ft, one vault, or flat. Along the tracks you see the row of arches; across them, the next beam. The rise is an estimate.
+- A platform is a slab on piers over a hollow.
+- A train is never sliced: the car the cut runs through shows whole. The cut steps up to 4 ft aside to pass between columns, bins and benches.
+
 Type runs 11.5–15 px on desktop. Controls are 36 px high, 44 px on touch screens (`--hit`).
 
 ## Halftone
 
-A soft 45° dot screen darkens mid-tones only (`render/halftone.js`). Paper and ink stay clean. The same pass lays the drawing on opaque paper with the page's dot grid, so stacked translucent layers never show the page through.
+`render/halftone.js` draws the earth of a section (above) and lays the drawing on opaque paper with a faint tooth, so stacked translucent layers never show the page through.
 
 The water on the map is a halftone too, its dots thickest at the shore (`render/sea.js`).
 

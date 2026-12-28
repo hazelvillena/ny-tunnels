@@ -189,6 +189,16 @@ def platform_length(consist_ft, osm_ft=None, margin=10):
     return math.ceil(consist_ft + margin), "estimated", f"Longest train in service ({consist_ft:.0f} ft) plus {margin} ft"
 
 
+def roof(line, tunnel):
+    """What the roof of a line's box is made of (library/tunnel.json `roof.*`): its stop's own entry, else the steel
+    beams and jack arches of the cut-and-cover lines. None for a line in the open."""
+    if line.get("structure", "subway") != "subway":
+        return None
+    e = next((e for e in tunnel["entries"] if e["id"].startswith("roof.") and line.get("stop") in e.get("stops", [])), tunnel["by_id"]["roof.jack_arch"])
+    note = " ".join(x for x in (e["applies"][0].upper() + e["applies"][1:] + ".", e.get("note")) if x)
+    return {**e["v"], "note": note, "refs": e.get("src", [])}
+
+
 def track_src(track, shape_uv, near=20.0):
     """A track's provenance from the GTFS shapes of its routes (already in the complex frame, [[(u, v)...]...]):
     derived when its centreline typically (median of 11 samples along its range) lies within `near` ft of a shape,

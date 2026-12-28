@@ -159,7 +159,10 @@ def build(cid, system_path, out_path):
         got = rules.track_src(t, [ln for rt in lay["lines"][t["line"]].get("routes", []) for ln in shapes.get(rt, [])])
         t["src"] = {"class": got["class"], "refs": [{**table["gtfs"], "note": got["note"]}]}
     for sh in lay["shells"]:
-        spec["shells"].append({**sh, "src": resolve_src(sh["src"], table, lib)})
+        roof = rules.roof(lay["lines"][sh["line"]], lib["tunnel"])
+        if roof:
+            roof["refs"] = [{"id": k, "class": "derived", "url": lib["sources"][k]["url"], "title": lib["sources"][k]["title"]} for k in roof["refs"]]
+        spec["shells"].append({**sh, **({"roof": roof} if roof else {}), "src": resolve_src(sh["src"], table, lib)})
     eq_path = os.path.join(HERE, "complexes", f"{cid}.equipment.csv")
     rows = {r["code"]: r for r in csv.DictReader(open(eq_path))} if os.path.exists(eq_path) else {}
     rise = {r["code"]: r for r in csv.DictReader(open(os.path.join(library.ROOT, "data", f"equipment-rise.{cid}-wtc.csv")))} \

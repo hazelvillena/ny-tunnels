@@ -1,5 +1,6 @@
 """python3 -m unittest discover -s pipeline"""
 import unittest
+import library
 import rules
 
 
@@ -9,6 +10,11 @@ def cx(structure, equipment):
 
 
 class Rules(unittest.TestCase):
+    def test_a_roof_is_what_its_line_was_built_with(self):
+        lib = library.load()["tunnel"]
+        kind = lambda **line: (rules.roof(line, lib) or {}).get("kind")
+        self.assertEqual([kind(stop="R42"), kind(stop="112"), kind(stop="110"), kind(stop="R42", structure="elevated")], ["jack", "vault", "flat", None])
+
     def test_named_routes(self):
         self.assertEqual(rules.named_routes("Park Pl & Church St (SE corner to E Line access to downtown R/W"), ["E", "R", "W"])
         self.assertEqual(rules.named_routes("Street (SE corner of Jerome Av) to Transfer Mezzanine"), [])
