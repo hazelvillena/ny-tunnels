@@ -18,7 +18,7 @@ function station(raw, rnd = seeded()) {
 const only = globalThis.process?.env.ONLY;
 describe.each(complexes.filter(([id]) => !only || only.split(',').includes(id)))('%s: riders', (id, raw) => {
   it('get on and off at every platform with a train, through its doors, and walk on its floor', () => {
-    const { nav, trains, riders, folk, call } = station(raw), used = new Set(), bad = [], n = folk().length;
+    const { nav, cx, trains, riders, folk, call } = station(raw), used = new Set(), bad = [], n = folk().length;
     for (let k = 0; k < 12 && (!k || riders.plats.size > used.size); k++) for (const tr of trains.filter(t => t.berths.length)) call(tr, 12, () => {
       for (const w of folk()) if (w.state === 'walk' && w.g.visible && !w.wait) {
         if (w.train === tr) used.add(w.P.r.id);
@@ -29,6 +29,8 @@ describe.each(complexes.filter(([id]) => !only || only.split(',').includes(id)))
     expect(bad.slice(0, 3)).toEqual([]);
     expect(folk().length).toBe(n); // nobody is made or lost
     for (const [room, P] of riders.plats) if (P.spots.length > 6 && trains.some(t => t.berths.some(b => b.room === room))) expect(used.has(room), `${room}: nobody got on`).toBe(true);
+    const lost = cx.rats.flatMap(g => g.userData.run.filter(p => !nav.contains(nav.byId.get(g.userData.spot.room), p.u, p.v)).map(p => [g.userData.spot.room, p.u, p.v].join()));
+    expect(lost, 'a rat runs off its platform').toEqual([]);
   });
 });
 it('no two trains are alike: some take a crowd, some nobody', () => {

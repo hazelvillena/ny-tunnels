@@ -34,6 +34,8 @@ class Built(unittest.TestCase):
     def test_every_line_keeps_to_its_ways(self):
         with open(DATA) as f:
             data = json.load(f)
+        if "ways" not in data["routes"][0]:
+            self.skipTest("built without the mapped tracks (osm_tracks.json)")
         for r in data["routes"]:
             self.assertEqual(len(r["ways"]), len(r["lines"]), r["id"])
             for line, ways in zip(r["lines"], r["ways"]):

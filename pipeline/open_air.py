@@ -1,6 +1,6 @@
 """Where every line runs in a tunnel, in the open or on a viaduct, and its height to match: web/public/data/system.json.
 
-    python3 pipeline/open_air.py <osm_tracks.json> [system.json]     (after pipeline/build_system.py; the file is fetch.py's)
+    python3 pipeline/open_air.py <osm_tracks.json> [system.json]     (build_system.py ends with it; the file is fetch.py's)
 
 build_system.py knows heights at stations and draws a straight line between them, which puts portals in the wrong place:
 a train would climb into the air while it is still in its tunnel. OpenStreetMap maps every track with what carries it, so:
@@ -24,7 +24,7 @@ NEAR = 120.0           # ft: how near a line a mapped track must lie to speak fo
 STOP = 100.0           # ft: a station the line passes this close holds its height
 COVER, DECK = 14.0, 14.0  # ft: a tunnel's rail under the street, a viaduct's over it, at least: a train (12 ft) and its roof, or a lorry's headroom
 SHORT = 400.0          # ft: a shorter bridge only crosses a street, a shorter gap in a tunnel is a vent: neither sets the height
-GRADE = 0.045         # the steepest a line climbs between two known heights: steeper than build_system.py's river crossings, for portals
+GRADE = 0.045          # the steepest a line climbs between two known heights: steeper than build_system.py's river crossings, for portals
 
 ALIAS = {"GS": "S", "FS": "S", "H": "S", "SI": "SIR"}  # as in web/src/data/routes.js
 
@@ -162,8 +162,10 @@ def carrier(ways):
 
 
 def main(osm, path=os.path.join(HERE, "..", "web", "public", "data", "system.json")):
+    with open(osm) as f:
+        found = json.load(f)["elements"]
     ways = [([((p["lon"] - LON0) * KX, (p["lat"] - LAT0) * KY) for p in w["geometry"]], carried(w["tags"]))
-            for w in json.load(open(osm))["elements"] if w.get("geometry") and not w["tags"].get("service")]
+            for w in found if w.get("geometry") and not w["tags"].get("service")]
     data, at = json.load(open(path)), carrier(ways)
     for r in data["routes"]:
         done = [settle(line, data["stations"], at, ALIAS.get(r["id"], r["id"])) for line in r["lines"]]

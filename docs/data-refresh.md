@@ -9,7 +9,8 @@ Every dataset the app is built from is free, public and needs no key. A GitHub A
   1. pipeline/fetch/fetch.py          download due sources into data_raw/, record them in data/manifest.json
   2. pipeline/fetch/normalize.py      one record per MTA complex    -> web/public/data/open/
   3. pipeline/build_system.py         tracks, stations, coast       -> web/public/data/system.json
-                                      (pipeline/rules.py sums rises from open/ into platform depths)
+                                      (pipeline/rules.py sums rises from open/ into platform depths;
+                                      pipeline/open_air.py puts each line in its mapped tunnels, viaducts and cuts)
   4. pipeline/build_complex.py <id>   every complex with a layout   -> web/public/data/complexes/<id>.json
                                       (street_plan from open/streets/, platform lengths linted against OSM)
   5. pipeline + web tests             a broken download never reaches the site
@@ -80,14 +81,14 @@ Add an entry to `pipeline/fetch/sources.json`. `kind` is one of:
 | mta-station-envelopes | Subway and Rail Station Envelopes (vkng-7ivg) | 90 d | open/ station outline |
 | mta-rolling-stock | Subway Rolling Stock (kir5-i9xt) | 90 d | open/rolling-stock.json |
 | osm-subway-platforms | OpenStreetMap subway platforms in NYC | 30 d | open/ platform outlines and lengths |
-| osm-subway-tracks | OpenStreetMap subway tracks in NYC (`railway=subway`, one way per track) | 30 d | open/ tracks near each complex; `track-coverage.json` |
+| osm-subway-tracks | OpenStreetMap subway tracks in NYC (`railway=subway`, one way per track) | 30 d | open/ tracks near each complex; `track-coverage.json`; where each line runs in a tunnel, on a viaduct or in the open (system.json `ways`) |
 | osm-subway-interiors | OpenStreetMap stairs, escalators and corridors in stations | 30 d | open/interiors.json: each flight, its levels and the platforms it lands on |
 | nyc-boroughs | Borough boundaries, shoreline clipped | 180 d | system.json coast and land test |
 | nyc-planimetric-curbs | NYC Planimetric Curbs (5xvt-8cbk) | 180 d | open/streets/ for drawn complexes |
 | nyc-planimetric-sidewalks | NYC Planimetric Sidewalk (52n9-sdep) | 180 d | open/streets/ for drawn complexes |
 | usgs-dr1176 | USGS bedrock surface | once | Rock line (published 2021, not refreshed) |
 
-**Live, not stored.** Train positions (GTFS-realtime) and elevator outages (`nyct_ene.json`, `nyct_ene_upcoming.json`) are free, keyless and CORS-open, so the browser reads them directly. Storing them would only make them stale.
+**Live, not stored.** Trains (GTFS-realtime) and elevator outages (`nyct_ene.json`, `nyct_ene_upcoming.json`) are free, keyless and CORS-open, so the browser reads them directly. Storing them would only make them stale.
 
 **Found but not fetched.** These are free too, and can be added as registry entries when a feature needs them: Subway Hourly Ridership (5wq4-mkjj, large), Origin-Destination Ridership (28vm-gjqr), Subway Service Lines geometry (s692-irgq), Subway Paths (tdmq-asac), Accessible Platform Availability (thh2-syn7), LIRR and Metro-North GTFS (`rrgtfsfeeds.s3.amazonaws.com/gtfslirr.zip`, `gtfsmnr.zip`), NYC Building Footprints (5zhs-2jue), Planimetric Elevation Points (9uxf-ng6q) and the NYC 1 ft DEM (dpc8-z3jc).
 
