@@ -5,7 +5,7 @@
 // Usage: npm run build && npx vite preview --port 4173 &
 //   node tools/golden.mjs            capture to golden-out/ and compare; exits 1 if a view moved
 //   node tools/golden.mjs --approve  capture straight into docs/golden/ (commit it with the change that moved it)
-//   --only overview,section          limit to these views;  --complex fulton,77-st-r  limit to these complexes
+//   --only overview,section          limit to these views;  --complex fulton,77-st-r  these complexes (default: those approved before)
 import { createRequire } from 'module';
 import fs from 'fs';
 const { chromium } = createRequire(import.meta.url)('playwright'); // the preinstalled one; not a project dependency
@@ -59,7 +59,7 @@ const views = [
   { file: 'network', name: 'network', hash: '#network' },
   { file: 'phone-network', name: 'phone-network', hash: '#network', vp: PHONE },
 ];
-for (const cx of reg.complexes.filter(c => !CX || CX.includes(c.id))) views.push(...stationViews(cx, await (await fetch(new URL(`data/complexes/${cx.file}`, BASE))).json()));
+for (const cx of reg.complexes.filter(c => CX ? CX.includes(c.id) : fs.existsSync(GOLD + c.id))) views.push(...stationViews(cx, await (await fetch(new URL(`data/complexes/${cx.file}`, BASE))).json()));
 
 // fraction of pixels whose colour moved visibly between two images (lossy webp noise stays under the threshold)
 async function moved(page, a, b) {
