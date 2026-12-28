@@ -18,11 +18,13 @@ A place to wander: the page opens on the city map. Only a drawn station's own li
 
 The map (`#map`) shows borough names, full-colour lines and every station: a white dot is drawn inside, a grey one is not yet. Zoom in and stations get their names, the biggest interchanges first. Round lenses open over the busiest drawn stations on screen, each a look inside (`tools/peek.mjs`); press one to go in. More open as you zoom, pointing at a drawn station opens its own, and zooming right in on a drawn station takes you inside. A press on a dot opens its card. The flat 2D network stays at `#network`.
 
+**The whole network** (`#network`) is a survey sheet of what is on record. Three layers (layout, colors, depth) switch on and off; a stop's mark grows with how many of them it has, from an open dot to red crosshairs. The counts come from `data/record.json` (`pipeline/build_record.py`).
+
 ## Getting around
 
 - **Find a station** (`/`): type a name, a street or a line ("42 st", "union sq", "fulton 4"). `data/find.js`.
 - **Next stop**: signs at the ends of the tracks name the station they run to. Press one and the camera travels there over the city's tracks while the next drawing is made; the page never reloads, and Back works. Neighbours and headings come from the routes' own tracks (`data/lines.js`).
-- **The levels** (left): depth and plan in one panel. The station as a stack of small plans at the drawing's own angle, each level with its platforms in their lines' colours, its bullets and its depth. Press a level, or Page Up and Page Down, to open the ground there; press a spot on a plan to go to it. A yellow dot is where you look, or where you stand. In Section a red line crosses every plan: drag it, hold ◂ ▸ or press `[` `]`, and the cut slides through the station. On a phone it folds to three buttons at the thumb: up, the level (press for the stack), down.
+- **The levels** (left): depth, plan and cut in one column. Each level is a small plan at the drawing's own angle, with its lines and its depth. Slide the red knife down it, with a mouse or a finger, and the station opens at that depth; it settles on a level when you let go, and its tab reads the feet below the street. Or press a level, or Page Up and Page Down. Press a spot on a plan to go to it. A yellow dot is where you look; while you walk, a yellow tab rides at your own depth. In Section a red line crosses every plan: drag it, hold ◂ ▸ or press `[` `]`, and the cut slides through the station. On a phone, Section has the same knife lying down (`ui/slice.js`).
 - **The station panel**: press the station's name for its next trains (live), next stops and exits, each one press away. An exit flies you to it and flags it. Exits come from the MTA's entrance records, named by street where the layout has streets (`data/exits.js`). On the map it says what the city drawing holds.
 - **Near me**: asks for your position only when pressed. It shows you on the map, the drawing and the levels with a ring for how sure the phone is, and opens the station you are at. The position never leaves the page and is not stored.
 
@@ -41,7 +43,7 @@ Picking a level clips the model just above it. Depths read as plain feet and hei
 
 Zoom into the paper between stations and a button offers the way back to the station.
 
-Click anything (a person too) to outline it in red and open its card: what it is, where, the next trains and a fact or two, then the actions (walk here, section, plan). Everything else, and how it is known, is under Details and sources. The card is a callout beside what you clicked, its pointer on it, and follows it as the view or the person moves; on a phone it is a sheet at the bottom that moves to the top when it would cover it. The quick tour, in More, has four steps; each step sits beside the control it explains.
+Click anything (a person too) to outline it in red and open its card: a small cube of the station cut out round it (`render/item.js`), what it is, where, the next trains and a fact or two, then the actions (walk here, section, plan). Everything else, and how it is known, is under Details and sources. The card is a callout beside what you clicked, its pointer on it, and follows it as the view or the person moves; on a phone it is a sheet at the bottom that moves to the top when it would cover it. The quick tour, in More, has four steps; each step sits beside the control it explains.
 
 Section offers the streets that cross the station; a station with none (most drafts) gets a cut along its longest platform and one across the line.
 
@@ -78,7 +80,7 @@ Rooms you visit are known. Rooms next to them are glimpsed. The rest stay faint.
 
 ## Reading
 
-Hover shows a tooltip and re-inks the part under the pointer in red, so you know what a click will pick. Click for the source card. **How we know** (T) is a layer over the model: every part takes a colour wash by its truth class (sourced, derived, estimated, artistic), estimates also dash and atmosphere steps back. Its legend works both ways: pick a class to find every part known that way while the rest mutes, and pick or hover a part to see its class lit in the legend.
+Hover shows a tooltip and re-inks the part under the pointer in red, so you know what a click will pick. Click for the source card. **How we know** (T) is a layer over the model: every part takes a colour wash by its truth class (sourced, derived, estimated, artistic), estimates also dash and atmosphere steps back. It works both ways: point at or press a class, or a part, and everything known that way is ringed while the rest fades.
 
 ## Screen layout: the rulebook
 

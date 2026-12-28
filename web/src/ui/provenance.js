@@ -28,7 +28,7 @@ export function createProvenance({ kinds, onChange }) {
   });
   return {
     get key() { return key(); },
-    count,
+    count, again: () => onChange(key()),
     point, // the kind of what the pointer is on in the drawing; null: none
     // the kind of what you pressed in the drawing; null: its card closed
     pick(kind) { if (!on || (!kind && held)) return; clearTimeout(wait); over = null; only = rows.has(kind) ? kind : null; held = false; sync(); },
