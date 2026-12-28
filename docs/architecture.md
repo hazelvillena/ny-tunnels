@@ -24,7 +24,7 @@ the station's sourced facts in `library/stations/<id>.json` where there are any;
 
 ## Tunnels between stations
 
-`tracks.json` holds the MTA's surveyed centrelines. `web/src/station/approach.js` joins them to a drawing: each drawn track
+`tracks.json` holds the MTA's surveyed centrelines. Their depth is estimated from the route running the same way, and where two lines cross below ground they are moved a tunnel's height apart (`apart()`). `web/src/station/approach.js` joins them to a drawing: each drawn track
 takes the surveyed track it lies on, follows it out of the station, and the station's own stub ends where the real tunnel
 starts. Trains run down the same path. Close up a tunnel is bed, walls and rails; from afar it is its line's colour. The plan
 is sourced; the depth between stations is estimated from the stations on either side.

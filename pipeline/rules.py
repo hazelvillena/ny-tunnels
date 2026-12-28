@@ -343,6 +343,25 @@ def settle(stations, complexes, share):
                     move(by[b], by[a]["z"] - gap, f"passes under {by[a]['line']}")
                 elif a in soft:
                     move(by[a], min(-15.0, by[b]["z"] + gap), f"passes over {by[b]['line']}")
+    # and two lines whose tracks cross just off their platforms: the one already deeper goes under
+    groups = {}
+    for s in stations:
+        if s["z"] < 0 and "bearing" in s:
+            groups.setdefault(s["complex"], []).append(s)
+    for s, o in ((s, o) for g in groups.values() for i, s in enumerate(g) for o in g[:i]):
+        hi, lo = sorted((s, o), key=lambda x: -x["z"])
+        if hi["z"] - lo["z"] < UNDER and lines_cross(hi, lo):
+            if lo["id"] in soft:
+                move(lo, hi["z"] - UNDER, f"passes under {hi['line']}")
+            elif hi["id"] in soft:
+                move(hi, min(-15.0, lo["z"] + UNDER), f"passes over {lo['line']}")
+
+
+def lines_cross(a, b, reach=400.0):
+    """Whether two stops' tracks cross within reach (ft, half a platform and its approach) of both stops."""
+    (ax, ay), (bx, by) = ((math.sin(math.radians(s["bearing"])), math.cos(math.radians(s["bearing"]))) for s in (a, b))
+    x, dx, dy = ax * by - ay * bx, b["x"] - a["x"], b["y"] - a["y"]
+    return abs(x) > 0.42 and max(abs(dx * by - dy * bx), abs(dx * ay - dy * ax)) <= reach * abs(x)  # 0.42: 25 degrees
 
 
 def station_rows(raw):

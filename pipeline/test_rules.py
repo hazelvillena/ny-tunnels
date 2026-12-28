@@ -15,6 +15,13 @@ class Rules(unittest.TestCase):
         kind = lambda **line: (rules.roof(line, lib) or {}).get("kind")
         self.assertEqual([kind(stop="R42"), kind(stop="112"), kind(stop="110"), kind(stop="R42", structure="elevated")], ["jack", "vault", "flat", None])
 
+    def test_lines_that_cross_off_their_platforms_lie_a_box_apart(self):
+        stop = lambda id_, z, src, x, y, way: {"id": id_, "name": id_, "line": id_, "complex": "1", "z": z, "depth_src": src, "depth_note": "", "x": x, "y": y, "bearing": way}
+        z = lambda *stops: (rules.settle(list(stops), [], None), [s["z"] for s in stops])[1]
+        self.assertEqual(z(stop("L", -30, "default", 0, 0, 119), stop("F", -40, "default", 160, 325, 29)), [-30, -50])
+        self.assertEqual(z(stop("L", -30, "documented", 0, 0, 119), stop("F", -40, "documented", 160, 325, 29)), [-30, -40])  # a known depth stays
+        self.assertEqual(z(stop("L", -30, "default", 0, 0, 29), stop("F", -40, "default", 160, 325, 29)), [-30, -40])  # side by side
+
     def test_named_routes(self):
         self.assertEqual(rules.named_routes("Park Pl & Church St (SE corner to E Line access to downtown R/W"), ["E", "R", "W"])
         self.assertEqual(rules.named_routes("Street (SE corner of Jerome Av) to Transfer Mezzanine"), [])
