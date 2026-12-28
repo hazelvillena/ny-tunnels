@@ -5,6 +5,11 @@ import * as THREE from 'three';
 
 const R = new THREE.Vector3(), U = new THREE.Vector3(), B = new THREE.Vector3(), F = new THREE.Vector3(), P = new THREE.Vector3();
 
+// How far behind the lit surface a point must lie to be in shadow. Both depths are off by about their own grain: the
+// light's by a texel, the drawing's by a pixel (surfaces are set back by their slope across one, polygonOffset, so ink
+// wins over fill). Leave either out and floors shade themselves in stripes, the drawing's worst at a low sharpness.
+export const biasFt = (texelFt, pixelFt) => 0.12 + 1.5 * (texelFt + pixelFt);
+
 export function createLight(size) {
   const rt = new THREE.WebGLRenderTarget(size, size, { depthTexture: new THREE.DepthTexture(size, size, THREE.FloatType), minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 2);

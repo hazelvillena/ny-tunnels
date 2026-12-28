@@ -5,7 +5,7 @@
 // drift a little along it, on a pattern pinned to the drawing so it holds still when you pan.
 // Method: O. Shehata, "Better outline rendering using surface IDs with WebGL"; Red Blob Games, isometric outlines.
 import * as THREE from 'three';
-import { createLight } from './light.js';
+import { createLight, biasFt } from './light.js';
 import { NOISE, handOf } from './noise.js';
 
 const ID_VERT = `#include <common>
@@ -254,7 +254,7 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
       yield;
       u.toSun.value.multiplyMatrices(light.cam.projectionMatrix, light.cam.matrixWorldInverse).multiply(inv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).invert());
       u.sun.value.copy(light.dir).transformDirection(camera.matrixWorldInverse);
-      u.sunBias.value = (0.12 + 1.5 * light.texelFt) / (light.cam.far - light.cam.near);
+      u.sunBias.value = biasFt(light.texelFt, u.ftPx.value) / (light.cam.far - light.cam.near);
       const hand = handOf(camera, origin, { x: W, y: H }, dpr, pxPerFt); u.pin.value.copy(hand.pin); u.handScale.value = hand.unit;
       u.hand.value = 0.9 * dpr * THREE.MathUtils.smoothstep(pxPerFt, 0.7, 3); // no wobble where parts are a few pixels wide
       quad.material = edgeMat; renderer.setRenderTarget(inkRT); renderer.clear(); renderer.render(quad, cam);
