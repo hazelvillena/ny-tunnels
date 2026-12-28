@@ -540,9 +540,9 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     for (const t of twins) t.layers[on || planes.length ? 'enable' : 'disable'](0);
   }
   // everything is sliced at the section, a train of this station at the near end of the car the cut runs through (another
-  // station's runs in ground this section does not open)
+  // station's runs in ground this section does not open, so one the cut meets is left out)
   function sectionPlanes(at, trainsOnly = false) {
-    if (at) for (const { train, plane } of cuts.values()) if (train || !trainsOnly) { plane.copy(at); if (train && cx.parts.trains.includes(train)) plane.constant += carReach(train, at); }
+    if (at) for (const { train, plane } of cuts.values()) if (train || !trainsOnly) { plane.copy(at); const reach = train && carReach(train, at); if (reach) plane.constant = cx.parts.trains.includes(train) ? plane.constant + reach : -1e6; }
   }
   const carBox = new THREE.Box3(), corner = new THREE.Vector3();
   function carReach(part, at) {
