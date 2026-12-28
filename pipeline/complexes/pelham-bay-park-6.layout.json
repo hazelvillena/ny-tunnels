@@ -50,6 +50,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -71,9 +76,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -154,12 +156,12 @@
   },
   {
    "id": "6-mz-st0",
-   "name": "Stair up to 6 platform",
+   "name": "Escalator up to 6 platform",
    "line": "6",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
     -4.0,
-    246.0,
+    244.0,
     2.0,
     277.0
    ],
@@ -170,7 +172,8 @@
    },
    "src": [
     "est"
-   ]
+   ],
+   "code": "ES121"
   },
   {
    "id": "e0",
@@ -215,6 +218,29 @@
     "est"
    ],
    "entrance": 1
+  },
+  {
+   "line": "6",
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0,
+   "id": "e0-es120",
+   "kind": "escalator",
+   "code": "ES120",
+   "name": "Street escalator 1",
+   "rect": [
+    18.5,
+    300.0,
+    49.5,
+    306.0
+   ]
   }
  ],
  "tracks": [
@@ -243,7 +269,32 @@
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL121",
+   "at": [
+    -14.0,
+    309.2
+   ],
+   "z": [
+    0,
+    14.0
+   ],
+   "why": "moved 21 ft onto the floors it joins"
+  },
+  {
+   "code": "EL122",
+   "at": [
+    0.5,
+    282.0
+   ],
+   "z": [
+    14.0,
+    29.5
+   ],
+   "why": "moved 76 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",

@@ -51,6 +51,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -72,9 +77,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -129,11 +131,29 @@
    "shell": true,
    "src": [
     "est"
+   ]
+  },
+  {
+   "id": "bq-lows",
+   "name": "South lower mezzanine",
+   "line": "bq",
+   "kind": "mezzanine",
+   "rect": [
+    -29.5,
+    -333.0,
+    15.0,
+    -199.0
+   ],
+   "z": -47.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
    ],
    "fare": [
     {
      "axis": "u",
-     "at": -315.0,
+     "at": -217.0,
      "from": -28.5,
      "cls": "derived",
      "src": [
@@ -154,19 +174,39 @@
    ]
   },
   {
-   "id": "bq-mzs-st0",
-   "name": "Escalators down to B Q platform",
+   "id": "bq-mzs-low",
+   "name": "Stair down to the lower mezzanine",
    "line": "bq",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     -10.0,
     -297.0,
     -4.0,
-    -218.0
+    -235.0
    ],
    "ramp": {
     "axis": "v",
     "z0": -18.0,
+    "z1": -47.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "bq-mzs-st0",
+   "name": "Stair down to B Q platform",
+   "line": "bq",
+   "kind": "stair",
+   "rect": [
+    -10.0,
+    -199.0,
+    -4.0,
+    -173.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -47.0,
     "z1": -60.0
    },
    "src": [
@@ -174,8 +214,8 @@
    ]
   },
   {
-   "id": "e0",
-   "name": "Street stair 1",
+   "id": "e1",
+   "name": "Street stair 2",
    "line": "bq",
    "kind": "stair",
    "rect": [
@@ -193,7 +233,7 @@
     "ent",
     "est"
    ],
-   "entrance": 0
+   "entrance": 1
   },
   {
    "id": "bq-mzn",
@@ -211,11 +251,29 @@
    "shell": true,
    "src": [
     "est"
+   ]
+  },
+  {
+   "id": "bq-lown",
+   "name": "North lower mezzanine",
+   "line": "bq",
+   "kind": "mezzanine",
+   "rect": [
+    -29.5,
+    144.0,
+    15.0,
+    278.0
+   ],
+   "z": -47.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
    ],
    "fare": [
     {
      "axis": "u",
-     "at": 260.0,
+     "at": 162.0,
      "from": -28.5,
      "cls": "derived",
      "src": [
@@ -236,19 +294,19 @@
    ]
   },
   {
-   "id": "bq-mzn-st0",
-   "name": "Escalators down to B Q platform",
+   "id": "bq-mzn-low",
+   "name": "Stair down to the lower mezzanine",
    "line": "bq",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     -10.0,
-    163.0,
+    180.0,
     -4.0,
     242.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -60.0,
+    "z0": -47.0,
     "z1": -18.0
    },
    "src": [
@@ -256,8 +314,50 @@
    ]
   },
   {
-   "id": "e1",
-   "name": "Street stair 2",
+   "id": "bq-mzn-st0",
+   "name": "Stair down to B Q platform",
+   "line": "bq",
+   "kind": "stair",
+   "rect": [
+    -10.0,
+    118.0,
+    -4.0,
+    144.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -60.0,
+    "z1": -47.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "bq",
+   "kind": "stair",
+   "rect": [
+    -68.5,
+    260.0,
+    -29.5,
+    266.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
    "line": "bq",
    "kind": "stair",
    "rect": [
@@ -275,7 +375,28 @@
     "ent",
     "est"
    ],
-   "entrance": 1
+   "entrance": 2
+  },
+  {
+   "line": "bq",
+   "ramp": {
+    "axis": "v",
+    "z0": -47.0,
+    "z1": -18.0
+   },
+   "src": [
+    "est"
+   ],
+   "id": "bq-mzn-low-es310",
+   "kind": "escalator",
+   "code": "ES310",
+   "name": "Escalator down to the lower mezzanine",
+   "rect": [
+    -3.0,
+    185.0,
+    3.0,
+    242.0
+   ]
   },
   {
    "id": "bq-to-2345",
@@ -323,11 +444,29 @@
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL307",
+   "at": [
+    -10.5,
+    149.0
+   ],
+   "z": [
+    -60.0,
+    -47.0
+   ],
+   "why": "moved 165 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
   "rows": [
+   [
+    "Easement - Passage",
+    40.6849953,
+    -73.9773457
+   ],
    [
     "Easement - Street",
     40.6834124,
@@ -342,5 +481,8 @@
  },
  "view": {
   "short": "Atlantic Av-Barclays Ctr B Q"
- }
+ },
+ "lint": [
+  "escalator ES359X (B/Q mezzanine to Barclays Center plaza (SE corner of Atlantic Ave & Flatbush Ave)): no flight between those floors is drawn; not drawn"
+ ]
 }

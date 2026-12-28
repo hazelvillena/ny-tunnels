@@ -47,6 +47,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -68,9 +73,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -173,14 +175,14 @@
   },
   {
    "id": "45-houses-st0",
-   "name": "Escalators down to 4 5 platform 1",
+   "name": "Stair down to 4 5 platform 1",
    "line": "45",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    13.5,
+    10.0,
     -237.5,
-    19.5,
-    -182.5
+    16.0,
+    -177.5
    ],
    "ramp": {
     "axis": "v",
@@ -193,14 +195,14 @@
   },
   {
    "id": "45-houses-st1",
-   "name": "Escalators down to 4 5 platform 2",
+   "name": "Stair down to 4 5 platform 2",
    "line": "45",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     53.0,
     -237.5,
     59.0,
-    -182.5
+    -177.5
    ],
    "ramp": {
     "axis": "v",
@@ -218,9 +220,9 @@
    "kind": "mezzanine",
    "rect": [
     -10.5,
-    -74.5,
+    -49.5,
     69.5,
-    -38.5
+    -13.5
    ],
    "z": -15.0,
    "ceil": 9,
@@ -231,7 +233,7 @@
    "fare": [
     {
      "axis": "u",
-     "at": -56.5,
+     "at": -31.5,
      "from": -9.5,
      "cls": "derived",
      "src": [
@@ -253,14 +255,35 @@
   },
   {
    "id": "45-mzn-st0",
-   "name": "Stair down to 4 5 platform 1",
+   "name": "Escalator down to 4 5 platform 1",
+   "line": "45",
+   "kind": "escalator",
+   "rect": [
+    10.0,
+    -13.5,
+    16.0,
+    15.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -15.0,
+    "z1": -28.0
+   },
+   "src": [
+    "est"
+   ],
+   "code": "ES343"
+  },
+  {
+   "id": "45-mzn-st1",
+   "name": "Stair down to 4 5 platform 2",
    "line": "45",
    "kind": "stair",
    "rect": [
-    13.5,
-    -38.5,
-    19.5,
-    -12.5
+    50.0,
+    -13.5,
+    56.0,
+    12.5
    ],
    "ramp": {
     "axis": "v",
@@ -272,24 +295,26 @@
    ]
   },
   {
-   "id": "45-mzn-st1",
-   "name": "Stair down to 4 5 platform 2",
+   "id": "e4",
+   "name": "Street stair 5",
    "line": "45",
    "kind": "stair",
    "rect": [
-    53.0,
-    -38.5,
-    59.0,
-    -12.5
+    -40.5,
+    -49.5,
+    -10.5,
+    -43.5
    ],
    "ramp": {
-    "axis": "v",
-    "z0": -15.0,
-    "z1": -28.0
+    "axis": "u",
+    "z0": 0,
+    "z1": -15.0
    },
    "src": [
+    "ent",
     "est"
-   ]
+   ],
+   "entrance": 4
   },
   {
    "id": "e3",
@@ -298,9 +323,9 @@
    "kind": "stair",
    "rect": [
     -40.5,
-    -64.5,
+    -42.5,
     -10.5,
-    -58.5
+    -36.5
    ],
    "ramp": {
     "axis": "u",
@@ -320,9 +345,9 @@
    "kind": "stair",
    "rect": [
     69.5,
-    -62.5,
+    -37.5,
     99.5,
-    -56.5
+    -31.5
    ],
    "ramp": {
     "axis": "u",
@@ -334,6 +359,92 @@
     "est"
    ],
    "entrance": 2
+  },
+  {
+   "line": "45",
+   "ramp": {
+    "axis": "v",
+    "z0": 0,
+    "z1": -28.0
+   },
+   "src": [
+    "est"
+   ],
+   "id": "45-houses-st0-es340",
+   "kind": "escalator",
+   "code": "ES340",
+   "name": "Escalator down to 4 5 platform 1",
+   "rect": [
+    17.0,
+    -237.5,
+    23.0,
+    -182.5
+   ]
+  },
+  {
+   "line": "45",
+   "ramp": {
+    "axis": "v",
+    "z0": -15.0,
+    "z1": -28.0
+   },
+   "src": [
+    "est"
+   ],
+   "id": "45-mzn-st0-es341",
+   "kind": "escalator",
+   "code": "ES341",
+   "name": "Escalator down to 4 5 platform 1",
+   "rect": [
+    17.0,
+    -13.5,
+    23.0,
+    15.5
+   ]
+  },
+  {
+   "line": "45",
+   "ramp": {
+    "axis": "v",
+    "z0": -15.0,
+    "z1": -28.0
+   },
+   "src": [
+    "est"
+   ],
+   "id": "45-mzn-st1-es342",
+   "kind": "escalator",
+   "code": "ES342",
+   "name": "Escalator down to 4 5 platform 2",
+   "rect": [
+    57.0,
+    -13.5,
+    63.0,
+    15.5
+   ]
+  },
+  {
+   "line": "45",
+   "ramp": {
+    "axis": "u",
+    "z0": -15.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2,
+   "id": "e2-es345",
+   "kind": "escalator",
+   "code": "ES345",
+   "name": "Street escalator 3",
+   "rect": [
+    69.5,
+    -44.5,
+    101.5,
+    -38.5
+   ]
   }
  ],
  "tracks": [
@@ -362,7 +473,33 @@
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL710",
+   "at": [
+    7.5,
+    -26.2
+   ],
+   "z": [
+    -28.0,
+    -15.0,
+    0
+   ],
+   "why": "moved 17 ft onto the floors it joins"
+  },
+  {
+   "code": "EL711",
+   "at": [
+    49.0,
+    -26.2
+   ],
+   "z": [
+    -28.0,
+    -15.0
+   ],
+   "why": "moved 175 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -378,6 +515,11 @@
     -74.014509
    ],
    [
+    "Stair/Escalator",
+    40.7046471,
+    -74.0135005
+   ],
+   [
     "Stair",
     40.7048029,
     -74.0144281
@@ -391,5 +533,11 @@
  },
  "view": {
   "short": "Bowling Green"
- }
+ },
+ "lint": [
+  "escalator ES336 (lower mezzanine to uptown 4/5 mezzanine for Bowling Green Park exit): no flight between those floors is drawn; not drawn",
+  "escalator ES337 (uptown 4/5 mezzanine to lower mezzanine for downtown 4/5 service): no flight between those floors is drawn; not drawn",
+  "escalator ES338 (upper mezzanine (Battery Pl & Broadway) to lower mezzanine): no flight between those floors is drawn; not drawn",
+  "escalator ES339 (lower mezzanine to upper mezzanine for Battery Pl & Broadway exit): no flight between those floors is drawn; not drawn"
+ ]
 }

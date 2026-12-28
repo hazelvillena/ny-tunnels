@@ -52,6 +52,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -73,9 +78,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -121,9 +123,9 @@
    "kind": "mezzanine",
    "rect": [
     -26.5,
-    -122.0,
+    -121.0,
     20.0,
-    -86.0
+    -85.0
    ],
    "z": -18.0,
    "ceil": 9,
@@ -134,7 +136,7 @@
    "fare": [
     {
      "axis": "u",
-     "at": -104.0,
+     "at": -103.0,
      "from": -25.5,
      "cls": "derived",
      "src": [
@@ -156,14 +158,14 @@
   },
   {
    "id": "nrw-mzs-st0",
-   "name": "Escalators down to N R W platform",
+   "name": "Stair down to N R W platform",
    "line": "nrw",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -6.0,
-    -86.0,
-    0.0,
-    -29.0
+    -10.0,
+    -85.0,
+    -4.0,
+    -23.0
    ],
    "ramp": {
     "axis": "v",
@@ -175,15 +177,15 @@
    ]
   },
   {
-   "id": "e1",
-   "name": "Street stair 2",
+   "id": "e2",
+   "name": "Street stair 3",
    "line": "nrw",
    "kind": "stair",
    "rect": [
     20.0,
-    -122.0,
+    -121.0,
     59.0,
-    -116.0
+    -115.0
    ],
    "ramp": {
     "axis": "u",
@@ -194,18 +196,18 @@
     "ent",
     "est"
    ],
-   "entrance": 1
+   "entrance": 2
   },
   {
-   "id": "e3",
-   "name": "Street stair 4",
+   "id": "e4",
+   "name": "Street stair 5",
    "line": "nrw",
    "kind": "stair",
    "rect": [
     -65.5,
-    -122.0,
+    -121.0,
     -26.5,
-    -116.0
+    -115.0
    ],
    "ramp": {
     "axis": "u",
@@ -216,11 +218,11 @@
     "ent",
     "est"
    ],
-   "entrance": 3
+   "entrance": 4
   },
   {
-   "id": "e2",
-   "name": "Street stair 3",
+   "id": "e3",
+   "name": "Street stair 4",
    "line": "nrw",
    "kind": "stair",
    "rect": [
@@ -238,18 +240,18 @@
     "ent",
     "est"
    ],
-   "entrance": 2
+   "entrance": 3
   },
   {
-   "id": "e0",
-   "name": "Street stair 1",
+   "id": "e1",
+   "name": "Street stair 2",
    "line": "nrw",
    "kind": "stair",
    "rect": [
     20.0,
-    -110.0,
+    -109.0,
     59.0,
-    -104.0
+    -103.0
    ],
    "ramp": {
     "axis": "u",
@@ -260,7 +262,7 @@
     "ent",
     "est"
    ],
-   "entrance": 0
+   "entrance": 1
   },
   {
    "id": "nrw-mzn",
@@ -304,13 +306,13 @@
   },
   {
    "id": "nrw-mzn-st0",
-   "name": "Escalators down to N R W platform",
+   "name": "Stair down to N R W platform",
    "line": "nrw",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -6.0,
-    279.5,
-    0.0,
+    -10.0,
+    274.5,
+    -4.0,
     336.5
    ],
    "ramp": {
@@ -323,8 +325,8 @@
    ]
   },
   {
-   "id": "e5",
-   "name": "Street stair 6",
+   "id": "e6",
+   "name": "Street stair 7",
    "line": "nrw",
    "kind": "stair",
    "rect": [
@@ -342,7 +344,29 @@
     "ent",
     "est"
    ],
-   "entrance": 5
+   "entrance": 6
+  },
+  {
+   "id": "e8",
+   "name": "Street stair 9",
+   "line": "nrw",
+   "kind": "stair",
+   "rect": [
+    -65.5,
+    354.5,
+    -26.5,
+    360.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 8
   },
   {
    "id": "e7",
@@ -351,9 +375,9 @@
    "kind": "stair",
    "rect": [
     -65.5,
-    354.5,
+    366.5,
     -26.5,
-    360.5
+    372.5
    ],
    "ramp": {
     "axis": "u",
@@ -367,30 +391,8 @@
    "entrance": 7
   },
   {
-   "id": "e6",
-   "name": "Street stair 7",
-   "line": "nrw",
-   "kind": "stair",
-   "rect": [
-    -65.5,
-    366.5,
-    -26.5,
-    372.5
-   ],
-   "ramp": {
-    "axis": "u",
-    "z0": 0,
-    "z1": -18.0
-   },
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 6
-  },
-  {
-   "id": "e4",
-   "name": "Street stair 5",
+   "id": "e5",
+   "name": "Street stair 6",
    "line": "nrw",
    "kind": "stair",
    "rect": [
@@ -408,7 +410,49 @@
     "ent",
     "est"
    ],
-   "entrance": 4
+   "entrance": 5
+  },
+  {
+   "line": "nrw",
+   "ramp": {
+    "axis": "v",
+    "z0": -47.0,
+    "z1": -18.0
+   },
+   "src": [
+    "est"
+   ],
+   "id": "nrw-mzn-st0-es248",
+   "kind": "escalator",
+   "code": "ES248",
+   "name": "Escalator down to N R W platform",
+   "rect": [
+    -3.0,
+    279.5,
+    3.0,
+    336.5
+   ]
+  },
+  {
+   "line": "nrw",
+   "ramp": {
+    "axis": "v",
+    "z0": -18.0,
+    "z1": -47.0
+   },
+   "src": [
+    "est"
+   ],
+   "id": "nrw-mzs-st0-es249",
+   "kind": "escalator",
+   "code": "ES249",
+   "name": "Escalator down to N R W platform",
+   "rect": [
+    -3.0,
+    -85.0,
+    3.0,
+    -28.0
+   ]
   },
   {
    "id": "nrw-to-456",
@@ -417,9 +461,9 @@
    "kind": "passage",
    "rect": [
     -34.5,
-    -100.0,
+    -99.0,
     -26.5,
-    -90.0
+    -89.0
    ],
    "z": -18.0,
    "ceil": 9,
@@ -467,6 +511,11 @@
     -73.9673808
    ],
    [
+    "Easement - Passage",
+    40.7626591,
+    -73.9675803
+   ],
+   [
     "Stair",
     40.7628443,
     -73.9679602
@@ -505,5 +554,8 @@
  },
  "view": {
   "short": "Lexington Av/59 St N R W"
- }
+ },
+ "lint": [
+  "entrance 1: no room left for its stair at the south mezzanine; not drawn"
+ ]
 }

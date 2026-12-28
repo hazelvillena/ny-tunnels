@@ -48,6 +48,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -69,9 +74,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -139,9 +141,9 @@
    "kind": "mezzanine",
    "rect": [
     -53.0,
-    -370.0,
+    -337.5,
     43.5,
-    -334.0
+    -301.5
    ],
    "z": -27.0,
    "ceil": 9,
@@ -152,7 +154,7 @@
    "fare": [
     {
      "axis": "u",
-     "at": -352.0,
+     "at": -319.5,
      "from": -52.0,
      "cls": "derived",
      "src": [
@@ -179,9 +181,9 @@
    "kind": "stair",
    "rect": [
     -32.0,
-    -334.0,
+    -301.5,
     -26.0,
-    -308.0
+    -275.5
    ],
    "ramp": {
     "axis": "v",
@@ -199,9 +201,9 @@
    "kind": "stair",
    "rect": [
     16.5,
-    -334.0,
+    -301.5,
     22.5,
-    -308.0
+    -275.5
    ],
    "ramp": {
     "axis": "v",
@@ -216,12 +218,12 @@
    "id": "e0",
    "name": "Street stair 1",
    "line": "ace",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     43.5,
-    -358.0,
-    96.5,
-    -352.0
+    -337.5,
+    101.5,
+    -331.5
    ],
    "ramp": {
     "axis": "u",
@@ -233,6 +235,28 @@
     "est"
    ],
    "entrance": 0
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "ace",
+   "kind": "stair",
+   "rect": [
+    43.5,
+    -325.5,
+    101.5,
+    -319.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -27.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
   },
   {
    "id": "ace-mz2",
@@ -315,14 +339,14 @@
    ]
   },
   {
-   "id": "e1",
-   "name": "Street stair 2",
+   "id": "e2",
+   "name": "Street stair 3",
    "line": "ace",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     43.5,
     -54.5,
-    96.5,
+    101.5,
     -48.5
    ],
    "ramp": {
@@ -334,15 +358,15 @@
     "ent",
     "est"
    ],
-   "entrance": 1
+   "entrance": 2
   },
   {
-   "id": "e2",
-   "name": "Street stair 3",
+   "id": "e3",
+   "name": "Street stair 4",
    "line": "ace",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -106.0,
+    -111.0,
     -43.0,
     -53.0,
     -37.0
@@ -356,7 +380,7 @@
     "ent",
     "est"
    ],
-   "entrance": 2
+   "entrance": 3
   },
   {
    "id": "ace-mz3",
@@ -439,12 +463,12 @@
    ]
   },
   {
-   "id": "e3",
-   "name": "Street stair 4",
+   "id": "e4",
+   "name": "Street stair 5",
    "line": "ace",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -106.0,
+    -111.0,
     354.0,
     -53.0,
     360.0
@@ -458,17 +482,17 @@
     "ent",
     "est"
    ],
-   "entrance": 3
+   "entrance": 4
   },
   {
-   "id": "e4",
-   "name": "Street stair 5",
+   "id": "e5",
+   "name": "Street stair 6",
    "line": "ace",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     43.5,
     366.0,
-    96.5,
+    101.5,
     372.0
    ],
    "ramp": {
@@ -480,7 +504,7 @@
     "ent",
     "est"
    ],
-   "entrance": 4
+   "entrance": 5
   }
  ],
  "tracks": [
@@ -542,6 +566,11 @@
     "Stair",
     40.7198613,
     -74.0050282
+   ],
+   [
+    "Easement - Passage",
+    40.7200419,
+    -74.0049774
    ],
    [
     "Stair",

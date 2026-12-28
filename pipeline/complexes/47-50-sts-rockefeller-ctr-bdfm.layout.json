@@ -49,6 +49,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -70,9 +75,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -134,15 +136,15 @@
    ]
   },
   {
-   "id": "bdfm-mz1",
-   "name": "Entrance 1 mezzanine",
+   "id": "bdfm-mz",
+   "name": "Mezzanine",
    "line": "bdfm",
    "kind": "mezzanine",
    "rect": [
     -42.0,
-    -311.0,
+    15.0,
     39.0,
-    -275.0
+    107.0
    ],
    "z": -27.0,
    "ceil": 9,
@@ -153,17 +155,17 @@
    "fare": [
     {
      "axis": "u",
-     "at": -293.0,
+     "at": 33.0,
      "from": -41.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
      ],
-     "why": "The MTA amenities record counts 26 turnstiles at this station; drawn 9 here (split and position estimated)",
+     "why": "The MTA amenities record counts 26 turnstiles at this station; drawn 25 here (as many as the drawn room holds; split and position estimated)",
      "devices": [
       [
        "turnstile",
-       9
+       25
       ],
       [
        "emergency_gate",
@@ -174,55 +176,77 @@
    ]
   },
   {
-   "id": "bdfm-mz1-st0",
+   "id": "bdfm-mz-st0",
    "name": "Stair down to B D F M platform 1",
    "line": "bdfm",
    "kind": "stair",
    "rect": [
     -25.0,
-    -275.0,
+    -11.0,
     -19.0,
-    -249.0
+    15.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -27.0,
-    "z1": -40.0
+    "z0": -40.0,
+    "z1": -27.0
    },
    "src": [
     "est"
    ]
   },
   {
-   "id": "bdfm-mz1-st1",
+   "id": "bdfm-mz-st1",
    "name": "Stair down to B D F M platform 2",
    "line": "bdfm",
    "kind": "stair",
    "rect": [
     16.0,
-    -275.0,
+    -11.0,
     22.0,
-    -249.0
+    15.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -27.0,
-    "z1": -40.0
+    "z0": -40.0,
+    "z1": -27.0
    },
    "src": [
     "est"
    ]
   },
   {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "bdfm",
+   "kind": "stair",
+   "rect": [
+    -100.0,
+    33.0,
+    -42.0,
+    39.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -27.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
    "id": "e0",
    "name": "Street stair 1",
    "line": "bdfm",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     39.0,
-    -311.0,
-    92.0,
-    -305.0
+    33.0,
+    97.0,
+    39.0
    ],
    "ramp": {
     "axis": "u",
@@ -236,188 +260,20 @@
    "entrance": 0
   },
   {
-   "id": "e3",
-   "name": "Street stair 4",
-   "line": "bdfm",
-   "kind": "escalator",
-   "rect": [
-    -95.0,
-    -310.0,
-    -42.0,
-    -304.0
-   ],
-   "ramp": {
-    "axis": "u",
-    "z0": 0,
-    "z1": -27.0
-   },
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 3
-  },
-  {
-   "id": "e1",
-   "name": "Street stair 2",
-   "line": "bdfm",
-   "kind": "escalator",
-   "rect": [
-    39.0,
-    -299.0,
-    92.0,
-    -293.0
-   ],
-   "ramp": {
-    "axis": "u",
-    "z0": -27.0,
-    "z1": 0
-   },
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 1
-  },
-  {
-   "id": "e2",
-   "name": "Street stair 3",
-   "line": "bdfm",
-   "kind": "escalator",
-   "rect": [
-    -95.0,
-    -299.0,
-    -42.0,
-    -293.0
-   ],
-   "ramp": {
-    "axis": "u",
-    "z0": 0,
-    "z1": -27.0
-   },
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 2
-  },
-  {
-   "id": "bdfm-mz2",
-   "name": "Entrance 2 mezzanine",
-   "line": "bdfm",
-   "kind": "mezzanine",
-   "rect": [
-    -42.0,
-    104.0,
-    39.0,
-    140.0
-   ],
-   "z": -27.0,
-   "ceil": 9,
-   "shell": true,
-   "src": [
-    "est"
-   ],
-   "fare": [
-    {
-     "axis": "u",
-     "at": 122.0,
-     "from": -41.0,
-     "cls": "derived",
-     "src": [
-      "mta-amenities"
-     ],
-     "why": "The MTA amenities record counts 26 turnstiles at this station; drawn 9 here (split and position estimated)",
-     "devices": [
-      [
-       "turnstile",
-       9
-      ],
-      [
-       "emergency_gate",
-       1
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "bdfm-mz2-st0",
-   "name": "Stair down to B D F M platform 1",
-   "line": "bdfm",
-   "kind": "stair",
-   "rect": [
-    -25.0,
-    78.0,
-    -19.0,
-    104.0
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": -40.0,
-    "z1": -27.0
-   },
-   "src": [
-    "est"
-   ]
-  },
-  {
-   "id": "bdfm-mz2-st1",
-   "name": "Stair down to B D F M platform 2",
-   "line": "bdfm",
-   "kind": "stair",
-   "rect": [
-    16.0,
-    78.0,
-    22.0,
-    104.0
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": -40.0,
-    "z1": -27.0
-   },
-   "src": [
-    "est"
-   ]
-  },
-  {
-   "id": "e6",
-   "name": "Street stair 7",
-   "line": "bdfm",
-   "kind": "escalator",
-   "rect": [
-    -95.0,
-    122.0,
-    -42.0,
-    128.0
-   ],
-   "ramp": {
-    "axis": "u",
-    "z0": 0,
-    "z1": -27.0
-   },
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 6
-  },
-  {
    "id": "e4",
    "name": "Street stair 5",
    "line": "bdfm",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    39.0,
-    122.0,
-    92.0,
-    128.0
+    -100.0,
+    40.0,
+    -42.0,
+    46.0
    ],
    "ramp": {
     "axis": "u",
-    "z0": -27.0,
-    "z1": 0
+    "z0": 0,
+    "z1": -27.0
    },
    "src": [
     "ent",
@@ -426,20 +282,64 @@
    "entrance": 4
   },
   {
-   "id": "e5",
-   "name": "Street stair 6",
+   "id": "e2",
+   "name": "Street stair 3",
    "line": "bdfm",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     39.0,
-    129.0,
-    92.0,
-    135.0
+    40.0,
+    97.0,
+    46.0
    ],
    "ramp": {
     "axis": "u",
     "z0": -27.0,
     "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "bdfm",
+   "kind": "stair",
+   "rect": [
+    39.0,
+    47.0,
+    97.0,
+    53.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -27.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "e5",
+   "name": "Street stair 6",
+   "line": "bdfm",
+   "kind": "stair",
+   "rect": [
+    -100.0,
+    47.0,
+    -42.0,
+    53.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -27.0
    },
    "src": [
     "ent",
@@ -448,42 +348,20 @@
    "entrance": 5
   },
   {
-   "id": "e8",
-   "name": "Street stair 9",
+   "id": "e7",
+   "name": "Street stair 8",
    "line": "bdfm",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -95.0,
-    129.0,
+    -100.0,
+    54.0,
     -42.0,
-    135.0
+    60.0
    ],
    "ramp": {
     "axis": "u",
     "z0": 0,
     "z1": -27.0
-   },
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 8
-  },
-  {
-   "id": "e7",
-   "name": "Street stair 8",
-   "line": "bdfm",
-   "kind": "escalator",
-   "rect": [
-    39.0,
-    113.0,
-    92.0,
-    119.0
-   ],
-   "ramp": {
-    "axis": "u",
-    "z0": -27.0,
-    "z1": 0
    },
    "src": [
     "ent",
@@ -492,15 +370,15 @@
    "entrance": 7
   },
   {
-   "id": "e10",
-   "name": "Street stair 11",
+   "id": "e9",
+   "name": "Street stair 10",
    "line": "bdfm",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -95.0,
-    113.0,
+    -100.0,
+    61.0,
     -42.0,
-    119.0
+    67.0
    ],
    "ramp": {
     "axis": "u",
@@ -511,18 +389,18 @@
     "ent",
     "est"
    ],
-   "entrance": 10
+   "entrance": 9
   },
   {
-   "id": "e9",
-   "name": "Street stair 10",
+   "id": "e6",
+   "name": "Street stair 7",
    "line": "bdfm",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     39.0,
-    106.0,
-    92.0,
-    112.0
+    54.0,
+    97.0,
+    60.0
    ],
    "ramp": {
     "axis": "u",
@@ -533,98 +411,40 @@
     "ent",
     "est"
    ],
-   "entrance": 9
+   "entrance": 6
   },
   {
-   "id": "bdfm-mz3",
-   "name": "Entrance 3 mezzanine",
+   "id": "e8",
+   "name": "Street stair 9",
    "line": "bdfm",
-   "kind": "mezzanine",
+   "kind": "stair",
    "rect": [
-    -42.0,
-    255.0,
     39.0,
-    291.0
+    61.0,
+    97.0,
+    67.0
    ],
-   "z": -27.0,
-   "ceil": 9,
-   "shell": true,
+   "ramp": {
+    "axis": "u",
+    "z0": -27.0,
+    "z1": 0
+   },
    "src": [
+    "ent",
     "est"
    ],
-   "fare": [
-    {
-     "axis": "u",
-     "at": 273.0,
-     "from": -41.0,
-     "cls": "derived",
-     "src": [
-      "mta-amenities"
-     ],
-     "why": "The MTA amenities record counts 26 turnstiles at this station; drawn 8 here (split and position estimated)",
-     "devices": [
-      [
-       "turnstile",
-       8
-      ],
-      [
-       "emergency_gate",
-       1
-      ]
-     ]
-    }
-   ]
+   "entrance": 8
   },
   {
-   "id": "bdfm-mz3-st0",
-   "name": "Stair down to B D F M platform 1",
+   "id": "e12",
+   "name": "Street stair 13",
    "line": "bdfm",
    "kind": "stair",
    "rect": [
-    -25.0,
-    229.0,
-    -19.0,
-    255.0
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": -40.0,
-    "z1": -27.0
-   },
-   "src": [
-    "est"
-   ]
-  },
-  {
-   "id": "bdfm-mz3-st1",
-   "name": "Stair down to B D F M platform 2",
-   "line": "bdfm",
-   "kind": "stair",
-   "rect": [
-    16.0,
-    229.0,
-    22.0,
-    255.0
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": -40.0,
-    "z1": -27.0
-   },
-   "src": [
-    "est"
-   ]
-  },
-  {
-   "id": "e11",
-   "name": "Street stair 12",
-   "line": "bdfm",
-   "kind": "escalator",
-   "rect": [
-    -95.0,
-    285.0,
+    -100.0,
+    101.0,
     -42.0,
-    291.0
+    107.0
    ],
    "ramp": {
     "axis": "u",
@@ -635,7 +455,183 @@
     "ent",
     "est"
    ],
+   "entrance": 12
+  },
+  {
+   "id": "e10",
+   "name": "Street stair 11",
+   "line": "bdfm",
+   "kind": "stair",
+   "rect": [
+    39.0,
+    101.0,
+    97.0,
+    107.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -27.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 10
+  },
+  {
+   "id": "e11",
+   "name": "Street stair 12",
+   "line": "bdfm",
+   "kind": "stair",
+   "rect": [
+    39.0,
+    94.0,
+    97.0,
+    100.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -27.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
    "entrance": 11
+  },
+  {
+   "id": "e13",
+   "name": "Street stair 14",
+   "line": "bdfm",
+   "kind": "stair",
+   "rect": [
+    -100.0,
+    94.0,
+    -42.0,
+    100.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -27.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 13
+  },
+  {
+   "id": "e16",
+   "name": "Street stair 17",
+   "line": "bdfm",
+   "kind": "stair",
+   "rect": [
+    -100.0,
+    87.0,
+    -42.0,
+    93.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -27.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 16
+  },
+  {
+   "id": "e14",
+   "name": "Street stair 15",
+   "line": "bdfm",
+   "kind": "stair",
+   "rect": [
+    39.0,
+    87.0,
+    97.0,
+    93.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -27.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 14
+  },
+  {
+   "id": "e15",
+   "name": "Street stair 16",
+   "line": "bdfm",
+   "kind": "stair",
+   "rect": [
+    39.0,
+    80.0,
+    97.0,
+    86.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -27.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 15
+  },
+  {
+   "id": "e17",
+   "name": "Street stair 18",
+   "line": "bdfm",
+   "kind": "stair",
+   "rect": [
+    -100.0,
+    80.0,
+    -42.0,
+    86.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -27.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 17
+  },
+  {
+   "id": "e18",
+   "name": "Street stair 19",
+   "line": "bdfm",
+   "kind": "stair",
+   "rect": [
+    -100.0,
+    73.0,
+    -42.0,
+    79.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -27.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 18
   }
  ],
  "tracks": [
@@ -688,7 +684,44 @@
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL234",
+   "at": [
+    33.5,
+    103.2
+   ],
+   "z": [
+    -27.0,
+    0
+   ],
+   "why": "moved 3094 ft onto the floors it joins"
+  },
+  {
+   "code": "EL235",
+   "at": [
+    19.5,
+    27.5
+   ],
+   "z": [
+    -40.0,
+    -27.0
+   ],
+   "why": "moved 3072 ft onto the floors it joins"
+  },
+  {
+   "code": "EL236",
+   "at": [
+    -21.0,
+    27.5
+   ],
+   "z": [
+    -40.0,
+    -27.0
+   ],
+   "why": "moved 3196 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -697,6 +730,11 @@
     "Stair",
     40.7578149,
     -73.9817936
+   ],
+   [
+    "Easement - Passage",
+    40.7578742,
+    -73.9820852
    ],
    [
     "Stair",
@@ -714,9 +752,19 @@
     -73.9821103
    ],
    [
+    "Easement - Passage",
+    40.7583667,
+    -73.9818694
+   ],
+   [
     "Stair",
     40.75848,
     -73.98114
+   ],
+   [
+    "Easement - Passage",
+    40.7585566,
+    -73.9817222
    ],
    [
     "Stair",
@@ -729,6 +777,11 @@
     -73.9816419
    ],
    [
+    "Easement - Passage",
+    40.7588352,
+    -73.9807921
+   ],
+   [
     "Easement - Street",
     40.7590201,
     -73.9808688
@@ -739,14 +792,29 @@
     -73.98132
    ],
    [
+    "Easement - Passage",
+    40.7592389,
+    -73.981182
+   ],
+   [
     "Easement - Street",
     40.7593732,
     -73.980623
    ],
    [
+    "Easement - Passage",
+    40.7593998,
+    -73.9803382
+   ],
+   [
     "Easement - Street",
     40.7594551,
     -73.9810633
+   ],
+   [
+    "Easement - Passage",
+    40.7596484,
+    -73.9809099
    ],
    [
     "Easement - Street",
@@ -759,6 +827,11 @@
     -73.9801239
    ],
    [
+    "Easement - Passage",
+    40.760109,
+    -73.980582
+   ],
+   [
     "Easement - Street",
     40.7601466,
     -73.9804899
@@ -769,7 +842,8 @@
   "short": "47-50 Sts-Rockefeller Ctr"
  },
  "lint": [
-  "entrance 13: the MTA point lies 308 ft from the platforms (a passage, or a misfiled record); not drawn",
-  "entrance 14: the MTA point lies 294 ft from the platforms (a passage, or a misfiled record); not drawn"
+  "entrance 20: the MTA point lies 308 ft from the platforms (a passage, or a misfiled record); not drawn",
+  "entrance 21: the MTA point lies 272 ft from the platforms (a passage, or a misfiled record); not drawn",
+  "entrance 22: the MTA point lies 294 ft from the platforms (a passage, or a misfiled record); not drawn"
  ]
 }

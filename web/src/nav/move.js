@@ -7,7 +7,7 @@ export function createMover(nav, start) {
 
   function tryMove(u, v) {
     const r = nav.locate(u, v, s.z);
-    if (!r) return false;
+    if (!r || nav.barred(nav.byId.get(s.room), [s.u, s.v], [u, v])) return false;
     s.u = u; s.v = v; s.room = r.id; s.z = nav.z(r, u, v);
     return true;
   }

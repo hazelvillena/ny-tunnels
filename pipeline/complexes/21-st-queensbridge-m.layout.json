@@ -46,6 +46,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -67,9 +72,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -170,7 +172,7 @@
   },
   {
    "id": "m-mz-st0",
-   "name": "Escalators down to M platform 1",
+   "name": "Escalator down to M platform 1",
    "line": "m",
    "kind": "escalator",
    "rect": [
@@ -186,11 +188,12 @@
    },
    "src": [
     "est"
-   ]
+   ],
+   "code": "ES423"
   },
   {
    "id": "m-mz-st1",
-   "name": "Escalators down to M platform 2",
+   "name": "Escalator down to M platform 2",
    "line": "m",
    "kind": "escalator",
    "rect": [
@@ -206,15 +209,16 @@
    },
    "src": [
     "est"
-   ]
+   ],
+   "code": "ES424"
   },
   {
    "id": "e0",
-   "name": "Street stair 1",
+   "name": "Street escalator 1",
    "line": "m",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
-    -64.0,
+    -63.0,
     179.5,
     -25.0,
     185.5
@@ -228,15 +232,16 @@
     "ent",
     "est"
    ],
-   "entrance": 0
+   "entrance": 0,
+   "code": "ES421"
   },
   {
    "id": "e1",
-   "name": "Street stair 2",
+   "name": "Street escalator 2",
    "line": "m",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
-    -64.0,
+    -63.0,
     186.5,
     -25.0,
     192.5
@@ -250,7 +255,8 @@
     "ent",
     "est"
    ],
-   "entrance": 1
+   "entrance": 1,
+   "code": "ES422"
   }
  ],
  "tracks": [
@@ -279,7 +285,44 @@
    "dir": -1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL405",
+   "at": [
+    -19.5,
+    184.8
+   ],
+   "z": [
+    -18.0,
+    0
+   ],
+   "why": "moved 137 ft onto the floors it joins"
+  },
+  {
+   "code": "EL406",
+   "at": [
+    -21.5,
+    167.0
+   ],
+   "z": [
+    -60.0,
+    -18.0
+   ],
+   "why": "moved 37 ft onto the floors it joins"
+  },
+  {
+   "code": "EL407",
+   "at": [
+    19.0,
+    167.0
+   ],
+   "z": [
+    -60.0,
+    -18.0
+   ],
+   "why": "moved 78 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -298,5 +341,9 @@
  },
  "view": {
   "short": "21 St-Queensbridge"
- }
+ },
+ "lint": [
+  "escalator ES425 (mezzanine to Jamaica 179 St-bound platform): no room for it between its floors; not drawn",
+  "escalator ES426 (Jamaica 179 St-bound platform to mezzanine): no room for it between its floors; not drawn"
+ ]
 }

@@ -50,6 +50,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -71,9 +76,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -302,7 +304,44 @@
    "dir": -1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL445X",
+   "at": [
+    24.0,
+    -225.8
+   ],
+   "z": [
+    14.0,
+    30.0
+   ],
+   "why": "moved 93 ft onto the floors it joins"
+  },
+  {
+   "code": "EL446",
+   "at": [
+    23.0,
+    -245.5
+   ],
+   "z": [
+    0,
+    14.0
+   ],
+   "why": "moved 129 ft onto the floors it joins"
+  },
+  {
+   "code": "EL447",
+   "at": [
+    -23.0,
+    -225.8
+   ],
+   "z": [
+    14.0,
+    30.0
+   ],
+   "why": "moved 45 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -321,5 +360,9 @@
  },
  "view": {
   "short": "Court Sq 7"
- }
+ },
+ "lint": [
+  "escalator ES461X (G lower mezzanine to upper mezzanine for 7 service and Jackson Ave & 23rd St exit): no flight between those floors is drawn; not drawn",
+  "escalator ES462X (7 upper mezzanine (Jackson Ave & 23rd St) to lower mezzanine for G service and access to E/F): no flight between those floors is drawn; not drawn"
+ ]
 }

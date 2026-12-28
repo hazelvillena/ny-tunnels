@@ -47,6 +47,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -68,9 +73,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -213,9 +215,9 @@
    "id": "e1",
    "name": "Street stair 2",
    "line": "ce",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -90.5,
+    -95.5,
     -249.5,
     -37.5,
     -243.5
@@ -235,11 +237,11 @@
    "id": "e0",
    "name": "Street stair 1",
    "line": "ce",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     43.5,
     -242.0,
-    96.5,
+    101.5,
     -236.0
    ],
    "ramp": {
@@ -337,9 +339,9 @@
    "id": "e2",
    "name": "Street stair 3",
    "line": "ce",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -90.5,
+    -95.5,
     -31.5,
     -37.5,
     -25.5
@@ -414,7 +416,21 @@
    "dir": -1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL1106",
+   "at": [
+    35.0,
+    -262.5
+   ],
+   "z": [
+    -40.0,
+    -27.0,
+    0
+   ],
+   "why": "moved 18 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",

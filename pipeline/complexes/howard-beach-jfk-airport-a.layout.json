@@ -46,6 +46,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -67,9 +72,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -284,5 +286,17 @@
  },
  "view": {
   "short": "Howard Beach-JFK Airport"
- }
+ },
+ "lint": [
+  "escalator ES496X (Far Rockaway-bound platform to intermediate mezzanine for access to street and AirTrain station): no flight between those floors is drawn; not drawn",
+  "escalator ES497X (Far Rockaway-bound intermediate mezzanine to upper mezzanine for street and AirTrain station): no flight between those floors is drawn; not drawn",
+  "escalator ES498X (intermediate mezzanine to Brooklyn-bound platform): no flight between those floors is drawn; not drawn",
+  "escalator ES499X (upper mezzanine to intermediate mezzanine for Brooklyn-bound service): no flight between those floors is drawn; not drawn",
+  "elevator EL490X (Colman Square to mezzanine for service in both directions): the drawing has no two floors it joins; not drawn",
+  "elevator EL491X (Colman Square to mezzanine for service in both directions): the drawing has no two floors it joins; not drawn",
+  "elevator EL492X (mezzanine to platform for Far Rockaway - Mott Av and Rockaway Park - Beach 116 St-bound service): the drawing has no two floors it joins; not drawn",
+  "elevator EL493X (mezzanine to platform for Far Rockaway - Mott Av and Rockaway Park - Beach 116 St-bound service): the drawing has no two floors it joins; not drawn",
+  "elevator EL494X (mezzanine to Manhattan-bound platform): the drawing has no two floors it joins; not drawn",
+  "elevator EL495X (mezzanine to Manhattan-bound platform): the drawing has no two floors it joins; not drawn"
+ ]
 }

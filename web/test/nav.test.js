@@ -174,3 +174,22 @@ describe('feet', () => {
     expect(new Set(zs.map(z => z.toFixed(3))).size).toBeGreaterThan(30);
   });
 });
+
+describe('a row of turnstiles', () => {
+  const src = { class: 'estimated', refs: [] };
+  const hall = { id: 'hall', kind: 'mezzanine', rect: [0, 0, 40, 40], z: 0, src, fare: [{ axis: 'u', at: 20, from: 1, devices: [['turnstile', 3]], rail: [[0, 1], [10.6, 40]], through: 5.8 }] };
+  const line = buildNav({ rooms: [hall] });
+  it('is walked through at its turnstiles, never through its railing', () => {
+    const pts = [{ u: 35, v: 5 }, ...findPath(line, { u: 35, v: 5, room: 'hall' }, { u: 35, v: 35, room: 'hall' })];
+    expect(pts.length).toBeGreaterThan(2);
+    for (let i = 1; i < pts.length; i++) {
+      const [a, b] = [pts[i - 1], pts[i]]; if ((a.v < 20) === (b.v < 20)) continue;
+      const u = a.u + (b.u - a.u) * (20 - a.v) / (b.v - a.v); expect(u).toBeGreaterThan(1); expect(u).toBeLessThan(10.6);
+    }
+  });
+  it('stops a walker at its railing', () => {
+    const m = createMover(line, { u: 35, v: 5, room: 'hall' }), n = createMover(line, { u: 5, v: 5, room: 'hall' });
+    run(m, { u: 0, v: 1 }, 6); expect(m.state.v).toBeLessThan(20);
+    run(n, { u: 0, v: 1 }, 6); expect(n.state.v).toBeGreaterThan(30);
+  });
+});

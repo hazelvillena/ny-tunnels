@@ -32,7 +32,11 @@ The open id is the MTA complex id (`web/public/data/open/index.json`).
 4. **Lint.** `cd web && npm test` runs every drawing lint on every registered complex: boxes, stair openings, true steps,
    no two stairs in one place, level boarding, closed rooms, reach from the street, no fitting through another, and a
    section along a platform that looks toward its trains.
-5. **Look.** `node web/tools/golden.mjs --complex <id>` and open `web/golden-out/<id>/`. Approve with `--approve` once
+5. **Audit.** `python3 pipeline/audit.py <id>` checks the drawing against its records: fare rows shut from wall to wall and
+   between the street and the trains, every elevator and escalator the MTA lists by its code, every entrance, nothing in
+   the way of a train. Without an id it lists the whole city, what to fix first on top; `data/audit.csv` has a row for each.
+   `--keep` saves the counts in `data/audit.json`, and a test fails when a later change makes one worse.
+6. **Look.** `node web/tools/golden.mjs --complex <id>` and open `web/golden-out/<id>/`. Approve with `--approve` once
    it reads right; commit the images with the change.
 
 ## In batches

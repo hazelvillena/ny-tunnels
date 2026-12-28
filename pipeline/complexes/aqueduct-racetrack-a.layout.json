@@ -46,6 +46,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -67,9 +72,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -265,5 +267,8 @@
  },
  "view": {
   "short": "Aqueduct Racetrack"
- }
+ },
+ "lint": [
+  "elevator EL489X (Sidewalk entrance (east of the pedestrian skybridge) to Manhattan-bound platform): the drawing has no two floors it joins; not drawn"
+ ]
 }

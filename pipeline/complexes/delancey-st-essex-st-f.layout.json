@@ -50,6 +50,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -57,10 +62,10 @@
    "id": "f-box",
    "line": "f",
    "rect": [
-    -20.0,
-    -306.5,
-    30.5,
-    306.5
+    -29.5,
+    -331.0,
+    47.5,
+    310.0
    ],
    "floor": -55.51,
    "ceil": -37.5,
@@ -71,19 +76,16 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
    "name": "Street level",
    "kind": "street",
    "rect": [
-    -220.0,
-    -506.5,
-    230.5,
-    506.5
+    -229.5,
+    -531.0,
+    247.5,
+    510.0
    ],
    "z": 0,
    "src": [
@@ -96,10 +98,10 @@
    "line": "f",
    "kind": "platform",
    "rect": [
-    -20.0,
-    -306.5,
-    -8.0,
-    306.5
+    -29.5,
+    -322.5,
+    -13.0,
+    310.0
    ],
    "z": -50.0,
    "edge": [
@@ -117,10 +119,10 @@
    "line": "f",
    "kind": "platform",
    "rect": [
-    18.5,
-    -306.5,
-    30.5,
-    306.5
+    24.0,
+    -331.0,
+    47.5,
+    309.5
    ],
    "z": -50.0,
    "edge": [
@@ -138,9 +140,9 @@
    "line": "f",
    "kind": "mezzanine",
    "rect": [
-    -20.0,
+    -29.5,
     -67.5,
-    30.5,
+    47.5,
     -31.5
    ],
    "z": -18.0,
@@ -153,7 +155,7 @@
     {
      "axis": "u",
      "at": -49.5,
-     "from": -19.0,
+     "from": -28.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -174,13 +176,13 @@
   },
   {
    "id": "f-mz-st0",
-   "name": "Escalators down to F platform 1",
+   "name": "Stair down to F platform 1",
    "line": "f",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -17.0,
-    -129.5,
-    -11.0,
+    -24.0,
+    -133.5,
+    -18.0,
     -67.5
    ],
    "ramp": {
@@ -194,13 +196,13 @@
   },
   {
    "id": "f-mz-st1",
-   "name": "Escalators down to F platform 2",
+   "name": "Stair down to F platform 2",
    "line": "f",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    21.5,
-    -129.5,
-    27.5,
+    33.0,
+    -133.5,
+    39.0,
     -67.5
    ],
    "ramp": {
@@ -218,9 +220,9 @@
    "line": "f",
    "kind": "stair",
    "rect": [
-    30.5,
+    47.5,
     -49.5,
-    69.5,
+    86.5,
     -43.5
    ],
    "ramp": {
@@ -240,9 +242,9 @@
    "line": "f",
    "kind": "stair",
    "rect": [
-    30.5,
+    47.5,
     -42.5,
-    69.5,
+    86.5,
     -36.5
    ],
    "ramp": {
@@ -262,9 +264,9 @@
    "line": "f",
    "kind": "stair",
    "rect": [
-    -59.0,
+    -68.5,
     -49.5,
-    -20.0,
+    -29.5,
     -43.5
    ],
    "ramp": {
@@ -280,13 +282,13 @@
   },
   {
    "id": "e3",
-   "name": "Street stair 4",
+   "name": "Street escalator 4",
    "line": "f",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
-    -59.0,
+    -67.5,
     -37.5,
-    -20.0,
+    -29.5,
     -31.5
    ],
    "ramp": {
@@ -298,7 +300,8 @@
     "ent",
     "est"
    ],
-   "entrance": 3
+   "entrance": 3,
+   "code": "ES327"
   },
   {
    "id": "f-to-mjz",
@@ -306,9 +309,9 @@
    "line": "f",
    "kind": "passage",
    "rect": [
-    30.5,
+    47.5,
     -63.5,
-    38.5,
+    55.5,
     -53.5
    ],
    "z": -18.0,
@@ -325,10 +328,10 @@
    "id": "f-t0",
    "line": "f",
    "axis": "v",
-   "at": -1.5,
+   "at": -6.5,
    "range": [
-    -306.5,
-    306.5
+    -322.5,
+    310.0
    ],
    "rail": -53.76,
    "dir": 1
@@ -337,10 +340,10 @@
    "id": "f-t1",
    "line": "f",
    "axis": "v",
-   "at": 12.0,
+   "at": 17.5,
    "range": [
-    -306.5,
-    306.5
+    -331.0,
+    309.5
    ],
    "rail": -53.76,
    "dir": -1
@@ -388,6 +391,7 @@
  },
  "lint": [
   "entrance 5: no room left for its stair at the mezzanine; not drawn",
-  "entrance 6: no room left for its stair at the mezzanine; not drawn"
+  "entrance 6: no room left for its stair at the mezzanine; not drawn",
+  "escalator ES328 (uptown F platform to Delancey St & Essex St (SE corner)): no flight between those floors is drawn; not drawn"
  ]
 }

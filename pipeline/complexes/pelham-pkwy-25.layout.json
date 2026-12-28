@@ -47,6 +47,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -68,9 +73,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -171,14 +173,14 @@
   },
   {
    "id": "25-mzs-st0",
-   "name": "Stair up to 2 5 platform 1",
+   "name": "Escalator up to 2 5 platform 1",
    "line": "25",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
     -30.0,
     -204.0,
     -24.0,
-    -173.0
+    -170.0
    ],
    "ramp": {
     "axis": "v",
@@ -187,7 +189,8 @@
    },
    "src": [
     "est"
-   ]
+   ],
+   "code": "ES123"
   },
   {
    "id": "25-mzs-st1",
@@ -215,6 +218,28 @@
    "line": "25",
    "kind": "stair",
    "rect": [
+    31.0,
+    -240.0,
+    59.0,
+    -234.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
     -32.0,
     -268.0,
     -26.0,
@@ -229,7 +254,7 @@
     "ent",
     "est"
    ],
-   "entrance": 0
+   "entrance": 1
   },
   {
    "id": "25-mzn",
@@ -312,8 +337,8 @@
    ]
   },
   {
-   "id": "e1",
-   "name": "Street stair 2",
+   "id": "e2",
+   "name": "Street stair 3",
    "line": "25",
    "kind": "stair",
    "rect": [
@@ -331,11 +356,11 @@
     "ent",
     "est"
    ],
-   "entrance": 1
+   "entrance": 2
   },
   {
-   "id": "e2",
-   "name": "Street stair 3",
+   "id": "e3",
+   "name": "Street stair 4",
    "line": "25",
    "kind": "stair",
    "rect": [
@@ -353,7 +378,30 @@
     "ent",
     "est"
    ],
-   "entrance": 2
+   "entrance": 3
+  },
+  {
+   "line": "25",
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0,
+   "id": "e0-es122",
+   "kind": "escalator",
+   "code": "ES122",
+   "name": "Street escalator 1",
+   "rect": [
+    31.0,
+    -233.0,
+    62.0,
+    -227.0
+   ]
   }
  ],
  "tracks": [
@@ -396,11 +444,53 @@
    "dir": -1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL136",
+   "at": [
+    -31.0,
+    -235.0
+   ],
+   "z": [
+    0,
+    14.0
+   ],
+   "why": "moved 12 ft onto the floors it joins"
+  },
+  {
+   "code": "EL137",
+   "at": [
+    -27.0,
+    -216.8
+   ],
+   "z": [
+    14.0,
+    30.0
+   ],
+   "why": "moved 1 ft onto the floors it joins"
+  },
+  {
+   "code": "EL138",
+   "at": [
+    27.0,
+    -216.8
+   ],
+   "z": [
+    14.0,
+    30.0
+   ],
+   "why": "moved 11 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
   "rows": [
+   [
+    "Stair/Escalator",
+    40.8563411,
+    -73.867529
+   ],
    [
     "Stair",
     40.8564295,

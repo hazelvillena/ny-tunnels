@@ -51,6 +51,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -72,9 +77,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -278,5 +280,8 @@
  },
  "view": {
   "short": "Broadway Junction J Z"
- }
+ },
+ "lint": [
+  "escalator ES331 (J/Z/L upper mezzanine to Van Sinderen Ave mezzanine for access to street and A/C service): no flight between those floors is drawn; not drawn"
+ ]
 }

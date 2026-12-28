@@ -46,6 +46,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -67,9 +72,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -109,8 +111,8 @@
    ]
   },
   {
-   "id": "q-mz",
-   "name": "Mezzanine",
+   "id": "q-mzs",
+   "name": "South mezzanine",
    "line": "q",
    "kind": "mezzanine",
    "rect": [
@@ -134,11 +136,11 @@
      "src": [
       "mta-amenities"
      ],
-     "why": "The MTA amenities record counts 14 turnstiles at this station; drawn 14 here (split and position estimated)",
+     "why": "The MTA amenities record counts 14 turnstiles at this station; drawn 7 here (split and position estimated)",
      "devices": [
       [
        "turnstile",
-       14
+       7
       ],
       [
        "emergency_gate",
@@ -149,14 +151,14 @@
    ]
   },
   {
-   "id": "q-mz-st0",
-   "name": "Escalators down to Q platform",
+   "id": "q-mzs-st0",
+   "name": "Escalator down to Q platform",
    "line": "q",
    "kind": "escalator",
    "rect": [
-    19.0,
+    15.0,
     -617.0,
-    25.0,
+    21.0,
     -546.0
    ],
    "ramp": {
@@ -166,15 +168,16 @@
    },
    "src": [
     "est"
-   ]
+   ],
+   "code": "ES220"
   },
   {
    "id": "e0",
-   "name": "Street stair 1",
+   "name": "Street escalator 1",
    "line": "q",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
-    -43.0,
+    -42.0,
     -650.5,
     -4.0,
     -644.5
@@ -188,7 +191,179 @@
     "ent",
     "est"
    ],
-   "entrance": 0
+   "entrance": 0,
+   "code": "ES270"
+  },
+  {
+   "id": "q-mzn",
+   "name": "North mezzanine",
+   "line": "q",
+   "kind": "mezzanine",
+   "rect": [
+    -4.0,
+    -94.0,
+    47.5,
+    -58.0
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": -76.0,
+     "from": -3.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 14 turnstiles at this station; drawn 7 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       7
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "q-mzn-st0",
+   "name": "Stair down to Q platform",
+   "line": "q",
+   "kind": "stair",
+   "rect": [
+    15.0,
+    -173.0,
+    21.0,
+    -94.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -55.0,
+    "z1": -18.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street escalator 2",
+   "line": "q",
+   "kind": "escalator",
+   "rect": [
+    -42.0,
+    -76.0,
+    -4.0,
+    -70.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1,
+   "code": "ES260"
+  },
+  {
+   "line": "q",
+   "ramp": {
+    "axis": "v",
+    "z0": -18.0,
+    "z1": -55.0
+   },
+   "src": [
+    "est"
+   ],
+   "id": "q-mzs-st0-es200",
+   "kind": "escalator",
+   "code": "ES200",
+   "name": "Escalator down to Q platform",
+   "rect": [
+    22.0,
+    -617.0,
+    28.0,
+    -546.0
+   ]
+  },
+  {
+   "line": "q",
+   "ramp": {
+    "axis": "v",
+    "z0": -55.0,
+    "z1": -18.0
+   },
+   "src": [
+    "est"
+   ],
+   "id": "q-mzn-st0-es202",
+   "kind": "escalator",
+   "code": "ES202",
+   "name": "Escalator down to Q platform",
+   "rect": [
+    22.0,
+    -165.0,
+    28.0,
+    -94.0
+   ]
+  },
+  {
+   "line": "q",
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0,
+   "id": "e0-es247",
+   "kind": "escalator",
+   "code": "ES247",
+   "name": "Street escalator 1",
+   "rect": [
+    -42.0,
+    -643.5,
+    -4.0,
+    -637.5
+   ]
+  },
+  {
+   "line": "q",
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1,
+   "id": "e1-es259",
+   "kind": "escalator",
+   "code": "ES259",
+   "name": "Street escalator 2",
+   "rect": [
+    -42.0,
+    -69.0,
+    -4.0,
+    -63.0
+   ]
   }
  ],
  "tracks": [
@@ -217,7 +392,32 @@
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL247",
+   "at": [
+    15.0,
+    -89.0
+   ],
+   "z": [
+    -55.0,
+    -18.0
+   ],
+   "why": "moved 102 ft onto the floors it joins"
+  },
+  {
+   "code": "EL248",
+   "at": [
+    1.5,
+    -70.8
+   ],
+   "z": [
+    -18.0,
+    0
+   ],
+   "why": "moved 33 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -226,10 +426,19 @@
     "Easement - Street",
     40.7828049,
     -73.9483903
+   ],
+   [
+    "Stair/Escalator",
+    40.7841841,
+    -73.9474
    ]
   ]
  },
  "view": {
   "short": "96 St"
- }
+ },
+ "lint": [
+  "escalator ES271 (94 St & 2nd Ave (NE corner) to mezzanine): no room for it between its floors; not drawn",
+  "escalator ES272 (mezzanine to 94 St & 2nd Ave (NE corner)): no room for it between its floors; not drawn"
+ ]
 }

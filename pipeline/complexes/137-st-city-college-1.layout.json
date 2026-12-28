@@ -46,6 +46,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -67,9 +72,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -337,7 +339,32 @@
    "dir": -1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL519",
+   "at": [
+    25.0,
+    -235.5
+   ],
+   "z": [
+    -16.8,
+    0
+   ],
+   "why": "moved 22 ft onto the floors it joins"
+  },
+  {
+   "code": "EL520",
+   "at": [
+    -51.0,
+    -303.5
+   ],
+   "z": [
+    -16.8,
+    0
+   ],
+   "why": "moved 47 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -366,5 +393,10 @@
  },
  "view": {
   "short": "137 St-City College"
- }
+ },
+ "lint": [
+  "elevator EL166X (3 Landings): the drawing has no two floors it joins; not drawn",
+  "elevator EL167X (3 Landings): the drawing has no two floors it joins; not drawn",
+  "elevator EL169X (3 Landings): the drawing has no two floors it joins; not drawn"
+ ]
 }

@@ -4,7 +4,7 @@ MTA entrance rows and the city system.json. Usage:
 The layout file stores geometry in a local street-aligned frame (u, v in feet); this script anchors it to the
 GTFS stop position, converts entrances into that frame, resolves source tags and validates the result."""
 import csv, functools, datetime, json, math, os, sys, urllib.parse
-import bend, library, rules
+import bend, fare, library, rules
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MISFILED = 2500.0  # ft: an undrawn entrance further off than this belongs to another station (Queensboro Plaza has one 10,000 ft away)
@@ -165,7 +165,7 @@ def build(cid, system_path, out_path):
     rise = {r["code"]: r for r in csv.DictReader(open(os.path.join(library.ROOT, "data", f"equipment-rise.{cid}-wtc.csv")))} \
         if os.path.exists(os.path.join(library.ROOT, "data", f"equipment-rise.{cid}-wtc.csv")) else {}
     # a drafted station's machines are the complex's own records (open data)
-    for e in (e for cx in rules.open_complexes() for e in cx.get("equipment", []) if e["code"] in {q["code"] for q in lay.get("equipment", [])} - set(rows)):
+    for e in (e for cx in rules.open_complexes() for e in cx.get("equipment", []) if e["code"] in {q["code"] for q in [*lay.get("equipment", []), *lay["rooms"]] if "code" in q} - set(rows)):
         rows[e["code"]] = {"code": e["code"], "type": e["kind"], "lat": e["lat"], "lon": e["lon"], "notes": e.get("serving", "")}
         rise.setdefault(e["code"], {"escalator_rise_ft": "", "elevator_rise_ft": e.get("rise_ft", "")})
     def record(code):
@@ -233,6 +233,10 @@ def build(cid, system_path, out_path):
         for fc in r.get("fare", []):
             for tid, _ in fc["devices"]:
                 use(lib, "fare_control", tid)
+            fam = types["fare_control"]  # railing shuts the rest of the line; a walker goes `through` the turnstiles
+            fc["rail"] = fare.gaps(r, lay["rooms"], fc, fam)
+            if fc["devices"]:
+                fc["through"] = round(fare.stand(fc, fam)[0] + fare.aisle(fc["devices"], fam), 2)
         spec["rooms"].append(room)
     spec["types"] = types
     for i, (kind, lat, lon) in enumerate(ent["rows"]):

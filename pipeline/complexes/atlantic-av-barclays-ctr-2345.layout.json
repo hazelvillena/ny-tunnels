@@ -53,6 +53,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -74,9 +79,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -164,9 +166,9 @@
    "kind": "mezzanine",
    "rect": [
     -84.0,
-    154.0,
+    140.5,
     -68.0,
-    190.0
+    176.5
    ],
    "z": -20.0,
    "ceil": 9,
@@ -178,7 +180,7 @@
     {
      "axis": "v",
      "at": -69.0,
-     "from": 155.0,
+     "from": 141.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -204,9 +206,9 @@
    "kind": "stair",
    "rect": [
     -74.0,
-    190.0,
+    176.5,
     -68.0,
-    232.0
+    218.5
    ],
    "ramp": {
     "axis": "v",
@@ -220,15 +222,77 @@
    "entrance": 0
   },
   {
+   "id": "2345-fare1",
+   "name": "Fare control",
+   "line": "2345",
+   "kind": "mezzanine",
+   "rect": [
+    -14.0,
+    294.0,
+    4.5,
+    330.0
+   ],
+   "z": -20.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 312.0,
+     "from": -13.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 35 turnstiles at this station; drawn 4 here (as many as the drawn room holds; split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       4
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "2345",
+   "kind": "stair",
+   "rect": [
+    4.5,
+    312.0,
+    46.5,
+    318.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -20.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
    "id": "2345-fare2",
    "name": "Fare control",
    "line": "2345",
    "kind": "mezzanine",
    "rect": [
     61.5,
-    154.0,
+    140.5,
     77.5,
-    190.0
+    176.5
    ],
    "z": -20.0,
    "ceil": 9,
@@ -240,7 +304,7 @@
     {
      "axis": "v",
      "at": 62.5,
-     "from": 155.0,
+     "from": 141.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -260,15 +324,15 @@
    ]
   },
   {
-   "id": "e1",
-   "name": "Street stair 2",
+   "id": "e2",
+   "name": "Street stair 3",
    "line": "2345",
    "kind": "stair",
    "rect": [
     77.5,
-    184.0,
+    170.5,
     119.5,
-    190.0
+    176.5
    ],
    "ramp": {
     "axis": "u",
@@ -279,7 +343,7 @@
     "ent",
     "est"
    ],
-   "entrance": 1
+   "entrance": 2
   },
   {
    "id": "2345-under",
@@ -357,6 +421,29 @@
    },
    "src": [
     "est"
+   ]
+  },
+  {
+   "line": "2345",
+   "ramp": {
+    "axis": "u",
+    "z0": -20.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2,
+   "id": "e2-es358x",
+   "kind": "escalator",
+   "code": "ES358X",
+   "name": "Street escalator 3",
+   "rect": [
+    77.5,
+    163.5,
+    118.5,
+    169.5
    ]
   },
   {
@@ -448,7 +535,20 @@
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL700X",
+   "at": [
+    74.0,
+    144.0
+   ],
+   "z": [
+    -20.0,
+    0
+   ],
+   "why": "moved 653 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -459,6 +559,11 @@
     -73.9777299
    ],
    [
+    "Easement - Passage",
+    40.6848342,
+    -73.9775164
+   ],
+   [
     "Easement - Street",
     40.6850449,
     -73.9775295
@@ -467,5 +572,10 @@
  },
  "view": {
   "short": "Atlantic Av-Barclays Ctr 2 3 4 5"
- }
+ },
+ "lint": [
+  "elevator EL304 (Brooklyn-bound 2/3 platform to mezzanine for access to rest of complex): the drawing has no two floors it joins; not drawn",
+  "elevator EL305 (mezzanine to 4/5 platform for service in both directions): the drawing has no two floors it joins; not drawn",
+  "elevator EL306 (Manhattan-bound 2/3 platform to mezzanine for access to rest of complex): the drawing has no two floors it joins; not drawn"
+ ]
 }

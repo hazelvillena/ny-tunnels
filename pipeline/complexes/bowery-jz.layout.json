@@ -47,6 +47,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -68,9 +73,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -197,9 +199,9 @@
    "line": "jz",
    "kind": "stair",
    "rect": [
-    14.0,
+    10.5,
     85.5,
-    20.0,
+    16.5,
     111.5
    ],
    "ramp": {
@@ -254,6 +256,27 @@
     "est"
    ],
    "entrance": 0
+  },
+  {
+   "line": "jz",
+   "ramp": {
+    "axis": "v",
+    "z0": -30,
+    "z1": -17.0
+   },
+   "src": [
+    "est"
+   ],
+   "id": "jz-mz-st1-es334",
+   "kind": "escalator",
+   "code": "ES334",
+   "name": "Escalator down to J Z platform 2",
+   "rect": [
+    17.5,
+    82.5,
+    23.5,
+    111.5
+   ]
   }
  ],
  "tracks": [

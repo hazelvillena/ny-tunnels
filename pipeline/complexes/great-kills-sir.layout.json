@@ -50,6 +50,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -71,9 +76,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -133,8 +135,132 @@
    ]
   },
   {
-   "id": "sir-fare0",
-   "name": "Fare control",
+   "id": "sir-fares0",
+   "name": "South fare control",
+   "line": "sir",
+   "kind": "mezzanine",
+   "rect": [
+    -41.0,
+    -27.5,
+    -25.0,
+    8.5
+   ],
+   "z": -20.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": -26.0,
+     "from": -26.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "sir",
+   "kind": "stair",
+   "rect": [
+    -83.0,
+    -2.0,
+    -41.0,
+    4.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -20.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "sir-fares1",
+   "name": "South fare control",
+   "line": "sir",
+   "kind": "mezzanine",
+   "rect": [
+    20.5,
+    -27.5,
+    36.5,
+    8.5
+   ],
+   "z": -20.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": 21.5,
+     "from": -26.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "sir",
+   "kind": "stair",
+   "rect": [
+    36.5,
+    -23.5,
+    78.5,
+    -17.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -20.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "sir-faren0",
+   "name": "North fare control",
    "line": "sir",
    "kind": "mezzanine",
    "rect": [
@@ -173,8 +299,8 @@
    ]
   },
   {
-   "id": "e1",
-   "name": "Street stair 2",
+   "id": "e3",
+   "name": "Street stair 4",
    "line": "sir",
    "kind": "stair",
    "rect": [
@@ -192,11 +318,11 @@
     "ent",
     "est"
    ],
-   "entrance": 1
+   "entrance": 3
   },
   {
-   "id": "sir-fare1",
-   "name": "Fare control",
+   "id": "sir-faren1",
+   "name": "North fare control",
    "line": "sir",
    "kind": "mezzanine",
    "rect": [
@@ -235,8 +361,8 @@
    ]
   },
   {
-   "id": "e0",
-   "name": "Street stair 1",
+   "id": "e2",
+   "name": "Street stair 3",
    "line": "sir",
    "kind": "stair",
    "rect": [
@@ -254,7 +380,7 @@
     "ent",
     "est"
    ],
-   "entrance": 0
+   "entrance": 2
   }
  ],
  "tracks": [
@@ -288,6 +414,16 @@
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
   "rows": [
+   [
+    "Stair/Ramp",
+    40.5511093,
+    -74.1513866
+   ],
+   [
+    "Stair/Ramp",
+    40.5513411,
+    -74.1514872
+   ],
    [
     "Stair",
     40.5515581,

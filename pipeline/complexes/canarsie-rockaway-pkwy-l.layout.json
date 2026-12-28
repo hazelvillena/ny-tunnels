@@ -50,6 +50,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -71,9 +76,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -113,18 +115,18 @@
    ]
   },
   {
-   "id": "l-house",
-   "name": "Station house",
+   "id": "l-fare",
+   "name": "Fare control",
    "line": "l",
    "kind": "mezzanine",
    "rect": [
-    -29.5,
-    -364.5,
-    22.0,
-    -328.5
+    -16.5,
+    -400.5,
+    9.0,
+    -364.5
    ],
-   "z": 0,
-   "ceil": 12.0,
+   "z": 0.0,
+   "ceil": 9,
    "shell": true,
    "src": [
     "est"
@@ -133,17 +135,17 @@
    "fare": [
     {
      "axis": "u",
-     "at": -346.5,
-     "from": -28.5,
+     "at": -382.5,
+     "from": -15.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
      ],
-     "why": "The MTA amenities record counts 10 turnstiles at this station; drawn 10 here (split and position estimated)",
+     "why": "The MTA amenities record counts 10 turnstiles at this station; drawn 6 here (as many as the drawn room holds; split and position estimated)",
      "devices": [
       [
        "turnstile",
-       10
+       6
       ],
       [
        "emergency_gate",

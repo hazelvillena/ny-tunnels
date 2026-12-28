@@ -27,6 +27,11 @@ export function sidesOf(ring) {
   const w = Math.sign(area(ring)) || 1;
   return ring.map((a, i) => { const b = ring[(i + 1) % ring.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1e-9, d = [(b[0] - a[0]) / len, (b[1] - a[1]) / len]; return { a, b, len, d, n: [d[1] * w, -d[0] * w] }; });
 }
+// do two segments cross?
+export function crossed(p, q, a, b) {
+  const side = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+  return side(p, q, a) * side(p, q, b) < 0 && side(a, b, p) * side(a, b, q) <= 0;
+}
 // does a segment pass through a ring's inside, or (for a segment that starts inside) leave it?
 export function meets(ring, a, b) {
   const side = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
@@ -54,4 +59,10 @@ export function piecesOf(r, size) {
     if (plain(r) || cornersOf(q).every(p => inRing(ringOf(r), m[0] + (p[0] - m[0]) * 0.99, m[1] + (p[1] - m[1]) * 0.99))) out.push(q);
   }
   return out;
+}
+// a row of turnstiles (pipeline/fare.py): the point `s` ft along it and `off` ft to one side of it
+export function rowAt(f, s, off = 0) {
+  if (!f.line) return f.axis === 'u' ? [s, f.at + off] : [f.at + off, s];
+  const [a, b, c, d] = f.line, n = Math.hypot(c - a, d - b), x = (c - a) / n, y = (d - b) / n;
+  return [a + x * s - y * off, b + y * s + x * off];
 }

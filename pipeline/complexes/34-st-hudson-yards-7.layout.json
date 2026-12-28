@@ -46,6 +46,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -67,9 +72,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -109,15 +111,15 @@
    ]
   },
   {
-   "id": "7-mzs",
-   "name": "South mezzanine",
+   "id": "7-mz",
+   "name": "Mezzanine",
    "line": "7",
    "kind": "mezzanine",
    "rect": [
     -32.0,
-    -178.5,
+    -4.5,
     27.0,
-    -142.5
+    31.5
    ],
    "z": -18.0,
    "ceil": 9,
@@ -128,17 +130,17 @@
    "fare": [
     {
      "axis": "u",
-     "at": -160.5,
+     "at": 13.5,
      "from": -31.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
      ],
-     "why": "The MTA amenities record counts 26 turnstiles at this station; drawn 13 here (split and position estimated)",
+     "why": "The MTA amenities record counts 26 turnstiles at this station; drawn 18 here (as many as the drawn room holds; split and position estimated)",
      "devices": [
       [
        "turnstile",
-       13
+       18
       ],
       [
        "emergency_gate",
@@ -149,20 +151,59 @@
    ]
   },
   {
-   "id": "7-mzs-st0",
-   "name": "Escalators down to 7 platform",
+   "id": "7-low",
+   "name": "Lower mezzanine",
+   "line": "7",
+   "kind": "mezzanine",
+   "rect": [
+    -32.0,
+    -244.5,
+    27.0,
+    31.5
+   ],
+   "z": -112.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "7-mz-low",
+   "name": "Escalator down to the lower mezzanine",
    "line": "7",
    "kind": "escalator",
    "rect": [
     -5.5,
-    -142.5,
+    -173.5,
     0.5,
-    49.5
+    -4.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": -18.0,
-    "z1": -125.0
+    "z0": -112.0,
+    "z1": -18.0
+   },
+   "src": [
+    "est"
+   ],
+   "code": "ES634"
+  },
+  {
+   "id": "7-mz-st0",
+   "name": "Stair down to 7 platform",
+   "line": "7",
+   "kind": "stair",
+   "rect": [
+    -5.5,
+    -270.5,
+    0.5,
+    -244.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -125.0,
+    "z1": -112.0
    },
    "src": [
     "est"
@@ -170,14 +211,14 @@
   },
   {
    "id": "e0",
-   "name": "Street stair 1",
+   "name": "Street escalator 1",
    "line": "7",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
     27.0,
-    -166.5,
-    66.0,
-    -160.5
+    13.5,
+    65.0,
+    19.5
    ],
    "ramp": {
     "axis": "u",
@@ -188,89 +229,157 @@
     "ent",
     "est"
    ],
-   "entrance": 0
+   "entrance": 0,
+   "code": "ES626"
   },
   {
-   "id": "7-mzn",
-   "name": "North mezzanine",
-   "line": "7",
-   "kind": "mezzanine",
-   "rect": [
-    -32.0,
-    170.0,
-    27.0,
-    206.0
-   ],
-   "z": -18.0,
-   "ceil": 9,
-   "shell": true,
-   "src": [
-    "est"
-   ],
-   "fare": [
-    {
-     "axis": "u",
-     "at": 188.0,
-     "from": -31.0,
-     "cls": "derived",
-     "src": [
-      "mta-amenities"
-     ],
-     "why": "The MTA amenities record counts 26 turnstiles at this station; drawn 13 here (split and position estimated)",
-     "devices": [
-      [
-       "turnstile",
-       13
-      ],
-      [
-       "emergency_gate",
-       1
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "7-mzn-st0",
-   "name": "Escalators down to 7 platform",
+   "id": "e1",
+   "name": "Street escalator 2",
    "line": "7",
    "kind": "escalator",
    "rect": [
-    1.5,
-    -22.0,
-    7.5,
-    170.0
+    27.0,
+    25.5,
+    65.0,
+    31.5
    ],
    "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1,
+   "code": "ES627"
+  },
+  {
+   "line": "7",
+   "ramp": {
     "axis": "v",
-    "z0": -125.0,
+    "z0": -112.0,
     "z1": -18.0
    },
    "src": [
     "est"
+   ],
+   "id": "7-mz-low-es621",
+   "kind": "escalator",
+   "code": "ES621",
+   "name": "Escalator down to the lower mezzanine",
+   "rect": [
+    1.5,
+    -173.5,
+    7.5,
+    -4.5
    ]
   },
   {
-   "id": "e1",
-   "name": "Street stair 2",
    "line": "7",
-   "kind": "stair",
-   "rect": [
-    27.0,
-    188.0,
-    66.0,
-    194.0
-   ],
    "ramp": {
-    "axis": "u",
-    "z0": -18.0,
-    "z1": 0
+    "axis": "v",
+    "z0": -112.0,
+    "z1": -18.0
    },
    "src": [
-    "ent",
     "est"
    ],
-   "entrance": 1
+   "id": "7-mz-low-es622",
+   "kind": "escalator",
+   "code": "ES622",
+   "name": "Escalator down to the lower mezzanine",
+   "rect": [
+    -12.5,
+    -173.5,
+    -6.5,
+    -4.5
+   ]
+  },
+  {
+   "line": "7",
+   "ramp": {
+    "axis": "v",
+    "z0": -112.0,
+    "z1": -18.0
+   },
+   "src": [
+    "est"
+   ],
+   "id": "7-mz-low-es623",
+   "kind": "escalator",
+   "code": "ES623",
+   "name": "Escalator down to the lower mezzanine",
+   "rect": [
+    8.5,
+    -173.5,
+    14.5,
+    -4.5
+   ]
+  },
+  {
+   "line": "7",
+   "ramp": {
+    "axis": "v",
+    "z0": -112.0,
+    "z1": -18.0
+   },
+   "src": [
+    "est"
+   ],
+   "id": "7-mz-low-es624",
+   "kind": "escalator",
+   "code": "ES624",
+   "name": "Escalator down to the lower mezzanine",
+   "rect": [
+    -19.5,
+    -173.5,
+    -13.5,
+    -4.5
+   ]
+  },
+  {
+   "line": "7",
+   "ramp": {
+    "axis": "v",
+    "z0": -112.0,
+    "z1": -18.0
+   },
+   "src": [
+    "est"
+   ],
+   "id": "7-mz-low-es625",
+   "kind": "escalator",
+   "code": "ES625",
+   "name": "Escalator down to the lower mezzanine",
+   "rect": [
+    15.5,
+    -173.5,
+    21.5,
+    -4.5
+   ]
+  },
+  {
+   "line": "7",
+   "ramp": {
+    "axis": "v",
+    "z0": -112.0,
+    "z1": -18.0
+   },
+   "src": [
+    "est"
+   ],
+   "id": "7-mz-low-es633",
+   "kind": "escalator",
+   "code": "ES633",
+   "name": "Escalator down to the lower mezzanine",
+   "rect": [
+    -26.5,
+    -173.5,
+    -20.5,
+    -4.5
+   ]
   }
  ],
  "tracks": [
@@ -299,7 +408,44 @@
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL601",
+   "at": [
+    23.5,
+    0.5
+   ],
+   "z": [
+    -112.0,
+    -18.0
+   ],
+   "why": "moved 409 ft onto the floors it joins"
+  },
+  {
+   "code": "EL602",
+   "at": [
+    23.5,
+    8.0
+   ],
+   "z": [
+    -112.0,
+    -18.0
+   ],
+   "why": "moved 414 ft onto the floors it joins"
+  },
+  {
+   "code": "EL603",
+   "at": [
+    21.5,
+    18.8
+   ],
+   "z": [
+    -18.0,
+    0
+   ],
+   "why": "moved 421 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -318,5 +464,15 @@
  },
  "view": {
   "short": "34 St-Hudson Yards"
- }
+ },
+ "lint": [
+  "escalator ES628 (upper mezzanine to Hudson Blvd E (between 33 St & 34 St)): no room for it between its floors; not drawn",
+  "escalator ES629 (upper mezzanine to Hudson Blvd E (between 33 St & 34 St)): no room for it between its floors; not drawn",
+  "escalator ES630 (upper mezzanine to Hudson Blvd E & 35 St (SW corner)): no room for it between its floors; not drawn",
+  "escalator ES631 (Hudson Blvd E & 35 St (SW corner) to upper mezzanine): no room for it between its floors; not drawn",
+  "escalator ES632 (upper mezzanine to Hudson Blvd E & 35 St (SW corner)): no room for it between its floors; not drawn",
+  "escalator ES635 (lower mezzanine to upper mezzanine for Hudson Blvd E & 35 St exit): no room for it between its floors; not drawn",
+  "escalator ES636 (lower mezzanine to upper mezzanine for Hudson Blvd E & 35 St exit): no room for it between its floors; not drawn",
+  "elevator EL600: no clear place on the floors it joins; not drawn"
+ ]
 }

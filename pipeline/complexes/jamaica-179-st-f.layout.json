@@ -46,6 +46,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -67,9 +72,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -174,9 +176,9 @@
    "id": "e3",
    "name": "Street stair 4",
    "line": "f",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -84.0,
+    -89.0,
     -327.0,
     -33.0,
     -321.0
@@ -196,9 +198,9 @@
    "id": "e5",
    "name": "Street stair 6",
    "line": "f",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -84.0,
+    -89.0,
     -315.0,
     -33.0,
     -309.0
@@ -218,10 +220,10 @@
    "id": "e6",
    "name": "Street stair 7",
    "line": "f",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     -33.0,
-    -378.0,
+    -383.0,
     -27.0,
     -327.0
    ],
@@ -280,11 +282,11 @@
    "id": "e0",
    "name": "Street stair 1",
    "line": "f",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     24.5,
     -326.5,
-    75.5,
+    80.5,
     -320.5
    ],
    "ramp": {
@@ -302,11 +304,11 @@
    "id": "e1",
    "name": "Street stair 2",
    "line": "f",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     24.5,
     -314.5,
-    75.5,
+    80.5,
     -308.5
    ],
    "ramp": {
@@ -324,10 +326,10 @@
    "id": "e2",
    "name": "Street stair 3",
    "line": "f",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     18.5,
-    -377.5,
+    -382.5,
     24.5,
     -326.5
    ],
@@ -386,9 +388,9 @@
    "id": "e11",
    "name": "Street stair 12",
    "line": "f",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -84.0,
+    -89.0,
     331.0,
     -33.0,
     337.0
@@ -408,9 +410,9 @@
    "id": "e12",
    "name": "Street stair 13",
    "line": "f",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -84.0,
+    -89.0,
     338.0,
     -33.0,
     344.0
@@ -430,12 +432,12 @@
    "id": "e13",
    "name": "Street stair 14",
    "line": "f",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     -33.0,
     349.0,
     -27.0,
-    400.0
+    405.0
    ],
    "ramp": {
     "axis": "v",
@@ -452,12 +454,12 @@
    "id": "e14",
    "name": "Street stair 15",
    "line": "f",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     -26.0,
     349.0,
     -20.0,
-    400.0
+    405.0
    ],
    "ramp": {
     "axis": "v",
@@ -479,7 +481,7 @@
     8.5,
     314.0,
     24.5,
-    350.0
+    357.0
    ],
    "z": -25.7,
    "ceil": 9,
@@ -514,11 +516,11 @@
    "id": "e4",
    "name": "Street stair 5",
    "line": "f",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     24.5,
     332.0,
-    75.5,
+    80.5,
     338.0
    ],
    "ramp": {
@@ -536,11 +538,11 @@
    "id": "e7",
    "name": "Street stair 8",
    "line": "f",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     24.5,
     339.0,
-    75.5,
+    80.5,
     345.0
    ],
    "ramp": {
@@ -558,15 +560,15 @@
    "id": "e8",
    "name": "Street stair 9",
    "line": "f",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    18.5,
-    350.0,
     24.5,
-    401.0
+    346.0,
+    80.5,
+    352.0
    ],
    "ramp": {
-    "axis": "v",
+    "axis": "u",
     "z0": -25.7,
     "z1": 0
    },
@@ -580,12 +582,12 @@
    "id": "e9",
    "name": "Street stair 10",
    "line": "f",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    11.5,
-    350.0,
-    17.5,
-    401.0
+    18.5,
+    357.0,
+    24.5,
+    413.0
    ],
    "ramp": {
     "axis": "v",
@@ -602,15 +604,15 @@
    "id": "e10",
    "name": "Street stair 11",
    "line": "f",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    24.5,
-    323.0,
-    75.5,
-    329.0
+    11.5,
+    357.0,
+    17.5,
+    413.0
    ],
    "ramp": {
-    "axis": "u",
+    "axis": "v",
     "z0": -25.7,
     "z1": 0
    },
@@ -671,7 +673,20 @@
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL431",
+   "at": [
+    19.0,
+    337.2
+   ],
+   "z": [
+    -25.7,
+    0
+   ],
+   "why": "moved 224 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -755,5 +770,9 @@
  },
  "view": {
   "short": "Jamaica-179 St"
- }
+ },
+ "lint": [
+  "elevator EL432 (mezzanine to Manhattan-bound platform): the drawing has no two floors it joins; not drawn",
+  "elevator EL433 (mezzanine to terminal platform): the drawing has no two floors it joins; not drawn"
+ ]
 }

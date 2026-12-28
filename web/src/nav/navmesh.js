@@ -4,7 +4,7 @@
 // hole out of every flat room whose floor it passes through (not one it clears with headroom), so you enter a stair only
 // at its ends. A point belongs to a room if it is inside the rect, outside its holes, and the floor height
 // there is within STEP of where you are now.
-import { plain, own, runOf, ringOf, boundsOf, inRect, inRing, inside, sidesOf, areaOf, turnedOut } from '../core/shape.js';
+import { plain, own, runOf, ringOf, boundsOf, inRect, inRing, inside, sidesOf, areaOf, turnedOut, rowAt, crossed } from '../core/shape.js';
 export const STEP = 1.6;
 
 const overlaps = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
@@ -31,7 +31,8 @@ function passing(s, r) {
 }
 
 export function buildNav(spec) {
-  const rooms = spec.rooms.map(r => ({ ...r, holes: [] }));
+  // bars: the railing of a fare line, which nobody walks through
+  const rooms = spec.rooms.map(r => ({ ...r, holes: [], bars: (r.fare || []).flatMap(f => (f.rail || []).map(e => e.map(s => rowAt(f, s)))) }));
   const byId = new Map(rooms.map(r => [r.id, r]));
   for (const s of rooms) {
     if (!s.ramp) continue;
@@ -47,6 +48,8 @@ export function buildNav(spec) {
   }
   // hole edges belong to the stair, so nobody walks a hole's rim at the upper floor's height
   const contains = (r, u, v) => inside(r, u, v) && !r.holes.some(h => inRect(h, u, v) && (!h.ring || inRing(h.ring, u, v)));
+
+  const barred = (r, a, b) => r.bars.some(([p, q]) => crossed(p, q, a, b));
 
   // Room that you are in at (u, v) if you were standing at height z; the smaller on ties, so a fare room at street
   // level is not just street.
@@ -102,5 +105,5 @@ export function buildNav(spec) {
     portals.get(a).set(b, p);
     if (!links.get(b).has(a)) portals.get(b).set(a, p);
   }
-  return { rooms, byId, locate, contains, z: (room, u, v) => roomZ(room, u, v), portals, doors };
+  return { rooms, byId, locate, contains, barred, z: (room, u, v) => roomZ(room, u, v), portals, doors };
 }

@@ -47,6 +47,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -54,7 +59,7 @@
    "id": "fq-box",
    "line": "fq",
    "rect": [
-    -34.0,
+    -34.5,
     -321.0,
     31.0,
     324.0
@@ -71,7 +76,7 @@
    "id": "fq-box1",
    "line": "fq",
    "rect": [
-    -34.5,
+    -34.0,
     -321.0,
     31.0,
     324.0
@@ -85,9 +90,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -110,10 +112,10 @@
    "line": "fq",
    "kind": "platform",
    "rect": [
-    -34.0,
+    -34.5,
     -321.0,
     -15.0,
-    291.5
+    292.0
    ],
    "z": 48.0,
    "edge": [
@@ -152,10 +154,10 @@
    "line": "fq",
    "kind": "platform",
    "rect": [
-    -34.5,
+    -34.0,
     -321.0,
     -15.0,
-    292.0
+    291.5
    ],
    "z": 30.0,
    "edge": [
@@ -234,9 +236,9 @@
    "line": "fq",
    "kind": "stair",
    "rect": [
-    -28.0,
+    -27.5,
     -233.5,
-    -22.0,
+    -21.5,
     -202.5
    ],
    "ramp": {
@@ -398,9 +400,9 @@
    "line": "fq",
    "kind": "stair",
    "rect": [
-    -28.0,
+    -27.5,
     257.0,
-    -22.0,
+    -21.5,
     288.0
    ],
    "ramp": {
@@ -418,9 +420,9 @@
    "line": "fq",
    "kind": "stair",
    "rect": [
-    18.0,
+    14.5,
     257.0,
-    24.0,
+    20.5,
     288.0
    ],
    "ramp": {
@@ -493,6 +495,27 @@
    "src": [
     "est"
    ]
+  },
+  {
+   "line": "fq",
+   "ramp": {
+    "axis": "v",
+    "z0": 30.0,
+    "z1": 14.0
+   },
+   "src": [
+    "est"
+   ],
+   "id": "fq-mzn-st1-es335",
+   "kind": "escalator",
+   "code": "ES335",
+   "name": "Escalator up to F Q platform 4",
+   "rect": [
+    21.5,
+    254.0,
+    27.5,
+    288.0
+   ]
   }
  ],
  "tracks": [
@@ -503,7 +526,7 @@
    "at": -8.5,
    "range": [
     -321.0,
-    291.5
+    292.0
    ],
    "rail": 44.24,
    "dir": -1
@@ -527,7 +550,7 @@
    "at": -8.5,
    "range": [
     -321.0,
-    292.0
+    291.5
    ],
    "rail": 26.24,
    "dir": -1

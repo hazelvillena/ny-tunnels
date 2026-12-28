@@ -36,7 +36,7 @@ function wallOf(spec, w, len = SAMPLE.run, h = SAMPLE.wall_h) {
 }
 
 export const SPECIMEN = {
-  fare_control: t => t.look ? fareArray('u', 0, 0, Array(t.look === 'turnstile' ? 2 : 1).fill(t), 0) : null,
+  fare_control: t => t.look === 'railing' ? guard([[[0, 0], [SAMPLE.floor, 0]]], 0, t.dims.h, t.color, t.dims.picket) : t.look ? fareArray('u', 0, 0, Array(t.look === 'turnstile' ? 2 : 1).fill(t), 0) : null,
   floor: t => {
     const g = new THREE.BoxGeometry(SAMPLE.floor, 0.5, SAMPLE.floor); g.translate(0, -0.25, 0);
     const f = floorTex(t.look, t.color), k = SAMPLE.floor / f.cell;

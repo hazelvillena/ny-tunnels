@@ -14,7 +14,7 @@ import { feedOf, runTrain } from './run.js';
 import { tunnelOf, TUNNEL } from './tunnels.js';
 import { along } from './approach.js';
 import { bent } from '../core/bend.js';
-import { middleOf, turnedOut, runOf, ringOf, inside, inRing, cornersOf, sidesOf, area, areaOf } from '../core/shape.js';
+import { middleOf, turnedOut, runOf, ringOf, inside, inRing, cornersOf, sidesOf, area, areaOf, rowAt } from '../core/shape.js';
 import { typeOf, typeInfo, typed } from './types.js';
 import { columnGrid, fareInBay, inBays, overlap, clearShift, clearOf, furnish, roomColumns } from './place.js';
 import { stairPlan } from './stairs.js';
@@ -27,7 +27,7 @@ const ART = { 'marine-grill': MARINE_GRILL };
 import { columns, columnDepth, track, invert, cars, platformEdge, tunnelBox, bench, bin, stair as kitStair, escalator as kitEscalator, guard, threeSides } from '../kit/parts.js';
 
 // three-tone faces and the spec frame from the kit (kit/geom.js)
-import { SEAT, FLOOR_T, SHADE, V, toned } from '../kit/geom.js';
+import { SEAT, FLOOR_T, SHADE, V, boxGeo, solid, toned } from '../kit/geom.js';
 import { ditherFade } from '../render/dither.js';
 import { wash, layerAlpha, kindOf } from '../render/wash.js';
 import { ftIn, levelShort, levelLong, levelList } from '../data/level.js';
@@ -49,7 +49,7 @@ export function setHot(part) {
   hot = part; if (hot) hot.ink.color.copy(HOT);
 }
 // kit meshes carry userData.lod: the px-per-ft at which they are fully drawn (small parts never shrink to specks);
-// below it they dither out over LOD_BAND. A train swaps whole for its map symbol (`lodMax`) at one zoom: two drawings
+// below it they dither out over LOD_BAND. A train (`car`) swaps whole for its map symbol (`lodMax`), and a railing for a plain screen, at one zoom: two drawings
 // of one thing never dissolve into each other
 let PX = 2;
 const DASH = [2.4, 2.2], GHOST = 0.6; // css px: a dash and its gap; the weight of a ghost's line
@@ -64,6 +64,8 @@ function fadeOf(o) {
   if (!o.userData.fade) { o.userData.fade = { value: 1 }; o.traverse(m => { if (m.isMesh && !m.isLineSegments2) for (const mt of [].concat(m.material)) ditherFade(mt, o.userData.fade); }); }
   return o.userData.fade;
 }
+// drawn at this zoom and in this style, whatever wall it hangs on
+export const shown = o => o.userData.styled !== false && lodFade(o) > 0.01;
 export function inkLOD(pxPerFt, view) {
   PX = pxPerFt;
   const kInk = 0.6 + 0.4 * smooth(0.4, 3, pxPerFt), thinA = smooth(0.7, 2.6, pxPerFt);
@@ -393,6 +395,9 @@ export function buildComplex(spec, nav) {
   const parts = { rooms: new Map(), shells: new Map(), trains: [], tunnels: [], lid: null, entrances: null };
   const floors = [], slabs = [], wallMeshes = [], labels = [], npcs = [], panels = [], keeps = new Map(); // room id -> placed footprints
   const rooms = nav.rooms, mine = rooms.filter(r => !r.mate); // a mate's rooms are walked here and drawn there
+  // the room an elevator is drawn in, that of its lowest landing, and the floor its shaft takes there: whatever else stands in the room keeps clear of it
+  const elT = spec.types.elevator?.elevator, lifts = (spec.equipment || []).filter(e => e.kind === 'elevator').map(e => ({ e, host: mine.filter(r => !r.ramp && r.kind !== 'street' && e.u >= r.rect[0] - 10 && e.u <= r.rect[2] + 10 && e.v >= r.rect[1] - 10 && e.v <= r.rect[3] + 10)
+    .sort((a, b) => Math.abs(a.z - e.z0) - Math.abs(b.z - e.z0))[0], at: [e.u - elT.dims.w / 2 - 0.2, e.v - elT.dims.w / 2 - 0.2, e.u + elT.dims.w / 2 + 0.2, e.v + elT.dims.w / 2 + 0.2] }));
   const shellOf = r => spec.shells.find(s => r.rect[0] >= s.rect[0] - 0.1 && r.rect[2] <= s.rect[2] + 0.1 && r.rect[1] >= s.rect[1] - 0.1 && r.rect[3] <= s.rect[3] + 0.1 && (r.z ?? 0) > s.floor && (r.z ?? 0) < s.ceil);
 
   const trackT = typeOf(spec, 'track', 'ballastless_ties'), boxT = typeOf(spec, 'tunnel_box', 'cut_and_cover');
@@ -477,17 +482,28 @@ export function buildComplex(spec, nav) {
       const f = part.mesh(slab(ringOf(r), cut, r.z, depth, floorTex(floorT.look, r.floor_color || floorT.color, r.floor_panel), P.concrete), 'ink', 30);
       f.userData.room = r.id; floors.push(f); slabs.push([r.z - depth, r.z]);
       // structure first (the column grid), then the estimated fittings in its bays; `keep` collects what's placed
-      const colT = typeOf(spec, 'column', line.column), grid = r.kind === 'platform' && columnGrid(r, colT.dims.spacing), keep = [...r.holes];
+      const colT = typeOf(spec, 'column', line.column), shafts = lifts.filter(l => l.host === r).map(l => l.at), keep = [...r.holes, ...shafts], grid = r.kind === 'platform' && columnGrid({ ...r, holes: keep }, colT.dims.spacing);
       for (const fc0 of r.fare || []) {
         const fc = fareInBay(fc0, grid);
         // the array from its typed devices (library/typology.json), never a generic one
         const devs = fc.devices.flatMap(([id, n]) => Array(n).fill(spec.types.fare_control[id]));
+        if (devs.length) {
         const m = whole(part.mesh(fc.line ? slanted(fc.line, fareArray('u', 0, 0, devs, r.z)) : fareArray(fc.axis, fc.at, fc.from, devs, r.z), null), Math.max(...devs.map(d => d.dims.h))); m.userData.lod = 1.5;
         const what = fc.devices.map(([id, n]) => `${n} × ${spec.types.fare_control[id].name}`).join(', ');
         const refs = [...new Map(fc.devices.flatMap(([id]) => spec.types.fare_control[id].src).map(x => [x.id, x])).values()];
         const facts = fc.devices.map(([id, n]) => [spec.types.fare_control[id].name, `${n}`]);
         m.userData.info = { t: 'Fare control', s: `${what}. ${fc.why}${fc.moved ? ' Set between two columns.' : ''}`, cls: fc.cls || 'estimated', refs, facts };
         keep.push(footprint(m));
+        }
+        // railing shuts the rest of the line, to the walls and the stairs in its way (its end posts stand beside the gates, not in them)
+        const railT = spec.types.fare_control.railing;
+        for (const [a, b] of fc.rail || []) {
+          const run = [rowAt(fc, a + 0.15), rowAt(fc, b - 0.15)], g = whole(typed(part.mesh(guard([run], r.z, railT.dims.h, railT.color, railT.dims.picket), null), railT), railT.dims.h);
+          g.userData.lod = RAIL_PX; g.userData.car = true; keep.push(footprint(g));
+          // from further off, where its bars would break up, it is a plain screen: gates with nothing beside them seem to stand loose
+          const far = whole(part.mesh(slanted(run.flat(), solid([[boxGeo(0, b - a - 0.3, -0.1, 0.1, r.z, r.z + railT.dims.h), railT.color]])), null), railT.dims.h);
+          far.userData.lodMax = RAIL_PX; far.userData.car = true; far.userData.info = g.userData.info; far.userData.mounted = true;
+        }
       }
       if (grid) platformDetails(spec, part, r, line, npcs, shellOf(r), colT, grid, keep);
       keeps.set(r.id, keep);
@@ -511,7 +527,7 @@ export function buildComplex(spec, nav) {
         const pts = roomColumns(r, colT.dims.spacing, keep), top = r.z + (r.ceil || 10), cw = colT.dims.w / 2;
         if (pts.length) { typed(part.mesh(columns(pts, r.z, top, colT.look, colT.dims.w, line.paint?.columns || P.steelDark, 'u'), null), colT, 'Placed by rule in a wide room; positions estimated.').userData.lod = 1.6; keep.push(...pts.map(([u, v]) => [u - cw, v - cw, u + cw, v + cw])); }
         const runs = r.poly ? walls.map(m => m.userData.wall.run).filter(Boolean) : walls.map(m => { const { width: w, depth: d } = m.geometry.parameters, [nu, nv] = m.userData.wall.n, L = Math.max(nu ? d : w, 0), u = m.position.x, v = -m.position.z; return nu ? { axis: 'v', n: -nu, at: nu < 0 ? r.rect[0] : r.rect[2], a: v - L / 2, b: v + L / 2 } : { axis: 'u', n: -nv, at: nv < 0 ? r.rect[1] : r.rect[3], a: u - L / 2, b: u + L / 2 }; });
-        fill(spec, part, r, line, { keep, top, walls: runs });
+        fill(spec, part, r, line, { keep, top, walls: runs, panels });
       }
       if (r.kind !== 'platform') {
         const [u0, v0, u1, v1] = r.rect, rnd = randFrom(r.id);
@@ -529,15 +545,12 @@ export function buildComplex(spec, nav) {
   }
 
   // ----- elevators (MTA asset inventory), drawn in the room of their lowest landing -----
-  for (const e of spec.equipment || []) {
-    if (e.kind !== 'elevator') continue;
-    const host = mine.filter(r => !r.ramp && r.kind !== 'street' && e.u >= r.rect[0] - 10 && e.u <= r.rect[2] + 10 && e.v >= r.rect[1] - 10 && e.v <= r.rect[3] + 10)
-      .sort((a, b) => Math.abs(a.z - e.z0) - Math.abs(b.z - e.z0))[0];
+  for (const { e, host, at } of lifts) {
     const part = host && parts.rooms.get(host.id); if (!part) continue;
     // the MTA position is approximate: slide the shaft along the room until it clears columns, gates and openings
-    const elT = typeOf(spec, 'elevator', 'elevator'), along = host.rect[3] - host.rect[1] > host.rect[2] - host.rect[0] ? 'v' : 'u';
+    const along = host.rect[3] - host.rect[1] > host.rect[2] - host.rect[0] ? 'v' : 'u';
     const m = elevator(e.u, e.v, e.z0, e.z1, elT.dims, elT.color); m.userData.lod = 0.8;
-    const d = clearShift(footprint(m), keeps.get(host.id) || [], along) ?? 0;
+    const d = clearShift(footprint(m), (keeps.get(host.id) || []).filter(k => k !== at), along) ?? 0;
     m.position.copy(V(along === 'u' ? d : 0, along === 'v' ? d : 0, 0));
     typed(m, elT, `${e.note} (MTA record). Stops at ${levelList(e.stops || [e.z0, e.z1])}.${e.moved ? ` Position ${e.moved}.` : ' Position from MTA data (approximate).'}${d ? ` Moved ${Math.abs(d)} ft clear of a column, gate or stair.` : ''}`,
       { t: `Elevator ${e.code}`, cls: e.src?.class || 'estimated', refs: e.src?.refs || [] });
@@ -611,7 +624,7 @@ export function buildComplex(spec, nav) {
 const randFrom = id => { let s = [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 2147483646, 7) + 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
 const FACE = { u0: -Math.PI / 2, u1: Math.PI / 2, v0: 0, v1: Math.PI };
 // everything in the room that is not its structure (typology family `amenity`, placed by place.js furnish)
-function fill(spec, part, r, line, { grid = null, keep, top, walls }) {
+function fill(spec, part, r, line, { grid = null, keep, top, walls, panels = [] }) {
   const types = Object.values(spec.types.amenity || {}), rooms = spec.rooms;
   // the record counts a whole station: its rooms of the right kind share it evenly
   const share = t => {
@@ -621,7 +634,12 @@ function fill(spec, part, r, line, { grid = null, keep, top, walls }) {
   const signs = { routes: line.routes || [], color: line.color, text: line.station || '', top }, items = furnish(r, types, { grid, walls, keep, share, top });
   const prints = items.filter(i => i.t.look === 'poster'), lights = items.filter(i => i.t.look === 'striplight');
   const put = (m, t, lod, h, mounted = false) => { whole(typed(part.mesh(m, null), t, t.record_key ? `The MTA counts ${spec.amenities[r.line][t.record_key]} at this station.` : ''), h); Object.assign(m.userData, { lod, cls: 'estimated', mounted }); for (const c of m.children) Object.assign(c.userData, { clipLift: h, info: m.userData.info, cls: 'estimated', mounted }); return m; };
-  if (prints.length) put(posters(prints[0].t, prints.map(i => i.at)), prints[0].t, 2, prints[0].t.dims.h + prints[0].t.dims.bottom, true);
+  // a mesh for each way the walls face: posters go when the wall they hang on is cut low
+  for (const [axis, n] of [['u', 1], ['u', -1], ['v', 1], ['v', -1]]) {
+    const on = prints.filter(i => i.at.axis === axis && i.at.n === n); if (!on.length) continue;
+    const m = put(posters(on[0].t, on.map(i => i.at)), on[0].t, 2, on[0].t.dims.h + on[0].t.dims.bottom, true);
+    m.userData.wallN = axis === 'u' ? [0, -n] : [-n, 0]; panels.push(m);
+  }
   if (lights.length) put(mergeSolids(lights.map(i => amenity(i.t, i.at, { top }))), lights[0].t, 3, 0, true).userData.only = 'section'; // from above, a ceiling's lights would hang in mid-air
   for (const { t, at } of items) if (t.look !== 'poster' && t.look !== 'striplight') put(amenity(t, at, signs), t, 2, top - r.z, !!t.dims.bottom);
 }

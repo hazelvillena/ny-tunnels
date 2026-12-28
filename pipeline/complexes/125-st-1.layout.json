@@ -46,6 +46,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -67,9 +72,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -210,13 +212,13 @@
   },
   {
    "id": "e0",
-   "name": "Street stair 1",
+   "name": "Street escalator 1",
    "line": "1",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
     28.0,
     -107.5,
-    56.0,
+    59.0,
     -101.5
    ],
    "ramp": {
@@ -228,7 +230,31 @@
     "ent",
     "est"
    ],
-   "entrance": 0
+   "entrance": 0,
+   "code": "ES102"
+  },
+  {
+   "line": "1",
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0,
+   "id": "e0-es101",
+   "kind": "escalator",
+   "code": "ES101",
+   "name": "Street escalator 1",
+   "rect": [
+    28.0,
+    -114.5,
+    59.0,
+    -108.5
+   ]
   }
  ],
  "tracks": [
@@ -285,5 +311,8 @@
  },
  "view": {
   "short": "125 St"
- }
+ },
+ "lint": [
+  "escalator ES103 (125 St & Broadway (SE corner) to mezzanine): no room for it between its floors; not drawn"
+ ]
 }

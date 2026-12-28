@@ -50,6 +50,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -71,9 +76,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -178,9 +180,9 @@
    "id": "e0",
    "name": "Street stair 1",
    "line": "4",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -87.5,
+    -92.5,
     -277.5,
     -37.5,
     -271.5
@@ -200,9 +202,9 @@
    "id": "e2",
    "name": "Street stair 3",
    "line": "4",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -87.5,
+    -92.5,
     -284.5,
     -37.5,
     -278.5
@@ -262,11 +264,11 @@
    "id": "e1",
    "name": "Street stair 2",
    "line": "4",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     9.5,
     -277.0,
-    59.5,
+    64.5,
     -271.0
    ],
    "ramp": {
@@ -396,7 +398,20 @@
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL100",
+   "at": [
+    -32.0,
+    -286.0
+   ],
+   "z": [
+    -25.0,
+    0
+   ],
+   "why": "moved 49190 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -420,5 +435,9 @@
  },
  "view": {
   "short": "149 St-Hostos 4"
- }
+ },
+ "lint": [
+  "elevator EL101: no clear place on the floors it joins; not drawn",
+  "elevator EL102: no clear place on the floors it joins; not drawn"
+ ]
 }

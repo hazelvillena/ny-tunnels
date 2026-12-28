@@ -34,16 +34,42 @@ DOWN = ("street", "upper mezzanine", "mezzanine_1", "transfer mezzanine", "inter
 def landings(e):
     """Where an elevator or escalator stops, first to last: an elevator's own record says; an escalator's is read from the
     MTA's words for what it serves ("mezzanine to 7 platform for ..."). [] where the words name no single place."""
-    if e.get("links") or e.get("kind") != "escalator":
-        return e.get("links") or []
+    links = e.get("links") or []
+    if len(links) > 1 or not links and e.get("kind") != "escalator":
+        return links
     def place(text):
-        m = re.search(r"(?:(upper|lower|intermediate|central|western|eastern|transfer)\s+)?(mezzanine|platform)", text, re.I)
+        m = re.search(r"(?:(upper|lower|intermediate|central|western|eastern|transfer)\s+)?(mezzanine|platform|overpass)", text, re.I)
+        if m and m[2].lower() == "overpass":
+            return "mezzanine_1"
         if not m:
             return "street" if re.search(r"\b(street|St|Ave?|Blvd|Sq|entrance|corner)\b", text) else None
         return "platform" if m[2].lower() == "platform" else f"{m[1].lower()} mezzanine" if m[1] else "mezzanine_1"
     ends = re.split(r"\s+to\s+", re.split(r"\s(?:for|and access)\s", e.get("serving") or "")[0], maxsplit=1)
     got = [place(t) for t in ends]
+    if links:  # an elevator whose record leaves out where it starts
+        return [got[0], *links] if len(got) == 2 and got[0] and got[0] not in links else links
     return got if len(got) == 2 and None not in got and got[0] != got[1] else []
+
+
+def public(e):
+    """Whether riders use a machine: the inventory lists the yards' and shops' own too."""
+    return not re.search(r"\b(freight|yard|barn|depot|storage)\b", f"{e.get('notes') or ''} {e.get('serving') or ''}", re.I)
+
+
+def stop_of(e, stops, filed):
+    """Which stop of a complex a machine serves, {stop: routes}: the one whose trains its words name, else where it is filed."""
+    said = set(named_routes(re.split(r"\s(?:for|and access)\s", e.get("serving") or "")[0]))
+    return filed if filed in stops and (not said or said & set(stops[filed])) else next((s for s, on in stops.items() if said & set(on)), filed)
+
+
+def machines(cx):
+    """{GTFS stop: [the elevators and escalators riders use there]}."""
+    stops, by_mrn = {s["gtfs_stop_id"]: s["routes"] for s in cx.get("stops", [])}, {s["station_mrn"]: s["gtfs_stop_id"] for s in cx.get("stops", [])}
+    out = {s: [] for s in stops}
+    for e in cx.get("equipment", []):
+        if public(e) and (at := stop_of(e, stops, by_mrn.get(e["station_mrn"]))) in out:
+            out[at].append(e)
+    return out
 
 
 def depth_from_rises(cx):

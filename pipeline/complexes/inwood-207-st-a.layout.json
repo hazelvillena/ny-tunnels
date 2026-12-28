@@ -50,6 +50,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -71,9 +76,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -176,11 +178,11 @@
    "id": "e0",
    "name": "Street stair 1",
    "line": "a",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     20.5,
     -354.0,
-    73.5,
+    78.5,
     -348.0
    ],
    "ramp": {
@@ -198,9 +200,9 @@
    "id": "e2",
    "name": "Street stair 3",
    "line": "a",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -84.5,
+    -89.5,
     -354.0,
     -31.5,
     -348.0
@@ -220,11 +222,11 @@
    "id": "e1",
    "name": "Street stair 2",
    "line": "a",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     20.5,
     -342.0,
-    73.5,
+    78.5,
     -336.0
    ],
    "ramp": {
@@ -302,9 +304,9 @@
    "id": "e4",
    "name": "Street stair 5",
    "line": "a",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -84.5,
+    -89.5,
     127.5,
     -31.5,
     133.5
@@ -324,11 +326,11 @@
    "id": "e3",
    "name": "Street stair 4",
    "line": "a",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     20.5,
     139.5,
-    73.5,
+    78.5,
     145.5
    ],
    "ramp": {
@@ -369,7 +371,32 @@
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL148",
+   "at": [
+    -26.0,
+    -350.5
+   ],
+   "z": [
+    -27.0,
+    0
+   ],
+   "why": "moved 52 ft onto the floors it joins"
+  },
+  {
+   "code": "EL149",
+   "at": [
+    1.5,
+    -330.8
+   ],
+   "z": [
+    -40.0,
+    -27.0
+   ],
+   "why": "moved 26 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",

@@ -47,6 +47,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -68,9 +73,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -235,13 +237,13 @@
   },
   {
    "id": "e0",
-   "name": "Street stair 1",
+   "name": "Street escalator 1",
    "line": "25",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
     32.5,
     -112.5,
-    60.5,
+    63.5,
     -106.5
    ],
    "ramp": {
@@ -253,7 +255,8 @@
     "ent",
     "est"
    ],
-   "entrance": 0
+   "entrance": 0,
+   "code": "ES105"
   },
   {
    "id": "e2",
@@ -316,7 +319,32 @@
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL182",
+   "at": [
+    -15.0,
+    -136.5
+   ],
+   "z": [
+    0,
+    30.0
+   ],
+   "why": "moved 7 ft onto the floors it joins"
+  },
+  {
+   "code": "EL183",
+   "at": [
+    9.5,
+    -107.0
+   ],
+   "z": [
+    0,
+    30.0
+   ],
+   "why": "moved 46 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -340,5 +368,8 @@
  },
  "view": {
   "short": "Gun Hill Rd"
- }
+ },
+ "lint": [
+  "escalator ES104 (mezzanine to Gun Hill Rd & White Plains Rd exit): no flight between those floors is drawn; not drawn"
+ ]
 }

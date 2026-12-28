@@ -51,15 +51,20 @@
    "id": "mta-amenities",
    "class": "derived"
   },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory"
+  },
   "osmin": {
    "id": "osm-interiors",
    "class": "derived",
    "note": "Where OpenStreetMap maps this stair; as long as its rise makes it"
   },
-  "ene": {
-   "id": "mta-equipment",
-   "class": "sourced",
-   "note": "MTA Subway Elevator and Escalator Asset Inventory"
+  "plan": {
+   "id": "wp-14-st-union-sq",
+   "class": "derived",
+   "note": "Halls as the article describes them: one mezzanine 480 ft long over the N Q R W, a 20 ft corridor east to two overpasses over the 4 5 6 joined over its west side, a small mezzanine over the L, and the western one on its own"
   }
  },
  "shells": [
@@ -125,339 +130,427 @@
    "line": "l",
    "kind": "mezzanine",
    "rect": [
-    -100.4,
-    -414.9,
-    256.8,
-    207.5
+    -67.2,
+    -428.7,
+    545.2,
+    235.7
    ],
    "poly": [
     [
-     -34.7,
-     -382.7
+     80.5,
+     9.7
     ],
     [
-     -50.4,
-     -300.6
+     73.7,
+     21.9
     ],
     [
-     -15.0,
-     -218.9
+     79.9,
+     25.3
     ],
     [
-     -17.5,
-     -186.8
+     69.6,
+     54.0
     ],
     [
-     -30.9,
-     -187.0
+     64.7,
+     51.3
     ],
     [
-     -31.2,
-     -167.0
+     57.9,
+     63.5
     ],
     [
-     -17.5,
-     -166.8
+     64.8,
+     67.3
     ],
     [
-     -17.5,
-     -47.6
+     63.8,
+     70.1
     ],
     [
-     -5.4,
-     -40.9
+     126.8,
+     92.8
     ],
     [
-     -9.9,
-     -32.7
+     93.3,
+     185.9
     ],
     [
-     74.5,
-     14.3
+     110.2,
+     192.0
     ],
     [
-     69.7,
-     23.1
+     143.7,
+     98.9
     ],
     [
-     75.3,
-     26.2
+     523.9,
+     235.7
     ],
     [
-     60.5,
-     52.8
+     525.9,
+     230.1
     ],
     [
-     4.4,
-     66.2
+     527.4,
+     230.6
     ],
     [
-     6.2,
-     73.5
+     530.2,
+     223.1
     ],
     [
-     -17.5,
-     73.7
+     528.6,
+     222.6
     ],
     [
-     -93.5,
-     93.3
+     545.2,
+     176.5
     ],
     [
-     -100.4,
-     122.5
+     217.8,
+     58.6
     ],
     [
-     -95.3,
-     123.7
+     248.3,
+     -26.1
     ],
     [
-     -97.6,
-     133.4
+     231.3,
+     -32.2
     ],
     [
-     -82.0,
-     137.1
+     200.8,
+     52.5
     ],
     [
-     -81.1,
-     132.9
+     106.8,
+     18.6
     ],
     [
-     -17.5,
-     135.2
+     107.5,
+     18.7
     ],
     [
-     -17.5,
-     146.7
+     126.5,
+     -129.3
     ],
     [
-     -9.5,
-     146.7
+     151.9,
+     -114.5
     ],
     [
-     -9.5,
-     207.5
+     172.4,
+     -104.0
     ],
     [
-     16.5,
-     207.5
+     174.2,
+     -107.7
     ],
     [
-     16.5,
-     201.3
+     182.7,
+     -103.6
     ],
     [
-     97.1,
-     201.3
+     186.2,
+     -110.8
     ],
     [
-     109.6,
-     185.6
+     177.7,
+     -114.9
     ],
     [
-     97.1,
-     175.6
+     182.0,
+     -123.8
     ],
     [
-     92.6,
-     181.3
+     143.1,
+     -144.9
     ],
     [
-     16.5,
-     181.3
+     99.3,
+     -173.2
     ],
     [
-     16.5,
-     83.9
+     109.5,
+     -188.0
     ],
     [
-     62.6,
-     72.9
+     149.5,
+     -162.0
     ],
     [
-     118.6,
-     93.0
+     152.6,
+     -167.2
     ],
     [
-     141.9,
-     26.5
+     157.0,
+     -164.6
     ],
     [
-     89.7,
-     7.7
+     161.2,
+     -171.4
     ],
     [
-     93.0,
-     1.7
+     156.8,
+     -174.1
     ],
     [
-     8.5,
-     -45.3
+     159.8,
+     -179.2
     ],
     [
-     13.1,
-     -53.5
+     142.7,
+     -189.9
     ],
     [
-     8.5,
-     -56.1
+     150.9,
+     -202.5
     ],
     [
-     8.5,
-     -189.4
+     170.6,
+     -190.2
     ],
     [
-     18.3,
-     -198.3
-    ],
-    [
-     48.0,
-     -176.2
-    ],
-    [
-     74.6,
-     -179.0
-    ],
-    [
-     69.8,
-     -160.4
-    ],
-    [
-     101.2,
-     -139.2
-    ],
-    [
-     131.8,
-     -149.4
-    ],
-    [
-     145.9,
-     -111.5
-    ],
-    [
-     157.5,
-     -105.8
-    ],
-    [
-     234.6,
-     -14.0
-    ],
-    [
-     256.8,
-     -18.5
-    ],
-    [
-     253.7,
-     -34.2
-    ],
-    [
-     245.2,
-     -32.5
-    ],
-    [
-     184.4,
-     -104.9
-    ],
-    [
-     191.0,
-     -118.4
-    ],
-    [
-     179.3,
-     -147.4
-    ],
-    [
-     223.2,
-     -165.1
-    ],
-    [
-     229.5,
-     -161.6
-    ],
-    [
-     237.2,
-     -175.6
+     203.6,
+     -172.2
     ],
     [
      219.8,
-     -185.3
+     -164.7
     ],
     [
-     171.8,
-     -165.9
+     235.8,
+     -158.5
     ],
     [
-     166.7,
-     -178.5
+     241.8,
+     -175.4
     ],
     [
-     95.8,
-     -225.4
+     226.9,
+     -181.3
     ],
     [
-     70.9,
-     -223.1
+     195.8,
+     -196.5
     ],
     [
-     75.8,
-     -240.2
+     163.6,
+     -215.7
     ],
     [
-     24.5,
-     -278.9
+     160.6,
+     -217.6
     ],
     [
-     11.4,
-     -263.1
+     161.2,
+     -218.4
     ],
     [
-     -3.9,
-     -299.5
+     146.0,
+     -228.4
     ],
     [
-     -25.8,
-     -315.0
+     127.0,
+     -200.2
     ],
     [
-     -24.2,
-     -341.0
+     100.3,
+     -218.7
     ],
     [
-     21.9,
-     -336.3
+     78.3,
+     -187.8
     ],
     [
-     37.3,
-     -349.0
+     13.0,
+     -236.2
     ],
     [
-     40.6,
-     -404.3
+     23.8,
+     -250.6
     ],
     [
-     21.5,
-     -414.9
+     52.6,
+     -228.8
     ],
     [
-     11.8,
-     -397.4
+     56.2,
+     -233.6
     ],
     [
-     19.6,
-     -393.1
+     64.8,
+     -227.2
     ],
     [
-     16.9,
-     -358.4
+     69.6,
+     -233.6
+    ],
+    [
+     61.1,
+     -240.0
+    ],
+    [
+     64.7,
+     -244.8
+    ],
+    [
+     7.7,
+     -287.3
+    ],
+    [
+     72.4,
+     -376.3
+    ],
+    [
+     34.5,
+     -403.3
+    ],
+    [
+     34.9,
+     -404.0
+    ],
+    [
+     27.8,
+     -408.0
+    ],
+    [
+     -2.4,
+     -428.7
+    ],
+    [
+     -65.4,
+     -336.1
+    ],
+    [
+     -40.5,
+     -319.0
+    ],
+    [
+     -50.7,
+     -304.2
+    ],
+    [
+     2.5,
+     -266.4
+    ],
+    [
+     -19.9,
+     -235.7
+    ],
+    [
+     -24.8,
+     -239.3
+    ],
+    [
+     -67.2,
+     -181.1
+    ],
+    [
+     -29.7,
+     -153.2
     ],
     [
      -20.1,
-     -360.7
+     -165.9
     ],
     [
-     -18.7,
-     -381.4
+     -19.2,
+     -165.9
+    ],
+    [
+     -19.2,
+     -167.2
+    ],
+    [
+     -14.0,
+     -173.9
+    ],
+    [
+     -25.9,
+     -182.8
+    ],
+    [
+     0.6,
+     -218.0
+    ],
+    [
+     33.3,
+     -193.3
+    ],
+    [
+     8.3,
+     -160.0
+    ],
+    [
+     -0.5,
+     -160.0
+    ],
+    [
+     -0.5,
+     -195.9
+    ],
+    [
+     -8.5,
+     -195.9
+    ],
+    [
+     -8.5,
+     -160.0
+    ],
+    [
+     -16.0,
+     -160.0
+    ],
+    [
+     -16.0,
+     -44.0
+    ],
+    [
+     -4.8,
+     -44.0
+    ],
+    [
+     2.2,
+     -40.1
+    ],
+    [
+     4.4,
+     -44.0
+    ],
+    [
+     14.0,
+     -44.0
+    ],
+    [
+     14.0,
+     -140.0
+    ],
+    [
+     46.2,
+     -183.8
+    ],
+    [
+     76.2,
+     -162.3
+    ],
+    [
+     107.8,
+     -141.0
+    ],
+    [
+     88.2,
+     11.9
+    ],
+    [
+     85.1,
+     10.8
+    ],
+    [
+     84.7,
+     12.0
     ]
    ],
    "z": -12.52,
@@ -465,16 +558,62 @@
    "shell": true,
    "shared": true,
    "src": [
-    "osmin",
-    "est"
+    "plan",
+    "osmin"
    ],
    "fare": [
     {
      "line": [
-      24.2,
-      -339.8,
-      15.5,
-      -350.4
+      -24.1,
+      -233.8,
+      -3.7,
+      -218.7
+     ],
+     "devices": [
+      [
+       "turnstile",
+       7
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ],
+     "why": "The MTA counts 37 turnstiles in this complex; drawn 7 here, between 2 street stairs and the trains (split and position estimated)",
+     "cls": "estimated",
+     "src": [
+      "amen"
+     ]
+    },
+    {
+     "line": [
+      -42.3,
+      -324.8,
+      -12.0,
+      -303.6
+     ],
+     "devices": [
+      [
+       "turnstile",
+       11
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ],
+     "why": "The MTA counts 37 turnstiles in this complex; drawn 11 here, between 3 street stairs and the trains (split and position estimated)",
+     "cls": "estimated",
+     "src": [
+      "amen"
+     ]
+    },
+    {
+     "line": [
+      177.9,
+      -188.7,
+      184.7,
+      -200.6
      ],
      "devices": [
       [
@@ -486,7 +625,7 @@
        1
       ]
      ],
-     "why": "The MTA counts 37 turnstiles in this complex; drawn 3 here, before the street stairs (split and position estimated)",
+     "why": "The MTA counts 37 turnstiles in this complex; drawn 3 here, between 1 street stair and the trains (split and position estimated)",
      "cls": "estimated",
      "src": [
       "amen"
@@ -494,33 +633,10 @@
     },
     {
      "line": [
-      -53.0,
-      84.7,
-      -39.0,
-      121.9
-     ],
-     "devices": [
-      [
-       "turnstile",
-       12
-      ],
-      [
-       "emergency_gate",
-       1
-      ]
-     ],
-     "why": "The MTA counts 37 turnstiles in this complex; drawn 12 here, before the street stairs (split and position estimated)",
-     "cls": "estimated",
-     "src": [
-      "amen"
-     ]
-    },
-    {
-     "line": [
-      217.1,
-      -163.7,
-      208.9,
-      -174.7
+      206.2,
+      43.8,
+      219.1,
+      48.4
      ],
      "devices": [
       [
@@ -532,7 +648,7 @@
        1
       ]
      ],
-     "why": "The MTA counts 37 turnstiles in this complex; drawn 3 here, before the street stairs (split and position estimated)",
+     "why": "The MTA counts 37 turnstiles in this complex; drawn 3 here, between 1 street stair and the trains (split and position estimated)",
      "cls": "estimated",
      "src": [
       "amen"
@@ -540,33 +656,10 @@
     },
     {
      "line": [
-      -4.8,
-      -242.0,
-      15.6,
-      -232.7
-     ],
-     "devices": [
-      [
-       "turnstile",
-       6
-      ],
-      [
-       "emergency_gate",
-       1
-      ]
-     ],
-     "why": "The MTA counts 37 turnstiles in this complex; drawn 6 here, before the street stairs (split and position estimated)",
-     "cls": "estimated",
-     "src": [
-      "amen"
-     ]
-    },
-    {
-     "line": [
-      221.2,
-      -31.5,
-      232.1,
-      -39.8
+      125.8,
+      102.0,
+      138.7,
+      106.6
      ],
      "devices": [
       [
@@ -578,53 +671,7 @@
        1
       ]
      ],
-     "why": "The MTA counts 37 turnstiles in this complex; drawn 3 here, before the street stairs (split and position estimated)",
-     "cls": "estimated",
-     "src": [
-      "amen"
-     ]
-    },
-    {
-     "line": [
-      89.2,
-      195.9,
-      87.4,
-      182.3
-     ],
-     "devices": [
-      [
-       "turnstile",
-       3
-      ],
-      [
-       "emergency_gate",
-       1
-      ]
-     ],
-     "why": "The MTA counts 37 turnstiles in this complex; drawn 3 here, before the street stairs (split and position estimated)",
-     "cls": "estimated",
-     "src": [
-      "amen"
-     ]
-    },
-    {
-     "line": [
-      -25.7,
-      -332.4,
-      -39.4,
-      -333.2
-     ],
-     "devices": [
-      [
-       "turnstile",
-       3
-      ],
-      [
-       "emergency_gate",
-       1
-      ]
-     ],
-     "why": "The MTA counts 37 turnstiles in this complex; drawn 3 here, before the street stairs (split and position estimated)",
+     "why": "The MTA counts 37 turnstiles in this complex; drawn 3 here, between 1 street stair and the trains (split and position estimated)",
      "cls": "estimated",
      "src": [
       "amen"
@@ -634,47 +681,31 @@
   },
   {
    "id": "hall1",
-   "name": "Mezzanine 2",
+   "name": "Western mezzanine",
    "line": "l",
    "kind": "mezzanine",
    "rect": [
-    439.5,
-    141.7,
-    541.7,
-    242.2
+    -98.0,
+    72.0,
+    16.0,
+    210.0
    ],
    "poly": [
     [
-     532.9,
-     242.2
+     -98.0,
+     210.0
     ],
     [
-     541.7,
-     217.7
+     16.0,
+     210.0
     ],
     [
-     535.0,
-     168.0
+     16.0,
+     72.0
     ],
     [
-     461.9,
-     141.7
-    ],
-    [
-     439.5,
-     208.5
-    ],
-    [
-     475.3,
-     221.4
-    ],
-    [
-     494.6,
-     210.4
-    ],
-    [
-     497.1,
-     229.3
+     -98.0,
+     72.0
     ]
    ],
    "z": -12.52,
@@ -682,8 +713,33 @@
    "shell": true,
    "shared": true,
    "src": [
-    "osmin",
-    "est"
+    "plan",
+    "osmin"
+   ],
+   "fare": [
+    {
+     "line": [
+      -20.0,
+      128.3,
+      -20.0,
+      153.6
+     ],
+     "devices": [
+      [
+       "turnstile",
+       7
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ],
+     "why": "The MTA counts 37 turnstiles in this complex; drawn 7 here, between 2 street stairs and the trains (split and position estimated)",
+     "cls": "estimated",
+     "src": [
+      "amen"
+     ]
+    }
    ]
   },
   {
@@ -718,7 +774,7 @@
   },
   {
    "id": "s509025053",
-   "name": "Stair down to the L",
+   "name": "Stair up to the N Q R W",
    "line": "l",
    "kind": "stair",
    "rect": [
@@ -909,7 +965,7 @@
   },
   {
    "id": "s509025055",
-   "name": "Stair down to the L",
+   "name": "Stair up to the N Q R W",
    "line": "l",
    "kind": "stair",
    "rect": [
@@ -1402,21 +1458,21 @@
    ]
   },
   {
-   "id": "s509025015",
-   "name": "Street stair 10",
+   "id": "s509025015-0",
+   "name": "Street escalators 10",
    "line": "l",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
-    -30.7,
-    -392.3,
-    -23.1,
-    -366.9
+    -34.4,
+    -392.5,
+    -26.6,
+    -364.2
    ],
    "run": [
-    -39.4,
-    -382.6,
-    -14.4,
-    -376.6
+    -44.5,
+    -381.3,
+    -16.5,
+    -375.3
    ],
    "turn": -86.32,
    "ramp": {
@@ -1426,10 +1482,44 @@
    },
    "shared": true,
    "src": [
+    "ene",
     "osmin",
     "est"
    ],
-   "entrance": 0
+   "entrance": 0,
+   "code": "ES257X"
+  },
+  {
+   "id": "s509025015-1",
+   "name": "Street escalators 11",
+   "line": "l",
+   "kind": "escalator",
+   "rect": [
+    -27.4,
+    -392.1,
+    -19.6,
+    -363.7
+   ],
+   "run": [
+    -37.5,
+    -380.9,
+    -9.5,
+    -374.9
+   ],
+   "turn": -86.32,
+   "ramp": {
+    "axis": "u",
+    "z0": -12.52,
+    "z1": 0.0
+   },
+   "shared": true,
+   "src": [
+    "ene",
+    "osmin",
+    "est"
+   ],
+   "entrance": 0,
+   "code": "ES258X"
   },
   {
    "id": "s509025012",
@@ -1461,20 +1551,20 @@
   },
   {
    "id": "s509025014",
-   "name": "Street stair 11",
+   "name": "Street stair 12",
    "line": "l",
    "kind": "stair",
    "rect": [
-    -33.2,
-    -362.3,
-    -25.3,
-    -336.9
+    -33.5,
+    -358.3,
+    -25.6,
+    -333.0
    ],
    "run": [
-    -41.7,
-    -352.6,
-    -16.7,
-    -346.6
+    -42.0,
+    -348.6,
+    -17.0,
+    -342.6
    ],
    "turn": 94.44,
    "ramp": {
@@ -1589,12 +1679,12 @@
   },
   {
    "id": "s509025051",
-   "name": "Stair down to the L",
+   "name": "Escalators down to the L",
    "line": "l",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
     -7.5,
-    -199.9,
+    -194.9,
     -1.5,
     -142.9
    ],
@@ -1604,9 +1694,11 @@
     "z1": -12.52
    },
    "src": [
+    "ene",
     "osmin",
     "est"
-   ]
+   ],
+   "code": "ES219"
   },
   {
    "id": "s509025008",
@@ -1638,7 +1730,7 @@
   },
   {
    "id": "s509025059",
-   "name": "Street stair 12",
+   "name": "Street stair 13",
    "line": "l",
    "kind": "stair",
    "rect": [

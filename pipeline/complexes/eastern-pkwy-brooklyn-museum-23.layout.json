@@ -47,6 +47,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -68,9 +73,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -173,9 +175,9 @@
    "id": "e0",
    "name": "Street stair 1",
    "line": "23",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -101.5,
+    -106.5,
     -43.5,
     -51.5,
     -37.5
@@ -235,12 +237,12 @@
    "id": "e1",
    "name": "Street stair 2",
    "line": "23",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     28.0,
-    -48.5,
-    78.0,
-    -42.5
+    -60.0,
+    83.0,
+    -54.0
    ],
    "ramp": {
     "axis": "u",
@@ -280,7 +282,20 @@
    "dir": -1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL755",
+   "at": [
+    15.5,
+    -34.0
+   ],
+   "z": [
+    -25.0,
+    0
+   ],
+   "why": "moved 85 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -299,5 +314,9 @@
  },
  "view": {
   "short": "Eastern Pkwy-Brooklyn Museum"
- }
+ },
+ "lint": [
+  "elevator EL756 (Mezzanine to Manhattan-bound platform): the drawing has no two floors it joins; not drawn",
+  "elevator EL757 (Mezzanine to platform for Flatbush Av-bound 2 and New Lots Av-bound 3 service): the drawing has no two floors it joins; not drawn"
+ ]
 }

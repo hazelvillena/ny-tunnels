@@ -47,6 +47,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -68,9 +73,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -173,9 +175,9 @@
    "id": "e2",
    "name": "Street stair 3",
    "line": "ac",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -67.5,
+    -72.5,
     244.5,
     -14.5,
     250.5
@@ -245,6 +247,11 @@
  },
  "lint": [
   "entrance 1: the MTA point lies 264 ft from the platforms (a passage, or a misfiled record); not drawn",
-  "entrance 2: the MTA point lies 434 ft from the platforms (a passage, or a misfiled record); not drawn"
+  "entrance 2: the MTA point lies 434 ft from the platforms (a passage, or a misfiled record); not drawn",
+  "escalator ES321 (lower mezzanine to upper mezzanine for Cadman Plaza West & Middagh St exit): no flight between those floors is drawn; not drawn",
+  "escalator ES322 (upper mezzanine (Cadman Plaza West & Middagh St) to lower mezzanine): no flight between those floors is drawn; not drawn",
+  "escalator ES323 (lower mezzanine to upper mezzanine for Red Cross Pl & Adams St exit): no flight between those floors is drawn; not drawn",
+  "escalator ES324 (upper mezzanine (Red Cross Pl & Adams St) to lower mezzanine): no flight between those floors is drawn; not drawn",
+  "escalator ES350 (lower mezzanine to upper mezzanine for Cadman Plaza West & Middagh St exit): no flight between those floors is drawn; not drawn"
  ]
 }

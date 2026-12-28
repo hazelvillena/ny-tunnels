@@ -52,6 +52,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -73,9 +78,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -198,14 +200,14 @@
   },
   {
    "id": "acf-mz1-st1",
-   "name": "Stair down to A C F platform 2",
+   "name": "Escalator down to A C F platform 2",
    "line": "acf",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
     32.0,
     -203.5,
     38.0,
-    -177.5
+    -174.5
    ],
    "ramp": {
     "axis": "v",
@@ -214,16 +216,17 @@
    },
    "src": [
     "est"
-   ]
+   ],
+   "code": "ES356"
   },
   {
    "id": "e0",
    "name": "Street stair 1",
    "line": "acf",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     45.5,
-    -292.5,
+    -297.5,
     51.5,
     -239.5
    ],
@@ -242,10 +245,10 @@
    "id": "e1",
    "name": "Street stair 2",
    "line": "acf",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     -27.0,
-    -292.5,
+    -297.5,
     -21.0,
     -239.5
    ],
@@ -267,7 +270,7 @@
    "kind": "mezzanine",
    "rect": [
     -30.0,
-    13.5,
+    6.5,
     56.5,
     49.5
    ],
@@ -344,12 +347,12 @@
    "id": "e2",
    "name": "Street stair 3",
    "line": "acf",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     56.5,
-    13.5,
-    109.5,
-    19.5
+    6.5,
+    114.5,
+    12.5
    ],
    "ramp": {
     "axis": "u",
@@ -366,12 +369,12 @@
    "id": "e3",
    "name": "Street stair 4",
    "line": "acf",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -83.0,
-    13.5,
+    -88.0,
+    6.5,
     -30.0,
-    19.5
+    12.5
    ],
    "ramp": {
     "axis": "u",
@@ -388,9 +391,9 @@
    "id": "e5",
    "name": "Street stair 6",
    "line": "acf",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -83.0,
+    -88.0,
     25.5,
     -30.0,
     31.5
@@ -410,11 +413,11 @@
    "id": "e4",
    "name": "Street stair 5",
    "line": "acf",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     56.5,
     25.5,
-    109.5,
+    114.5,
     31.5
    ],
    "ramp": {
@@ -427,6 +430,28 @@
     "est"
    ],
    "entrance": 4
+  },
+  {
+   "id": "e6",
+   "name": "Street stair 7",
+   "line": "acf",
+   "kind": "stair",
+   "rect": [
+    -88.0,
+    18.5,
+    -30.0,
+    24.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -27.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 6
   },
   {
    "id": "acf-mz3",
@@ -512,9 +537,9 @@
    "id": "e7",
    "name": "Street stair 8",
    "line": "acf",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -83.0,
+    -88.0,
     343.5,
     -30.0,
     349.5
@@ -534,9 +559,9 @@
    "id": "e8",
    "name": "Street stair 9",
    "line": "acf",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -83.0,
+    -88.0,
     350.5,
     -30.0,
     356.5
@@ -556,11 +581,11 @@
    "id": "e9",
    "name": "Street stair 10",
    "line": "acf",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     56.5,
     355.5,
-    109.5,
+    114.5,
     361.5
    ],
    "ramp": {
@@ -573,6 +598,52 @@
     "est"
    ],
    "entrance": 9
+  },
+  {
+   "line": "acf",
+   "ramp": {
+    "axis": "u",
+    "z0": -27.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2,
+   "id": "e2-es317",
+   "kind": "escalator",
+   "code": "ES317",
+   "name": "Street escalator 3",
+   "rect": [
+    56.5,
+    13.5,
+    109.5,
+    19.5
+   ]
+  },
+  {
+   "line": "acf",
+   "ramp": {
+    "axis": "u",
+    "z0": -27.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 9,
+   "id": "e9-es318",
+   "kind": "escalator",
+   "code": "ES318",
+   "name": "Street escalator 10",
+   "rect": [
+    56.5,
+    348.5,
+    109.5,
+    354.5
+   ]
   },
   {
    "id": "acf-to-r",
@@ -644,7 +715,44 @@
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL706",
+   "at": [
+    -24.5,
+    10.0
+   ],
+   "z": [
+    -27.0,
+    0
+   ],
+   "why": "moved 33 ft onto the floors it joins"
+  },
+  {
+   "code": "EL707",
+   "at": [
+    32.5,
+    36.8
+   ],
+   "z": [
+    -40.0,
+    -27.0
+   ],
+   "why": "moved 97 ft onto the floors it joins"
+  },
+  {
+   "code": "EL708",
+   "at": [
+    -6.0,
+    36.8
+   ],
+   "z": [
+    -40.0,
+    -27.0
+   ],
+   "why": "moved 60 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -703,8 +811,5 @@
  },
  "view": {
   "short": "Jay St-MetroTech A C F"
- },
- "lint": [
-  "entrance 7: no room left for its stair at the entrance 2 mezzanine; not drawn"
- ]
+ }
 }

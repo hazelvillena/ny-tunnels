@@ -46,6 +46,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -67,9 +72,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -171,7 +173,7 @@
   },
   {
    "id": "m-house-st0",
-   "name": "Escalators down to M platform 1",
+   "name": "Escalator down to M platform 1",
    "line": "m",
    "kind": "escalator",
    "rect": [
@@ -187,11 +189,12 @@
    },
    "src": [
     "est"
-   ]
+   ],
+   "code": "ES418"
   },
   {
    "id": "m-house-st1",
-   "name": "Escalators down to M platform 2",
+   "name": "Escalator down to M platform 2",
    "line": "m",
    "kind": "escalator",
    "rect": [
@@ -207,7 +210,8 @@
    },
    "src": [
     "est"
-   ]
+   ],
+   "code": "ES417"
   }
  ],
  "tracks": [
@@ -236,7 +240,32 @@
    "dir": -1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL403",
+   "at": [
+    -20.0,
+    -74.5
+   ],
+   "z": [
+    -100.0,
+    0
+   ],
+   "why": "moved 53 ft onto the floors it joins"
+  },
+  {
+   "code": "EL404",
+   "at": [
+    23.0,
+    -44.5
+   ],
+   "z": [
+    -100.0,
+    0
+   ],
+   "why": "moved 28 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -250,5 +279,15 @@
  },
  "view": {
   "short": "Roosevelt Island"
- }
+ },
+ "lint": [
+  "escalator ES411 (W Rd entrance to intermediate mezzanine): no flight between those floors is drawn; not drawn",
+  "escalator ES412 (intermediate mezzanine to W Rd exit): no flight between those floors is drawn; not drawn",
+  "escalator ES413 (intermediate mezzanine to W Rd exit): no flight between those floors is drawn; not drawn",
+  "escalator ES414 (intermediate mezzanine to lower mezzanine): no flight between those floors is drawn; not drawn",
+  "escalator ES415 (lower mezzanine to intermediate mezzanine): no flight between those floors is drawn; not drawn",
+  "escalator ES416 (lower mezzanine to intermediate mezzanine): no flight between those floors is drawn; not drawn",
+  "escalator ES419 (Jamaica 179 St-bound platform to lower mezzanine): no room for it between its floors; not drawn",
+  "escalator ES420 (Manhattan-bound platform to lower mezzanine): no room for it between its floors; not drawn"
+ ]
 }

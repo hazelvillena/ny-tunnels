@@ -16,7 +16,7 @@ street stairs are `shared` (drawn once, by the station that is open); what lies 
 from here, drawn there.
 """
 import itertools, json, math, os, re, statistics, sys
-import bend, library, rules, template
+import bend, fare, library, rules, template
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 W = template.STAIR_W        # ft: a stair whose width no source gives
@@ -126,11 +126,13 @@ class Complex:
             self.read()
         else:
             self.flights = mapped(self.cx, self.stations, self.shares, self.doors)
+            self.moving()
             self.z, self.hall_z, self.why = levels(self.cx, self.stops, self.flights, self.stations)
         self.platforms()
         self.street_flights()
         self.street = []
         self.flights = [g for f in sorted(self.flights, key=lambda f: -math.dist(f["low"], f["high"]) if "low" in f else 0) for g in self.settle(f)]
+        self.flights = [g for f in self.flights for g in self.abreast(f)]
         self.machines = self.elevators()
         self.halls = self.floors()
         self.gates = self.turnstiles()
@@ -147,7 +149,7 @@ class Complex:
             pts = {k: to[f["sheet"]](f[k]) for k in ("at", "toward", "low", "high") if k in f}
             self.flights.append({"door": None, "src": ["plan"], **f, **pts})
         self.flights = [{**f, "door": next(i for i, e in self.doors if i == f["door"])} if f["door"] is not None else f for f in self.flights]
-        self.rows = [{**g, "at": to[g["sheet"]](g["at"]), "toward": to[g["sheet"]](g["toward"])} for g in p["gates"]]
+        self.rows = [{**g, "line": [to[g["sheet"]](p) for p in g["line"]]} for g in p["gates"]]
         self.moved = {c: {**m, **({"at": to[m["sheet"]](m["at"])} if "sheet" in m else {})} for c, m in p.get("machines", {}).items()}
 
     def platforms(self):
@@ -187,6 +189,32 @@ class Complex:
             if math.dist(to, e["xy"]) < 1:
                 to = hall["ring"].centroid.coords[0]
             self.flights.append({"id": f"e{i}", "kind": kind, "low": to, "high": e["xy"], "pts": [to, e["xy"]], "down": hall["id"], "up": "street", "w": W if kind == "stair" else 8.0, "door": i, "src": ["ent", "est"]})
+
+    def moving(self):
+        """The mapped stairs that are escalators by the MTA's records: the nearest one between the same floors, as many
+        abreast as are recorded at one spot."""
+        spots = []
+        for e in rules.machines(self.cx).values():
+            for e in (e for e in e if e["kind"] == "escalator" and e.get("xy")):
+                on = next((s for s, x in self.stops.items() if "platform" in rules.landings(e) and set(rules.named_routes(e.get("serving", ""))) & set(x["routes"])), None)
+                ends = ("hall", "street") if "street" in rules.landings(e) else (on, "hall")
+                near = next((s for s in spots if s[0] == ends and math.dist(s[1], e["xy"]) < CLUSTER), None)
+                near[2].append(e["code"]) if near else spots.append((ends, e["xy"], [e["code"]]))
+        for ends, at, codes in spots:
+            f = min((f for f in self.flights if (f["down"], f["up"]) == ends and "codes" not in f), key=lambda f: min(math.dist(at, p) for p in f["pts"]), default=None)
+            if f:
+                f.update(kind="escalator", codes=codes, src=["ene", *f["src"]])
+            else:
+                self.lint.append(f"escalators {', '.join(codes)}: no flight between their floors is mapped; not drawn")
+
+    def abreast(self, f):
+        """A flight, or the escalators it stands for side by side."""
+        codes = f.get("codes") or ([f["id"]] if f.get("kind") == "escalator" and str(f["id"]).startswith("ES") else [])
+        if not codes:
+            return [f]
+        d, n = unit(f["low"], f["high"]), len(codes)
+        side = lambda p, k: along(p, (-d[1], d[0]), (k - (n - 1) / 2) * (f["w"] + 1))
+        return [{**f, "id": f["id"] if n == 1 else f"{f['id']}-{k}", "code": c, "low": side(f["low"], k), "high": side(f["high"], k)} for k, c in enumerate(codes)]
 
     def height(self, where):
         return 0.0 if where == "street" else self.z[where] if where in self.z else next((h["z"] for h in self.drawn if h["id"] == where), self.hall_z)
@@ -270,6 +298,8 @@ class Complex:
         from shapely.ops import nearest_points, unary_union
         if self.drawn:
             return self.planned()
+        if (self.plan or {}).get("floor"):
+            return self.described()
         pads, groups = [], []
         for sid in self.stops:
             fs = sorted((f for f in self.flights if f.get("sid") == sid and f.get("up") == "hall"), key=lambda f: self.frames[sid][0](f["high"])[1])
@@ -289,6 +319,32 @@ class Complex:
         pads += [Point(m["xy"]).buffer(ROUND, cap_style=3) for m in self.machines if self.hall_z in m["z"]]
         return [{"id": f"hall{k or ''}", "name": "Mezzanine" if not k else f"Mezzanine {k + 1}", "ring": g, "z": self.hall_z, "ceil": CEIL, "src": ["osmin", "est"]}
                 for k, g in enumerate(self.joined(pads))]
+
+    def laid(self, part):
+        """A part of a hall described in one stop's own frame, on the city: a box, or a corridor of some width."""
+        from shapely.geometry import LineString, Polygon
+        _, to_xy = self.frames[part["along"]]
+        g = LineString(part["line"]).buffer(part["w"] / 2, cap_style=2) if "line" in part else Polygon(bend.outline(part["rect"], lambda u, v: (u, v)))
+        return Polygon([to_xy(*p) for p in g.segmentize(bend.STEP).exterior.coords])
+
+    def described(self):
+        """Halls as an article describes them, with floor round every stair and elevator that opens in them."""
+        from shapely.geometry import Point
+        from shapely.ops import unary_union
+        halls = unary_union([self.laid(p) for p in self.plan["floor"]])
+        pads = [strip(along(end, unit(end, other), math.dist(end, other) * (where == f["up"]) + 1), along(end, unit(other, end), LANDING), f["w"] + 2)
+                for f in self.flights if "low" in f for end, other, where in ((f["low"], f["high"], f["down"]), (f["high"], f["low"], f["up"])) if where == "hall"]
+        pads += [Point(m["xy"]).buffer(SHAFT + 3, cap_style=3) for m in self.machines if self.hall_z in m["z"]]
+        for g in pads:
+            if g.distance(halls) > LANDING:
+                self.lint.append(f"a stair or elevator stands {g.distance(halls):.0f} ft from every hall described, near {self.near(g.centroid)}")
+        parts = unary_union([halls, *pads])
+        parts = sorted(getattr(parts, "geoms", [parts]), key=lambda g: -g.area)
+        return [{"id": f"hall{k or ''}", "name": "Mezzanine" if not k else "Western mezzanine" if k == 1 else f"Mezzanine {k + 1}", "ring": type(g)(g.exterior).simplify(0.5), "z": self.hall_z, "ceil": CEIL, "src": ["plan", "osmin"]}
+                for k, g in enumerate(parts)]
+
+    def near(self, p):
+        return "; ".join(f"{s} {u:.0f}, {v:.0f}" for s, (to_uv, _) in self.frames.items() for u, v in [to_uv((p.x, p.y))])
 
     def joined(self, pads):
         """Floors made one, the largest first, each a plain outline."""
@@ -389,6 +445,8 @@ class Complex:
         for f in (f for f in self.flights if f.get("down") == "hall"):
             near = next((c for c in clusters if any(math.dist(f["low"], g["low"]) < 50 for g in c)), None)
             near.append(f) if near else clusters.append([f])
+        if "floor" in (self.plan or {}):
+            return self.described_rows(n, pitch, gate)
         out, hall = [], self.halls[0]
         heart = [f["high"] for f in self.flights if f.get("up") == "hall"]
         for k, c in enumerate(clusters):
@@ -413,18 +471,41 @@ class Complex:
                         "why": f"The MTA counts {n} turnstiles in this complex; drawn {fits} here, before the street stairs (split and position estimated)"})
         return out
 
+    def described_rows(self, n, pitch, gate):
+        """The rows across a described hall: the line is the file's, the turnstiles the MTA's count shared by the street stairs behind each."""
+        from shapely.geometry import LineString
+        out, all_ = [], sum(g["stairs"] for g in self.plan["gates"])
+        for g in self.plan["gates"]:
+            line = LineString([self.frames[g["along"]][1](*p) for p in g["line"]])
+            hall = max(self.halls, key=lambda h: h["ring"].intersection(line).length)
+            cut = hall["ring"].buffer(-1).intersection(line)
+            if cut.geom_type != "LineString" or cut.is_empty:
+                self.lint.append(f"turnstiles {g['id']}: their line does not cross its hall once")
+                continue
+            fits = max(1, min(max(2, round(n * g["stairs"] / all_)), int((cut.length - 2 - gate) / pitch)))
+            w = fits * pitch + gate + 1
+            a, b = (cut.interpolate(cut.length / 2 + s * w / 2).coords[0] for s in (-1, 1))
+            out.append({"hall": hall["id"], "line": [a, b], "devices": [["turnstile", fits], ["emergency_gate", 1]],
+                        "why": f"The MTA counts {n} turnstiles in this complex; drawn {fits} here, between {g['stairs']} street stair{'s' * (g['stairs'] > 1)} and the trains (split and position estimated)"})
+        return out
 
     def planned_rows(self):
-        """The plan's rows of turnstiles, as many as it draws, where it draws them."""
-        fam, out = {t["id"]: t.get("dims") for t in self.lib["typology"]["families"]["fare_control"]["types"]}, []
-        for g in self.rows:
-            w, d = g["turnstiles"] * fam["turnstile"]["pitch"] + fam["emergency_gate"]["w"] + 1, unit(g["at"], g["toward"])
-            row = strip(along(g["at"], d, -w / 2), along(g["at"], d, w / 2), 4)
-            self.lint += [f"turnstiles {g['id']} stand on stair {f['id']}" for f in self.flights if "low" in f and g["hall"] in (f["down"], f["up"]) and row.intersects(strip(f["low"], f["high"], f["w"] + 1))]
-            if not next(h["ring"] for h in self.halls if h["id"] == g["hall"]).buffer(1).contains(row):
-                self.lint.append(f"turnstiles {g['id']} run past the wall of their hall")
-            out.append({"hall": g["hall"], "line": [along(g["at"], d, -w / 2), along(g["at"], d, w / 2)], "devices": [["turnstile", g["turnstiles"]], ["emergency_gate", 1]],
-                        "why": f"Fare area {g['id']} on the station plan: {g['turnstiles']} turnstiles" + (f"; {g['note']}" if "note" in g else ""), "src": ["plan"]})
+        """The plan's fare line: its rows of turnstiles, as many as it draws, and the railing between them."""
+        fam, out = {t["id"]: t for t in self.lib["typology"]["families"]["fare_control"]["types"]}, []
+        for g in sorted(self.rows, key=lambda g: "devices" not in g):
+            (p, q), devices = g["line"], g.get("devices", [])
+            n, d, w = math.dist(p, q), unit(p, q), fare.width(devices, fam)
+            s = (n - w) / 2
+            if s < 0:
+                self.lint.append(f"turnstiles {g['id']} are {-2 * s:.0f} ft longer than their line")
+            row = strip(along(p, d, s), along(p, d, s + w), 4)
+            if devices:
+                self.lint += [f"turnstiles {g['id']} stand on stair {f['id']}" for f in self.flights if "low" in f and g["hall"] in (f["down"], f["up"]) and row.intersects(strip(f["low"], f["high"], f["w"] + 1))]
+                if not next(h["ring"] for h in self.halls if h["id"] == g["hall"]).buffer(1).contains(row):
+                    self.lint.append(f"turnstiles {g['id']} run past the wall of their hall")
+            line = [along(p, d, s), along(p, d, s + w)] if devices else [p, q]
+            out.append({"hall": g["hall"], "line": line, "span": [round(-s, 1), round(n - s, 1)] if devices else [0, round(n, 1)], "devices": devices, "src": ["plan"],
+                        "why": f"Fare area {g['id']} on the station plan" + (f"; {g['note']}" if "note" in g else "")})
         return out
 
 
@@ -466,13 +547,13 @@ def drafts(c, system):
     for sid, lay in x.lays.items():
         (to_uv, _), key, fine = x.frames[sid], next(iter(lay["lines"])), "bend" in lay
         lay["src"].update(src)
-        if x.drawn:
+        if x.plan and "read" in x.plan:
             lay["src"]["plan"] = {"id": x.plan["src"], "class": "derived", "note": x.plan["read"]}
         lay["entrances"]["rows"] = rows
         rooms = lay["rooms"]
         for h in x.halls:
             rooms.append({"id": h["id"], "name": h["name"], "line": key, "kind": "mezzanine", **poly(h["ring"], to_uv, fine), "z": h["z"], "ceil": h["ceil"], "shell": True, "shared": True, "src": h["src"],
-                          **({"fare": [{"line": [round(v, 1) for p in g["line"] for v in to_uv(p)], "devices": g["devices"], "why": g["why"], "cls": "derived" if "src" in g else "estimated", "src": g.get("src", ["amen"])} for g in x.gates if g["hall"] == h["id"]]} if any(g["hall"] == h["id"] for g in x.gates) else {})})
+                          **({"fare": [{"line": [round(v, 1) for p in g["line"] for v in to_uv(p)], **({"span": g["span"]} if "span" in g else {}), "devices": g["devices"], "why": g["why"], "cls": "derived" if "src" in g else "estimated", "src": g.get("src", ["amen"])} for g in x.gates if g["hall"] == h["id"]]} if any(g["hall"] == h["id"] for g in x.gates) else {})})
         n = itertools.count(1)
         for f in x.flights:
             whose = {"shared": True} if not f.get("sid") else {} if f["sid"] == sid else {"mate": True}
@@ -483,7 +564,7 @@ def drafts(c, system):
             word = "Escalators" if f["kind"] == "escalator" else "Stair"
             called = lambda w: " ".join(x.stops[w]["routes"]) if w in x.stops else next(h["name"] for h in x.halls if h["id"] == w).lower()
             name = f"{'Street escalators' if f['kind'] == 'escalator' else 'Street stair'} {next(n)}" if f["up"] == "street" else f"{word} up to the {called(f['up'])}" if f["up"] in x.stops else f"{word} down to the {called(f['down'])}"
-            rooms.append({"id": f"s{f['id']}", "name": name, **base, "kind": f["kind"], **room(f, to_uv), **whose, "src": f["src"], **({"entrance": f["door"]} if f["door"] is not None else {})})
+            rooms.append({"id": f"s{f['id']}", "name": name, **base, "kind": f["kind"], **room(f, to_uv), **whose, "src": f["src"], **({"entrance": f["door"]} if f["door"] is not None else {}), **({"code": f["code"]} if "code" in f else {})})
         for p in x.plats:
             if p["sid"] != sid:
                 rooms.append({"id": p["room"]["id"], "name": p["room"]["name"], "kind": "platform", **poly(p["ring"], to_uv, fine), "z": p["room"]["z"], "mate": True, "src": ["gtfs", "osm", "est"]})

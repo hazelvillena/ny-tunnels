@@ -50,6 +50,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -71,9 +76,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -121,7 +123,7 @@
     -20.0,
     4.0,
     23.5,
-    40.0
+    54.0
    ],
    "z": -17.0,
    "ceil": 9,
@@ -244,10 +246,32 @@
    "line": "l",
    "kind": "stair",
    "rect": [
+    -58.0,
+    48.0,
+    -20.0,
+    54.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -17.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "l",
+   "kind": "stair",
+   "rect": [
     23.5,
-    34.0,
+    48.0,
     61.5,
-    40.0
+    54.0
    ],
    "ramp": {
     "axis": "u",
@@ -258,7 +282,51 @@
     "ent",
     "est"
    ],
-   "entrance": 1
+   "entrance": 3
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "l",
+   "kind": "stair",
+   "rect": [
+    -58.0,
+    41.0,
+    -20.0,
+    47.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -17.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e4",
+   "name": "Street stair 5",
+   "line": "l",
+   "kind": "stair",
+   "rect": [
+    23.5,
+    41.0,
+    61.5,
+    47.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -17.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 4
   },
   {
    "id": "l-to-fm",
@@ -325,7 +393,32 @@
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL609",
+   "at": [
+    4.0,
+    16.5
+   ],
+   "z": [
+    -30.0,
+    -17.0
+   ],
+   "why": "moved 134 ft onto the floors it joins"
+  },
+  {
+   "code": "EL610",
+   "at": [
+    -1.0,
+    9.0
+   ],
+   "z": [
+    -30.0,
+    -17.0
+   ],
+   "why": "moved 170 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -369,10 +462,5 @@
  },
  "view": {
   "short": "6 Av L"
- },
- "lint": [
-  "entrance 4: no room left for its stair at the mezzanine; not drawn",
-  "entrance 3: no room left for its stair at the mezzanine; not drawn",
-  "entrance 5: no room left for its stair at the mezzanine; not drawn"
- ]
+ }
 }

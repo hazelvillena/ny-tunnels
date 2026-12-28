@@ -22,6 +22,17 @@ function footprints(group) {
   return out;
 }
 
+// two things set at an angle, whose square boxes meet, still stand clear when some line passes between them
+const planOf = ([, , o]) => { const p = o?.geometry.attributes.position; return p && Array.from({ length: p.count }, (_, i) => [p.getX(i) + o.position.x, -p.getZ(i) - o.position.z]); };
+function apart(a, b) {
+  const p = planOf(a), q = planOf(b); if (!p || !q) return false;
+  for (let d = 0; d < 180; d++) {
+    const c = Math.cos(d * Math.PI / 180), s = Math.sin(d * Math.PI / 180), span = ps => ps.reduce(([l, h], [u, v]) => [Math.min(l, u * c + v * s), Math.max(h, u * c + v * s)], [Infinity, -Infinity]);
+    const [l, h] = span(p), [m, k] = span(q); if (h <= m + 0.01 || k <= l + 0.01) return true;
+  }
+  return false;
+}
+
 describe.each(complexes)('geometry lint: %s', (id, spec) => {
   it('no two fittings in a room overlap in plan, and none stands in a stair opening', () => {
     const nav = buildNav(spec), fx = buildComplex(spec, nav);
@@ -34,7 +45,7 @@ describe.each(complexes)('geometry lint: %s', (id, spec) => {
       const stands = ([, a, o], h) => { if (!overlap(a, h) || !h.ring && !r.poly) return overlap(a, h); const p = o?.geometry.attributes.position; return !p || Array.from({ length: p.count }, (_, i) => [p.getX(i) + o.position.x, -p.getZ(i) - o.position.z]).some(q => inRing(h.ring || cornersOf(h), ...q)); };
       items.forEach((it, i) => {
         const [t, a] = it;
-        for (const [t2, b] of items.slice(i + 1)) if (overlap(a, b)) found.push(`${r.id}: ${t} × ${t2}`);
+        for (const [j, [t2, b]] of items.slice(i + 1).entries()) if (overlap(a, b) && !apart(it, items[i + 1 + j])) found.push(`${r.id}: ${t} × ${t2}`);
         if (r.holes.some(h => stands(it, h))) found.push(`${r.id}: ${t} in a stair opening`);
       });
     }

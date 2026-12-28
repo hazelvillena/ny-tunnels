@@ -46,6 +46,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -67,9 +72,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -172,12 +174,12 @@
    "id": "e7",
    "name": "Street stair 8",
    "line": "7",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     -40.5,
     -125.5,
     -34.5,
-    -75.5
+    -70.5
    ],
    "ramp": {
     "axis": "v",
@@ -194,9 +196,9 @@
    "id": "e6",
    "name": "Street stair 7",
    "line": "7",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -95.0,
+    -100.0,
     -131.5,
     -45.0,
     -125.5
@@ -256,12 +258,12 @@
    "id": "e5",
    "name": "Street stair 6",
    "line": "7",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     26.5,
     -125.5,
     32.5,
-    -75.5
+    -70.5
    ],
    "ramp": {
     "axis": "v",
@@ -278,12 +280,12 @@
    "id": "e3",
    "name": "Street stair 4",
    "line": "7",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     34.0,
-    -143.5,
-    84.0,
-    -137.5
+    -161.5,
+    89.0,
+    -155.5
    ],
    "ramp": {
     "axis": "u",
@@ -340,12 +342,12 @@
    "id": "e2",
    "name": "Street stair 3",
    "line": "7",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     -41.5,
     255.0,
     -35.5,
-    305.0
+    310.0
    ],
    "ramp": {
     "axis": "v",
@@ -362,9 +364,9 @@
    "id": "e4",
    "name": "Street stair 5",
    "line": "7",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -95.0,
+    -100.0,
     249.0,
     -45.0,
     255.0
@@ -424,12 +426,12 @@
    "id": "e1",
    "name": "Street stair 2",
    "line": "7",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     34.0,
-    237.0,
-    84.0,
-    243.0
+    219.0,
+    89.0,
+    225.0
    ],
    "ramp": {
     "axis": "u",
@@ -446,12 +448,12 @@
    "id": "e0",
    "name": "Street stair 1",
    "line": "7",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     25.0,
     255.0,
     31.0,
-    305.0
+    310.0
    ],
    "ramp": {
     "axis": "v",

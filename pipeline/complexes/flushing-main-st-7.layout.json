@@ -50,6 +50,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -71,9 +76,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -141,7 +143,7 @@
    "kind": "mezzanine",
    "rect": [
     -27.0,
-    -82.0,
+    -103.0,
     38.0,
     -46.0
    ],
@@ -218,12 +220,12 @@
    "id": "e0",
    "name": "Street stair 1",
    "line": "7",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     38.0,
-    -82.0,
+    -103.0,
     87.0,
-    -76.0
+    -97.0
    ],
    "ramp": {
     "axis": "u",
@@ -240,12 +242,12 @@
    "id": "e4",
    "name": "Street stair 5",
    "line": "7",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     -76.0,
-    -82.0,
+    -103.0,
     -27.0,
-    -76.0
+    -97.0
    ],
    "ramp": {
     "axis": "u",
@@ -262,12 +264,12 @@
    "id": "e6",
    "name": "Street stair 7",
    "line": "7",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     -76.0,
-    -75.0,
+    -96.0,
     -27.0,
-    -69.0
+    -90.0
    ],
    "ramp": {
     "axis": "u",
@@ -284,12 +286,12 @@
    "id": "e2",
    "name": "Street stair 3",
    "line": "7",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     38.0,
-    -75.0,
+    -96.5,
     87.0,
-    -69.0
+    -90.5
    ],
    "ramp": {
     "axis": "u",
@@ -306,12 +308,12 @@
    "id": "e8",
    "name": "Street stair 9",
    "line": "7",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     -76.0,
-    -63.5,
+    -70.0,
     -27.0,
-    -57.5
+    -64.0
    ],
    "ramp": {
     "axis": "u",
@@ -328,12 +330,12 @@
    "id": "e1",
    "name": "Street stair 2",
    "line": "7",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     38.0,
-    -62.5,
+    -70.0,
     87.0,
-    -56.5
+    -64.0
    ],
    "ramp": {
     "axis": "u",
@@ -350,12 +352,12 @@
    "id": "e3",
    "name": "Street stair 4",
    "line": "7",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     38.0,
-    -52.0,
+    -77.0,
     87.0,
-    -46.0
+    -71.0
    ],
    "ramp": {
     "axis": "u",
@@ -372,12 +374,12 @@
    "id": "e7",
    "name": "Street stair 8",
    "line": "7",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     -76.0,
-    -52.0,
+    -77.0,
     -27.0,
-    -46.0
+    -71.0
    ],
    "ramp": {
     "axis": "u",
@@ -389,6 +391,28 @@
     "est"
    ],
    "entrance": 7
+  },
+  {
+   "id": "e5",
+   "name": "Street stair 6",
+   "line": "7",
+   "kind": "stair",
+   "rect": [
+    38.0,
+    -84.0,
+    87.0,
+    -78.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -24.4,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 5
   },
   {
    "id": "7-mzn",
@@ -474,7 +498,7 @@
    "id": "e9",
    "name": "Street stair 10",
    "line": "7",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     26.0,
     285.5,
@@ -531,7 +555,20 @@
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL414",
+   "at": [
+    17.5,
+    218.5
+   ],
+   "z": [
+    -37.4,
+    0
+   ],
+   "why": "moved 103 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -592,6 +629,8 @@
   "short": "Flushing-Main St"
  },
  "lint": [
-  "entrance 6: no room left for its stair at the south mezzanine; not drawn"
+  "escalator ES455 (platform to Roosevelt Ave (E of Main St)): no flight between those floors is drawn; not drawn",
+  "escalator ES456 (Roosevelt Ave (E of Main St) to platform for Manhattan-bound service): no flight between those floors is drawn; not drawn",
+  "escalator ES457 (platform to Roosevelt Ave (E of Main St)): no flight between those floors is drawn; not drawn"
  ]
 }

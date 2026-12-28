@@ -53,6 +53,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -74,9 +79,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -138,8 +140,8 @@
    ]
   },
   {
-   "id": "nqrw-mz1",
-   "name": "Entrance 1 mezzanine",
+   "id": "nqrw-mzs",
+   "name": "South mezzanine",
    "line": "nqrw",
    "kind": "mezzanine",
    "rect": [
@@ -163,11 +165,11 @@
      "src": [
       "mta-amenities"
      ],
-     "why": "The MTA amenities record counts 8 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "why": "The MTA amenities record counts 8 turnstiles at this station; drawn 4 here (split and position estimated)",
      "devices": [
       [
        "turnstile",
-       3
+       4
       ],
       [
        "emergency_gate",
@@ -178,7 +180,7 @@
    ]
   },
   {
-   "id": "nqrw-mz1-st0",
+   "id": "nqrw-mzs-st0",
    "name": "Stair down to N Q R W platform 1",
    "line": "nqrw",
    "kind": "stair",
@@ -198,7 +200,7 @@
    ]
   },
   {
-   "id": "nqrw-mz1-st1",
+   "id": "nqrw-mzs-st1",
    "name": "Stair down to N Q R W platform 2",
    "line": "nqrw",
    "kind": "stair",
@@ -306,8 +308,8 @@
    "entrance": 5
   },
   {
-   "id": "nqrw-mz2",
-   "name": "Entrance 2 mezzanine",
+   "id": "nqrw-mzn",
+   "name": "North mezzanine",
    "line": "nqrw",
    "kind": "mezzanine",
    "rect": [
@@ -331,11 +333,11 @@
      "src": [
       "mta-amenities"
      ],
-     "why": "The MTA amenities record counts 8 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "why": "The MTA amenities record counts 8 turnstiles at this station; drawn 4 here (split and position estimated)",
      "devices": [
       [
        "turnstile",
-       3
+       4
       ],
       [
        "emergency_gate",
@@ -346,7 +348,7 @@
    ]
   },
   {
-   "id": "nqrw-mz2-st0",
+   "id": "nqrw-mzn-st0",
    "name": "Stair down to N Q R W platform 1",
    "line": "nqrw",
    "kind": "stair",
@@ -366,7 +368,7 @@
    ]
   },
   {
-   "id": "nqrw-mz2-st1",
+   "id": "nqrw-mzn-st1",
    "name": "Stair down to N Q R W platform 2",
    "line": "nqrw",
    "kind": "stair",
@@ -408,86 +410,6 @@
    "entrance": 0
   },
   {
-   "id": "nqrw-mz3",
-   "name": "Entrance 3 mezzanine",
-   "line": "nqrw",
-   "kind": "mezzanine",
-   "rect": [
-    -45.0,
-    329.5,
-    49.0,
-    365.5
-   ],
-   "z": -17.0,
-   "ceil": 9,
-   "shell": true,
-   "src": [
-    "est"
-   ],
-   "fare": [
-    {
-     "axis": "u",
-     "at": 347.5,
-     "from": -44.0,
-     "cls": "derived",
-     "src": [
-      "mta-amenities"
-     ],
-     "why": "The MTA amenities record counts 8 turnstiles at this station; drawn 2 here (split and position estimated)",
-     "devices": [
-      [
-       "turnstile",
-       2
-      ],
-      [
-       "emergency_gate",
-       1
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "nqrw-mz3-st0",
-   "name": "Stair down to N Q R W platform 1",
-   "line": "nqrw",
-   "kind": "stair",
-   "rect": [
-    -17.5,
-    303.5,
-    -11.5,
-    329.5
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": -30.0,
-    "z1": -17.0
-   },
-   "src": [
-    "est"
-   ]
-  },
-  {
-   "id": "nqrw-mz3-st1",
-   "name": "Stair down to N Q R W platform 2",
-   "line": "nqrw",
-   "kind": "stair",
-   "rect": [
-    29.5,
-    303.5,
-    35.5,
-    329.5
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": -30.0,
-    "z1": -17.0
-   },
-   "src": [
-    "est"
-   ]
-  },
-  {
    "id": "e1",
    "name": "Street stair 2",
    "line": "nqrw",
@@ -508,6 +430,29 @@
     "est"
    ],
    "entrance": 1
+  },
+  {
+   "line": "nqrw",
+   "ramp": {
+    "axis": "v",
+    "z0": -17.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1,
+   "id": "e1-es268x",
+   "kind": "escalator",
+   "code": "ES268X",
+   "name": "Street escalator 2",
+   "rect": [
+    -22.5,
+    365.5,
+    -16.5,
+    401.5
+   ]
   },
   {
    "id": "nqrw-to-s",
@@ -598,7 +543,32 @@
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL229",
+   "at": [
+    -17.0,
+    -114.8
+   ],
+   "z": [
+    -30.0,
+    -17.0
+   ],
+   "why": "moved 116 ft onto the floors it joins"
+  },
+  {
+   "code": "EL230",
+   "at": [
+    21.0,
+    342.0
+   ],
+   "z": [
+    -30.0,
+    -17.0
+   ],
+   "why": "moved 168 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",

@@ -47,6 +47,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -85,9 +90,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -147,15 +149,15 @@
    ]
   },
   {
-   "id": "ef-mz1",
-   "name": "Entrance 1 mezzanine",
+   "id": "ef-mzs",
+   "name": "South mezzanine",
    "line": "ef",
    "kind": "mezzanine",
    "rect": [
     -6.5,
-    -246.5,
+    -198.0,
     19.0,
-    -210.5
+    -162.0
    ],
    "z": -18.0,
    "ceil": 9,
@@ -166,7 +168,7 @@
    "fare": [
     {
      "axis": "u",
-     "at": -228.5,
+     "at": -180.0,
      "from": -5.5,
      "cls": "derived",
      "src": [
@@ -187,15 +189,15 @@
    ]
   },
   {
-   "id": "ef-mz1-st0",
-   "name": "Escalators down to E F platform 1",
+   "id": "ef-mzs-st0",
+   "name": "Escalator down to E F platform 1",
    "line": "ef",
    "kind": "escalator",
    "rect": [
     -3.0,
-    -210.5,
+    -162.0,
     3.0,
-    -96.5
+    -48.0
    ],
    "ramp": {
     "axis": "v",
@@ -204,7 +206,8 @@
    },
    "src": [
     "est"
-   ]
+   ],
+   "code": "ES239"
   },
   {
    "id": "e4",
@@ -213,9 +216,9 @@
    "kind": "stair",
    "rect": [
     19.0,
-    -246.5,
+    -198.0,
     58.0,
-    -240.5
+    -192.0
    ],
    "ramp": {
     "axis": "u",
@@ -229,95 +232,15 @@
    "entrance": 4
   },
   {
-   "id": "ef-lv101",
-   "name": "Stair to E F platform 2",
-   "line": "ef",
-   "kind": "stair",
-   "rect": [
-    -3.0,
-    -92.5,
-    3.0,
-    -53.5
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": -80.0,
-    "z1": -98.0
-   },
-   "src": [
-    "est"
-   ]
-  },
-  {
-   "id": "ef-mz2",
-   "name": "Entrance 2 mezzanine",
-   "line": "ef",
-   "kind": "mezzanine",
-   "rect": [
-    -6.5,
-    -94.0,
-    19.0,
-    -58.0
-   ],
-   "z": -18.0,
-   "ceil": 9,
-   "shell": true,
-   "src": [
-    "est"
-   ],
-   "fare": [
-    {
-     "axis": "u",
-     "at": -76.0,
-     "from": -5.5,
-     "cls": "derived",
-     "src": [
-      "mta-amenities"
-     ],
-     "why": "The MTA amenities record counts 21 turnstiles at this station; drawn 6 here (as many as the drawn room holds; split and position estimated)",
-     "devices": [
-      [
-       "turnstile",
-       6
-      ],
-      [
-       "emergency_gate",
-       1
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "ef-mz2-st0",
-   "name": "Escalators down to E F platform 1",
-   "line": "ef",
-   "kind": "escalator",
-   "rect": [
-    4.0,
-    -58.0,
-    10.0,
-    56.0
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": -18.0,
-    "z1": -80.0
-   },
-   "src": [
-    "est"
-   ]
-  },
-  {
    "id": "e3",
    "name": "Street stair 4",
    "line": "ef",
    "kind": "stair",
    "rect": [
     -45.5,
-    -82.0,
+    -186.0,
     -6.5,
-    -76.0
+    -180.0
    ],
    "ramp": {
     "axis": "u",
@@ -337,9 +260,9 @@
    "kind": "stair",
    "rect": [
     19.0,
-    -82.0,
+    -186.0,
     58.0,
-    -76.0
+    -180.0
    ],
    "ramp": {
     "axis": "u",
@@ -353,15 +276,15 @@
    "entrance": 2
   },
   {
-   "id": "ef-lv201",
+   "id": "ef-lvs01",
    "name": "Stair to E F platform 2",
    "line": "ef",
    "kind": "stair",
    "rect": [
     -3.0,
-    60.0,
+    -25.0,
     3.0,
-    99.0
+    14.0
    ],
    "ramp": {
     "axis": "v",
@@ -373,8 +296,8 @@
    ]
   },
   {
-   "id": "ef-mz3",
-   "name": "Entrance 3 mezzanine",
+   "id": "ef-mzn",
+   "name": "North mezzanine",
    "line": "ef",
    "kind": "mezzanine",
    "rect": [
@@ -413,8 +336,8 @@
    ]
   },
   {
-   "id": "ef-mz3-st0",
-   "name": "Escalators down to E F platform 1",
+   "id": "ef-mzn-st0",
+   "name": "Escalator down to E F platform 1",
    "line": "ef",
    "kind": "escalator",
    "rect": [
@@ -430,7 +353,8 @@
    },
    "src": [
     "est"
-   ]
+   ],
+   "code": "ES240"
   },
   {
    "id": "e0",
@@ -477,15 +401,15 @@
    "entrance": 1
   },
   {
-   "id": "ef-lv300",
+   "id": "ef-lvn00",
    "name": "Stair to E F platform 2",
    "line": "ef",
    "kind": "stair",
    "rect": [
     -3.0,
-    171.0,
+    152.0,
     3.0,
-    210.0
+    191.0
    ],
    "ramp": {
     "axis": "v",
@@ -557,5 +481,9 @@
  },
  "view": {
   "short": "5 Av/53 St"
- }
+ },
+ "lint": [
+  "escalator ES241 (downtown platform to mezzanine for Madison Ave & 53 St exit): no room for it between its floors; not drawn",
+  "escalator ES242 (mezzanine (Madison Ave & 53 St) to downtown platform): no room for it between its floors; not drawn"
+ ]
 }

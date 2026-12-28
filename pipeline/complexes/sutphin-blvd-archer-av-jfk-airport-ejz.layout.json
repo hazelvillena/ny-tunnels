@@ -48,6 +48,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -86,9 +91,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -191,13 +193,13 @@
   },
   {
    "id": "ejz-mz-st0",
-   "name": "Stair down to E J Z platform 1",
+   "name": "Escalator down to E J Z platform 1",
    "line": "ejz",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
-    3.0,
-    38.5,
-    9.0,
+    -0.5,
+    35.5,
+    5.5,
     64.5
    ],
    "ramp": {
@@ -207,11 +209,12 @@
    },
    "src": [
     "est"
-   ]
+   ],
+   "code": "ES435"
   },
   {
    "id": "e0",
-   "name": "Street stair 1",
+   "name": "Street escalator 1",
    "line": "ejz",
    "kind": "escalator",
    "rect": [
@@ -229,15 +232,16 @@
     "ent",
     "est"
    ],
-   "entrance": 0
+   "entrance": 0,
+   "code": "ES432X"
   },
   {
    "id": "e2",
    "name": "Street stair 3",
    "line": "ejz",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -72.5,
+    -77.5,
     82.5,
     -19.5,
     88.5
@@ -257,9 +261,9 @@
    "id": "e3",
    "name": "Street stair 4",
    "line": "ejz",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -72.5,
+    -77.5,
     94.5,
     -19.5,
     100.5
@@ -277,7 +281,7 @@
   },
   {
    "id": "e1",
-   "name": "Street stair 2",
+   "name": "Street escalator 2",
    "line": "ejz",
    "kind": "escalator",
    "rect": [
@@ -295,7 +299,8 @@
     "ent",
     "est"
    ],
-   "entrance": 1
+   "entrance": 1,
+   "code": "ES433X"
   },
   {
    "id": "ejz-lv00",
@@ -335,6 +340,27 @@
    },
    "src": [
     "est"
+   ]
+  },
+  {
+   "line": "ejz",
+   "ramp": {
+    "axis": "v",
+    "z0": -40.0,
+    "z1": -27.0
+   },
+   "src": [
+    "est"
+   ],
+   "id": "ejz-mz-st0-es434",
+   "kind": "escalator",
+   "code": "ES434",
+   "name": "Escalator down to E J Z platform 1",
+   "rect": [
+    6.5,
+    35.5,
+    12.5,
+    64.5
    ]
   }
  ],
@@ -388,7 +414,56 @@
    "dir": -1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL411",
+   "at": [
+    11.5,
+    69.5
+   ],
+   "z": [
+    -40.0,
+    -27.0
+   ],
+   "why": "moved 177 ft onto the floors it joins"
+  },
+  {
+   "code": "EL448X",
+   "at": [
+    26.0,
+    87.8
+   ],
+   "z": [
+    -27.0,
+    0
+   ],
+   "why": "moved 116 ft onto the floors it joins"
+  },
+  {
+   "code": "EL449X",
+   "at": [
+    26.0,
+    95.2
+   ],
+   "z": [
+    -27.0,
+    0
+   ],
+   "why": "moved 101 ft onto the floors it joins"
+  },
+  {
+   "code": "EL450X",
+   "at": [
+    18.0,
+    87.8
+   ],
+   "z": [
+    -27.0,
+    0
+   ],
+   "why": "moved 85 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -417,5 +492,9 @@
  },
  "view": {
   "short": "Sutphin Blvd-Archer Av-JFK Airport"
- }
+ },
+ "lint": [
+  "escalator ES436 (J/Z platform to E platform for service in both directions and access to mezzanine): no flight between those floors is drawn; not drawn",
+  "escalator ES437 (E platform to J/Z platform for service in both directions): no flight between those floors is drawn; not drawn"
+ ]
 }

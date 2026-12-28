@@ -52,6 +52,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -73,9 +78,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -180,9 +182,9 @@
    "id": "e3",
    "name": "Street stair 4",
    "line": "456",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -78.0,
+    -83.0,
     -286.0,
     -28.0,
     -280.0
@@ -202,9 +204,9 @@
    "id": "e4",
    "name": "Street stair 5",
    "line": "456",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -78.0,
+    -83.0,
     -293.0,
     -28.0,
     -287.0
@@ -264,11 +266,11 @@
    "id": "e2",
    "name": "Street stair 3",
    "line": "456",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     29.0,
     -286.0,
-    79.0,
+    84.0,
     -280.0
    ],
    "ramp": {
@@ -326,9 +328,9 @@
    "id": "e5",
    "name": "Street stair 6",
    "line": "456",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -78.0,
+    -83.0,
     280.0,
     -28.0,
     286.0
@@ -472,7 +474,20 @@
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL314",
+   "at": [
+    -22.5,
+    -285.5
+   ],
+   "z": [
+    -25,
+    0
+   ],
+   "why": "moved 117 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -514,6 +529,8 @@
  },
  "lint": [
   "entrance 1: the MTA point lies 256 ft from the platforms (a passage, or a misfiled record); not drawn",
-  "entrance 2: the MTA point lies 254 ft from the platforms (a passage, or a misfiled record); not drawn"
+  "entrance 2: the MTA point lies 254 ft from the platforms (a passage, or a misfiled record); not drawn",
+  "elevator EL315 (mezzanine to platform for downtown 4/5 service and 6 terminal): the drawing has no two floors it joins; not drawn",
+  "elevator EL316 (mezzanine to uptown 4/5/6 platform): the drawing has no two floors it joins; not drawn"
  ]
 }

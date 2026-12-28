@@ -50,6 +50,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -71,9 +76,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -176,12 +178,12 @@
    "id": "e1",
    "name": "Street stair 2",
    "line": "l",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     -59.5,
     -239.5,
     -53.5,
-    -186.5
+    -181.5
    ],
    "ramp": {
     "axis": "v",
@@ -198,12 +200,12 @@
    "id": "e2",
    "name": "Street stair 3",
    "line": "l",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     -49.5,
     -239.5,
     -43.5,
-    -186.5
+    -181.5
    ],
    "ramp": {
     "axis": "v",
@@ -260,12 +262,12 @@
    "id": "e3",
    "name": "Street stair 4",
    "line": "l",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     53.0,
-    -257.5,
-    106.0,
-    -251.5
+    -269.0,
+    111.0,
+    -263.0
    ],
    "ramp": {
     "axis": "u",
@@ -322,12 +324,12 @@
    "id": "e0",
    "name": "Street stair 1",
    "line": "l",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     37.0,
     224.0,
     43.0,
-    277.0
+    282.0
    ],
    "ramp": {
     "axis": "v",
@@ -444,7 +446,20 @@
    "dir": -1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL776",
+   "at": [
+    40.5,
+    191.5
+   ],
+   "z": [
+    -26.7,
+    0
+   ],
+   "why": "moved 198 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -473,5 +488,9 @@
  },
  "view": {
   "short": "Lorimer St L"
- }
+ },
+ "lint": [
+  "elevator EL777 (Mezzanine to Manhattan-bound platform.): the drawing has no two floors it joins; not drawn",
+  "elevator EL778 (Mezzanine to Canarsie-bound platform.): the drawing has no two floors it joins; not drawn"
+ ]
 }

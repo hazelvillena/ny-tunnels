@@ -48,6 +48,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -86,9 +91,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -195,9 +197,9 @@
    "line": "ebd",
    "kind": "stair",
    "rect": [
-    -1.5,
+    -5.0,
     29.5,
-    4.5,
+    1.0,
     55.5
    ],
    "ramp": {
@@ -213,9 +215,9 @@
    "id": "e0",
    "name": "Street stair 1",
    "line": "ebd",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -74.5,
+    -79.5,
     5.5,
     -21.5,
     11.5
@@ -235,11 +237,11 @@
    "id": "e1",
    "name": "Street stair 2",
    "line": "ebd",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     23.5,
     5.5,
-    76.5,
+    81.5,
     11.5
    ],
    "ramp": {
@@ -339,9 +341,9 @@
    "line": "ebd",
    "kind": "stair",
    "rect": [
-    -1.5,
+    -5.0,
     266.0,
-    4.5,
+    1.0,
     292.0
    ],
    "ramp": {
@@ -357,9 +359,9 @@
    "id": "e2",
    "name": "Street stair 3",
    "line": "ebd",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -74.5,
+    -79.5,
     310.0,
     -21.5,
     316.0
@@ -379,11 +381,11 @@
    "id": "e3",
    "name": "Street stair 4",
    "line": "ebd",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     23.5,
     310.0,
-    76.5,
+    81.5,
     316.0
    ],
    "ramp": {
@@ -415,6 +417,48 @@
    },
    "src": [
     "est"
+   ]
+  },
+  {
+   "line": "ebd",
+   "ramp": {
+    "axis": "v",
+    "z0": -40.0,
+    "z1": -27.0
+   },
+   "src": [
+    "est"
+   ],
+   "id": "ebd-mzn-st0-es237",
+   "kind": "escalator",
+   "code": "ES237",
+   "name": "Escalator down to E B D platform 1",
+   "rect": [
+    2.0,
+    263.0,
+    8.0,
+    292.0
+   ]
+  },
+  {
+   "line": "ebd",
+   "ramp": {
+    "axis": "v",
+    "z0": -27.0,
+    "z1": -40.0
+   },
+   "src": [
+    "est"
+   ],
+   "id": "ebd-mzs-st0-es238",
+   "kind": "escalator",
+   "code": "ES238",
+   "name": "Escalator down to E B D platform 1",
+   "rect": [
+    2.0,
+    29.5,
+    8.0,
+    58.5
    ]
   }
  ],

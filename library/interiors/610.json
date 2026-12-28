@@ -14,7 +14,7 @@
   "901": {"z": -18.0, "why": "the passage from the main mezzanine runs onto it without stairs"}
  },
  "halls": [
-  {"id": "hall", "name": "Main mezzanine", "street": true, "z": -18.0, "why": "ES255 and ES256 rise 18 ft to 42 St (MTA)", "sheet": "mezzanine", "ring": [[240, 427], [262, 427], [262, 404], [55, 404], [55, 380], [285, 380], [285, 442], [690, 442], [690, 427], [805, 427], [850, 373], [925, 312], [945, 296], [962, 268], [985, 262], [990, 282], [1040, 322], [1060, 300], [1055, 262], [1010, 250], [1040, 218], [1072, 250], [1072, 280], [1088, 293], [1092, 345], [1078, 360], [1070, 378], [1035, 378], [1020, 362], [1020, 368], [940, 450], [955, 462], [1008, 462], [1008, 482], [950, 482], [950, 530], [912, 530], [912, 480], [886, 490], [835, 520], [745, 612], [712, 604], [690, 585], [672, 600], [645, 604], [640, 560], [640, 535], [547, 520], [262, 512], [262, 494], [240, 494]]},
+  {"id": "hall", "name": "Main mezzanine", "street": true, "z": -18.0, "why": "ES255 and ES256 rise 18 ft to 42 St (MTA)", "sheet": "mezzanine", "ring": [[262, 461], [262, 404], [55, 404], [55, 380], [285, 380], [285, 442], [690, 442], [690, 427], [805, 427], [850, 373], [925, 312], [945, 296], [962, 268], [985, 262], [990, 282], [1040, 322], [1060, 300], [1055, 262], [1010, 250], [1040, 218], [1072, 250], [1072, 280], [1088, 293], [1092, 345], [1078, 360], [1070, 378], [1035, 378], [1020, 362], [1020, 368], [940, 450], [955, 459], [1060, 459], [1060, 590], [1042, 590], [1042, 483], [950, 483], [950, 530], [912, 530], [912, 480], [886, 490], [835, 520], [745, 612], [712, 604], [690, 612], [672, 600], [645, 604], [640, 560], [640, 535], [547, 520], [362, 516], [362, 566], [250, 566], [250, 512], [240, 512], [240, 474], [618, 474], [618, 461]]},
   {"id": "west", "name": "Western mezzanine", "z": -37.66, "why": "ES208 and ES210 descend 19.66 ft to it (MTA)", "sheet": "mezzanine", "ring": [[606, 440], [672, 440], [672, 500], [606, 500]]},
   {"id": "central", "name": "Central mezzanine", "z": -58.0, "why": "ES205 and ES206 descend 40 ft to it (MTA)", "sheet": "flushing", "ring": [[524, 289], [541, 289], [541, 326], [592, 326], [592, 289], [609, 289], [609, 362], [402, 352], [345, 295], [345, 277], [362, 266], [372, 276], [368, 284], [410, 326], [524, 330]]},
   {"id": "east", "name": "Eastern mezzanine", "z": -50.0, "why": "ES203 and ES204 rise 50 ft to 42 St (MTA)", "sheet": "flushing", "ring": [[1069, 283], [1101, 283], [1101, 330], [1075, 330], [1069, 315]]},
@@ -29,7 +29,7 @@
   {"id": "P20", "kind": "stair", "w": 6.5, "down": "631", "up": "hall", "sheet": "mezzanine", "at": [893, 370], "toward": [843, 420]},
   {"id": "P22", "kind": "stair", "w": 6.5, "down": "631", "up": "hall", "sheet": "mezzanine", "at": [914, 346], "toward": [864, 396]},
   {"id": "P24", "kind": "stair", "w": 6.5, "down": "631", "up": "hall", "sheet": "mezzanine", "at": [953, 313], "toward": [903, 363]},
-  {"id": "P26", "kind": "stair", "w": 6, "down": "631", "up": "hall", "sheet": "mezzanine", "at": [1022, 243], "toward": [972, 293]},
+  {"id": "P26", "kind": "stair", "w": 6, "down": "631", "up": "hall", "sheet": "mezzanine", "at": [1022, 243], "toward": [1072, 193]},
   {"id": "P13", "kind": "stair", "w": 7.5, "down": "631", "up": "hall", "sheet": "mezzanine", "at": [735, 598], "toward": [785, 548]},
   {"id": "P15", "kind": "stair", "w": 7.5, "down": "631", "up": "hall", "sheet": "mezzanine", "at": [773, 560], "toward": [823, 510]},
   {"id": "P17", "kind": "stair", "w": 7.5, "down": "631", "up": "hall", "sheet": "mezzanine", "at": [814, 523], "toward": [864, 473]},
@@ -37,7 +37,7 @@
   {"id": "P21", "kind": "stair", "w": 6.5, "down": "631", "up": "hall", "sheet": "mezzanine", "at": [898, 445], "toward": [848, 495]},
   {"id": "P23", "kind": "stair", "w": 6.5, "down": "631", "up": "hall", "sheet": "mezzanine", "at": [957, 390], "toward": [907, 440]},
   {"id": "P25", "kind": "stair", "w": 6.5, "down": "631", "up": "hall", "sheet": "mezzanine", "at": [994, 355], "toward": [944, 405]},
-  {"id": "P27", "kind": "stair", "w": 5, "down": "631", "up": "hall", "sheet": "mezzanine", "at": [1049, 302], "toward": [999, 352]},
+  {"id": "P27", "kind": "stair", "w": 5, "down": "631", "up": "hall", "sheet": "mezzanine", "at": [1049, 302], "toward": [1099, 252]},
   {"id": "M3", "kind": "stair", "w": 10, "down": "hall", "up": "street", "sheet": "mezzanine", "low": [673, 435], "high": [673, 395], "fix": "low", "door": 12},
   {"id": "ES255", "kind": "escalator", "w": 8, "down": "hall", "up": "street", "sheet": "mezzanine", "low": [731, 427], "high": [731, 390], "fix": "low"},
   {"id": "ES256", "kind": "escalator", "w": 8, "down": "hall", "up": "street", "sheet": "mezzanine", "low": [742, 427], "high": [742, 390], "fix": "low"},
@@ -64,16 +64,33 @@
   {"id": "PL9", "kind": "stair", "w": 8.75, "down": "723", "up": "east", "sheet": "flushing", "low": [1040, 297], "high": [1076, 297], "fix": "high"},
   {"id": "ES203", "kind": "escalator", "w": 8, "down": "east", "up": "street", "sheet": "flushing", "low": [1083, 325], "high": [1083, 440], "fix": "low", "door": 13},
   {"id": "ES204", "kind": "escalator", "w": 8, "down": "east", "up": "street", "sheet": "flushing", "low": [1094, 325], "high": [1094, 440], "fix": "low"},
+  {"id": "ES608X", "kind": "escalator", "w": 6, "down": "hall", "up": "street", "sheet": "mezzanine", "low": [300, 546], "high": [344, 546], "fix": "high", "door": 14},
+  {"id": "ES609X", "kind": "escalator", "w": 6, "down": "hall", "up": "street", "sheet": "mezzanine", "low": [300, 555], "high": [344, 555], "fix": "high"},
+  {"id": "O9", "kind": "stair", "w": 6, "down": "hall", "up": "street", "sheet": "mezzanine", "low": [310, 530], "high": [270, 530], "fix": "high", "door": 15},
+  {"id": "ES637X", "kind": "escalator", "w": 6, "down": "hall", "up": "street", "sheet": "mezzanine", "low": [284, 384], "high": [330, 384], "fix": "low", "door": 16},
+  {"id": "ES638X", "kind": "escalator", "w": 6, "down": "hall", "up": "street", "sheet": "mezzanine", "low": [284, 393], "high": [330, 393], "fix": "low"},
+  {"id": "ES639X", "kind": "escalator", "w": 6, "down": "hall", "up": "street", "sheet": "mezzanine", "low": [284, 402], "high": [330, 402], "fix": "low"},
+  {"id": "O17B", "kind": "stair", "w": 6, "down": "hall", "up": "street", "sheet": "mezzanine", "low": [694, 602], "high": [688, 626], "fix": "low", "door": 8},
   {"id": "P3", "kind": "stair", "w": 13.5, "down": "901", "up": "madison", "sheet": "mezzanine", "low": [-215, 460], "high": [-239, 460], "fix": "high"}
  ],
  "gates": [
-  {"id": "R238A", "hall": "hall", "sheet": "mezzanine", "turnstiles": 8, "at": [624, 466], "toward": [650, 466], "note": "drawn 36 ft west of the plan, clear of ES210's full opening"},
-  {"id": "R238", "hall": "hall", "sheet": "mezzanine", "turnstiles": 8, "at": [748, 461], "toward": [770, 475]},
-  {"id": "R238", "hall": "hall", "sheet": "mezzanine", "turnstiles": 8, "at": [806, 447], "toward": [822, 430]},
-  {"id": "R237", "hall": "hall", "sheet": "mezzanine", "turnstiles": 7, "at": [715, 573], "toward": [728, 588]},
-  {"id": "R237B", "hall": "hall", "sheet": "mezzanine", "turnstiles": 4, "at": [930, 472], "toward": [945, 456]},
-  {"id": "R240", "hall": "hall", "sheet": "mezzanine", "turnstiles": 11, "at": [998, 318], "toward": [1015, 338]},
-  {"id": "R240A", "hall": "hall", "sheet": "mezzanine", "turnstiles": 4, "at": [1066, 309], "toward": [1080, 303]}
+  {"id": "R238A", "hall": "hall", "sheet": "mezzanine", "line": [[618, 463], [668, 463.5]], "devices": [["turnstile", 8], ["emergency_gate", 1]], "note": "drawn 36 ft west of the plan, clear of ES210's full opening"},
+  {"id": "R238", "hall": "hall", "sheet": "mezzanine", "line": [[710, 456.4], [732, 455]]},
+  {"id": "R238", "hall": "hall", "sheet": "mezzanine", "line": [[732, 455], [766, 474]], "devices": [["turnstile", 8], ["emergency_gate", 1]]},
+  {"id": "R238", "hall": "hall", "sheet": "mezzanine", "line": [[766, 474], [770, 476]]},
+  {"id": "R238", "hall": "hall", "sheet": "mezzanine", "line": [[771.5, 462], [778, 468]]},
+  {"id": "R238", "hall": "hall", "sheet": "mezzanine", "line": [[771.5, 462], [815, 427]], "devices": [["turnstile", 8], ["emergency_gate", 1]]},
+  {"id": "R238", "hall": "hall", "sheet": "mezzanine", "line": [[828, 412], [828, 378]]},
+  {"id": "R237", "hall": "hall", "sheet": "mezzanine", "line": [[640, 615], [704, 555]]},
+  {"id": "R237", "hall": "hall", "sheet": "mezzanine", "line": [[704, 555], [738, 597]], "devices": [["turnstile", 7], ["emergency_gate", 1]]},
+  {"id": "R237", "hall": "hall", "sheet": "mezzanine", "line": [[738, 597], [752, 613]]},
+  {"id": "R237B", "hall": "hall", "sheet": "mezzanine", "line": [[958, 457], [958, 485]], "devices": [["turnstile", 4], ["emergency_gate", 1]], "note": "drawn at the mouth of the passage it serves"},
+  {"id": "R240", "hall": "hall", "sheet": "mezzanine", "line": [[915, 302], [981, 297]]},
+  {"id": "R240", "hall": "hall", "sheet": "mezzanine", "line": [[981, 297], [1017, 340]], "devices": [["turnstile", 11], ["emergency_gate", 1]]},
+  {"id": "R240", "hall": "hall", "sheet": "mezzanine", "line": [[1017, 340], [1028, 385]]},
+  {"id": "R240A", "hall": "hall", "sheet": "mezzanine", "line": [[1050, 308], [1092, 296]], "devices": [["turnstile", 4], ["emergency_gate", 1]]},
+  {"id": "R236", "hall": "hall", "sheet": "mezzanine", "line": [[250, 514], [364, 518]], "devices": [["turnstile", 9], ["emergency_gate", 1]], "note": "the plan shows it on a sheet of its own, before the 2021 rebuild; set here between the passage and the Park Av stairs"},
+  {"id": "R233", "hall": "madison", "sheet": "mezzanine", "line": [[-252, 418], [-252, 502]], "devices": [["heet", 3], ["emergency_gate", 1]]}
  ],
  "machines": {
   "EL204": {"sheet": "mezzanine", "at": [718, 418], "why": "on the station plan"},
@@ -86,6 +103,7 @@
   "EL607X": {"skip": "between two floors of One Vanderbilt's hall, not drawn"}
  },
  "elsewhere": {
+  "6": "the MTA's point is over the paid hall: the plan shows no way in there",
   "9": "on Lexington Av at 43 St: the plan does not show its way in",
   "19": "in the terminal: the plan does not show its way in",
   "21": "in the terminal: the plan does not show its way in"

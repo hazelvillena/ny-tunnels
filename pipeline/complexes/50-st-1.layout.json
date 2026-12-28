@@ -46,6 +46,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -67,9 +72,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -172,12 +174,12 @@
    "id": "e4",
    "name": "Street stair 5",
    "line": "1",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -119.5,
-    -123.5,
+    -124.5,
+    -141.5,
     -69.5,
-    -117.5
+    -135.5
    ],
    "ramp": {
     "axis": "u",
@@ -194,9 +196,9 @@
    "id": "e5",
    "name": "Street stair 6",
    "line": "1",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -119.5,
+    -124.5,
     -111.5,
     -69.5,
     -105.5
@@ -256,12 +258,12 @@
    "id": "e0",
    "name": "Street stair 1",
    "line": "1",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     62.0,
-    -123.5,
-    112.0,
-    -117.5
+    -141.5,
+    117.0,
+    -135.5
    ],
    "ramp": {
     "axis": "u",
@@ -278,12 +280,12 @@
    "id": "e1",
    "name": "Street stair 2",
    "line": "1",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     62.0,
-    -116.5,
-    112.0,
-    -110.5
+    -134.5,
+    117.0,
+    -128.5
    ],
    "ramp": {
     "axis": "u",
@@ -300,15 +302,15 @@
    "id": "e2",
    "name": "Street stair 3",
    "line": "1",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    56.0,
-    -105.5,
     62.0,
-    -55.5
+    -112.5,
+    117.0,
+    -106.5
    ],
    "ramp": {
-    "axis": "v",
+    "axis": "u",
     "z0": -25.0,
     "z1": 0
    },
@@ -322,15 +324,15 @@
    "id": "e3",
    "name": "Street stair 4",
    "line": "1",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    49.0,
-    -105.5,
-    55.0,
-    -55.5
+    62.0,
+    -118.5,
+    117.0,
+    -112.5
    ],
    "ramp": {
-    "axis": "v",
+    "axis": "u",
     "z0": -25.0,
     "z1": 0
    },

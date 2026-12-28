@@ -51,15 +51,15 @@
    "id": "mta-amenities",
    "class": "derived"
   },
-  "osmin": {
-   "id": "osm-interiors",
-   "class": "derived",
-   "note": "Where OpenStreetMap maps this stair; as long as its rise makes it"
-  },
   "ene": {
    "id": "mta-equipment",
    "class": "sourced",
    "note": "MTA Subway Elevator and Escalator Asset Inventory"
+  },
+  "osmin": {
+   "id": "osm-interiors",
+   "class": "derived",
+   "note": "Where OpenStreetMap maps this stair; as long as its rise makes it"
   },
   "plan": {
    "id": "feis-175-park",
@@ -96,7 +96,7 @@
     "gtfs"
    ],
    "rect": [
-    -275,
+    -277,
     -1227,
     263,
     403
@@ -130,74 +130,78 @@
    "line": "7",
    "kind": "mezzanine",
    "rect": [
-    -214.2,
+    -217.1,
     -881.4,
-    122.8,
+    122.1,
     134.3
    ],
    "poly": [
     [
-     4.6,
-     12.6
+     -65.0,
+     122.9
     ],
     [
-     0.1,
-     17.4
+     -70.0,
+     124.1
     ],
     [
-     -5.2,
-     19.9
+     -68.3,
+     130.9
     ],
     [
-     -71.1,
-     -63.0
+     -60.4,
+     128.9
     ],
     [
-     -72.9,
-     -61.6
+     -56.4,
+     134.3
     ],
     [
-     -73.0,
-     -76.7
+     36.0,
+     64.6
     ],
     [
-     -70.8,
-     -76.7
+     49.3,
+     64.4
     ],
     [
-     -70.9,
-     -83.7
+     48.7,
+     11.0
     ],
     [
-     -79.5,
-     -83.6
+     58.7,
+     10.9
     ],
     [
-     -86.3,
-     -89.8
+     58.0,
+     -58.5
     ],
     [
-     -81.4,
-     -89.9
+     88.3,
+     -58.9
     ],
     [
-     -14.8,
-     -156.2
+     99.5,
+     -53.2
     ],
     [
-     -4.9,
-     -144.0
+     102.7,
+     -59.5
     ],
     [
-     -4.4,
-     -100.5
+     101.0,
+     -60.3
     ],
     [
-     12.0,
-     -100.7
+     100.8,
+     -73.7
     ],
     [
-     11.5,
+     13.1,
+     -72.8
+    ],
+    [
+     12.3,
      -148.3
     ],
     [
@@ -211,34 +215,6 @@
     [
      54.0,
      -83.0
-    ],
-    [
-     53.7,
-     -109.6
-    ],
-    [
-     83.0,
-     -109.9
-    ],
-    [
-     82.9,
-     -120.8
-    ],
-    [
-     88.5,
-     -127.6
-    ],
-    [
-     83.1,
-     -132.1
-    ],
-    [
-     81.3,
-     -129.9
-    ],
-    [
-     53.5,
-     -129.6
     ],
     [
      53.1,
@@ -281,32 +257,12 @@
      -339.4
     ],
     [
-     107.7,
-     -346.5
+     109.5,
+     -344.5
     ],
     [
-     111.2,
-     -350.8
-    ],
-    [
-     105.8,
-     -355.2
-    ],
-    [
-     103.0,
-     -351.8
-    ],
-    [
-     96.2,
-     -359.5
-    ],
-    [
-     102.8,
-     -361.4
-    ],
-    [
-     100.3,
-     -370.3
+     115.9,
+     -362.6
     ],
     [
      105.9,
@@ -321,36 +277,20 @@
      -391.8
     ],
     [
-     111.1,
-     -395.5
+     108.7,
+     -398.0
     ],
     [
-     116.1,
-     -410.3
+     108.9,
+     -399.4
     ],
     [
-     120.6,
-     -408.8
+     103.3,
+     -403.5
     ],
     [
-     122.8,
-     -415.5
-    ],
-    [
-     118.4,
-     -417.0
-    ],
-    [
-     119.4,
-     -419.8
-    ],
-    [
-     100.4,
-     -426.2
-    ],
-    [
-     91.9,
-     -401.1
+     100.0,
+     -400.3
     ],
     [
      72.8,
@@ -365,24 +305,48 @@
      -479.0
     ],
     [
-     30.2,
-     -712.6
+     34.3,
+     -630.7
     ],
     [
-     15.4,
-     -712.5
+     75.3,
+     -631.1
     ],
     [
-     15.2,
+     74.4,
+     -722.9
+    ],
+    [
+     30.1,
+     -722.5
+    ],
+    [
+     30.0,
+     -730.7
+    ],
+    [
+     15.7,
+     -730.5
+    ],
+    [
+     15.7,
      -730.0
     ],
     [
-     -39.7,
-     -729.4
+     -1.2,
+     -729.8
     ],
     [
-     -39.5,
-     -711.9
+     2.1,
+     -420.4
+    ],
+    [
+     -8.6,
+     -420.3
+    ],
+    [
+     -11.6,
+     -712.2
     ],
     [
      -58.4,
@@ -398,23 +362,15 @@
     ],
     [
      -77.9,
-     -699.9
+     -699.5
     ],
     [
-     -82.7,
-     -701.9
+     -82.6,
+     -699.4
     ],
     [
-     -85.4,
-     -695.4
-    ],
-    [
-     -70.6,
-     -689.2
-    ],
-    [
-     -69.1,
-     -692.7
+     -82.6,
+     -692.4
     ],
     [
      -27.0,
@@ -537,44 +493,44 @@
      -113.7
     ],
     [
-     -134.6,
-     -92.2
-    ],
-    [
-     -135.5,
-     -91.5
-    ],
-    [
-     -138.9,
-     -95.0
-    ],
-    [
-     -161.8,
-     -72.6
-    ],
-    [
-     -151.3,
-     -61.9
-    ],
-    [
-     -135.6,
-     -77.3
-    ],
-    [
-     -129.9,
-     -70.2
-    ],
-    [
-     -121.9,
-     -76.7
-    ],
-    [
      -118.9,
      -73.1
     ],
     [
      -136.8,
      -56.5
+    ],
+    [
+     -144.3,
+     -57.4
+    ],
+    [
+     -143.0,
+     -67.9
+    ],
+    [
+     -145.0,
+     -68.1
+    ],
+    [
+     -131.3,
+     -81.5
+    ],
+    [
+     -141.8,
+     -92.2
+    ],
+    [
+     -164.7,
+     -69.8
+    ],
+    [
+     -163.1,
+     -68.3
+    ],
+    [
+     -164.2,
+     -59.8
     ],
     [
      -168.0,
@@ -585,36 +541,40 @@
      -97.1
     ],
     [
-     -189.1,
-     -86.7
+     -192.0,
+     -83.9
     ],
     [
-     -193.0,
-     -90.8
+     -195.8,
+     -88.0
     ],
     [
-     -177.2,
-     -106.1
+     -180.1,
+     -103.3
     ],
     [
-     -188.4,
-     -117.6
-    ],
-    [
-     -211.3,
-     -95.2
-    ],
-    [
-     -207.1,
-     -90.9
+     -191.3,
+     -114.8
     ],
     [
      -214.2,
-     -84.1
+     -92.4
     ],
     [
-     -204.2,
-     -72.2
+     -210.0,
+     -88.1
+    ],
+    [
+     -217.1,
+     -81.3
+    ],
+    [
+     -199.5,
+     -62.9
+    ],
+    [
+     -197.0,
+     -65.2
     ],
     [
      -177.7,
@@ -637,64 +597,84 @@
      -42.3
     ],
     [
-     -82.1,
-     -44.7
+     -72.7,
+     -49.0
     ],
     [
-     -16.1,
-     38.3
+     -73.0,
+     -76.7
     ],
     [
-     -10.2,
-     33.5
+     -70.8,
+     -76.7
     ],
     [
-     2.5,
-     60.8
+     -70.9,
+     -83.7
     ],
     [
-     -68.5,
-     118.8
+     -79.5,
+     -83.6
     ],
     [
-     -65.2,
-     122.9
+     -86.3,
+     -89.8
     ],
     [
-     -70.0,
-     124.1
+     -81.4,
+     -89.9
     ],
     [
-     -68.3,
-     130.9
+     -14.8,
+     -156.2
     ],
     [
-     -60.3,
-     128.9
+     -7.3,
+     -144.0
     ],
     [
-     -55.8,
-     134.3
+     -6.4,
+     -57.9
     ],
     [
-     17.3,
-     74.5
+     38.0,
+     -58.3
     ],
     [
-     12.8,
-     69.0
+     38.6,
+     1.1
     ],
     [
-     25.6,
-     63.1
+     28.6,
+     1.2
     ],
     [
-     6.1,
-     21.2
+     28.6,
+     4.2
     ],
     [
-     9.7,
-     17.4
+     23.5,
+     4.3
+    ],
+    [
+     23.5,
+     11.3
+    ],
+    [
+     28.7,
+     11.2
+    ],
+    [
+     29.1,
+     52.9
+    ],
+    [
+     25.2,
+     47.7
+    ],
+    [
+     -68.4,
+     118.3
     ]
    ],
    "z": -18.0,
@@ -707,10 +687,14 @@
    "fare": [
     {
      "line": [
-      -4.6,
-      -429.5,
-      -4.3,
-      -401.3
+      -6.8,
+      -414.2,
+      -6.2,
+      -385.5
+     ],
+     "span": [
+      -6.2,
+      34.9
      ],
      "devices": [
       [
@@ -722,7 +706,7 @@
        1
       ]
      ],
-     "why": "Fare area R238A on the station plan: 8 turnstiles; drawn 36 ft west of the plan, clear of ES210's full opening",
+     "why": "Fare area R238A on the station plan; drawn 36 ft west of the plan, clear of ES210's full opening",
      "cls": "derived",
      "src": [
       "plan"
@@ -730,10 +714,14 @@
     },
     {
      "line": [
-      -15.2,
-      -325.5,
-      0.2,
-      -301.9
+      -11.7,
+      -325.4,
+      2.6,
+      -300.5
+     ],
+     "span": [
+      -1.6,
+      30.3
      ],
      "devices": [
       [
@@ -745,7 +733,7 @@
        1
       ]
      ],
-     "why": "Fare area R238 on the station plan: 8 turnstiles",
+     "why": "Fare area R238 on the station plan",
      "cls": "derived",
      "src": [
       "plan"
@@ -753,10 +741,14 @@
     },
     {
      "line": [
-      -8.3,
-      -275.8,
-      -28.6,
-      -256.3
+      -11.7,
+      -287.7,
+      -29.5,
+      -265.2
+     ],
+     "span": [
+      -8.5,
+      37.2
      ],
      "devices": [
       [
@@ -768,7 +760,7 @@
        1
       ]
      ],
-     "why": "Fare area R238 on the station plan: 8 turnstiles",
+     "why": "Fare area R238 on the station plan",
      "cls": "derived",
      "src": [
       "plan"
@@ -776,10 +768,14 @@
     },
     {
      "line": [
-      74.4,
-      -349.9,
-      93.7,
-      -333.5
+      76.5,
+      -344.8,
+      96.7,
+      -328.8
+     ],
+     "span": [
+      -9.3,
+      35.1
      ],
      "devices": [
       [
@@ -791,7 +787,7 @@
        1
       ]
      ],
-     "why": "Fare area R237 on the station plan: 7 turnstiles",
+     "why": "Fare area R237 on the station plan",
      "cls": "derived",
      "src": [
       "plan"
@@ -799,10 +795,14 @@
     },
     {
      "line": [
-      9.1,
-      -170.3,
+      -6.0,
+      -141.5,
+      11.1,
+      -141.7
+     ],
+     "span": [
       -2.9,
-      -158.8
+      20.0
      ],
      "devices": [
       [
@@ -814,7 +814,7 @@
        1
       ]
      ],
-     "why": "Fare area R237B on the station plan: 4 turnstiles",
+     "why": "Fare area R237B on the station plan; drawn at the mouth of the passage it serves",
      "cls": "derived",
      "src": [
       "plan"
@@ -822,10 +822,14 @@
     },
     {
      "line": [
-      -136.7,
-      -119.3,
-      -108.4,
-      -95.7
+      -136.6,
+      -118.5,
+      -107.7,
+      -94.8
+     ],
+     "span": [
+      -4.3,
+      41.7
      ],
      "devices": [
       [
@@ -837,7 +841,7 @@
        1
       ]
      ],
-     "why": "Fare area R240 on the station plan: 11 turnstiles",
+     "why": "Fare area R240 on the station plan",
      "cls": "derived",
      "src": [
       "plan"
@@ -845,10 +849,14 @@
     },
     {
      "line": [
-      -126.2,
-      -59.3,
-      -132.5,
-      -44.0
+      -132.8,
+      -55.7,
+      -137.3,
+      -39.3
+     ],
+     "span": [
+      -9.4,
+      26.5
      ],
      "devices": [
       [
@@ -860,7 +868,178 @@
        1
       ]
      ],
-     "why": "Fare area R240A on the station plan: 4 turnstiles",
+     "why": "Fare area R240A on the station plan",
+     "cls": "derived",
+     "src": [
+      "plan"
+     ]
+    },
+    {
+     "line": [
+      33.1,
+      -691.6,
+      34.6,
+      -660.0
+     ],
+     "span": [
+      -31.0,
+      62.6
+     ],
+     "devices": [
+      [
+       "turnstile",
+       9
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ],
+     "why": "Fare area R236 on the station plan; the plan shows it on a sheet of its own, before the 2021 rebuild; set here between the passage and the Park Av stairs",
+     "cls": "derived",
+     "src": [
+      "plan"
+     ]
+    },
+    {
+     "line": [
+      -11.6,
+      -344.8,
+      -12.5,
+      -326.8
+     ],
+     "span": [
+      0,
+      18.1
+     ],
+     "devices": [],
+     "why": "Fare area R238 on the station plan",
+     "cls": "derived",
+     "src": [
+      "plan"
+     ]
+    },
+    {
+     "line": [
+      3.4,
+      -299.1,
+      5.0,
+      -295.8
+     ],
+     "span": [
+      0,
+      3.7
+     ],
+     "devices": [],
+     "why": "Fare area R238 on the station plan",
+     "cls": "derived",
+     "src": [
+      "plan"
+     ]
+    },
+    {
+     "line": [
+      -6.4,
+      -294.4,
+      -1.5,
+      -289.2
+     ],
+     "span": [
+      0,
+      7.3
+     ],
+     "devices": [],
+     "why": "Fare area R238 on the station plan",
+     "cls": "derived",
+     "src": [
+      "plan"
+     ]
+    },
+    {
+     "line": [
+      -46.9,
+      -247.7,
+      -74.8,
+      -247.4
+     ],
+     "span": [
+      0,
+      27.9
+     ],
+     "devices": [],
+     "why": "Fare area R238 on the station plan",
+     "cls": "derived",
+     "src": [
+      "plan"
+     ]
+    },
+    {
+     "line": [
+      117.9,
+      -403.6,
+      69.2,
+      -350.6
+     ],
+     "span": [
+      0,
+      71.9
+     ],
+     "devices": [],
+     "why": "Fare area R237 on the station plan",
+     "cls": "derived",
+     "src": [
+      "plan"
+     ]
+    },
+    {
+     "line": [
+      104.0,
+      -323.1,
+      117.2,
+      -311.7
+     ],
+     "span": [
+      0,
+      17.4
+     ],
+     "devices": [],
+     "why": "Fare area R237 on the station plan",
+     "cls": "derived",
+     "src": [
+      "plan"
+     ]
+    },
+    {
+     "line": [
+      -136.4,
+      -175.4,
+      -139.9,
+      -121.2
+     ],
+     "span": [
+      0,
+      54.3
+     ],
+     "devices": [],
+     "why": "Fare area R240 on the station plan",
+     "cls": "derived",
+     "src": [
+      "plan"
+     ]
+    },
+    {
+     "line": [
+      -104.4,
+      -92.1,
+      -67.4,
+      -83.5
+     ],
+     "span": [
+      0,
+      38.0
+     ],
+     "devices": [],
+     "why": "Fare area R240 on the station plan",
      "cls": "derived",
      "src": [
       "plan"
@@ -1282,6 +1461,35 @@
    "shared": true,
    "src": [
     "plan"
+   ],
+   "fare": [
+    {
+     "line": [
+      -30.3,
+      -1133.5,
+      -3.5,
+      -1133.8
+     ],
+     "span": [
+      -21.0,
+      47.8
+     ],
+     "devices": [
+      [
+       "heet",
+       3
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ],
+     "why": "Fare area R233 on the station plan",
+     "cls": "derived",
+     "src": [
+      "plan"
+     ]
+    }
    ]
   },
   {
@@ -1290,18 +1498,18 @@
    "line": "7",
    "kind": "stair",
    "rect": [
-    -75.3,
+    -75.2,
     -871.7,
-    -65.1,
-    -832.2
+    -64.7,
+    -832.3
    ],
    "run": [
-    -89.7,
+    -89.5,
     -855.0,
-    -50.7,
+    -50.5,
     -849.0
    ],
-   "turn": -96.14,
+   "turn": -96.74,
    "ramp": {
     "axis": "u",
     "z0": -18.0,
@@ -1350,20 +1558,13 @@
    "line": "7",
    "kind": "stair",
    "rect": [
-    6.7,
-    66.0,
-    34.1,
-    101.4
+    28.4,
+    60.6,
+    34.4,
+    99.6
    ],
-   "run": [
-    0.9,
-    80.7,
-    39.9,
-    86.7
-   ],
-   "turn": 54.92,
    "ramp": {
-    "axis": "u",
+    "axis": "v",
     "z0": -18.0,
     "z1": 0.0
    },
@@ -1380,20 +1581,13 @@
    "line": "7",
    "kind": "stair",
    "rect": [
-    1.4,
-    20.3,
-    34.0,
-    51.4
+    28.7,
+    10.2,
+    34.7,
+    49.2
    ],
-   "run": [
-    -1.8,
-    32.9,
-    37.2,
-    38.9
-   ],
-   "turn": 43.16,
    "ramp": {
-    "axis": "u",
+    "axis": "v",
     "z0": -18.0,
     "z1": 0.0
    },
@@ -1405,38 +1599,8 @@
    "entrance": 2
   },
   {
-   "id": "se6",
-   "name": "Street stair 5",
-   "line": "7",
-   "kind": "stair",
-   "rect": [
-    28.1,
-    -318.9,
-    60.9,
-    -288.0
-   ],
-   "run": [
-    25.0,
-    -306.5,
-    64.0,
-    -300.5
-   ],
-   "turn": 42.63,
-   "ramp": {
-    "axis": "u",
-    "z0": -18.0,
-    "z1": 0.0
-   },
-   "shared": true,
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 6
-  },
-  {
    "id": "sES203",
-   "name": "Street escalators 6",
+   "name": "Street escalators 5",
    "line": "7",
    "kind": "escalator",
    "rect": [
@@ -1454,11 +1618,12 @@
    "src": [
     "plan"
    ],
-   "entrance": 13
+   "entrance": 13,
+   "code": "ES203"
   },
   {
    "id": "sES204",
-   "name": "Street escalators 7",
+   "name": "Street escalators 6",
    "line": "7",
    "kind": "escalator",
    "rect": [
@@ -1475,7 +1640,8 @@
    "shared": true,
    "src": [
     "plan"
-   ]
+   ],
+   "code": "ES204"
   },
   {
    "id": "sES205",
@@ -1496,7 +1662,8 @@
    "shared": true,
    "src": [
     "plan"
-   ]
+   ],
+   "code": "ES205"
   },
   {
    "id": "sES206",
@@ -1517,37 +1684,8 @@
    "shared": true,
    "src": [
     "plan"
-   ]
-  },
-  {
-   "id": "se1",
-   "name": "Street stair 8",
-   "line": "7",
-   "kind": "stair",
-   "rect": [
-    80.7,
-    -124.4,
-    114.4,
-    -94.8
    ],
-   "run": [
-    78.1,
-    -112.6,
-    117.1,
-    -106.6
-   ],
-   "turn": 39.93,
-   "ramp": {
-    "axis": "u",
-    "z0": -18.0,
-    "z1": 0.0
-   },
-   "shared": true,
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 1
+   "code": "ES206"
   },
   {
    "id": "sES207",
@@ -1567,7 +1705,8 @@
    },
    "src": [
     "plan"
-   ]
+   ],
+   "code": "ES207"
   },
   {
    "id": "sES209",
@@ -1587,7 +1726,8 @@
    },
    "src": [
     "plan"
-   ]
+   ],
+   "code": "ES209"
   },
   {
    "id": "sES210",
@@ -1608,7 +1748,8 @@
    "shared": true,
    "src": [
     "plan"
-   ]
+   ],
+   "code": "ES210"
   },
   {
    "id": "sES208",
@@ -1629,71 +1770,79 @@
    "shared": true,
    "src": [
     "plan"
-   ]
+   ],
+   "code": "ES208"
   },
   {
-   "id": "se8",
-   "name": "Street stair 9",
+   "id": "sES637X",
+   "name": "Street escalators 7",
    "line": "7",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
-    112.1,
-    -455.0,
-    130.3,
-    -416.1
+    -77.4,
+    -693.5,
+    -71.4,
+    -655.5
    ],
-   "run": [
-    101.7,
-    -438.5,
-    140.7,
-    -432.5
-   ],
-   "turn": -71.23,
    "ramp": {
-    "axis": "u",
+    "axis": "v",
     "z0": -18.0,
     "z1": 0.0
    },
    "shared": true,
    "src": [
-    "ent",
-    "est"
+    "plan"
    ],
-   "entrance": 8
+   "entrance": 16,
+   "code": "ES637X"
   },
   {
-   "id": "se16",
-   "name": "Street stair 10",
+   "id": "sES638X",
+   "name": "Street escalators 8",
    "line": "7",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
-    -95.4,
-    -694.4,
-    -74.8,
-    -656.1
+    -70.0,
+    -693.6,
+    -64.0,
+    -655.6
    ],
-   "run": [
-    -104.6,
-    -678.3,
-    -65.6,
-    -672.3
-   ],
-   "turn": 112.68,
    "ramp": {
-    "axis": "u",
+    "axis": "v",
     "z0": -18.0,
     "z1": 0.0
    },
    "shared": true,
    "src": [
-    "ent",
-    "est"
+    "plan"
    ],
-   "entrance": 16
+   "code": "ES638X"
+  },
+  {
+   "id": "sES639X",
+   "name": "Street escalators 9",
+   "line": "7",
+   "kind": "escalator",
+   "rect": [
+    -62.6,
+    -693.7,
+    -56.6,
+    -655.7
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -18.0,
+    "z1": 0.0
+   },
+   "shared": true,
+   "src": [
+    "plan"
+   ],
+   "code": "ES639X"
   },
   {
    "id": "sM9",
-   "name": "Street stair 11",
+   "name": "Street stair 10",
    "line": "7",
    "kind": "stair",
    "rect": [
@@ -1714,8 +1863,75 @@
    "entrance": 7
   },
   {
+   "id": "sES608X",
+   "name": "Street escalators 11",
+   "line": "7",
+   "kind": "escalator",
+   "rect": [
+    55.6,
+    -683.7,
+    61.6,
+    -645.7
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -18.0,
+    "z1": 0.0
+   },
+   "shared": true,
+   "src": [
+    "plan"
+   ],
+   "entrance": 14,
+   "code": "ES608X"
+  },
+  {
+   "id": "sES609X",
+   "name": "Street escalators 12",
+   "line": "7",
+   "kind": "escalator",
+   "rect": [
+    63.0,
+    -683.8,
+    69.0,
+    -645.8
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -18.0,
+    "z1": 0.0
+   },
+   "shared": true,
+   "src": [
+    "plan"
+   ],
+   "code": "ES609X"
+  },
+  {
+   "id": "sO9",
+   "name": "Street stair 13",
+   "line": "7",
+   "kind": "stair",
+   "rect": [
+    42.2,
+    -706.2,
+    48.2,
+    -667.2
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 0.0,
+    "z1": -18.0
+   },
+   "shared": true,
+   "src": [
+    "plan"
+   ],
+   "entrance": 15
+  },
+  {
    "id": "sM3",
-   "name": "Street stair 12",
+   "name": "Street stair 14",
    "line": "7",
    "kind": "stair",
    "rect": [
@@ -1737,7 +1953,7 @@
   },
   {
    "id": "sM8",
-   "name": "Street stair 13",
+   "name": "Street stair 15",
    "line": "7",
    "kind": "stair",
    "rect": [
@@ -1766,7 +1982,7 @@
   },
   {
    "id": "sES255",
-   "name": "Street escalators 14",
+   "name": "Street escalators 16",
    "line": "7",
    "kind": "escalator",
    "rect": [
@@ -1783,11 +1999,12 @@
    "shared": true,
    "src": [
     "plan"
-   ]
+   ],
+   "code": "ES255"
   },
   {
    "id": "sES256",
-   "name": "Street escalators 15",
+   "name": "Street escalators 17",
    "line": "7",
    "kind": "escalator",
    "rect": [
@@ -1804,11 +2021,12 @@
    "shared": true,
    "src": [
     "plan"
-   ]
+   ],
+   "code": "ES256"
   },
   {
    "id": "sM7",
-   "name": "Street stair 16",
+   "name": "Street stair 18",
    "line": "7",
    "kind": "stair",
    "rect": [
@@ -1877,7 +2095,7 @@
   },
   {
    "id": "sO27",
-   "name": "Street stair 17",
+   "name": "Street stair 19",
    "line": "7",
    "kind": "stair",
    "rect": [
@@ -1897,8 +2115,38 @@
    ]
   },
   {
+   "id": "se1",
+   "name": "Street stair 20",
+   "line": "7",
+   "kind": "stair",
+   "rect": [
+    92.4,
+    -98.4,
+    115.2,
+    -60.8
+   ],
+   "run": [
+    84.3,
+    -82.6,
+    123.3,
+    -76.6
+   ],
+   "turn": -63.42,
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0.0
+   },
+   "shared": true,
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
    "id": "se18",
-   "name": "Street stair 18",
+   "name": "Street stair 21",
    "line": "7",
    "kind": "stair",
    "rect": [
@@ -1947,6 +2195,35 @@
    ]
   },
   {
+   "id": "sO17B",
+   "name": "Street stair 22",
+   "line": "7",
+   "kind": "stair",
+   "rect": [
+    106.9,
+    -372.0,
+    146.2,
+    -356.3
+   ],
+   "run": [
+    107.1,
+    -367.1,
+    146.1,
+    -361.1
+   ],
+   "turn": -14.64,
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0.0
+   },
+   "shared": true,
+   "src": [
+    "plan"
+   ],
+   "entrance": 8
+  },
+  {
    "id": "sP3",
    "name": "Stair down to the S",
    "kind": "stair",
@@ -1968,7 +2245,7 @@
   },
   {
    "id": "sMB2",
-   "name": "Street stair 19",
+   "name": "Street stair 23",
    "line": "7",
    "kind": "stair",
    "rect": [
@@ -1997,7 +2274,7 @@
   },
   {
    "id": "sO17",
-   "name": "Street stair 20",
+   "name": "Street stair 24",
    "line": "7",
    "kind": "stair",
    "rect": [
@@ -2026,7 +2303,7 @@
   },
   {
    "id": "se20",
-   "name": "Street stair 21",
+   "name": "Street stair 25",
    "line": "7",
    "kind": "stair",
    "rect": [
@@ -2046,66 +2323,6 @@
     "est"
    ],
    "entrance": 20
-  },
-  {
-   "id": "se14",
-   "name": "Street stair 22",
-   "line": "7",
-   "kind": "stair",
-   "rect": [
-    9.7,
-    -648.8,
-    48.9,
-    -641.3
-   ],
-   "run": [
-    9.8,
-    -648.1,
-    48.8,
-    -642.1
-   ],
-   "turn": -2.21,
-   "ramp": {
-    "axis": "u",
-    "z0": -18.0,
-    "z1": 0.0
-   },
-   "shared": true,
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 14
-  },
-  {
-   "id": "se15",
-   "name": "Street stair 23",
-   "line": "7",
-   "kind": "stair",
-   "rect": [
-    -0.4,
-    -708.9,
-    38.8,
-    -701.4
-   ],
-   "run": [
-    -0.3,
-    -708.1,
-    38.7,
-    -702.1
-   ],
-   "turn": -2.21,
-   "ramp": {
-    "axis": "u",
-    "z0": -18.0,
-    "z1": 0.0
-   },
-   "shared": true,
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 15
   },
   {
    "id": "sP10",
@@ -2339,7 +2556,7 @@
     -183.7,
     -96.3
    ],
-   "turn": -44.4,
+   "turn": 135.6,
    "ramp": {
     "axis": "u",
     "z0": -29.5,
@@ -2555,7 +2772,7 @@
     -134.5,
     -74.6
    ],
-   "turn": -44.4,
+   "turn": 135.6,
    "ramp": {
     "axis": "u",
     "z0": -29.5,
@@ -3311,6 +3528,18 @@
     -54.5
    ],
    "why": "on the station plan"
+  },
+  {
+   "code": "EL608X",
+   "z": [
+    -18.0,
+    0
+   ],
+   "at": [
+    -69.5,
+    -830.5
+   ],
+   "why": "at its recorded point, over the north passage"
   }
  ],
  "entrances": {

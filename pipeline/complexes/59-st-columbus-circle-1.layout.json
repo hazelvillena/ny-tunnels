@@ -50,6 +50,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -71,9 +76,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -176,10 +178,10 @@
    "id": "e1",
    "name": "Street stair 2",
    "line": "1",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     -32.5,
-    -308.0,
+    -313.0,
     -26.5,
     -258.0
    ],
@@ -238,11 +240,11 @@
    "id": "e0",
    "name": "Street stair 1",
    "line": "1",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     92.5,
     -258.0,
-    142.5,
+    147.5,
     -252.0
    ],
    "ramp": {
@@ -300,12 +302,12 @@
    "id": "e2",
    "name": "Street stair 3",
    "line": "1",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     -32.5,
     187.5,
     -26.5,
-    237.5
+    242.5
    ],
    "ramp": {
     "axis": "v",
@@ -322,12 +324,12 @@
    "id": "e3",
    "name": "Street stair 4",
    "line": "1",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     -39.5,
     187.5,
     -33.5,
-    237.5
+    242.5
    ],
    "ramp": {
     "axis": "v",
@@ -384,12 +386,12 @@
    "id": "e6",
    "name": "Street stair 7",
    "line": "1",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     77.0,
     187.5,
     83.0,
-    237.5
+    242.5
    ],
    "ramp": {
     "axis": "v",
@@ -446,12 +448,12 @@
    "id": "e4",
    "name": "Street stair 5",
    "line": "1",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     -32.5,
     359.0,
     -26.5,
-    409.0
+    414.0
    ],
    "ramp": {
     "axis": "v",
@@ -508,12 +510,12 @@
    "id": "e5",
    "name": "Street stair 6",
    "line": "1",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     76.5,
     359.0,
     82.5,
-    409.0
+    414.0
    ],
    "ramp": {
     "axis": "v",
@@ -672,7 +674,20 @@
    "dir": -1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL280",
+   "at": [
+    73.0,
+    162.0
+   ],
+   "z": [
+    -25.0,
+    0
+   ],
+   "why": "moved 4 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",

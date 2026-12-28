@@ -12,7 +12,7 @@ import { createWaves, footRing } from './render/wave.js';
 import { createFog } from './nav/fog.js';
 import { screenToFrame } from './core/input.js';
 import { validateSpec, normalizeSpec } from './data/spec.js';
-import { stepTrain, person, Part, PARTS } from './station/build.js';
+import { stepTrain, person, Part, PARTS, shown } from './station/build.js';
 import { placeStations, passages } from './station/hub.js';
 import { tunnelOf } from './station/tunnels.js';
 import { forget } from './people/sprites.js';
@@ -348,8 +348,8 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
         w.scale.y = low ? Math.min(1, 3.5 / H) : 1;
         w.material[2].color.copy(low ? CUT : cap); // a wall cut low shows its cut, poché like every other cut
       }
-      // art on a wall that's cut low hides with it, instead of floating
-      for (const p of C.panels) { const n = p.userData.wallN; p.visible = !(n[0] * du + n[1] * dv > 0) && p.material.opacity > 0.01; }
+      // art and posters on a wall that's cut low hide with it, instead of floating
+      for (const p of C.panels) { const n = p.userData.wallN; p.visible = !(n[0] * du + n[1] * dv > 0) && shown(p); }
     }
   }
 

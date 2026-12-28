@@ -47,6 +47,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -68,9 +73,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -175,9 +177,9 @@
    "id": "e1",
    "name": "Street stair 2",
    "line": "ac",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -76.5,
+    -81.5,
     242.5,
     -26.5,
     248.5
@@ -197,9 +199,9 @@
    "id": "e0",
    "name": "Street stair 1",
    "line": "ac",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -76.5,
+    -81.5,
     249.5,
     -26.5,
     255.5
@@ -259,11 +261,11 @@
    "id": "e3",
    "name": "Street stair 4",
    "line": "ac",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     32.0,
     241.5,
-    82.0,
+    87.0,
     247.5
    ],
    "ramp": {
@@ -281,11 +283,11 @@
    "id": "e2",
    "name": "Street stair 3",
    "line": "ac",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     32.0,
     248.5,
-    82.0,
+    87.0,
     254.5
    ],
    "ramp": {
@@ -350,7 +352,20 @@
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL341",
+   "at": [
+    26.5,
+    246.8
+   ],
+   "z": [
+    -25.1,
+    0
+   ],
+   "why": "moved 318 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -379,5 +394,9 @@
  },
  "view": {
   "short": "Euclid Av"
- }
+ },
+ "lint": [
+  "elevator EL342 (mezzanine to Manhattan-bound platform): the drawing has no two floors it joins; not drawn",
+  "elevator EL343 (mezzanine to platform for Queens-bound A service and C terminal): the drawing has no two floors it joins; not drawn"
+ ]
 }

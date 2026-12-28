@@ -1,9 +1,10 @@
 // Click-to-move: the shortest walk over the mesh. Points are the doors between rooms and the corners of stair openings;
 // two points in a room join when the straight line between them crosses no opening. Every leg lies in one room, so a
 // walk that is found always arrives. No three.js.
-import { own, runOf, ringOf, inRing, meets, sidesOf, area } from '../core/shape.js';
+import { own, runOf, ringOf, inRing, meets, sidesOf, area, crossed, rowAt } from '../core/shape.js';
 const CLEAR = [1.2, 0.4];   // ft kept from an opening's corner: the second where the floor is too narrow for the first
 const CLIMB = 1.5;          // a foot of stair counts as this many of floor when choosing a way
+const GATE = 3;             // ft before and behind a row of turnstiles where a walker lines up with one
 const DOOR = 10, END = 0.6; // ft: spacing of points along a wide opening between rooms; how near a stair's end is its door
 const graphs = new WeakMap();
 
@@ -19,7 +20,7 @@ function crosses(a, b, [u0, v0, u1, v1]) {
   return hi - lo > 1e-6;
 }
 const pass = (h, a, b) => (h.ring ? meets(h.ring, [a.u, a.v], [b.u, b.v]) || inRing(h.ring, (a.u + b.u) / 2, (a.v + b.v) / 2) : crosses(a, b, h));
-const sees = (room, a, b) => !room.holes.some(h => pass(h, a, b)) && !(room.poly && (meets(room.poly, [a.u, a.v], [b.u, b.v]) || !inRing(room.poly, (a.u + b.u) / 2, (a.v + b.v) / 2)));
+const sees = (room, a, b) => !room.bars.some(([p, q]) => crossed(p, q, [a.u, a.v], [b.u, b.v])) && !room.holes.some(h => pass(h, a, b)) && !(room.poly && (meets(room.poly, [a.u, a.v], [b.u, b.v]) || !inRing(room.poly, (a.u + b.u) / 2, (a.v + b.v) / 2)));
 // a point `m` ft off a ring's corner i, out of the ring (or into it, m < 0) along the two sides that meet there
 const offCorner = (ring, i, m) => { const S = sidesOf(ring), a = S[(i + ring.length - 1) % ring.length].n, b = S[i].n; return [ring[i][0] + (a[0] + b[0]) * m, ring[i][1] + (a[1] + b[1]) * m]; };
 
@@ -46,6 +47,7 @@ function graphOf(nav) {
   const free = (r, ring, i, way) => { const c = CLEAR.map(m => offCorner(ring, i, m * way)).find(p => nav.contains(r, ...p)); if (c) put(r.id, ...c); };
   for (const r of nav.rooms) {
     for (const h of r.holes) if (h.ring) h.ring.forEach((_, i) => free(r, h.ring, i, 1));
+    for (const f of r.fare || []) if (f.through !== undefined) for (const s of [-GATE, GATE]) { const p = rowAt(f, f.through, s); if (nav.contains(r, ...p)) put(r.id, ...p); }
     // the corners a hall's floor turns round: where its outline bends inward
     if (r.poly) { const w = Math.sign(area(r.poly)), S = sidesOf(r.poly), n = S.length; r.poly.forEach((_, i) => { const a = S[(i + n - 1) % n].d, b = S[i].d; if ((a[0] * b[1] - a[1] * b[0]) * w < -1e-6) free(r, r.poly, i, -1); }); }
   }

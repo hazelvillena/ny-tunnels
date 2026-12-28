@@ -48,6 +48,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -69,9 +74,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -216,11 +218,11 @@
    "id": "e0",
    "name": "Street stair 1",
    "line": "acg",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     41.0,
     -186.0,
-    94.0,
+    99.0,
     -180.0
    ],
    "ramp": {
@@ -318,11 +320,11 @@
    "id": "e1",
    "name": "Street stair 2",
    "line": "acg",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     41.0,
     301.5,
-    94.0,
+    99.0,
     307.5
    ],
    "ramp": {
@@ -387,7 +389,20 @@
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL747X",
+   "at": [
+    0.5,
+    -185.5
+   ],
+   "z": [
+    -27.0,
+    0
+   ],
+   "why": "moved 186 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -406,5 +421,8 @@
  },
  "view": {
   "short": "Hoyt-Schermerhorn Sts"
- }
+ },
+ "lint": [
+  "elevator EL748 (MEZZANINE TO STREET): the drawing has no two floors it joins; not drawn"
+ ]
 }

@@ -46,6 +46,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -67,9 +72,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -345,5 +347,8 @@
  },
  "view": {
   "short": "Fresh Pond Rd"
- }
+ },
+ "lint": [
+  "elevator EL157X (3 Landings): the drawing has no two floors it joins; not drawn"
+ ]
 }

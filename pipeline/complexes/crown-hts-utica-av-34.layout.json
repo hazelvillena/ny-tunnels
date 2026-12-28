@@ -47,6 +47,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -85,9 +90,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -212,11 +214,11 @@
    "id": "e3",
    "name": "Street stair 4",
    "line": "34",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     29.0,
     -258.5,
-    81.0,
+    86.0,
     -252.5
    ],
    "ramp": {
@@ -234,9 +236,9 @@
    "id": "e0",
    "name": "Street stair 1",
    "line": "34",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -65.0,
+    -70.0,
     -258.5,
     -13.0,
     -252.5
@@ -256,11 +258,11 @@
    "id": "e4",
    "name": "Street stair 5",
    "line": "34",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     29.0,
     -251.5,
-    81.0,
+    86.0,
     -245.5
    ],
    "ramp": {
@@ -278,9 +280,9 @@
    "id": "e1",
    "name": "Street stair 2",
    "line": "34",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -65.0,
+    -70.0,
     -251.5,
     -13.0,
     -245.5
@@ -380,9 +382,9 @@
    "id": "e2",
    "name": "Street stair 3",
    "line": "34",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -65.0,
+    -70.0,
     251.0,
     -13.0,
     257.0
@@ -402,11 +404,11 @@
    "id": "e5",
    "name": "Street stair 6",
    "line": "34",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     29.0,
     251.0,
-    81.0,
+    86.0,
     257.0
    ],
    "ramp": {
@@ -491,7 +493,32 @@
    "dir": -1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL322",
+   "at": [
+    23.5,
+    -255.0
+   ],
+   "z": [
+    -26.2,
+    0
+   ],
+   "why": "moved 51 ft onto the floors it joins"
+  },
+  {
+   "code": "EL323",
+   "at": [
+    5.0,
+    -227.8
+   ],
+   "z": [
+    -39.2,
+    -26.2
+   ],
+   "why": "moved 141 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",

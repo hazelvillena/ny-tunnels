@@ -54,6 +54,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -75,9 +80,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -158,14 +160,14 @@
   },
   {
    "id": "1-mzs-st0",
-   "name": "Escalators down to 1 platform",
+   "name": "Stair down to 1 platform",
    "line": "1",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -11.0,
+    -14.0,
     -181.5,
-    -5.0,
-    -119.5
+    -8.0,
+    -115.5
    ],
    "ramp": {
     "axis": "v",
@@ -177,8 +179,8 @@
    ]
   },
   {
-   "id": "e1",
-   "name": "Street stair 2",
+   "id": "e2",
+   "name": "Street stair 3",
    "line": "1",
    "kind": "stair",
    "rect": [
@@ -186,6 +188,28 @@
     -217.5,
     57.5,
     -211.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "1",
+   "kind": "stair",
+   "rect": [
+    18.5,
+    -210.5,
+    57.5,
+    -204.5
    ],
    "ramp": {
     "axis": "u",
@@ -240,13 +264,13 @@
   },
   {
    "id": "1-mzn-st0",
-   "name": "Escalators down to 1 platform",
+   "name": "Escalator down to 1 platform",
    "line": "1",
    "kind": "escalator",
    "rect": [
-    -11.0,
+    -14.0,
     222.0,
-    -5.0,
+    -8.0,
     284.0
    ],
    "ramp": {
@@ -256,7 +280,8 @@
    },
    "src": [
     "est"
-   ]
+   ],
+   "code": "ES374"
   },
   {
    "id": "e0",
@@ -279,6 +304,71 @@
     "est"
    ],
    "entrance": 0
+  },
+  {
+   "line": "1",
+   "ramp": {
+    "axis": "v",
+    "z0": -18.0,
+    "z1": -50.0
+   },
+   "src": [
+    "est"
+   ],
+   "id": "1-mzs-st0-es371",
+   "kind": "escalator",
+   "code": "ES371",
+   "name": "Escalator down to 1 platform",
+   "rect": [
+    -7.0,
+    -181.5,
+    -1.0,
+    -119.5
+   ]
+  },
+  {
+   "line": "1",
+   "ramp": {
+    "axis": "v",
+    "z0": -50.0,
+    "z1": -18.0
+   },
+   "src": [
+    "est"
+   ],
+   "id": "1-mzn-st0-es372",
+   "kind": "escalator",
+   "code": "ES372",
+   "name": "Escalator down to 1 platform",
+   "rect": [
+    -7.0,
+    222.0,
+    -1.0,
+    284.0
+   ]
+  },
+  {
+   "line": "1",
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0,
+   "id": "e0-es375",
+   "kind": "escalator",
+   "code": "ES375",
+   "name": "Street escalator 1",
+   "rect": [
+    18.5,
+    307.0,
+    56.5,
+    313.0
+   ]
   },
   {
    "id": "1-to-rw",
@@ -326,7 +416,32 @@
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL730",
+   "at": [
+    13.5,
+    -214.0
+   ],
+   "z": [
+    -18.0,
+    0
+   ],
+   "why": "moved 66 ft onto the floors it joins"
+  },
+  {
+   "code": "EL731",
+   "at": [
+    0.0,
+    -194.2
+   ],
+   "z": [
+    -50.0,
+    -18.0
+   ],
+   "why": "moved 91 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -337,6 +452,11 @@
     -74.0145006
    ],
    [
+    "Stair/Escalator",
+    40.7016764,
+    -74.0129619
+   ],
+   [
     "Stair",
     40.7019334,
     -74.0125934
@@ -345,5 +465,10 @@
  },
  "view": {
   "short": "South Ferry 1"
- }
+ },
+ "lint": [
+  "escalator ES369 (Peter Minuit Plaza to mezzanine for 1 and R/W service): no flight between those floors is drawn; not drawn",
+  "escalator ES370 (1/R/W mezzanine to Peter Minuit Plaza in front of South Ferry Terminal): no flight between those floors is drawn; not drawn",
+  "escalator ES373 (1 mezzanine to Peter Minuit Plaza): no flight between those floors is drawn; not drawn"
+ ]
 }
