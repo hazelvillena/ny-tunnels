@@ -17,6 +17,7 @@ import { createStationUI } from './ui/station.js';
 import { createPeeks } from './ui/pins.js';
 import { steer, homeward } from './nav/steer.js';
 import { createLift } from './ui/lift.js';
+import { createSlice } from './ui/slice.js';
 import { createPlace } from './ui/place.js';
 import { createChrome } from './ui/chrome.js';
 import { createSearch } from './ui/search.js';
@@ -101,7 +102,7 @@ function mount(c, next) {
   old?.dispose();
   label(c);
   fx.near = near.spot && [near.spot.x, near.spot.y];
-  ui.bind(fx); lift.bind(fx); place.bind(fx); hubBar(c);
+  ui.bind(fx); lift.bind(fx); slice.bind(fx); place.bind(fx); hubBar(c);
   if (window.__nyt) window.__nyt.fx = fx;
 }
 // the lines of a transfer complex, as one row of bullets: press one to change to it
@@ -420,6 +421,7 @@ const place = createPlace($('place'), { data, colorFor, neighbours: id => lines.
   city: () => ({ facts: [['Routes', String(city.stats.routes)], ['Stations', String(city.stats.stations)], ['Drawn inside', `${placesOf(registry.complexes).length} places, ${Object.keys(MAPPED).length} stations`], ['Depths', `${city.stats.doc} documented, the rest estimated`], ['Track and stations', 'MTA GTFS, MTA Stations']] }),
   station: () => [['Entrances', `${fx.spec.entrances.length} from MTA data`], ['Depths', depthsOf(fx.spec)]] });
 const chrome = createChrome({ onTour: () => { if (mode !== 'station') go('station'); ui.onboard(true); } });
+const slice = createSlice($('slice'), { onMove: () => ui.syncSection() });
 const lift = createLift($('cut'), { onView: v => ui.showView(v), onSection: () => ui.syncSection() });
 const ui = createStationUI({ colorFor, onPick: c => layer.pick(c), onPoint: c => layer.point(c), onOpen: () => { place.close(); chrome.closeMenu(); }, refLinks: r => cards.refLinks(r), onView: () => { lift.sync(true); syncNav(); chrome.hint(fx.view); } });
 const named = e => { if (e.id) openComplex(e.id); else visit(e.stops[0].id); };
@@ -540,7 +542,7 @@ function compose(now) {
   while (acc >= DT && n < MAX_STEPS) { if (mode === 'station') fx.tick(DT); acc -= DT; n++; }
   if (n === MAX_STEPS) acc = 0;
   if (chunk.visible) fx.frame(dt, acc / DT, sp, truth, labelsOn && !document.body.classList.contains('hide-labels'));
-  if (mode === 'station') lift.sync();
+  if (mode === 'station') { lift.sync(); slice.sync(); }
   const map = !close && mode === 'map' && labelsOn;
   peekStep(now); names.step(now, sp, camera, (map || mode === 'ride' && labelsOn) && !rig.flying, ex, peeks, map);
   if (now - diveAt > 200) { diveAt = now; dive(sp); if (!rig.held) surface(sp); }

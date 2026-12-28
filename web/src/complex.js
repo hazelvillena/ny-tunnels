@@ -662,7 +662,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     const now = performance.now();
     if (now - panelsAt > 250) {
       panelsAt = now;
-      panels = [...document.querySelectorAll('#top>*,#tools>*,#views,#secbar,#hud>*,#place,#compass,#detail,#navc,#cut,#hint')]
+      panels = [...document.querySelectorAll('#top>*,#tools>*,#views,#secbar,#slice,#hud>*,#place,#compass,#detail,#navc,#cut,#cut .flag,#hint')]
         .map(el => el.getBoundingClientRect()).filter(b => b.width).map(b => [b.left, b.top, b.right, b.bottom]);
     }
     boxes.push(...panels);

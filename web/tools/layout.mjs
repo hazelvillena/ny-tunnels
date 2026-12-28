@@ -15,7 +15,7 @@ const VIEWPORTS = {
 };
 // every fixed control or panel; a panel's own children are checked when they float on their own
 export const BOXES = ['#top > *', '#tools > .panel', '#bar', '#more', '#views', '#secbar', '#hud > *', '#place', '#intro', '#compass',
-  '#navc', '#cut', '#detail', '#card', '.peek.on', '#hint', '#profile', '#lost', '#back', '#help', '#coach'];
+  '#navc', '#cut', '#slice', '#detail', '#card', '.peek.on', '#hint', '#profile', '#lost', '#back', '#help', '#coach'];
 
 const view = v => `(() => { document.querySelector('[data-view=${v}]').click(); })()`;
 const mode = m => `document.querySelector('[data-mode=${m}]').click()`;
@@ -39,7 +39,7 @@ const STATES = [
   ['axon', null],
   ['axon-pick', 'pick'],
   ['cut', '__nyt.fx.setCut(-30)'],
-  ['levels', `document.querySelector('#cut .now').click()`],
+  ['levels', `document.querySelector('#cut .stops button:last-child').click()`],
   ['section', view('section')],
   ['plan', view('plan')],
   ['walk', view('walk')],

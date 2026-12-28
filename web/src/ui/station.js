@@ -3,18 +3,18 @@ import { esc } from '../core/html.js';
 import { sheet, known, direction } from './facts.js';
 const $ = id => document.getElementById(id);
 const HINT = {
-  axon: 'Drag to move · right-drag to turn · scroll to zoom · click anything to read it · Page Up and Down change level',
+  axon: 'Slide the red knife to cut through the levels · right-drag to turn · scroll to zoom · click anything to read it',
   section: 'A cut through the ground. Drag the red line on the levels, or press [ and ], to move it through the station',
-  plan: 'One level from above. Pick a level on the left · Page Up and Down step between them',
+  plan: 'One level from above · slide the red knife, or press a level, to change it',
   walk: 'WASD or arrows to walk · Shift runs · click a floor to go there · Shift-click a found place to jump',
 };
 
 // touch: the same hints in finger verbs
 const TOUCH = matchMedia('(pointer:coarse)').matches;
 const HINT_TOUCH = {
-  axon: 'Drag to move · pinch to zoom · two fingers to turn · tap anything to read it',
-  section: 'Drag sideways to travel along the cut · hold ◂ ▸ to move it',
-  plan: 'One level from above · pinch to zoom · ▲ ▼ change level',
+  axon: 'Slide the red knife to cut through · two fingers to turn · tap anything to read it',
+  section: 'Slide the red line to move the cut · drag the drawing to look along it',
+  plan: 'One level from above · slide the red knife to change level',
   walk: 'Tap a floor to walk there',
 };
 export function createStationUI({ colorFor, refLinks, onView, onPick, onPoint, onOpen }) {
@@ -88,7 +88,7 @@ export function createStationUI({ colorFor, refLinks, onView, onPick, onPoint, o
     });
   }
   // the callout takes the free spot nearest the pick: beside it, else slid up or down, clear of every control
-  const CONTROLS = '#top>*,#tools>*,#views,#secbar,#hud>*,#place,#compass,#navc,#cut,#hint,#profile';
+  const CONTROLS = '#top>*,#tools>*,#views,#secbar,#slice,#hud>*,#place,#compass,#navc,#cut,#hint,#profile';
   let rects = [], rectsAt = -1e9;
   function follow() {
     if (panel.hidden || !anchor || PHONE.matches) return;
@@ -129,7 +129,7 @@ export function createStationUI({ colorFor, refLinks, onView, onPick, onPoint, o
   // onboarding: four short steps, once (v2: the cut slider)
   const STEPS = [
     ['views', 'Four drawings of one place', 'Axon to see it all, Section to cut through the ground, Plan for one level, Walk to go inside.'],
-    ['cut', 'Every level', 'The station as a stack of floors, with its lines and depth. Press one to open the drawing there.'],
+    ['cut', 'Cut through it', 'The ground under the station, level by level. Slide the red knife down to open them one by one, or press a level to go there.'],
     TOUCH ? ['stage', 'Tap anything', 'You’ll see what it is, how deep it is and where the data comes from. Pinch to zoom in on it.']
       : ['stage', 'Click anything', 'You’ll see what it is, how deep it is and where the data comes from. Double-click to zoom to it.'],
     ['more', 'How do we know?', 'Under More, “How we know” colours every part by where it comes from: a public record, a rule, our guess or atmosphere.'],
