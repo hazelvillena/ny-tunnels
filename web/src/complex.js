@@ -714,7 +714,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   // in place; Section already is a cut (a vertical one), so a height cut takes you to the Axon at that height
   function setCut(z) { manualCut = true; planCut = false; autoCut = false; focusId = null; pinned = null; cutZ = z > TOP - 1 ? null : z; if (view === 'section') setView('axon'); else applyClip(); }
   const midOf = middleOf;
-  const SPECK = 0.2, ROOM = 3; // a hall under this share of the screen is a speck; shown, the screen is this many times its size
+  const SPECK = 0.35, ROOM = 2; // floors under this share of the screen are specks; shown, the screen is this many times the floor
   // go to a level: the drawing opens there and frames it; walking, you take the stairs in one step; in Section you look at
   // that depth
   function goLevel(l) {
@@ -729,7 +729,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   // points across a level's floors, bends and all
   const floorsOf = l => l.rooms.flatMap(({ rect: [a, b, c, d] }) => [0, 1, 2, 3, 4, 5, 6, 7, 8].flatMap(i => [0, 0.5, 1].map(j => toWorldRaw(...(c - a > d - b ? [a + (c - a) * i / 8, b + (d - b) * j] : [a + (c - a) * j, b + (d - b) * i / 8]), l.z))));
   // a slide opens a level where you are. With none of its floors in view, the drawing slides to the nearest; let go (`settled`)
-  // on halls so small that they leave the page empty, and the drawing comes in on the nearest
+  // on floors so small that they leave the page empty, and the drawing comes in on the nearest
   let bound = null; // where such a slide is taking the camera
   function bringIn(l, settled = false) {
     if (!l.rooms.length) return;
