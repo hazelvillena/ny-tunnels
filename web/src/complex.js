@@ -706,7 +706,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   // in place; Section already is a cut (a vertical one), so a height cut takes you to the Axon at that height
   function setCut(z) { manualCut = true; planCut = false; autoCut = false; focusId = null; pinned = null; cutZ = z > TOP - 1 ? null : z; if (view === 'section') setView('axon'); else applyClip(); }
   const midOf = middleOf;
-  const SMALL = 0.6; // of half a screen: a level smaller than this is a speck
+  const SPECK = 0.2, ROOM = 3; // a hall under this share of the screen is a speck; shown, the screen is this many times its size
   // go to a level: the drawing opens there and frames it; walking, you take the stairs in one step; in Section you look at
   // that depth
   function goLevel(l) {
@@ -721,15 +721,16 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   // points across a level's floors, bends and all
   const floorsOf = l => l.rooms.flatMap(({ rect: [a, b, c, d] }) => [0, 1, 2, 3, 4, 5, 6, 7, 8].flatMap(i => [0, 0.5, 1].map(j => toWorldRaw(...(c - a > d - b ? [a + (c - a) * i / 8, b + (d - b) * j] : [a + (c - a) * j, b + (d - b) * i / 8]), l.z))));
   // a slide opens a level where you are. With none of its floors in view, the drawing slides to the nearest; let go (`settled`)
-  // on one so small that it leaves the page empty, and the drawing comes in on it
+  // on halls so small that they leave the page empty, and the drawing comes in on the nearest
   let bound = null; // where such a slide is taking the camera
   function bringIn(l, settled = false) {
     if (!l.rooms.length) return;
-    const c = rig.flying && bound || rig.target(), d = rig.dir(), right = new THREE.Vector3().crossVectors(camera.up, d).normalize(), up = new THREE.Vector3().crossVectors(d, right), h = rig.heading() / 2, w = h * innerWidth / innerHeight;
-    const at = floorsOf(l).map(p => p.sub(c)).map(p => [p.dot(right) / w, p.dot(up) / h]), size = i => Math.max(...at.map(p => p[i])) - Math.min(...at.map(p => p[i]));
-    if (settled && Math.max(size(0), size(1)) < SMALL) { goLevel(l); return; }
-    if (at.some(([x, y]) => x > (innerWidth > 700 ? -0.55 : -0.8) && x < 0.8 && Math.abs(y) < 0.7)) return;
-    bound = toWorldRaw(...spotOn(l.rooms, ...lookingAt()), l.z + 4); rig.view(bound, d, rig.heading());
+    const c = rig.flying && bound || rig.target(), d = rig.dir(), right = new THREE.Vector3().crossVectors(camera.up, d).normalize(), up = new THREE.Vector3().crossVectors(d, right), span = rig.heading(), h = span / 2, w = h * innerWidth / innerHeight, wide = r => Math.max(r.rect[2] - r.rect[0], r.rect[3] - r.rect[1]);
+    const at = floorsOf(l).map(p => p.sub(c)).map(p => [p.dot(right) / w, p.dot(up) / h]);
+    const speck = settled && Math.max(...l.rooms.map(wide)) < SPECK * 2 * Math.min(w, h);
+    if (!speck && at.some(([x, y]) => x > (innerWidth > 700 ? -0.55 : -0.8) && x < 0.8 && Math.abs(y) < 0.7)) return;
+    const [u, v] = spotOn(l.rooms, ...lookingAt()), r = l.rooms.find(q => u >= q.rect[0] && u <= q.rect[2] && v >= q.rect[1] && v <= q.rect[3]);
+    bound = toWorldRaw(...(speck ? midOf(r) : [u, v]), l.z + 4); rig.view(bound, d, speck ? Math.max(wide(r), 40) * ROOM * Math.max(1, innerHeight / innerWidth) : span);
   }
   // go to a place on the plan: the level you are on if it has a room there, else the platform under it
   function goTo(u, v) {
