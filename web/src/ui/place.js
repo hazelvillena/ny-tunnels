@@ -38,8 +38,8 @@ export function createPlace(el, { data, colorFor, neighbours, onNext, onOpenPane
   function drawCity() {
     box.innerHTML = `<h2>New York, underground</h2><p>Every subway line at its estimated depth. Press a station to look inside. The few grey ones are not drawn yet.</p>${facts(city().facts)}`;
   }
-  function open() {
-    onOpenPanel(); clearInterval(timer);
+  function open(at = tab) {
+    tab = at; onOpenPanel(); clearInterval(timer);
     if (document.body.classList.contains('mode-station')) drawStation(); else drawCity();
     el.hidden = false; el.style.transform = ''; box.scrollTop = 0; buttons.forEach(b => b.setAttribute('aria-expanded', 'true'));
   }

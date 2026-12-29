@@ -7,6 +7,7 @@ export const T = {
   paper: v('--surface-2', '#ffffff'), earth: v('--earth', '#e9dcc2'),
   cut: v('--cut', '#fbfaf6'), shade: v('--shade', '#1f2550'),
   sourced: v('--sourced', '#1f9e89'), derived: v('--derived', '#3f74d8'), estimated: v('--estimated', '#f0a818'), artistic: v('--artistic', '#d24f9e'),
+  led: v('--led', '#35f05a'), ledOff: v('--led-off', '#242826'),
 };
 // MTA bullets in the yellow trunk (N Q R W) take black text; all others white (Graphics Standards Manual, 1970).
 export const DARK_TEXT = new Set(['N', 'Q', 'R', 'W']);
