@@ -47,6 +47,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -60,7 +65,7 @@
     338.0
    ],
    "floor": -30.4,
-   "ceil": -12.5,
+   "ceil": -13.0,
    "src": [
     "gtfs",
     "osm",
@@ -68,9 +73,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -116,7 +118,7 @@
    "kind": "mezzanine",
    "rect": [
     -4.0,
-    -207.5,
+    -214.5,
     7.0,
     -171.5
    ],
@@ -153,12 +155,12 @@
    "id": "e1",
    "name": "Street stair 2",
    "line": "23",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -54.0,
-    -207.5,
+    -59.0,
+    -214.5,
     -4.0,
-    -201.5
+    -208.5
    ],
    "ramp": {
     "axis": "u",
@@ -175,12 +177,12 @@
    "id": "e0",
    "name": "Street stair 1",
    "line": "23",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     7.0,
-    -207.5,
-    57.0,
-    -201.5
+    -214.5,
+    62.0,
+    -208.5
    ],
    "ramp": {
     "axis": "u",
@@ -195,7 +197,7 @@
   },
   {
    "id": "e2",
-   "name": "Street stair 3",
+   "name": "Street escalator 3",
    "line": "23",
    "kind": "escalator",
    "rect": [
@@ -213,15 +215,16 @@
     "ent",
     "est"
    ],
-   "entrance": 2
+   "entrance": 2,
+   "code": "ES379X"
   },
   {
    "id": "e3",
    "name": "Street stair 4",
    "line": "23",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -54.0,
+    -59.0,
     -195.5,
     -4.0,
     -189.5
@@ -238,15 +241,59 @@
    "entrance": 3
   },
   {
+   "id": "e4",
+   "name": "Street stair 5",
+   "line": "23",
+   "kind": "stair",
+   "rect": [
+    7.0,
+    -202.5,
+    62.0,
+    -196.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -25.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 4
+  },
+  {
+   "id": "e5",
+   "name": "Street stair 6",
+   "line": "23",
+   "kind": "stair",
+   "rect": [
+    1.0,
+    -269.5,
+    7.0,
+    -214.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 0,
+    "z1": -25.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 5
+  },
+  {
    "id": "23-faren",
    "name": "North fare control",
    "line": "23",
    "kind": "mezzanine",
    "rect": [
     -4.0,
-    -207.5,
+    338.0,
     7.0,
-    -171.5
+    374.0
    ],
    "z": -25.0,
    "ceil": 9,
@@ -257,7 +304,7 @@
    "fare": [
     {
      "axis": "u",
-     "at": -189.5,
+     "at": 356.0,
      "from": -3.0,
      "cls": "derived",
      "src": [
@@ -278,18 +325,18 @@
    ]
   },
   {
-   "id": "e4",
-   "name": "Street stair 5",
+   "id": "e6",
+   "name": "Street stair 7",
    "line": "23",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    1.0,
-    -257.5,
-    7.0,
-    -207.5
+    -59.0,
+    356.0,
+    -4.0,
+    362.0
    ],
    "ramp": {
-    "axis": "v",
+    "axis": "u",
     "z0": 0,
     "z1": -25.0
    },
@@ -297,7 +344,7 @@
     "ent",
     "est"
    ],
-   "entrance": 4
+   "entrance": 6
   }
  ],
  "tracks": [
@@ -352,9 +399,19 @@
     -74.0095742
    ],
    [
+    "Easement - Passage",
+    40.706586,
+    -74.0087004
+   ],
+   [
     "Easement - Street",
     40.706645,
     -74.0086351
+   ],
+   [
+    "Easement - Passage",
+    40.7074605,
+    -74.0087297
    ],
    [
     "Easement - Street",
@@ -367,6 +424,6 @@
   "short": "Wall St"
  },
  "lint": [
-  "entrance 6: the MTA point lies 386 ft from the platforms (a passage, or a misfiled record); not drawn"
+  "entrance 8: the MTA point lies 386 ft from the platforms (a passage, or a misfiled record); not drawn"
  ]
 }

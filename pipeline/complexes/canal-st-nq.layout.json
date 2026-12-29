@@ -51,6 +51,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -64,7 +69,7 @@
     254.0
    ],
    "floor": -60.51,
-   "ceil": -42.5,
+   "ceil": -43.0,
    "src": [
     "gtfs",
     "osm",
@@ -72,9 +77,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -140,9 +142,9 @@
    "kind": "mezzanine",
    "rect": [
     -27.0,
-    -107.0,
+    -117.0,
     27.5,
-    -71.0
+    -81.0
    ],
    "z": -18.0,
    "ceil": 9,
@@ -153,7 +155,7 @@
    "fare": [
     {
      "axis": "u",
-     "at": -89.0,
+     "at": -99.0,
      "from": -26.0,
      "cls": "derived",
      "src": [
@@ -175,14 +177,14 @@
   },
   {
    "id": "nq-mzs-st0",
-   "name": "Escalators down to N Q platform 1",
+   "name": "Stair down to N Q platform 1",
    "line": "nq",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     -23.0,
-    -71.0,
+    -81.0,
     -17.0,
-    0.0
+    -2.0
    ],
    "ramp": {
     "axis": "v",
@@ -195,14 +197,14 @@
   },
   {
    "id": "nq-mzs-st1",
-   "name": "Escalators down to N Q platform 2",
+   "name": "Stair down to N Q platform 2",
    "line": "nq",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     17.5,
-    -71.0,
+    -81.0,
     23.5,
-    0.0
+    -2.0
    ],
    "ramp": {
     "axis": "v",
@@ -220,9 +222,9 @@
    "kind": "stair",
    "rect": [
     -66.0,
-    -95.0,
+    -105.0,
     -27.0,
-    -89.0
+    -99.0
    ],
    "ramp": {
     "axis": "u",
@@ -242,9 +244,9 @@
    "kind": "stair",
    "rect": [
     -66.0,
-    -102.0,
+    -112.0,
     -27.0,
-    -96.0
+    -106.0
    ],
    "ramp": {
     "axis": "u",
@@ -264,9 +266,9 @@
    "kind": "stair",
    "rect": [
     27.5,
-    -95.0,
+    -105.0,
     66.5,
-    -89.0
+    -99.0
    ],
    "ramp": {
     "axis": "u",
@@ -321,14 +323,14 @@
   },
   {
    "id": "nq-mzn-st0",
-   "name": "Escalators down to N Q platform 1",
+   "name": "Stair down to N Q platform 1",
    "line": "nq",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     -23.0,
     138.5,
     -17.0,
-    209.5
+    217.5
    ],
    "ramp": {
     "axis": "v",
@@ -341,14 +343,14 @@
   },
   {
    "id": "nq-mzn-st1",
-   "name": "Escalators down to N Q platform 2",
+   "name": "Stair down to N Q platform 2",
    "line": "nq",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     17.5,
     138.5,
     23.5,
-    209.5
+    217.5
    ],
    "ramp": {
     "axis": "v",
@@ -429,9 +431,9 @@
    "kind": "passage",
    "rect": [
     -35.0,
-    -85.0,
+    -95.0,
     -27.0,
-    -75.0
+    -85.0
    ],
    "z": -18.0,
    "ceil": 9,

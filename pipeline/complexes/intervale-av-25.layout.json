@@ -47,6 +47,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -59,8 +64,8 @@
     30.5,
     268.0
    ],
-   "floor": 24.6,
-   "ceil": 41.0,
+   "floor": 44.1,
+   "ceil": 60.5,
    "src": [
     "gtfs",
     "osm",
@@ -68,9 +73,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -98,7 +100,7 @@
     -20.5,
     268.0
    ],
-   "z": 30.0,
+   "z": 49.5,
    "edge": [
     "u1"
    ],
@@ -119,7 +121,7 @@
     30.5,
     238.0
    ],
-   "z": 30.0,
+   "z": 49.5,
    "edge": [
     "u0"
    ],
@@ -140,7 +142,7 @@
     30.5,
     44.0
    ],
-   "z": 14.0,
+   "z": 33.5,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -182,8 +184,8 @@
    ],
    "ramp": {
     "axis": "v",
-    "z0": 30.0,
-    "z1": 14.0
+    "z0": 49.5,
+    "z1": 33.5
    },
    "src": [
     "est"
@@ -202,8 +204,8 @@
    ],
    "ramp": {
     "axis": "v",
-    "z0": 30.0,
-    "z1": 14.0
+    "z0": 49.5,
+    "z1": 33.5
    },
    "src": [
     "est"
@@ -217,12 +219,12 @@
    "rect": [
     30.5,
     26.0,
-    58.5,
+    103.5,
     32.0
    ],
    "ramp": {
     "axis": "u",
-    "z0": 14.0,
+    "z0": 33.5,
     "z1": 0
    },
    "src": [
@@ -237,7 +239,7 @@
    "line": "25",
    "kind": "stair",
    "rect": [
-    -61.5,
+    -106.5,
     38.0,
     -33.5,
     44.0
@@ -245,13 +247,36 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": 14.0
+    "z1": 33.5
    },
    "src": [
     "ent",
     "est"
    ],
    "entrance": 1
+  },
+  {
+   "line": "25",
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 33.5
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1,
+   "id": "e1-es108",
+   "kind": "escalator",
+   "code": "ES108",
+   "name": "Street escalator 2",
+   "rect": [
+    -98.5,
+    31.0,
+    -33.5,
+    37.0
+   ]
   }
  ],
  "tracks": [
@@ -264,7 +289,7 @@
     -238.5,
     268.0
    ],
-   "rail": 26.35,
+   "rail": 45.85,
    "dir": 1
   },
   {
@@ -276,7 +301,7 @@
     -238.5,
     268.0
    ],
-   "rail": 26.35,
+   "rail": 45.85,
    "dir": 0,
    "express": [],
    "through": true
@@ -290,7 +315,7 @@
     -275.0,
     238.0
    ],
-   "rail": 26.35,
+   "rail": 45.85,
    "dir": -1
   }
  ],

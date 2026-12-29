@@ -1,0 +1,10 @@
+{
+ "_note": "Station plans a public document prints, by MTA complex: where stairs, halls and turnstiles really are. Read for facts, never traced (CLAUDE.md). `as_of`: the year the plan shows.",
+ "plans": [
+  {"src": "feis-175-park", "as_of": 2019, "pages": [48, 49], "complexes": ["610"]},
+  {"src": "feis-east-midtown", "as_of": 2015, "pages": [163, 191], "complexes": ["610", "609", "225", "612", "613", "276"]},
+  {"src": "feis-penn-area", "as_of": 2019, "pages": [44, 50], "complexes": ["607", "318", "164"]},
+  {"src": "nyct-station-plans", "as_of": 2003, "pages": [15], "complexes": ["397"]},
+  {"src": "nyct-station-plans", "as_of": 2003, "pages": [18], "complexes": ["602"]}
+ ]
+}

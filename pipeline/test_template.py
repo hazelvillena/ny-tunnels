@@ -25,6 +25,52 @@ class Drafts(unittest.TestCase):
         mz = next(r for r in lay["rooms"] if r["kind"] == "mezzanine")
         self.assertTrue(0 < mz["z"] < min(r["z"] for r in lay["rooms"] if r["kind"] == "platform"))
 
+    def test_a_bank_of_earth_carries_a_line_measured_above_the_street(self):
+        lay = template.draft("49", "t")  # Avenue J: filed as open cut, rails 10.7 ft above the street
+        self.assertEqual((lay["lines"]["q"]["structure"], lay["lines"]["q"]["el"]), ("elevated", "embankment"))
+        house = next(r for r in lay["rooms"] if r["kind"] == "mezzanine")  # its hall is at street level, in the bank
+        self.assertEqual(house["z"], 0)
+        self.assertLess(house["ceil"], min(r["z"] for r in lay["rooms"] if r["kind"] == "platform"))
+        self.assertEqual({r["ramp"]["z0"] == 0 or r["ramp"]["z1"] == 0 for r in lay["rooms"] if r.get("ramp")}, {True})
+
+    def test_a_shallow_stop_has_the_mezzanine_its_records_give(self):
+        lay = template.draft("601", "t", "132")  # 14 St (1 2 3): EL616 climbs 10.3 ft from platform to mezzanine
+        z = max(r["z"] for r in lay["rooms"] if r["kind"] == "platform")
+        self.assertEqual({round(r["z"] - z, 1) for r in lay["rooms"] if r["kind"] == "mezzanine"}, {10.3})
+
+    def test_elevators_from_a_deep_house_land_in_a_hall_over_the_platforms(self):
+        for oid in ("145", "300"):  # 190 St, 191 St: elevators and no stair for riders between the street and the hall below
+            lay = template.draft(oid, "t")
+            plat = max(r["z"] for r in lay["rooms"] if r["kind"] == "platform")
+            hall = next(r for r in lay["rooms"] if r["kind"] == "mezzanine" and r["z"] < 0)
+            self.assertEqual(round(hall["z"] - plat), 13)
+            self.assertTrue(hall["fare"])
+            self.assertTrue(all(e["z"] == [hall["z"], 0] for e in lay["equipment"]), oid)
+            self.assertLess(max(abs(r["ramp"]["z1"] - r["ramp"]["z0"]) for r in lay["rooms"] if r.get("ramp")), template.CLIMB)
+
+    def test_a_passage_from_the_lower_hall_reaches_a_far_entrance(self):
+        lay = template.draft("145", "t")  # 190 St: Bennett Avenue, at the foot of the hill
+        way = next(r for r in lay["rooms"] if r["kind"] == "passage")
+        self.assertEqual((way["entrance"], way["z"]), (0, next(r["ramp"]["z1"] for r in lay["rooms"] if r["kind"] == "ramp")))
+
+    def test_a_house_beside_a_terminal_at_grade_is_not_under_its_platforms(self):
+        lay = template.draft("138", "t")  # Canarsie-Rockaway Pkwy: rails 1 ft over the street
+        plats = [r for r in lay["rooms"] if r["kind"] == "platform"]
+        self.assertFalse([r["id"] for r in lay["rooms"] if r["kind"] == "mezzanine" for p in plats if template.overlap(r["rect"], p["rect"])])
+
+    def test_a_ramp_climbs_to_the_street_at_the_foot_of_the_hill(self):
+        rooms = {r["id"]: r for r in template.draft("145", "t")["rooms"]}
+        hill = library.load()["heights"]["hills"]["A05"]["0"]
+        ramp, hall = next(r for r in rooms.values() if r["kind"] == "ramp"), rooms["a-low"]
+        self.assertEqual(ramp["ramp"]["z0"], hall["z"])
+        self.assertAlmostEqual(ramp["ramp"]["z1"], hill[-1][1] - hill[0][1], places=1)
+
+    def test_a_fare_hall_lies_beside_its_own_platform(self):
+        rooms = template.draft("197", "t")["rooms"]
+        plats = [r["rect"] for r in rooms if r["kind"] == "platform"]
+        for h in (r["rect"] for r in rooms if r["kind"] == "mezzanine"):
+            self.assertTrue(any(min(h[3], p[3]) - max(h[1], p[1]) >= 17.9 and min(abs(h[2] - p[0]), abs(h[0] - p[2])) < 0.1 for p in plats))
+
     def test_station_house_is_the_entrance(self):
         lay = template.draft("189", "t")  # Grant Av: one street-level station house over the island
         house = next(r for r in lay["rooms"] if r["kind"] == "mezzanine")

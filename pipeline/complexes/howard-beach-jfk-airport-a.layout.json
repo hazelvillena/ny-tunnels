@@ -46,6 +46,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -58,8 +63,8 @@
     39.5,
     467.5
    ],
-   "floor": -5.51,
-   "ceil": 12.5,
+   "floor": -0.31,
+   "ceil": 17.2,
    "src": [
     "gtfs",
     "osm",
@@ -67,9 +72,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -97,7 +99,7 @@
     -24.5,
     467.5
    ],
-   "z": 0.0,
+   "z": 5.2,
    "edge": [
     "u1"
    ],
@@ -118,7 +120,7 @@
     39.5,
     258.0
    ],
-   "z": 0.0,
+   "z": 5.2,
    "edge": [
     "u0"
    ],
@@ -139,13 +141,12 @@
     -38.5,
     -26.5
    ],
-   "z": 0.0,
+   "z": 5.2,
    "ceil": 9,
    "shell": true,
    "src": [
     "est"
    ],
-   "entrance": 0,
    "fare": [
     {
      "axis": "v",
@@ -170,6 +171,28 @@
    ]
   },
   {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "a",
+   "kind": "stair",
+   "rect": [
+    -63.5,
+    -62.5,
+    -54.5,
+    -56.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 5.2
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
    "id": "a-fare1",
    "name": "Fare control",
    "line": "a",
@@ -180,13 +203,12 @@
     55.5,
     -26.5
    ],
-   "z": 0.0,
+   "z": 5.2,
    "ceil": 9,
    "shell": true,
    "src": [
     "est"
    ],
-   "entrance": 1,
    "fare": [
     {
      "axis": "v",
@@ -209,6 +231,28 @@
      ]
     }
    ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "a",
+   "kind": "stair",
+   "rect": [
+    39.5,
+    -26.5,
+    45.5,
+    -17.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 5.2,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
   }
  ],
  "tracks": [
@@ -221,7 +265,7 @@
     -221.0,
     467.5
    ],
-   "rail": -3.76,
+   "rail": 1.44,
    "dir": 1
   },
   {
@@ -233,7 +277,7 @@
     -221.0,
     467.5
    ],
-   "rail": -3.76,
+   "rail": 1.44,
    "dir": 0,
    "express": [],
    "through": true
@@ -247,7 +291,7 @@
     -432.0,
     258.0
    ],
-   "rail": -3.76,
+   "rail": 1.44,
    "dir": 0,
    "express": [],
    "through": true
@@ -261,7 +305,7 @@
     -432.0,
     258.0
    ],
-   "rail": -3.76,
+   "rail": 1.44,
    "dir": -1
   }
  ],
@@ -284,5 +328,17 @@
  },
  "view": {
   "short": "Howard Beach-JFK Airport"
- }
+ },
+ "lint": [
+  "escalator ES496X (Far Rockaway-bound platform to intermediate mezzanine for access to street and AirTrain station): no flight between those floors is drawn; not drawn",
+  "escalator ES497X (Far Rockaway-bound intermediate mezzanine to upper mezzanine for street and AirTrain station): no flight between those floors is drawn; not drawn",
+  "escalator ES498X (intermediate mezzanine to Brooklyn-bound platform): no flight between those floors is drawn; not drawn",
+  "escalator ES499X (upper mezzanine to intermediate mezzanine for Brooklyn-bound service): no flight between those floors is drawn; not drawn",
+  "elevator EL490X (Colman Square to mezzanine for service in both directions): the drawing has no two floors it joins; not drawn",
+  "elevator EL491X (Colman Square to mezzanine for service in both directions): the drawing has no two floors it joins; not drawn",
+  "elevator EL492X (mezzanine to platform for Far Rockaway - Mott Av and Rockaway Park - Beach 116 St-bound service): the drawing has no two floors it joins; not drawn",
+  "elevator EL493X (mezzanine to platform for Far Rockaway - Mott Av and Rockaway Park - Beach 116 St-bound service): the drawing has no two floors it joins; not drawn",
+  "elevator EL494X (mezzanine to Manhattan-bound platform): the drawing has no two floors it joins; not drawn",
+  "elevator EL495X (mezzanine to Manhattan-bound platform): the drawing has no two floors it joins; not drawn"
+ ]
 }

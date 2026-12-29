@@ -46,6 +46,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -59,7 +64,7 @@
     531.0
    ],
    "floor": -105.51,
-   "ceil": -87.5,
+   "ceil": -88.0,
    "src": [
     "gtfs",
     "osm",
@@ -67,9 +72,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -129,37 +131,36 @@
    ]
   },
   {
-   "id": "a-house",
-   "name": "Station house",
+   "id": "a-mzs",
+   "name": "South mezzanine",
    "line": "a",
    "kind": "mezzanine",
    "rect": [
     -30.0,
-    453.5,
-    54.5,
-    489.5
+    -75.5,
+    32.0,
+    -39.5
    ],
-   "z": 0,
-   "ceil": 12.0,
+   "z": -18.0,
+   "ceil": 9,
    "shell": true,
    "src": [
     "est"
    ],
-   "entrance": 5,
    "fare": [
     {
      "axis": "u",
-     "at": 471.5,
+     "at": -57.5,
      "from": -29.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
      ],
-     "why": "The MTA amenities record counts 8 turnstiles at this station; drawn 8 here (split and position estimated)",
+     "why": "The MTA amenities record counts 8 turnstiles at this station; drawn 4 here (split and position estimated)",
      "devices": [
       [
        "turnstile",
-       8
+       4
       ],
       [
        "emergency_gate",
@@ -170,43 +171,394 @@
    ]
   },
   {
-   "id": "a-house-st0",
-   "name": "Escalators down to A platform 1",
+   "id": "a-lows",
+   "name": "South lower mezzanine",
    "line": "a",
-   "kind": "escalator",
+   "kind": "mezzanine",
    "rect": [
-    -24.0,
-    273.5,
-    -18.0,
-    453.5
+    -30.0,
+    -75.5,
+    32.0,
+    145.5
+   ],
+   "z": -87.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "a-mzs-low",
+   "name": "Emergency stair down to the lower mezzanine",
+   "line": "a",
+   "kind": "stair",
+   "rect": [
+    -2.0,
+    -39.5,
+    4.0,
+    109.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": -100.0,
-    "z1": 0
+    "z0": -18.0,
+    "z1": -87.0
    },
    "src": [
     "est"
    ]
   },
   {
-   "id": "a-house-st1",
-   "name": "Escalators down to A platform 2",
+   "id": "a-mzs-st0",
+   "name": "Stair down to A platform 1",
    "line": "a",
-   "kind": "escalator",
+   "kind": "stair",
+   "rect": [
+    -24.0,
+    145.5,
+    -18.0,
+    171.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -87.0,
+    "z1": -100.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "a-mzs-st1",
+   "name": "Stair down to A platform 2",
+   "line": "a",
+   "kind": "stair",
    "rect": [
     20.0,
-    273.5,
+    145.5,
     26.0,
-    453.5
+    171.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -87.0,
+    "z1": -100.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "a",
+   "kind": "stair",
+   "rect": [
+    7.5,
+    -114.5,
+    13.5,
+    -75.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 0,
+    "z1": -18.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "a",
+   "kind": "stair",
+   "rect": [
+    -69.0,
+    -75.5,
+    -30.0,
+    -69.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "a",
+   "kind": "stair",
+   "rect": [
+    32.0,
+    -75.5,
+    71.0,
+    -69.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "a",
+   "kind": "stair",
+   "rect": [
+    -69.0,
+    -68.5,
+    -30.0,
+    -62.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "a-mzn",
+   "name": "North mezzanine",
+   "line": "a",
+   "kind": "mezzanine",
+   "rect": [
+    -30.0,
+    449.0,
+    32.0,
+    485.0
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 467.0,
+     "from": -29.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 8 turnstiles at this station; drawn 4 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       4
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a-lown",
+   "name": "North lower mezzanine",
+   "line": "a",
+   "kind": "mezzanine",
+   "rect": [
+    -30.0,
+    264.0,
+    32.0,
+    485.0
+   ],
+   "z": -87.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "a-mzn-low",
+   "name": "Emergency stair down to the lower mezzanine",
+   "line": "a",
+   "kind": "stair",
+   "rect": [
+    -2.0,
+    300.0,
+    4.0,
+    449.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -87.0,
+    "z1": -18.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "a-mzn-st0",
+   "name": "Stair down to A platform 1",
+   "line": "a",
+   "kind": "stair",
+   "rect": [
+    -24.0,
+    238.0,
+    -18.0,
+    264.0
    ],
    "ramp": {
     "axis": "v",
     "z0": -100.0,
-    "z1": 0
+    "z1": -87.0
    },
    "src": [
     "est"
+   ]
+  },
+  {
+   "id": "a-mzn-st1",
+   "name": "Stair down to A platform 2",
+   "line": "a",
+   "kind": "stair",
+   "rect": [
+    20.0,
+    238.0,
+    26.0,
+    264.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -100.0,
+    "z1": -87.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e4",
+   "name": "Street stair 5",
+   "line": "a",
+   "kind": "stair",
+   "rect": [
+    32.0,
+    467.0,
+    71.0,
+    473.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 4
+  },
+  {
+   "id": "e5",
+   "name": "Street stair 6",
+   "line": "a",
+   "kind": "stair",
+   "rect": [
+    32.0,
+    475.5,
+    71.0,
+    481.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 5
+  },
+  {
+   "line": "a",
+   "ramp": {
+    "axis": "v",
+    "z0": -18.0,
+    "z1": -87.0
+   },
+   "src": [
+    "est"
+   ],
+   "id": "a-mzs-low-es117",
+   "kind": "escalator",
+   "code": "ES117",
+   "name": "Escalator down to the lower mezzanine",
+   "rect": [
+    5.0,
+    -39.5,
+    11.0,
+    86.5
+   ]
+  },
+  {
+   "line": "a",
+   "ramp": {
+    "axis": "v",
+    "z0": -87.0,
+    "z1": -18.0
+   },
+   "src": [
+    "est"
+   ],
+   "id": "a-mzn-low-es118",
+   "kind": "escalator",
+   "code": "ES118",
+   "name": "Escalator down to the lower mezzanine",
+   "rect": [
+    5.0,
+    323.0,
+    11.0,
+    449.0
+   ]
+  },
+  {
+   "line": "a",
+   "ramp": {
+    "axis": "v",
+    "z0": -18.0,
+    "z1": -87.0
+   },
+   "src": [
+    "est"
+   ],
+   "id": "a-mzs-low-es119",
+   "kind": "escalator",
+   "code": "ES119",
+   "name": "Escalator down to the lower mezzanine",
+   "rect": [
+    -9.0,
+    -39.5,
+    -3.0,
+    86.5
    ]
   }
  ],
@@ -236,7 +588,44 @@
    "dir": -1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL117",
+   "at": [
+    28.5,
+    452.5
+   ],
+   "z": [
+    -87.0,
+    -18.0
+   ],
+   "why": "moved 46 ft onto the floors it joins"
+  },
+  {
+   "code": "EL118",
+   "at": [
+    18.5,
+    461.5
+   ],
+   "z": [
+    -87.0,
+    -18.0
+   ],
+   "why": "moved 40 ft onto the floors it joins"
+  },
+  {
+   "code": "EL119",
+   "at": [
+    16.5,
+    -43.2
+   ],
+   "z": [
+    -87.0,
+    -18.0
+   ],
+   "why": "moved 544 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -277,10 +666,7 @@
   "short": "181 St"
  },
  "lint": [
-  "entrance 1: the MTA point lies 296 ft from the platforms (a passage, or a misfiled record); not drawn",
-  "entrance 2: the MTA point lies 264 ft from the platforms (a passage, or a misfiled record); not drawn",
-  "entrance 3: the MTA point lies 277 ft from the platforms (a passage, or a misfiled record); not drawn",
-  "entrance 4: the MTA point lies 253 ft from the platforms (a passage, or a misfiled record); not drawn",
-  "entrance 5: the MTA point lies 235 ft from the platforms (a passage, or a misfiled record); not drawn"
+  "elevator EL517: no clear place on the floors it joins; not drawn",
+  "elevator EL518: no clear place on the floors it joins; not drawn"
  ]
 }

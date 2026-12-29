@@ -1,0 +1,29 @@
+{
+ "name": "86 St (4 5 6)",
+ "src": "nyct-station-plans",
+ "url": "https://catalog.archives.gov/medialz/electronic-records/rg-079/NPS_NY/05000236.pdf",
+ "page": 15,
+ "as_of": 2003,
+ "read": "Halls, stairs, their widths and the fare lines read off NYC Transit's station plan (1998, revised 2003), to about 2 ft",
+ "_note": "Points in px of the page drawn 1952 px wide. `flat` halls end at a platform's wall. A stair is a chain of legs: `go` a way, so many risers (counted on the plan), or `land`. Risers are 7 in and treads 11 in, so a run differs a little from the plan's; the 29 between the levels are 18 and 11 there, 14 and 15 here, and the 36 to the street 16 and 20, here 14 and 22. The north-east street stair is the MTA's of today: the plan's was rebuilt with the elevator (2019).",
+ "sheets": {"upper": {"px": [892, 574], "uv": [-0.75, 3.7], "ft": 0.463}, "lower": {"px": [892, 941], "uv": [-0.75, 3.7], "ft": 0.463}},
+ "platforms": ["Downtown 6 platform", "Uptown 6 platform", "Downtown 4 5 platform", "Uptown 4 5 platform"],
+ "halls": [
+  {"id": "sb", "name": "Southbound fare control", "sheet": "upper", "box": [858, 431, 993, 517], "flat": 0, "gate": [488, 879, 973]},
+  {"id": "nb", "name": "Northbound fare control", "sheet": "upper", "box": [858, 630, 993, 709], "flat": 1, "gate": [671, 879, 972]}
+ ],
+ "ways": [
+  {"id": "P1", "sheet": "upper", "at": [858, 446], "from": "sb", "legs": [{"go": "-v", "w": 10, "risers": 14}, {"land": [6, 10]}, [{"go": "-u", "w": 5, "risers": 22, "entrance": 4}], [{"go": "+u", "w": 5, "risers": 22, "entrance": 2}]]},
+  {"id": "P3", "sheet": "upper", "at": [993, 446], "from": "sb", "legs": [{"go": "+v", "w": 10, "risers": 14}, {"land": [16, 34], "shift": 0, "name": "Northwest passage"}, [{"go": "-u", "at": 2, "w": 6, "risers": 22, "entrance": 7}], [{"go": "+v", "at": 13, "w": 6, "risers": 22, "entrance": 6}]]},
+  {"id": "P2", "sheet": "upper", "at": [858, 700], "from": "nb", "legs": [{"go": "-v", "w": 10, "risers": 14}, {"land": [6, 10]}, [{"go": "-u", "w": 5, "risers": 22, "entrance": 1}], [{"go": "+u", "w": 5, "risers": 22, "entrance": 0}]]},
+  {"id": "P4", "sheet": "upper", "at": [993, 700], "from": "nb", "legs": [{"go": "+v", "w": 10, "risers": 14}, {"land": [48, 28], "name": "Northeast passage"}, [{"go": "-u", "at": 20, "w": 6, "risers": 22, "entrance": 5}], [{"go": "+u", "at": -20, "w": 6, "risers": 22, "entrance": 3}]]},
+  {"id": "PL5", "sheet": "upper", "at": [870, 491], "from": "sb", "to": 2, "legs": [{"go": "-u", "w": 6.7, "risers": -14}, {"land": [6, 15], "shift": 4}, {"go": "+u", "at": 4, "w": 5.8, "risers": -15}]},
+  {"id": "PL9", "sheet": "upper", "at": [982, 491], "from": "sb", "to": 2, "legs": [{"go": "-u", "w": 6.7, "risers": -14}, {"land": [6, 15], "shift": -4}, {"go": "+u", "at": -4, "w": 5.8, "risers": -15}]},
+  {"id": "PL6", "sheet": "upper", "at": [870, 631], "from": "nb", "to": 3, "legs": [{"go": "+u", "w": 6.7, "risers": -15}, {"land": [6, 15], "shift": 4}, {"go": "-u", "at": 4, "w": 5.8, "risers": -14}]},
+  {"id": "PL10", "sheet": "upper", "at": [982, 631], "from": "nb", "to": 3, "legs": [{"go": "+u", "w": 6.7, "risers": -15}, {"land": [6, 15], "shift": -4}, {"go": "-u", "at": -4, "w": 5.8, "risers": -14}]},
+  {"id": "PL3", "sheet": "upper", "at": [707, 522], "from": 0, "to": 2, "legs": [{"go": "-v", "w": 6.5, "risers": -29}]},
+  {"id": "PL11", "sheet": "upper", "at": [1143, 522], "from": 0, "to": 2, "legs": [{"go": "+v", "w": 6.5, "risers": -29}]},
+  {"id": "PL4", "sheet": "upper", "at": [707, 617], "from": 1, "to": 3, "legs": [{"go": "-v", "w": 6.5, "risers": -29}]},
+  {"id": "PL12", "sheet": "upper", "at": [1143, 617], "from": 1, "to": 3, "legs": [{"go": "+v", "w": 6.5, "risers": -29}]}
+ ]
+}

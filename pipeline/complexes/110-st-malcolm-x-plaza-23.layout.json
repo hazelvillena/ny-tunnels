@@ -47,6 +47,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -60,7 +65,7 @@
     238.5
    ],
    "floor": -30.4,
-   "ceil": -12.5,
+   "ceil": -13.0,
    "src": [
     "gtfs",
     "osm",
@@ -68,9 +73,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -110,8 +112,8 @@
    ]
   },
   {
-   "id": "23-fares",
-   "name": "South fare control",
+   "id": "23-fare",
+   "name": "Fare control",
    "line": "23",
    "kind": "mezzanine",
    "rect": [
@@ -135,11 +137,11 @@
      "src": [
       "mta-amenities"
      ],
-     "why": "The MTA amenities record counts 4 turnstiles at this station; drawn 2 here (split and position estimated)",
+     "why": "The MTA amenities record counts 4 turnstiles at this station; drawn 4 here (split and position estimated)",
      "devices": [
       [
        "turnstile",
-       2
+       4
       ],
       [
        "emergency_gate",
@@ -153,9 +155,9 @@
    "id": "e0",
    "name": "Street stair 1",
    "line": "23",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -95.0,
+    -100.0,
     -303.0,
     -45.0,
     -297.0
@@ -172,52 +174,12 @@
    "entrance": 0
   },
   {
-   "id": "23-faren",
-   "name": "North fare control",
-   "line": "23",
-   "kind": "mezzanine",
-   "rect": [
-    -45.0,
-    -315.0,
-    4.0,
-    -279.0
-   ],
-   "z": -25.0,
-   "ceil": 9,
-   "shell": true,
-   "src": [
-    "est"
-   ],
-   "fare": [
-    {
-     "axis": "u",
-     "at": -297.0,
-     "from": -44.0,
-     "cls": "derived",
-     "src": [
-      "mta-amenities"
-     ],
-     "why": "The MTA amenities record counts 4 turnstiles at this station; drawn 2 here (split and position estimated)",
-     "devices": [
-      [
-       "turnstile",
-       2
-      ],
-      [
-       "emergency_gate",
-       1
-      ]
-     ]
-    }
-   ]
-  },
-  {
    "id": "e1",
    "name": "Street stair 2",
    "line": "23",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -95.0,
+    -100.0,
     -310.0,
     -45.0,
     -304.0

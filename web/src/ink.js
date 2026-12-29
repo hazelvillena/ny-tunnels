@@ -10,7 +10,7 @@ export const P = {
   tile: '#efe9dc', tileLine: '#d3cab8', teal: '#2f6f68', tealDark: '#24564f',
   floor: '#f0d0a4', edge: T.yellow, concrete: '#d3cfc6', concreteDark: '#b3b3b0',
   trough: '#343c6b', tie: '#6b4f3a', rail: '#a4a9ad', cover: '#b2976c',
-  soil: '#e4bd78', soilDot: '#a87f4a', rock: '#8f97b4', rockLine: '#5d6b5f',
+  soil: '#f4cc98', rock: '#8f97b4',
   asphalt: '#6e6b67', road: '#b3ada2', stripe: '#f3efe6', sidewalk: '#dcdcd8', curb: '#b9b9b4',
   steel: '#d6d9db', steelDark: '#b4b9bd', glass: '#33424d',
   wood: '#b07a45', can: '#4d5257', rat: '#8d8780', puddle: '#9fb3bd', land: '#fdfdfc', street: '#dcdcd7', park: '#e3ead6', leaf: '#5f7d49',
@@ -56,18 +56,6 @@ export const TEX = {
       const x = k * 32 + (r % 2 ? 16 : 0);
       g.beginPath(); g.moveTo(x % w, r * 16); g.lineTo(x % w, r * 16 + 16); g.stroke();
     }
-  }) },
-  soil: { cell: 6, tex: canvasTex(128, 128, (g, w, h) => {
-    g.fillStyle = P.soil; g.fillRect(0, 0, w, h);
-    const rnd = lcg(7); g.fillStyle = P.soilDot;
-    for (let i = 0; i < 90; i++) { g.beginPath(); g.arc(rnd() * w, rnd() * h, 1 + rnd() * 1.6, 0, 7); g.fill(); }
-    g.strokeStyle = P.soilDot; g.lineWidth = 1.5;
-    for (let i = 0; i < 6; i++) { g.beginPath(); g.ellipse(rnd() * w, rnd() * h, 5 + rnd() * 4, 3 + rnd() * 2, rnd() * 3, 0, 7); g.stroke(); }
-  }) },
-  rock: { cell: 8, tex: canvasTex(128, 128, (g, w, h) => {
-    g.fillStyle = P.rock; g.fillRect(0, 0, w, h);
-    g.strokeStyle = P.rockLine; g.lineWidth = 2;
-    for (let k = -h; k < w; k += 16) { g.beginPath(); g.moveTo(k, h); g.lineTo(k + h, 0); g.stroke(); }
   }) },
   asphalt: { cell: 10, tex: canvasTex(64, 64, (g, w, h) => {
     g.fillStyle = P.asphalt; g.fillRect(0, 0, w, h);

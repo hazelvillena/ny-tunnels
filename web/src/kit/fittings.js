@@ -120,7 +120,7 @@ export const MARINE_GRILL = canvasTex(Math.round(11.6 * 32), Math.round(8.2 * 32
 // elevator: a shaft of panels in the type's `color` on a steel frame from its lowest to its highest landing, the cab
 // parked at the bottom (MTA asset inventory gives which levels it links; size typical, 7 × 7 ft)
 export function elevator(u, v, z0, z1, { w: s, cab_h }, color) {
-  const h = s / 2, p = [], top = z1 < 0 ? z1 + 9 : z1 + 0.5; // a street landing's kiosk is not drawn while the street is
+  const h = s / 2, p = [], top = Math.abs(z1) > 2 ? z1 + 9 : z1 + 0.5; // a street landing's kiosk is not drawn while the street is
   p.push([boxGeo(u - h, u + h, v - h, v + h, z0 - 0.4, z0), '#5b6168']); // pit cap
   for (const [a, b] of [[-h, -h], [h, -h], [h, h], [-h, h]]) p.push([boxGeo(u + a - 0.2, u + a + 0.2, v + b - 0.2, v + b + 0.2, z0, top), '#4d5560']);
   for (const [a0, a1, b0, b1] of [[-h, h, -h, -h + 0.1], [-h, h, h - 0.1, h], [-h, -h + 0.1, -h, h], [h - 0.1, h, -h, h]]) p.push([boxGeo(u + a0, u + a1, v + b0, v + b1, z0, top), color]);
@@ -129,6 +129,34 @@ export function elevator(u, v, z0, z1, { w: s, cab_h }, color) {
   return solid(p);
 }
 
+// a stone elevator house over the hall `rect` at street level: rough walls, arched openings between piers on its long
+// sides, a door on the short ones, and a hipped slate roof
+export function lodge([u0, v0, u1, v1], { dims: D, colors: C }) {
+  const p = [], T = 1.3, long = u1 - u0 >= v1 - v0, [a0, a1, b0, b1] = [u0 - T, u1 + T, v0 - T, v1 + T], O = D.over, H = D.h, inset = Math.min(a1 - a0, b1 - b0) / 2;
+  const box = (...x) => boxGeo(...x), W = D.wall_t;
+  p.push([box(a0 - W, a1 + W, b0 - W, b0, 0, H), C.stone], [box(a0 - W, a1 + W, b1, b1 + W, 0, H), C.stone], [box(a0 - W, a0, b0, b1, 0, H), C.stone], [box(a1, a1 + W, b0, b1, 0, H), C.stone]);
+  // an opening on the outside of a side: `along` its middle, half width w, to the height its arch reaches
+  const arch = (side, along, w, h, col, d) => {
+    const s = new THREE.Shape(); s.moveTo(-w, 0); s.lineTo(w, 0); s.lineTo(w, h - w * 0.6); s.absellipse(0, h - w * 0.6, w, w * 0.6, 0, Math.PI, false); s.lineTo(-w, 0);
+    const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 10 }), [kind, end] = [side[0], side[1] === '1' ? 1 : -1];
+    if (kind === 'v') { if (end > 0) g.rotateY(Math.PI); g.translate(along, 0, end > 0 ? -(b1 + W) : -(b0 - W)); } else { g.rotateY(end * Math.PI / 2); g.translate(end > 0 ? a1 + W : a0 - W, 0, -along); }
+    p.push([g, col]);
+  };
+  const [lo, hi, sides, ends] = long ? [a0, a1, ['v0', 'v1'], ['u0', 'u1']] : [b0, b1, ['u0', 'u1'], ['v0', 'v1']], bay = (hi - lo) / D.bays, pier = D.pier_w / 2;
+  for (const s of sides) {
+    for (let i = 0; i < D.bays; i++) arch(s, lo + bay * (i + 0.5), bay / 2 - D.pier_w, D.arch_h, C.glass, 0.12);
+    for (let i = 0; i <= D.bays; i++) { const c = Math.min(hi - pier, Math.max(lo + pier, lo + bay * i)), out = 0.7, [q0, q1] = s[1] === '0' ? [(long ? b0 : a0) - W - out, (long ? b0 : a0) - W] : [(long ? b1 : a1) + W, (long ? b1 : a1) + W + out]; p.push([long ? box(c - pier, c + pier, q0, q1, 0, H - 0.8) : box(q0, q1, c - pier, c + pier, 0, H - 0.8), C.pier]); }
+  }
+  for (const s of ends) arch(s, long ? (b0 + b1) / 2 : (a0 + a1) / 2, 3, D.door_h, C.glass, 0.12);
+  // the roof: four slopes to a ridge along the long side
+  const e = [a0 - W - O, a1 + W + O, b0 - W - O, b1 + W + O], z = H, t = H + D.roof_rise, k = inset + W + O, mid = long ? (e[2] + e[3]) / 2 : (e[0] + e[1]) / 2;
+  const R = long ? [[e[0] + k, mid, t], [e[1] - k, mid, t]] : [[mid, e[2] + k, t], [mid, e[3] - k, t]], c = [[e[0], e[2], z], [e[1], e[2], z], [e[1], e[3], z], [e[0], e[3], z]];
+  const faces = long ? [[c[0], c[1], R[1], R[0]], [c[1], c[2], R[1]], [c[2], c[3], R[0], R[1]], [c[3], c[0], R[0]]] : [[c[0], c[1], R[0]], [c[1], c[2], R[1], R[0]], [c[2], c[3], R[1]], [c[3], c[0], R[0], R[1]]], pos = [];
+  for (const f of faces) for (let i = 2; i < f.length; i++) for (const [u, v, h] of [f[0], f[i - 1], f[i]]) pos.push(u, h, -v);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2));
+  p.push([g, C.roof], [box(e[0], e[1], e[2], e[3], z - 0.5, z), C.pier]);
+  return solid(p.map(([x, col]) => [x.index ? x.toNonIndexed() : x, col]));
+}
 // entrance markers at street level, from their type: a globe on a post (`pair` draws the two that flank a street
 // stair, `gap` apart), or a station house pavilion (glazed box under a thin roof)
 const HOUSE_GLASS = '#cfdde4';

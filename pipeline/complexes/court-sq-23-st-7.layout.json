@@ -50,6 +50,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -62,8 +67,8 @@
     28.0,
     296.0
    ],
-   "floor": 24.6,
-   "ceil": 41.0,
+   "floor": 24.2,
+   "ceil": 40.6,
    "src": [
     "gtfs",
     "osm",
@@ -71,9 +76,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -101,7 +103,7 @@
     -11.0,
     295.5
    ],
-   "z": 30.0,
+   "z": 29.6,
    "edge": [
     "u1"
    ],
@@ -122,7 +124,7 @@
     28.0,
     296.0
    ],
-   "z": 30.0,
+   "z": 29.6,
    "edge": [
     "u0"
    ],
@@ -186,7 +188,7 @@
    "ramp": {
     "axis": "v",
     "z0": 14.0,
-    "z1": 30.0
+    "z1": 29.6
    },
    "src": [
     "est"
@@ -206,7 +208,7 @@
    "ramp": {
     "axis": "v",
     "z0": 14.0,
-    "z1": 30.0
+    "z1": 29.6
    },
    "src": [
     "est"
@@ -286,7 +288,7 @@
     -249.0,
     295.5
    ],
-   "rail": 26.35,
+   "rail": 25.95,
    "dir": 1
   },
   {
@@ -298,11 +300,48 @@
     -248.0,
     296.0
    ],
-   "rail": 26.35,
+   "rail": 25.95,
    "dir": -1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL445X",
+   "at": [
+    24.0,
+    -225.8
+   ],
+   "z": [
+    14.0,
+    29.6
+   ],
+   "why": "moved 93 ft onto the floors it joins"
+  },
+  {
+   "code": "EL446",
+   "at": [
+    23.0,
+    -245.5
+   ],
+   "z": [
+    0,
+    14.0
+   ],
+   "why": "moved 129 ft onto the floors it joins"
+  },
+  {
+   "code": "EL447",
+   "at": [
+    -23.0,
+    -225.8
+   ],
+   "z": [
+    14.0,
+    29.6
+   ],
+   "why": "moved 45 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -321,5 +360,9 @@
  },
  "view": {
   "short": "Court Sq 7"
- }
+ },
+ "lint": [
+  "escalator ES461X (G lower mezzanine to upper mezzanine for 7 service and Jackson Ave & 23rd St exit): no flight between those floors is drawn; not drawn",
+  "escalator ES462X (7 upper mezzanine (Jackson Ave & 23rd St) to lower mezzanine for G service and access to E/F): no flight between those floors is drawn; not drawn"
+ ]
 }

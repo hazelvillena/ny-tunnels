@@ -51,6 +51,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -63,8 +68,8 @@
     25.5,
     291.5
    ],
-   "floor": -45.51,
-   "ceil": -27.5,
+   "floor": -55.51,
+   "ceil": -38.0,
    "src": [
     "gtfs",
     "osm",
@@ -72,9 +77,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -102,7 +104,7 @@
     -15.0,
     291.5
    ],
-   "z": -40.0,
+   "z": -50.0,
    "edge": [
     "u1"
    ],
@@ -123,7 +125,7 @@
     25.5,
     291.5
    ],
-   "z": -40.0,
+   "z": -50.0,
    "edge": [
     "u0"
    ],
@@ -144,7 +146,7 @@
     25.5,
     211.0
    ],
-   "z": -27.0,
+   "z": -18.0,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -180,14 +182,14 @@
    "kind": "stair",
    "rect": [
     -23.0,
-    149.0,
+    109.0,
     -17.0,
     175.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -40.0,
-    "z1": -27.0
+    "z0": -50.0,
+    "z1": -18.0
    },
    "src": [
     "est"
@@ -200,14 +202,14 @@
    "kind": "stair",
    "rect": [
     17.0,
-    149.0,
+    109.0,
     23.0,
     175.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -40.0,
-    "z1": -27.0
+    "z0": -50.0,
+    "z1": -18.0
    },
    "src": [
     "est"
@@ -217,9 +219,9 @@
    "id": "e2",
    "name": "Street stair 3",
    "line": "fm",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -78.5,
+    -64.5,
     193.0,
     -25.5,
     199.0
@@ -227,7 +229,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -27.0
+    "z1": -18.0
    },
    "src": [
     "ent",
@@ -239,16 +241,16 @@
    "id": "e0",
    "name": "Street stair 1",
    "line": "fm",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     25.5,
     193.0,
-    78.5,
+    64.5,
     199.0
    ],
    "ramp": {
     "axis": "u",
-    "z0": -27.0,
+    "z0": -18.0,
     "z1": 0
    },
    "src": [
@@ -261,16 +263,16 @@
    "id": "e1",
    "name": "Street stair 2",
    "line": "fm",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     25.5,
     205.0,
-    78.5,
+    64.5,
     211.0
    ],
    "ramp": {
     "axis": "u",
-    "z0": -27.0,
+    "z0": -18.0,
     "z1": 0
    },
    "src": [
@@ -283,9 +285,9 @@
    "id": "e3",
    "name": "Street stair 4",
    "line": "fm",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -78.5,
+    -64.5,
     205.0,
     -25.5,
     211.0
@@ -293,7 +295,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -27.0
+    "z1": -18.0
    },
    "src": [
     "ent",
@@ -312,7 +314,7 @@
     33.5,
     189.0
    ],
-   "z": -27.0,
+   "z": -18.0,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -331,7 +333,7 @@
     -327.5,
     291.5
    ],
-   "rail": -43.76,
+   "rail": -53.76,
    "dir": 1
   },
   {
@@ -343,11 +345,60 @@
     -327.5,
     291.5
    ],
-   "rail": -43.76,
+   "rail": -53.76,
    "dir": -1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL611",
+   "at": [
+    -20.0,
+    198.2
+   ],
+   "z": [
+    -18.0,
+    0
+   ],
+   "why": "moved 554 ft onto the floors it joins"
+  },
+  {
+   "code": "EL612",
+   "at": [
+    -12.0,
+    198.2
+   ],
+   "z": [
+    -18.0,
+    0
+   ],
+   "why": "moved 560 ft onto the floors it joins"
+  },
+  {
+   "code": "EL613",
+   "at": [
+    -22.0,
+    180.0
+   ],
+   "z": [
+    -50.0,
+    -18.0
+   ],
+   "why": "moved 816 ft onto the floors it joins"
+  },
+  {
+   "code": "EL614",
+   "at": [
+    20.5,
+    180.0
+   ],
+   "z": [
+    -50.0,
+    -18.0
+   ],
+   "why": "moved 855 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",

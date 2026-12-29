@@ -46,6 +46,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -58,8 +63,8 @@
     38.0,
     -36.5
    ],
-   "floor": -95.51,
-   "ceil": -77.5,
+   "floor": -86.71,
+   "ceil": -69.2,
    "src": [
     "gtfs",
     "osm",
@@ -67,9 +72,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -97,7 +99,7 @@
     25.0,
     -36.5
    ],
-   "z": -90.0,
+   "z": -81.2,
    "edge": [
     "u0",
     "u1"
@@ -124,11 +126,29 @@
    "shell": true,
    "src": [
     "est"
+   ]
+  },
+  {
+   "id": "q-low",
+   "name": "Lower mezzanine",
+   "line": "q",
+   "kind": "mezzanine",
+   "rect": [
+    -13.0,
+    -647.5,
+    38.0,
+    -465.5
+   ],
+   "z": -68.2,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
    ],
    "fare": [
     {
      "axis": "u",
-     "at": -629.5,
+     "at": -483.5,
      "from": -12.0,
      "cls": "derived",
      "src": [
@@ -149,24 +169,45 @@
    ]
   },
   {
-   "id": "q-mz-st0",
-   "name": "Escalators down to Q platform",
+   "id": "q-mz-low",
+   "name": "Stair down to the lower mezzanine",
    "line": "q",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     9.5,
     -611.5,
     15.5,
-    -480.5
+    -501.5
    ],
    "ramp": {
     "axis": "v",
     "z0": -18.0,
-    "z1": -90.0
+    "z1": -68.2
    },
    "src": [
     "est"
    ]
+  },
+  {
+   "id": "q-mz-st0",
+   "name": "Escalator down to Q platform",
+   "line": "q",
+   "kind": "escalator",
+   "rect": [
+    6.0,
+    -465.5,
+    12.0,
+    -436.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -68.2,
+    "z1": -81.2
+   },
+   "src": [
+    "est"
+   ],
+   "code": "ES274"
   },
   {
    "id": "e0",
@@ -189,6 +230,182 @@
     "est"
    ],
    "entrance": 0
+  },
+  {
+   "line": "q",
+   "ramp": {
+    "axis": "v",
+    "z0": -68.2,
+    "z1": -81.2
+   },
+   "src": [
+    "est"
+   ],
+   "id": "q-mz-st0-es273",
+   "kind": "escalator",
+   "code": "ES273",
+   "name": "Escalator down to Q platform",
+   "rect": [
+    13.0,
+    -465.5,
+    19.0,
+    -436.5
+   ]
+  },
+  {
+   "line": "q",
+   "ramp": {
+    "axis": "v",
+    "z0": -18.0,
+    "z1": -68.2
+   },
+   "src": [
+    "est"
+   ],
+   "id": "q-mz-low-es279",
+   "kind": "escalator",
+   "code": "ES279",
+   "name": "Escalator down to the lower mezzanine",
+   "rect": [
+    16.5,
+    -611.5,
+    22.5,
+    -518.5
+   ]
+  },
+  {
+   "line": "q",
+   "ramp": {
+    "axis": "v",
+    "z0": -18.0,
+    "z1": -68.2
+   },
+   "src": [
+    "est"
+   ],
+   "id": "q-mz-low-es280",
+   "kind": "escalator",
+   "code": "ES280",
+   "name": "Escalator down to the lower mezzanine",
+   "rect": [
+    2.5,
+    -611.5,
+    8.5,
+    -518.5
+   ]
+  },
+  {
+   "line": "q",
+   "ramp": {
+    "axis": "v",
+    "z0": -18.0,
+    "z1": -68.2
+   },
+   "src": [
+    "est"
+   ],
+   "id": "q-mz-low-es281",
+   "kind": "escalator",
+   "code": "ES281",
+   "name": "Escalator down to the lower mezzanine",
+   "rect": [
+    23.5,
+    -611.5,
+    29.5,
+    -518.5
+   ]
+  },
+  {
+   "line": "q",
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0,
+   "id": "e0-es282",
+   "kind": "escalator",
+   "code": "ES282",
+   "name": "Street escalator 1",
+   "rect": [
+    38.0,
+    -640.5,
+    76.0,
+    -634.5
+   ]
+  },
+  {
+   "line": "q",
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0,
+   "id": "e0-es283",
+   "kind": "escalator",
+   "code": "ES283",
+   "name": "Street escalator 1",
+   "rect": [
+    38.0,
+    -633.5,
+    76.0,
+    -627.5
+   ]
+  },
+  {
+   "line": "q",
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0,
+   "id": "e0-es284",
+   "kind": "escalator",
+   "code": "ES284",
+   "name": "Street escalator 1",
+   "rect": [
+    38.0,
+    -626.5,
+    76.0,
+    -620.5
+   ]
+  },
+  {
+   "line": "q",
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0,
+   "id": "e0-es297",
+   "kind": "escalator",
+   "code": "ES297",
+   "name": "Street escalator 1",
+   "rect": [
+    38.0,
+    -619.5,
+    76.0,
+    -613.5
+   ]
   }
  ],
  "tracks": [
@@ -201,7 +418,7 @@
     -647.5,
     -36.5
    ],
-   "rail": -93.76,
+   "rail": -84.96,
    "dir": -1
   },
   {
@@ -213,11 +430,36 @@
     -647.5,
     -36.5
    ],
-   "rail": -93.76,
+   "rail": -84.96,
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL249",
+   "at": [
+    19.0,
+    -470.8
+   ],
+   "z": [
+    -81.2,
+    -68.2
+   ],
+   "why": "moved 289 ft onto the floors it joins"
+  },
+  {
+   "code": "EL250",
+   "at": [
+    34.5,
+    -489.0
+   ],
+   "z": [
+    -68.2,
+    0
+   ],
+   "why": "moved 450 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -231,5 +473,11 @@
  },
  "view": {
   "short": "86 St"
- }
+ },
+ "lint": [
+  "escalator ES275 (platform to lower mezzanine): no room for it between its floors; not drawn",
+  "escalator ES276 (83 St & 2nd Ave (NE corner) to lower mezzanine): no flight between those floors is drawn; not drawn",
+  "escalator ES277 (83 St & 2nd Ave (NE corner) to lower mezzanine): no flight between those floors is drawn; not drawn",
+  "escalator ES278 (lower mezzanine to 83 St & 2nd Ave (NE corner)): no flight between those floors is drawn; not drawn"
+ ]
 }

@@ -54,6 +54,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -75,9 +80,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -195,5 +197,9 @@
  },
  "view": {
   "short": "Franklin Av S"
- }
+ },
+ "lint": [
+  "escalator ES352 (Fulton St & Franklin Ave entrance to S platform for Prospect Park-bound service): no flight between those floors is drawn; not drawn",
+  "elevator EL339 (Fulton St & Franklin Ave (SW corner) to Euclid-bound C platform, S platform, and footbridge for access to Manhattan-bound C service): the drawing has no two floors it joins; not drawn"
+ ]
 }

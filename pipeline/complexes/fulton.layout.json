@@ -761,7 +761,7 @@
      "axis": "v",
      "at": 270,
      "from": 182,
-     "line": "ac",
+     "serves": "ac",
      "cls": "derived",
      "why": "A C: the MTA amenities record counts 30 turnstiles; this array, west of the stairs down to the A C platform, is drawn with 9 (split and position estimated)",
      "devices": [

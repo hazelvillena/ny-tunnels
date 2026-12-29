@@ -5,8 +5,8 @@
  "name": "21 St-Queensbridge",
  "blurb": "M · 63rd St line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
  "anchor_stop": "B04",
- "bearing_deg": 124.0,
- "frame_note": "v runs along the track (bearing 124.0). Origin: GTFS stop B04. Feet.",
+ "bearing_deg": 124.1,
+ "frame_note": "v runs along the track (bearing 124.1). Origin: GTFS stop B04. Feet.",
  "streets": [],
  "lines": {
   "m": {
@@ -46,6 +46,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -54,12 +59,12 @@
    "line": "m",
    "rect": [
     -25.0,
-    -331.0,
+    -330.5,
     25.0,
     276.0
    ],
-   "floor": -65.51,
-   "ceil": -47.5,
+   "floor": -27.51,
+   "ceil": -12.0,
    "src": [
     "gtfs",
     "osm",
@@ -67,9 +72,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -77,7 +79,7 @@
    "kind": "street",
    "rect": [
     -225.0,
-    -531.0,
+    -530.5,
     225.0,
     476.0
    ],
@@ -93,11 +95,11 @@
    "kind": "platform",
    "rect": [
     -25.0,
-    -328.5,
+    -329.0,
     -13.0,
     276.0
    ],
-   "z": -60.0,
+   "z": -22.0,
    "edge": [
     "u1"
    ],
@@ -114,11 +116,11 @@
    "kind": "platform",
    "rect": [
     13.0,
-    -331.0,
+    -330.5,
     25.0,
     276.0
    ],
-   "z": -60.0,
+   "z": -22.0,
    "edge": [
     "u0"
    ],
@@ -135,11 +137,11 @@
    "kind": "mezzanine",
    "rect": [
     -25.0,
-    161.5,
+    161.0,
     25.0,
-    197.5
+    197.0
    ],
-   "z": -18.0,
+   "z": -11.0,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -148,7 +150,7 @@
    "fare": [
     {
      "axis": "u",
-     "at": 179.5,
+     "at": 179.0,
      "from": -24.0,
      "cls": "derived",
      "src": [
@@ -170,87 +172,91 @@
   },
   {
    "id": "m-mz-st0",
-   "name": "Escalators down to M platform 1",
+   "name": "Escalator down to M platform 1",
    "line": "m",
    "kind": "escalator",
    "rect": [
     -22.0,
-    82.5,
+    135.0,
     -16.0,
-    161.5
+    161.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -60.0,
-    "z1": -18.0
+    "z0": -22.0,
+    "z1": -11.0
    },
    "src": [
     "est"
-   ]
+   ],
+   "code": "ES423"
   },
   {
    "id": "m-mz-st1",
-   "name": "Escalators down to M platform 2",
+   "name": "Escalator down to M platform 2",
    "line": "m",
    "kind": "escalator",
    "rect": [
     16.0,
-    82.5,
+    135.0,
     22.0,
-    161.5
+    161.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -60.0,
-    "z1": -18.0
+    "z0": -22.0,
+    "z1": -11.0
    },
    "src": [
     "est"
-   ]
+   ],
+   "code": "ES424"
   },
   {
    "id": "e0",
-   "name": "Street stair 1",
+   "name": "Street escalator 1",
    "line": "m",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
-    -64.0,
-    179.5,
+    -51.0,
+    179.0,
     -25.0,
-    185.5
+    185.0
    ],
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -18.0
+    "z1": -11.0
    },
    "src": [
     "ent",
     "est"
    ],
-   "entrance": 0
+   "entrance": 0,
+   "code": "ES421"
   },
   {
    "id": "e1",
-   "name": "Street stair 2",
+   "name": "Street escalator 2",
    "line": "m",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
-    -64.0,
-    186.5,
+    -51.0,
+    186.0,
     -25.0,
-    192.5
+    192.0
    ],
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -18.0
+    "z1": -11.0
    },
    "src": [
     "ent",
     "est"
    ],
-   "entrance": 1
+   "entrance": 1,
+   "code": "ES422"
   }
  ],
  "tracks": [
@@ -260,10 +266,10 @@
    "axis": "v",
    "at": -6.5,
    "range": [
-    -328.5,
+    -329.0,
     276.0
    ],
-   "rail": -63.76,
+   "rail": -25.76,
    "dir": 1
   },
   {
@@ -272,14 +278,51 @@
    "axis": "v",
    "at": 6.5,
    "range": [
-    -331.0,
+    -330.5,
     276.0
    ],
-   "rail": -63.76,
+   "rail": -25.76,
    "dir": -1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL405",
+   "at": [
+    -19.5,
+    184.2
+   ],
+   "z": [
+    -11.0,
+    0
+   ],
+   "why": "moved 137 ft onto the floors it joins"
+  },
+  {
+   "code": "EL406",
+   "at": [
+    -21.5,
+    167.0
+   ],
+   "z": [
+    -22.0,
+    -11.0
+   ],
+   "why": "moved 37 ft onto the floors it joins"
+  },
+  {
+   "code": "EL407",
+   "at": [
+    19.0,
+    167.0
+   ],
+   "z": [
+    -22.0,
+    -11.0
+   ],
+   "why": "moved 78 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -298,5 +341,9 @@
  },
  "view": {
   "short": "21 St-Queensbridge"
- }
+ },
+ "lint": [
+  "escalator ES425 (mezzanine to Jamaica 179 St-bound platform): no room for it between its floors; not drawn",
+  "escalator ES426 (Jamaica 179 St-bound platform to mezzanine): no room for it between its floors; not drawn"
+ ]
 }

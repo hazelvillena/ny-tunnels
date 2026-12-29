@@ -48,6 +48,16 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
+  },
+  "plan": {
+   "id": "nyct-station-plans",
+   "class": "derived",
+   "note": "Halls, stairs, their widths and the fare lines read off NYC Transit's station plan (1998, revised 2003), to about 2 ft (page 15: https://catalog.archives.gov/medialz/electronic-records/rg-079/NPS_NY/05000236.pdf)"
   }
  },
  "shells": [
@@ -60,8 +70,8 @@
     21.5,
     261.5
    ],
-   "floor": -35.4,
-   "ceil": -17.5,
+   "floor": -26.4,
+   "ceil": -9.0,
    "src": [
     "gtfs",
     "osm",
@@ -77,8 +87,8 @@
     24.5,
     261.0
    ],
-   "floor": -53.4,
-   "ceil": -35.5,
+   "floor": -43.3,
+   "ceil": -25.9,
    "src": [
     "gtfs",
     "osm",
@@ -86,9 +96,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -107,7 +114,7 @@
   },
   {
    "id": "456-p0",
-   "name": "4 5 6 platform 1",
+   "name": "Downtown 6 platform",
    "line": "456",
    "kind": "platform",
    "rect": [
@@ -116,7 +123,7 @@
     -13.0,
     261.0
    ],
-   "z": -30,
+   "z": -21,
    "edge": [
     "u1"
    ],
@@ -128,7 +135,7 @@
   },
   {
    "id": "456-p1",
-   "name": "4 5 6 platform 2",
+   "name": "Uptown 6 platform",
    "line": "456",
    "kind": "platform",
    "rect": [
@@ -137,7 +144,7 @@
     21.5,
     261.5
    ],
-   "z": -30,
+   "z": -21,
    "edge": [
     "u0"
    ],
@@ -149,7 +156,7 @@
   },
   {
    "id": "456-p2",
-   "name": "4 5 6 platform 3",
+   "name": "Downtown 4 5 platform",
    "line": "456",
    "kind": "platform",
    "rect": [
@@ -158,7 +165,7 @@
     -13.0,
     261.0
    ],
-   "z": -48,
+   "z": -37.9,
    "edge": [
     "u1"
    ],
@@ -170,7 +177,7 @@
   },
   {
    "id": "456-p3",
-   "name": "4 5 6 platform 4",
+   "name": "Uptown 4 5 platform",
    "line": "456",
    "kind": "platform",
    "rect": [
@@ -179,7 +186,7 @@
     24.5,
     260.5
    ],
-   "z": -48,
+   "z": -37.9,
    "edge": [
     "u0"
    ],
@@ -190,36 +197,36 @@
    ]
   },
   {
-   "id": "456-mz",
-   "name": "Mezzanine",
+   "id": "456-sb",
+   "name": "Southbound fare control",
    "line": "456",
    "kind": "mezzanine",
    "rect": [
-    -26.0,
-    -4.5,
-    24.5,
-    31.5
+    -67.0,
+    -12.0,
+    -23.5,
+    50.5
    ],
-   "z": -17.0,
-   "ceil": 9,
-   "shell": true,
    "src": [
-    "est"
+    "plan"
    ],
+   "z": -21,
+   "ceil": 9.0,
+   "shell": true,
    "fare": [
     {
-     "axis": "u",
-     "at": 13.5,
-     "from": -25.0,
+     "axis": "v",
+     "at": -40.5,
+     "from": -1.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
      ],
-     "why": "The MTA amenities record counts 10 turnstiles at this station; drawn 10 here (split and position estimated)",
+     "why": "The MTA amenities record counts 10 turnstiles at this station; drawn 5 here (split estimated, line read off its plan)",
      "devices": [
       [
        "turnstile",
-       10
+       5
       ],
       [
        "emergency_gate",
@@ -230,300 +237,748 @@
    ]
   },
   {
-   "id": "456-mz-st0",
-   "name": "Stair down to 4 5 6 platform 1",
+   "id": "456-nb",
+   "name": "Northbound fare control",
    "line": "456",
-   "kind": "stair",
+   "kind": "mezzanine",
    "rect": [
-    -21.0,
-    -30.5,
-    -15.0,
-    -4.5
+    21.5,
+    -12.0,
+    62.0,
+    50.5
    ],
-   "ramp": {
-    "axis": "v",
-    "z0": -30,
-    "z1": -17.0
-   },
    "src": [
-    "est"
+    "plan"
+   ],
+   "z": -21,
+   "ceil": 9.0,
+   "shell": true,
+   "fare": [
+    {
+     "axis": "v",
+     "at": 44.0,
+     "from": -1.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 10 turnstiles at this station; drawn 5 here (split estimated, line read off its plan)",
+     "devices": [
+      [
+       "turnstile",
+       5
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
    ]
   },
   {
-   "id": "456-mz-st1",
-   "name": "Stair down to 4 5 6 platform 2",
+   "id": "456-P1-1",
+   "name": "Lower flight of the street stairs",
    "line": "456",
    "kind": "stair",
    "rect": [
-    13.5,
-    -30.5,
-    19.5,
-    -4.5
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": -30,
-    "z1": -17.0
-   },
-   "src": [
-    "est"
-   ]
-  },
-  {
-   "id": "e0",
-   "name": "Street stair 1",
-   "line": "456",
-   "kind": "stair",
-   "rect": [
-    24.5,
-    13.5,
-    62.5,
-    19.5
-   ],
-   "ramp": {
-    "axis": "u",
-    "z0": -17.0,
-    "z1": 0
-   },
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 0
-  },
-  {
-   "id": "e1",
-   "name": "Street stair 2",
-   "line": "456",
-   "kind": "stair",
-   "rect": [
-    24.5,
-    20.5,
-    62.5,
-    26.5
-   ],
-   "ramp": {
-    "axis": "u",
-    "z0": -17.0,
-    "z1": 0
-   },
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 1
-  },
-  {
-   "id": "e2",
-   "name": "Street stair 3",
-   "line": "456",
-   "kind": "stair",
-   "rect": [
-    -64.0,
-    13.5,
+    -65.0,
     -26.0,
-    19.5
+    -55.0,
+    -12.0
+   ],
+   "src": [
+    "plan"
    ],
    "ramp": {
-    "axis": "u",
-    "z0": 0,
-    "z1": -17.0
-   },
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 2
+    "axis": "v",
+    "z0": -12.83,
+    "z1": -21
+   }
   },
   {
-   "id": "e4",
+   "id": "456-P1-2",
+   "name": "Stair landing",
+   "line": "456",
+   "kind": "passage",
+   "rect": [
+    -65.0,
+    -32.0,
+    -55.0,
+    -26.0
+   ],
+   "src": [
+    "plan"
+   ],
+   "z": -12.83,
+   "ceil": 9.0,
+   "shell": true
+  },
+  {
+   "id": "456-P1-3",
    "name": "Street stair 5",
    "line": "456",
    "kind": "stair",
    "rect": [
-    -64.0,
-    20.5,
-    -26.0,
-    26.5
+    -91.0,
+    -31.5,
+    -65.0,
+    -26.5
+   ],
+   "src": [
+    "plan"
    ],
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -17.0
+    "z1": -12.83
    },
-   "src": [
-    "ent",
-    "est"
-   ],
    "entrance": 4
   },
   {
-   "id": "e3",
-   "name": "Street stair 4",
+   "id": "456-P1-4",
+   "name": "Street stair 3",
    "line": "456",
    "kind": "stair",
    "rect": [
-    24.5,
-    4.5,
-    62.5,
-    10.5
+    -55.0,
+    -31.5,
+    -29.0,
+    -26.5
+   ],
+   "src": [
+    "plan"
    ],
    "ramp": {
     "axis": "u",
-    "z0": -17.0,
+    "z0": -12.83,
     "z1": 0
    },
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 3
+   "entrance": 2
   },
   {
-   "id": "e7",
+   "id": "456-P3-1",
+   "name": "Lower flight of the street stairs",
+   "line": "456",
+   "kind": "stair",
+   "rect": [
+    -65.0,
+    50.5,
+    -55.0,
+    64.5
+   ],
+   "src": [
+    "plan"
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -21,
+    "z1": -12.83
+   }
+  },
+  {
+   "id": "456-P3-2",
+   "name": "Northwest passage",
+   "line": "456",
+   "kind": "passage",
+   "rect": [
+    -77.0,
+    64.5,
+    -43.0,
+    80.5
+   ],
+   "src": [
+    "plan"
+   ],
+   "z": -12.83,
+   "ceil": 9.0,
+   "shell": true
+  },
+  {
+   "id": "456-P3-3",
    "name": "Street stair 8",
    "line": "456",
    "kind": "stair",
    "rect": [
-    -64.0,
-    4.5,
-    -26.0,
-    10.5
+    -103.0,
+    71.5,
+    -77.0,
+    77.5
+   ],
+   "src": [
+    "plan"
    ],
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -17.0
+    "z1": -12.83
    },
-   "src": [
-    "ent",
-    "est"
-   ],
    "entrance": 7
   },
   {
-   "id": "e6",
+   "id": "456-P3-4",
    "name": "Street stair 7",
    "line": "456",
    "kind": "stair",
    "rect": [
-    -64.0,
-    -2.5,
+    -50.0,
+    80.5,
+    -44.0,
+    106.5
+   ],
+   "src": [
+    "plan"
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -12.83,
+    "z1": 0
+   },
+   "entrance": 6
+  },
+  {
+   "id": "456-P2-1",
+   "name": "Lower flight of the street stairs",
+   "line": "456",
+   "kind": "stair",
+   "rect": [
+    52.5,
     -26.0,
-    3.5
+    62.5,
+    -12.0
+   ],
+   "src": [
+    "plan"
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -12.83,
+    "z1": -21
+   }
+  },
+  {
+   "id": "456-P2-2",
+   "name": "Stair landing",
+   "line": "456",
+   "kind": "passage",
+   "rect": [
+    52.5,
+    -32.0,
+    62.5,
+    -26.0
+   ],
+   "src": [
+    "plan"
+   ],
+   "z": -12.83,
+   "ceil": 9.0,
+   "shell": true
+  },
+  {
+   "id": "456-P2-3",
+   "name": "Street stair 2",
+   "line": "456",
+   "kind": "stair",
+   "rect": [
+    26.5,
+    -31.5,
+    52.5,
+    -26.5
+   ],
+   "src": [
+    "plan"
    ],
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -17.0
+    "z1": -12.83
    },
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 6
+   "entrance": 1
   },
   {
-   "id": "e5",
+   "id": "456-P2-4",
+   "name": "Street stair 1",
+   "line": "456",
+   "kind": "stair",
+   "rect": [
+    62.5,
+    -31.5,
+    88.5,
+    -26.5
+   ],
+   "src": [
+    "plan"
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -12.83,
+    "z1": 0
+   },
+   "entrance": 0
+  },
+  {
+   "id": "456-P4-1",
+   "name": "Lower flight of the street stairs",
+   "line": "456",
+   "kind": "stair",
+   "rect": [
+    52.5,
+    50.5,
+    62.5,
+    64.5
+   ],
+   "src": [
+    "plan"
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -21,
+    "z1": -12.83
+   }
+  },
+  {
+   "id": "456-P4-2",
+   "name": "Northeast passage",
+   "line": "456",
+   "kind": "passage",
+   "rect": [
+    43.5,
+    64.5,
+    71.5,
+    112.5
+   ],
+   "src": [
+    "plan"
+   ],
+   "z": -12.83,
+   "ceil": 9.0,
+   "shell": true
+  },
+  {
+   "id": "456-P4-3",
    "name": "Street stair 6",
    "line": "456",
    "kind": "stair",
    "rect": [
-    24.5,
-    -2.5,
-    62.5,
-    3.5
+    17.5,
+    105.5,
+    43.5,
+    111.5
+   ],
+   "src": [
+    "plan"
    ],
    "ramp": {
     "axis": "u",
-    "z0": -17.0,
-    "z1": 0
+    "z0": 0,
+    "z1": -12.83
    },
-   "src": [
-    "ent",
-    "est"
-   ],
    "entrance": 5
   },
   {
-   "id": "456-lv00",
-   "name": "Stair to 4 5 6 platform 3",
+   "id": "456-P4-4",
+   "name": "Street stair 4",
    "line": "456",
    "kind": "stair",
    "rect": [
-    -21.0,
-    -73.5,
-    -15.0,
-    -34.5
+    71.5,
+    65.5,
+    97.5,
+    71.5
+   ],
+   "src": [
+    "plan"
    ],
    "ramp": {
-    "axis": "v",
-    "z0": -48,
-    "z1": -30
+    "axis": "u",
+    "z0": -12.83,
+    "z1": 0
    },
-   "src": [
-    "est"
-   ]
+   "entrance": 3
   },
   {
-   "id": "456-lv01",
-   "name": "Stair to 4 5 6 platform 3",
+   "id": "456-PL5-1",
+   "name": "Stair to downtown 4 5 platform",
    "line": "456",
    "kind": "stair",
    "rect": [
-    -21.0,
-    61.5,
-    -15.0,
-    100.5
+    -53.0,
+    -10.0,
+    -39.0,
+    -3.0
+   ],
+   "src": [
+    "plan"
    ],
    "ramp": {
-    "axis": "v",
-    "z0": -30,
-    "z1": -48
-   },
-   "src": [
-    "est"
-   ]
+    "axis": "u",
+    "z0": -29.17,
+    "z1": -21
+   }
   },
   {
-   "id": "456-lv10",
-   "name": "Stair to 4 5 6 platform 4",
+   "id": "456-PL5-2",
+   "name": "Stair landing",
    "line": "456",
-   "kind": "stair",
+   "kind": "passage",
    "rect": [
-    14.0,
-    -73.5,
-    20.0,
-    -34.5
+    -59.0,
+    -10.0,
+    -53.0,
+    5.0
    ],
-   "ramp": {
-    "axis": "v",
-    "z0": -48,
-    "z1": -30
-   },
    "src": [
-    "est"
-   ]
+    "plan"
+   ],
+   "z": -29.17,
+   "ceil": 9.0,
+   "shell": true
   },
   {
-   "id": "456-lv11",
-   "name": "Stair to 4 5 6 platform 4",
+   "id": "456-PL5-3",
+   "name": "Stair to downtown 4 5 platform",
    "line": "456",
    "kind": "stair",
    "rect": [
-    14.0,
-    61.5,
-    20.0,
-    100.5
+    -53.0,
+    -1.5,
+    -33.0,
+    4.5
+   ],
+   "src": [
+    "plan"
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -29.17,
+    "z1": -37.9
+   }
+  },
+  {
+   "id": "456-PL5-4",
+   "name": "Passage from downtown 4 5 platform",
+   "line": "456",
+   "kind": "passage",
+   "rect": [
+    -33.0,
+    -1.5,
+    -26.0,
+    4.5
+   ],
+   "src": [
+    "plan"
+   ],
+   "z": -37.9,
+   "ceil": 9.0,
+   "shell": true
+  },
+  {
+   "id": "456-PL9-1",
+   "name": "Stair to downtown 4 5 platform",
+   "line": "456",
+   "kind": "stair",
+   "rect": [
+    -53.0,
+    42.0,
+    -39.0,
+    48.5
+   ],
+   "src": [
+    "plan"
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -29.17,
+    "z1": -21
+   }
+  },
+  {
+   "id": "456-PL9-2",
+   "name": "Stair landing",
+   "line": "456",
+   "kind": "passage",
+   "rect": [
+    -59.0,
+    34.0,
+    -53.0,
+    49.0
+   ],
+   "src": [
+    "plan"
+   ],
+   "z": -29.17,
+   "ceil": 9.0,
+   "shell": true
+  },
+  {
+   "id": "456-PL9-3",
+   "name": "Stair to downtown 4 5 platform",
+   "line": "456",
+   "kind": "stair",
+   "rect": [
+    -53.0,
+    34.5,
+    -33.0,
+    40.5
+   ],
+   "src": [
+    "plan"
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -29.17,
+    "z1": -37.9
+   }
+  },
+  {
+   "id": "456-PL9-4",
+   "name": "Passage from downtown 4 5 platform",
+   "line": "456",
+   "kind": "passage",
+   "rect": [
+    -33.0,
+    34.5,
+    -26.0,
+    40.5
+   ],
+   "src": [
+    "plan"
+   ],
+   "z": -37.9,
+   "ceil": 9.0,
+   "shell": true
+  },
+  {
+   "id": "456-PL6-1",
+   "name": "Stair to uptown 4 5 platform",
+   "line": "456",
+   "kind": "stair",
+   "rect": [
+    25.5,
+    -10.0,
+    45.5,
+    -3.0
+   ],
+   "src": [
+    "plan"
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -21,
+    "z1": -29.75
+   }
+  },
+  {
+   "id": "456-PL6-2",
+   "name": "Stair landing",
+   "line": "456",
+   "kind": "passage",
+   "rect": [
+    45.5,
+    -10.0,
+    51.5,
+    5.0
+   ],
+   "src": [
+    "plan"
+   ],
+   "z": -29.75,
+   "ceil": 9.0,
+   "shell": true
+  },
+  {
+   "id": "456-PL6-3",
+   "name": "Stair to uptown 4 5 platform",
+   "line": "456",
+   "kind": "stair",
+   "rect": [
+    31.5,
+    -1.5,
+    45.5,
+    4.5
+   ],
+   "src": [
+    "plan"
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -37.9,
+    "z1": -29.75
+   }
+  },
+  {
+   "id": "456-PL6-4",
+   "name": "Passage from uptown 4 5 platform",
+   "line": "456",
+   "kind": "passage",
+   "rect": [
+    24.5,
+    -1.5,
+    31.5,
+    4.5
+   ],
+   "src": [
+    "plan"
+   ],
+   "z": -37.9,
+   "ceil": 9.0,
+   "shell": true
+  },
+  {
+   "id": "456-PL10-1",
+   "name": "Stair to uptown 4 5 platform",
+   "line": "456",
+   "kind": "stair",
+   "rect": [
+    25.5,
+    42.0,
+    45.5,
+    48.5
+   ],
+   "src": [
+    "plan"
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -21,
+    "z1": -29.75
+   }
+  },
+  {
+   "id": "456-PL10-2",
+   "name": "Stair landing",
+   "line": "456",
+   "kind": "passage",
+   "rect": [
+    45.5,
+    34.0,
+    51.5,
+    49.0
+   ],
+   "src": [
+    "plan"
+   ],
+   "z": -29.75,
+   "ceil": 9.0,
+   "shell": true
+  },
+  {
+   "id": "456-PL10-3",
+   "name": "Stair to uptown 4 5 platform",
+   "line": "456",
+   "kind": "stair",
+   "rect": [
+    31.5,
+    34.5,
+    45.5,
+    40.5
+   ],
+   "src": [
+    "plan"
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -37.9,
+    "z1": -29.75
+   }
+  },
+  {
+   "id": "456-PL10-4",
+   "name": "Passage from uptown 4 5 platform",
+   "line": "456",
+   "kind": "passage",
+   "rect": [
+    24.5,
+    34.5,
+    31.5,
+    40.5
+   ],
+   "src": [
+    "plan"
+   ],
+   "z": -37.9,
+   "ceil": 9.0,
+   "shell": true
+  },
+  {
+   "id": "456-PL3-1",
+   "name": "Stair to downtown 4 5 platform",
+   "line": "456",
+   "kind": "stair",
+   "rect": [
+    -23.0,
+    -120.0,
+    -16.5,
+    -82.0
+   ],
+   "src": [
+    "plan"
    ],
    "ramp": {
     "axis": "v",
-    "z0": -30,
-    "z1": -48
-   },
+    "z0": -37.9,
+    "z1": -21
+   }
+  },
+  {
+   "id": "456-PL11-1",
+   "name": "Stair to downtown 4 5 platform",
+   "line": "456",
+   "kind": "stair",
+   "rect": [
+    -23.0,
+    120.0,
+    -16.5,
+    158.0
+   ],
    "src": [
-    "est"
-   ]
+    "plan"
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -21,
+    "z1": -37.9
+   }
+  },
+  {
+   "id": "456-PL4-1",
+   "name": "Stair to uptown 4 5 platform",
+   "line": "456",
+   "kind": "stair",
+   "rect": [
+    14.5,
+    -120.0,
+    21.0,
+    -82.0
+   ],
+   "src": [
+    "plan"
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -37.9,
+    "z1": -21
+   }
+  },
+  {
+   "id": "456-PL12-1",
+   "name": "Stair to uptown 4 5 platform",
+   "line": "456",
+   "kind": "stair",
+   "rect": [
+    14.5,
+    120.0,
+    21.0,
+    158.0
+   ],
+   "src": [
+    "plan"
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -21,
+    "z1": -37.9
+   }
   }
  ],
  "tracks": [
@@ -536,7 +991,7 @@
     -253.5,
     261.0
    ],
-   "rail": -33.65,
+   "rail": -24.65,
    "dir": -1
   },
   {
@@ -548,7 +1003,7 @@
     -251.5,
     261.5
    ],
-   "rail": -33.65,
+   "rail": -24.65,
    "dir": 1
   },
   {
@@ -560,7 +1015,7 @@
     -253.0,
     261.0
    ],
-   "rail": -51.65,
+   "rail": -41.55,
    "dir": -1
   },
   {
@@ -572,11 +1027,24 @@
     -251.5,
     260.5
    ],
-   "rail": -51.65,
+   "rail": -41.55,
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL273",
+   "at": [
+    17.5,
+    79.0
+   ],
+   "z": [
+    -21,
+    0
+   ],
+   "why": "moved 71 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",

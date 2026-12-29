@@ -4,7 +4,7 @@ MTA entrance rows and the city system.json. Usage:
 The layout file stores geometry in a local street-aligned frame (u, v in feet); this script anchors it to the
 GTFS stop position, converts entrances into that frame, resolves source tags and validates the result."""
 import csv, functools, datetime, json, math, os, sys, urllib.parse
-import library, rules
+import bend, fare, library, rules
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MISFILED = 2500.0  # ft: an undrawn entrance further off than this belongs to another station (Queensboro Plaza has one 10,000 ft away)
@@ -67,12 +67,14 @@ def street_plan(cid, to_uv, rooms):
     path = os.path.join(HERE, "..", "web", "public", "data", "open", "streets", f"{cid}.json")
     if not os.path.exists(path):
         return None
-    from shapely.geometry import LineString, MultiPolygon, Polygon, box
+    from shapely import affinity
+    from shapely.geometry import LineString, Polygon, box
     from shapely.ops import unary_union
+    footprint = lambda r: affinity.rotate(box(*r["run"]), r["turn"]) if r.get("turn") else box(*r["rect"])
     d = json.load(open(path))
     uv = lambda pts: [to_uv(x, y) for x, y in pts]
     street = next(r for r in rooms if r["kind"] == "street")
-    stairs = unary_union([box(*r["rect"]) for r in rooms if r.get("ramp") and max(r["ramp"]["z0"], r["ramp"]["z1"]) >= 0])
+    stairs = unary_union([footprint(r) for r in rooms if r.get("ramp") and max(r["ramp"]["z0"], r["ramp"]["z1"]) >= 0])
     walks = unary_union([Polygon(uv(w["rings"][0])).buffer(0) for w in d["sidewalks"]])  # outer rings: sidewalk and block
     curbs = [LineString(uv(ln)) for c in d["curbs"] for ln in c["lines"] if len(ln) > 1]
     reach = unary_union(curbs + [walks]).convex_hull.intersection(box(*street["rect"]))
@@ -127,7 +129,10 @@ def build(cid, system_path, out_path):
     system = json.load(open(system_path))
     stops = {s["id"]: s for s in system["stations"]}
     anchor = stops[lay["anchor_stop"]]
-    to_uv = frame((anchor["x"], anchor["y"]), lay["bearing_deg"])
+    to_uv, sp = frame((anchor["x"], anchor["y"]), lay["bearing_deg"]), lay.get("bend")
+    if sp:  # a station on a curve is laid out along it (pipeline/bend.py)
+        straight = to_uv
+        to_uv = lambda x, y: bend.unbend(sp, *straight(x, y))
 
     lib = library.load()
     table = dict(lay["src"])
@@ -136,7 +141,7 @@ def build(cid, system_path, out_path):
         "id": lay["id"], "name": lay["name"], "blurb": lay.get("blurb", ""), "view": lay.get("view", {}),
         "built": datetime.date.today().strftime("%b %-d, %Y"),
         "frame": {"origin": [round(anchor["x"], 1), round(anchor["y"], 1)], "bearing_deg": lay["bearing_deg"],
-                  "note": lay["frame_note"]},
+                  "note": lay["frame_note"], **({"bend": sp} if sp else {})},
         "lines": lay["lines"], "streets": lay["streets"], "shells": [], "rooms": [], "tracks": lay["tracks"],
         "entrances": [], "stops": {},
     }
@@ -154,11 +159,18 @@ def build(cid, system_path, out_path):
         got = rules.track_src(t, [ln for rt in lay["lines"][t["line"]].get("routes", []) for ln in shapes.get(rt, [])])
         t["src"] = {"class": got["class"], "refs": [{**table["gtfs"], "note": got["note"]}]}
     for sh in lay["shells"]:
-        spec["shells"].append({**sh, "src": resolve_src(sh["src"], table, lib)})
+        roof = rules.roof(lay["lines"][sh["line"]], lib["tunnel"])
+        if roof:
+            roof["refs"] = [{"id": k, "class": "derived", "url": lib["sources"][k]["url"], "title": lib["sources"][k]["title"]} for k in roof["refs"]]
+        spec["shells"].append({**sh, **({"roof": roof} if roof else {}), "src": resolve_src(sh["src"], table, lib)})
     eq_path = os.path.join(HERE, "complexes", f"{cid}.equipment.csv")
     rows = {r["code"]: r for r in csv.DictReader(open(eq_path))} if os.path.exists(eq_path) else {}
     rise = {r["code"]: r for r in csv.DictReader(open(os.path.join(library.ROOT, "data", f"equipment-rise.{cid}-wtc.csv")))} \
         if os.path.exists(os.path.join(library.ROOT, "data", f"equipment-rise.{cid}-wtc.csv")) else {}
+    # a drafted station's machines are the complex's own records (open data)
+    for e in (e for cx in rules.open_complexes() for e in cx.get("equipment", []) if e["code"] in {q["code"] for q in [*lay.get("equipment", []), *lay["rooms"]] if "code" in q} - set(rows)):
+        rows[e["code"]] = {"code": e["code"], "type": e["kind"], "lat": e["lat"], "lon": e["lon"], "notes": e.get("serving", "")}
+        rise.setdefault(e["code"], {"escalator_rise_ft": "", "elevator_rise_ft": e.get("rise_ft", "")})
     def record(code):
         r, q = rows[code], rise.get(code, {})
         return {k: v for k, v in {"code": code, "note": r["notes"], "rise": float(q["escalator_rise_ft"] or q["elevator_rise_ft"] or 0) or None,
@@ -216,14 +228,23 @@ def build(cid, system_path, out_path):
                 room["floor_color"] = shades[color]
                 room.update({"floor_panel": shades[panel]} if panel else {})
         if r.get("ramp"):
-            # a stair reaching the street gets the street railing; escalators are one type
-            fam = "escalator" if r["kind"] == "escalator" else "stair"
-            room["type"] = [fam, r.get("type") or ("escalator" if fam == "escalator" else
-                            "street_stair" if max(r["ramp"]["z0"], r["ramp"]["z1"]) >= 0 else "internal_stair")]
+            # which stair it is follows from where it goes and how wide it is; escalators are one type
+            fam, run, i = r["kind"] if r["kind"] in ("escalator", "ramp") else "stair", r.get("run") or r["rect"], r["ramp"]["axis"] == "u"
+            room["type"] = [fam, r.get("type") or ({"escalator": "escalator", "ramp": "passage_ramp"}[fam] if fam != "stair" else rules.flight_type(
+                            r["ramp"]["z0"], r["ramp"]["z1"], run[2 + i] - run[i], library.typ(lib, "stair", "wide_stair")["dims"]["centre_rail_over"]))]
             use(lib, *room["type"])
+            if room["type"][1] == "street_stair":  # what stands round it on the sidewalk
+                room["around"] = r.get("around") or rules.entrance_type(lib, lay["lines"].get(r.get("line"), {}).get("stop"))
+                use(lib, "entrance", room["around"])
+        if r.get("house"):
+            use(lib, "station_house", r["house"])
         for fc in r.get("fare", []):
             for tid, _ in fc["devices"]:
                 use(lib, "fare_control", tid)
+            fam = types["fare_control"]  # railing shuts the rest of the line; a walker goes `through` the turnstiles
+            fc["rail"] = fare.gaps(r, lay["rooms"], fc, fam)
+            if fc["devices"]:
+                fc["through"] = round(fare.stand(fc, fam)[0] + fare.aisle(fc["devices"], fam), 2)
         spec["rooms"].append(room)
     spec["types"] = types
     for i, (kind, lat, lon) in enumerate(ent["rows"]):
@@ -234,6 +255,19 @@ def build(cid, system_path, out_path):
         spec["entrances"].append({"id": f"e{i}", "type": kind, "u": round(u, 1), "v": round(v, 1),
                                   "lat": lat, "lon": lon, "room": room,
                                   "src": {"class": "sourced", "refs": [table["ent"]]}})
+    # the hill between a deep station's street and an entrance far below it (pipeline/hills.py), from one entrance to the other
+    at = {e["id"]: e for e in spec["entrances"]}
+    for i, line in lib["heights"]["hills"].get(lay["anchor_stop"], {}).items():
+        far = at.get(f"e{i}")
+        near = min((e for e in at.values() if e is not far and e["room"]), key=lambda e: math.hypot(e["u"] - far["u"], e["v"] - far["v"])) if far and far["room"] else None
+        if near:
+            far["z"] = round(line[-1][1] - line[0][1], 1)
+            # drawn over its passage, from the house to the door: the heights are the survey's, the line is the drawing's
+            (h0, _, h1, _), (_, v0, _, v1) = (next(r["rect"] for r in lay["rooms"] if r["id"] == e["room"]) for e in (near, far))
+            mid, edge = (v0 + v1) / 2, h1 if far["u"] > h1 else h0
+            k = abs(far["u"] - edge) / line[-1][0]
+            spec.setdefault("hills", []).append({"from": [edge, mid], "to": [far["u"], mid], "across": [v0, v1], "line": [[round(d * k, 1), round(z - line[0][1], 1)] for d, z in line],
+                                                 "src": {"class": "sourced", "refs": [{"id": "usgs-3dep", "class": "sourced", **{k: lib["sources"]["usgs-3dep"][k] for k in ("title", "url")}}]}})
     # elevators: MTA asset inventory rows, placed by their data point unless the layout moves them (with a reason);
     # z lists every landing the record's note names
     spec["equipment"] = []

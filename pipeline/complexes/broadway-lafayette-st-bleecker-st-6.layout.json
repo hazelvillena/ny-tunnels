@@ -50,6 +50,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -63,7 +68,7 @@
     114.0
    ],
    "floor": -33.4,
-   "ceil": -15.5,
+   "ceil": -16.0,
    "src": [
     "gtfs",
     "osm",
@@ -71,9 +76,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -265,7 +267,7 @@
     -52.0,
     -20.0,
     33.0,
-    16.0
+    23.0
    ],
    "z": -15.0,
    "ceil": 9,
@@ -408,10 +410,32 @@
    "line": "6",
    "kind": "stair",
    "rect": [
+    33.0,
+    17.0,
+    63.0,
+    23.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -15.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 4
+  },
+  {
+   "id": "e6",
+   "name": "Street stair 7",
+   "line": "6",
+   "kind": "stair",
+   "rect": [
     -82.0,
-    10.0,
+    17.0,
     -52.0,
-    16.0
+    23.0
    ],
    "ramp": {
     "axis": "u",
@@ -422,7 +446,7 @@
     "ent",
     "est"
    ],
-   "entrance": 4
+   "entrance": 6
   },
   {
    "id": "6-to-bdfm",
@@ -548,8 +572,5 @@
  },
  "view": {
   "short": "Bleecker St 6"
- },
- "lint": [
-  "entrance 7: no room left for its stair at the north mezzanine; not drawn"
- ]
+ }
 }

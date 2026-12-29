@@ -8,7 +8,7 @@ Tokens live in `web/src/styles/tokens.css` (ADR 0012).
 
 | Token | Value | Use |
 |---|---|---|
-| `--bg` | #ededeb | Neutral ground, a paper grain |
+| `--bg` | #ededeb | Neutral ground: a drafting sheet round a station, its fine crosses pinned to the drawing and parting as you zoom; plain round the map |
 | `--surface` | #f7f7f5 | Panels |
 | `--ink` | #18181a | Lines, text |
 | `--accent` | #e0362c | Signal red: active state, hover, selection, the landing pin |
@@ -23,7 +23,7 @@ Colour says what a thing is, strongest first. Each level is quieter than the one
 | 1 | The shell: a station box's outside and cut top, and its tracks from afar | Its line's MTA colour, full strength | `system.json` |
 | 2 | Platform edge | Safety yellow | `--yellow` |
 | 3 | Tile band, name tablet, columns, canopy, windscreen | The station's own | `library/colors.json`, read from its article (`pipeline/station_colors.py`), then `library/seen.json`, read from its photo |
-| 4 | People, posters, signs, machines | Small accents | `library/` |
+| 4 | People, wall art, signs, machines | Small accents | `library/` |
 | 5 | Platform and mezzanine floors | The station's own material, in a pale lit shade | `library/seen.json`, `paints.json` `floor` |
 | 6 | Track beds and cast shadows navy | One, everywhere | `ink.js`, `--shade` |
 | 7 | Trains, stairs, bare structure | Pale steel and warm grey | `parts.js`, `ink.js` |
@@ -34,11 +34,27 @@ Colour says what a thing is, strongest first. Each level is quieter than the one
 
 Every cut is white poché edged in ink: the level cut and the section alike fill whatever they slice with one even white, because each solid draws its own inside faces (complex.js). A person is never cut: feet above the cut and they are gone, below it and they show whole.
 
+### Sections
+
+What the knife meets is worked out once (`station/profile.js`), so a line falls only where one thing meets another.
+
+- Weights, in css px (`WEIGHT`, `station/section.js`): 2.5 where structure meets the ground, 1.9 where it meets open space, the pen (1.1) for what is seen beyond, 0.9 for a cut track, 0.5 for the finest. Change them together.
+- Earth is an even ruled hatch, no dots (`render/halftone.js`): sandy soil leans one way, blue-grey rock the other and closer. Lines swell beside the structure and under the street. New lines grow in between as you zoom, so the spacing on screen stays fine at any scale.
+- Tracks are cut as built (`library/track.json`): rails on plates and wood blocks in concrete, the drain between, the third rail under its board. Beyond the box, the tunnel is a dark mouth.
+- Names stand beside the station on a short leader, never over the drawing.
+- It opens close, on the platforms and the halls next to them; on a tall screen a wide station runs off the sides sooner than shrink.
+- A roof is drawn as it was built (`library/tunnel.json` `roof.*`): jack arches between steel beams every 5 ft, one vault, or flat. Along the tracks you see the row of arches; across them, the next beam. The rise is an estimate.
+- A platform is a slab on piers over a hollow (estimated). Sizes come from the types `cut_and_cover` and `ballastless_ties` (`library/typology.json`).
+- A stair, escalator or elevator is cut as its shaft: a slope with 8 ft clear over the steps (estimated), in its own concrete. The ground round it is whole.
+- An elevated platform is a deck on steel girders.
+- What hangs on a wall goes when the wall is cut low; what stands on a floor goes when the cut reaches that floor. Trains of the complex's other lines stay behind the ground.
+- A train is never sliced: the car the cut runs through shows whole. On a curve it would slide through the wall, so it is left out and the next car shows; where the station turns out of sight it is dark, not paper. The cut steps up to 4 ft aside to pass between columns, bins and benches.
+
 Type runs 11.5–15 px on desktop. Controls are 36 px high, 44 px on touch screens (`--hit`).
 
 ## Halftone
 
-A soft 45° dot screen darkens mid-tones only (`render/halftone.js`). Paper and ink stay clean. The same pass lays the drawing on opaque paper with the page's dot grid, so stacked translucent layers never show the page through.
+`render/halftone.js` draws the earth of a section (above) and lays the drawing on opaque paper, so stacked translucent layers never show the page through.
 
 The water on the map is a halftone too (`render/sea.js`): darkest at the shore, paling to open sea in waterlines, the rings an engraver draws along a coast, each wider than the last so there are some to see at every zoom. Parks carry the same dots in green. Dots stay round and the same size on screen however the map is turned or scaled.
 

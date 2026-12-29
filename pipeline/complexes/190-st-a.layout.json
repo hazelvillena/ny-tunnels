@@ -46,6 +46,16 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
+  },
+  "hill": {
+   "id": "usgs-3dep",
+   "class": "sourced",
+   "note": "The ground at each end, from the survey"
   }
  },
  "shells": [
@@ -58,8 +68,8 @@
     24.5,
     234.5
    ],
-   "floor": -145.51,
-   "ceil": -127.5,
+   "floor": -210.51,
+   "ceil": -193.0,
    "src": [
     "gtfs",
     "osm",
@@ -67,9 +77,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -97,7 +104,7 @@
     -19.5,
     234.0
    ],
-   "z": -140.0,
+   "z": -205.0,
    "edge": [
     "u1"
    ],
@@ -118,7 +125,7 @@
     24.5,
     234.5
    ],
-   "z": -140.0,
+   "z": -205.0,
    "edge": [
     "u0"
    ],
@@ -129,17 +136,37 @@
    ]
   },
   {
-   "id": "a-mz",
-   "name": "Mezzanine",
+   "id": "a-house",
+   "name": "Station house",
    "line": "a",
    "kind": "mezzanine",
    "rect": [
     -36.5,
-    -61.5,
-    24.5,
-    -25.5
+    40.0,
+    26.5,
+    76.0
    ],
-   "z": -18.0,
+   "z": 0,
+   "ceil": 12.0,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "house": "stone_lodge",
+   "entrance": 1
+  },
+  {
+   "id": "a-low",
+   "name": "Lower mezzanine",
+   "line": "a",
+   "kind": "mezzanine",
+   "rect": [
+    -36.5,
+    40.0,
+    24.5,
+    76.0
+   ],
+   "z": -192.0,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -148,7 +175,7 @@
    "fare": [
     {
      "axis": "u",
-     "at": -43.5,
+     "at": 58.0,
      "from": -35.5,
      "cls": "derived",
      "src": [
@@ -169,66 +196,87 @@
    ]
   },
   {
-   "id": "a-mz-st0",
-   "name": "Escalators down to A platform 1",
+   "id": "a-way0-ramp",
+   "name": "Ramp to entrance 1",
    "line": "a",
-   "kind": "escalator",
-   "rect": [
-    -31.0,
-    -279.5,
-    -25.0,
-    -61.5
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": -140.0,
-    "z1": -18.0
-   },
-   "src": [
-    "est"
-   ]
-  },
-  {
-   "id": "a-mz-st1",
-   "name": "Escalators down to A platform 2",
-   "line": "a",
-   "kind": "escalator",
-   "rect": [
-    13.0,
-    -279.5,
-    19.0,
-    -61.5
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": -140.0,
-    "z1": -18.0
-   },
-   "src": [
-    "est"
-   ]
-  },
-  {
-   "id": "e1",
-   "name": "Street stair 2",
-   "line": "a",
-   "kind": "stair",
+   "kind": "ramp",
    "rect": [
     24.5,
-    -43.5,
-    63.5,
-    -37.5
+    60.0,
+    362.0,
+    74.0
+   ],
+   "src": [
+    "ent",
+    "hill",
+    "est"
    ],
    "ramp": {
     "axis": "u",
-    "z0": -18.0,
-    "z1": 0
-   },
+    "z0": -192.0,
+    "z1": -166.5
+   }
+  },
+  {
+   "id": "a-way0",
+   "name": "Entrance 1, below the hill",
+   "line": "a",
+   "kind": "passage",
+   "z": -166.5,
+   "ceil": 8,
+   "shell": true,
    "src": [
     "ent",
+    "hill",
     "est"
    ],
-   "entrance": 1
+   "entrance": 0,
+   "rect": [
+    362.0,
+    60.0,
+    378.0,
+    74.0
+   ]
+  },
+  {
+   "id": "a-house-st0",
+   "name": "Stair down to A platform 1",
+   "line": "a",
+   "kind": "stair",
+   "rect": [
+    -31.0,
+    14.0,
+    -25.0,
+    40.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -205.0,
+    "z1": -192.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "a-house-st1",
+   "name": "Stair down to A platform 2",
+   "line": "a",
+   "kind": "stair",
+   "rect": [
+    13.0,
+    14.0,
+    19.0,
+    40.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -205.0,
+    "z1": -192.0
+   },
+   "src": [
+    "est"
+   ]
   }
  ],
  "tracks": [
@@ -241,7 +289,7 @@
     -373.0,
     234.0
    ],
-   "rail": -143.76,
+   "rail": -208.76,
    "dir": 1
   },
   {
@@ -253,11 +301,48 @@
     -372.0,
     234.5
    ],
-   "rail": -143.76,
+   "rail": -208.76,
    "dir": -1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL115",
+   "at": [
+    19.0,
+    63.2
+   ],
+   "z": [
+    -192.0,
+    0
+   ],
+   "why": "moved 301 ft onto the floors it joins"
+  },
+  {
+   "code": "EL116",
+   "at": [
+    11.0,
+    63.2
+   ],
+   "z": [
+    -192.0,
+    0
+   ],
+   "why": "moved 119 ft onto the floors it joins"
+  },
+  {
+   "code": "EL120",
+   "at": [
+    19.0,
+    70.8
+   ],
+   "z": [
+    -192.0,
+    0
+   ],
+   "why": "moved 109 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -276,8 +361,5 @@
  },
  "view": {
   "short": "190 St"
- },
- "lint": [
-  "entrance 1: the MTA point lies 354 ft from the platforms (a passage, or a misfiled record); not drawn"
- ]
+ }
 }

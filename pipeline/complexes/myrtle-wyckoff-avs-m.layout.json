@@ -50,6 +50,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -71,9 +76,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -204,5 +206,11 @@
  },
  "view": {
   "short": "Myrtle-Wyckoff Avs M"
- }
+ },
+ "lint": [
+  "escalator ES332 (L lower mezzanine to upper mezzanine for M service): no flight between those floors is drawn; not drawn",
+  "escalator ES333 (M upper mezzanine to lower mezzanine for L service): no flight between those floors is drawn; not drawn",
+  "elevator EL396 (Gates Ave & Wyckoff Ave (SE corner) to mezzanines for L and M service in both directions): the drawing has no two floors it joins; not drawn",
+  "elevator EL398 (mezzanine to M platform for service in both directions): the drawing has no two floors it joins; not drawn"
+ ]
 }

@@ -67,6 +67,9 @@ for k in shapes:
 ROUTE_ALIASES = {"GS": "S", "FS": "S", "H": "S", "FX": "F", "6X": "6", "7X": "7", "SI": "SIR"}
 
 # ---------- stations ----------
+import library
+SURVEY_URL = library.load()["sources"]["usgs-lidar-2017"]["url"]
+SURVEY = rules.surveyed({s["gtfs_stop_id"]: s["division"] for s in rules.station_rows(RAW)})  # heights above the street from the laser survey (library/heights.json)
 RISES = rules.rises_by_stop()  # platform levels summed from MTA elevator and escalator rises (pipeline/rules.py)
 stations = []
 for s in rules.station_rows(RAW):
@@ -78,6 +81,9 @@ for s in rules.station_rows(RAW):
     if sid in RISES and (not ov or ov["src"] != "documented"):  # MTA records beat a guess, not a published figure
         z, note = RISES[sid]
         ov, src = {"note": note}, "rises"
+    elif sid in SURVEY and (not ov or ov["src"] != "documented"):
+        z, levels, note = SURVEY[sid]
+        ov, src = {"note": note, "url": SURVEY_URL, **({"levels": levels} if levels else {})}, "survey"
     elif ov:
         z, src = ov["z"], ov["src"]
     else:
@@ -288,3 +294,7 @@ json.dump({
 print("routes", len(out_routes), "lines", sum(len(r["lines"]) for r in out_routes),
       "pts", sum(len(l) for r in out_routes for l in r["lines"]), "stations", len(stations),
       "bytes", os.path.getsize(OUT))
+
+if os.path.exists(tracks := os.path.join(RAW, "osm_tracks.json")):  # tunnels, viaducts and portals, where the tracks are mapped
+    import open_air
+    open_air.main(tracks, OUT)

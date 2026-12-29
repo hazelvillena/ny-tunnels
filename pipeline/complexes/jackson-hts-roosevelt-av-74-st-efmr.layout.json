@@ -53,6 +53,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -66,7 +71,7 @@
     312.0
    ],
    "floor": -45.51,
-   "ceil": -27.5,
+   "ceil": -28.0,
    "src": [
     "gtfs",
     "osm",
@@ -74,9 +79,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -221,11 +223,11 @@
    "id": "e4",
    "name": "Street stair 5",
    "line": "efmr",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     39.0,
     -318.0,
-    92.0,
+    97.0,
     -312.0
    ],
    "ramp": {
@@ -243,9 +245,9 @@
    "id": "e5",
    "name": "Street stair 6",
    "line": "efmr",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -102.5,
+    -107.5,
     -306.0,
     -49.5,
     -300.0
@@ -345,11 +347,11 @@
    "id": "e2",
    "name": "Street stair 3",
    "line": "efmr",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     39.0,
     35.0,
-    92.0,
+    97.0,
     41.0
    ],
    "ramp": {
@@ -367,9 +369,9 @@
    "id": "e3",
    "name": "Street stair 4",
    "line": "efmr",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -102.5,
+    -107.5,
     47.0,
     -49.5,
     53.0
@@ -469,9 +471,9 @@
    "id": "e1",
    "name": "Street stair 2",
    "line": "efmr",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -102.5,
+    -107.5,
     294.5,
     -49.5,
     300.5
@@ -491,11 +493,11 @@
    "id": "e0",
    "name": "Street stair 1",
    "line": "efmr",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     39.0,
     306.0,
-    92.0,
+    97.0,
     312.0
    ],
    "ramp": {
@@ -579,7 +581,32 @@
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL421",
+   "at": [
+    -30.5,
+    29.5
+   ],
+   "z": [
+    -40.0,
+    -27.0
+   ],
+   "why": "moved 21 ft onto the floors it joins"
+  },
+  {
+   "code": "EL422",
+   "at": [
+    20.0,
+    288.5
+   ],
+   "z": [
+    -40.0,
+    -27.0
+   ],
+   "why": "moved 28282 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -618,5 +645,11 @@
  },
  "view": {
   "short": "Jackson Hts-Roosevelt Av E F M R"
- }
+ },
+ "lint": [
+  "escalator ES450 (E/F/M/R lower mezzanine to underpass for 7 service): no flight between those floors is drawn; not drawn",
+  "escalator ES451 (E/F/M/R lower mezzanine to underpass for 7 service): no flight between those floors is drawn; not drawn",
+  "escalator ES452 (E/F/M/R lower mezzanine to upper mezzanine for 7 service and 74 St & Roosevelt Ave exit): no flight between those floors is drawn; not drawn",
+  "escalator ES453 (7 upper mezzanine (74 St & Roosevelt Ave) to lower mezzanine for E/F/M/R service): no flight between those floors is drawn; not drawn"
+ ]
 }

@@ -4,18 +4,21 @@
 // drawn by the station's own kit. Press a thing to see it large with its facts; press a station to go there.
 import { DARK_TEXT } from '../theme.js';
 import { esc, classLabel } from '../core/html.js';
-import { CARS, DIV, TRAIN_SOURCES } from '../trains.js';
+import { CARS, TRAIN_SOURCES } from '../trains.js';
+import { ROUTE_ALIAS } from '../data/routes.js';
 import { PERSONAS, dress } from '../people/cast.js';
 import { drawFrame, W as PW, H as PH, PX_PER_FT, GROUND, FACINGS } from '../people/pixel.js';
 import { modal } from './modal.js';
 import '../styles/library.css';
 
 const CAR_SPAN = 72, STEP = 150; // ft across a car's picture; ms a walking frame lasts
+// what the real side sign shows, where ours always has the bullet
+const SIGN = { roll: 'the coloured bullet, on a roll', colour: 'the coloured bullet, on a screen', led: 'the letter or number in lights of one colour', lcd: 'the letter or number in one colour' };
 const ftIn = h => `${Math.floor(h)} ft ${Math.round((h % 1) * 12)} in`;
 
 export function createLibrary(el, { colorFor, srcLinks, stations, routesOf, onOpen }) {
   const m = modal(el), built = new Map(); let plates = null, spec = null, tab = 'art', walking = null, art = [], shown = 0;
-  const chip = (n, sure = true) => `<i class="chip${sure ? '' : ' todo'}${sure && DARK_TEXT.has(n) ? ' dark' : ''}" style="${sure ? 'background' : '--c'}:${esc(colorFor(n))}"${sure ? '' : ' title="Typical, still to verify"'}>${esc(n)}</i>`;
+  const chip = n => `<i class="chip${DARK_TEXT.has(n) ? ' dark' : ''}" style="background:${esc(colorFor(n))}">${esc(n)}</i>`;
   const item = ({ pic, name, line = '', facts = [], note = '', id = '', under = '' }) => `<button type="button" class="it" aria-expanded="false" data-id="${esc(id)}"><span class="pic">${pic}</span><b>${esc(name)}</b><span class="by">${line}</span>${under ? `<span class="under">${esc(under)}</span>` : ''}
     ${facts.length || note ? `<span class="more">${note ? `<em>${esc(note)}</em>` : ''}${facts.map(([k, v]) => `<span><u>${esc(k)}</u>${esc(v)}</span>`).join('')}</span>` : ''}</button>`;
   const drawer = async () => (plates ??= (await import('../render/plate.js')).createPlates(480, 340));
@@ -26,14 +29,15 @@ export function createLibrary(el, { colorFor, srcLinks, stations, routesOf, onOp
       for (const a of art) await put(item({ id: a.id, pic: `<img src="./img/illustrations/small/${esc(a.id)}.webp" alt="" loading="lazy" width="640" height="640">`, name: a.name, line: a.routes.map(n => chip(n)).join(''), under: a.shows }));
       return 'Drawn by the app from each station’s record. Floors, walls and columns are as read from a photo or article; the people are made up.';
     } },
-    trains: { name: 'Trains', sub: `The ${CARS.length} kinds of car in service, all at one scale. A dashed bullet is a usual line, still to be checked.`, async fill(put) {
+    trains: { name: 'Trains', sub: `The ${CARS.length} kinds of car in service, all at one scale, each checked against a photo. The coloured bullet is on every car, also where the real train shows its line in lights.`, async fill(put) {
       const [{ cars }, { draw }] = await Promise.all([import('../kit/parts.js'), drawer()]);
       for (const c of CARS) {
-        const d = DIV[c.div], sure = c.lines.verified || [], some = c.lines.typical || [], k = cars({ n: 1, len: c.len, w: d.w, h: d.h, doors: c.doors, doorW: (c.wide ? 58 : 50) / 24, id: c.id, route: colorFor([...sure, ...some][0] || 'S') }, { axis: 'u', at: 0, rail: 0, dir: 1, range: [0, c.len] });
-        await put(item({ pic: `<img src="${draw(k.cars[0].mesh, { span: CAR_SPAN })}" alt="">`, name: c.id, line: [...sure.map(n => chip(n)), ...some.map(n => chip(n, false))].join(''), note: c.note,
-          facts: [['Built', `${c.years}, ${c.builder}`], ['Size', `${c.len} ft long, ${d.w === 10 ? '10 ft' : '8 ft 9 in'} wide`], ['In service', `${c.count.toLocaleString('en-US')} cars`], ['Doors', `${c.doors} a side`]] }));
+        const line = c.lines[0], k = cars({ ...c, n: 1, doorW: c.door_in / 24, route: colorFor(line), label: ROUTE_ALIAS[line] || line }, { axis: 'u', at: 0, rail: 0, dir: 1, range: [0, c.len] }).cars[0];
+        if (k.badge) k.mesh.add(k.badge);
+        await put(item({ pic: `<img src="${draw(k.mesh, { span: CAR_SPAN })}" alt="">`, name: c.id, line: c.lines.map(n => chip(n)).join(''), note: c.note,
+          facts: [['Built', `${c.years}, ${c.builder}`], ['Size', `${ftIn(c.len)} long, ${ftIn(c.w)} wide, ${ftIn(c.h)} high`], ['In service', `${c.count.toLocaleString('en-US')} cars`], ['Doors', `${c.doors} a side, ${ftIn(c.door_in / 12)} wide`], ['Line sign', SIGN[c.look.sign]]] }));
       }
-      return `Sources: ${srcLinks(TRAIN_SOURCES)}. Original drawings from published dimensions.`;
+      return `Sources: ${srcLinks(TRAIN_SOURCES)}, and a photo of each: ${CARS.map(c => `<a href="${esc(c.photo.page)}" target="_blank" rel="noopener">${esc(c.id)}</a>`).join(', ')}. Original drawings from published dimensions.`;
     } },
     stations: { name: 'Stations', sub: 'Every station drawn so far, all at one scale. Press one to go inside.', find: 'Find a station', async fill(put) {
       for (const s of stations) await put(item({ id: s.id, pic: `<img src="./img/stations/${esc(s.id)}.webp" alt="" loading="lazy">`, name: s.short, line: routesOf(s).map(n => chip(n)).join('') }));

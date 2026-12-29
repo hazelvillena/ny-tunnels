@@ -47,6 +47,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -60,7 +65,7 @@
     343.5
    ],
    "floor": -30.4,
-   "ceil": -12.5,
+   "ceil": -13.0,
    "src": [
     "gtfs",
     "osm",
@@ -68,9 +73,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -153,9 +155,9 @@
    "id": "e1",
    "name": "Street stair 2",
    "line": "25",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -75.0,
+    -80.0,
     361.5,
     -25.0,
     367.5
@@ -175,11 +177,11 @@
    "id": "e0",
    "name": "Street stair 1",
    "line": "25",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     18.5,
     361.5,
-    68.5,
+    73.5,
     367.5
    ],
    "ramp": {
@@ -239,5 +241,8 @@
  },
  "view": {
   "short": "President St-Medgar Evers College"
- }
+ },
+ "lint": [
+  "escalator ES304 (platform to mezzanine for President St & Nostrand Ave exit): no flight between those floors is drawn; not drawn"
+ ]
 }

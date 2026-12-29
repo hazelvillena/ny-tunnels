@@ -50,6 +50,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -63,7 +68,7 @@
     324.0
    ],
    "floor": -35.51,
-   "ceil": -17.5,
+   "ceil": -18.0,
    "src": [
     "gtfs",
     "osm",
@@ -71,9 +76,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -284,9 +286,9 @@
    "line": "r",
    "kind": "stair",
    "rect": [
-    1.0,
+    -2.0,
     6.5,
-    7.0,
+    4.0,
     32.5
    ],
    "ramp": {
@@ -387,6 +389,27 @@
    "entrance": 6
   },
   {
+   "line": "r",
+   "ramp": {
+    "axis": "v",
+    "z0": -30.0,
+    "z1": -17.0
+   },
+   "src": [
+    "est"
+   ],
+   "id": "r-mzn-st0-es357",
+   "kind": "escalator",
+   "code": "ES357",
+   "name": "Escalator down to R platform",
+   "rect": [
+    5.0,
+    3.5,
+    11.0,
+    32.5
+   ]
+  },
+  {
    "id": "r-to-acf",
    "name": "Transfer to the A C F",
    "line": "r",
@@ -432,7 +455,20 @@
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL709",
+   "at": [
+    8.5,
+    45.0
+   ],
+   "z": [
+    -30.0,
+    -17.0
+   ],
+   "why": "moved 344 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",

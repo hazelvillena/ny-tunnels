@@ -21,6 +21,7 @@
    "color": "#08179C",
    "mrn": "506",
    "structure": "elevated",
+   "el": "embankment",
    "tunnel": [
     0,
     0
@@ -50,6 +51,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -71,9 +77,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -179,9 +182,9 @@
    "kind": "stair",
    "rect": [
     -70.0,
-    -170.5,
+    -188.5,
     -45.0,
-    -164.5
+    -182.5
    ],
    "ramp": {
     "axis": "u",
@@ -201,9 +204,9 @@
    "kind": "mezzanine",
    "rect": [
     32.0,
-    -188.5,
+    -179.5,
     48.0,
-    -152.5
+    -143.5
    ],
    "z": 12.0,
    "ceil": 9,
@@ -215,7 +218,7 @@
     {
      "axis": "v",
      "at": 33.0,
-     "from": -187.5,
+     "from": -178.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -241,9 +244,9 @@
    "kind": "stair",
    "rect": [
     32.0,
-    -152.5,
+    -143.5,
     38.0,
-    -127.5
+    -118.5
    ],
    "ramp": {
     "axis": "v",
@@ -263,9 +266,9 @@
    "kind": "stair",
    "rect": [
     39.0,
-    -152.5,
+    -143.5,
     45.0,
-    -127.5
+    -118.5
    ],
    "ramp": {
     "axis": "v",

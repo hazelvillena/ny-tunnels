@@ -2,6 +2,10 @@
 // is structure with a sourced spacing, so it goes first; everything estimated (fare arrays, bins, people) is placed
 // in the bays between columns and clear of stair openings, never through something else.
 
+import { inside } from '../core/shape.js';
+// whether a point stands on a room's floor, `m` ft clear of its walls
+export const clearOf = (r, u, v, m) => !r.poly || [[0, 0], [m, 0], [-m, 0], [0, m], [0, -m]].every(([a, b]) => inside(r, u + a, v + b));
+
 // footprints are [u0, v0, u1, v1] in ft
 export const overlap = (a, b, m = 0) => a[0] < b[2] + m && b[0] < a[2] + m && a[1] < b[3] + m && b[1] < a[3] + m;
 const rectAt = (u, v, r) => [u - r, v - r, u + r, v + r];
@@ -26,7 +30,7 @@ export function columnGrid(r, pitch) {
 // a fare array line `at` that crosses the platform moves to the nearest bay centre, so no column stands in it;
 // its position is estimated (the record has counts, never positions), the columns are not
 export function fareInBay(fc, grid) {
-  const crosses = grid && (fc.axis === 'u') === grid.along;
+  const crosses = grid && !fc.line && (fc.axis === 'u') === grid.along;
   return crosses ? { ...fc, at: grid.bay(fc.at), moved: grid.bay(fc.at) !== fc.at } : fc;
 }
 
@@ -53,15 +57,15 @@ export function clearShift(fp, keep, axis, max = 30, step = 0.5) {
 // midpoint, `ceiling` in rows, `wall` along the walls, `fare` and `fare_one` on the wall nearest the turnstiles.
 // A type with a `record_key` is drawn as many times as the MTA counts it, shared over the rooms it can be in, and not
 // at all where the record has none. `keep` holds what stands on the floor, `walls` the runs [{ axis, n, at, a, b }].
-const footOf = (t, { u, v, axis, n }, proud = 0) => {
-  const w = (t.dims.w ?? t.dims.len) / 2, d = t.dims.d ?? 0.5, [s0, s1] = proud ? [0, d + proud] : [-d / 2, d / 2], a = Math.min(n * s0, n * s1), b = Math.max(n * s0, n * s1);
+const footOf = (t, { u, v, axis, n, w: width }, proud = 0) => {
+  const w = (width ?? t.dims.w ?? t.dims.len) / 2, d = t.dims.d ?? 0.5, [s0, s1] = proud ? [0, d + proud] : [-d / 2, d / 2], a = Math.min(n * s0, n * s1), b = Math.max(n * s0, n * s1);
   return axis === 'u' ? [u - w, v + a, u + w, v + b] : [u + a, v - w, u + b, v + w];
 };
 export function furnish(r, types, { grid = null, walls = [], keep = [], share = () => null, top = r.z + 10 }) {
   const out = [], air = [], [u0, v0, u1, v1] = r.rect, along = grid ? grid.along : v1 - v0 > u1 - u0;
   const a0 = along ? v0 : u0, a1 = along ? v1 : u1, mid = along ? (u0 + u1) / 2 : (v0 + v1) / 2, breadth = along ? u1 - u0 : v1 - v0;
   const at = (s, c = mid, axis = along ? 'v' : 'u', n = 1) => ({ u: along ? c : s, v: along ? s : c, z: r.z, axis, n });
-  const add = (t, p, set, fp) => { out.push({ t, at: p }); set.push(fp); };
+  const add = (t, p, set, fp) => { if (t.place.where !== 'wall' && !t.place.where.startsWith('fare') && !clearOf(r, p.u, p.v, 3)) return; out.push({ t, at: p }); set.push(fp); };
   const across = along ? 'u' : 'v'; // a hung sign faces the length of the platform
   for (const t of types.filter(t => t.place.on.includes(r.kind))) {
     const { where, pitch, first = 0 } = t.place, n = t.record_key ? share(t) : null;
@@ -75,17 +79,41 @@ export function furnish(r, types, { grid = null, walls = [], keep = [], share = 
       if (p) add(t, p, keep, footOf(t, p));
     } else if (where === 'ceiling') {
       const rows = Math.max(1, Math.round(breadth / 14));
-      for (let i = 0; i < rows; i++) for (let s = a0 + first; s < a1; s += pitch) out.push({ t, at: at(s, (along ? u0 : v0) + breadth * (i + 0.5) / rows), top });
+      for (let i = 0; i < rows; i++) for (let s = a0 + first; s < a1; s += pitch) { const p = at(s, (along ? u0 : v0) + breadth * (i + 0.5) / rows); if (clearOf(r, p.u, p.v, 3)) out.push({ t, at: p, top }); }
     } else if (where === 'wall') for (const w of walls) for (let s = w.a + first; s < w.b - t.dims.w / 2; s += pitch) {
       const p = { ...(w.axis === 'u' ? { u: s, v: w.at } : { u: w.at, v: s }), z: r.z, axis: w.axis, n: w.n };
       if (!keep.some(k => overlap(footOf(t, p, 1), k))) add(t, p, keep, footOf(t, p, 0.01));
     } else if (where.startsWith('fare') && r.fare?.length && breadth > t.dims.d + 8) {
-      const f = r.fare[0], fl = f.from + 8, c = f.axis === 'u' ? [fl, f.at] : [f.at, fl], far = p => Math.hypot(p.u - c[0], p.v - c[1]);
+      const f = r.fare[0], fl = f.from + 8, c = f.line ? [(f.line[0] + f.line[2]) / 2, (f.line[1] + f.line[3]) / 2] : f.axis === 'u' ? [fl, f.at] : [f.at, fl], far = p => Math.hypot(p.u - c[0], p.v - c[1]);
       const slots = walls.flatMap(w => { const q = []; for (let s = w.a + t.dims.w / 2 + 1; s <= w.b - t.dims.w / 2 - 1; s += 0.5) q.push({ ...(w.axis === 'u' ? { u: s, v: w.at } : { u: w.at, v: s }), z: r.z, axis: w.axis, n: w.n }); return q; }).sort((a, b) => far(a) - far(b));
       for (let left = where === 'fare_one' ? 1 : n; left > 0; left--) {
         const p = slots.find(p => !keep.some(k => overlap(footOf(t, p, 4), k, 0.4))); if (!p) break;
         add(t, p, keep, footOf(t, p, 0.01));
       }
+    }
+  }
+  return out;
+}
+// ---------- what hangs on a room's walls (typology family `wall_art`): [{ t, at: { u, v, z, axis, n, w, pick } }] ----------
+// Which piece hangs where is estimated: no record says. A type's `share` is how often it is picked. A long one (`long`:
+// the least length worth hanging) takes the middle of a wall that has room for it, cut to the wall; the framed ones
+// fill what is left, mostly one kind to a wall, as they are sold and hung.
+const ART = { ends: 5, gap: 3.4, long_wall: 30, long_each: 2, one_kind: 0.8 }; // ft from a wall's ends and between frames; the least wall for a long piece; one such wall in `long_each` has one
+export function hang(r, types, { walls = [], keep = [], seed = 1 }) {
+  const out = [], mine = types.filter(t => t.place.on.includes(r.kind)); let q = seed, pick = seed % 24;
+  const rnd = () => (q = (q * 16807) % 2147483647) / 2147483647; // `pick` moves on 1 to 3 each time, so no picture hangs beside itself
+  const pickOf = ts => { let x = rnd() * ts.reduce((n, t) => n + t.place.share, 0); return ts.find(t => (x -= t.place.share) < 0) || ts.at(-1); };
+  const framed = mine.filter(t => !t.place.long); if (!framed.length) return out;
+  for (const wall of walls) {
+    const at = (s, w) => ({ ...(wall.axis === 'u' ? { u: s, v: wall.at } : { u: wall.at, v: s }), z: r.z, axis: wall.axis, n: wall.n, w, pick });
+    const put = (t, s, w) => { const p = at(s, w); if (keep.some(k => overlap(footOf(t, p, 1), k))) return false; keep.push(footOf(t, p, 0.01)); out.push({ t, at: p }); pick += 1 + Math.floor(rnd() * 3); return true; };
+    const L = wall.b - wall.a, long = mine.filter(t => t.place.long && L - 2 * ART.ends >= t.place.long);
+    if (L >= ART.long_wall && long.length && rnd() * ART.long_each < 1) { const t = pickOf(long), w = Math.min(t.dims.w, L - 2 * ART.ends), c = (wall.a + wall.b) / 2; [0, 1, -1, 2, -2, 3, -3].some(k => Math.abs(k * 4) <= (L - w) / 2 - 1 && put(t, c + k * 4, w)); }
+    const usual = pickOf(framed);
+    for (let s = wall.a + ART.ends / 2; s < wall.b - ART.ends / 2;) {
+      const t = rnd() < ART.one_kind ? usual : pickOf(framed), w = t.dims.w;
+      if (s + w > wall.b - ART.ends / 2) break;
+      s += put(t, s + w / 2, w) ? w + ART.gap : 2;
     }
   }
   return out;
@@ -98,7 +126,7 @@ export function roomColumns(r, pitch, keep) {
   if (b < SPAN || b > HALL) return pts;
   for (const k of [0.25, 0.75]) for (let s = a0 + pitch / 2; s < a1; s += pitch) {
     const c = (along ? u0 : v0) + b * k, [u, v] = along ? [c, s] : [s, c];
-    if (!keep.some(q => overlap(rectAt(u, v, 0.6), q, 1.5))) pts.push([u, v]);
+    if (clearOf(r, u, v, 2) && !keep.some(q => overlap(rectAt(u, v, 0.6), q, 1.5))) pts.push([u, v]);
   }
   return pts;
 }

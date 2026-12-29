@@ -53,6 +53,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -66,7 +71,7 @@
     337.5
    ],
    "floor": -50.51,
-   "ceil": -32.5,
+   "ceil": -33.0,
    "src": [
     "gtfs",
     "osm",
@@ -74,9 +79,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -179,14 +181,14 @@
   },
   {
    "id": "acbd-mzs-st0",
-   "name": "Escalators down to A C B D platform 1",
+   "name": "Stair down to A C B D platform 1",
    "line": "acbd",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     -33.5,
     -266.5,
     -27.5,
-    -213.5
+    -208.5
    ],
    "ramp": {
     "axis": "v",
@@ -199,14 +201,14 @@
   },
   {
    "id": "acbd-mzs-st1",
-   "name": "Escalators down to A C B D platform 2",
+   "name": "Stair down to A C B D platform 2",
    "line": "acbd",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     27.5,
     -266.5,
     33.5,
-    -213.5
+    -208.5
    ],
    "ramp": {
     "axis": "v",
@@ -241,11 +243,11 @@
   },
   {
    "id": "e6",
-   "name": "Street stair 7",
+   "name": "Street escalator 7",
    "line": "acbd",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
-    -94.5,
+    -93.5,
     -302.5,
     -55.5,
     -296.5
@@ -259,15 +261,16 @@
     "ent",
     "est"
    ],
-   "entrance": 6
+   "entrance": 6,
+   "code": "ES250X"
   },
   {
    "id": "e7",
-   "name": "Street stair 8",
+   "name": "Street escalator 8",
    "line": "acbd",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
-    -94.5,
+    -93.5,
     -290.5,
     -55.5,
     -284.5
@@ -281,7 +284,8 @@
     "ent",
     "est"
    ],
-   "entrance": 7
+   "entrance": 7,
+   "code": "ES251X"
   },
   {
    "id": "acbd-mzn",
@@ -325,12 +329,12 @@
   },
   {
    "id": "acbd-mzn-st0",
-   "name": "Escalators down to A C B D platform 1",
+   "name": "Stair down to A C B D platform 1",
    "line": "acbd",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     -33.5,
-    125.5,
+    120.5,
     -27.5,
     178.5
    ],
@@ -345,12 +349,12 @@
   },
   {
    "id": "acbd-mzn-st1",
-   "name": "Escalators down to A C B D platform 2",
+   "name": "Stair down to A C B D platform 2",
    "line": "acbd",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     27.5,
-    125.5,
+    120.5,
     33.5,
     178.5
    ],
@@ -455,7 +459,70 @@
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL276X",
+   "at": [
+    -50.0,
+    -299.0
+   ],
+   "z": [
+    -18.0,
+    0
+   ],
+   "why": "moved 34 ft onto the floors it joins"
+  },
+  {
+   "code": "EL277",
+   "at": [
+    -36.5,
+    -279.2
+   ],
+   "z": [
+    -45.0,
+    -18.0
+   ],
+   "why": "moved 45 ft onto the floors it joins"
+  },
+  {
+   "code": "EL278",
+   "at": [
+    25.5,
+    -279.2
+   ],
+   "z": [
+    -45.0,
+    -18.0,
+    0
+   ],
+   "why": "moved 100 ft onto the floors it joins"
+  },
+  {
+   "code": "EL279",
+   "at": [
+    -36.5,
+    183.5
+   ],
+   "z": [
+    -45.0,
+    -18.0,
+    0
+   ],
+   "why": "moved 86 ft onto the floors it joins"
+  },
+  {
+   "code": "EL622",
+   "at": [
+    35.5,
+    -279.2
+   ],
+   "z": [
+    -45.0,
+    -18.0
+   ],
+   "why": "moved 2056 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",

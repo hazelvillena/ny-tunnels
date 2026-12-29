@@ -5,8 +5,8 @@
  "name": "New Lots Av",
  "blurb": "L · Canarsie line, elevated. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
  "anchor_stop": "L27",
- "bearing_deg": 349.2,
- "frame_note": "v runs along the track (bearing 349.2). Origin: GTFS stop L27. Feet.",
+ "bearing_deg": 349.0,
+ "frame_note": "v runs along the track (bearing 349.0). Origin: GTFS stop L27. Feet.",
  "streets": [],
  "lines": {
   "l": {
@@ -46,6 +46,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -55,7 +60,7 @@
    "rect": [
     -21.0,
     -317.5,
-    20.0,
+    19.5,
     315.5
    ],
    "floor": 24.49,
@@ -67,9 +72,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -78,7 +80,7 @@
    "rect": [
     -221.0,
     -517.5,
-    220.0,
+    219.5,
     515.5
    ],
    "z": 0,
@@ -113,9 +115,9 @@
    "line": "l",
    "kind": "platform",
    "rect": [
-    12.5,
+    12.0,
     -216.0,
-    20.0,
+    19.5,
     315.5
    ],
    "z": 30.0,
@@ -136,7 +138,7 @@
    "rect": [
     -21.0,
     82.5,
-    20.0,
+    19.5,
     118.5
    ],
    "z": 14.0,
@@ -248,7 +250,7 @@
    "id": "l-t1",
    "line": "l",
    "axis": "v",
-   "at": 6.0,
+   "at": 5.5,
    "range": [
     -216.0,
     315.5

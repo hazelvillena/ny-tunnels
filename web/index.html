@@ -54,8 +54,9 @@
     <button id="keys">Keys</button>
   </div>
   <div class="panel" id="ridebox" hidden>
+    <p id="r-live"><i></i><span role="status"></span> <small></small></p>
     <div id="routes" role="group" aria-label="Choose a line"></div>
-    <div class="speed" style="border-top:1px solid var(--ink)"><button id="r-play" class="btn">Pause</button> Speed <input id="r-speed" type="range" min="0.2" max="4" step="0.1" value="1" aria-label="Ride speed"></div>
+    <div class="speed" id="r-sim" hidden><button id="r-play" class="btn">Pause</button> Speed <input id="r-speed" type="range" min="0.2" max="4" step="0.1" value="1" aria-label="Ride speed"></div>
   </div>
   <div class="panel" id="legend" role="group" aria-labelledby="legend-h">
     <b id="legend-h">How we know each part</b>
@@ -92,7 +93,7 @@
 <div id="toast" class="panel" hidden></div>
 <div id="help" class="panel" hidden><button id="help-x" class="x" aria-label="Close">×</button><b>Keys</b>
   <dl><dt>/</dt><dd>Find a station</dd><dt>1 2 3 4</dt><dd>Axon, Section, Plan, Walk</dd><dt>Arrows</dt><dd>Walk, or move the drawing</dd><dt>+ −</dt><dd>Closer, farther</dd><dt>Page Up, Down</dt><dd>Level above, below</dd><dt>Q R</dt><dd>Turn</dd><dt>F</dt><dd>See all of it</dd><dt>M</dt><dd>City map</dd></dl></div>
-<div id="profile" class="panel"><div class="read" id="readout"></div><svg id="psvg" role="img" aria-label="Depth profile of the line"></svg></div>
+<div id="profile" class="panel"><div class="who"><button id="r-prev" class="btn" aria-label="Previous train">‹</button><div class="read" id="readout"></div><button id="r-next" class="btn" aria-label="Next train">›</button></div><svg id="psvg" role="img" aria-label="Depth profile of the line"></svg></div>
 <div id="compass">
   <div><svg id="scalebar" width="120" height="22" aria-label="Scale bar"></svg><div id="scaletxt"></div></div>
   <svg width="40" height="44" viewBox="-20 -22 40 44" aria-label="North arrow"><g id="narrow"><path d="M0 -18 L7 10 L0 5 L-7 10 Z" fill="#1d1b19"/><path d="M0 -18 L0 5 L-7 10 Z" fill="#f6f3ec" stroke="#1d1b19" stroke-width="1.2"/></g><text x="0" y="21" text-anchor="middle" font-family="Archivo Narrow" font-weight="700" font-size="11">N</text></svg>

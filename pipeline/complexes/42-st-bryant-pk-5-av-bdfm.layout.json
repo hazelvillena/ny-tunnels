@@ -53,6 +53,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -66,7 +71,7 @@
     318.5
    ],
    "floor": -45.51,
-   "ceil": -27.5,
+   "ceil": -28.0,
    "src": [
     "gtfs",
     "osm",
@@ -74,9 +79,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -138,8 +140,8 @@
    ]
   },
   {
-   "id": "bdfm-mz1",
-   "name": "Entrance 1 mezzanine",
+   "id": "bdfm-mzs",
+   "name": "South mezzanine",
    "line": "bdfm",
    "kind": "mezzanine",
    "rect": [
@@ -163,11 +165,11 @@
      "src": [
       "mta-amenities"
      ],
-     "why": "The MTA amenities record counts 17 turnstiles at this station; drawn 6 here (split and position estimated)",
+     "why": "The MTA amenities record counts 17 turnstiles at this station; drawn 9 here (split and position estimated)",
      "devices": [
       [
        "turnstile",
-       6
+       9
       ],
       [
        "emergency_gate",
@@ -178,7 +180,7 @@
    ]
   },
   {
-   "id": "bdfm-mz1-st0",
+   "id": "bdfm-mzs-st0",
    "name": "Stair down to B D F M platform 1",
    "line": "bdfm",
    "kind": "stair",
@@ -198,7 +200,7 @@
    ]
   },
   {
-   "id": "bdfm-mz1-st1",
+   "id": "bdfm-mzs-st1",
    "name": "Stair down to B D F M platform 2",
    "line": "bdfm",
    "kind": "stair",
@@ -221,9 +223,9 @@
    "id": "e1",
    "name": "Street stair 2",
    "line": "bdfm",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -93.5,
+    -98.5,
     -293.5,
     -40.5,
     -287.5
@@ -240,95 +242,15 @@
    "entrance": 1
   },
   {
-   "id": "bdfm-mz2",
-   "name": "Entrance 2 mezzanine",
-   "line": "bdfm",
-   "kind": "mezzanine",
-   "rect": [
-    -40.5,
-    -283.5,
-    41.5,
-    -247.5
-   ],
-   "z": -27.0,
-   "ceil": 9,
-   "shell": true,
-   "src": [
-    "est"
-   ],
-   "fare": [
-    {
-     "axis": "u",
-     "at": -265.5,
-     "from": -39.5,
-     "cls": "derived",
-     "src": [
-      "mta-amenities"
-     ],
-     "why": "The MTA amenities record counts 17 turnstiles at this station; drawn 6 here (split and position estimated)",
-     "devices": [
-      [
-       "turnstile",
-       6
-      ],
-      [
-       "emergency_gate",
-       1
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "bdfm-mz2-st0",
-   "name": "Stair down to B D F M platform 1",
-   "line": "bdfm",
-   "kind": "stair",
-   "rect": [
-    -16.0,
-    -247.5,
-    -10.0,
-    -221.5
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": -27.0,
-    "z1": -40.0
-   },
-   "src": [
-    "est"
-   ]
-  },
-  {
-   "id": "bdfm-mz2-st1",
-   "name": "Stair down to B D F M platform 2",
-   "line": "bdfm",
-   "kind": "stair",
-   "rect": [
-    25.0,
-    -247.5,
-    31.0,
-    -221.5
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": -27.0,
-    "z1": -40.0
-   },
-   "src": [
-    "est"
-   ]
-  },
-  {
    "id": "e2",
    "name": "Street stair 3",
    "line": "bdfm",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     41.5,
-    -283.5,
-    94.5,
-    -277.5
+    -293.5,
+    99.5,
+    -287.5
    ],
    "ramp": {
     "axis": "u",
@@ -345,12 +267,34 @@
    "id": "e3",
    "name": "Street stair 4",
    "line": "bdfm",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -93.5,
-    -278.5,
+    41.5,
+    -281.5,
+    99.5,
+    -275.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -27.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "e4",
+   "name": "Street stair 5",
+   "line": "bdfm",
+   "kind": "stair",
+   "rect": [
+    -98.5,
+    -281.5,
     -40.5,
-    -272.5
+    -275.5
    ],
    "ramp": {
     "axis": "u",
@@ -361,18 +305,18 @@
     "ent",
     "est"
    ],
-   "entrance": 3
+   "entrance": 4
   },
   {
-   "id": "bdfm-mz3",
-   "name": "Entrance 3 mezzanine",
+   "id": "bdfm-mzn",
+   "name": "North mezzanine",
    "line": "bdfm",
    "kind": "mezzanine",
    "rect": [
     -40.5,
     279.5,
     41.5,
-    315.5
+    322.5
    ],
    "z": -27.0,
    "ceil": 9,
@@ -389,11 +333,11 @@
      "src": [
       "mta-amenities"
      ],
-     "why": "The MTA amenities record counts 17 turnstiles at this station; drawn 5 here (split and position estimated)",
+     "why": "The MTA amenities record counts 17 turnstiles at this station; drawn 8 here (split and position estimated)",
      "devices": [
       [
        "turnstile",
-       5
+       8
       ],
       [
        "emergency_gate",
@@ -404,7 +348,7 @@
    ]
   },
   {
-   "id": "bdfm-mz3-st0",
+   "id": "bdfm-mzn-st0",
    "name": "Stair down to B D F M platform 1",
    "line": "bdfm",
    "kind": "stair",
@@ -424,7 +368,7 @@
    ]
   },
   {
-   "id": "bdfm-mz3-st1",
+   "id": "bdfm-mzn-st1",
    "name": "Stair down to B D F M platform 2",
    "line": "bdfm",
    "kind": "stair",
@@ -447,11 +391,11 @@
    "id": "e5",
    "name": "Street stair 6",
    "line": "bdfm",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     41.5,
     297.5,
-    94.5,
+    99.5,
     303.5
    ],
    "ramp": {
@@ -469,9 +413,9 @@
    "id": "e6",
    "name": "Street stair 7",
    "line": "bdfm",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -93.5,
+    -98.5,
     297.5,
     -40.5,
     303.5
@@ -491,12 +435,12 @@
    "id": "e8",
    "name": "Street stair 9",
    "line": "bdfm",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -93.5,
-    309.5,
+    -98.5,
+    311.5,
     -40.5,
-    315.5
+    317.5
    ],
    "ramp": {
     "axis": "u",
@@ -513,12 +457,12 @@
    "id": "e7",
    "name": "Street stair 8",
    "line": "bdfm",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     41.5,
-    309.5,
-    94.5,
-    315.5
+    316.5,
+    99.5,
+    322.5
    ],
    "ramp": {
     "axis": "u",
@@ -530,6 +474,28 @@
     "est"
    ],
    "entrance": 7
+  },
+  {
+   "id": "e9",
+   "name": "Street stair 10",
+   "line": "bdfm",
+   "kind": "stair",
+   "rect": [
+    -40.5,
+    322.5,
+    -34.5,
+    380.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -27.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 9
   },
   {
    "id": "bdfm-to-7",
@@ -601,7 +567,44 @@
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL287X",
+   "at": [
+    -35.0,
+    302.8
+   ],
+   "z": [
+    -27.0,
+    0
+   ],
+   "why": "moved 46 ft onto the floors it joins"
+  },
+  {
+   "code": "EL294X",
+   "at": [
+    -35.0,
+    -281.0
+   ],
+   "z": [
+    -27.0,
+    0
+   ],
+   "why": "moved 529 ft onto the floors it joins"
+  },
+  {
+   "code": "EL295X",
+   "at": [
+    -10.0,
+    318.8
+   ],
+   "z": [
+    -27.0,
+    0
+   ],
+   "why": "moved 11 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -663,7 +666,7 @@
  },
  "lint": [
   "entrance 1: the MTA point lies 211 ft from the platforms (a passage, or a misfiled record); not drawn",
-  "entrance 5: no room left for its stair at the entrance 2 mezzanine; not drawn",
-  "entrance 10: no room left for its stair at the entrance 3 mezzanine; not drawn"
+  "elevator EL237X (Lower Mezzanine To Northbound Platform): the drawing has no two floors it joins; not drawn",
+  "elevator EL267X (Center Platform (7) To Mezzanine): the drawing has no two floors it joins; not drawn"
  ]
 }

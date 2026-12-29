@@ -51,6 +51,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -64,7 +69,7 @@
     422.0
    ],
    "floor": -35.51,
-   "ceil": -17.5,
+   "ceil": -18.0,
    "src": [
     "gtfs",
     "osm",
@@ -72,9 +77,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -470,5 +472,9 @@
  },
  "view": {
   "short": "Whitehall St-South Ferry R W"
- }
+ },
+ "lint": [
+  "escalator ES311 (1/R/W upper mezzanine (Water St & Whitehall St) to lower mezzanine for R/W service): no flight between those floors is drawn; not drawn",
+  "escalator ES351 (R/W lower mezzanine to upper mezzanine for Water St & Whitehall St exit and uptown 1 service): no flight between those floors is drawn; not drawn"
+ ]
 }

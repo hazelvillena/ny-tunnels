@@ -9,6 +9,8 @@ Decision: [ADR 0014](adr/0014-station-templates.md).
 |---|---|
 | One stop | Template: draft, check, build |
 | A transfer complex | One template station per stop, joined by passages (`pipeline/hub.py`, [ADR 0015](adr/0015-hubs.md)) |
+| One stop whose published station plan was read | Template platforms, the plan's halls and stairs: `library/read/<stop id>.json` (`pipeline/read.py`) |
+| A complex with mapped stairs or a published plan | Its real inside: `library/interiors/<open id>.json` (`pipeline/interior.py`, [ADR 0019](adr/0019-interiors.md)) |
 | One no template takes, or that deserves art direction | Hand layout, like `pipeline/complexes/fulton.layout.json` |
 
 `python3 pipeline/template.py <open id> <layout id>` says which: it stops with the reason when a station needs a hand layout.
@@ -31,7 +33,11 @@ The open id is the MTA complex id (`web/public/data/open/index.json`).
 4. **Lint.** `cd web && npm test` runs every drawing lint on every registered complex: boxes, stair openings, true steps,
    no two stairs in one place, level boarding, closed rooms, reach from the street, no fitting through another, and a
    section along a platform that looks toward its trains.
-5. **Look.** `node web/tools/golden.mjs --complex <id>` and open `web/golden-out/<id>/`. Approve with `--approve` once
+5. **Audit.** `python3 pipeline/audit.py <id>` checks the drawing against its records: fare rows shut from wall to wall and
+   between the street and the trains, every elevator and escalator the MTA lists by its code, every entrance, nothing in
+   the way of a train. Without an id it lists the whole city, what to fix first on top; `data/audit.csv` has a row for each.
+   `--keep` saves the counts in `data/audit.json`, and a test fails when a later change makes one worse.
+6. **Look.** `node web/tools/golden.mjs --complex <id>` and open `web/golden-out/<id>/`. Approve with `--approve` once
    it reads right; commit the images with the change.
 
 ## In batches
@@ -55,8 +61,17 @@ them. Every stop in the city is now drawn; the odd-shaped ones took a rule or a 
   standards) or in a rule in `pipeline/rules.py` with its source; never in the builder or a layout.
 - **Say how it is known.** Everything a template places is `estimated` unless a record gives it; entrances are `sourced`,
   stop positions and OSM outlines `derived`. The drawing shows the difference (the How we know layer).
-- **Prefer records to rules, rules to guesses.** Depths: documented, then summed escalator and elevator rises, then the
+- **Prefer records to rules, rules to guesses.** Depths: documented, then summed escalator and elevator rises, then the laser survey (`library/heights.json`), then the
   estimate. Lengths: OSM outlines; a disagreement with Wikipedia is printed as `lint`, not hidden.
+- **A deep station is deep because of a hill.** Its street and its far entrance lie at different heights: read the ground at both
+  (`pipeline/hills.py`), climb the passage between them as a ramp, and draw the hill as solid earth in
+  the section through it, never in the whole view, where the street and what stands on it are lifted off. Its house is drawn only where a source
+  describes one (`library/entrances.json` `house`).
+- **Mapped stairs give places, not depths.** Tried on Columbus Circle, Times Sq, Atlantic Av, Delancey St, Metropolitan Av
+  and Jackson Hts: heights read from the length of OpenStreetMap's stairs put the J M Z under the F and the 1 beside the A,
+  under one flat hall. Those complexes keep their template until a plan or record gives each level its height.
+- **A published depth can be wrong.** Check it against the ground at every entrance: 190 St's usual 140 ft puts its
+  platform above Bennett Avenue; its station plan gives 205.
 - **One check per lesson.** When a bug is found by eye, add the lint that would have caught it, so it holds for every
   station after.
 - **Keep it fresh.** The weekly refresh ([data refresh](data-refresh.md)) re-runs the pipeline tests, so a changed OSM

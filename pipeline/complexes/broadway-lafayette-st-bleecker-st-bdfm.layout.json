@@ -53,6 +53,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -66,7 +71,7 @@
     241.0
    ],
    "floor": -53.51,
-   "ceil": -35.5,
+   "ceil": -36.0,
    "src": [
     "gtfs",
     "osm",
@@ -74,9 +79,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -179,14 +181,14 @@
   },
   {
    "id": "bdfm-mzs-st0",
-   "name": "Escalators down to B D F M platform 1",
+   "name": "Stair down to B D F M platform 1",
    "line": "bdfm",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     -27.0,
     -141.0,
     -21.0,
-    -83.0
+    -78.0
    ],
    "ramp": {
     "axis": "v",
@@ -199,14 +201,14 @@
   },
   {
    "id": "bdfm-mzs-st1",
-   "name": "Escalators down to B D F M platform 2",
+   "name": "Stair down to B D F M platform 2",
    "line": "bdfm",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     27.0,
     -141.0,
     33.0,
-    -83.0
+    -78.0
    ],
    "ramp": {
     "axis": "v",
@@ -325,12 +327,12 @@
   },
   {
    "id": "bdfm-mzn-st0",
-   "name": "Escalators down to B D F M platform 1",
+   "name": "Stair down to B D F M platform 1",
    "line": "bdfm",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     -27.0,
-    -1.0,
+    -6.0,
     -21.0,
     57.0
    ],
@@ -345,12 +347,12 @@
   },
   {
    "id": "bdfm-mzn-st1",
-   "name": "Escalators down to B D F M platform 2",
+   "name": "Stair down to B D F M platform 2",
    "line": "bdfm",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     27.0,
-    -1.0,
+    -6.0,
     33.0,
     57.0
    ],
@@ -477,7 +479,68 @@
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL328",
+   "at": [
+    -26.0,
+    -182.0
+   ],
+   "z": [
+    -48.0,
+    0
+   ],
+   "why": "moved 16 ft onto the floors it joins"
+  },
+  {
+   "code": "EL329",
+   "at": [
+    21.5,
+    -153.8
+   ],
+   "z": [
+    -48.0,
+    -18.0
+   ],
+   "why": "moved 53 ft onto the floors it joins"
+  },
+  {
+   "code": "EL330",
+   "at": [
+    -31.0,
+    -153.8
+   ],
+   "z": [
+    -48.0,
+    -18.0
+   ],
+   "why": "moved 8 ft onto the floors it joins"
+  },
+  {
+   "code": "EL331",
+   "at": [
+    21.5,
+    60.5
+   ],
+   "z": [
+    -48.0,
+    -18.0
+   ],
+   "why": "moved 65 ft onto the floors it joins"
+  },
+  {
+   "code": "EL332",
+   "at": [
+    -17.0,
+    62.0
+   ],
+   "z": [
+    -48.0,
+    -18.0
+   ],
+   "why": "moved 65 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -511,5 +574,8 @@
  },
  "view": {
   "short": "Broadway-Lafayette St B D F M"
- }
+ },
+ "lint": [
+  "escalator ES300 (uptown B/D/F/M platform to uptown 6 platform and access to street): no flight between those floors is drawn; not drawn"
+ ]
 }

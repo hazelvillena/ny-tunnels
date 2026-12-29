@@ -9,7 +9,7 @@ by a doorway and routed clear of every platform box. They land in web/public/dat
 system.json frame, because the stations they join do not share one.
 """
 import heapq, itertools, json, math, os, re, sys
-import template
+import interior, template
 
 DOOR_W, DOOR_L, HEAD = 10.0, 8.0, 9.0   # a transfer passage: width, its doorway's length, headroom (ft)
 SLOPE = 0.5                             # the steepest a passage runs, stairs and all, over its length
@@ -46,6 +46,8 @@ def drafts(c, system):
     """[(layout id, layout)] for every stop of a complex, and its hub file (None for a single stop)."""
     from shapely.ops import nearest_points, unary_union
     from shapely.geometry import Polygon
+    if interior.file(c["id"]):
+        return interior.drafts(c, system)
     cx = json.load(open(os.path.join(template.OPEN, "complexes", f"{c['id']}.json")))
     stations = {s["id"]: s for s in system["stations"]}
     stops = [stations[s] for s in c["stops"] if s in stations]

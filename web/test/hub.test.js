@@ -19,7 +19,8 @@ describe.each(hubs.map(h => [h.id, h]))('hub: %s', (id, hub) => {
   it('holds exactly the registered stations that name it', () => {
     expect(registry.filter(c => c.hub?.id === id).map(c => c.id).sort()).toEqual([...hub.stations].sort());
   });
-  it('joins every station to the others', () => {
+  it('joins every station to the others, by passages or by one hall they share', () => {
+    const halls = mine.map(x => x.rooms.filter(r => r.shared && !r.ramp).map(r => r.id).sort().join()); if (halls[0] && halls.every(h => h === halls[0])) return;
     const seen = new Set([hub.stations[0]]); let n = 0;
     while (n !== seen.size) { n = seen.size; for (const l of hub.links) if (seen.has(l.a) || seen.has(l.b)) { seen.add(l.a); seen.add(l.b); } }
     expect(hub.stations.filter(s => !seen.has(s))).toEqual([]);

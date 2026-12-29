@@ -48,6 +48,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -61,7 +66,7 @@
     307.0
    ],
    "floor": -30.4,
-   "ceil": -12.5,
+   "ceil": -13.0,
    "src": [
     "gtfs",
     "osm",
@@ -69,9 +74,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -176,9 +178,9 @@
    "id": "e1",
    "name": "Street stair 2",
    "line": "123",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -83.0,
+    -88.0,
     -268.0,
     -33.0,
     -262.0
@@ -198,9 +200,9 @@
    "id": "e3",
    "name": "Street stair 4",
    "line": "123",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -83.0,
+    -88.0,
     -261.0,
     -33.0,
     -255.0
@@ -260,11 +262,11 @@
    "id": "e0",
    "name": "Street stair 1",
    "line": "123",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     25.5,
     -267.5,
-    75.5,
+    80.5,
     -261.5
    ],
    "ramp": {
@@ -282,11 +284,11 @@
    "id": "e2",
    "name": "Street stair 3",
    "line": "123",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     25.5,
     -260.5,
-    75.5,
+    80.5,
     -254.5
    ],
    "ramp": {
@@ -343,12 +345,12 @@
   },
   {
    "id": "123-housen-st0",
-   "name": "Escalators down to 1 2 3 platform 1",
+   "name": "Stair down to 1 2 3 platform 1",
    "line": "123",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     -29.0,
-    45.5,
+    40.5,
     -23.0,
     95.5
    ],
@@ -363,12 +365,12 @@
   },
   {
    "id": "123-housen-st1",
-   "name": "Escalators down to 1 2 3 platform 2",
+   "name": "Stair down to 1 2 3 platform 2",
    "line": "123",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     15.5,
-    45.5,
+    40.5,
     21.5,
     95.5
    ],
@@ -432,7 +434,32 @@
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL145",
+   "at": [
+    -27.0,
+    123.5
+   ],
+   "z": [
+    -25.0,
+    0
+   ],
+   "why": "moved 78 ft onto the floors it joins"
+  },
+  {
+   "code": "EL146",
+   "at": [
+    17.5,
+    127.5
+   ],
+   "z": [
+    -25.0,
+    0
+   ],
+   "why": "moved 73 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",

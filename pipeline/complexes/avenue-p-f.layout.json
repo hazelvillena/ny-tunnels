@@ -46,6 +46,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -58,8 +63,8 @@
     31.5,
     320.5
    ],
-   "floor": 24.49,
-   "ceil": 41.0,
+   "floor": 25.59,
+   "ceil": 42.1,
    "src": [
     "gtfs",
     "osm",
@@ -67,9 +72,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -97,7 +99,7 @@
     -18.5,
     320.5
    ],
-   "z": 30.0,
+   "z": 31.1,
    "edge": [
     "u1"
    ],
@@ -118,7 +120,7 @@
     31.5,
     320.0
    ],
-   "z": 30.0,
+   "z": 31.1,
    "edge": [
     "u0"
    ],
@@ -139,7 +141,7 @@
     31.5,
     -25.0
    ],
-   "z": 14.0,
+   "z": 15.1,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -181,8 +183,8 @@
    ],
    "ramp": {
     "axis": "v",
-    "z0": 14.0,
-    "z1": 30.0
+    "z0": 15.1,
+    "z1": 31.1
    },
    "src": [
     "est"
@@ -201,8 +203,8 @@
    ],
    "ramp": {
     "axis": "v",
-    "z0": 14.0,
-    "z1": 30.0
+    "z0": 15.1,
+    "z1": 31.1
    },
    "src": [
     "est"
@@ -214,7 +216,7 @@
    "line": "f",
    "kind": "stair",
    "rect": [
-    -57.5,
+    -59.5,
     -61.0,
     -29.5,
     -55.0
@@ -222,7 +224,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": 14.0
+    "z1": 15.1
    },
    "src": [
     "ent",
@@ -238,12 +240,12 @@
    "rect": [
     31.5,
     -49.0,
-    59.5,
+    61.5,
     -43.0
    ],
    "ramp": {
     "axis": "u",
-    "z0": 14.0,
+    "z0": 15.1,
     "z1": 0
    },
    "src": [
@@ -263,7 +265,7 @@
     -290.5,
     320.5
    ],
-   "rail": 26.24,
+   "rail": 27.34,
    "dir": 1
   },
   {
@@ -275,7 +277,7 @@
     -290.5,
     320.5
    ],
-   "rail": 26.24,
+   "rail": 27.34,
    "dir": 0,
    "express": [],
    "through": true
@@ -289,7 +291,7 @@
     -289.5,
     320.0
    ],
-   "rail": 26.24,
+   "rail": 27.34,
    "dir": -1
   }
  ],

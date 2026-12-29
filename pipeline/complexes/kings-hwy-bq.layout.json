@@ -1,6 +1,6 @@
 {
- "_note": "Drafted by pipeline/template.py from open complex 51 (express); edit by hand only to art-direct",
- "template": "express",
+ "_note": "Drafted by pipeline/template.py from open complex 51 (express, elevated); edit by hand only to art-direct",
+ "template": "express, elevated",
  "id": "kings-hwy-bq",
  "name": "Kings Hwy",
  "blurb": "B Q · Broadway - Brighton line, open cut. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
@@ -18,10 +18,11 @@
    "stop": "D35",
    "street": "Kings Hwy",
    "station": "Kings Hwy",
-   "layout": "4 tracks, two island platforms",
+   "layout": "4 tracks, two island platforms, elevated",
    "color": "#EB6800",
    "mrn": "51",
-   "structure": "subway"
+   "structure": "elevated",
+   "el": "embankment"
   }
  },
  "src": {
@@ -47,6 +48,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -59,8 +65,8 @@
     41.0,
     353.5
    ],
-   "floor": -25.51,
-   "ceil": -7.5,
+   "floor": 13.09,
+   "ceil": 29.6,
    "src": [
     "gtfs",
     "osm",
@@ -68,9 +74,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -98,7 +101,7 @@
     -12.0,
     268.5
    ],
-   "z": -20.0,
+   "z": 18.6,
    "edge": [
     "u0",
     "u1"
@@ -120,7 +123,7 @@
     28.0,
     353.5
    ],
-   "z": -20.0,
+   "z": 18.6,
    "edge": [
     "u0",
     "u1"
@@ -143,7 +146,7 @@
     -123.5
    ],
    "z": 0,
-   "ceil": 12.0,
+   "ceil": 11.59,
    "shell": true,
    "src": [
     "est"
@@ -174,19 +177,19 @@
   },
   {
    "id": "bq-houses-st0",
-   "name": "Stair down to B Q platform 1",
+   "name": "Stair up to B Q platform 1",
    "line": "bq",
    "kind": "stair",
    "rect": [
     -24.5,
     -123.5,
     -18.5,
-    -81.5
+    -83.5
    ],
    "ramp": {
     "axis": "v",
     "z0": 0,
-    "z1": -20.0
+    "z1": 18.6
    },
    "src": [
     "est"
@@ -194,19 +197,19 @@
   },
   {
    "id": "bq-houses-st1",
-   "name": "Stair down to B Q platform 2",
+   "name": "Stair up to B Q platform 2",
    "line": "bq",
    "kind": "stair",
    "rect": [
     18.0,
     -123.5,
     24.0,
-    -81.5
+    -83.5
    ],
    "ramp": {
     "axis": "v",
     "z0": 0,
-    "z1": -20.0
+    "z1": 18.6
    },
    "src": [
     "est"
@@ -224,7 +227,7 @@
     120.5
    ],
    "z": 0,
-   "ceil": 12.0,
+   "ceil": 11.59,
    "shell": true,
    "src": [
     "est"
@@ -255,18 +258,18 @@
   },
   {
    "id": "bq-housen-st0",
-   "name": "Stair down to B Q platform 1",
+   "name": "Stair up to B Q platform 1",
    "line": "bq",
    "kind": "stair",
    "rect": [
     -24.5,
-    42.5,
+    44.5,
     -18.5,
     84.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": -20.0,
+    "z0": 18.6,
     "z1": 0
    },
    "src": [
@@ -275,18 +278,18 @@
   },
   {
    "id": "bq-housen-st1",
-   "name": "Stair down to B Q platform 2",
+   "name": "Stair up to B Q platform 2",
    "line": "bq",
    "kind": "stair",
    "rect": [
     18.0,
-    42.5,
+    44.5,
     24.0,
     84.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": -20.0,
+    "z0": 18.6,
     "z1": 0
    },
    "src": [
@@ -304,7 +307,7 @@
     -349.5,
     268.5
    ],
-   "rail": -23.76,
+   "rail": 14.84,
    "dir": -1
   },
   {
@@ -316,7 +319,7 @@
     -349.5,
     268.5
    ],
-   "rail": -23.76,
+   "rail": 14.84,
    "dir": -1
   },
   {
@@ -328,7 +331,7 @@
     -262.0,
     353.5
    ],
-   "rail": -23.76,
+   "rail": 14.84,
    "dir": 1
   },
   {
@@ -340,7 +343,7 @@
     -262.0,
     353.5
    ],
-   "rail": -23.76,
+   "rail": 14.84,
    "dir": 1
   }
  ],

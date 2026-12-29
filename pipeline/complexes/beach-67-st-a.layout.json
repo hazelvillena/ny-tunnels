@@ -46,6 +46,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -67,9 +72,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -259,9 +261,9 @@
    "kind": "stair",
    "rect": [
     43.5,
-    -160.0,
+    -178.0,
     88.5,
-    -154.0
+    -172.0
    ],
    "ramp": {
     "axis": "u",
@@ -446,5 +448,9 @@
  },
  "view": {
   "short": "Beach 67 St"
- }
+ },
+ "lint": [
+  "elevator EL480: no clear place on the floors it joins; not drawn",
+  "elevator EL481: no clear place on the floors it joins; not drawn"
+ ]
 }

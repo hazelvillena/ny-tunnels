@@ -89,6 +89,11 @@ describe('path + fog', () => {
       expect(m.state.room).toBe(to);
     });
   }
+  it('goes round the lip of a stair opening, not along it', () => {
+    const src = { class: 'estimated', refs: [] }, n = buildNav({ rooms: [{ id: 'a', kind: 'mezzanine', rect: [0, 0, 60, 60], z: 0, src }, { id: 'p', kind: 'platform', rect: [0, -40, 60, 60], z: -10, src }, { id: 's', kind: 'stair', rect: [20, 20, 28, 40], ramp: { axis: 'v', z0: -10, z1: 0 }, src }] });
+    let q = { u: 10, v: 40, room: 'a' };
+    for (const c of findPath(n, q, { u: 50, v: 40, room: 'a' })) { for (let k = 1; k < 8; k++) expect(n.contains(n.byId.get('a'), q.u + (c.u - q.u) * k / 8, q.v + (c.v - q.v) * k / 8)).toBe(true); q = c; }
+  });
   it('walks from the street down the Broadway stair to the 4 5', () => {
     const from = { u: -46, v: 262, room: 'street' }, to = { u: -18, v: 150, room: 'lex-sb' };
     const p = findPath(nav, from, to);
@@ -167,5 +172,46 @@ describe('feet', () => {
     const zs = [...Array(200)].map((_, i) => footZ(r, 3, i / 199 * 34.8));
     expect(zs.every((z, i) => !i || z >= zs[i - 1])).toBe(true);
     expect(new Set(zs.map(z => z.toFixed(3))).size).toBeGreaterThan(30);
+  });
+});
+
+describe('an elevator', () => {
+  const src = { class: 'estimated', refs: [] }, flat = (id, kind, rect, z) => ({ id, kind, rect, z, src });
+  const rooms = [flat('street', 'street', [-50, -50, 90, 90], 0), flat('house', 'mezzanine', [0, 0, 40, 40], 0), flat('low', 'mezzanine', [0, 0, 40, 40], -190)];
+  const n = buildNav({ rooms, equipment: [{ code: 'EL1', kind: 'elevator', u: 20, v: 20, z0: -190, z1: 0, stops: [-190, 0] }] });
+  const from = { u: -20, v: -20, room: 'street' }, to = { u: 35, v: 35, room: 'low' };
+  it('takes a walker from the street to the floor it goes to, and back', () => {
+    for (const [a, b] of [[from, to], [to, from]]) { const m = createMover(n, a); walk(m, findPath(n, a, b), 60); expect(m.state.room).toBe(b.room); expect(m.state.z).toBe(n.byId.get(b.room).z); }
+  });
+  it('is ridden, not jumped, and finishes its ride if you steer away', () => {
+    const m = createMover(n, { u: 20, v: 20, room: 'house' }), p = findPath(n, m.state, to), seen = [];
+    for (let t = 0; t < 2; t += DT) { m.along(p, WALK, DT); seen.push(m.state.z); }
+    for (let i = 1; i < seen.length; i++) expect(Math.abs(seen[i] - seen[i - 1])).toBeLessThan(2);
+    expect(m.state.z).toBeGreaterThan(-190);
+    run(m, { u: 1, v: 0 }, 30); expect(m.state).toMatchObject({ room: 'low', z: -190 }); expect(m.state.u).toBeGreaterThan(30);
+  });
+  it('is for a climb too high for a stair beside it', () => {
+    const deep = z => buildNav({ rooms: [flat('street', 'street', [-50, -50, 90, 90], 0), flat('low', 'mezzanine', [0, 0, 40, 40 + z * -2], z), { id: 'st', kind: 'stair', rect: [30, 0, 36, z * -2], ramp: { axis: 'v', z0: 0, z1: z }, src }], equipment: [{ kind: 'elevator', u: 5, v: 5, stops: [z, 0] }] });
+    const goes = z => findPath(deep(z), { u: 33, v: -10, room: 'street' }, { u: 10, v: 10, room: 'low' }).some(p => p.room === 'st');
+    expect([goes(-13), goes(-180)]).toEqual([true, false]);
+  });
+});
+
+describe('a row of turnstiles', () => {
+  const src = { class: 'estimated', refs: [] };
+  const hall = { id: 'hall', kind: 'mezzanine', rect: [0, 0, 40, 40], z: 0, src, fare: [{ axis: 'u', at: 20, from: 1, devices: [['turnstile', 3]], rail: [[0, 1], [10.6, 40]], through: 5.8 }] };
+  const line = buildNav({ rooms: [hall] });
+  it('is walked through at its turnstiles, never through its railing', () => {
+    const pts = [{ u: 35, v: 5 }, ...findPath(line, { u: 35, v: 5, room: 'hall' }, { u: 35, v: 35, room: 'hall' })];
+    expect(pts.length).toBeGreaterThan(2);
+    for (let i = 1; i < pts.length; i++) {
+      const [a, b] = [pts[i - 1], pts[i]]; if ((a.v < 20) === (b.v < 20)) continue;
+      const u = a.u + (b.u - a.u) * (20 - a.v) / (b.v - a.v); expect(u).toBeGreaterThan(1); expect(u).toBeLessThan(10.6);
+    }
+  });
+  it('stops a walker at its railing', () => {
+    const m = createMover(line, { u: 35, v: 5, room: 'hall' }), n = createMover(line, { u: 5, v: 5, room: 'hall' });
+    run(m, { u: 0, v: 1 }, 6); expect(m.state.v).toBeLessThan(20);
+    run(n, { u: 0, v: 1 }, 6); expect(n.state.v).toBeGreaterThan(30);
   });
 });

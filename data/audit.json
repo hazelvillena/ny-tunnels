@@ -1,0 +1,11 @@
+{
+ "no_fare": 0,
+ "open_fare": 0,
+ "wrong_side": 1,
+ "clash": 1,
+ "stairs_cross": 0,
+ "train_way": 0,
+ "entrances": 44,
+ "elevators": 34,
+ "escalators": 42
+}

@@ -46,6 +46,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -59,7 +64,7 @@
     284.5
    ],
    "floor": -30.4,
-   "ceil": -12.5,
+   "ceil": -13.0,
    "src": [
     "gtfs",
     "osm",
@@ -67,9 +72,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -172,12 +174,12 @@
    "id": "e2",
    "name": "Street stair 3",
    "line": "1",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -99.5,
-    7.0,
+    -104.5,
+    -11.0,
     -49.5,
-    13.0
+    -5.0
    ],
    "ramp": {
     "axis": "u",
@@ -194,9 +196,9 @@
    "id": "e3",
    "name": "Street stair 4",
    "line": "1",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -99.5,
+    -104.5,
     19.0,
     -49.5,
     25.0
@@ -256,12 +258,12 @@
    "id": "e0",
    "name": "Street stair 1",
    "line": "1",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     56.0,
-    7.0,
-    106.0,
-    13.0
+    -11.0,
+    111.0,
+    -5.0
    ],
    "ramp": {
     "axis": "u",
@@ -278,11 +280,11 @@
    "id": "e1",
    "name": "Street stair 2",
    "line": "1",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     56.0,
     19.0,
-    106.0,
+    111.0,
     25.0
    ],
    "ramp": {
@@ -340,9 +342,9 @@
    "id": "e5",
    "name": "Street stair 6",
    "line": "1",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -99.5,
+    -104.5,
     275.0,
     -49.5,
     281.0
@@ -402,11 +404,11 @@
    "id": "e4",
    "name": "Street stair 5",
    "line": "1",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     56.0,
     275.0,
-    106.0,
+    111.0,
     281.0
    ],
    "ramp": {

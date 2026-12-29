@@ -47,6 +47,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -60,7 +65,7 @@
     204.0
    ],
    "floor": -105.4,
-   "ceil": -87.5,
+   "ceil": -88.0,
    "src": [
     "gtfs",
     "osm",
@@ -68,9 +73,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -151,12 +153,12 @@
   },
   {
    "id": "23-mz-st0",
-   "name": "Escalators down to 2 3 platform",
+   "name": "Emergency stair down to 2 3 platform",
    "line": "23",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     1.0,
-    -109.5,
+    -140.5,
     7.0,
     39.5
    ],
@@ -240,7 +242,44 @@
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL310",
+   "at": [
+    14.5,
+    62.8
+   ],
+   "z": [
+    -18.0,
+    0
+   ],
+   "why": "moved 57 ft onto the floors it joins"
+  },
+  {
+   "code": "EL311",
+   "at": [
+    14.5,
+    70.2
+   ],
+   "z": [
+    -18.0,
+    0
+   ],
+   "why": "moved 43 ft onto the floors it joins"
+  },
+  {
+   "code": "EL312",
+   "at": [
+    6.5,
+    62.8
+   ],
+   "z": [
+    -18.0,
+    0
+   ],
+   "why": "moved 69 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",

@@ -1,7 +1,7 @@
 // Typed elements: every drawn fitting names a type from library/typology.json (shipped in spec.types with its
 // sources resolved). typed() tags a mesh so a click says what it is, how sure we are, and where that comes from.
 const CLS = { record: 'sourced', source: 'sourced', historic: 'sourced', standard: 'derived', vendor: 'derived', inferred: 'estimated' };
-const DIM = { len: 'length', w: 'width', h: 'height', r: 'radius', spacing: 'spacing', pitch: 'spacing', riser_in: 'riser', tread_in: 'tread', rail_h: 'handrail', guard_h: 'guard', bottom: 'mounted at', gauge: 'gauge', clear: 'clear width' };
+const DIM = { len: 'length', w: 'width', h: 'height', r: 'radius', spacing: 'spacing', pitch: 'spacing', riser_in: 'riser', tread_in: 'tread', rail_h: 'handrail', screen_h: 'pickets', step_w: 'step width', centre_rail_over: 'middle rail over', bottom: 'mounted at', gauge: 'gauge', clear: 'clear width' };
 
 export function typeOf(spec, family, id) {
   const t = spec.types?.[family]?.[id];

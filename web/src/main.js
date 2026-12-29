@@ -303,7 +303,7 @@ function go(m, route, at = null) {
   $('hud').hidden = m === 'ride'; $('where').hidden = m !== 'station'; $('where-city').hidden = m !== 'map'; $('hub').hidden = m !== 'station' || mates(here).length < 2; $('cut').hidden = m !== 'station'; syncNav(); $('ridebox').hidden = m !== 'ride';
   if (m !== 'ride') ride.stop();
   cards.hide(); place.close(); chrome.closeMenu();
-  if (m !== 'station') { fx?.clearClip(); ui.close(); delete document.body.dataset.view; }
+  if (m !== 'station') { ui.close(); delete document.body.dataset.view; }
   if (m === 'map') {
     if (!at) showCity(1800); else if (!at.stay) flyTo(at.target, rig.dir(), at.span, 1800);
     $('hint').textContent = document.body.classList.contains('touch') ? 'Pinch to zoom · tap a station' : 'Drag to move · scroll to zoom · press a station to look inside'; chrome.hint('map');
@@ -345,7 +345,7 @@ function anchorOf(h, spot) {
   };
 }
 function pick(r) {
-  const kept = h => [...renderer.clippingPlanes, ...([].concat(h.object.material)[0].clippingPlanes || [])].every(p => p.distanceToPoint(h.point) >= -0.5);
+  const kept = h => ([].concat(h.object.material)[0].clippingPlanes || []).every(p => p.distanceToPoint(h.point) >= -0.5);
   return r.intersectObjects(fx.pickables(), false).find(kept);
 }
 const ndcOf = e => { const b = renderer.domElement.getBoundingClientRect(); return new THREE.Vector2(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); };
@@ -519,7 +519,7 @@ function frame(now) {
   if (glide && !everyFrame && mode !== 'ride' && !(mode === 'station' && fx.view === 'walk') && slides(now, moving)) return;
   if (!everyFrame && !stale && !due) return;
   compose(now);
-  if (glide) { glide.begin(camera, passes); glide.step(); glide.show(camera); } else for (const _ of passes(camera));
+  if (glide) { glide.begin(camera, passes); glide.step(); glide.show(camera, scaled()); } else for (const _ of passes(camera));
   warm = false;
   overlay();
 }
@@ -532,7 +532,7 @@ function slides(now, moving) {
   let fresh = false;
   if (!glide.drawing && (stale || now >= nextAt || bare(glide.fits(camera)) && now > begun + 50)) { stale = false; begun = now; compose(now); glide.begin(camera, passes); }
   if (glide.drawing && glide.step(moving ? 1 : 2)) { const end = performance.now(); fresh = true; nextAt = moving ? end + Math.max(50, end - begun) : mode === 'map' ? end + 400 : 0; }
-  if (moving || fresh) { glide.show(camera); overlay(); peekStep(now); }
+  if (moving || fresh) { glide.show(camera, scaled()); overlay(); peekStep(now); }
   return true;
 }
 // everything in the drawing moved to where it is now
@@ -579,10 +579,12 @@ function compose(now) {
   scene.updateMatrixWorld();
 }
 const peekStep = now => peeks.step(now, span(), mode === 'map' && labelsOn && !(rig.flying && fx?.root.visible));
+// what the hand-drawn patterns are pinned to, and the scale
+const scaled = () => ({ origin: (fx?.root || NONE).position.clone(), pxPerFt: stage.clientHeight / span() });
 // the drawing as `cam` sees it, a pass at a time, onto the canvas or the buffer `to`
 function* passes(cam, to = null) {
-  const inside = !!fx?.root.visible, origin = (fx?.root || NONE).position.clone(), pxPerFt = stage.clientHeight / span();
-  halftone.scene(scene, cam, { masked: inside, origin, pxPerFt, to });
+  const inside = !!fx?.root.visible, { origin, pxPerFt } = scaled();
+  halftone.scene(scene, cam, { masked: mode === 'station' && inside, marks: inside, origin, pxPerFt, to });
   if (inside) { yield; yield* outline.passes(scene, cam, { pxPerFt, target: rig.target(), origin, to, ...(to && { cast: true }) }); }
   yield; halftone.sheet(to); if (inside) outline.lay(to, warm ? 1 : sunk);
 }

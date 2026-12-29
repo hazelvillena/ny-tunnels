@@ -51,6 +51,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -64,7 +69,7 @@
     318.0
    ],
    "floor": -56.7,
-   "ceil": -38.8,
+   "ceil": -39.3,
    "src": [
     "gtfs",
     "osm",
@@ -81,7 +86,7 @@
     302.0
    ],
    "floor": -74.7,
-   "ceil": -56.8,
+   "ceil": -57.3,
    "src": [
     "gtfs",
     "osm",
@@ -89,9 +94,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -192,7 +194,7 @@
   },
   {
    "id": "23-mz-st0",
-   "name": "Escalators down to 2 3 platform 1",
+   "name": "Escalator down to 2 3 platform 1",
    "line": "23",
    "kind": "escalator",
    "rect": [
@@ -208,7 +210,8 @@
    },
    "src": [
     "est"
-   ]
+   ],
+   "code": "ES303"
   },
   {
    "id": "e0",
@@ -283,9 +286,9 @@
    "kind": "stair",
    "rect": [
     -7.0,
-    88.5,
+    79.5,
     -1.0,
-    127.5
+    118.5
    ],
    "ramp": {
     "axis": "v",
@@ -361,7 +364,32 @@
    "dir": -1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL317",
+   "at": [
+    -7.5,
+    218.8
+   ],
+   "z": [
+    -18.0,
+    0
+   ],
+   "why": "moved 68 ft onto the floors it joins"
+  },
+  {
+   "code": "EL318",
+   "at": [
+    -9.5,
+    204.0
+   ],
+   "z": [
+    -51.3,
+    -18.0
+   ],
+   "why": "moved 78 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -385,5 +413,8 @@
  },
  "view": {
   "short": "Borough Hall 2 3"
- }
+ },
+ "lint": [
+  "escalator ES306 (2/3 mezzanine (Court St & Montague St) to lower mezzanine for R service in both directions): no flight between those floors is drawn; not drawn"
+ ]
 }

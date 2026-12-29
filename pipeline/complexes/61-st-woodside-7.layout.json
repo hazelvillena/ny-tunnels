@@ -46,6 +46,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -67,9 +72,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -212,11 +214,11 @@
   },
   {
    "id": "e0",
-   "name": "Street stair 1",
+   "name": "Street escalator 1",
    "line": "7",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
-    -64.0,
+    -67.0,
     -59.0,
     -36.0,
     -53.0
@@ -230,7 +232,8 @@
     "ent",
     "est"
    ],
-   "entrance": 0
+   "entrance": 0,
+   "code": "ES448"
   },
   {
    "id": "e1",
@@ -293,7 +296,68 @@
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL415X",
+   "at": [
+    -30.5,
+    -46.5
+   ],
+   "z": [
+    0,
+    14.0
+   ],
+   "why": "moved 17 ft onto the floors it joins"
+  },
+  {
+   "code": "EL416X",
+   "at": [
+    -15.0,
+    -28.2
+   ],
+   "z": [
+    14.0,
+    30.0
+   ],
+   "why": "moved 128 ft onto the floors it joins"
+  },
+  {
+   "code": "EL417X",
+   "at": [
+    13.0,
+    -28.2
+   ],
+   "z": [
+    14.0,
+    30.0
+   ],
+   "why": "moved 144 ft onto the floors it joins"
+  },
+  {
+   "code": "EL418X",
+   "at": [
+    -18.0,
+    -35.8
+   ],
+   "z": [
+    14.0,
+    30.0
+   ],
+   "why": "moved 106 ft onto the floors it joins"
+  },
+  {
+   "code": "EL419X",
+   "at": [
+    9.0,
+    -35.8
+   ],
+   "z": [
+    14.0,
+    30.0
+   ],
+   "why": "moved 174 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",

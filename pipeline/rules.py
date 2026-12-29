@@ -9,7 +9,8 @@ import functools, glob, json, math, os, re, statistics
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OPEN = os.path.join(HERE, "..", "web", "public", "data", "open")
-UP = ("Elevated", "Viaduct", "Embankment")  # platforms above the street; everything else goes down
+UP = ("Elevated", "Viaduct", "Embankment")
+RAISED = 9.0  # ft: a platform this far over the street has its rails 5 ft up, past what a sloping street can account for (library/heights.json)  # platforms above the street; everything else goes down
 SPREAD = 3.0   # ft: landings reached two ways that disagree by more are reported, not hidden
 DEPTH = (3.0, 200.0)  # ft: a summed level outside this is a misread record, not a station
 
@@ -26,18 +27,67 @@ def named_routes(text):
     return [x for g in out for x in g if x]
 
 
+# mezzanines from the street down (an el counts them the other way); an escalator's record names its ends in either order
+DOWN = ("street", "upper mezzanine", "mezzanine_1", "transfer mezzanine", "intermediate mezzanine", "central mezzanine",
+        "western mezzanine", "eastern mezzanine", "mezzanine_2", "lower mezzanine", "platform")
+
+
+def landings(e):
+    """Where an elevator or escalator stops, first to last: an elevator's own record says; an escalator's is read from the
+    MTA's words for what it serves ("mezzanine to 7 platform for ..."). [] where the words name no single place."""
+    links = e.get("links") or []
+    if len(links) > 1 or not links and e.get("kind") != "escalator":
+        return links
+    def place(text):
+        m = re.search(r"(?:(upper|lower|intermediate|central|western|eastern|transfer)\s+)?(mezzanine|platform|overpass)", text, re.I)
+        if m and m[2].lower() == "overpass":
+            return "mezzanine_1"
+        if not m:
+            return "street" if re.search(r"\b(street|St|Ave?|Blvd|Sq|entrance|corner)\b", text) else None
+        return "platform" if m[2].lower() == "platform" else f"{m[1].lower()} mezzanine" if m[1] else "mezzanine_1"
+    ends = re.split(r"\s+to\s+", re.split(r"\s(?:for|and access)\s", e.get("serving") or "")[0], maxsplit=1)
+    got = [place(t) for t in ends]
+    if links:  # an elevator whose record leaves out where it starts
+        return [got[0], *links] if len(got) == 2 and got[0] and got[0] not in links else links
+    return got if len(got) == 2 and None not in got and got[0] != got[1] else []
+
+
+def public(e):
+    """Whether riders use a machine: the inventory lists the yards' and shops' own too."""
+    return not re.search(r"\b(freight|yard|barn|depot|storage)\b", f"{e.get('notes') or ''} {e.get('serving') or ''}", re.I)
+
+
+def stop_of(e, stops, filed):
+    """Which stop of a complex a machine serves, {stop: routes}: the one whose trains its words name, else where it is filed."""
+    said = set(named_routes(re.split(r"\s(?:for|and access)\s", e.get("serving") or "")[0]))
+    return filed if filed in stops and (not said or said & set(stops[filed])) else next((s for s, on in stops.items() if said & set(on)), filed)
+
+
+def machines(cx):
+    """{GTFS stop: [the elevators and escalators riders use there]}."""
+    stops, by_mrn = {s["gtfs_stop_id"]: s["routes"] for s in cx.get("stops", [])}, {s["station_mrn"]: s["gtfs_stop_id"] for s in cx.get("stops", [])}
+    out = {s: [] for s in stops}
+    for e in cx.get("equipment", []):
+        if public(e) and (at := stop_of(e, stops, by_mrn.get(e["station_mrn"]))) in out:
+            out[at].append(e)
+    return out
+
+
 def depth_from_rises(cx):
     """Platform level per GTFS stop from one complex's elevator and escalator records.
 
-    Every record with a rise and its landings (street, mezzanine_1, mezzanine_2, platform; first to last) is an
+    Every record with a rise and its landings (street, mezzanines, platform; first to last) is an
     edge of that rise. Levels are walked out from the street (0), summing rises: down for a subway, up for an
     elevated line. A level reached more than one way takes the median. Returns {gtfs_stop_id: (z, note)}."""
     stops = {s["station_mrn"]: s for s in cx.get("stops", [])}
     edges = {}
     for e in cx.get("equipment", []):
-        links, rise, mrn = e.get("links") or [], e.get("rise_ft"), e.get("station_mrn")
+        links, rise, mrn = landings(e), e.get("rise_ft"), e.get("station_mrn")
         if len(links) < 2 or not rise or mrn not in stops or set(named_routes(e.get("serving", ""))) - set(stops[mrn]["routes"]):
             continue  # a record that names another station's routes is filed under the wrong station
+        if e.get("kind") == "escalator":
+            up = stops[mrn]["structure"].split(";")[0].strip() in UP
+            links = sorted(links, key=lambda l: DOWN.index(l) * (-1 if up and "mezzanine" in l else 1) + 20 * (up and l != "street"))
         key = lambda l: "street" if l == "street" else (mrn, l)
         edges.setdefault(key(links[0]), []).append((key(links[-1]), rise, e["code"]))
         edges.setdefault(key(links[-1]), []).append((key(links[0]), -rise, e["code"]))
@@ -95,6 +145,36 @@ def express_stop(stop, system, along, skip=()):
     return len(rs) > 1 and any(rs - r for _, r in nxt.values())
 
 
+def surveyed(divisions):
+    """{GTFS stop: (platform z, levels or None, note)} of every rail height the laser survey gives clearly
+    (library/heights.json), a platform's height added for the stop's division {stop: IRT | BMT | IND | SIR}."""
+    import library
+    from template import LEVEL_DROP
+    lib = library.load()
+    doc = lib["heights"]
+    title = lib["sources"][doc["src"]]["title"]
+    out = {}
+    for sid, rail in doc["clear"].items():
+        z, two = round(rail + library.v(lib, "platform", f"height.{'A' if divisions[sid] == 'IRT' else 'B'}"), 1), sid in doc["top"]
+        out[sid] = (z, [z, round(z - LEVEL_DROP, 1)] if two else None, f"The rails lie {abs(rail)} ft {'above' if rail > 0 else 'below'} the street beside them: {title}" + ("; the lower deck is estimated" if two else ""))
+    return out
+
+
+def label(st):
+    return st["structure"].split(";")[0].strip()
+
+
+def raised(st):
+    """Whether a stop is drawn over the street: filed so, or measured further above it than a measurement can be out.
+    The MTA files a whole stretch of line under one label, so a label alone never puts a stop in a cut."""
+    return label(st) in UP or st["z"] > RAISED
+
+
+def banked(st):
+    """Whether a raised stop stands on filled ground: filed so, or filed as lying on or in the ground and measured above it."""
+    return raised(st) and label(st) not in ("Elevated", "Viaduct")
+
+
 def rises_by_stop():
     """depth_from_rises for every fetched complex, keyed by GTFS stop id."""
     out = {}
@@ -119,7 +199,7 @@ def length_lint(rooms, lines, osm, to_uv, tol=30):
               for p in osm if len(p["pts"]) > 2]
     out = []
     for r in rooms:
-        if r.get("kind") != "platform":
+        if r.get("kind") != "platform" or r.get("mate"):
             continue
         b, routes = box(*r["rect"]), set(lines.get(r.get("line"), {}).get("routes", []))
         iou = lambda s: s[0].intersection(b).area / s[0].union(b).area
@@ -138,6 +218,16 @@ def platform_length(consist_ft, osm_ft=None, margin=10):
     if osm_ft:
         return osm_ft, "derived", f"OpenStreetMap platform outline, {osm_ft} ft"
     return math.ceil(consist_ft + margin), "estimated", f"Longest train in service ({consist_ft:.0f} ft) plus {margin} ft"
+
+
+def roof(line, tunnel):
+    """What the roof of a line's box is made of (library/tunnel.json `roof.*`): its stop's own entry, else the steel
+    beams and jack arches of the cut-and-cover lines. None for a line in the open."""
+    if line.get("structure", "subway") != "subway":
+        return None
+    e = next((e for e in tunnel["entries"] if e["id"].startswith("roof.") and line.get("stop") in e.get("stops", [])), tunnel["by_id"]["roof.jack_arch"])
+    note = " ".join(x for x in (e["applies"][0].upper() + e["applies"][1:] + ".", e.get("note")) if x)
+    return {**e["v"], "note": note, "refs": e.get("src", [])}
 
 
 def track_src(track, shape_uv, near=20.0):
@@ -163,6 +253,27 @@ def track_src(track, shape_uv, near=20.0):
     if off <= near:
         return {"class": "derived", "note": f"Follows its GTFS route shape (typically {off:.0f} ft off its centreline)"}
     return {"class": "estimated", "note": f"Placed by hand; its GTFS route shape runs {off:.0f} ft away"}
+
+
+GRADE = 1.0  # ft: an end this near the street's level is at the street
+
+
+def flight_type(z0, z1, width, wide):
+    """Which stair a flight is (library/typology.json, family stair), from the levels it joins and how wide it is drawn:
+    down from the sidewalk, up to an el, or inside; inside, one wider than `wide` ft is the kind with a middle rail."""
+    lo, hi = sorted((z0, z1))
+    return "el_stair" if lo > -GRADE else "street_stair" if abs(hi) < GRADE else "wide_stair" if width > wide else "internal_stair"
+
+
+def entrance_type(lib, stop):
+    """What stands round a stop's sidewalk stairs: the kind its photo shows (library/entrances.json), else the usual one."""
+    shown = lib["entrances"]["by_id"]["shown"]["v"]
+    return next((t for t, stops in shown.items() if stop in stops), lib["typology"]["families"]["entrance"]["default"])
+
+
+def house_type(lib, stop):
+    """The building over a stop's elevators, where a source describes it (library/entrances.json), else None."""
+    return next((t for t, stops in lib["entrances"]["by_id"]["house"]["v"].items() if stop in stops), None)
 
 
 if __name__ == "__main__":
@@ -253,6 +364,25 @@ def settle(stations, complexes, share):
                     move(by[b], by[a]["z"] - gap, f"passes under {by[a]['line']}")
                 elif a in soft:
                     move(by[a], min(-15.0, by[b]["z"] + gap), f"passes over {by[b]['line']}")
+    # and two lines whose tracks cross just off their platforms: the one already deeper goes under
+    groups = {}
+    for s in stations:
+        if s["z"] < 0 and "bearing" in s:
+            groups.setdefault(s["complex"], []).append(s)
+    for s, o in ((s, o) for g in groups.values() for i, s in enumerate(g) for o in g[:i]):
+        hi, lo = sorted((s, o), key=lambda x: -x["z"])
+        if hi["z"] - lo["z"] < UNDER and lines_cross(hi, lo):
+            if lo["id"] in soft:
+                move(lo, hi["z"] - UNDER, f"passes under {hi['line']}")
+            elif hi["id"] in soft:
+                move(hi, min(-15.0, lo["z"] + UNDER), f"passes over {lo['line']}")
+
+
+def lines_cross(a, b, reach=400.0):
+    """Whether two stops' tracks cross within reach (ft, half a platform and its approach) of both stops."""
+    (ax, ay), (bx, by) = ((math.sin(math.radians(s["bearing"])), math.cos(math.radians(s["bearing"]))) for s in (a, b))
+    x, dx, dy = ax * by - ay * bx, b["x"] - a["x"], b["y"] - a["y"]
+    return abs(x) > 0.42 and max(abs(dx * by - dy * bx), abs(dx * ay - dy * ax)) <= reach * abs(x)  # 0.42: 25 degrees
 
 
 def station_rows(raw):

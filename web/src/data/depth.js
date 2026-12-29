@@ -2,6 +2,7 @@
 const DEPTH = {
   documented: { cls: 'sourced', word: 'documented' },
   rises: { cls: 'derived', word: 'from MTA records' }, // platform level summed from elevator and escalator rises
+  survey: { cls: 'derived', word: 'laser survey' }, // library/heights.json
   estimated: { cls: 'estimated', word: 'estimated' },
   default: { cls: 'estimated', word: 'estimated' },
 };

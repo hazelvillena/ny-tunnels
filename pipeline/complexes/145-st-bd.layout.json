@@ -51,6 +51,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -64,7 +69,7 @@
     453.0
    ],
    "floor": -79.51,
-   "ceil": -61.5,
+   "ceil": -62.0,
    "src": [
     "gtfs",
     "osm",
@@ -72,9 +77,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -159,9 +161,9 @@
    "line": "bd",
    "kind": "stair",
    "rect": [
-    -26.5,
+    -30.0,
     69.0,
-    -20.5,
+    -24.0,
     95.0
    ],
    "ramp": {
@@ -179,9 +181,9 @@
    "line": "bd",
    "kind": "stair",
    "rect": [
-    19.5,
+    16.0,
     69.0,
-    25.5,
+    22.0,
     95.0
    ],
    "ramp": {
@@ -191,6 +193,48 @@
    },
    "src": [
     "est"
+   ]
+  },
+  {
+   "line": "bd",
+   "ramp": {
+    "axis": "v",
+    "z0": -74.0,
+    "z1": -61.0
+   },
+   "src": [
+    "est"
+   ],
+   "id": "bd-mz-st0-es115",
+   "kind": "escalator",
+   "code": "ES115",
+   "name": "Escalator down to B D platform 1",
+   "rect": [
+    -23.0,
+    66.0,
+    -17.0,
+    95.0
+   ]
+  },
+  {
+   "line": "bd",
+   "ramp": {
+    "axis": "v",
+    "z0": -74.0,
+    "z1": -61.0
+   },
+   "src": [
+    "est"
+   ],
+   "id": "bd-mz-st1-es116",
+   "kind": "escalator",
+   "code": "ES116",
+   "name": "Escalator down to B D platform 2",
+   "rect": [
+    23.0,
+    66.0,
+    29.0,
+    95.0
    ]
   },
   {

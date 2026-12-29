@@ -5,8 +5,8 @@
  "name": "Livonia Av",
  "blurb": "L · Canarsie line, elevated. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
  "anchor_stop": "L26",
- "bearing_deg": 348.8,
- "frame_note": "v runs along the track (bearing 348.8). Origin: GTFS stop L26. Feet.",
+ "bearing_deg": 349.0,
+ "frame_note": "v runs along the track (bearing 349.0). Origin: GTFS stop L26. Feet.",
  "streets": [],
  "lines": {
   "l": {
@@ -46,6 +46,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -58,8 +63,8 @@
     20.0,
     272.0
    ],
-   "floor": 24.49,
-   "ceil": 41.0,
+   "floor": 19.79,
+   "ceil": 36.3,
    "src": [
     "gtfs",
     "osm",
@@ -67,9 +72,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -97,7 +99,7 @@
     -13.0,
     272.0
    ],
-   "z": 30.0,
+   "z": 25.3,
    "edge": [
     "u1"
    ],
@@ -118,7 +120,7 @@
     20.0,
     272.0
    ],
-   "z": 30.0,
+   "z": 25.3,
    "edge": [
     "u0"
    ],
@@ -129,17 +131,17 @@
    ]
   },
   {
-   "id": "l-mz",
-   "name": "Mezzanine",
+   "id": "l-fare0",
+   "name": "Fare control",
    "line": "l",
    "kind": "mezzanine",
    "rect": [
-    -21.0,
+    -37.0,
     -101.5,
-    20.0,
+    -21.0,
     -65.5
    ],
-   "z": 14.0,
+   "z": 25.3,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -147,18 +149,18 @@
    ],
    "fare": [
     {
-     "axis": "u",
-     "at": -83.5,
-     "from": -20.0,
+     "axis": "v",
+     "at": -22.0,
+     "from": -100.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
      ],
-     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 2 here (split and position estimated)",
      "devices": [
       [
        "turnstile",
-       3
+       2
       ],
       [
        "emergency_gate",
@@ -169,60 +171,20 @@
    ]
   },
   {
-   "id": "l-mz-st0",
-   "name": "Stair up to L platform 1",
-   "line": "l",
-   "kind": "stair",
-   "rect": [
-    -20.0,
-    -65.5,
-    -14.0,
-    -34.5
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": 14.0,
-    "z1": 30.0
-   },
-   "src": [
-    "est"
-   ]
-  },
-  {
-   "id": "l-mz-st1",
-   "name": "Stair up to L platform 2",
-   "line": "l",
-   "kind": "stair",
-   "rect": [
-    13.5,
-    -65.5,
-    19.5,
-    -34.5
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": 14.0,
-    "z1": 30.0
-   },
-   "src": [
-    "est"
-   ]
-  },
-  {
    "id": "e0",
    "name": "Street stair 1",
    "line": "l",
    "kind": "stair",
    "rect": [
-    -49.0,
+    -92.0,
     -101.5,
-    -21.0,
+    -37.0,
     -95.5
    ],
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": 14.0
+    "z1": 25.3
    },
    "src": [
     "ent",
@@ -231,19 +193,59 @@
    "entrance": 0
   },
   {
+   "id": "l-fare1",
+   "name": "Fare control",
+   "line": "l",
+   "kind": "mezzanine",
+   "rect": [
+    20.0,
+    -101.5,
+    36.0,
+    -65.5
+   ],
+   "z": 25.3,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": 21.0,
+     "from": -100.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 1 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       1
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "id": "e1",
    "name": "Street stair 2",
    "line": "l",
    "kind": "stair",
    "rect": [
     20.0,
-    -89.5,
-    48.0,
-    -83.5
+    -65.5,
+    26.0,
+    -10.5
    ],
    "ramp": {
-    "axis": "u",
-    "z0": 14.0,
+    "axis": "v",
+    "z0": 25.3,
     "z1": 0
    },
    "src": [
@@ -263,7 +265,7 @@
     -269.5,
     272.0
    ],
-   "rail": 26.24,
+   "rail": 21.54,
    "dir": 1
   },
   {
@@ -275,7 +277,7 @@
     -249.0,
     272.0
    ],
-   "rail": 26.24,
+   "rail": 21.54,
    "dir": -1
   }
  ],
@@ -298,5 +300,9 @@
  },
  "view": {
   "short": "Livonia Av"
- }
+ },
+ "lint": [
+  "elevator EL771: no clear place on the floors it joins; not drawn",
+  "elevator EL772 (Passageway to Manhattan-bound platform): the drawing has no two floors it joins; not drawn"
+ ]
 }

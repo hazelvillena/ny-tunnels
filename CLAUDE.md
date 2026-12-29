@@ -21,9 +21,12 @@ Standing rules for anyone (person or agent) changing this repo. The why is in `d
 python3 pipeline/template.py <open id> <id>        # draft a simple station (docs/scaling-up.md)
 python3 pipeline/build_complex.py <id> web/public/data/system.json web/public/data/complexes/<id>.json
 python3 pipeline/batch.py 20                       # the next 20 busiest drafts, into the app's registry
+python3 pipeline/interior.py 610                   # a complex drawn from its plan or mapped stairs: what it draws
 python3 pipeline/station_files.py <pages.json>     # station files from Wikipedia infoboxes; --write to save
 python3 pipeline/station_colors.py <pages.json>    # library/colors.json: each stop's real colours
 python3 pipeline/build_record.py                   # data/record.json: what is on record for each stop (the network sheet)
+python3 pipeline/audit.py                         # what is wrong with every drawing and what to fix first; <id> for one; --keep the counts
+python3 pipeline/hills.py 190-st-a                 # the hill over a deep station's passage, from USGS ground heights
 python3 pipeline/draft_all.py /tmp/drafts          # every station a template takes, into a scratch registry
 python3 -m unittest discover -s pipeline && python3 pipeline/library.py
 python3 pipeline/track_coverage.py                 # OSM tracks against the station files (after a refresh)

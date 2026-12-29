@@ -47,6 +47,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -54,13 +59,13 @@
    "id": "fg-box",
    "line": "fg",
    "rect": [
-    -32.0,
-    -306.5,
-    18.5,
-    306.5
+    -36.5,
+    -284.5,
+    4.0,
+    590.5
    ],
    "floor": -45.51,
-   "ceil": -27.5,
+   "ceil": -28.0,
    "src": [
     "gtfs",
     "osm",
@@ -68,19 +73,16 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
    "name": "Street level",
    "kind": "street",
    "rect": [
-    -232.0,
-    -506.5,
-    218.5,
-    506.5
+    -236.5,
+    -484.5,
+    204.0,
+    790.5
    ],
    "z": 0,
    "src": [
@@ -93,12 +95,12 @@
    "line": "fg",
    "kind": "platform",
    "rect": [
-    -32.0,
-    -306.5,
-    -20.0,
-    306.5
+    -36.5,
+    -275.0,
+    -28.5,
+    589.0
    ],
-   "z": -40,
+   "z": -40.0,
    "edge": [
     "u1"
    ],
@@ -114,12 +116,12 @@
    "line": "fg",
    "kind": "platform",
    "rect": [
-    6.5,
-    -306.5,
-    18.5,
-    306.5
+    -3.0,
+    -284.5,
+    4.0,
+    590.5
    ],
-   "z": -40,
+   "z": -40.0,
    "edge": [
     "u0"
    ],
@@ -130,15 +132,15 @@
    ]
   },
   {
-   "id": "fg-houses",
-   "name": "South station house",
+   "id": "fg-house1",
+   "name": "Entrance 1 station house",
    "line": "fg",
    "kind": "mezzanine",
    "rect": [
     -39.5,
-    -306.5,
-    18.5,
-    -270.5
+    -284.5,
+    4.0,
+    -248.5
    ],
    "z": 0,
    "ceil": 12.0,
@@ -150,88 +152,8 @@
    "fare": [
     {
      "axis": "u",
-     "at": -288.5,
+     "at": -266.5,
      "from": -38.5,
-     "cls": "derived",
-     "src": [
-      "mta-amenities"
-     ],
-     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 2 here (split and position estimated)",
-     "devices": [
-      [
-       "turnstile",
-       2
-      ],
-      [
-       "emergency_gate",
-       1
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "fg-houses-st0",
-   "name": "Escalators down to F G platform 1",
-   "line": "fg",
-   "kind": "escalator",
-   "rect": [
-    -29.0,
-    -270.5,
-    -23.0,
-    -194.5
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": 0,
-    "z1": -40
-   },
-   "src": [
-    "est"
-   ]
-  },
-  {
-   "id": "fg-houses-st1",
-   "name": "Escalators down to F G platform 2",
-   "line": "fg",
-   "kind": "escalator",
-   "rect": [
-    9.5,
-    -270.5,
-    15.5,
-    -194.5
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": 0,
-    "z1": -40
-   },
-   "src": [
-    "est"
-   ]
-  },
-  {
-   "id": "fg-mzn",
-   "name": "North mezzanine",
-   "line": "fg",
-   "kind": "mezzanine",
-   "rect": [
-    -32.0,
-    270.5,
-    18.5,
-    306.5
-   ],
-   "z": -27.0,
-   "ceil": 9,
-   "shell": true,
-   "src": [
-    "est"
-   ],
-   "fare": [
-    {
-     "axis": "u",
-     "at": 288.5,
-     "from": -31.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -251,19 +173,99 @@
    ]
   },
   {
-   "id": "fg-mzn-st0",
+   "id": "fg-house1-st0",
    "name": "Stair down to F G platform 1",
    "line": "fg",
    "kind": "stair",
    "rect": [
-    -29.0,
-    244.5,
-    -23.0,
-    270.5
+    -35.5,
+    -248.5,
+    -29.5,
+    -164.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": -40,
+    "z0": 0,
+    "z1": -40.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "fg-house1-st1",
+   "name": "Stair down to F G platform 2",
+   "line": "fg",
+   "kind": "stair",
+   "rect": [
+    -2.5,
+    -248.5,
+    3.5,
+    -164.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 0,
+    "z1": -40.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "fg-mz2",
+   "name": "Entrance 2 mezzanine",
+   "line": "fg",
+   "kind": "mezzanine",
+   "rect": [
+    -36.5,
+    331.0,
+    4.0,
+    367.0
+   ],
+   "z": -27.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 349.0,
+     "from": -35.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 1 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       1
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fg-mz2-st0",
+   "name": "Stair down to F G platform 1",
+   "line": "fg",
+   "kind": "stair",
+   "rect": [
+    -35.5,
+    305.0,
+    -29.5,
+    331.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -40.0,
     "z1": -27.0
    },
    "src": [
@@ -271,19 +273,19 @@
    ]
   },
   {
-   "id": "fg-mzn-st1",
+   "id": "fg-mz2-st1",
    "name": "Stair down to F G platform 2",
    "line": "fg",
    "kind": "stair",
    "rect": [
-    9.5,
-    244.5,
-    15.5,
-    270.5
+    -2.5,
+    305.0,
+    3.5,
+    331.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -40,
+    "z0": -40.0,
     "z1": -27.0
    },
    "src": [
@@ -294,12 +296,12 @@
    "id": "e1",
    "name": "Street stair 2",
    "line": "fg",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    18.5,
-    300.5,
-    71.5,
-    306.5
+    4.0,
+    349.0,
+    62.0,
+    355.0
    ],
    "ramp": {
     "axis": "u",
@@ -316,12 +318,12 @@
    "id": "e2",
    "name": "Street stair 3",
    "line": "fg",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -85.0,
-    300.5,
-    -32.0,
-    306.5
+    -94.5,
+    361.0,
+    -36.5,
+    367.0
    ],
    "ramp": {
     "axis": "u",
@@ -333,6 +335,108 @@
     "est"
    ],
    "entrance": 2
+  },
+  {
+   "id": "fg-mz3",
+   "name": "Entrance 3 mezzanine",
+   "line": "fg",
+   "kind": "mezzanine",
+   "rect": [
+    -36.5,
+    554.5,
+    4.0,
+    590.5
+   ],
+   "z": -27.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 572.5,
+     "from": -35.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 1 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       1
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fg-mz3-st0",
+   "name": "Stair down to F G platform 1",
+   "line": "fg",
+   "kind": "stair",
+   "rect": [
+    -35.5,
+    528.5,
+    -29.5,
+    554.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -40.0,
+    "z1": -27.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "fg-mz3-st1",
+   "name": "Stair down to F G platform 2",
+   "line": "fg",
+   "kind": "stair",
+   "rect": [
+    -2.5,
+    528.5,
+    3.5,
+    554.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -40.0,
+    "z1": -27.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "fg",
+   "kind": "stair",
+   "rect": [
+    -8.5,
+    590.5,
+    -2.5,
+    648.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -27.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
   }
  ],
  "tracks": [
@@ -340,10 +444,10 @@
    "id": "fg-t0",
    "line": "fg",
    "axis": "v",
-   "at": -13.5,
+   "at": -22.0,
    "range": [
-    -306.5,
-    306.5
+    -275.0,
+    589.0
    ],
    "rail": -43.76,
    "dir": 1
@@ -352,10 +456,10 @@
    "id": "fg-t1",
    "line": "fg",
    "axis": "v",
-   "at": 0.0,
+   "at": -9.5,
    "range": [
-    -306.5,
-    306.5
+    -284.5,
+    590.5
    ],
    "rail": -43.76,
    "dir": -1
@@ -390,8 +494,5 @@
  },
  "view": {
   "short": "Fort Hamilton Pkwy"
- },
- "lint": [
-  "entrance 4: the MTA point lies 379 ft from the platforms (a passage, or a misfiled record); not drawn"
- ]
+ }
 }

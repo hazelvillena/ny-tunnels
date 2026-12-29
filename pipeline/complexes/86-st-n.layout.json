@@ -5,8 +5,8 @@
  "name": "86 St",
  "blurb": "N · Sea Beach line, open cut. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
  "anchor_stop": "N10",
- "bearing_deg": 352.1,
- "frame_note": "v runs along the track (bearing 352.1). Origin: GTFS stop N10. Feet.",
+ "bearing_deg": 353.0,
+ "frame_note": "v runs along the track (bearing 353.0). Origin: GTFS stop N10. Feet.",
  "streets": [],
  "lines": {
   "n": {
@@ -46,6 +46,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -53,13 +58,13 @@
    "id": "n-box",
    "line": "n",
    "rect": [
-    -37.5,
-    -305.0,
+    -38.0,
+    -304.0,
     39.0,
-    305.0
+    304.0
    ],
    "floor": -25.51,
-   "ceil": -7.5,
+   "ceil": -8.0,
    "src": [
     "gtfs",
     "osm",
@@ -67,19 +72,16 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
    "name": "Street level",
    "kind": "street",
    "rect": [
-    -237.5,
-    -505.0,
+    -238.0,
+    -504.0,
     239.0,
-    505.0
+    504.0
    ],
    "z": 0,
    "src": [
@@ -92,10 +94,10 @@
    "line": "n",
    "kind": "platform",
    "rect": [
-    -37.5,
-    -305.0,
-    -25.5,
-    305.0
+    -38.0,
+    -304.0,
+    -26.0,
+    304.0
    ],
    "z": -20,
    "edge": [
@@ -114,9 +116,9 @@
    "kind": "platform",
    "rect": [
     27.0,
-    -305.0,
+    -304.0,
     39.0,
-    305.0
+    304.0
    ],
    "z": -20,
    "edge": [
@@ -134,7 +136,7 @@
    "line": "n",
    "kind": "mezzanine",
    "rect": [
-    -37.5,
+    -38.0,
     -6.0,
     39.0,
     30.0
@@ -150,7 +152,7 @@
     {
      "axis": "u",
      "at": 12.0,
-     "from": -36.5,
+     "from": -37.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -175,9 +177,9 @@
    "line": "n",
    "kind": "stair",
    "rect": [
-    -34.5,
+    -35.0,
     -48.0,
-    -28.5,
+    -29.0,
     -6.0
    ],
    "ramp": {
@@ -215,10 +217,10 @@
    "id": "n-t0",
    "line": "n",
    "axis": "v",
-   "at": -19.0,
+   "at": -19.5,
    "range": [
-    -305.0,
-    305.0
+    -304.0,
+    304.0
    ],
    "rail": -23.76,
    "dir": 1
@@ -229,8 +231,8 @@
    "axis": "v",
    "at": -6.0,
    "range": [
-    -305.0,
-    305.0
+    -304.0,
+    304.0
    ],
    "rail": -23.76,
    "dir": 0,
@@ -241,10 +243,10 @@
    "id": "n-t2",
    "line": "n",
    "axis": "v",
-   "at": 7.5,
+   "at": 7.0,
    "range": [
-    -305.0,
-    305.0
+    -304.0,
+    304.0
    ],
    "rail": -23.76,
    "dir": 0,
@@ -257,8 +259,8 @@
    "axis": "v",
    "at": 20.5,
    "range": [
-    -305.0,
-    305.0
+    -304.0,
+    304.0
    ],
    "rail": -23.76,
    "dir": -1

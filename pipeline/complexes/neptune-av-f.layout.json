@@ -46,6 +46,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -58,8 +63,8 @@
     21.0,
     297.0
    ],
-   "floor": 24.49,
-   "ceil": 41.0,
+   "floor": 23.79,
+   "ceil": 40.3,
    "src": [
     "gtfs",
     "osm",
@@ -67,9 +72,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -97,7 +99,7 @@
     8.0,
     297.0
    ],
-   "z": 30.0,
+   "z": 29.3,
    "edge": [
     "u0",
     "u1"
@@ -157,12 +159,12 @@
     -3.0,
     -17.0,
     3.0,
-    14.0
+    13.0
    ],
    "ramp": {
     "axis": "v",
     "z0": 14.0,
-    "z1": 30.0
+    "z1": 29.3
    },
    "src": [
     "est"
@@ -223,7 +225,7 @@
     -314.0,
     297.0
    ],
-   "rail": 26.24,
+   "rail": 25.54,
    "dir": -1
   },
   {
@@ -235,7 +237,7 @@
     -314.0,
     297.0
    ],
-   "rail": 26.24,
+   "rail": 25.54,
    "dir": 1
   }
  ],

@@ -51,6 +51,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -72,9 +77,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -120,7 +122,7 @@
    "kind": "mezzanine",
    "rect": [
     -24.5,
-    -44.0,
+    -51.0,
     18.5,
     -8.0
    ],
@@ -180,9 +182,9 @@
    "kind": "stair",
    "rect": [
     18.5,
-    -44.0,
+    -51.0,
     46.5,
-    -38.0
+    -45.0
    ],
    "ramp": {
     "axis": "u",
@@ -196,52 +198,30 @@
    "entrance": 0
   },
   {
-   "id": "e1",
-   "name": "Street stair 2",
-   "line": "nw",
-   "kind": "stair",
-   "rect": [
-    -52.5,
-    -44.0,
-    -24.5,
-    -38.0
-   ],
-   "ramp": {
-    "axis": "u",
-    "z0": 0,
-    "z1": 14.0
-   },
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 1
-  },
-  {
-   "id": "e3",
-   "name": "Street stair 4",
-   "line": "nw",
-   "kind": "stair",
-   "rect": [
-    -52.5,
-    -32.0,
-    -24.5,
-    -26.0
-   ],
-   "ramp": {
-    "axis": "u",
-    "z0": 0,
-    "z1": 14.0
-   },
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 3
-  },
-  {
    "id": "e2",
    "name": "Street stair 3",
+   "line": "nw",
+   "kind": "stair",
+   "rect": [
+    -52.5,
+    -51.0,
+    -24.5,
+    -45.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
    "line": "nw",
    "kind": "stair",
    "rect": [
@@ -259,7 +239,51 @@
     "ent",
     "est"
    ],
-   "entrance": 2
+   "entrance": 1
+  },
+  {
+   "id": "e4",
+   "name": "Street stair 5",
+   "line": "nw",
+   "kind": "stair",
+   "rect": [
+    -52.5,
+    -32.0,
+    -24.5,
+    -26.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 14.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 4
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "nw",
+   "kind": "stair",
+   "rect": [
+    18.5,
+    -39.0,
+    46.5,
+    -33.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
   }
  ],
  "tracks": [
@@ -297,6 +321,11 @@
     "Stair",
     40.7748094,
     -73.9121624
+   ],
+   [
+    "Easement - Passage",
+    40.7749098,
+    -73.9119884
    ],
    [
     "Stair",

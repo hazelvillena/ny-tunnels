@@ -50,6 +50,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -62,8 +67,8 @@
     30.0,
     189.0
    ],
-   "floor": 24.49,
-   "ceil": 41.0,
+   "floor": 16.39,
+   "ceil": 32.9,
    "src": [
     "gtfs",
     "osm",
@@ -71,9 +76,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -101,7 +103,7 @@
     -16.5,
     189.0
    ],
-   "z": 30.0,
+   "z": 21.9,
    "edge": [
     "u1"
    ],
@@ -122,7 +124,7 @@
     30.0,
     163.5
    ],
-   "z": 30.0,
+   "z": 21.9,
    "edge": [
     "u0"
    ],
@@ -133,17 +135,17 @@
    ]
   },
   {
-   "id": "sir-mzs",
-   "name": "South mezzanine",
+   "id": "sir-fares1",
+   "name": "South fare control",
    "line": "sir",
    "kind": "mezzanine",
    "rect": [
-    -37.5,
-    -204.5,
     30.0,
+    -204.5,
+    46.0,
     -168.5
    ],
-   "z": 14.0,
+   "z": 21.9,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -151,9 +153,9 @@
    ],
    "fare": [
     {
-     "axis": "u",
-     "at": -186.5,
-     "from": -36.5,
+     "axis": "v",
+     "at": 31.0,
+     "from": -203.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -170,46 +172,6 @@
       ]
      ]
     }
-   ]
-  },
-  {
-   "id": "sir-mzs-st0",
-   "name": "Stair up to SIR platform 1",
-   "line": "sir",
-   "kind": "stair",
-   "rect": [
-    -30.0,
-    -168.5,
-    -24.0,
-    -137.5
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": 14.0,
-    "z1": 30.0
-   },
-   "src": [
-    "est"
-   ]
-  },
-  {
-   "id": "sir-mzs-st1",
-   "name": "Stair up to SIR platform 2",
-   "line": "sir",
-   "kind": "stair",
-   "rect": [
-    17.0,
-    -168.5,
-    23.0,
-    -137.5
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": 14.0,
-    "z1": 30.0
-   },
-   "src": [
-    "est"
    ]
   },
   {
@@ -218,15 +180,15 @@
    "line": "sir",
    "kind": "stair",
    "rect": [
-    22.5,
-    -232.5,
-    28.5,
+    30.0,
+    -250.5,
+    36.0,
     -204.5
    ],
    "ramp": {
     "axis": "v",
     "z0": 0,
-    "z1": 14.0
+    "z1": 21.9
    },
    "src": [
     "ent",
@@ -235,17 +197,17 @@
    "entrance": 0
   },
   {
-   "id": "sir-mzn",
-   "name": "North mezzanine",
+   "id": "sir-faren0",
+   "name": "North fare control",
    "line": "sir",
    "kind": "mezzanine",
    "rect": [
-    -37.5,
+    -53.5,
     142.0,
-    30.0,
+    -37.5,
     178.0
    ],
-   "z": 14.0,
+   "z": 21.9,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -253,9 +215,9 @@
    ],
    "fare": [
     {
-     "axis": "u",
-     "at": 160.0,
-     "from": -36.5,
+     "axis": "v",
+     "at": -38.5,
+     "from": 143.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -275,60 +237,20 @@
    ]
   },
   {
-   "id": "sir-mzn-st0",
-   "name": "Stair up to SIR platform 1",
-   "line": "sir",
-   "kind": "stair",
-   "rect": [
-    -30.0,
-    111.0,
-    -24.0,
-    142.0
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": 30.0,
-    "z1": 14.0
-   },
-   "src": [
-    "est"
-   ]
-  },
-  {
-   "id": "sir-mzn-st1",
-   "name": "Stair up to SIR platform 2",
-   "line": "sir",
-   "kind": "stair",
-   "rect": [
-    17.0,
-    111.0,
-    23.0,
-    142.0
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": 30.0,
-    "z1": 14.0
-   },
-   "src": [
-    "est"
-   ]
-  },
-  {
    "id": "e1",
    "name": "Street stair 2",
    "line": "sir",
    "kind": "stair",
    "rect": [
-    -65.5,
-    160.0,
-    -37.5,
-    166.0
+    -47.5,
+    178.0,
+    -41.5,
+    224.0
    ],
    "ramp": {
-    "axis": "u",
-    "z0": 0,
-    "z1": 14.0
+    "axis": "v",
+    "z0": 21.9,
+    "z1": 0
    },
    "src": [
     "ent",
@@ -342,15 +264,15 @@
    "line": "sir",
    "kind": "stair",
    "rect": [
-    -65.5,
-    167.0,
-    -37.5,
-    173.0
+    -99.5,
+    142.0,
+    -53.5,
+    148.0
    ],
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": 14.0
+    "z1": 21.9
    },
    "src": [
     "ent",
@@ -359,19 +281,59 @@
    "entrance": 2
   },
   {
+   "id": "sir-faren1",
+   "name": "North fare control",
+   "line": "sir",
+   "kind": "mezzanine",
+   "rect": [
+    30.0,
+    142.0,
+    46.0,
+    178.0
+   ],
+   "z": 21.9,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": 31.0,
+     "from": 143.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "id": "e3",
    "name": "Street stair 4",
    "line": "sir",
    "kind": "stair",
    "rect": [
     30.0,
-    172.0,
-    58.0,
-    178.0
+    178.0,
+    36.0,
+    224.0
    ],
    "ramp": {
-    "axis": "u",
-    "z0": 14.0,
+    "axis": "v",
+    "z0": 21.9,
     "z1": 0
    },
    "src": [
@@ -391,7 +353,7 @@
     -189.0,
     189.0
    ],
-   "rail": 26.24,
+   "rail": 18.14,
    "dir": 1
   },
   {
@@ -403,7 +365,7 @@
     -204.5,
     163.5
    ],
-   "rail": 26.24,
+   "rail": 18.14,
    "dir": -1
   }
  ],

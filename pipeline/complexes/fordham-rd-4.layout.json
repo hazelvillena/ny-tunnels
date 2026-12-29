@@ -46,6 +46,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -67,9 +72,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -337,7 +339,44 @@
    "dir": -1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL186",
+   "at": [
+    22.5,
+    -50.5
+   ],
+   "z": [
+    0,
+    14.7
+   ],
+   "why": "moved 40 ft onto the floors it joins"
+  },
+  {
+   "code": "EL187",
+   "at": [
+    23.5,
+    -23.2
+   ],
+   "z": [
+    14.7,
+    30.7
+   ],
+   "why": "moved 63 ft onto the floors it joins"
+  },
+  {
+   "code": "EL188",
+   "at": [
+    -29.5,
+    -30.8
+   ],
+   "z": [
+    14.7,
+    30.7
+   ],
+   "why": "moved 42 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",

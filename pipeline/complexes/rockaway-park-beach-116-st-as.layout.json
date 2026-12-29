@@ -51,6 +51,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -63,8 +68,8 @@
     23.5,
     373.5
    ],
-   "floor": -5.51,
-   "ceil": 12.5,
+   "floor": -2.71,
+   "ceil": 14.8,
    "src": [
     "gtfs",
     "osm",
@@ -72,9 +77,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -102,7 +104,7 @@
     10.5,
     373.5
    ],
-   "z": 0.0,
+   "z": 2.8,
    "edge": [
     "u0",
     "u1"
@@ -114,28 +116,27 @@
    ]
   },
   {
-   "id": "as-house",
-   "name": "Station house",
+   "id": "as-fare",
+   "name": "Fare control",
    "line": "as",
    "kind": "mezzanine",
    "rect": [
-    -63.5,
-    -320.0,
-    23.5,
-    -284.0
+    -17.5,
+    -356.0,
+    10.5,
+    -320.0
    ],
-   "z": 0,
-   "ceil": 12.0,
+   "z": 2.8,
+   "ceil": 9,
    "shell": true,
    "src": [
     "est"
    ],
-   "entrance": 0,
    "fare": [
     {
      "axis": "u",
-     "at": -302.0,
-     "from": -62.5,
+     "at": -338.0,
+     "from": -16.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -153,6 +154,28 @@
      ]
     }
    ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "as",
+   "kind": "stair",
+   "rect": [
+    -23.5,
+    -356.0,
+    -17.5,
+    -350.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 2.8
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
   }
  ],
  "tracks": [
@@ -165,7 +188,7 @@
     -320.0,
     373.5
    ],
-   "rail": -3.76,
+   "rail": -0.96,
    "dir": -1
   },
   {
@@ -177,7 +200,7 @@
     -320.0,
     373.5
    ],
-   "rail": -3.76,
+   "rail": -0.96,
    "dir": 1
   }
  ],

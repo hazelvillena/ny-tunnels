@@ -47,6 +47,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -60,7 +65,7 @@
     244.0
    ],
    "floor": -35.51,
-   "ceil": -17.5,
+   "ceil": -18.0,
    "src": [
     "gtfs",
     "osm",
@@ -68,9 +73,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -136,7 +138,7 @@
    "kind": "mezzanine",
    "rect": [
     -34.0,
-    -182.5,
+    -189.5,
     41.5,
     -146.5
    ],
@@ -216,9 +218,9 @@
    "kind": "stair",
    "rect": [
     -72.0,
-    -182.5,
+    -189.5,
     -34.0,
-    -176.5
+    -183.5
    ],
    "ramp": {
     "axis": "u",
@@ -238,9 +240,9 @@
    "kind": "stair",
    "rect": [
     -72.0,
-    -175.5,
+    -182.5,
     -34.0,
-    -169.5
+    -176.5
    ],
    "ramp": {
     "axis": "u",
@@ -260,9 +262,9 @@
    "kind": "stair",
    "rect": [
     41.5,
-    -182.5,
+    -187.5,
     79.5,
-    -176.5
+    -181.5
    ],
    "ramp": {
     "axis": "u",
@@ -304,9 +306,9 @@
    "kind": "stair",
    "rect": [
     -72.0,
-    -152.5,
+    -170.5,
     -34.0,
-    -146.5
+    -164.5
    ],
    "ramp": {
     "axis": "u",
@@ -511,6 +513,11 @@
     -74.010494
    ],
    [
+    "Easement - Passage",
+    40.708035,
+    -74.010665
+   ],
+   [
     "Easement - Street",
     40.7080774,
     -74.0097526
@@ -521,6 +528,7 @@
   "short": "Broad St"
  },
  "lint": [
-  "entrance 8: the MTA point lies 438 ft from the platforms (a passage, or a misfiled record); not drawn"
+  "entrance 8: the MTA point lies 335 ft from the platforms (a passage, or a misfiled record); not drawn",
+  "entrance 9: the MTA point lies 438 ft from the platforms (a passage, or a misfiled record); not drawn"
  ]
 }

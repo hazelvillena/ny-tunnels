@@ -5,8 +5,8 @@
  "name": "Avenue U",
  "blurb": "N · Sea Beach line, open cut. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
  "anchor_stop": "N09",
- "bearing_deg": 351.9,
- "frame_note": "v runs along the track (bearing 351.9). Origin: GTFS stop N09. Feet.",
+ "bearing_deg": 353.0,
+ "frame_note": "v runs along the track (bearing 353.0). Origin: GTFS stop N09. Feet.",
  "streets": [],
  "lines": {
   "n": {
@@ -46,6 +46,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -53,13 +58,13 @@
    "id": "n-box",
    "line": "n",
    "rect": [
-    -41.0,
-    -291.5,
+    -41.5,
+    -292.5,
     40.5,
-    308.5
+    308.0
    ],
-   "floor": -25.51,
-   "ceil": -7.5,
+   "floor": -15.11,
+   "ceil": 2.4,
    "src": [
     "gtfs",
     "osm",
@@ -67,19 +72,16 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
    "name": "Street level",
    "kind": "street",
    "rect": [
-    -241.0,
-    -491.5,
+    -241.5,
+    -492.5,
     240.5,
-    508.5
+    508.0
    ],
    "z": 0,
    "src": [
@@ -92,12 +94,12 @@
    "line": "n",
    "kind": "platform",
    "rect": [
-    -41.0,
-    -291.5,
+    -41.5,
+    -292.5,
     -26.0,
-    308.5
+    308.0
    ],
-   "z": -20.0,
+   "z": -9.6,
    "edge": [
     "u1"
    ],
@@ -113,12 +115,12 @@
    "line": "n",
    "kind": "platform",
    "rect": [
-    26.5,
-    -290.0,
+    26.0,
+    -289.5,
     40.5,
-    307.0
+    307.5
    ],
-   "z": -20.0,
+   "z": -9.6,
    "edge": [
     "u0"
    ],
@@ -134,10 +136,10 @@
    "line": "n",
    "kind": "mezzanine",
    "rect": [
-    -41.0,
-    -291.5,
+    -41.5,
+    -292.5,
     40.5,
-    -255.5
+    -256.5
    ],
    "z": 0,
    "ceil": 12.0,
@@ -149,8 +151,8 @@
    "fare": [
     {
      "axis": "u",
-     "at": -273.5,
-     "from": -40.0,
+     "at": -274.5,
+     "from": -40.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -175,15 +177,15 @@
    "line": "n",
    "kind": "stair",
    "rect": [
-    -36.5,
-    -255.5,
-    -30.5,
-    -213.5
+    -37.0,
+    -256.5,
+    -31.0,
+    -235.5
    ],
    "ramp": {
     "axis": "v",
     "z0": 0,
-    "z1": -20.0
+    "z1": -9.6
    },
    "src": [
     "est"
@@ -195,15 +197,15 @@
    "line": "n",
    "kind": "stair",
    "rect": [
-    30.5,
-    -255.5,
-    36.5,
-    -213.5
+    30.0,
+    -256.5,
+    36.0,
+    -235.5
    ],
    "ramp": {
     "axis": "v",
     "z0": 0,
-    "z1": -20.0
+    "z1": -9.6
    },
    "src": [
     "est"
@@ -215,10 +217,10 @@
    "line": "n",
    "kind": "mezzanine",
    "rect": [
-    -41.0,
-    272.5,
+    -41.5,
+    272.0,
     40.5,
-    308.5
+    308.0
    ],
    "z": 0,
    "ceil": 12.0,
@@ -230,8 +232,8 @@
    "fare": [
     {
      "axis": "u",
-     "at": 290.5,
-     "from": -40.0,
+     "at": 290.0,
+     "from": -40.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -256,14 +258,14 @@
    "line": "n",
    "kind": "stair",
    "rect": [
-    -36.5,
-    230.5,
-    -30.5,
-    272.5
+    -37.0,
+    251.0,
+    -31.0,
+    272.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -20.0,
+    "z0": -9.6,
     "z1": 0
    },
    "src": [
@@ -276,14 +278,14 @@
    "line": "n",
    "kind": "stair",
    "rect": [
-    30.5,
-    230.5,
-    36.5,
-    272.5
+    30.0,
+    251.0,
+    36.0,
+    272.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -20.0,
+    "z0": -9.6,
     "z1": 0
    },
    "src": [
@@ -298,10 +300,10 @@
    "axis": "v",
    "at": -19.5,
    "range": [
-    -291.5,
-    308.5
+    -292.5,
+    308.0
    ],
-   "rail": -23.76,
+   "rail": -13.36,
    "dir": 1
   },
   {
@@ -310,10 +312,10 @@
    "axis": "v",
    "at": -6.5,
    "range": [
-    -291.5,
-    308.5
+    -292.5,
+    308.0
    ],
-   "rail": -23.76,
+   "rail": -13.36,
    "dir": 0,
    "express": [],
    "through": true
@@ -322,12 +324,12 @@
    "id": "n-t2",
    "line": "n",
    "axis": "v",
-   "at": 7.0,
+   "at": 6.5,
    "range": [
-    -290.0,
-    307.0
+    -289.5,
+    307.5
    ],
-   "rail": -23.76,
+   "rail": -13.36,
    "dir": 0,
    "express": [],
    "through": true
@@ -336,12 +338,12 @@
    "id": "n-t3",
    "line": "n",
    "axis": "v",
-   "at": 20.0,
+   "at": 19.5,
    "range": [
-    -290.0,
-    307.0
+    -289.5,
+    307.5
    ],
-   "rail": -23.76,
+   "rail": -13.36,
    "dir": -1
   }
  ],

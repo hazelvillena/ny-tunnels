@@ -15,3 +15,6 @@ export function tunnelOf(spec, t) {
   }
   return out;
 }
+
+// is a point [u, v, z] of a track, laid straight, inside one of the station's boxes? There the box has the walls
+export const inBox = (spec, [u, v, z]) => spec.shells.some(s => z > s.floor - 1 && z < s.ceil && u > s.rect[0] + 1 && u < s.rect[2] - 1 && v > s.rect[1] + 1 && v < s.rect[3] - 1);

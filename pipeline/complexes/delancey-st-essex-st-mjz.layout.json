@@ -52,6 +52,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -64,8 +69,8 @@
     77.5,
     299.5
    ],
-   "floor": -35.51,
-   "ceil": -17.5,
+   "floor": -23.51,
+   "ceil": -6.0,
    "src": [
     "gtfs",
     "osm",
@@ -73,9 +78,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -103,7 +105,7 @@
     13.0,
     299.5
    ],
-   "z": -30.0,
+   "z": -18.0,
    "edge": [
     "u1"
    ],
@@ -124,7 +126,7 @@
     64.5,
     297.5
    ],
-   "z": -30.0,
+   "z": -18.0,
    "edge": [
     "u0",
     "u1"
@@ -136,17 +138,17 @@
    ]
   },
   {
-   "id": "mjz-mz",
-   "name": "Mezzanine",
+   "id": "mjz-fare0",
+   "name": "Fare control",
    "line": "mjz",
    "kind": "mezzanine",
    "rect": [
-    -3.5,
+    -19.5,
     -0.5,
-    77.5,
+    -3.5,
     35.5
    ],
-   "z": -17.0,
+   "z": -18.0,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -154,18 +156,18 @@
    ],
    "fare": [
     {
-     "axis": "u",
-     "at": 17.5,
-     "from": -2.5,
+     "axis": "v",
+     "at": -4.5,
+     "from": 0.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
      ],
-     "why": "The MTA amenities record counts 7 turnstiles at this station; drawn 7 here (split and position estimated)",
+     "why": "The MTA amenities record counts 7 turnstiles at this station; drawn 4 here (split and position estimated)",
      "devices": [
       [
        "turnstile",
-       7
+       4
       ],
       [
        "emergency_gate",
@@ -176,81 +178,19 @@
    ]
   },
   {
-   "id": "mjz-mz-st0",
-   "name": "Stair down to M J Z platform 1",
-   "line": "mjz",
-   "kind": "stair",
-   "rect": [
-    2.0,
-    -26.5,
-    8.0,
-    -0.5
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": -30.0,
-    "z1": -17.0
-   },
-   "src": [
-    "est"
-   ]
-  },
-  {
-   "id": "mjz-mz-st1",
-   "name": "Stair down to M J Z platform 2",
-   "line": "mjz",
-   "kind": "stair",
-   "rect": [
-    48.5,
-    -26.5,
-    54.5,
-    -0.5
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": -30.0,
-    "z1": -17.0
-   },
-   "src": [
-    "est"
-   ]
-  },
-  {
-   "id": "e0",
-   "name": "Street stair 1",
-   "line": "mjz",
-   "kind": "stair",
-   "rect": [
-    77.5,
-    17.5,
-    115.5,
-    23.5
-   ],
-   "ramp": {
-    "axis": "u",
-    "z0": -17.0,
-    "z1": 0
-   },
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 0
-  },
-  {
    "id": "e1",
    "name": "Street stair 2",
    "line": "mjz",
    "kind": "stair",
    "rect": [
-    77.5,
-    29.5,
-    115.5,
-    35.5
+    -9.5,
+    35.5,
+    -3.5,
+    74.5
    ],
    "ramp": {
-    "axis": "u",
-    "z0": -17.0,
+    "axis": "v",
+    "z0": -18.0,
     "z1": 0
    },
    "src": [
@@ -260,17 +200,137 @@
    "entrance": 1
   },
   {
+   "id": "mjz-fare1",
+   "name": "Fare control",
+   "line": "mjz",
+   "kind": "mezzanine",
+   "rect": [
+    38.5,
+    297.5,
+    64.5,
+    333.5
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "u",
+     "at": 315.5,
+     "from": 39.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 7 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       3
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "mjz",
+   "kind": "stair",
+   "rect": [
+    58.0,
+    333.5,
+    64.0,
+    372.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "mjz-under",
+   "name": "Passage under the tracks",
+   "line": "mjz",
+   "kind": "passage",
+   "rect": [
+    -3.5,
+    68.5,
+    77.5,
+    82.5
+   ],
+   "z": -34.01,
+   "ceil": 8,
+   "shell": true,
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "mjz-under-st0",
+   "name": "Stair up to M J Z platform 1",
+   "line": "mjz",
+   "kind": "stair",
+   "rect": [
+    16.0,
+    82.5,
+    22.0,
+    113.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -34.01,
+    "z1": -18.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "mjz-under-st1",
+   "name": "Stair up to M J Z platform 2",
+   "line": "mjz",
+   "kind": "stair",
+   "rect": [
+    48.5,
+    82.5,
+    54.5,
+    113.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -34.01,
+    "z1": -18.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
    "id": "mjz-to-f",
    "name": "Transfer to the F",
    "line": "mjz",
    "kind": "passage",
    "rect": [
     -11.5,
-    3.5,
+    70.5,
     -3.5,
-    13.5
+    80.5
    ],
-   "z": -17.0,
+   "z": -34.01,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -289,7 +349,7 @@
     -262.0,
     299.5
    ],
-   "rail": -33.76,
+   "rail": -21.76,
    "dir": 1
   },
   {
@@ -301,7 +361,7 @@
     -292.0,
     297.5
    ],
-   "rail": -33.76,
+   "rail": -21.76,
    "dir": -1
   },
   {
@@ -313,7 +373,7 @@
     -292.0,
     297.5
    ],
-   "rail": -33.76,
+   "rail": -21.76,
    "dir": 1
   }
  ],

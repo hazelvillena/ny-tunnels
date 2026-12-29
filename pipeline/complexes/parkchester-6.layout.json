@@ -46,6 +46,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -67,9 +72,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -293,7 +295,34 @@
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL521",
+   "at": [
+    -13.5,
+    -34.2
+   ],
+   "z": [
+    0,
+    14.0,
+    28.2
+   ],
+   "why": "moved 354 ft onto the floors it joins"
+  },
+  {
+   "code": "EL522",
+   "at": [
+    10.0,
+    -34.2
+   ],
+   "z": [
+    0,
+    14.0,
+    28.2
+   ],
+   "why": "moved 91 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -312,5 +341,8 @@
  },
  "view": {
   "short": "Parkchester"
- }
+ },
+ "lint": [
+  "escalator ES111 (Westchester Ave entrance to Manhattan-bound platform): no flight between those floors is drawn; not drawn"
+ ]
 }

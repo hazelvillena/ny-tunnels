@@ -48,6 +48,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -60,8 +65,8 @@
     18.5,
     248.0
    ],
-   "floor": -45.51,
-   "ceil": -27.5,
+   "floor": -58.51,
+   "ceil": -41.0,
    "src": [
     "gtfs",
     "osm",
@@ -77,8 +82,8 @@
     18.5,
     247.0
    ],
-   "floor": -63.51,
-   "ceil": -45.5,
+   "floor": -76.51,
+   "ceil": -59.0,
    "src": [
     "gtfs",
     "osm",
@@ -86,9 +91,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -116,7 +118,7 @@
     5.5,
     248.0
    ],
-   "z": -40.0,
+   "z": -53.0,
    "edge": [
     "u0",
     "u1"
@@ -138,7 +140,7 @@
     5.5,
     247.0
    ],
-   "z": -58.0,
+   "z": -71.0,
    "edge": [
     "u0",
     "u1"
@@ -160,7 +162,7 @@
     18.5,
     -329.5
    ],
-   "z": -27.0,
+   "z": -18.0,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -191,38 +193,39 @@
   },
   {
    "id": "ejz-mz1-st0",
-   "name": "Stair down to E J Z platform 1",
+   "name": "Escalator down to E J Z platform 1",
    "line": "ejz",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
     -11.0,
     -329.5,
     -5.0,
-    -303.5
+    -262.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": -27.0,
-    "z1": -40.0
+    "z0": -18.0,
+    "z1": -53.0
    },
    "src": [
     "est"
-   ]
+   ],
+   "code": "ES441"
   },
   {
    "id": "e0",
    "name": "Street stair 1",
    "line": "ejz",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     18.5,
     -365.5,
-    71.5,
+    57.5,
     -359.5
    ],
    "ramp": {
     "axis": "u",
-    "z0": -27.0,
+    "z0": -18.0,
     "z1": 0
    },
    "src": [
@@ -238,14 +241,14 @@
    "kind": "stair",
    "rect": [
     -11.0,
-    -299.5,
+    -249.5,
     -5.0,
-    -260.5
+    -210.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": -40.0,
-    "z1": -58.0
+    "z0": -53.0,
+    "z1": -71.0
    },
    "src": [
     "est"
@@ -258,11 +261,11 @@
    "kind": "mezzanine",
    "rect": [
     -34.0,
-    -207.0,
+    -211.0,
     18.5,
-    -171.0
+    -175.0
    ],
-   "z": -27.0,
+   "z": -18.0,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -271,7 +274,7 @@
    "fare": [
     {
      "axis": "u",
-     "at": -189.0,
+     "at": -193.0,
      "from": -33.0,
      "cls": "derived",
      "src": [
@@ -293,39 +296,40 @@
   },
   {
    "id": "ejz-mz2-st0",
-   "name": "Stair down to E J Z platform 1",
+   "name": "Escalator down to E J Z platform 1",
    "line": "ejz",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
-    -11.0,
-    -171.0,
-    -5.0,
-    -145.0
+    -14.0,
+    -175.0,
+    -8.0,
+    -108.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -27.0,
-    "z1": -40.0
+    "z0": -18.0,
+    "z1": -53.0
    },
    "src": [
     "est"
-   ]
+   ],
+   "code": "ES444"
   },
   {
    "id": "e1",
    "name": "Street stair 2",
    "line": "ejz",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -87.0,
-    -195.0,
-    -34.0,
-    -189.0
+    18.5,
+    -200.0,
+    57.5,
+    -194.0
    ],
    "ramp": {
     "axis": "u",
-    "z0": 0,
-    "z1": -27.0
+    "z0": -18.0,
+    "z1": 0
    },
    "src": [
     "ent",
@@ -334,20 +338,42 @@
    "entrance": 1
   },
   {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "ejz",
+   "kind": "stair",
+   "rect": [
+    -73.0,
+    -199.0,
+    -34.0,
+    -193.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
    "id": "ejz-lv200",
    "name": "Stair to E J Z platform 2",
    "line": "ejz",
    "kind": "stair",
    "rect": [
     -4.0,
-    -276.0,
+    -330.0,
     2.0,
-    -237.0
+    -291.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -58.0,
-    "z1": -40.0
+    "z0": -71.0,
+    "z1": -53.0
    },
    "src": [
     "est"
@@ -360,14 +386,14 @@
    "kind": "stair",
    "rect": [
     -11.0,
-    -141.0,
+    -95.0,
     -5.0,
-    -102.0
+    -56.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -40.0,
-    "z1": -58.0
+    "z0": -53.0,
+    "z1": -71.0
    },
    "src": [
     "est"
@@ -384,7 +410,7 @@
     18.5,
     248.0
    ],
-   "z": -27.0,
+   "z": -18.0,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -415,31 +441,54 @@
   },
   {
    "id": "ejz-mz3-st0",
-   "name": "Stair down to E J Z platform 1",
+   "name": "Escalator down to E J Z platform 1",
    "line": "ejz",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
-    -11.0,
-    186.0,
-    -5.0,
+    -14.0,
+    145.0,
+    -8.0,
     212.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -40.0,
-    "z1": -27.0
+    "z0": -53.0,
+    "z1": -18.0
    },
    "src": [
     "est"
-   ]
+   ],
+   "code": "ES445"
   },
   {
-   "id": "e2",
-   "name": "Street stair 3",
+   "id": "e3",
+   "name": "Street stair 4",
    "line": "ejz",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -87.0,
+    18.5,
+    242.0,
+    57.5,
+    248.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "e4",
+   "name": "Street stair 5",
+   "line": "ejz",
+   "kind": "stair",
+   "rect": [
+    -73.0,
     242.0,
     -34.0,
     248.0
@@ -447,13 +496,13 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -27.0
+    "z1": -18.0
    },
    "src": [
     "ent",
     "est"
    ],
-   "entrance": 2
+   "entrance": 4
   },
   {
    "id": "ejz-lv300",
@@ -462,17 +511,128 @@
    "kind": "stair",
    "rect": [
     -11.0,
-    143.0,
+    93.0,
     -5.0,
-    182.0
+    132.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -58.0,
-    "z1": -40.0
+    "z0": -71.0,
+    "z1": -53.0
    },
    "src": [
     "est"
+   ]
+  },
+  {
+   "line": "ejz",
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3,
+   "id": "e3-es438",
+   "kind": "escalator",
+   "code": "ES438",
+   "name": "Street escalator 4",
+   "rect": [
+    18.5,
+    235.0,
+    56.5,
+    241.0
+   ]
+  },
+  {
+   "line": "ejz",
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 4,
+   "id": "e4-es439",
+   "kind": "escalator",
+   "code": "ES439",
+   "name": "Street escalator 5",
+   "rect": [
+    -72.0,
+    235.0,
+    -34.0,
+    241.0
+   ]
+  },
+  {
+   "line": "ejz",
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1,
+   "id": "e1-es440",
+   "kind": "escalator",
+   "code": "ES440",
+   "name": "Street escalator 2",
+   "rect": [
+    18.5,
+    -207.0,
+    56.5,
+    -201.0
+   ]
+  },
+  {
+   "line": "ejz",
+   "ramp": {
+    "axis": "v",
+    "z0": -18.0,
+    "z1": -53.0
+   },
+   "src": [
+    "est"
+   ],
+   "id": "ejz-mz2-st0-es442",
+   "kind": "escalator",
+   "code": "ES442",
+   "name": "Escalator down to E J Z platform 1",
+   "rect": [
+    -7.0,
+    -175.0,
+    -1.0,
+    -108.0
+   ]
+  },
+  {
+   "line": "ejz",
+   "ramp": {
+    "axis": "v",
+    "z0": -53.0,
+    "z1": -18.0
+   },
+   "src": [
+    "est"
+   ],
+   "id": "ejz-mz3-st0-es443",
+   "kind": "escalator",
+   "code": "ES443",
+   "name": "Escalator down to E J Z platform 1",
+   "rect": [
+    -7.0,
+    145.0,
+    -1.0,
+    212.0
    ]
   }
  ],
@@ -486,7 +646,7 @@
     -365.5,
     248.0
    ],
-   "rail": -43.76,
+   "rail": -56.76,
    "dir": 1
   },
   {
@@ -498,7 +658,7 @@
     -365.5,
     248.0
    ],
-   "rail": -43.76,
+   "rail": -56.76,
    "dir": 1
   },
   {
@@ -510,7 +670,7 @@
     -365.5,
     247.0
    ],
-   "rail": -61.76,
+   "rail": -74.76,
    "dir": -1
   },
   {
@@ -522,11 +682,36 @@
     -365.5,
     247.0
    ],
-   "rail": -61.76,
+   "rail": -74.76,
    "dir": -1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL412",
+   "at": [
+    13.5,
+    244.2
+   ],
+   "z": [
+    -18.0,
+    0
+   ],
+   "why": "moved 109 ft onto the floors it joins"
+  },
+  {
+   "code": "EL413",
+   "at": [
+    -15.0,
+    217.0
+   ],
+   "z": [
+    -53.0,
+    -18.0
+   ],
+   "why": "moved 13 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -537,9 +722,19 @@
     -73.8024947
    ],
    [
+    "Stair/Escalator",
+    40.701874,
+    -73.801747
+   ],
+   [
     "Stair",
     40.702234,
     -73.801859
+   ],
+   [
+    "Stair/Escalator",
+    40.7023237,
+    -73.799995
    ],
    [
     "Stair",
@@ -550,5 +745,9 @@
  },
  "view": {
   "short": "Jamaica Center-Parsons/Archer"
- }
+ },
+ "lint": [
+  "escalator ES446 (mezzanine (Parsons Blvd & Archer Ave) to J/Z platform for Brooklyn-bound service): no room for it between its floors; not drawn",
+  "escalator ES447 (E platform to mezzanine for Parsons Blvd & Archer Ave exit): no room for it between its floors; not drawn"
+ ]
 }

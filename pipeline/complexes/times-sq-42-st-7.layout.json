@@ -50,6 +50,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -63,7 +68,7 @@
     271.0
    ],
    "floor": -65.4,
-   "ceil": -47.5,
+   "ceil": -48.0,
    "src": [
     "gtfs",
     "osm",
@@ -71,9 +76,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -154,13 +156,13 @@
   },
   {
    "id": "7-mzs-st0",
-   "name": "Escalators down to 7 platform",
+   "name": "Stair down to 7 platform",
    "line": "7",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -4.0,
-    -109.5,
-    2.0,
+    -7.5,
+    -122.5,
+    -1.5,
     -30.5
    ],
    "ramp": {
@@ -201,9 +203,9 @@
    "kind": "mezzanine",
    "rect": [
     -28.0,
-    194.5,
+    204.5,
     26.0,
-    230.5
+    240.5
    ],
    "z": -18.0,
    "ceil": 9,
@@ -214,7 +216,7 @@
    "fare": [
     {
      "axis": "u",
-     "at": 212.5,
+     "at": 222.5,
      "from": -27.0,
      "cls": "derived",
      "src": [
@@ -236,14 +238,14 @@
   },
   {
    "id": "7-mzn-st0",
-   "name": "Escalators down to 7 platform",
+   "name": "Escalator down to 7 platform",
    "line": "7",
    "kind": "escalator",
    "rect": [
-    -4.0,
-    115.5,
-    2.0,
-    194.5
+    -7.5,
+    125.5,
+    -1.5,
+    204.5
    ],
    "ramp": {
     "axis": "v",
@@ -252,7 +254,8 @@
    },
    "src": [
     "est"
-   ]
+   ],
+   "code": "ES218"
   },
   {
    "id": "e0",
@@ -261,9 +264,9 @@
    "kind": "stair",
    "rect": [
     26.0,
-    212.5,
+    222.5,
     65.0,
-    218.5
+    228.5
    ],
    "ramp": {
     "axis": "u",
@@ -275,6 +278,48 @@
     "est"
    ],
    "entrance": 0
+  },
+  {
+   "line": "7",
+   "ramp": {
+    "axis": "v",
+    "z0": -60.0,
+    "z1": -18.0
+   },
+   "src": [
+    "est"
+   ],
+   "id": "7-mzn-st0-es216",
+   "kind": "escalator",
+   "code": "ES216",
+   "name": "Escalator down to 7 platform",
+   "rect": [
+    -0.5,
+    125.5,
+    5.5,
+    204.5
+   ]
+  },
+  {
+   "line": "7",
+   "ramp": {
+    "axis": "v",
+    "z0": -60.0,
+    "z1": -18.0
+   },
+   "src": [
+    "est"
+   ],
+   "id": "7-mzs-st0-es217",
+   "kind": "escalator",
+   "code": "ES217",
+   "name": "Escalator down to 7 platform",
+   "rect": [
+    -0.5,
+    -109.5,
+    5.5,
+    -30.5
+   ]
   },
   {
    "id": "7-to-123",
@@ -294,6 +339,25 @@
     "est"
    ],
    "transfer": "times-sq-42-st-123"
+  },
+  {
+   "id": "7-to-ace",
+   "name": "Transfer to the A C E",
+   "line": "7",
+   "kind": "passage",
+   "rect": [
+    -36.0,
+    -26.5,
+    -28.0,
+    -16.5
+   ],
+   "z": -18.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "transfer": "times-sq-42-st-ace"
   }
  ],
  "tracks": [

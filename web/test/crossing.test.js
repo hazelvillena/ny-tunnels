@@ -11,7 +11,7 @@ const HALF = 5, UNDER = 1.8, OVER = 12; // ft: half a tunnel's width, its bed be
 describe.each(complexes)('crossing: %s', (id, raw) => {
   it('no tunnel runs through a platform', () => {
     const spec = normalizeSpec(raw), { runs } = approaches(spec, tracks), hit = new Set();
-    for (const p of spec.rooms.filter(r => r.kind === 'platform')) for (const r of runs) for (const [u, v, z] of r.pts)
+    for (const p of spec.rooms.filter(r => r.kind === 'platform' && !r.mate)) for (const r of runs) for (const [u, v, z] of r.pts)
       if (!(spec.lines[p.line]?.color === r.color && Math.abs(z - p.z) < 10) && u > p.rect[0] + HALF && u < p.rect[2] - HALF && v > p.rect[1] + HALF && v < p.rect[3] - HALF && z - UNDER < p.z + OVER && z + OVER > p.z - 4) hit.add(`${p.id} (${p.z}) by ${r.id} at ${Math.round(z)}`);
     expect([...hit]).toEqual([]);
   });

@@ -52,6 +52,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -65,7 +70,7 @@
     315.0
    ],
    "floor": -28.4,
-   "ceil": -10.5,
+   "ceil": -11.0,
    "src": [
     "gtfs",
     "osm",
@@ -82,7 +87,7 @@
     315.0
    ],
    "floor": -78.4,
-   "ceil": -60.5,
+   "ceil": -61.0,
    "src": [
     "gtfs",
     "osm",
@@ -90,9 +95,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -240,9 +242,9 @@
    "kind": "stair",
    "rect": [
     -87.5,
-    -130.0,
+    -148.0,
     -40.5,
-    -124.0
+    -142.0
    ],
    "ramp": {
     "axis": "u",
@@ -324,9 +326,9 @@
    "kind": "stair",
    "rect": [
     42.5,
-    -130.0,
+    -148.0,
     89.5,
-    -124.0
+    -142.0
    ],
    "ramp": {
     "axis": "u",
@@ -341,14 +343,14 @@
   },
   {
    "id": "456-lv01",
-   "name": "Escalators to 4 5 6 platform 3",
+   "name": "Stair to 4 5 6 platform 3",
    "line": "456",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     -19.5,
     -108.0,
     -13.5,
-    -15.0
+    2.0
    ],
    "ramp": {
     "axis": "v",
@@ -361,14 +363,14 @@
   },
   {
    "id": "456-lv11",
-   "name": "Escalators to 4 5 6 platform 4",
+   "name": "Stair to 4 5 6 platform 4",
    "line": "456",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     16.5,
     -108.0,
     22.5,
-    -15.0
+    2.0
    ],
    "ramp": {
     "axis": "v",
@@ -399,14 +401,14 @@
   },
   {
    "id": "456-under-st0",
-   "name": "Stair up to 4 5 6 platform 1",
+   "name": "Escalator up to 4 5 6 platform 1",
    "line": "456",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
     -21.0,
     186.0,
     -15.0,
-    217.0
+    220.0
    ],
    "ramp": {
     "axis": "v",
@@ -415,18 +417,19 @@
    },
    "src": [
     "est"
-   ]
+   ],
+   "code": "ES213"
   },
   {
    "id": "456-under-st1",
-   "name": "Stair up to 4 5 6 platform 2",
+   "name": "Escalator up to 4 5 6 platform 2",
    "line": "456",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
     17.0,
     186.0,
     23.0,
-    217.0
+    220.0
    ],
    "ramp": {
     "axis": "v",
@@ -435,7 +438,8 @@
    },
    "src": [
     "est"
-   ]
+   ],
+   "code": "ES214"
   },
   {
    "id": "456-to-nrw",
@@ -531,5 +535,10 @@
  },
  "view": {
   "short": "59 St 4 5 6"
- }
+ },
+ "lint": [
+  "escalator ES211 (uptown 4/5 platform to uptown 6 platform): no flight between those floors is drawn; not drawn",
+  "escalator ES212 (downtown 4/5 platform to downtown 6 platform): no flight between those floors is drawn; not drawn",
+  "escalator ES215 (N/R/W platform to downtown 6 platform and access to street): no flight between those floors is drawn; not drawn"
+ ]
 }

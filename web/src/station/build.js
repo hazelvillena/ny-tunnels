@@ -9,23 +9,29 @@ import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { P, lineMat, floorTex } from '../ink.js';
-import { CARS, DIV } from '../trains.js';
+import { consistOn } from '../trains.js';
 import { feedOf, runTrain } from './run.js';
-import { tunnelOf, TUNNEL } from './tunnels.js';
+import { banks } from './bank.js';
+import { weigh } from './section.js';
+import { tunnelOf, TUNNEL, inBox } from './tunnels.js';
 import { along } from './approach.js';
+import { bent, unbend, along as measure } from '../core/bend.js';
+import { middleOf, turnedOut, runOf, ringOf, inside, inRing, cornersOf, sidesOf, area, areaOf, rowAt } from '../core/shape.js';
 import { typeOf, typeInfo, typed } from './types.js';
-import { columnGrid, fareInBay, inBays, overlap, clearShift, furnish, roomColumns } from './place.js';
-import { stairPlan } from './stairs.js';
+import { columnGrid, fareInBay, inBays, overlap, clearShift, clearOf, furnish, hang, roomColumns } from './place.js';
+import { stairPlan, railsOf } from './stairs.js';
 import { finishTexture, BAY } from './finishes.js';
-import { pixelPerson, TRUE_FT } from '../people/sprites.js';
-import { lookFor, YOU } from '../people/cast.js';
-import { columnSign, elevator, entranceMarker, fareArray, wallPanel, MARINE_GRILL } from '../kit/fittings.js';
-import { amenity, posters } from '../kit/amenities.js';
+import { pixelPerson, redress, TRUE_FT } from '../people/sprites.js';
+import { lookFor, dress, YOU } from '../people/cast.js';
+import { columnSign, elevator, entranceMarker, lodge, fareArray, wallPanel, MARINE_GRILL } from '../kit/fittings.js';
+import { amenity } from '../kit/amenities.js';
+import { wallArt, picture, pictures } from '../kit/wallart.js';
+import { entrance, openingOf } from '../kit/entrance.js';
 const ART = { 'marine-grill': MARINE_GRILL };
-import { columns, columnDepth, track, invert, cars, platformEdge, tunnelBox, bench, bin, stair as kitStair, escalator as kitEscalator, guard, threeSides } from '../kit/parts.js';
+import { columns, columnDepth, track, invert, cars, bulletTex, platformEdge, tunnelBox, bench, bin, ramp, stair as kitStair, escalator as kitEscalator, guard, threeSides } from '../kit/parts.js';
 
 // three-tone faces and the spec frame from the kit (kit/geom.js)
-import { SEAT, SHADE, V, toned } from '../kit/geom.js';
+import { SEAT, FLOOR_T, SHADE, V, boxGeo, solid, shaded, toned } from '../kit/geom.js';
 import { ditherFade } from '../render/dither.js';
 import { wash, layerAlpha, kindOf } from '../render/wash.js';
 import { ftIn, levelShort, levelLong, levelList } from '../data/level.js';
@@ -47,7 +53,7 @@ export function setHot(part) {
   hot = part; if (hot) hot.ink.color.copy(HOT);
 }
 // kit meshes carry userData.lod: the px-per-ft at which they are fully drawn (small parts never shrink to specks);
-// below it they dither out over LOD_BAND. A train swaps whole for its map symbol (`lodMax`) at one zoom: two drawings
+// below it they dither out over LOD_BAND. A train (`car`) swaps whole for its map symbol (`lodMax`), and a railing for a plain screen, at one zoom: two drawings
 // of one thing never dissolve into each other
 let PX = 2;
 const DASH = [2.4, 2.2], GHOST = 0.6; // css px: a dash and its gap; the weight of a ghost's line
@@ -62,10 +68,12 @@ function fadeOf(o) {
   if (!o.userData.fade) { o.userData.fade = { value: 1 }; o.traverse(m => { if (m.isMesh && !m.isLineSegments2) for (const mt of [].concat(m.material)) ditherFade(mt, o.userData.fade); }); }
   return o.userData.fade;
 }
+// drawn at this zoom and in this style; `off`: the wall it hangs on is cut low (complex.js walls)
+export const shown = o => !o.userData.off && o.userData.styled !== false && lodFade(o) > 0.01;
 export function inkLOD(pxPerFt, view) {
   PX = pxPerFt;
   const kInk = 0.6 + 0.4 * smooth(0.4, 3, pxPerFt), thinA = smooth(0.7, 2.6, pxPerFt);
-  const ftPerPx = 1 / pxPerFt;
+  const ftPerPx = 1 / pxPerFt; weigh(pxPerFt);
   for (const p of PARTS) {
     const ghost = p.style.fill < 0.5;
     p.ink.linewidth = p === hot ? 2 * kInk : ghost ? GHOST : 1.3 * kInk;
@@ -75,7 +83,7 @@ export function inkLOD(pxPerFt, view) {
     for (const o of p.lod) {
       const f = lodFade(o);
       fadeOf(o).value = f;
-      o.visible = f > 0.01 && o.userData.styled !== false && (o.userData.only ?? view) === view;
+      o.visible = f > 0.01 && o.userData.styled !== false && !o.userData.off && (o.userData.only ?? view) === view;
       o.traverse(m => { if (m.isMesh && !m.isLineSegments2) m.layers[f >= 1 && m.userData.inked ? 'enable' : 'disable'](1); });
     }
   }
@@ -135,7 +143,7 @@ export class Part {
       l.computeLineDistances(); this.group.add(l);
     }
     this.inkPts = []; this.thinPts = [];
-    this.group.traverse(o => { o.userData.part = this; });
+    this.group.traverse(o => { o.userData.part = this; }); this.lod = [];
     this.group.traverse(o => { if (o.isMesh && (o.userData.lod || o.userData.lodMax)) this.lod.push(o); });
     // adopt stray line materials (e.g. from people) so styling reaches them
     this.group.traverse(o => { if (o.isLineSegments2 && o.material !== this.ink && o.material !== this.thin) o.material = o.material.linewidth > 0.9 ? this.ink : this.thin; });
@@ -156,7 +164,7 @@ export class Part {
       for (const mt of [].concat(o.material)) { mt.opacity = a; mt.transparent = true; mt.depthWrite = a > 0.95; mt.colorWrite = !ghost; if (!o.userData.poche) wash(mt, cls, truth); }
       o.userData.styled = a > 0.01 || ghost; o.userData.inked = a > 0.6 && !o.userData.poche && !o.userData.fine; // poché and what is thinner than the pen (kit `fine`) stay out of the outline pass
       const f = o.userData.lod || o.userData.lodMax ? lodFade(o) : 1;
-      o.visible = o.userData.styled && f > 0.01;
+      o.visible = o.userData.styled && !o.userData.off && f > 0.01;
       o.layers[o.userData.inked && f >= 1 ? 'enable' : 'disable'](1);
     });
   }
@@ -171,21 +179,65 @@ export const texMat = (tex, ru, rv, shade = 1, ou = 0) => {
 };
 export const flat = (color, shade = 1) => new THREE.MeshBasicMaterial({ color: tone(color, shade), transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
 
+// a wall face shows only whole bays: where the finish is cut off mid-bay at either end, that part goes to material `blank`,
+// the same finish without the station's name, so no name runs off the end of a wall
+function wholeBays(g, face, blank, bays, from) {
+  const cuts = [Math.ceil(from - 0.02) - from, Math.floor(from + bays + 0.02) - from].map(x => Math.min(1, Math.max(0, x / bays)));
+  const { start, count } = g.groups.find(x => x.materialIndex === face), index = [...g.index.array], uv = g.attributes.uv, own = index.slice(start, start + count);
+  const [x0, x1] = cuts[1] > cuts[0] ? cuts : [1, 1], names = Object.keys(g.attributes), data = names.map(n => [...g.attributes[n].array]), size = names.map(n => g.attributes[n].itemSize);
+  const v = [...new Set(own)], pair = y => [0, 1].map(x => v.find(i => Math.round(uv.getX(i)) === x && Math.round(uv.getY(i)) === y)), rows = [pair(0), pair(1)];
+  let n = g.attributes.position.count;
+  const put = (row, x) => { if (x < 1e-4) return row[0]; if (x > 1 - 1e-4) return row[1]; names.forEach((_, k) => { for (let j = 0; j < size[k]; j++) data[k].push(data[k][row[0] * size[k] + j] * (1 - x) + data[k][row[1] * size[k] + j] * x); }); return n++; };
+  const quad = (a, b) => { const [p, q, r, s] = [put(rows[0], a), put(rows[0], b), put(rows[1], b), put(rows[1], a)]; return [p, q, r, p, r, s]; };
+  const rest = g.groups.filter(x => x.materialIndex !== face).map(x => [x.materialIndex, index.slice(x.start, x.start + x.count)]);
+  const parts = [...rest, [face, x1 - x0 > 1e-4 ? quad(x0, x1) : []], [blank, [...(x0 > 1e-4 ? quad(0, x0) : []), ...(x1 < 1 - 1e-4 ? quad(x1, 1) : [])]]].filter(([, i]) => i.length);
+  names.forEach((a, k) => g.setAttribute(a, new THREE.Float32BufferAttribute(data[k], size[k])));
+  g.setIndex(parts.flatMap(([, i]) => i)); g.clearGroups(); let at = 0;
+  for (const [m, i] of parts) { g.addGroup(at, i.length, m); at += i.length; }
+}
+
 // floor slab with holes, top at z, `depth` thick, textured top
-function slab(rect, holes, z, depth, topTex, sideColor) {
-  const [u0, v0, u1, v1] = rect;
-  const sh = new THREE.Shape([new THREE.Vector2(u0, v0), new THREE.Vector2(u1, v0), new THREE.Vector2(u1, v1), new THREE.Vector2(u0, v1)]);
-  for (const h of holes) sh.holes.push(new THREE.Path([new THREE.Vector2(h[0], h[1]), new THREE.Vector2(h[0], h[3]), new THREE.Vector2(h[2], h[3]), new THREE.Vector2(h[2], h[1])]));
+function slab(ring, holes, z, depth, topTex, sideColor) {
+  const at = ([u, v]) => new THREE.Vector2(u, v), sh = new THREE.Shape(ring.map(at));
+  for (const h of holes) sh.holes.push(new THREE.Path((h.ring || cornersOf(h)).map(at).reverse()));
   const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false });
   g.rotateX(-Math.PI / 2); g.translate(0, z - depth, 0);
   const top = typeof topTex === 'string' ? flat(topTex) : texMat(topTex.tex, 1 / topTex.cell, 1 / topTex.cell);
   return new THREE.Mesh(g, [top, flat(sideColor, 0.8)]);
 }
 
+// a wall's solid `runs` (along `at(s)`, s up to `end`), less where a track goes through it: `half` ft to each side of one
+// that comes nearer than a car's half width, at a height a train fills
+const CAR = 5, FILLS = [1, 11];
+function letThrough(ways, runs, at, end, z0, z1) {
+  const a = at(0), d = at(1).map((x, i) => x - a[i]);
+  for (const { pts, half } of ways) for (let i = 1; i < pts.length; i++) {
+    const p = pts[i - 1], q = pts[i], z = (p[2] + q[2]) / 2; if (z0 > z + FILLS[1] || z1 < z + FILLS[0]) continue;
+    const e = [q[0] - p[0], q[1] - p[1]], l2 = e[0] * e[0] + e[1] * e[1]; if (!l2) continue;
+    const off = s => { const w = [a[0] + d[0] * s - p[0], a[1] + d[1] * s - p[1]], k = Math.min(1, Math.max(0, (w[0] * e[0] + w[1] * e[1]) / l2)); return Math.hypot(w[0] - e[0] * k, w[1] - e[1] * k); };
+    // how far a point of the wall lies from the track falls, then rises: find its least, then where it passes `half` on each side
+    let lo = runs[0]?.[0] ?? 0, hi = end; const from = lo;
+    while (hi - lo > 0.01) { const m = (hi - lo) / 3; if (off(lo + m) < off(hi - m)) hi -= m; else lo += m; }
+    if (off(lo) > CAR) continue;
+    const edge = (far) => { if (off(far) < half) return far; let x = lo, y = far; while (Math.abs(y - x) > 0.001) { const m = (x + y) / 2; if (off(m) < half) x = m; else y = m; } return x; };
+    const [g0, g1] = [edge(from), edge(end)];
+    runs = runs.flatMap(([x, y]) => (y <= g0 || x >= g1 ? [[x, y]] : [[x, g0], [g1, y]]));
+  }
+  return runs.filter(([x, y]) => y - x >= 0.5);
+}
+// push out the outer face of a wall (`sign` of its cross axis) past the ends of its inner one, for a corner to close on
+const tanHalf = (d, e) => Math.max(-3, Math.min(3, Math.tan(Math.atan2(d[0] * e[1] - d[1] * e[0], d[0] * e[0] + d[1] * e[1]) / 2)));
+function mitre(g, run, sign, lo, hi) {
+  if (!lo && !hi) return;
+  const p = g.attributes.position, [r, c] = run === 'x' ? [0, 2] : [2, 0];
+  for (let i = 0; i < p.count; i++) if (p.array[i * 3 + c] * sign > 0) p.array[i * 3 + r] += p.array[i * 3 + r] < 0 ? -lo : hi;
+}
+
 // walls around a rect, cut where a walkable room continues outside (doorways), finish {id, tile} on the inside
+// `ways` [{ pts: [[u, v, z]...], half }]: tracks; a wall opens where one runs through it. Walls that meet at a corner are mitred, so they close it
 // `bay` {axis, origin}: walls along that axis start their finish BAY on the column lines (origin + BAY·k), so
 // pilasters meet columns and tablets sit centred between them (LPC LP-1096)
-function buildWalls(part, rect, floor, top, finish, platH, rooms, self, cap = P.cap, bay = null, lift = 0, name = '', outer = P.concrete) {
+function buildWalls(part, rect, floor, top, finish, platH, rooms, self, cap = P.cap, bay = null, lift = 0, name = '', outer = P.concrete, ways = []) {
   // `lift` raises a box's wall tops a hair so neighbouring boxes' coplanar caps never z-fight into specks
   const [u0, v0, u1, v1] = rect, T = 1.2, H = top - floor + lift, out = [];
   const sides = [
@@ -194,8 +246,35 @@ function buildWalls(part, rect, floor, top, finish, platH, rooms, self, cap = P.
     { key: 'v0', n: [0, -1], a: u0, b: u1, at: s => [s, v0 - 0.6] },
     { key: 'v1', n: [0, 1], a: u0, b: u1, at: s => [s, v1 + 0.6] },
   ];
-  const open = (u, v) => rooms.some(r => r !== self && r.kind !== 'street' && u >= r.rect[0] && u <= r.rect[2] && v >= r.rect[1] && v <= r.rect[3] &&
+  const open = (u, v) => rooms.some(r => r !== self && r.kind !== 'street' && inside(r, u, v) &&
     (r.ramp ? Math.max(r.ramp.z0, r.ramp.z1) : r.z) >= floor - 2 && (r.ramp ? Math.min(r.ramp.z0, r.ramp.z1) : r.z) <= top - 2);
+  // a hall's outline takes any angle: each side is its own wall, laid along it
+  if (self?.poly) {
+    const ring = area(self.poly) > 0 ? self.poly : self.poly.slice().reverse();
+    const all = sidesOf(ring).map(side => {
+      const { a: p, d, n, len: L } = side, at = s => [p[0] + d[0] * s + n[0] * 0.6, p[1] + d[1] * s + n[1] * 0.6], runs = [], N = Math.max(1, Math.round(L)); let start = null;
+      for (let i = 0; i < N; i++) { const shut = !open(...at((i + 0.5) * L / N)); if (shut && start === null) start = i * L / N; if (!shut && start !== null) { runs.push([start, i * L / N]); start = null; } }
+      if (start !== null) runs.push([start, L]);
+      return { ...side, runs: letThrough(ways, runs, at, L, floor, top) };
+    });
+    for (const [k, { a: p, d, n, len: L, runs }] of all.entries()) {
+      const [before, after] = [all.at(k - 1), all[(k + 1) % all.length]];
+      for (const [a, b] of runs) {
+        const len = b - a, g = new THREE.BoxGeometry(len, H, T); g.translate(0, H / 2, 0);
+        mitre(g, 'x', 1, a < 0.01 && before.runs.at(-1)?.[1] > before.len - 0.01 ? T * tanHalf(before.d, d) : 0, b > L - 0.01 && after.runs[0]?.[0] < 0.01 ? T * tanHalf(d, after.d) : 0);
+        const mats = [0, 1, 2, 3, 4, 5].map(i => i === 5 ? texMat(finishTexture(finish.id, finish.tile, H, platH, name, finish.paint), len / BAY, 1, SHADE[Math.abs(d[0]) > 0.7 ? 5 : 0]) : flat(outer, SHADE[i]));
+        mats[2] = flat(cap);
+        if (name) { mats.push(texMat(finishTexture(finish.id, finish.tile, H, platH, '', finish.paint), len / BAY, 1, SHADE[Math.abs(d[0]) > 0.7 ? 5 : 0])); wholeBays(g, 5, 6, len / BAY, 0); }
+        const m = new THREE.Mesh(g, mats), k = (a + b) / 2;
+        m.position.copy(V(p[0] + d[0] * k + n[0] * T / 2, p[1] + d[1] * k + n[1] * T / 2, floor)); m.rotation.y = Math.atan2(d[1], d[0]);
+        const sq = Math.abs(d[0]) > 0.999 ? 'u' : Math.abs(d[1]) > 0.999 ? 'v' : null, i = sq === 'u' ? 0 : 1, e = [p[i] + d[i] * a, p[i] + d[i] * b];
+        // fittings stand along the walls square to the track
+        m.userData.wall = { n, H, cap: mats[2].color.clone(), run: sq && { axis: sq, n: -Math.round(n[1 - i]), at: p[1 - i], a: Math.min(...e), b: Math.max(...e) } };
+        part.mesh(m, 'ink', 20); out.push(m);
+      }
+    }
+    return out;
+  }
   for (const sd of sides) {
     // solid runs along the side
     const runs = []; let start = null;
@@ -204,17 +283,24 @@ function buildWalls(part, rect, floor, top, finish, platH, rooms, self, cap = P.
       if (solid && start === null) start = s;
       if ((!solid || s + 1 > sd.b + 0.01) && start !== null) { runs.push([start, solid ? sd.b : s]); start = null; }
     }
-    for (const [a, b] of runs) {
-      if (b - a < 0.5) continue;
-      const len = b - a, horiz = sd.key[0] === 'v';
+    sd.runs = letThrough(ways, runs, sd.at, sd.b, floor, top);
+  }
+  const side = Object.fromEntries(sides.map(sd => [sd.key, sd]));
+  for (const sd of sides) {
+    for (const [a, b] of sd.runs) {
+      const len = b - a, horiz = sd.key[0] === 'v', far = sd.key[1] === '1';
       const g = new THREE.BoxGeometry(horiz ? len : T, H, horiz ? T : len);
       g.translate(0, H / 2, 0);
+      const meets = (key, end) => side[key].runs.some(r => (far ? r[1] > side[key].b - 0.01 : r[0] < side[key].a + 0.01) && end) ? T : 0;
+      const [lo, hi] = [meets(horiz ? 'u0' : 'v0', a < sd.a + 0.01), meets(horiz ? 'u1' : 'v1', b > sd.b - 0.01)];
+      if (horiz) mitre(g, 'x', far ? -1 : 1, lo, hi); else mitre(g, 'z', far ? 1 : -1, hi, lo); // three's z runs against v
       const inner = { u0: 0, u1: 1, v0: 5, v1: 4 }[sd.key];
       // face uv runs from s0 in direction d (BoxGeometry winding): u0 and v1 faces from a upward, u1 and v0 from b downward
       const d = sd.key === 'u0' || sd.key === 'v1' ? 1 : -1, s0 = d > 0 ? a : b;
       const ou = bay && bay.axis === (horiz ? 'u' : 'v') ? (((-d * (bay.origin - s0) / BAY) % 1) + 1) % 1 : 0;
       const mats = [0, 1, 2, 3, 4, 5].map(i => i === inner ? texMat(finishTexture(finish.id, finish.tile, H, platH, name, finish.paint), len / BAY, 1, SHADE[i], ou) : flat(outer, SHADE[i]));
       mats[2] = flat(cap);
+      if (name) { mats.push(texMat(finishTexture(finish.id, finish.tile, H, platH, '', finish.paint), len / BAY, 1, SHADE[inner], ou)); wholeBays(g, inner, 6, len / BAY, ou); }
       const m = new THREE.Mesh(g, mats);
       const cu = horiz ? (a + b) / 2 : sd.key === 'u0' ? u0 - T / 2 : u1 + T / 2;
       const cv = horiz ? (sd.key === 'v0' ? v0 - T / 2 : v1 + T / 2) : (a + b) / 2;
@@ -233,7 +319,7 @@ function recordText(e) {
   return `${e.code} (MTA record): ${e.note}${e.rise ? `. Rise ${ftIn(e.rise)}` : ''}${e.steps ? `, ${e.steps} steps` : ''}${e.width ? `, ${e.width} wide` : ''}`;
 }
 function stairText(r, { riser_in, tread_in }) {
-  const [u0, v0, u1, v1] = r.rect, plan = stairPlan(r.ramp.z1 - r.ramp.z0, r.ramp.axis === 'u' ? u1 - u0 : v1 - v0);
+  const [u0, v0, u1, v1] = runOf(r), plan = stairPlan(r.ramp.z1 - r.ramp.z0, r.ramp.axis === 'u' ? u1 - u0 : v1 - v0);
   return `${plan.risers} risers of ${riser_in} in and ${tread_in} in treads in ${plan.flights} flight${plan.flights > 1 ? 's' : ''}${plan.fit < 0.97 ? ', squeezed to fit the drawn run' : ''}.`;
 }
 // a fitting standing on a floor, `h` ft tall: the level cut shows it whole while its floor is below the cut, never a
@@ -241,22 +327,49 @@ function stairText(r, { riser_in, tread_in }) {
 const whole = (mesh, h) => { mesh.userData.clipLift = h; return mesh; };
 // the high (arrival) end of a ramp: 'u0' | 'u1' | 'v0' | 'v1'
 const highEnd = r => r.ramp.axis + (r.ramp.z1 > r.ramp.z0 ? '1' : '0');
-function stairs(spec, part, r, color) {
+// a mesh built square on a stair's run, turned with it
+function turnWith(r, mesh) {
+  if (!r.turn) return mesh;
+  const [a, b, c, d] = r.run, u = (a + c) / 2, v = (b + d) / 2, g = mesh.isMesh ? mesh.geometry : mesh;
+  g.translate(-u, 0, v); g.rotateY(r.turn * Math.PI / 180); g.translate(u, 0, -v); return mesh;
+}
+const turnedSides = (r, sides) => sides.map(e => e.map(p => turnedOut(r, ...p)));
+function stairs(spec, part, room) {
+  const r = { ...room, rect: runOf(room) }; // drawn square, then turned
   const isEsc = r.kind === 'escalator', st = typeOf(spec, ...r.type);
-  const k = isEsc ? kitEscalator(r, st.dims, st.color) : kitStair(r, color, st.dims);
-  part.mesh(k.mesh, null).userData.lod = 0.5; part.outline(k.body);
+  if (r.kind === 'ramp') { typed(part.mesh(ramp(r, st.dims, st.color).mesh, null), st); return; }
+  const k = isEsc ? kitEscalator(r, st.dims, st.color) : kitStair(r, st, railsOf(spec, st));
+  Object.assign(part.mesh(turnWith(r, k.mesh), null).userData, { lod: 0.5, flight: true }); part.outline(k.body === k.mesh.geometry ? k.body : turnWith(r, k.body));
   // a rail stands rail_h over its tread: shown wherever its tread is, cut where its tread is cut
-  if (k.rails) whole(typed(part.mesh(k.rails, null), st, isEsc ? '' : stairText(r, st.dims)), st.dims.rail_h + 0.2).userData.lod = RAIL_PX;
-  // a stair type with pickets has the NYC street enclosure on the three closed sides of the opening
-  if (st.dims?.picket) whole(typed(part.mesh(guard(threeSides(r.rect, highEnd(r)), 0, st.dims.guard_h, st.color, st.dims.picket), null), st), st.dims.guard_h).userData.lod = RAIL_PX;
+  if (k.rails) { const h = typeOf(spec, 'handrail', st.rails.side); Object.assign(whole(typed(part.mesh(turnWith(r, k.rails), null), h, stairText(r, st.dims)), (h.dims.screen_h || h.dims.h) + 0.2).userData, { lod: RAIL_PX, flight: true }); }
+  if (r.around) sidewalk(spec, part, r);
+}
+// the railing round a stair's opening in the floor over it: the stair's own pickets, else those of a platform stair
+function guardRound(spec, part, st, sides, z) {
+  const own = spec.types[st.type[0]][st.type[1]].rails, t = [own?.side, typeOf(spec, 'stair', 'internal_stair').rails.side].map(id => spec.types.handrail[id]).find(h => h?.dims.picket), H = t.dims.screen_h;
+  Object.assign(whole(typed(part.mesh(guard(sides, z, H, t.color, t.dims.picket), null), t, 'Railing around the opening in the floor.'), H).userData, { lod: RAIL_PX, flight: true });
+}
+// what stands on the sidewalk round a street stair, from its type, with the MTA's own point for it on its card
+function sidewalk(spec, part, r) {
+  const t = typeOf(spec, 'entrance', r.around), line = spec.lines[r.line] || {}, e = spec.entrances.find(x => x.room === r.id), seed = seedOf(r.id);
+  const ad = typeOf(spec, 'wall_art', 'wall_wrap'), k = entrance(t, openingOf(r.rect, r.ramp, t.dims), highEnd(r), {
+    station: line.station || spec.name, routes: line.routes || [], color: line.color, globe: t.globe && typeOf(spec, 'entrance_globe', t.globe), print: picture(ad, seed % pictures(ad), 6, 2.4) });
+  const where = `${e ? `MTA entrance point at ${e.lat.toFixed(5)}, ${e.lon.toFixed(5)}. ` : ''}${t.globe ? 'Globe colour estimated: the MTA record has no booth hours.' : ''}`;
+  for (const [m, lod] of [[k.solid, 0.8], [k.fine, RAIL_PX]]) {
+    turnWith(r, m); for (const c of m.children) turnWith(r, c);
+    const put = whole(typed(part.mesh(m, null), t, where, { refs: e?.src?.refs || [] }), k.h); Object.assign(put.userData, { lod, flight: true });
+    for (const c of m.children) Object.assign(c.userData, { clipLift: k.h, base: STREET_Z, info: put.userData.info, flight: true });
+    Object.assign(put.userData, { railing: STREET_Z, base: STREET_Z }); // it goes with the street, not with the foot of its stair
+  }
 }
 
 // people are pixel sprites (src/people); looks, numbers and positions are artistic, not data:
 // one per platform_per ft of platform, most of them facing a track; one per room_per sq ft of any other room, up to
-// room_max; `looks` different people in the cast
-const CROWD = { platform_per: 18, room_per: 420, room_max: 26, looks: 60 };
+// room_max; `aboard` more to a platform who are on a train or upstairs (station/riders.js); `looks` different people in the cast;
+// `rat` the share of platforms with a pizza rat, which runs `rat_run` ft and back
+export const CROWD = { platform_per: 18, aboard: 8, room_per: 420, room_max: 26, looks: 104, rat: 0.3, rat_run: 14 };
 export function person(part, u, v, z, opt = {}) {
-  const g = new THREE.Group(); g.position.copy(V(u, v, z)); g.rotation.y = opt.rot ?? 0;
+  const g = new THREE.Group(); g.position.copy(V(u, v, z)); g.rotation.y = opt.rot ?? 0; g.userData.spot = { u, v, room: part.id, aboard: !!opt.aboard }; g.visible = !opt.aboard;
   const look = opt.look || (opt.hood ? YOU : lookFor(opt.seed ?? 0)), s = pixelPerson(look);
   s.userData.look = look;
   s.userData.info = part.info; s.userData.room = part.id; s.userData.person = opt.hood ? 'you' : 'rider'; s.userData.clipLift = TRUE_FT; g.add(s);
@@ -264,60 +377,89 @@ export function person(part, u, v, z, opt = {}) {
   return g;
 }
 
-// feet to "3 ft 7¾ in"
-// the consist a track shows: the route's class and car count from the library (R-train); lines with two routes
-// alternate by track. A line with no library class (PATH) gets a plain estimated train.
-function consistOf(line, t, i) {
-  const all = line.consist?.filter(x => !t.routes || t.routes.includes(x.route)), c = all?.[i % (all.length || 1)];
-  if (c) return c;
-  const k = CARS.find(x => x.id === line.car);
-  return { route: '', cls: k?.id || '', cars: 0, div: k?.div || 'B', len: k?.len || 51, w: k ? DIV[k.div].w : 9, h: k ? DIV[k.div].h : 12, doors: 3, door_in: 50, conf: 'estimated', src: [] };
+// whoever comes back is someone else
+export const someoneElse = g => redress(g.children[0], lookFor(Math.floor(Math.random() * CROWD.looks)));
+
+// the trains a track shows, one per route that stops there: class and car count from the library (trains.js, R-train). A
+// line the library does not have (PATH) gets a plain estimated train.
+const PLAIN = { route: '', cls: '', cars: 0, div: 'B', len: 51, w: 9, h: 12, floor: 3.76, doors: 3, door_in: 50, conf: 'estimated', src: [] };
+function consistsOf(line, t) {
+  const all = (line.consist || []).filter(x => !t.routes || t.routes.includes(x.route)).map(x => consistOn(x.route, line.stop) || x);
+  return all.length ? all : [PLAIN];
 }
+// the platforms a track stops at: the side each stands on (1 toward +across, -1 the other) and where its edge is
+const REACH = 12; // ft from the track's centre to the platform's edge, at most
+const berthsOf = (spec, t) => [-1, 1].flatMap(side => spec.rooms.flatMap(r => {
+  if (r.kind !== 'platform' || Math.abs(r.z - t.rail) > 6) return [];
+  const [a, b, lo, hi] = t.axis === 'v' ? [r.rect[0], r.rect[2], r.rect[1], r.rect[3]] : [r.rect[1], r.rect[3], r.rect[0], r.rect[2]], edge = side > 0 ? a : b, off = (edge - t.at) * side;
+  return off > 0 && off < REACH && lo < t.range[1] && hi > t.range[0] ? [{ side, room: r.id, edge }] : [];
+}));
 function train(spec, t, i) {
-  const line = spec.lines[t.line], c = consistOf(line, t, i), w = c.w || DIV[c.div].w, h = c.h || DIV[c.div].h;
-  const range = t.range[1] - t.range[0], fit = Math.max(1, Math.floor((range - 10) / (c.len + 1.5))), n = c.cars ? Math.min(c.cars, fit) : fit;
-  const floor = c.floor ?? (c.div === 'A' ? 3.646 : 3.76);
-  const what = c.cls ? `${c.cars} × ${c.cls}` : 'Car class not in the library; drawn as a plain train';
-  const s = [c.route ? `${c.route} train: ${what}` : what,
-    c.cls && `cars ${c.len} ft long, ${ftIn(w)} wide, floor ${ftIn(floor)} over the rail (${c.div} Division)`,
-    n < c.cars && `drawn ${n} cars: ${c.cars * c.len | 0} ft of train does not fit the ${range} ft platform on record`].filter(Boolean).join('. ') + '.';
-  const part = new Part(`train-${t.id}`, { t: `${line.name} train${c.cls ? `, ${c.cls} cars` : ''}`, cls: c.cls ? 'derived' : 'estimated', s, refs: (c.src || []).map(id => ({ id, class: 'sourced' })) });
-  // close up: the real car, with the route shown where the MTA shows it (side signs); far out, a map symbol in the
-  // route colour, since the side signs are too small to read (LOD, detail rule 3)
-  const wide = CARS.find(x => x.id.startsWith(c.cls))?.wide;
-  const k = cars({ n, len: c.len, w, h, doors: c.doors, doorW: (c.door_in || (wide ? 58 : 50)) / 24, id: c.cls, route: t.color || line.color }, t);
-  for (const m of k.cars) {
-    part.mesh(m.mesh, null).userData.lod = TRAIN_PX; part.mesh(m.far, null).userData.lodMax = TRAIN_PX;
-    m.mesh.userData.car = m.far.userData.car = m;
-  }
-  part.finish();
+  const line = spec.lines[t.line], all = consistsOf(line, t), sets = new Map(), range = t.range[1] - t.range[0];
+  const part = new Part(`train-${t.id}`, { t: '', cls: all[0].cls ? 'derived' : 'estimated', s: '', refs: [] });
   // where trains come from and go: through open tunnel ends; at a terminal they pull in and reverse out
   const T = tunnelOf(spec, t).map((x, i) => x + (t.path?.[i]?.len || 0)), open = d => (d > 0 ? T[1] : T[0]) > 0;
   const din = !open(-t.dir) && open(t.dir) ? -t.dir : t.dir, dout = open(din) ? din : -din;
-  const stop = din > 0 ? t.range[1] - 6 - k.L : t.range[0] + 6; // low end of the train when berthed
+  const tr = part.train = { t, bend: spec.frame?.bend, rail: measure(spec.frame?.bend, t.at, (t.range[0] + t.range[1]) / 2), stub: tunnelOf(spec, t), T, din, dout, berths: berthsOf(spec, t), routes: all.map(c => c.route), turn: i, feed: feedOf(spec, t, T), done: [], low: -1e9 };
+  // the cars of one class. Close up: the real car, its line's bullet on each; far out, a map symbol in the route colour,
+  // its bullet on the roof while that can be read (LOD, detail rule 3)
+  const setOf = (c, color) => {
+    const n = c.cars ? Math.min(c.cars, Math.max(1, Math.floor((range - 10) / (c.len + 1.5)))) : Math.max(1, Math.floor((range - 10) / (c.len + 1.5))), key = `${c.cls}|${n}`;
+    if (sets.has(key)) return sets.get(key);
+    const k = cars({ ...c, n, doorW: c.door_in / 24, route: color, label: c.route }, t), fresh = [];
+    for (const m of k.cars) {
+      part.mesh(m.mesh, null).userData.lod = TRAIN_PX; part.mesh(m.far, null).userData.lodMax = TRAIN_PX;
+      for (const d of [-1, 1]) { m.open[d].userData.off = true; m.open[d].visible = false; m.mesh.add(m.open[d]); }
+      if (m.badge) { m.mesh.add(m.badge); m.far.add(m.roof); m.roof.userData.lod = ROOF_PX; }
+      m.mesh.traverse(o => { o.userData.car = m; o.userData.info = part.info; }); m.far.traverse(o => { o.userData.car = m; o.userData.info = part.info; });
+      fresh.push(m.mesh, m.far);
+    }
+    const set = { n, L: k.L, cars: k.cars, stop: din > 0 ? t.range[1] - 6 - k.L : t.range[0] + 6 }; // stop: low end of the train when berthed
+    sets.set(key, set); part.finish(); part.style.fill = NaN; tr.bind?.(fresh); // restyled and cut like the rest
+    return set;
+  };
+  // the train becomes the one route `r` runs (the next of the track's own when none is named); `colorOf`: the map's colours
+  tr.wear = (r = tr.routes[tr.turn++ % tr.routes.length], colorOf = tr.colorOf) => {
+    const c = all.find(x => x.route === r) || consistOn(r, line.stop) || all[0], color = (c.route && colorOf?.(c.route)) || t.color || line.color, set = setOf(c, color);
+    for (const s of sets.values()) for (const m of s.cars) m.mesh.userData.off = m.far.userData.off = s !== set;
+    if (set.route !== c.route || set.color !== color) for (const m of set.cars) { if (m.badge) { m.badge.material.map = bulletTex(c.route, color); m.roof.material.map = bulletTex(c.route, color, true); } shaded(m.far.geometry, color); }
+    set.route = c.route; set.color = color;
+    Object.assign(tr, set, { car: c.cls, w: c.w }); if (tr.phase === 'dwell') tr.low = tr.stop;
+    const what = c.cls ? `${c.cars} × ${c.cls}` : 'Car class not in the library; drawn as a plain train';
+    const s = [c.route ? `${c.route} train: ${what}` : what,
+      c.cls && `cars ${c.len} ft long, ${ftIn(c.w)} wide, floor ${ftIn(c.floor)} over the rail (${c.div} Division)`,
+      set.n < c.cars && `drawn ${set.n} cars: ${c.cars * c.len | 0} ft of train does not fit the ${range} ft platform on record`].filter(Boolean).join('. ') + '.';
+    tr.base = { t: `${c.route || line.name} train${c.cls ? `, ${c.cls} cars` : ''}`, s };
+    Object.assign(part.info, tr.base, { refs: c.src.map(id => ({ id, class: 'sourced' })) });
+  };
+  tr.wear();
   // half the trains start berthed, so a station is never empty on arrival; the rest arrive within a few seconds
   const berthed = Math.random() < 0.5;
-  part.train = { t, stub: tunnelOf(spec, t), L: k.L, T, din, dout, stop, low: berthed ? stop : -1e9, phase: berthed ? 'dwell' : 'gone', timer: berthed ? 5 + Math.random() * 25 : 1 + Math.random() * 8, car: c.cls, n, cars: k.cars,
-    feed: feedOf(spec, t, T), base: { t: part.info.t, s: part.info.s }, done: [] };
+  Object.assign(tr, { low: berthed ? tr.stop : -1e9, phase: berthed ? 'dwell' : 'gone', timer: berthed ? 5 + Math.random() * 25 : 1 + Math.random() * 8 });
   part.group.userData.axis = t.axis;
   return part;
 }
 
-const TRAIN_PX = 2.4, RAIL_PX = 3.5; // rails and guards are thin bars: below this they break into specks
+const TRAIN_PX = 2.4, ROOF_PX = 1.1, RAIL_PX = 3.5; // rails and guards are thin bars: below this they break into specks
 export function stepTrain(part, dt, live = null, names = null) {
   runTrain(part, dt, live, names);
   const tr = part.train, { t, T } = tr, a = t.range[0] - T[0], b = t.range[1] + T[1];
   part.group.visible = tr.phase !== 'gone';
   // a car shows only inside the box or its tunnel: never running out over the street (rule 1)
-  for (const c of tr.cars) c.mesh.userData.out = c.far.userData.out = tr.low + c.a < a - 1 || tr.low + c.b > b + 1;
+  const ajar = tr.phase === 'dwell'; // its doors stand open on the platform's side
+  for (const c of tr.cars) {
+    c.mesh.userData.out = c.far.userData.out = tr.low + c.a < a - 1 || tr.low + c.b > b + 1;
+    for (const { side } of tr.berths) { const o = c.open[side]; o.userData.off = !ajar; o.visible = ajar && o.userData.styled !== false; }
+  }
   if (t.axis === 'v') part.group.position.set(0, 0, -tr.low); else part.group.position.set(tr.low, 0, 0);
-  // past the straight, each car follows the real track
+  // past the straight, each car follows the real track; round a curve the cars keep their spacing along their own rail
   const stub = tr.stub, lo = t.range[0] - stub[0], hi = t.range[1] + stub[1], ax = t.axis === 'v';
   for (const c of tr.cars) {
-    const mid = (c.a + c.b) / 2, s = tr.low + mid, end = s > hi ? 1 : s < lo ? 0 : -1, way = end < 0 ? null : t.path?.[end];
+    const mid = (c.a + c.b) / 2, s = tr.rail[1](tr.rail[0](tr.low + tr.L / 2) + mid - tr.L / 2), end = s > hi ? 1 : s < lo ? 0 : -1, way = end < 0 ? null : t.path?.[end];
     let x = 0, y = 0, z = 0, turn = 0;
-    if (way) {
-      const [u, v, h, du, dv] = along(way, end ? s - hi : lo - s), f = end ? 1 : -1; // heading of +axis along the way
+    if (way || tr.bend) {
+      const [bu, bv, bh] = way ? [] : bent(tr.bend, t.at, s);
+      const [u, v, h, du, dv] = !way ? [bu, bv, t.rail, Math.sin(bh), Math.cos(bh)] : along(way, end ? s - hi : lo - s), f = !way || end ? 1 : -1; // heading of +axis along the way
       turn = Math.atan2(dv * f, du * f) - (ax ? Math.PI / 2 : 0);
       const cu = ax ? t.at : mid, cv = ax ? mid : t.at, k = Math.cos(turn), n = Math.sin(turn), gu = ax ? 0 : tr.low, gv = ax ? tr.low : 0;
       x = u - gu - (cu * k - cv * n); z = -(v - gv - (cu * n + cv * k)); y = h - t.rail;
@@ -339,6 +481,10 @@ function canopies(part, plats, top, el, slabs, paint) {
   }
   slabs.push([top - t, top]);
 }
+// the ground under the deck of a line on an embankment, and the walls that hold it
+function earthwork(tun, { u: [u0, u1], top, wall: t, runs }) {
+  for (const [a, b] of runs) { tun.box(u0, u0 + t, a, b, STREET_Z, top, P.concrete, 'ink'); tun.box(u1 - t, u1, a, b, STREET_Z, top, P.concrete, 'ink'); tun.box(u0 + t, u1 - t, a, b, STREET_Z, top - 0.1, P.soil, null); }
+}
 // the steel under the deck: two stringers along the line, and a bent (two columns and a cross girder) every bent_spacing,
 // from the street up; a column that would stand in a room (a station house under the tracks) is left out
 function bents(tun, part, s, ranges, el, rooms) {
@@ -354,11 +500,17 @@ function bents(tun, part, s, ranges, el, rooms) {
   typed(tun.mesh(columns(pts, STREET_Z, base - gd, el.look, cw, P.steelDark, 'v'), null), el).userData.lod = 1.5;
 }
 
-export function buildComplex(spec, nav) {
+// a fare array drawn along u, set down along a line [u0, v0, u1, v1] of any angle
+function slanted([a, b, c, d], m) { m.geometry.rotateY(Math.atan2(d - b, c - a)); m.geometry.translate(a, 0, -b); return m; }
+// `around`: the city's tracks round the station (approach.js), for the walls they run through
+export function buildComplex(spec, nav, around = []) {
   const root = new THREE.Group();
   const parts = { rooms: new Map(), shells: new Map(), trains: [], tunnels: [], lid: null, entrances: null };
-  const floors = [], slabs = [], wallMeshes = [], labels = [], npcs = [], panels = [], keeps = new Map(); // room id -> placed footprints
-  const rooms = nav.rooms;
+  const floors = [], slabs = [], wallMeshes = [], labels = [], npcs = [], rats = [], panels = [], keeps = new Map(); // room id -> placed footprints
+  const rooms = nav.rooms, mine = rooms.filter(r => !r.mate); // a mate's rooms are walked here and drawn there
+  // the room an elevator is drawn in, that of its lowest landing, and the floor its shaft takes there: whatever else stands in the room keeps clear of it
+  const elT = spec.types.elevator?.elevator, lifts = (spec.equipment || []).filter(e => e.kind === 'elevator').map(e => ({ e, host: mine.filter(r => !r.ramp && r.kind !== 'street' && e.u >= r.rect[0] - 10 && e.u <= r.rect[2] + 10 && e.v >= r.rect[1] - 10 && e.v <= r.rect[3] + 10)
+    .sort((a, b) => Math.abs(a.z - e.z0) - Math.abs(b.z - e.z0))[0], at: [e.u - elT.dims.w / 2 - 0.2, e.v - elT.dims.w / 2 - 0.2, e.u + elT.dims.w / 2 + 0.2, e.v + elT.dims.w / 2 + 0.2] }));
   const shellOf = r => spec.shells.find(s => r.rect[0] >= s.rect[0] - 0.1 && r.rect[2] <= s.rect[2] + 0.1 && r.rect[1] >= s.rect[1] - 0.1 && r.rect[3] <= s.rect[3] + 0.1 && (r.z ?? 0) > s.floor && (r.z ?? 0) < s.ceil);
 
   const trackT = typeOf(spec, 'track', 'ballastless_ties'), boxT = typeOf(spec, 'tunnel_box', 'cut_and_cover');
@@ -370,6 +522,18 @@ export function buildComplex(spec, nav) {
     const p = /^(tile_band|windscreen)$/.test(id) ? line.paint_src?.walls : null;
     return { id, tile: tile?.dims, type: w, paint: line.paint, extra: [where, p?.note, tile && `Field tile: ${tile.name}.`].filter(Boolean).join(' '), over: p ? { cls: p.class, refs: p.refs } : {} };
   };
+  // every track, for the walls it runs through: the station's own, as far as it goes on, and the city's round it
+  const { w: bedW, wall_t: tunnelT } = boxT.dims, half = bedW / 2 + tunnelT;
+  const ways = [...spec.tracks.map(t => {
+    const [lo, hi] = tunnelOf(spec, t).map((T, i) => (T > 0 ? t.range[i] + (i ? T : -T) : t.range[i] + (i ? -1 : 1) * (half + 1))); // one that ends here stops short of its wall
+    return { half, pts: [lo, hi].map(x => (t.axis === 'v' ? [t.at, x, t.rail] : [x, t.at, t.rail])) };
+  }), ...around.map(r => ({ half, pts: r.pts.map(p => [...unbend(spec.frame.bend || null, p[0], p[1]), p[2]]) }))];
+  // the sides of a tunnel, at `x` along its track, that have a wall: not the one in the station's own box, nor in the bed of a track beside it
+  const walled = (t, x) => [-1, 1].filter(side => {
+    const c = t.at + side * (half - tunnelT / 2), [u, v] = t.axis === 'v' ? [c, x] : [x, c];
+    if (inBox(spec, [u, v, t.rail])) return false;
+    return !spec.tracks.some(o => o !== t && o.axis === t.axis && Math.abs(o.rail - t.rail) < 8 && Math.abs(o.at - c) < bedW / 2 && tunnelOf(spec, o).some((T, i) => (i ? x < o.range[1] + T : x > o.range[0] - T) && x > o.range[0] - tunnelOf(spec, o)[0] && x < o.range[1] + tunnelOf(spec, o)[1]));
+  });
   // ----- shells: track bed, walls, tracks (no roof is drawn, so no line stands for one: it would float across the trains) -----
   for (const [si, s] of spec.shells.entries()) {
     const line = spec.lines[s.line];
@@ -379,19 +543,19 @@ export function buildComplex(spec, nav) {
     // trackbed slab, opened wherever a stair or escalator passes down through it (else a solid box)
     const through = rooms.filter(r => r.ramp && Math.min(r.ramp.z0, r.ramp.z1) < s.floor - 0.5 && Math.max(r.ramp.z0, r.ramp.z1) > s.floor - 1.5 &&
       r.rect[0] < u1 && r.rect[2] > u0 && r.rect[1] < v1 && r.rect[3] > v0).map(r => [Math.max(r.rect[0], u0 + 0.1), Math.max(r.rect[1], v0 + 0.1), Math.min(r.rect[2], u1 - 0.1), Math.min(r.rect[3], v1 - 0.1)]);
-    if (through.length) part.mesh(slab(s.rect, through, s.floor, 1.5, P.trough, P.trough), 'ink', 30);
+    if (through.length) part.mesh(slab(cornersOf(s.rect), through, s.floor, 1.5, P.trough, P.trough), 'ink', 30);
     else part.box(u0, u1, v0, v1, s.floor - 1.5, s.floor, P.trough, 'ink');
     slabs.push([s.floor - 1.5, s.floor]);
-    const plat = rooms.find(r => r.kind === 'platform' && shellOf(r) === s);
+    const plat = mine.find(r => r.kind === 'platform' && shellOf(r) === s), own = spec.tracks.filter(t => t.line === s.line && t.rail > s.floor && t.rail < s.ceil);
     const bay = plat && (() => { const [pu0, pv0, pu1, pv1] = plat.rect, al = pv1 - pv0 > pu1 - pu0; return { axis: al ? 'v' : 'u', origin: (al ? pv0 : pu0) + 7.5 }; })();
     // the shell wears its line's colour outside and along its cut top, so a box reads as its line (visual-language.md)
     const fin = finishOf(s.finish || line.finish, line);
     // an elevated platform is open above its windscreens, under a canopy; a subway box is walled to its roof
-    const walls = buildWalls(part, s.rect, s.floor, el && plat ? plat.z + el.dims.windscreen_h : s.ceil, fin, plat ? plat.z - s.floor : 0, rooms, null, line.color || P.cap, bay, (si % 7) * 0.06, line.tablet ?? (line.station || '').toUpperCase(), line.color || P.concrete);
+    const walls = buildWalls(part, s.rect, s.floor, el && plat ? plat.z + el.dims.windscreen_h : s.ceil, fin, plat ? plat.z - s.floor : 0, rooms, null, line.color || P.cap, bay, (si % 7) * 0.06, line.tablet ?? (line.station || '').toUpperCase(), line.color || P.concrete, ways);
     for (const m of walls) typed(m, fin.type, fin.extra, fin.over);
     wallMeshes.push(...walls);
-    if (el) canopies(part, rooms.filter(r => r.kind === 'platform' && shellOf(r) === s), s.ceil, el, slabs, line.paint);
-    for (const t of spec.tracks.filter(t => t.line === s.line && t.rail > s.floor && t.rail < s.ceil)) {
+    if (el) canopies(part, mine.filter(r => r.kind === 'platform' && shellOf(r) === s), s.ceil, el, slabs, line.paint);
+    for (const t of own) {
       // where the track runs is its own claim (pipeline/rules.py track_src): derived from GTFS or placed by hand
       const k = track(t, trackT.dims), where = t.src && { cls: t.src.class, refs: t.src.refs };
       typed(part.mesh(k.rails, null), trackT, t.src?.refs[0]?.note, where).userData.lod = 1.2; typed(part.mesh(k.ties, null), trackT, '', where).userData.lod = 2;
@@ -402,107 +566,117 @@ export function buildComplex(spec, nav) {
     // running tunnels past each end: trackbed, rails and two low walls, open on top so trains read inside
     // (an elevated line: the deck runs on as a viaduct, open at the sides)
     const tun = new Part(`${s.id}-tunnel`, { ...typeInfo(el || boxT, `Drawn straight for up to ${TUNNEL} ft past the station, then on the MTA’s own alignment (station/approach.js).`), t: `${line.name} ${el ? 'viaduct' : 'running tunnel'}`, cls: 'estimated' });
-    for (const t of spec.tracks.filter(t => t.line === s.line && t.rail > s.floor && t.rail < s.ceil)) {
+    for (const t of own) {
       const T = tunnelOf(spec, t);
       for (const [x0, x1] of [[t.range[0] - T[0], t.range[0]], [t.range[1], t.range[1] + T[1]]]) {
         if (x1 - x0 < 1) continue;
         const k = track({ ...t, range: [x0, x1] }, trackT.dims); typed(tun.mesh(k.rails, null), trackT).userData.lod = 1.2; typed(tun.mesh(k.ties, null), trackT).userData.lod = 2;
-        typed(tun.mesh(tunnelBox({ ...t, range: [x0, x1] }, el ? { ...boxT.dims, wall_h: 0 } : boxT.dims), null), el || boxT);
+        const ends = [x0, ...(t.axis === 'v' ? [v0, v1] : [u0, u1]).filter(x => x > x0 + 0.1 && x < x1 - 0.1), x1]; // its walls start where the station's end
+        for (let i = 1; i < ends.length; i++) typed(tun.mesh(tunnelBox({ ...t, range: [ends[i - 1], ends[i]] }, el ? { ...boxT.dims, wall_h: 0 } : boxT.dims, el ? undefined : walled(t, (ends[i - 1] + ends[i]) / 2)), null), el || boxT);
         slabs.push([t.rail - 0.9 - boxT.dims.floor_t, t.rail - 0.9]);
       }
     }
-    if (el) bents(tun, part, s, spec.tracks.filter(t => t.line === s.line && t.rail > s.floor && t.rail < s.ceil).map(t => [t.range[0] - tunnelOf(spec, t)[0], t.range[1] + tunnelOf(spec, t)[1]]), el, rooms);
+    if (el?.dims.wall_t) earthwork(tun, banks(spec, rooms).find(b => b.shell === s));
+    else if (el) bents(tun, part, s, own.map(t => [t.range[0] - tunnelOf(spec, t)[0], t.range[1] + tunnelOf(spec, t)[1]]), el, rooms);
     tun.finish(); root.add(tun.group); tun.z = s.floor; parts.tunnels.push(tun);
-    // side-platform stations: a row of steel columns between the two tracks, one per roof bent
-    const tk = spec.tracks.filter(t => t.line === s.line && t.rail > s.floor && t.rail < s.ceil);
-    if (/side platforms/.test(line.layout || '') && tk.length === 2 && tk[0].axis === tk[1].axis && tk[0].rail === tk[1].rail) {
+    // side-platform stations: a row of steel columns between the two tracks, one per roof bent (there is no roof over an elevated one)
+    if (!el && /side platforms/.test(line.layout || '') && own.length === 2 && own[0].axis === own[1].axis && own[0].rail === own[1].rail) {
       const bent = typeOf(spec, 'column', 'steel_bent'), step = bent.dims.spacing;
-      const mid = (tk[0].at + tk[1].at) / 2, [a, b] = tk[0].range, pts = [];
-      for (let x = a + step / 2; x < b; x += step) pts.push(tk[0].axis === 'v' ? [mid, x] : [x, mid]);
-      typed(part.mesh(columns(pts, s.floor, s.ceil, bent.look, bent.dims.w, line.paint?.columns || P.steelDark, tk[0].axis), null), bent).userData.lod = 2;
+      const mid = (own[0].at + own[1].at) / 2, [a, b] = own[0].range, pts = [];
+      for (let x = a + step / 2; x < b; x += step) pts.push(own[0].axis === 'v' ? [mid, x] : [x, mid]);
+      typed(part.mesh(columns(pts, s.floor, s.ceil, bent.look, bent.dims.w, line.paint?.columns || P.steelDark, own[0].axis), null), bent).userData.lod = 2;
     }
     part.finish(); root.add(part.group); parts.shells.set(s.id, part);
-    part.rooms = rooms.filter(r => shellOf(r) === s).map(r => r.id);
+    part.rooms = mine.filter(r => shellOf(r) === s).map(r => r.id);
     const o = lab(`<b>${esc(line.name)}</b> ${esc(line.station || line.street)}<small>${esc(line.layout)}${line.opened ? ` · opened ${esc(line.opened)}` : ''}</small>`, 'line');
     o.position.copy(V((u0 + u1) / 2, (v0 + v1) / 2, s.ceil + 6)); o.userData.scale = 'complex'; o.userData.part = part;
     root.add(o); labels.push(o);
   }
 
   // ----- rooms -----
-  for (const r of rooms) {
+  for (const r of mine) {
     if (r.kind === 'street') continue;
     const line = spec.lines[r.line] || {};
     const laid = r.kind === 'platform' && line.paint_src?.floor; // how its floor is known, on the platform's own card
     const part = new Part(r.id, infoFrom(r.name, [r.note, recordText(r.record), r.kind === 'street' ? '' : r.ramp ? `From ${levelLong(Math.max(r.ramp.z0, r.ramp.z1))} to ${levelLong(Math.min(r.ramp.z0, r.ramp.z1))}` : `Floor ${levelLong(r.z)}`].filter(Boolean).join('. ') + `.${laid ? ` ${laid.note}` : ''}`, laid ? { ...r.src, refs: [...(r.src?.refs || []), ...laid.refs] } : r.src));
-    if (r.ramp) stairs(spec, part, r, r.kind === 'escalator' ? P.steelDark : P.concrete);
+    if (r.ramp) stairs(spec, part, r);
     else {
       // a platform is solid down to the trackbed and sits SEAT above it
-      const depth = r.kind === 'platform' ? (r.z - ((shellOf(r)?.floor ?? r.z - 4.5)) - SEAT) : 1.5;
+      const depth = r.kind === 'platform' ? (r.z - ((shellOf(r)?.floor ?? r.z - 4.5)) - SEAT) : FLOOR_T;
       const cut = r.holes.filter(h => { const st = rooms.find(x => x.ramp && x.rect === h); return !st || Math.abs(Math.min(st.ramp.z0, st.ramp.z1) - r.z) > 1; });
       const floorT = typeOf(spec, 'floor', r.floor);
-      const f = part.mesh(slab(r.rect, cut, r.z, depth, floorTex(floorT.look, r.floor_color || floorT.color, r.floor_panel), P.concrete), 'ink', 30);
+      const f = part.mesh(slab(ringOf(r), cut, r.z, depth, floorTex(floorT.look, r.floor_color || floorT.color, r.floor_panel), P.concrete), 'ink', 30);
       f.userData.room = r.id; floors.push(f); slabs.push([r.z - depth, r.z]);
       // structure first (the column grid), then the estimated fittings in its bays; `keep` collects what's placed
-      const colT = typeOf(spec, 'column', line.column), grid = r.kind === 'platform' && columnGrid(r, colT.dims.spacing), keep = [...r.holes];
+      const colT = typeOf(spec, 'column', line.column), shafts = lifts.filter(l => l.host === r || l.host && r.z > l.e.z0 - 1 && r.z < l.e.z1 + 1 && overlap(l.at, r.rect, 0)).map(l => l.at), keep = [...r.holes, ...shafts], grid = r.kind === 'platform' && columnGrid({ ...r, holes: keep }, colT.dims.spacing);
       for (const fc0 of r.fare || []) {
         const fc = fareInBay(fc0, grid);
         // the array from its typed devices (library/typology.json), never a generic one
         const devs = fc.devices.flatMap(([id, n]) => Array(n).fill(spec.types.fare_control[id]));
-        const m = whole(part.mesh(fareArray(fc.axis, fc.at, fc.from, devs, r.z), null), Math.max(...devs.map(d => d.dims.h))); m.userData.lod = 1.5;
+        if (devs.length) {
+        const m = whole(part.mesh(fc.line ? slanted(fc.line, fareArray('u', 0, 0, devs, r.z)) : fareArray(fc.axis, fc.at, fc.from, devs, r.z), null), Math.max(...devs.map(d => d.dims.h))); m.userData.lod = 1.5;
         const what = fc.devices.map(([id, n]) => `${n} × ${spec.types.fare_control[id].name}`).join(', ');
         const refs = [...new Map(fc.devices.flatMap(([id]) => spec.types.fare_control[id].src).map(x => [x.id, x])).values()];
         const facts = fc.devices.map(([id, n]) => [spec.types.fare_control[id].name, `${n}`]);
         m.userData.info = { t: 'Fare control', s: `${what}. ${fc.why}${fc.moved ? ' Set between two columns.' : ''}`, cls: fc.cls || 'estimated', refs, facts };
         keep.push(footprint(m));
+        }
+        // railing shuts the rest of the line, to the walls and the stairs in its way (its end posts stand beside the gates, not in them)
+        const railT = spec.types.fare_control.railing;
+        for (const [a, b] of fc.rail || []) {
+          const run = [rowAt(fc, a + 0.15), rowAt(fc, b - 0.15)], g = whole(typed(part.mesh(guard([run], r.z, railT.dims.h, railT.color, railT.dims.picket), null), railT), railT.dims.h);
+          g.userData.lod = RAIL_PX; g.userData.car = true; keep.push(footprint(g));
+          // from further off, where its bars would break up, it is a plain screen: gates with nothing beside them seem to stand loose
+          const far = whole(part.mesh(slanted(run.flat(), solid([[boxGeo(0, b - a - 0.3, -0.1, 0.1, r.z, r.z + railT.dims.h), railT.color]])), null), railT.dims.h);
+          far.userData.lodMax = RAIL_PX; far.userData.car = true; far.userData.info = g.userData.info; far.userData.mounted = true;
+        }
       }
-      if (grid) platformDetails(spec, part, r, line, npcs, shellOf(r), colT, grid, keep);
+      if (grid) platformDetails(spec, part, r, line, npcs, rats, shellOf(r), colT, grid, keep);
       keeps.set(r.id, keep);
       for (const a of r.art || []) { const pm = part.mesh(wallPanel(ART[a.id], a.axis, r.rect[{ u0: 0, v0: 1, u1: 2, v1: 3 }[a.wall]], a.wall.endsWith('1') ? -1 : 1, a.at, a.at + a.w, r.z + 1.5, r.z + 1.5 + a.h), null); pm.userData.wallN = a.axis === 'v' ? [0, a.wall.endsWith('1') ? 1 : -1] : [a.wall.endsWith('1') ? 1 : -1, 0]; panels.push(pm); pm.userData.info = { ...infoFrom(a.name, a.note, r.src), facts: [['Artwork', a.name]] }; }
       // guards where a stair opens through this floor: three sides, open at the stair's arrival end
       for (const h of r.holes) {
-        const st = rooms.find(x => x.ramp && x.rect === h && Math.abs(Math.max(x.ramp.z0, x.ramp.z1) - r.z) < 1);
-        if (!st) continue;
+        const st = rooms.find(x => x.ramp && x.rect === h);
+        if (!st || Math.abs(Math.max(st.ramp.z0, st.ramp.z1) - r.z) >= 1) continue;
+        if (h.ring) { guardRound(spec, part, st, turnedSides(st, threeSides(runOf(st), highEnd(st))), r.z); continue; }
         const c = [Math.max(h[0], r.rect[0]), Math.max(h[1], r.rect[1]), Math.min(h[2], r.rect[2]), Math.min(h[3], r.rect[3])];
         const onWall = ([[a0, b0], [a1, b1]]) => (a0 === a1 && (a0 === r.rect[0] || a0 === r.rect[2])) || (b0 === b1 && (b0 === r.rect[1] || b0 === r.rect[3]));
         const sides = threeSides(c, highEnd(st)).filter(e => !onWall(e));
-        if (sides.length) { const it = typeOf(spec, 'stair', 'internal_stair'); whole(typed(part.mesh(guard(sides, r.z, it.dims.guard_h), null), it, 'Guard rail around the opening.'), it.dims.guard_h).userData.lod = RAIL_PX; }
+        if (sides.length) guardRound(spec, part, st, sides, r.z);
       }
       if (r.shell) {
         const fin = finishOf(!line.finish || line.finish === 'windscreen' ? 'fulton-center' : line.finish, line, `In ${r.name}.`);
-        const walls = buildWalls(part, r.rect, r.z, r.z + (r.ceil || 10), fin, 0, rooms, r, P.cap, null, 0.03 + (rooms.indexOf(r) % 7) * 0.06);
+        const walls = buildWalls(part, r.rect, r.z, r.z + r.ceil, fin, 0, rooms, r, P.cap, null, 0.03 + (rooms.indexOf(r) % 7) * 0.06, '', P.concrete, ways);
         for (const m of walls) typed(m, fin.type, fin.extra, fin.over);
         wallMeshes.push(...walls);
         // furnished from the walls in: columns, then what stands or hangs there, then people in what is left
-        const pts = roomColumns(r, colT.dims.spacing, keep), top = r.z + (r.ceil || 10), cw = colT.dims.w / 2;
+        const pts = roomColumns(r, colT.dims.spacing, keep), top = r.z + r.ceil, cw = colT.dims.w / 2;
         if (pts.length) { typed(part.mesh(columns(pts, r.z, top, colT.look, colT.dims.w, line.paint?.columns || P.steelDark, 'u'), null), colT, 'Placed by rule in a wide room; positions estimated.').userData.lod = 1.6; keep.push(...pts.map(([u, v]) => [u - cw, v - cw, u + cw, v + cw])); }
-        const runs = walls.map(m => { const { width: w, depth: d } = m.geometry.parameters, [nu, nv] = m.userData.wall.n, L = Math.max(nu ? d : w, 0), u = m.position.x, v = -m.position.z; return nu ? { axis: 'v', n: -nu, at: nu < 0 ? r.rect[0] : r.rect[2], a: v - L / 2, b: v + L / 2 } : { axis: 'u', n: -nv, at: nv < 0 ? r.rect[1] : r.rect[3], a: u - L / 2, b: u + L / 2 }; });
-        fill(spec, part, r, line, { keep, top, walls: runs });
+        const runs = r.poly ? walls.map(m => m.userData.wall.run).filter(Boolean) : walls.map(m => { const { width: w, depth: d } = m.geometry.parameters, [nu, nv] = m.userData.wall.n, L = Math.max(nu ? d : w, 0), u = m.position.x, v = -m.position.z; return nu ? { axis: 'v', n: -nu, at: nu < 0 ? r.rect[0] : r.rect[2], a: v - L / 2, b: v + L / 2 } : { axis: 'u', n: -nv, at: nv < 0 ? r.rect[1] : r.rect[3], a: u - L / 2, b: u + L / 2 }; });
+        fill(spec, part, r, line, { keep, top, walls: runs, panels });
       }
       if (r.kind !== 'platform') {
         const [u0, v0, u1, v1] = r.rect, rnd = randFrom(r.id);
-        for (let k = Math.min(CROWD.room_max, Math.floor((u1 - u0) * (v1 - v0) / CROWD.room_per)); k > 0; k--) {
+        for (let k = Math.min(CROWD.room_max, Math.floor(areaOf(r) / CROWD.room_per)); k > 0; k--) {
           const u = u0 + 3 + rnd() * (u1 - u0 - 6), v = v0 + 3 + rnd() * (v1 - v0 - 6), seed = Math.floor(rnd() * CROWD.looks), rot = rnd() * 6;
-          if (!keep.some(q => overlap([u, v, u, v], q, 1.5))) { keep.push([u, v, u, v]); npcs.push(person(part, u, v, r.z, { seed, rot })); }
+          if (clearOf(r, u, v, 2) && !keep.some(q => overlap([u, v, u, v], q, 1.5))) { keep.push([u, v, u, v]); npcs.push(person(part, u, v, r.z, { seed, rot })); }
         }
       }
     }
     part.finish(); root.add(part.group); parts.rooms.set(r.id, part);
-    const o = lab(`${esc(r.name)}<small>${r.ramp ? r.kind === 'escalator' ? 'escalators' : 'stairs' : levelShort(r.z)}</small>`, 'room');
+    const o = lab(`${esc(r.name)}<small>${r.ramp ? r.kind === 'escalator' ? 'escalators' : r.kind === 'ramp' ? 'ramp' : 'stairs' : levelShort(r.z)}</small>`, 'room');
     const cz = r.z ?? (r.ramp.z0 + r.ramp.z1) / 2;
-    o.position.copy(V((r.rect[0] + r.rect[2]) / 2, (r.rect[1] + r.rect[3]) / 2, cz + 7)); o.userData.scale = 'room'; o.userData.part = part;
+    o.position.copy(V(...middleOf(r), cz + 7)); o.userData.scale = 'room'; o.userData.part = part;
     if (r.kind !== 'stair' && r.kind !== 'escalator' || r.entrance !== undefined) { root.add(o); labels.push(o); }
   }
 
   // ----- elevators (MTA asset inventory), drawn in the room of their lowest landing -----
-  for (const e of spec.equipment || []) {
-    if (e.kind !== 'elevator') continue;
-    const host = rooms.filter(r => !r.ramp && r.kind !== 'street' && e.u >= r.rect[0] - 10 && e.u <= r.rect[2] + 10 && e.v >= r.rect[1] - 10 && e.v <= r.rect[3] + 10)
-      .sort((a, b) => Math.abs(a.z - e.z0) - Math.abs(b.z - e.z0))[0];
+  for (const { e, host, at } of lifts) {
     const part = host && parts.rooms.get(host.id); if (!part) continue;
     // the MTA position is approximate: slide the shaft along the room until it clears columns, gates and openings
-    const elT = typeOf(spec, 'elevator', 'elevator'), along = host.rect[3] - host.rect[1] > host.rect[2] - host.rect[0] ? 'v' : 'u';
+    const along = host.rect[3] - host.rect[1] > host.rect[2] - host.rect[0] ? 'v' : 'u';
     const m = elevator(e.u, e.v, e.z0, e.z1, elT.dims, elT.color); m.userData.lod = 0.8;
-    const d = clearShift(footprint(m), keeps.get(host.id) || [], along) ?? 0;
+    const d = clearShift(footprint(m), (keeps.get(host.id) || []).filter(k => k !== at), along) ?? 0;
     m.position.copy(V(along === 'u' ? d : 0, along === 'v' ? d : 0, 0));
     typed(m, elT, `${e.note} (MTA record). Stops at ${levelList(e.stops || [e.z0, e.z1])}.${e.moved ? ` Position ${e.moved}.` : ' Position from MTA data (approximate).'}${d ? ` Moved ${Math.abs(d)} ft clear of a column, gate or stair.` : ''}`,
       { t: `Elevator ${e.code}`, cls: e.src?.class || 'estimated', refs: e.src?.refs || [] });
@@ -513,7 +687,9 @@ export function buildComplex(spec, nav) {
   {
     const street = rooms.find(r => r.kind === 'street');
     const lid = new Part('street', infoFrom('Street level', 'Streets drawn from the local grid; entrances from MTA data.', street.src));
-    const f = lid.mesh(slab(street.rect, street.holes, STREET_Z, 2, P.sidewalk, P.concrete), 'ink', 30);
+    // the sidewalk opens over a street stair only until there is headroom under it
+    const opened = street.holes.map(h => { const st = rooms.find(x => x.around && x.rect === h); return st ? Object.assign([...h], { ring: cornersOf(openingOf(runOf(st), st.ramp, typeOf(spec, 'entrance', st.around).dims)).map(q => turnedOut(st, ...q)) }) : h; });
+    const f = lid.mesh(slab(ringOf(street), opened, STREET_Z, 2, P.sidewalk, P.concrete), 'ink', 30);
     f.userData.room = 'street'; floors.push(f);
     const SL = spec.view?.street_label || { u: ((spec.bounds?.[0] ?? 0) + (spec.bounds?.[2] ?? 0)) / 2, v: ((spec.bounds?.[1] ?? 0) + (spec.bounds?.[3] ?? 0)) / 2 };
     const plan = spec.street_plan;
@@ -554,14 +730,19 @@ export function buildComplex(spec, nav) {
   {
     const ent = new Part('entrances', null);
     for (const e of spec.entrances) {
+      if (rooms.some(r => r.id === e.room && r.around)) continue; // it stands at its stair (sidewalk)
       const where = `MTA entrance point (${e.type}) at ${e.lat.toFixed(5)}, ${e.lon.toFixed(5)}.${e.room ? ' Walkable in this drawing.' : ' Not yet connected in this drawing.'}`;
       // the record has no booth hours, so the globe colour is estimated: green, the common case
       const t = typeOf(spec, ...(e.type === 'Stair' ? ['entrance_globe', 'green'] : e.type === 'Station House' ? ['station_house', 'glass_pavilion'] : ['entrance_globe', 'door_globe']));
       const m = typed(entranceMarker(t, e.type === 'Stair'), t, `${where}${t.look === 'globe' ? ' Globe colour estimated: the MTA record has no booth hours.' : ''}`,
         { t: `Entrance: ${e.type}`, cls: e.src?.class || 'estimated', refs: e.src?.refs || [] });
-      m.position.copy(V(e.u, e.v, STREET_Z)); ent.mesh(m, null);
+      m.position.copy(V(e.u, e.v, e.z ?? STREET_Z)); ent.mesh(m, null);
     }
     ent.finish(); root.add(ent.group); parts.entrances = ent;
+    // what stands over a deep station: its elevator house, drawn in the section and from the street; with the street lifted off, its outline only
+    const land = new Part('land', null), mark = new Part('mark', null);
+    for (const r of rooms) if (r.house) { const t = typeOf(spec, 'station_house', r.house); land.mesh(typed(lodge(r.rect, t), t), null); const [u0, v0, u1, v1] = r.rect, c = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]; c.forEach((p, i) => mark.inkPts.push(V(...p, 0), V(...c[(i + 1) % 4], 0))); }
+    for (const p of [land, mark]) { p.finish(); root.add(p.group); parts[p.id] = p; }
   }
 
   // the player: yellow raincoat
@@ -569,14 +750,15 @@ export function buildComplex(spec, nav) {
   const you = person(youPart, 0, 0, 0, { shirt: T.yellow, pants: '#2b2d42', hood: true }); youPart.finish(); root.add(youPart.group);
 
   root.traverse(o => { if (o.isMesh && !o.userData.fine) o.layers.enable(1); });
-  return { root, parts, floors, slabs, walls: wallMeshes, panels, labels, npcs, you, youPart, V };
+  return { root, parts, floors, slabs, walls: wallMeshes, panels, labels, npcs, rats, keeps, you, youPart, V };
 }
 
 // the way a person turns to look out over a platform's edge
-const randFrom = id => { let s = [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 2147483646, 7) + 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
+const seedOf = id => [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 2147483646, 7) + 1;
+const randFrom = id => { let s = seedOf(id); return () => (s = (s * 16807) % 2147483647) / 2147483647; };
 const FACE = { u0: -Math.PI / 2, u1: Math.PI / 2, v0: 0, v1: Math.PI };
 // everything in the room that is not its structure (typology family `amenity`, placed by place.js furnish)
-function fill(spec, part, r, line, { grid = null, keep, top, walls }) {
+function fill(spec, part, r, line, { grid = null, keep, top, walls, panels = [] }) {
   const types = Object.values(spec.types.amenity || {}), rooms = spec.rooms;
   // the record counts a whole station: its rooms of the right kind share it evenly
   const share = t => {
@@ -584,17 +766,23 @@ function fill(spec, part, r, line, { grid = null, keep, top, walls }) {
     return n ? Math.ceil(n / rooms.filter(q => q.line === r.line && has(q)).length) : 0;
   };
   const signs = { routes: line.routes || [], color: line.color, text: line.station || '', top }, items = furnish(r, types, { grid, walls, keep, share, top });
-  const prints = items.filter(i => i.t.look === 'poster'), lights = items.filter(i => i.t.look === 'striplight');
+  const lights = items.filter(i => i.t.look === 'striplight');
   const put = (m, t, lod, h, mounted = false) => { whole(typed(part.mesh(m, null), t, t.record_key ? `The MTA counts ${spec.amenities[r.line][t.record_key]} at this station.` : ''), h); Object.assign(m.userData, { lod, cls: 'estimated', mounted }); for (const c of m.children) Object.assign(c.userData, { clipLift: h, info: m.userData.info, cls: 'estimated', mounted }); return m; };
-  if (prints.length) put(posters(prints[0].t, prints.map(i => i.at)), prints[0].t, 2, prints[0].t.dims.h + prints[0].t.dims.bottom, true);
+  // a mesh for each kind of picture and way the walls face: art goes when the wall it hangs on is cut low
+  const art = hang(r, Object.values(spec.types.wall_art || {}), { walls: walls || [], keep, seed: seedOf(r.id) });
+  for (const t of new Set(art.map(i => i.t))) for (const [axis, n] of [['u', 1], ['u', -1], ['v', 1], ['v', -1]]) {
+    const on = art.filter(i => i.t === t && i.at.axis === axis && i.at.n === n); if (!on.length) continue;
+    const m = put(wallArt(t, on.map(i => i.at)), t, 2, t.dims.h + t.dims.bottom, true);
+    m.userData.wallN = axis === 'u' ? [0, -n] : [-n, 0]; panels.push(m);
+  }
   if (lights.length) put(mergeSolids(lights.map(i => amenity(i.t, i.at, { top }))), lights[0].t, 3, 0, true).userData.only = 'section'; // from above, a ceiling's lights would hang in mid-air
-  for (const { t, at } of items) if (t.look !== 'poster' && t.look !== 'striplight') put(amenity(t, at, signs), t, 2, top - r.z, !!t.dims.bottom);
+  for (const { t, at } of items) if (t.look !== 'striplight') put(amenity(t, at, signs), t, 2, top - r.z, !!t.dims.bottom);
 }
 const mergeSolids = ms => { const m = ms[0]; m.geometry = mergeGeometries(ms.map(x => x.geometry)); return m; };
 
 // a mesh's plan footprint [u0, v0, u1, v1] (spec u, v from three x, -z)
 const footprint = m => { m.geometry.computeBoundingBox(); m.updateMatrix(); const b = m.geometry.boundingBox.clone().applyMatrix4(m.matrix); return [b.min.x, -b.max.z, b.max.x, -b.min.z]; };
-function platformDetails(spec, part, r, line, npcs, shell, colT, grid, keep) {
+function platformDetails(spec, part, r, line, npcs, rats, shell, colT, grid, keep) {
   const T = (f, id) => typeOf(spec, f, id), edgeT = T('platform_edge', 'tactile_24');
   const signT = T('sign', line.sign), binT = T('bin', 'platform_bin'), benchT = T('bench', 'oak_1973');
   const [u0, v0, u1, v1] = r.rect, { along, back } = grid, z = r.z, run = along ? 'v' : 'u';
@@ -629,12 +817,18 @@ function platformDetails(spec, part, r, line, npcs, shell, colT, grid, keep) {
   }
   fill(spec, part, r, line, { grid, keep, top, walls: [] });
   // people: anywhere on the platform that's free
-  const rnd = randFrom(r.id), L = grid.a1 - grid.a0, W = along ? u1 - u0 : v1 - v0;
+  const rnd = randFrom(r.id), L = grid.a1 - grid.a0, W = along ? u1 - u0 : v1 - v0; let clear = [(u0 + u1) / 2, (v0 + v1) / 2];
   for (let k = 0; k < Math.ceil(L / CROWD.platform_per); k++) {
     const s = grid.a0 + 20 + rnd() * (L - 40), c = mid + (rnd() - 0.5) * (W - 5), [pu, pv] = along ? [c, s] : [s, c];
     if (keep.some(k => overlap([pu, pv, pu, pv], k, 1.5))) continue;
-    keep.push([pu, pv, pu, pv]);
+    keep.push([pu, pv, pu, pv]); clear = [pu, pv];
     const e = (r.edge || [])[Math.floor(rnd() * (r.edge?.length || 1))];
     npcs.push(person(part, pu, pv, z, { seed: Math.floor(rnd() * CROWD.looks), rot: e && rnd() < 0.7 ? FACE[e] + rnd() - 0.5 : rnd() * 6 }));
   }
+  if (r.edge?.length && rnd() < CROWD.rat) for (let k = 0; k < 8; k++) {
+    const s = grid.a0 + 20 + rnd() * (L - 40 - CROWD.rat_run), at = x => (along ? [mid, x] : [x, mid]), [a, b] = [at(s), at(s + CROWD.rat_run)];
+    if (keep.some(q => overlap([...a, ...b], q, 0.5))) continue;
+    const g = person(part, ...a, z, { look: dress('pizzarat', k) }); g.userData.run = [a, b].map(([u, v]) => ({ u, v, z })); rats.push(g); break;
+  }
+  if (r.edge?.length) for (let k = 0; k < CROWD.aboard; k++) npcs.push(person(part, ...clear, z, { seed: Math.floor(rnd() * CROWD.looks), aboard: true }));
 }

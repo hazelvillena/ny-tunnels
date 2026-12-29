@@ -47,6 +47,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -59,8 +64,8 @@
     34.0,
     276.0
    ],
-   "floor": 24.49,
-   "ceil": 41.0,
+   "floor": 24.99,
+   "ceil": 41.5,
    "src": [
     "gtfs",
     "osm",
@@ -68,9 +73,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -98,7 +100,7 @@
     -15.0,
     275.0
    ],
-   "z": 30.0,
+   "z": 30.5,
    "edge": [
     "u1"
    ],
@@ -119,7 +121,7 @@
     34.0,
     276.0
    ],
-   "z": 30.0,
+   "z": 30.5,
    "edge": [
     "u0"
    ],
@@ -140,7 +142,7 @@
     34.0,
     -223.5
    ],
-   "z": 14.0,
+   "z": 14.5,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -182,8 +184,8 @@
    ],
    "ramp": {
     "axis": "v",
-    "z0": 14.0,
-    "z1": 30.0
+    "z0": 14.5,
+    "z1": 30.5
    },
    "src": [
     "est"
@@ -202,8 +204,8 @@
    ],
    "ramp": {
     "axis": "v",
-    "z0": 14.0,
-    "z1": 30.0
+    "z0": 14.5,
+    "z1": 30.5
    },
    "src": [
     "est"
@@ -216,14 +218,14 @@
    "kind": "stair",
    "rect": [
     -25.0,
-    -287.5,
+    -288.5,
     -19.0,
     -259.5
    ],
    "ramp": {
     "axis": "v",
     "z0": 0,
-    "z1": 14.0
+    "z1": 14.5
    },
    "src": [
     "ent",
@@ -238,14 +240,14 @@
    "kind": "stair",
    "rect": [
     26.5,
-    -287.5,
+    -288.5,
     32.5,
     -259.5
    ],
    "ramp": {
     "axis": "v",
     "z0": 0,
-    "z1": 14.0
+    "z1": 14.5
    },
    "src": [
     "ent",
@@ -264,7 +266,7 @@
     -259.5,
     275.0
    ],
-   "rail": 26.24,
+   "rail": 26.74,
    "dir": 1
   },
   {
@@ -276,7 +278,7 @@
     -259.5,
     275.0
    ],
-   "rail": 26.24,
+   "rail": 26.74,
    "dir": 0,
    "express": [],
    "through": true
@@ -290,7 +292,7 @@
     -258.0,
     276.0
    ],
-   "rail": 26.24,
+   "rail": 26.74,
    "dir": -1
   }
  ],

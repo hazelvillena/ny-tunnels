@@ -48,6 +48,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -55,13 +60,13 @@
    "id": "efr-box",
    "line": "efr",
    "rect": [
-    -95.5,
-    -306.5,
-    -1.5,
-    306.5
+    -78.0,
+    -211.5,
+    20.5,
+    415.5
    ],
    "floor": -45.51,
-   "ceil": -27.5,
+   "ceil": -28.0,
    "src": [
     "gtfs",
     "osm",
@@ -69,19 +74,16 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
    "name": "Street level",
    "kind": "street",
    "rect": [
-    -295.5,
-    -506.5,
-    198.5,
-    506.5
+    -278.0,
+    -411.5,
+    220.5,
+    615.5
    ],
    "z": 0,
    "src": [
@@ -94,12 +96,12 @@
    "line": "efr",
    "kind": "platform",
    "rect": [
-    -82.5,
-    -306.5,
-    -63.0,
-    306.5
+    -65.0,
+    -207.5,
+    -41.0,
+    406.5
    ],
-   "z": -40,
+   "z": -40.0,
    "edge": [
     "u0",
     "u1"
@@ -116,12 +118,12 @@
    "line": "efr",
    "kind": "platform",
    "rect": [
-    -36.5,
-    -306.5,
-    -14.5,
-    306.5
+    -15.5,
+    -211.5,
+    7.5,
+    415.5
    ],
-   "z": -40,
+   "z": -40.0,
    "edge": [
     "u0",
     "u1"
@@ -138,10 +140,10 @@
    "line": "efr",
    "kind": "mezzanine",
    "rect": [
-    -95.5,
-    -306.5,
-    -1.5,
-    -270.5
+    -78.0,
+    -211.5,
+    20.5,
+    -175.5
    ],
    "z": -27.0,
    "ceil": 9,
@@ -152,8 +154,8 @@
    "fare": [
     {
      "axis": "u",
-     "at": -288.5,
-     "from": -94.5,
+     "at": -193.5,
+     "from": -77.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -178,15 +180,15 @@
    "line": "efr",
    "kind": "stair",
    "rect": [
-    -76.0,
-    -270.5,
-    -70.0,
-    -244.5
+    -56.0,
+    -175.5,
+    -50.0,
+    -149.5
    ],
    "ramp": {
     "axis": "v",
     "z0": -27.0,
-    "z1": -40
+    "z1": -40.0
    },
    "src": [
     "est"
@@ -198,15 +200,15 @@
    "line": "efr",
    "kind": "stair",
    "rect": [
-    -28.5,
-    -270.5,
-    -22.5,
-    -244.5
+    -7.0,
+    -175.5,
+    -1.0,
+    -149.5
    ],
    "ramp": {
     "axis": "v",
     "z0": -27.0,
-    "z1": -40
+    "z1": -40.0
    },
    "src": [
     "est"
@@ -216,12 +218,12 @@
    "id": "e0",
    "name": "Street stair 1",
    "line": "efr",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     -15.0,
-    -359.5,
+    -269.5,
     -9.0,
-    -306.5
+    -211.5
    ],
    "ramp": {
     "axis": "v",
@@ -238,12 +240,12 @@
    "id": "e1",
    "name": "Street stair 2",
    "line": "efr",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -148.5,
-    -306.5,
-    -95.5,
-    -300.5
+    -136.0,
+    -211.5,
+    -78.0,
+    -205.5
    ],
    "ramp": {
     "axis": "u",
@@ -262,9 +264,9 @@
    "line": "efr",
    "kind": "mezzanine",
    "rect": [
-    -95.5,
+    -78.0,
     -83.5,
-    -1.5,
+    20.5,
     -47.5
    ],
    "z": -27.0,
@@ -277,7 +279,7 @@
     {
      "axis": "u",
      "at": -65.5,
-     "from": -94.5,
+     "from": -77.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -302,15 +304,15 @@
    "line": "efr",
    "kind": "stair",
    "rect": [
-    -76.0,
+    -56.0,
     -47.5,
-    -70.0,
+    -50.0,
     -21.5
    ],
    "ramp": {
     "axis": "v",
     "z0": -27.0,
-    "z1": -40
+    "z1": -40.0
    },
    "src": [
     "est"
@@ -322,15 +324,15 @@
    "line": "efr",
    "kind": "stair",
    "rect": [
-    -28.5,
+    -7.0,
     -47.5,
-    -22.5,
+    -1.0,
     -21.5
    ],
    "ramp": {
     "axis": "v",
     "z0": -27.0,
-    "z1": -40
+    "z1": -40.0
    },
    "src": [
     "est"
@@ -340,11 +342,11 @@
    "id": "e4",
    "name": "Street stair 5",
    "line": "efr",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -148.5,
+    -136.0,
     -83.5,
-    -95.5,
+    -78.0,
     -77.5
    ],
    "ramp": {
@@ -362,11 +364,11 @@
    "id": "e2",
    "name": "Street stair 3",
    "line": "efr",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -1.5,
+    20.5,
     -83.5,
-    51.5,
+    78.5,
     -77.5
    ],
    "ramp": {
@@ -384,11 +386,11 @@
    "id": "e3",
    "name": "Street stair 4",
    "line": "efr",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -1.5,
+    20.5,
     -71.5,
-    51.5,
+    78.5,
     -65.5
    ],
    "ramp": {
@@ -408,10 +410,10 @@
    "line": "efr",
    "kind": "mezzanine",
    "rect": [
-    -95.5,
-    270.5,
-    -1.5,
-    306.5
+    -78.0,
+    379.5,
+    20.5,
+    415.5
    ],
    "z": -27.0,
    "ceil": 9,
@@ -422,8 +424,8 @@
    "fare": [
     {
      "axis": "u",
-     "at": 288.5,
-     "from": -94.5,
+     "at": 397.5,
+     "from": -77.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -448,14 +450,14 @@
    "line": "efr",
    "kind": "stair",
    "rect": [
-    -76.0,
-    244.5,
-    -70.0,
-    270.5
+    -56.0,
+    353.5,
+    -50.0,
+    379.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": -40,
+    "z0": -40.0,
     "z1": -27.0
    },
    "src": [
@@ -468,14 +470,14 @@
    "line": "efr",
    "kind": "stair",
    "rect": [
-    -28.5,
-    244.5,
-    -22.5,
-    270.5
+    -7.0,
+    353.5,
+    -1.0,
+    379.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": -40,
+    "z0": -40.0,
     "z1": -27.0
    },
    "src": [
@@ -486,12 +488,12 @@
    "id": "e5",
    "name": "Street stair 6",
    "line": "efr",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     -7.5,
-    306.5,
+    415.5,
     -1.5,
-    359.5
+    473.5
    ],
    "ramp": {
     "axis": "v",
@@ -508,12 +510,12 @@
    "id": "e6",
    "name": "Street stair 7",
    "line": "efr",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -148.5,
-    300.5,
-    -95.5,
-    306.5
+    -136.0,
+    409.5,
+    -78.0,
+    415.5
    ],
    "ramp": {
     "axis": "u",
@@ -532,10 +534,10 @@
    "id": "efr-t0",
    "line": "efr",
    "axis": "v",
-   "at": -89.0,
+   "at": -71.5,
    "range": [
-    -306.5,
-    306.5
+    -207.5,
+    406.5
    ],
    "rail": -43.76,
    "dir": -1
@@ -544,10 +546,10 @@
    "id": "efr-t1",
    "line": "efr",
    "axis": "v",
-   "at": -56.5,
+   "at": -34.5,
    "range": [
-    -306.5,
-    306.5
+    -207.5,
+    406.5
    ],
    "rail": -43.76,
    "dir": -1
@@ -556,10 +558,10 @@
    "id": "efr-t2",
    "line": "efr",
    "axis": "v",
-   "at": -43.0,
+   "at": -22.0,
    "range": [
-    -306.5,
-    306.5
+    -211.5,
+    415.5
    ],
    "rail": -43.76,
    "dir": 1
@@ -568,16 +570,53 @@
    "id": "efr-t3",
    "line": "efr",
    "axis": "v",
-   "at": -8.0,
+   "at": 14.0,
    "range": [
-    -306.5,
-    306.5
+    -211.5,
+    415.5
    ],
    "rail": -43.76,
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL428",
+   "at": [
+    -27.5,
+    -199.0
+   ],
+   "z": [
+    -27.0,
+    0
+   ],
+   "why": "moved 28 ft onto the floors it joins"
+  },
+  {
+   "code": "EL429",
+   "at": [
+    -7.5,
+    -60.2
+   ],
+   "z": [
+    -40.0,
+    -27.0
+   ],
+   "why": "moved 34 ft onto the floors it joins"
+  },
+  {
+   "code": "EL430",
+   "at": [
+    -47.0,
+    -180.8
+   ],
+   "z": [
+    -40.0,
+    -27.0
+   ],
+   "why": "moved 19 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",

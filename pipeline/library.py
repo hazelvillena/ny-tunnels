@@ -31,6 +31,7 @@ def load():
            "people": json.load(open(os.path.join(ROOT, "people.json")))}
     # what most articles say of an elevated station's frame and windscreen: the rule where one says nothing
     lib["colors"] = json.load(open(os.path.join(ROOT, "colors.json")))
+    lib["heights"] = json.load(open(os.path.join(ROOT, "heights.json")))
     lib["seen"] = json.load(open(os.path.join(ROOT, "seen.json")))
     lib["usual"] = {k: collections.Counter(c[k] for c in lib["colors"].values() if k in c).most_common(1)[0][0] for k in ("windscreen", "frame")}
     for t in TOPICS:
@@ -82,7 +83,7 @@ def check(lib):
     errs += [f"colors.{k}: unknown source {c['src']}" for k, c in lib["colors"].items() if c["src"] not in lib["sources"]]
     # people (library/people.json): each persona says who they are, and no colour list is empty
     ps = lib["people"]["personas"]
-    errs += [f"people.{p['id']}: needs a name, a note, a height in ft and a share" for p in ps if not (p.get("name") and p.get("note") and 3 < p.get("h", 0) < 7 and "share" in p)]
+    errs += [f"people.{p['id']}: needs a name, a note, a height in ft and a share" for p in ps if not (p.get("name") and p.get("note") and (0 if p.get("animal") else 3) < p.get("h", 0) < 7 and "share" in p)]
     errs += [f"people.{p['id']}: no colours for {k}" for p in ps for k, v in p["color"].items() if not v]
     if len({p["id"] for p in ps}) != len(ps):
         errs.append("people: duplicate id")
@@ -207,7 +208,7 @@ def lint(lib, lay, station):
                 continue
             drawn = {}
             # an array counts for its room's line, or the line it names (an A C array in a shared concourse)
-            fares = [fc for room in lay["rooms"] for fc in room.get("fare", []) if fc.get("line", room.get("line")) == k]
+            fares = [fc for room in lay["rooms"] for fc in room.get("fare", []) if fc.get("serves", room.get("line")) == k]
             for fc in fares:
                 for tid, n in fc["devices"]:
                     key = typ(lib, "fare_control", tid).get("record_key")

@@ -48,6 +48,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -61,7 +66,7 @@
     310.0
    ],
    "floor": -33.4,
-   "ceil": -15.5,
+   "ceil": -16.0,
    "src": [
     "gtfs",
     "osm",
@@ -69,9 +74,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -139,7 +141,7 @@
    "kind": "mezzanine",
    "rect": [
     -39.5,
-    -7.5,
+    -14.5,
     44.0,
     28.5
    ],
@@ -219,9 +221,9 @@
    "kind": "stair",
    "rect": [
     -69.5,
-    -7.5,
+    -14.5,
     -39.5,
-    -1.5
+    -8.5
    ],
    "ramp": {
     "axis": "u",
@@ -241,9 +243,9 @@
    "kind": "stair",
    "rect": [
     44.0,
-    -7.5,
+    -14.5,
     74.0,
-    -1.5
+    -8.5
    ],
    "ramp": {
     "axis": "u",
@@ -263,9 +265,9 @@
    "kind": "stair",
    "rect": [
     -69.5,
-    -0.5,
+    -5.0,
     -39.5,
-    5.5
+    1.0
    ],
    "ramp": {
     "axis": "u",
@@ -307,9 +309,9 @@
    "kind": "stair",
    "rect": [
     -69.5,
-    22.5,
+    4.5,
     -39.5,
-    28.5
+    10.5
    ],
    "ramp": {
     "axis": "u",
@@ -373,7 +375,44 @@
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL336",
+   "at": [
+    -33.0,
+    5.0
+   ],
+   "z": [
+    -15.0,
+    0
+   ],
+   "why": "moved 22 ft onto the floors it joins"
+  },
+  {
+   "code": "EL337",
+   "at": [
+    -21.5,
+    23.2
+   ],
+   "z": [
+    -28.0,
+    -15.0
+   ],
+   "why": "moved 12 ft onto the floors it joins"
+  },
+  {
+   "code": "EL338",
+   "at": [
+    21.0,
+    15.8
+   ],
+   "z": [
+    -28.0,
+    -15.0
+   ],
+   "why": "moved 46 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",

@@ -47,6 +47,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -60,7 +65,7 @@
     300.5
    ],
    "floor": -45.51,
-   "ceil": -27.5,
+   "ceil": -28.0,
    "src": [
     "gtfs",
     "osm",
@@ -68,9 +73,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -215,11 +217,11 @@
    "id": "e2",
    "name": "Street stair 3",
    "line": "ac",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     53.5,
     -251.5,
-    106.5,
+    111.5,
     -245.5
    ],
    "ramp": {
@@ -237,9 +239,9 @@
    "id": "e0",
    "name": "Street stair 1",
    "line": "ac",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -90.5,
+    -95.5,
     -239.5,
     -37.5,
     -233.5
@@ -339,12 +341,12 @@
    "id": "e1",
    "name": "Street stair 2",
    "line": "ac",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     -34.0,
     300.5,
     -28.0,
-    353.5
+    358.5
    ],
    "ramp": {
     "axis": "v",
@@ -361,12 +363,12 @@
    "id": "e3",
    "name": "Street stair 4",
    "line": "ac",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     41.0,
     300.5,
     47.0,
-    353.5
+    358.5
    ],
    "ramp": {
     "axis": "v",
@@ -430,7 +432,44 @@
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL344",
+   "at": [
+    50.0,
+    -240.5
+   ],
+   "z": [
+    -27.0,
+    0
+   ],
+   "why": "moved 13 ft onto the floors it joins"
+  },
+  {
+   "code": "EL345",
+   "at": [
+    34.5,
+    -228.2
+   ],
+   "z": [
+    -40.0,
+    -27.0
+   ],
+   "why": "moved 26 ft onto the floors it joins"
+  },
+  {
+   "code": "EL346",
+   "at": [
+    -13.5,
+    -228.2
+   ],
+   "z": [
+    -40.0,
+    -27.0
+   ],
+   "why": "moved 75 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",

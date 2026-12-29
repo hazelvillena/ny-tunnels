@@ -1,40 +1,45 @@
-// The sheet: the scene renders to a buffer, then a screen pass lays it on opaque textured paper, so stacked
-// translucent layers can't let the page show through. Earth (layer 3) is drawn as earth: stones in soil, bedding in
-// rock, pinned to the drawing; modelled surfaces stay flat.
+// The sheet: the scene renders to a buffer, then a screen pass lays it on opaque paper, so stacked
+// translucent layers can't let the page show through. Earth (layer 3) is ruled
+// in one even hatch, heavier near the work, pinned to the drawing; modelled surfaces stay flat.
 import * as THREE from 'three';
-import { NOISE, handOf } from './noise.js';
+import { NOISE, PAPER, handOf } from './noise.js';
 
-const FRAG = `uniform sampler2D tScene, tMask; uniform float useMask; uniform float unit, strength, dpr, H, grain; uniform vec2 pin; uniform vec3 paper, ink; varying vec2 vUv;
-  ${NOISE}
-  float tooth(vec2 p){ return 0.5 * vnoise(p / 2.2) + 0.3 * vnoise(p / 1.1 + 7.0) + 0.2 * vnoise(p / 9.0 + 3.0); }
-  // soil: stones of a few sizes scattered in fine grit
-  float soil(vec2 p){
-    float l = 0.0;
-    for (int k = 0; k < 2; k++) { vec2 q = p * (k == 0 ? 1.1 : 2.7) + float(k) * 31.0, i = floor(q), f = fract(q) - 0.5; float h = hash21(i); if (h > 0.45) { vec2 e = f - 0.28 * (vec2(hash21(i + 3.0), hash21(i + 8.0)) - 0.5); float t = h * 40.0; e = mat2(cos(t), sin(t), -sin(t), cos(t)) * e * vec2(1.0, 1.5); float r = 0.13 + 0.16 * hash21(i + 5.0) + 0.03 * vnoise(q * 6.0); l = max(l, smoothstep(0.035, 0.0, abs(length(e) - r)) * smoothstep(-0.5, 0.4, e.x + e.y + vnoise(q * 3.0))); } }
-    vec2 g = floor(p * 9.0); return max(l, step(0.93, hash21(g)) * smoothstep(0.3, 0.12, length(fract(p * 9.0) - 0.5)));
+const FRAG = `uniform sampler2D tScene, tMask; uniform float useMask; uniform float unit, strength, dpr, marks, glides; uniform vec2 pin; uniform vec3 paper, ink; varying vec2 vUv;
+  ${NOISE}${PAPER}
+  // earth is ruled, as an engraver would: one even hatch, soil leaning one way and rock, closer, the other. The lines
+  // never move or scatter; they only swell toward the structure and the street
+  float near(){
+    float s = 0.0; vec2 t = dpr / vec2(textureSize(tMask, 0));
+    for (int k = 0; k < 8; k++) { float a = 0.785398 * float(k) + 0.39; for (int r = 1; r <= 6; r++) { float d = float(r) / 6.0; s += (1.0 - d) * (1.0 - texture2D(tMask, vUv + vec2(cos(a), sin(a)) * t * 56.0 * d).r); } }
+    return smoothstep(0.0, 7.0, s);
   }
-  // rock: broken bedding lines, a few cracks across them
-  float rock(vec2 p){
-    float y = p.y * 1.3 + 1.6 * vnoise(p * vec2(0.18, 0.4)) + 0.25 * vnoise(p * 1.7), l = smoothstep(0.07, 0.02, abs(fract(y) - 0.5)) * smoothstep(0.42, 0.55, vnoise(vec2(p.x * 0.7, floor(y) * 7.3)));
-    float x = p.x * 0.45 + 0.8 * vnoise(p * vec2(0.5, 1.4) + 40.0); return max(l, smoothstep(0.03, 0.008, abs(fract(x) - 0.5)) * smoothstep(0.6, 0.7, vnoise(vec2(floor(x) * 5.1, p.y * 0.8))));
+  // lines every 1/k of a pattern step, wide css px thick. As you zoom in they part, and new ones grow between them, so the spacing never jumps
+  float ruled(float y, float k, float wide){
+    float px = dpr / unit * k, grow = smoothstep(0.25, 1.0, log2(unit / (45.0 * dpr))), l = 0.0; y *= k;
+    for (int i = 0; i < 2; i++) { float w = wide * (i == 0 ? 1.0 : grow), d = abs(fract(y + (i == 0 ? 0.0 : 0.5)) - 0.5) / px; l = max(l, min(w, 1.0) * (1.0 - smoothstep(max(w, 1.0) * 0.5 - 0.5 / dpr, max(w, 1.0) * 0.5 + 0.5 / dpr, d))); }
+    return l;
+  }
+  float hatch(vec2 p, bool stone){
+    float n = near(); p.y += 0.02 * (vnoise(p * 1.5) - 0.5); // the hand
+    return stone ? ruled((p.x - p.y) * 0.70711, 13.0, 0.4 + 0.5 * n) : ruled((p.x + p.y) * 0.70711, 11.0, 0.26 + 0.6 * n);
   }
   void main(){
     vec4 c = texture2D(tScene, vUv);
     float earth = texture2D(tMask, vUv).r * useMask;
-    if (earth > 0.0) { vec2 p = (gl_FragCoord.xy - pin) / unit; c.rgb = mix(c.rgb, ink, strength * earth * (c.r > c.b ? soil(p) : rock(p * 1.8))); }
-    vec2 css = vec2(gl_FragCoord.x, H - gl_FragCoord.y) / dpr;
+    if (earth > 0.0) { c.rgb = mix(c.rgb, ink, strength * earth * hatch((gl_FragCoord.xy - pin) / unit, c.b > c.r)); }
     // composite in display space, the way the browser did when the canvas was transparent
     gl_FragColor = vec4(sRGBTransferOETF(vec4(c.rgb, 1.0)).rgb + paper * (1.0 - c.a), 1.0);
-    // paper tooth, lit from the upper left like the drawing
-    if (grain > 0.0) gl_FragColor.rgb *= 1.0 + 0.06 * (tooth(css) - tooth(css + 1.2));
+    // the sheet's marks, where nothing is drawn; a picture on the move keeps in its alpha where that is (glide.js)
+    float bare = marks * (1.0 - c.a);
+    if (glides > 0.0) gl_FragColor.a = 1.0 - bare; else gl_FragColor.rgb = marked(gl_FragColor.rgb, (gl_FragCoord.xy - pin) / unit, unit, dpr, bare);
   }`;
 
-export function createHalftone(renderer, { samples = 4, strength = 0.4, paper = '#ededeb', ink = '#1f2550' } = {}) {
+export function createHalftone(renderer, { samples = 4, strength = 0.6, paper = '#ededeb', ink = '#1f2550' } = {}) {
   const rt = new THREE.WebGLRenderTarget(2, 2, { samples, colorSpace: THREE.SRGBColorSpace });
   // mask: only objects on layer 3 (earth) take the pattern when `masked` is on
   const maskRT = new THREE.WebGLRenderTarget(2, 2, { samples }), white = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
   const mat = new THREE.ShaderMaterial({
-    uniforms: { tScene: { value: rt.texture }, tMask: { value: maskRT.texture }, useMask: { value: 0 }, unit: { value: 1 }, pin: { value: new THREE.Vector2() }, ink: { value: new THREE.Color(ink) }, strength: { value: strength }, dpr: { value: 1 }, grain: { value: 1 }, H: { value: 1 }, paper: { value: new THREE.Color(paper).convertLinearToSRGB() } },
+    uniforms: { tScene: { value: rt.texture }, tMask: { value: maskRT.texture }, useMask: { value: 0 }, unit: { value: 1 }, pin: { value: new THREE.Vector2() }, ink: { value: new THREE.Color(ink) }, strength: { value: strength }, dpr: { value: 1 }, marks: { value: 0 }, glides: { value: 0 }, paper: { value: new THREE.Color(paper).convertLinearToSRGB() } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: FRAG, depthTest: false, depthWrite: false, blending: THREE.NoBlending,
   });
@@ -43,18 +48,19 @@ export function createHalftone(renderer, { samples = 4, strength = 0.4, paper = 
   const size = new THREE.Vector2();
   return {
     mat,
-    // the scene, into a buffer the size of `to` (null: the canvas). `origin`: the point its earth pattern is pinned to
-    scene(scene, camera, { masked = false, origin = null, pxPerFt = 1, to = null } = {}) {
+    // the scene, into a buffer the size of `to` (null: the canvas). `origin`: the point its patterns are pinned to. `marks`: is it on a drafting sheet
+    scene(scene, camera, { masked = false, marks = false, origin = null, pxPerFt = 1, to = null } = {}) {
       if (to) size.set(to.width, to.height); else renderer.getDrawingBufferSize(size);
       if (rt.width !== size.x || rt.height !== size.y) { rt.setSize(size.x, size.y); maskRT.setSize(size.x, size.y); }
       const u = mat.uniforms, dpr = renderer.getPixelRatio();
-      u.useMask.value = masked ? 1 : 0; u.dpr.value = dpr; u.H.value = size.y; u.grain.value = to ? 0 : 1; // a picture on the move takes its tooth from the screen (glide.js)
+      u.useMask.value = masked ? 1 : 0; u.dpr.value = dpr; u.marks.value = marks && u.strength.value ? 1 : 0; // no patterns, no marks: a plate (tools/plates.mjs)
+      u.glides.value = to ? 1 : 0;
       if (masked) {
         const bg = scene.background; scene.background = null; scene.overrideMaterial = white; camera.layers.set(3);
         renderer.setRenderTarget(maskRT); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, camera);
         camera.layers.set(0); scene.overrideMaterial = null; scene.background = bg;
-        const h = handOf(camera, origin, size, dpr, pxPerFt); u.pin.value.copy(h.pin); u.unit.value = h.unit;
       }
+      if (origin) { const h = handOf(camera, origin, size, dpr, pxPerFt); u.pin.value.copy(h.pin); u.unit.value = h.unit; }
       renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear();
       renderer.render(scene, camera);
     },

@@ -47,6 +47,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -68,9 +73,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -211,14 +213,14 @@
   },
   {
    "id": "e0",
-   "name": "Street stair 1",
+   "name": "Emergency stair 1",
    "line": "fg",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     28.0,
     368.5,
     34.0,
-    499.5
+    522.5
    ],
    "ramp": {
     "axis": "v",
@@ -230,6 +232,75 @@
     "est"
    ],
    "entrance": 0
+  },
+  {
+   "line": "fg",
+   "ramp": {
+    "axis": "v",
+    "z0": 72.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0,
+   "id": "e0-es313",
+   "kind": "escalator",
+   "code": "ES313",
+   "name": "Escalator 1",
+   "rect": [
+    35.0,
+    368.5,
+    41.0,
+    499.5
+   ]
+  },
+  {
+   "line": "fg",
+   "ramp": {
+    "axis": "v",
+    "z0": 72.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0,
+   "id": "e0-es314",
+   "kind": "escalator",
+   "code": "ES314",
+   "name": "Escalator 1",
+   "rect": [
+    21.0,
+    368.5,
+    27.0,
+    499.5
+   ]
+  },
+  {
+   "line": "fg",
+   "ramp": {
+    "axis": "v",
+    "z0": 72.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0,
+   "id": "e0-es348",
+   "kind": "escalator",
+   "code": "ES348",
+   "name": "Escalator 1",
+   "rect": [
+    42.0,
+    368.5,
+    48.0,
+    499.5
+   ]
   }
  ],
  "tracks": [
@@ -300,5 +371,10 @@
  },
  "view": {
   "short": "Smith-9 Sts"
- }
+ },
+ "lint": [
+  "escalator ES315 (upper mezzanine to intermediate mezzanine): no flight between those floors is drawn; not drawn",
+  "escalator ES316 (intermediate mezzanine to upper mezzanine): no flight between those floors is drawn; not drawn",
+  "escalator ES349 (intermediate mezzanine to upper mezzanine): no flight between those floors is drawn; not drawn"
+ ]
 }

@@ -50,6 +50,11 @@
   "amen": {
    "id": "mta-amenities",
    "class": "derived"
+  },
+  "ene": {
+   "id": "mta-equipment",
+   "class": "sourced",
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
   }
  },
  "shells": [
@@ -62,8 +67,8 @@
     22.0,
     303.0
    ],
-   "floor": -5.51,
-   "ceil": 12.5,
+   "floor": -0.71,
+   "ceil": 16.8,
    "src": [
     "gtfs",
     "osm",
@@ -71,9 +76,6 @@
    ]
   }
  ],
- "floors": {
-  "default": "concrete"
- },
  "rooms": [
   {
    "id": "street",
@@ -101,7 +103,7 @@
     9.0,
     303.0
    ],
-   "z": 0.0,
+   "z": 4.8,
    "edge": [
     "u0",
     "u1"
@@ -113,37 +115,36 @@
    ]
   },
   {
-   "id": "l-house",
-   "name": "Station house",
+   "id": "l-fare",
+   "name": "Fare control",
    "line": "l",
    "kind": "mezzanine",
    "rect": [
-    -29.5,
-    -364.5,
-    22.0,
-    -328.5
+    -16.5,
+    -400.5,
+    9.0,
+    -364.5
    ],
-   "z": 0,
-   "ceil": 12.0,
+   "z": 4.8,
+   "ceil": 9,
    "shell": true,
    "src": [
     "est"
    ],
-   "entrance": 0,
    "fare": [
     {
      "axis": "u",
-     "at": -346.5,
-     "from": -28.5,
+     "at": -382.5,
+     "from": -15.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
      ],
-     "why": "The MTA amenities record counts 10 turnstiles at this station; drawn 10 here (split and position estimated)",
+     "why": "The MTA amenities record counts 10 turnstiles at this station; drawn 6 here (as many as the drawn room holds; split and position estimated)",
      "devices": [
       [
        "turnstile",
-       10
+       6
       ],
       [
        "emergency_gate",
@@ -152,6 +153,28 @@
      ]
     }
    ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "l",
+   "kind": "stair",
+   "rect": [
+    -14.5,
+    -408.5,
+    -8.5,
+    -400.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 0,
+    "z1": 4.8
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
   }
  ],
  "tracks": [
@@ -164,7 +187,7 @@
     -364.5,
     303.0
    ],
-   "rail": -3.76,
+   "rail": 1.04,
    "dir": -1
   },
   {
@@ -176,7 +199,7 @@
     -364.5,
     303.0
    ],
-   "rail": -3.76,
+   "rail": 1.04,
    "dir": 1
   }
  ],

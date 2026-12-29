@@ -15,6 +15,7 @@ export function toned(color, [k, l], out = new THREE.Color()) {
 export const V = (u, v, z) => new THREE.Vector3(u, z, -v);
 // ft: how far a solid sits off the one it rests on, so no two faces share a plane (coplanar faces fight in every pass)
 export const SEAT = 0.05;
+export const FLOOR_T = 1.5; // ft: a hall's floor slab
 export const ISO = new THREE.Vector3(1, 1, 1); // true isometric: 35.26° down, 45° to the station grid
 const tmp = new THREE.Color(), n = new THREE.Vector3();
 export function toneFor(nx, ny, nz) {
