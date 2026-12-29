@@ -32,6 +32,7 @@ await Promise.all(Array.from({ length: Number(arg('--jobs')) || 2 }, async () =>
   const p = await sheet(b, BASE, 360); await p.evaluate(() => { __nyt.rig.cc.smoothTime = 0.01; __nyt.rig.cc.draggingSmoothTime = 0.01; });
   for (let id; (id = todo.shift());) try {
     await p.evaluate(id => __nyt.open(id, { quiet: true, there: true }), id);
+    await p.waitForFunction(() => document.querySelectorAll('#cut .stops button').length === __nyt.fx.levels.length, null, { timeout: 5000 }); // the column is drawn just after the station
     const rows = await p.evaluate(() => __nyt.fx.levels.length), found = [];
     for (const from of ['whole', 'close']) for (let i = from === 'whole' ? rows - 1 : 0; i < rows; i++) { // from afar only the lowest can be empty
       await p.evaluate(async ([from, i]) => { // start over: the whole station, or a platform's near end, close in
