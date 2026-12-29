@@ -66,7 +66,7 @@ export function createLift(el, { onView, onSection }) {
   });
   const drop = e => {
     if (held?.id !== e.pointerId) return; const { on } = held; held = null; if (!on) return;
-    const i = row(); fx.setLevel(i ? fx.levels[i].z : null); fx.bringIn(fx.levels[i]); sync(true);
+    const i = row(); fx.setLevel(i ? fx.levels[i].z : null); fx.bringIn(fx.levels[i], true); sync(true);
     setTimeout(() => el.classList.remove('cutting'), 60); // the click that ends a slide is not a press
   };
   stack.addEventListener('pointerup', drop); stack.addEventListener('pointercancel', drop);
