@@ -317,7 +317,7 @@ body:has(#menu:not([hidden])) :is(#ridebox,#legend),body:has(#coach:not([hidden]
 #live{font:400 var(--t-xs) var(--font-n)}#live span{color:var(--quiet)}#place #live i{width:7px;height:7px;border:0;margin-right:4px;background:var(--quiet)}#place #live.live i{background:#00933C;animation:live-pulse 2s ease-in-out infinite}
 @keyframes live-pulse{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){#place #live.live i{animation:none}}
 /* the panel hangs over the lift's corner: the lift waits */
-body:has(#place:not([hidden])) #cut{display:none}
+body:has(#place:not([hidden])) :is(#cut,#hub){display:none}
 .lab.exit{background:var(--yellow);font-weight:700;border-width:var(--bw)}
 
 /* ---------- peeks: a lens over a station on the map (ui/pins.js) ---------- */
@@ -402,6 +402,7 @@ body:has(#place:not([hidden])) #cut{display:none}
   .lab.next button{min-height:30px!important;font-size:var(--t-xs);padding:2px 7px 2px 4px}.lab.next.mate{display:none}.lab.next span::after{content:none}
   .peek .bul{display:none}.peek .cap{max-width:calc(var(--d) + 6px)}
   /* the legend shrinks to its four names */
+  .mode-station.hubbed #legend{margin-top:56px}body:has(#menu:not([hidden])) #hub{display:none} /* clear of the row of lines */
   #legend{width:150px;padding:6px}#legend b,#legend small,#legend .tip{display:none!important}#legend button{grid-template-columns:18px 1fr auto;min-height:44px;padding:3px 4px}
   /* a sheet is the one thing on screen while it is open */
   #place,#detail{left:0;right:0;top:auto;bottom:0;width:auto;border-width:4px 0 0;box-shadow:0 -4px 0 var(--shadow-c);transition:transform .15s}

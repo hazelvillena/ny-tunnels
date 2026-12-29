@@ -1,6 +1,6 @@
 // Screen layout check: in every sheet, drawing and viewport, no two controls or panels overlap, none leaves the screen and
 // what hangs from a control is as wide as it.
-// Usage: npm run build && npx vite preview --port 4173 &  node tools/layout.mjs [--complex fulton] [--only phone,slim] [--states map,plan] [--shots dir]
+// Usage: npm run build && npx vite preview --port 4173 &  node tools/layout.mjs [--complex fulton,times-sq-42-st-ace] [--only phone,slim] [--states map,plan] [--shots dir]
 // On a phone every control is also at least 40 px tall. Exits 1 and lists each collision. Each state runs with the provenance layer off and on (its legend is the tallest panel).
 import { createRequire } from 'module';
 import fs from 'fs';
@@ -78,7 +78,7 @@ export function collisions(boxes, W, H) {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const reg = await (await fetch(new URL('data/complexes/index.json', BASE))).json();
-  const CX = arg('--complex')?.split(',') || [reg.complexes[0].id];
+  const CX = arg('--complex')?.split(',') || [reg.complexes[0].id, reg.complexes.find(c => c.hub).id]; // the first, and one linked to others: it has the row of lines too
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const bad = [];
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
