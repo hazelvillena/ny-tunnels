@@ -70,7 +70,7 @@ export function bulletDots(name, express = false) {
 }
 // a colour as a lamp shows it: a dark one glows brighter, or it is lost on the board
 export function lamp(hex) {
-  const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), luma = 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2], k = Math.min(Math.max(1, 90 / Math.max(1, luma)), 255 / Math.max(1, ...c));
+  const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), luma = 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2], k = Math.min(Math.max(1, 110 / Math.max(1, luma)), 255 / Math.max(1, ...c));
   return `rgb(${c.map(v => Math.round(v * k)).join(' ')})`;
 }
 
