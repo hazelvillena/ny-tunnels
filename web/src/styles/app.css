@@ -407,7 +407,7 @@ body:has(#place:not([hidden])) #cut{display:none}
   body:has(#detail:not([hidden]):not(.flip)) :is(#hud,#views,#back,#more),body:has(#place:not([hidden])) :is(#hud,#views,#back,#bar),body:has(#card[style*=block]) #bar{display:none!important}
   #card{top:auto;bottom:calc(var(--edge) + var(--s2));transform:translateX(-50%);width:calc(100vw - 2 * var(--s2));max-height:50dvh;overflow:auto}#card .nexts button,#card .btn{min-height:44px}
   /* the lines to ride, one row to swipe */
-  #ridebox{width:var(--bar)}#r-live{max-width:none}#routes{display:flex;overflow-x:auto;scrollbar-width:none;padding:10px}#routes .bullet{flex:none}#routes .bullet{width:42px;height:42px}.speed .btn{min-height:42px;padding:0 14px;align-items:center}.speed input{height:42px}#profile{bottom:var(--foot);width:var(--bar);height:auto}#profile .read{gap:2px 12px}
+  #ridebox{width:var(--bar)}#r-live{max-width:none}#routes{display:flex;overflow-x:auto;scrollbar-width:none;padding:10px}#routes .bullet{flex:none}#routes .bullet{width:42px;height:42px}.speed .btn{min-height:42px;padding:0 14px;align-items:center}.speed input{height:42px}#profile{bottom:var(--foot);width:var(--bar);height:auto}#profile .read{gap:2px 12px;min-width:0}#profile .read span{white-space:normal}
   /* the network sheet: the drawing has the page, its title block is a strip on top */
   #net[open]{width:100vw;height:100dvh;max-width:none;border-width:4px 0 0}#net > .x{right:var(--s2);top:var(--s2)}
   #net header{left:0;right:0;top:0;width:auto;padding:var(--s3) var(--s3) var(--s2);border-width:0 0 var(--bw);box-shadow:none}#net h2{font-size:22px;margin:2px 52px 12px 0}#net .sub,#net .layers small{display:none}
