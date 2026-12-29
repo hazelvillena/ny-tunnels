@@ -26,7 +26,7 @@ const columnPaint = (spec, t, l) => wallType(spec, t.photo?.shows)?.column || l.
 
 // a stair or escalator opening that climbs SAMPLE.climb along v
 const opening = (run) => ({ rect: [0, 0, SAMPLE.opening_w, run], ramp: { axis: 'v', z0: 0, z1: SAMPLE.climb } });
-const stairOf = (t, rails, w, risers = MAX_RISERS) => { const h = risers * RISE, k = stair({ rect: [0, 0, w, risers * TREAD + 2], ramp: { axis: 'v', z0: 0, z1: h } }, t, rails), g = new THREE.Group(); g.add(k.mesh, k.rails); return g; };
+const stairOf = (t, rails, w, risers = MAX_RISERS) => { const h = risers * RISE, k = stair({ rect: [0, 0, w, risers * TREAD + 2], ramp: { axis: 'v', z0: 0, z1: h } }, t, rails), g = new THREE.Group(); g.add(k.mesh, ...Object.values(k.rails)); return g; };
 const flight = () => SAMPLE.climb / RISE * TREAD + 2;
 
 // a finish on one face of a wall, `len` long and `h` high, as the station draws it (BAY per texture repeat)
@@ -57,7 +57,7 @@ export const SPECIMEN = {
     const k = entrance(t, [0, 0, w, d], 'v0', { station: l.station, routes: l.routes || [], color: l.color, globe: t.globe && spec.types.entrance_globe[t.globe], print: picture(spec.types.wall_art.wall_wrap, 1, 6, 2.4) });
     const pave = [[-4, w + 4, -4, 0], [-4, w + 4, d, d + 4], [-4, 0, 0, d], [w, w + 4, 0, d]].map(([a, b, c, e]) => [boxGeo(a, b, c, e, -0.5, 0), P.sidewalk]);
     const s = stair({ rect: [0, 0, w, flight()], ramp: { axis: 'v', z0: 0, z1: -SAMPLE.climb } }, st, railsOf(spec, st));
-    g.add(solid(pave), k.solid, k.fine, s.mesh, s.rails); return g;
+    g.add(solid(pave), k.solid, k.fine, s.mesh, ...Object.values(s.rails)); return g;
   },
   elevator: t => elevator(0, 0, 0, SAMPLE.climb, t.dims, t.color),
   column: (t, spec) => columns([[0, 0]], 0, SAMPLE.wall_h, t.look, t.dims.w, columnPaint(spec, t, lineWith(spec, 'column', t.id))),

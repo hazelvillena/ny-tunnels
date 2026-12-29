@@ -23,6 +23,8 @@ export function treadAt(plan, rise, s, len) {
   let k = 0; for (const st of plan.steps) if (s >= st.a - 1e-6) k = st.k;
   return k * rise / plan.risers;
 }
+// how far along that run, 0 to 1, a level cut `h` ft over its foot leaves treads standing
+export const cutShort = (plan, rise, len, h) => { if (h < 0) return 0; const over = plan.steps.find(st => st.k * rise / plan.risers > h + 1e-6); return over ? Math.max(0, over.a / len) : rise > h + 1e-6 ? plan.steps.at(-1).b / len : 1; };
 // where a foot stands on a ramp room at (u, v): on the drawn tread, or on an escalator's incline between its flat ends
 export function footZ(r, u, v, flat = 0) {
   const { axis, z0, z1 } = r.ramp, run = runOf(r), [a, b] = axis === 'u' ? [run[0], run[2]] : [run[1], run[3]], len = b - a;

@@ -104,14 +104,15 @@ describe.each(complexes)('%s', (id, whole) => {
 
   describe('view lint: sections', () => {
     // a cut along a platform shows its trains: a track of that platform's line lies on the side the viewer looks to
-    // (section.js: a cut at v looks toward +v, a cut at u toward -u)
-    it('every section along a platform looks toward a track', () => {
+    // (section.js: a cut at v looks toward +v, a cut at u toward -u). Where none does, it shows the whole platform, with no train in the way
+    it('every section along a platform looks toward a track, or onto the platform itself', () => {
       const s = normalizeSpec(spec), bad = [];
       for (const c of s.view.sections) {
         const p = s.rooms.find(r => r.kind === 'platform' && r.name === c.name);
         if (!p) continue;
         const front = s.tracks.filter(t => t.line === p.line && t.axis !== c.axis && (c.axis === 'v' ? t.at > c.at : t.at < c.at));
-        if (!front.length) bad.push(c.name);
+        const [near, tracks] = c.axis === 'v' ? [p.rect[1] - c.at, t => c.at - t.at] : [c.at - p.rect[2], t => t.at - c.at];
+        if (!front.length && !(near > 0 && s.tracks.every(t => t.line !== p.line || t.axis === c.axis || Math.abs(t.rail - p.z) > 8 || tracks(t) > 4.8))) bad.push(c.name);
       }
       expect(bad).toEqual([]);
     });

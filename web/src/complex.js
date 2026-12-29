@@ -71,15 +71,22 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   const cuts = new Map();
   // `base`: the floor a fitting stands on (its room's, unless it says), which can lie so close over a platform that the cut passes at it: then the fitting goes too
   // a train keeps its own plane: a section never slices one, it shows the car it meets whole (sectionPlanes)
-  const cutAt = (lift, base, train) => { const k = `${lift}|${base}|${train?.id || ''}`; if (!cuts.has(k)) cuts.set(k, { lift, base, train, plane: new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e6) }); return cuts.get(k).plane; };
+  const cutAt = (lift, base, train, under = SEAT) => { const k = `${lift}|${base}|${train?.id || ''}|${under}`; if (!cuts.has(k)) cuts.set(k, { lift, base, train, under, plane: new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e6) }); return cuts.get(k).plane; };
   const trainOf = o => o.userData.part?.train && o.userData.part;
   const sets = new Map(); // one array per (own planes, lift): the outline pass keys its id materials on it
+  const flights = []; // the rails of a stair end with its treads: each has a plane of its own across the flight (applyClip)
   const cutWith = o => {
-    const own = o.userData.planes || [], train = o.userData.car && trainOf(o), lift = o.userData.clipLift || 0, hall = lift && nav.byId.get(o.userData.part?.id), base = o.userData.base ?? hall?.z ?? -Infinity, key = `${own.map(p => p.uuid ?? (p.uuid = THREE.MathUtils.generateUUID())).join()}|${lift}|${base}|${train?.id || ''}`;
-    if (!sets.has(key)) sets.set(key, [...own, cutAt(lift, base, train)]);
+    if (o.userData.climb && !o.userData.poche && o.isMesh) {
+      const f = { mesh: o, climb: o.userData.climb, plane: new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e6) }; flights.push(f); cuts.set(f, f);
+      for (const m of [o.material, o.userData.occluder].flat()) if (m) m.clippingPlanes = [...o.userData.planes || [], f.plane];
+      return;
+    }
+    const own = o.userData.planes || [], train = o.userData.car && trainOf(o), lift = o.userData.clipLift || 0, hall = lift && nav.byId.get(o.userData.part?.id), base = o.userData.base ?? hall?.z ?? -Infinity, key = `${own.map(p => p.uuid ?? (p.uuid = THREE.MathUtils.generateUUID())).join()}|${lift}|${base}|${train?.id || ''}|${o.userData.under}`;
+    if (!sets.has(key)) sets.set(key, [...own, cutAt(lift, base, train, o.userData.under)]);
     for (const m of [o.material, o.userData.occluder].flat()) if (m) m.clippingPlanes = sets.get(key);
   };
   root.traverse(cutWith);
+  const decks = []; root.traverse(o => { if (o.userData.deck) decks.push(o); });
   // poché: wherever a cut opens a solid, you look at its inside faces; each solid carries a twin that draws only those,
   // flat white, clipped like it and offset like its faces, so everything cut reads as one even white fill edged in ink
   let twinsOn = false; const twins = []; // drawn only while something is cut: a whole solid hides its own inside
@@ -559,9 +566,14 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     // it never slices a slab in plan (a whole track bed would read as one black band): inside one, it rises to its top
     let z = cutZ;
     for (let moved = on && cutZ !== snug; moved;) { moved = false; for (const [a, b] of slabs) if (z > a - SEAT && z < b + SEAT) { z = b + SEAT; moved = true; } }
-    for (const { lift, base, plane } of cuts.values()) { plane.normal.set(0, -1, 0); plane.constant = !on ? 1e6 : base > z - FOOT ? Math.min(z + SEAT, base - SEAT) : z + lift + SEAT; }
+    for (const { mesh, climb, plane } of flights) {
+      const left = on ? climb.left(z + SEAT) : 1; if (left >= 1 || left <= 0) { plane.normal.set(0, -1, 0); plane.constant = left > 0 ? 1e6 : -1e6; continue; }
+      mesh.updateWorldMatrix(true, false); plane.setFromNormalAndCoplanarPoint(corner.subVectors(climb.low, climb.high).setY(0).transformDirection(mesh.matrixWorld), carAt.lerpVectors(climb.low, climb.high, left).applyMatrix4(mesh.matrixWorld));
+    }
+    for (const { climb, lift, base, under, plane } of cuts.values()) { if (climb) continue; plane.normal.set(0, -1, 0); plane.constant = !on ? 1e6 : base > z - FOOT ? Math.min(z + SEAT, base - under) : z + lift + SEAT; }
     if (!planes.length) for (const { train } of cuts.values()) for (const c of train?.train.cars || []) c.mesh.userData.off = false;
     sectionPlanes(planes[0]);
+    for (const o of decks) o.userData.lightless = planes.length > 0; // cut open, a station is lit from the front: the floors over a platform would leave it dark
     twinsOn = on || planes.length > 0; for (const t of twins) t.layers[twinsOn ? 'enable' : 'disable'](0);
   }
   // everything is sliced at the section, a train of this station at the near end of the car the cut runs through (another
@@ -569,7 +581,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   function sectionPlanes(at, trainsOnly = false) {
     if (at) for (const { train, plane } of cuts.values()) if (train || !trainsOnly) { plane.copy(at); if (!train) continue; const mine = cx.parts.trains.includes(train), { move, out } = carsAt(carsMet(train, at)); plane.constant = mine ? plane.constant + move : move || out.includes(true) ? -1e6 : plane.constant; train.train.cars.forEach((c, i) => { c.mesh.userData.off = out[i]; }); }
   }
-  const carBox = new THREE.Box3(), corner = new THREE.Vector3();
+  const carBox = new THREE.Box3(), corner = new THREE.Vector3(), carAt = new THREE.Vector3();
   function carsMet(part, at) {
     const cars = [];
     for (const { mesh } of part.train.cars) {

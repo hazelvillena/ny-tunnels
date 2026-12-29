@@ -119,8 +119,11 @@ export const MARINE_GRILL = canvasTex(Math.round(11.6 * 32), Math.round(8.2 * 32
 
 // elevator: a shaft of panels in the type's `color` on a steel frame from its lowest to its highest landing, the cab
 // parked at the bottom (MTA asset inventory gives which levels it links; size typical, 7 × 7 ft)
+const shaftTop = z1 => (Math.abs(z1) > 2 ? z1 + 9 : z1 + 0.5); // a street landing's kiosk is not drawn while the street is
+// what fills a shaft seen from above, so one cut by a level reads as cut, not as an empty tube
+export const shaftCore = (u, v, z0, z1, { w }) => { const h = w / 2 - 0.25; return solid([[boxGeo(u - h, u + h, v - h, v + h, z0, shaftTop(z1)), '#4d5560']]); };
 export function elevator(u, v, z0, z1, { w: s, cab_h }, color) {
-  const h = s / 2, p = [], top = Math.abs(z1) > 2 ? z1 + 9 : z1 + 0.5; // a street landing's kiosk is not drawn while the street is
+  const h = s / 2, p = [], top = shaftTop(z1);
   p.push([boxGeo(u - h, u + h, v - h, v + h, z0 - 0.4, z0), '#5b6168']); // pit cap
   for (const [a, b] of [[-h, -h], [h, -h], [h, h], [-h, h]]) p.push([boxGeo(u + a - 0.2, u + a + 0.2, v + b - 0.2, v + b + 0.2, z0, top), '#4d5560']);
   for (const [a0, a1, b0, b1] of [[-h, h, -h, -h + 0.1], [-h, h, h - 0.1, h], [-h, -h + 0.1, -h, h], [h - 0.1, h, -h, h]]) p.push([boxGeo(u + a0, u + a1, v + b0, v + b1, z0, top), color]);

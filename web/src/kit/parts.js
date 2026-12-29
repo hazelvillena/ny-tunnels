@@ -147,9 +147,9 @@ export function stair(r, t, rails) {
     const z = zLow + st.k * rise, e = 0.03, d = Math.min(t.dims.strip_in / 12, st.b - st.a);
     pieces.push([prism(new THREE.Shape([[st.a - e, z - rise + SEAT], [st.a - e, z + e], [st.a + d, z + e], [st.a + d, z - e], [st.a + e, z - e], [st.a + e, z - rise + SEAT]].map(([s, h]) => new THREE.Vector2(S(s), h))), 0.05, wid - 0.05), t.strip]);
   }
-  const bars = railLines(wid, rail_inset, centre_rail_over).flatMap(({ c, centre, out }) => handrail(centre ? rails.centre : rails.side, {
+  const lines = railLines(wid, rail_inset, centre_rail_over), bars = side => lines.filter(l => !!l.centre === (side === 'centre')).flatMap(({ c, out }) => handrail(rails[side], {
     nodes, foot: s => zAt(s + 0.3), out, edge: rail_inset, at: (s, dc, z) => axis === 'u' ? [u0 + S(s), v1 - c - dc, z] : [u0 + c + dc, v0 + S(s), z] }));
-  return { mesh: solid(pieces), rails: fine(bars), body, plan };
+  return { mesh: solid(pieces), rails: Object.fromEntries(['side', 'centre'].map(k => [k, bars(k)]).filter(([, p]) => p.length).map(([k, p]) => [k, fine(p)])), body, plan };
 }
 // the underside of a stair from its low end, `T` ft square off the line the steps' inner corners lie on: [[s, z], ...]
 // with z over the foot of the stair. It turns where a flight meets a landing, so each stretch keeps its thickness

@@ -18,12 +18,18 @@ export async function closeUp(p, id, { ft, at = 'platform' }, again = 2) {
   await p.evaluate(id => __nyt.open(id, { quiet: true, there: true }), id);
   const there = await p.evaluate(async ({ ft, at }) => {
     const { fx, rig } = __nyt, on = fx.nav.rooms.filter(r => r.kind === 'platform' && !r.mate), people = [];
-    fx.root.traverse(o => { if (o.userData.person && o.userData.person !== 'you' && o.userData.room) people.push(o); });
+    fx.root.traverse(o => { if (o.userData.spot && !o.userData.spot.aboard && fx.nav.byId.has(o.userData.spot.room)) people.push(o); });
     const near = q => people.filter(o => o.position.distanceTo(q.position) < 40).length;
-    const best = people.filter(o => on.some(r => r.id === o.userData.room)).sort((a, c) => near(c) - near(a))[0], hall = at === 'hall' && fx.nav.rooms.find(r => r.fare?.length);
-    const r = hall || on.find(x => x.id === best?.userData.room) || on[0];
+    // out from under the halls: over a platform's busiest spot there may be nothing to see but another floor
+    const roofed = o => { const { u, v, room } = o.userData.spot, z = fx.nav.byId.get(room).z; return +fx.nav.rooms.some(q => !q.ramp && q.kind !== 'street' && q.z > z + 4 && u > q.rect[0] - ft && u < q.rect[2] + ft && v > q.rect[1] - ft && v < q.rect[3] + ft); };
+    const rear = o => { const [a, b, c, d] = fx.nav.byId.get(o.userData.spot.room).rect; return a + c - b - d; }; // the platform farthest from the eye, with its own wall behind it
+    const best = people.filter(o => on.some(r => r.id === o.userData.spot.room)).sort((a, c) => roofed(a) - roofed(c) || rear(a) - rear(c) || near(c) - near(a))[0], hall = at === 'hall' && fx.nav.rooms.find(r => r.fare?.length);
+    const r = hall || on.find(x => x.id === best?.userData.spot.room) || on[0];
     const mid = q => [(q.rect[0] + q.rect[2]) / 2, (q.rect[1] + q.rect[3]) / 2], span = q => Math.max(q.rect[2] - q.rect[0], q.rect[3] - q.rect[1]);
     const t = fx.overview.target.clone().set((r.rect[0] + r.rect[2]) / 2, r.z + 4, -(r.rect[1] + r.rect[3]) / 2);
+    if (hall && Math.min(r.rect[2] - r.rect[0], r.rect[3] - r.rect[1]) > ft / 2) { // a great hall is mostly floor: look at its turnstiles
+      const f = r.fare[0], [u, v] = f.line ? [(f.line[0] + f.line[2]) / 2, (f.line[1] + f.line[3]) / 2] : f.axis === 'u' ? [mid(r)[0], f.at] : [f.at, mid(r)[1]]; t.x = u; t.z = -v;
+    }
     if (at === 'landing') { // the stair or escalator nearest the middle of the longest platform
       const long = [...on].sort((a, c) => span(c) - span(a))[0], [u, v] = mid(long), away = q => { const [a, c] = mid(q); return Math.hypot(a - u, c - v); };
       const way = fx.nav.rooms.filter(q => q.ramp && Math.min(Math.abs(q.ramp.z0 - long.z), Math.abs(q.ramp.z1 - long.z)) < 3).sort((a, c) => away(a) - away(c))[0], [a, c] = way && away(way) < span(long) ? mid(way) : [u, v];
@@ -33,7 +39,8 @@ export async function closeUp(p, id, { ft, at = 'platform' }, again = 2) {
     const inside = (p, a, b) => (b - a < 2 * ft ? (a + b) / 2 : Math.min(b - ft, Math.max(a + ft, p)));
     if (best && !hall && at !== 'landing') { if (r.rect[2] - r.rect[0] > r.rect[3] - r.rect[1]) t.x = inside(best.position.x, r.rect[0], r.rect[2]); else t.z = inside(best.position.z, -r.rect[3], -r.rect[1]); }
     for (const x of fx.parts.trains) x.train.wear(x.train.routes[0]), Object.assign(x.train, { phase: 'dwell', low: x.train.stop, timer: 1e9 });
-    fx.root.traverse(o => { if (o.isCSS2DObject) o.visible = false; });
+    fx.root.traverse(o => { if (o.isCSS2DObject || o === fx.parts.lid.group) o.visible = false; }); // a picture of the station: no labels, no street over it, and nobody's own figure
+    fx.root.children.find(o => o.children.some(c => c.userData.person === 'you' || c.children.some(x => x.userData.person === 'you')))?.removeFromParent();
     if (at === 'outside') { fx.setLevel(null); t.y = r.z / 2; } else if (at === 'landing') fx.setLevel(null); else fx.setCut(!hall && fx.openFor(r) < r.z + 11 ? fx.openFor(r) : r.z + (r.z > 0 ? 9 : 13)); // under a floor close above; else under the canopy of an elevated platform, or over the walls
     rig.view(fx.root.localToWorld(t), fx.overview.dir, ft, false);
     for (let i = 0; i < 80 && !fx.root.visible; i++) await new Promise(done => setTimeout(done, 100));

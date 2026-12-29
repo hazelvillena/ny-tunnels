@@ -24,7 +24,7 @@ const ID_FRAG = `uniform float uId;
   #include <clipping_planes_pars_fragment>
   void main() {
     #include <clipping_planes_fragment>
-    vec3 n = normalize(vN);
+    vec3 n = gl_FrontFacing ? normalize(vN) : vec3(0.0, 0.0, -1.0); // the inside of a thing cut open is one flat cut: no creases, no shadow
     vec2 o = n.xy / (abs(n.x) + abs(n.y) + abs(n.z));
     if (n.z < 0.0) o = (1.0 - abs(o.yx)) * vec2(o.x >= 0.0 ? 1.0 : -1.0, o.y >= 0.0 ? 1.0 : -1.0);
     gl_FragColor = vec4(mod(uId, 256.0) / 255.0, floor(uId / 256.0) / 255.0, o * 0.5 + 0.5);

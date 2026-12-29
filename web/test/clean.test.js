@@ -120,4 +120,22 @@ describe.each(complexes)('clean: %s', (id, raw) => {
     cx.root.traverse(o => { const m = /^Elevator (.*)/.exec(o.userData.info?.t || ''); if (!m || !o.isMesh) return; const e = spec.equipment.find(x => x.code === m[1]); if (e.z1 > 2 || e.z1 < -2) { b.setFromBufferAttribute(o.geometry.attributes.position); if (b.max.y < e.z1 + 7) short.push(e.code); } });
     expect(short).toEqual([]);
   });
+  it('nothing hangs where a stair or a lift comes through the ceiling, and no fence runs into a shaft', () => {
+    const hung = new Set(Object.values(spec.types.amenity).filter(t => /^(hang|centre|ceiling)$/.test(t.place.where)).map(t => t.name)), fence = spec.types.fare_control.railing?.name, hit = new Set(), b = new THREE.Box3(), shafts = [];
+    const plan = o => { o.updateMatrix(); b.setFromBufferAttribute(o.geometry.attributes.position).applyMatrix4(o.matrix); return [b.min.x, -b.max.z, b.max.x, -b.min.z, b.min.y, b.max.y]; }, over = (a, q) => a[0] < q[2] && q[0] < a[2] && a[1] < q[3] && q[1] < a[3];
+    cx.root.traverse(o => { if (o.isMesh && /^Elevator /.test(o.userData.info?.t || '')) shafts.push(plan(o).map((x, i) => x + [0.3, 0.3, -0.3, -0.3, 0.3, -0.3][i])); });
+    for (const r of spec.rooms) if (!r.ramp && !r.mate) cx.parts.rooms.get(r.id)?.group.traverse(o => {
+      const t = o.isMesh && !o.isInstancedMesh && !o.isLineSegments2 && o.userData.info?.t; if (!t || !hung.has(t) && t !== fence || o.userData.only) return;
+      const q = plan(o); if (t === fence && q[2] - q[0] > 0.6 && q[3] - q[1] > 0.6) return; // a slanted row: its box is not its shape
+      for (const s of shafts) if (over(q, s) && q[4] < s[5] && s[4] < q[5]) hit.add(`${t} in a shaft, ${r.id}`);
+      if (hung.has(t)) for (const h of r.holes || []) if (!h.ring && over(q, h)) hit.add(`${t} in a stair, ${r.id}`);
+    });
+    expect([...hit]).toEqual([]);
+  });
+  it('a lift cut by a level is not an empty tube, and a handrail goes with the wall it is on', () => {
+    const bad = []; let shafts = 0, cores = 0; const wall = new Set(Object.values(spec.types.handrail).filter(t => t.fixed === 'wall').map(t => t.name));
+    cx.root.traverse(o => { const t = o.userData.info?.t || ''; if (!o.isMesh || o.isLineSegments2) return; if (/^Elevator /.test(t)) o.userData.skip === 'section' ? cores++ : shafts++; if (wall.has(t) && o.userData.skip !== 'axon') bad.push(t); });
+    expect([cores, bad]).toEqual([shafts, []]);
+  });
+  it('no tunnel wall stands between a track and the eye: cut lower than a train’s floor', () => expect(box.wall_h).toBeLessThan(3));
 });

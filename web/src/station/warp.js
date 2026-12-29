@@ -36,6 +36,7 @@ export function warp(root, sp, skip = new Set()) {
   const turn = ([a, b], h) => [a * Math.cos(h) + b * Math.sin(h), b * Math.cos(h) - a * Math.sin(h)]; // a wall's way out
   const place = o => { const [x, y, h] = bent(sp, o.position.x, -o.position.z); o.position.x = x; o.position.z = -y; o.rotation.y -= h; o.traverse(c => { if (c.userData.wall) c.userData.wall.n = turn(c.userData.wall.n, h); if (c.userData.wallN) c.userData.wallN = turn(c.userData.wallN, h); }); };
   const lay = (a, k, [dx, dz], normal) => { p.fromBufferAttribute(a, k); const [x, y, h] = bent(sp, p.x + dx, -(p.z + dz)); a.setXYZ(k, x, p.y, -y); if (normal) { n.fromBufferAttribute(normal, k); const c = Math.cos(h), s = Math.sin(h); normal.setXYZ(k, n.x * c - n.z * s, n.y, n.x * s + n.z * c); } };
+  const bend = q => { const [x, y] = bent(sp, q.x, -q.z); q.set(x, q.y, -y); };
   const size = g => { g.computeBoundingBox(); const { min, max } = g.boundingBox; return Math.max(max.x - min.x, max.z - min.z); };
   function visit(o, off) {
     if (o.isInstancedMesh) {
@@ -53,6 +54,7 @@ export function warp(root, sp, skip = new Set()) {
       o.geometry = refine(o.geometry, FACET);
       const { position: a, normal } = o.geometry.attributes; for (let k = 0; k < a.count; k++) lay(a, k, off, normal);
       o.geometry.computeBoundingSphere(); o.geometry.computeBoundingBox();
+      if (o.userData.climb) { bend(o.userData.climb.low); bend(o.userData.climb.high); }
       const h = bent(sp, 0, -off[1])[2]; if (o.userData.wall) o.userData.wall.n = turn(o.userData.wall.n, h); if (o.userData.wallN) o.userData.wallN = turn(o.userData.wallN, h);
     }
     for (const c of o.children) down(c, off);

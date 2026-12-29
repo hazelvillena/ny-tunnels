@@ -19,6 +19,7 @@ export function validateSpec(spec) {
   return errs;
 }
 
+const EDGE = 0.5; // ft: past a platform's edge, short of its trains
 // Fill what a sparse spec leaves out, so a station with only GTFS and entrances still loads, and derive the view
 // defaults (start, overview, section cuts, depth range) from the data. A layout's `view` block overrides any of them.
 export function normalizeSpec(spec) {
@@ -60,11 +61,10 @@ export function normalizeSpec(spec) {
     const p = plats.filter(q => len(q) > 0.9 * len(longest)).sort((a, b) => back(b) - back(a))[0];
     const r = p?.rect || ext, along = r[2] - r[0] > r[3] - r[1], axis = along ? 'v' : 'u';
     // with no street to cut down: along the longest platform, and across the line at its middle. Where its tracks all
-    // lie behind the viewer, the cut moves back to its box's far wall so they and the platform are in front
+    // lie behind the viewer, the cut goes down the platform's edge: the whole platform and its wall, and no train before them
     let at = Math.round(along ? (r[1] + r[3]) / 2 : (r[0] + r[2]) / 2);
     const ahead = s.tracks.some(t => t.line === p?.line && t.axis !== axis && (along ? t.at > at : t.at < at));
-    const box = p && s.shells.find(sh => sh.line === p.line && p.z > sh.floor && p.z < sh.ceil);
-    if (box && !ahead) at = Math.round(along ? box.rect[1] + 1 : box.rect[2] - 1);
+    if (p && !ahead) at = along ? r[1] - EDGE : r[2] + EDGE;
     sections = [{ name: p?.name || 'Centre', axis, at },
       { name: 'Across the line', axis: along ? 'u' : 'v', at: Math.round(along ? (r[0] + r[2]) / 2 : (r[1] + r[3]) / 2) }];
   }

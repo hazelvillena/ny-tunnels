@@ -7,7 +7,7 @@
   {"id": "bergen-st-fg", "at": "hall", "ft": 100},
   {"id": "houston-st-1", "at": "hall", "ft": 100},
   {"id": "utica-av-ac", "at": "hall", "ft": 110},
-  {"id": "grand-central-42-st-456", "at": "hall", "ft": 140},
+  {"id": "grand-central-42-st-456", "at": "platform", "ft": 110},
   {"id": "bowling-green-45", "at": "hall", "ft": 110},
   {"id": "whitehall-st-south-ferry-1", "at": "hall", "ft": 110},
   {"id": "prince-st-rw", "at": "hall", "ft": 100},

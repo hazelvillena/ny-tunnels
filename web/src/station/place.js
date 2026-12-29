@@ -56,30 +56,32 @@ export function clearShift(fp, keep, axis, max = 30, step = 0.5) {
 // Each type says where it goes (`place`): `hang` over the platform's middle, `mid` on its floor, `centre` once at its
 // midpoint, `ceiling` in rows, `wall` along the walls, `fare` and `fare_one` on the wall nearest the turnstiles.
 // A type with a `record_key` is drawn as many times as the MTA counts it, shared over the rooms it can be in, and not
-// at all where the record has none. `keep` holds what stands on the floor, `walls` the runs [{ axis, n, at, a, b }].
+// at all where the record has none. `keep` holds what stands on the floor, `wells` what passes through the ceiling, `walls` the runs [{ axis, n, at, a, b }].
 const footOf = (t, { u, v, axis, n, w: width }, proud = 0) => {
   const w = (width ?? t.dims.w ?? t.dims.len) / 2, d = t.dims.d ?? 0.5, [s0, s1] = proud ? [0, d + proud] : [-d / 2, d / 2], a = Math.min(n * s0, n * s1), b = Math.max(n * s0, n * s1);
   return axis === 'u' ? [u - w, v + a, u + w, v + b] : [u + a, v - w, u + b, v + w];
 };
-export function furnish(r, types, { grid = null, walls = [], keep = [], share = () => null, top = r.z + 10 }) {
+export function furnish(r, types, { grid = null, walls = [], keep = [], wells = r.holes || [], share = () => null, top = r.z + 10 }) {
   const out = [], air = [], [u0, v0, u1, v1] = r.rect, along = grid ? grid.along : v1 - v0 > u1 - u0;
   const a0 = along ? v0 : u0, a1 = along ? v1 : u1, mid = along ? (u0 + u1) / 2 : (v0 + v1) / 2, breadth = along ? u1 - u0 : v1 - v0;
   const at = (s, c = mid, axis = along ? 'v' : 'u', n = 1) => ({ u: along ? c : s, v: along ? s : c, z: r.z, axis, n });
   const add = (t, p, set, fp) => { if (t.place.where !== 'wall' && !t.place.where.startsWith('fare') && !clearOf(r, p.u, p.v, 3)) return; out.push({ t, at: p }); set.push(fp); };
   const across = along ? 'u' : 'v'; // a hung sign faces the length of the platform
+  // what hangs moves along to the nearest bay clear of the stairs and lifts that pass through the ceiling
+  const hung = (t, s, axis, gap) => (grid ? [0, 1, -1, 2, -2, 3, -3] : [0]).map(k => at(grid ? grid.bay(s + k * grid.pitch) : s, mid, axis)).find(p => { const f = footOf(t, p); return (along ? p.v : p.u) > a0 && (along ? p.v : p.u) < a1 && !wells.some(k => overlap(f, k, 1)) && !air.some(k => overlap(f, k, gap)); });
   for (const t of types.filter(t => t.place.on.includes(r.kind))) {
     const { where, pitch, first = 0 } = t.place, n = t.record_key ? share(t) : null;
     if (t.record_key && !n) continue;
     const step = n ? (a1 - a0) / n : pitch, start = n ? step / 2 : first;
-    if (where === 'centre') { const s = grid ? grid.bay((a0 + a1) / 2) : (a0 + a1) / 2, p = at(s); add(t, p, air, footOf(t, p)); }
+    if (where === 'centre') { const p = hung(t, (a0 + a1) / 2, along ? 'v' : 'u', 0); if (p) add(t, p, air, footOf(t, p)); }
     else if (where === 'hang' && breadth > t.dims.w) for (let s = a0 + start; s < a1; s += step) {
-      const p = at(grid ? grid.bay(s) : s, mid, across); if (!air.some(k => overlap(footOf(t, p), k, 6))) add(t, p, air, footOf(t, p));
+      const p = hung(t, s, across, 6); if (p) add(t, p, air, footOf(t, p));
     } else if (where === 'mid') for (let s = a0 + start; s < a1; s += step) {
       const p = [0, 1, -1, 2, -2].map(k => at(grid.bay(s + k * grid.pitch))).find(p => !keep.some(k => overlap(footOf(t, p), k, 2)));
       if (p) add(t, p, keep, footOf(t, p));
     } else if (where === 'ceiling') {
       const rows = Math.max(1, Math.round(breadth / 14));
-      for (let i = 0; i < rows; i++) for (let s = a0 + first; s < a1; s += pitch) { const p = at(s, (along ? u0 : v0) + breadth * (i + 0.5) / rows); if (clearOf(r, p.u, p.v, 3)) out.push({ t, at: p, top }); }
+      for (let i = 0; i < rows; i++) for (let s = a0 + first; s < a1; s += pitch) { const p = at(s, (along ? u0 : v0) + breadth * (i + 0.5) / rows); if (clearOf(r, p.u, p.v, 3) && !wells.some(k => overlap(footOf(t, p), k))) out.push({ t, at: p, top }); }
     } else if (where === 'wall') for (const w of walls) for (let s = w.a + first; s < w.b - t.dims.w / 2; s += pitch) {
       const p = { ...(w.axis === 'u' ? { u: s, v: w.at } : { u: w.at, v: s }), z: r.z, axis: w.axis, n: w.n };
       if (!keep.some(k => overlap(footOf(t, p, 1), k))) add(t, p, keep, footOf(t, p, 0.01));

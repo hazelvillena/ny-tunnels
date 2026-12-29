@@ -6,7 +6,7 @@ import { stair, escalator, guard, threeSides } from '../src/kit/parts.js';
 import { railLines } from '../src/kit/handrails.js';
 import { entrance, openingOf } from '../src/kit/entrance.js';
 import { ISO } from '../src/kit/geom.js';
-import { railsOf } from '../src/station/stairs.js';
+import { railsOf, cutShort } from '../src/station/stairs.js';
 import { complexes } from './complexes.js';
 
 const types = complexes[0][1].types, spec = { types };
@@ -28,6 +28,14 @@ describe('stairs', () => {
     const { rail_inset: i, centre_rail_over: over } = types.stair.wide_stair.dims;
     for (let w = 4; w < 40; w += 0.5) { const at = [0, ...railLines(w, i, over).filter(l => l.centre).map(l => l.c), w]; for (let k = 1; k < at.length; k++) expect(at[k] - at[k - 1]).toBeLessThanOrEqual(over + 1e-6); }
     expect(railLines(6, i, over).length).toBe(2); expect(railLines(9, i, over).length).toBe(3);
+  });
+});
+
+describe('a stair cut by a level', () => {
+  it('keeps its rails as far as its treads and no further', () => {
+    const t = types.stair.internal_stair, { plan } = stair({ rect: [0, 0, 60, 6], ramp: { axis: 'u', z0: -27, z1: 0 } }, t, railsOf(spec, t)), rise = 27 / plan.risers;
+    expect(cutShort(plan, 27, 60, 28)).toBe(1); expect(cutShort(plan, 27, 60, -1)).toBe(0);
+    for (const h of [3, 9.5, 20]) { const s = cutShort(plan, 27, 60, h) * 60; for (const st of plan.steps) expect(st.a < s - 1e-6, `tread ${st.k} at ${h}`).toBe(st.k * rise <= h + 1e-6); }
   });
 });
 
