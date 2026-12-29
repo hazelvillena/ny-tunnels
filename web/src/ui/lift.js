@@ -57,15 +57,16 @@ export function createLift(el, { onView, onSection }) {
 
   // anywhere on the column, a slide up or down moves the knife; the drawing opens as it goes
   const slides = () => fx.view === 'axon' || fx.view === 'plan';
+  const row = () => Math.round((parseFloat(knife.style.top) - y0) / gap); // the level the knife is nearest
   stack.addEventListener('pointerdown', e => { if (slides() && !e.button) held = { id: e.pointerId, y: e.clientY, from: parseFloat(knife.style.top) - y0, on: false }; });
   stack.addEventListener('pointermove', e => {
     if (held?.id !== e.pointerId) return; const d = e.clientY - held.y;
     if (!held.on) { if (Math.abs(d) < SLOP) return; held.on = true; held.y = e.clientY; drag = null; stack.setPointerCapture(e.pointerId); el.classList.add('cutting'); return; }
-    fx.setCut(col.cut(held.from + d) ?? fx.top); sync();
+    fx.setCut(col.cut(held.from + d) ?? fx.top); sync(); const i = row(); if (i !== held.row) { held.row = i; fx.bringIn(fx.levels[i]); }
   });
   const drop = e => {
     if (held?.id !== e.pointerId) return; const { on } = held; held = null; if (!on) return;
-    const i = Math.round((parseFloat(knife.style.top) - y0) / gap); fx.setLevel(i ? fx.levels[i].z : null); sync(true);
+    const i = row(); fx.setLevel(i ? fx.levels[i].z : null); fx.bringIn(fx.levels[i], true); sync(true);
     setTimeout(() => el.classList.remove('cutting'), 60); // the click that ends a slide is not a press
   };
   stack.addEventListener('pointerup', drop); stack.addEventListener('pointercancel', drop);

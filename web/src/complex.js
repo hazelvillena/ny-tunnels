@@ -19,8 +19,9 @@ import { peopled } from './people/sprites.js';
 import { placeStations, passages } from './station/hub.js';
 import { tunnelOf } from './station/tunnels.js';
 import { forget } from './people/sprites.js';
-import { levelsOf, openAt } from './nav/levels.js';
+import { levelsOf, openAt, spotOn } from './nav/levels.js';
 import { createLive } from './live/feed.js';
+import { minutes, soonest } from './live/next.js';
 import { buildSection, carsAt, ACCENT } from './station/section.js';
 import { lookFor } from './people/cast.js';
 import { ISO, SEAT, FLOOR_T } from './kit/geom.js';
@@ -542,9 +543,16 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     const now = Date.now() / 1000, out = [];
     for (const [d, label] of [['N', 'Next uptown'], ['S', line.street === 'Fulton St' ? 'Next to Brooklyn' : 'Next downtown']]) {
       const l = (live.board.get(line.stop + d) || []).filter(e => !e.end && e.dep > now).slice(0, 3);
-      if (l.length) out.push([label, l.map(e => `${ROUTE_ALIAS[e.route] || e.route} · ${e.at <= now ? 'now' : `${Math.max(1, Math.round((e.at - now) / 60))} min`}`).join(', ')]);
+      if (l.length) out.push([label, l.map(e => `${ROUTE_ALIAS[e.route] || e.route} · ${minutes(e.at, now)}`).join(', ')]);
     }
     return out.length ? out : [['Next trains', 'none due in the next 2 hours']];
+  }
+  // the stops whose platforms are on screen: those of the level you opened, if it has any; all of them with none in view
+  function stopsInView() {
+    const f = cutZ === null || view === 'section' ? null : placeOf.get(focusId)?.r.z ?? levels.find(l => l.z <= cutZ - 2)?.z ?? null, all = places.filter(p => p.r.kind === 'platform' && p.S.spec.lines[p.r.line]?.stop);
+    const seen = all.filter(at => { const [a, b, c, d] = at.r.rect; for (let i = 0; i <= 8; i++) { const p = spot(at, a + (c - a) * (c - a > d - b ? i / 8 : 0.5), b + (d - b) * (c - a > d - b ? 0.5 : i / 8), at.r.z).project(camera); if (Math.abs(p.x) < 0.95 && Math.abs(p.y) < 0.95) return true; } return false; });
+    const level = seen.filter(p => f !== null && Math.abs(p.r.z - f) < 3), of = level.length ? level : seen;
+    return of.length ? [...new Set(of.map(p => p.S.spec.lines[p.r.line].stop))] : lines.map(l => l.stop);
   }
   let selected = null;
   // select a part; `item` {object, instance} is the exact mesh clicked, stroked in the accent by the outline pass
@@ -718,6 +726,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   // in place; Section already is a cut (a vertical one), so a height cut takes you to the Axon at that height
   function setCut(z) { manualCut = true; planCut = false; autoCut = false; focusId = null; pinned = null; cutZ = z > TOP - 1 ? null : z; if (view === 'section') setView('axon'); else applyClip(); }
   const midOf = middleOf;
+  const SPECK = 0.2, ROOM = 3; // a hall under this share of the screen is a speck; shown, the screen is this many times its size
   // go to a level: the drawing opens there and frames it; walking, you take the stairs in one step; in Section you look at
   // that depth
   function goLevel(l) {
@@ -725,8 +734,23 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     if (view === 'section') { const t = root.worldToLocal(rig.target()); t.y = l.z + 6; rig.view(root.localToWorld(t), worldDir(section.viewDir), Math.min(rig.span(), 220)); return; }
     setLevel(l.street ? null : l.z);
     if (l.street) { const all = frameAll(rig.dir()); rig.view(all.target, rig.dir(), all.span); return; }
-    const box = new THREE.Box3(); for (const r of l.rooms) { box.expandByPoint(toWorldRaw(r.rect[0], r.rect[1], l.z)); box.expandByPoint(toWorldRaw(r.rect[2], r.rect[3], l.z + 10)); }
+    const box = new THREE.Box3(); for (const p of floorsOf(l)) box.expandByPoint(p).expandByPoint(p.setY(p.y + 10));
     rig.fit(box, true, 0.12);
+  }
+  const lookingAt = () => uv(root.worldToLocal(rig.over(root.position.y + (cutZ === null ? VIEW.overview.z : cutZ - 6)))); // [u, v] in the middle of the screen, on the floor that is open
+  // points across a level's floors, bends and all
+  const floorsOf = l => l.rooms.flatMap(({ rect: [a, b, c, d] }) => [0, 1, 2, 3, 4, 5, 6, 7, 8].flatMap(i => [0, 0.5, 1].map(j => toWorldRaw(...(c - a > d - b ? [a + (c - a) * i / 8, b + (d - b) * j] : [a + (c - a) * j, b + (d - b) * i / 8]), l.z))));
+  // a slide opens a level where you are. With none of its floors in view, the drawing slides to the nearest; let go (`settled`)
+  // on halls so small that they leave the page empty, and the drawing comes in on the nearest
+  let bound = null; // where such a slide is taking the camera
+  function bringIn(l, settled = false) {
+    if (!l.rooms.length) return;
+    const c = rig.flying && bound || rig.target(), d = rig.dir(), right = new THREE.Vector3().crossVectors(camera.up, d).normalize(), up = new THREE.Vector3().crossVectors(d, right), span = rig.heading(), h = span / 2, w = h * innerWidth / innerHeight, wide = r => Math.max(r.rect[2] - r.rect[0], r.rect[3] - r.rect[1]);
+    const at = floorsOf(l).map(p => p.sub(c)).map(p => [p.dot(right) / w, p.dot(up) / h]);
+    const speck = settled && Math.max(...l.rooms.map(wide)) < SPECK * 2 * Math.min(w, h);
+    if (!speck && at.some(([x, y]) => x > (innerWidth > 700 ? -0.55 : -0.8) && x < 0.8 && Math.abs(y) < 0.7)) return;
+    const [u, v] = spotOn(l.rooms, ...lookingAt()), r = l.rooms.find(q => u >= q.rect[0] && u <= q.rect[2] && v >= q.rect[1] && v <= q.rect[3]);
+    bound = toWorldRaw(...(speck ? midOf(r) : [u, v]), l.z + 4); rig.view(bound, d, speck ? Math.max(wide(r), 40) * ROOM * Math.max(1, innerHeight / innerWidth) : span);
   }
   // go to a place on the plan: the level you are on if it has a room there, else the platform under it
   function goTo(u, v) {
@@ -805,13 +829,16 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       root.traverse(o => { const info = o.userData.info || o.userData.part?.info; if (!info || seen.has(info)) return; seen.add(info); const k = kindOf(o, o.userData.part); n[k] = (n[k] || 0) + 1; });
       return n;
     },
-    get view() { return view; }, get cutZ() { return cutZ; }, sec, setCut, deepest, top: TOP, levels, openFor, goLevel, goTo, moveSection, arrive, dispose,
-    lookingAt() { const l = root.worldToLocal(rig.over(root.position.y + (cutZ === null ? VIEW.overview.z : cutZ - 6))); return uv(l); },
+    get view() { return view; }, get cutZ() { return cutZ; }, sec, setCut, deepest, top: TOP, levels, openFor, goLevel, bringIn, goTo, moveSection, arrive, dispose,
+    lookingAt,
     get focusZ() { return cutZ === null ? null : placeOf.get(focusId)?.r.z ?? null; },
     playerAt: () => [me.state.u, me.state.v], playerZ: () => me.state.z,
     get near() { return near; }, set near(p) { if (!p) { near = null; return; } const l = root.worldToLocal(new THREE.Vector3(p[0], 0, -p[1])); near = uv(l); },
     // what the station panel lists (ui/place.js): the board now, and a way out marked in the drawing
     lines, liveBadge, departures: () => (live.active() ? lines.map(line => ({ line, rows: nextTrains(line) })) : null),
+    // what the live sign shows (ui/monitor.js): null while there are no live times
+    liveStatus: () => live.status,
+    arrivals() { if (!live.active() || !names) return null; const stops = stopsInView(); return soonest(live.board, stops, names, Date.now() / 1000).map(t => ({ ...t, stops: stops.join() })); },
     showExit(e, name) { exitPin.element.textContent = name; exitPin.position.copy(V(e.u, e.v, 4)); exitPin.visible = true; setView('axon', { target: toWorld(e.u, e.v, -8), span: 260 }); },
     hideExit() { exitPin.visible = false; },
     // back to the landing drawing: no cut of yours, auto cut free to follow zoom

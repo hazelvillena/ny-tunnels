@@ -32,12 +32,19 @@ export function spread(ys, gap, size) {
 // The levels as an even column, `gap` px each, and the cut through it: a cut lies on the top edge of the level it opens,
 // `OVER` ft above its floor (complex.js setLevel), and between two edges it moves evenly from one to the next.
 const OVER = 6;
+// the lowest level the knife opens. Under a viaduct there is only the street, and a cut there would leave nothing standing
+export const lowest = levels => levels.findLastIndex(l => !l.street);
+// the spot on a level's floors nearest to [u, v], a little in from the edge
+export function spotOn(rooms, u, v, edge = 15) {
+  const near = (x, a, b) => (b - a < 2 * edge ? (a + b) / 2 : Math.min(b - edge, Math.max(a + edge, x)));
+  return rooms.map(r => [near(u, r.rect[0], r.rect[2]), near(v, r.rect[1], r.rect[3])]).sort((p, q) => Math.hypot(p[0] - u, p[1] - v) - Math.hypot(q[0] - u, q[1] - v))[0];
+}
 export function column(levels, top, gap) {
-  const cuts = levels.map((l, i) => (i ? l.z + OVER : Math.max(top, l.z + OVER))), n = levels.length;
+  const cuts = levels.map((l, i) => (i ? l.z + OVER : Math.max(top, l.z + OVER))), n = levels.length, last = Math.max(0, lowest(levels));
   const between = (xs, x) => { let i = xs.findIndex(v => v <= x); if (i === 0) return 0; if (i < 0) return n - 1; return i - (x - xs[i]) / (xs[i - 1] - xs[i] || 1); };
   return {
     edge: cut => (cut === null ? 0 : between(cuts, cut) * gap), // px from the top the knife lies at; null: nothing is cut
-    cut(y) { const k = Math.min(n - 1, Math.max(0, y / gap)), i = Math.floor(k); return k === 0 ? null : i >= n - 1 ? cuts[n - 1] : cuts[i] + (cuts[i + 1] - cuts[i]) * (k - i); },
+    cut(y) { const k = Math.min(last, Math.max(0, y / gap)), i = Math.floor(k); return k === 0 ? null : i >= n - 1 ? cuts[n - 1] : cuts[i] + (cuts[i + 1] - cuts[i]) * (k - i); },
     at: z => (between(levels.map(l => l.z), z) + 0.5) * gap, // the middle of the level at z, or the way between two
   };
 }
