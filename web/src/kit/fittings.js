@@ -129,6 +129,11 @@ export function elevator(u, v, z0, z1, { w: s, cab_h }, color) {
   return solid(p);
 }
 
+// the block of ground a house stands on in the whole view: paving over earth, just under the street
+export function plot([u0, v0, u1, v1], { dims: D, colors: C }) {
+  const A = D.wall_t + D.apron, box = [u0 - A, u1 + A, v0 - A, v1 + A];
+  return solid([[boxGeo(...box, -0.8, -0.05), C.pier], [boxGeo(...box, -D.ground_t, -0.8), P.soil]]);
+}
 // a stone elevator house over the hall `rect` at street level: rough walls, arched openings between piers on its long
 // sides, a door on the short ones, and a hipped slate roof
 export function lodge([u0, v0, u1, v1], { dims: D, colors: C }) {
@@ -157,17 +162,6 @@ export function lodge([u0, v0, u1, v1], { dims: D, colors: C }) {
   p.push([g, C.roof], [box(e[0], e[1], e[2], e[3], z - 0.5, z), C.pier]);
   return solid(p.map(([x, col]) => [x.index ? x.toNonIndexed() : x, col]));
 }
-// the ground between two entrances where it falls away, as a slice `DEEP` ft down through its surface: `line` [[ft along, z]...].
-// It ends over the door it falls to, `DOOR` ft up
-const DEEP = 6, SLICE = 2, DOOR = 10;
-export function hillside({ from, to, line: all }) {
-  const foot = all.at(-1)[1] + DOOR + DEEP, n = all.findIndex(([, z]) => z < foot), [p, q] = [all[n - 1], all[n]], line = n > 0 ? [...all.slice(0, n), [p[0] + (q[0] - p[0]) * (p[1] - foot) / (p[1] - q[1]), foot]] : all;
-  const s = new THREE.Shape([...line, ...line.map(([d, z]) => [d, z - DEEP]).reverse()].map(([d, z]) => new THREE.Vector2(d, z)));
-  const g = new THREE.ExtrudeGeometry(s, { depth: SLICE, bevelEnabled: false }); g.translate(0, 0, -SLICE / 2);
-  g.rotateY(Math.atan2(to[1] - from[1], to[0] - from[0])); g.translate(from[0], 0, -from[1]);
-  return solid([[g, P.soil]]);
-}
-
 // entrance markers at street level, from their type: a globe on a post (`pair` draws the two that flank a street
 // stair, `gap` apart), or a station house pavilion (glazed box under a thin roof)
 const HOUSE_GLASS = '#cfdde4';

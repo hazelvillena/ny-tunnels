@@ -68,6 +68,7 @@ export function normalizeSpec(spec) {
     sections = [{ name: p?.name || 'Centre', axis, at },
       { name: 'Across the line', axis: along ? 'u' : 'v', at: Math.round(along ? (r[0] + r[2]) / 2 : (r[1] + r[3]) / 2) }];
   }
+  for (const h of s.hills || []) sections.push({ name: 'Through the hill', axis: 'v', at: Math.round(h.from[1]) });
   // a cut is a flat plane: it goes where the curve has carried the box's middle, and is looked at there, not midway along a shared hall
   let section_focus;
   if (s.shells.length && (s.frame?.bend || s.rooms.some(r => r.shared))) {

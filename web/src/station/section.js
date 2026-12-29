@@ -38,6 +38,9 @@ export function carsAt(cars) {
   return { move: 0 - m, out: cars.map(() => false) };
 }
 
+const PAST = 60; // ft of level ground drawn past the foot of a hill
+// feet between the depths named down the ruler, so no two touch at `px` css px to the foot
+export const tickEvery = px => [10, 20, 50, 100].find(d => d * px >= 17) || 200;
 // axis 'v': plane v = at, viewer looks toward +v.  axis 'u': plane u = at, viewer looks toward -u.
 export function buildSection(spec, nav, axis, at) {
   const BOTTOM = Math.min(-100, Math.floor((spec.view?.zRange?.[0] ?? -80) / 10) * 10 - 20), DEEP = BOTTOM - 300; // the depth ruler ends below the deepest box; the ground runs on past the foot of a tall screen
@@ -45,7 +48,8 @@ export function buildSection(spec, nav, axis, at) {
   const sp = spec.frame?.bend || null, street = boundsOf(laid(ringOf(nav.rooms.find(r => r.kind === 'street')), sp));
   // where the cut passes through a room or a box: [[from, to]...] along it
   const through = r => slice(laid(ringOf(r), sp), axis, at);
-  const [a0, a1] = axis === 'v' ? [street[0], street[2]] : [street[1], street[3]];
+  let [a0, a1] = axis === 'v' ? [street[0], street[2]] : [street[1], street[3]];
+  for (const h of axis === 'v' ? spec.hills || [] : []) if (at > h.across[0] && at < h.across[1]) { a0 = Math.min(a0, h.to[0] - PAST); a1 = Math.max(a1, h.to[0] + PAST); }
   const span = r => axis === 'v' ? [r[0], r[2], r[1], r[3]] : [r[1], r[3], r[0], r[2]]; // along0, along1, across0, across1
   const rooms = nav.rooms.filter(r => !r.mate), cut = profile(spec, nav, axis, at, [a0, a1], DEEP);
   const quad = (arr, x0, z0, x1, z1, za = z1, zb = z1) => arr.push(x0, z0, x1, z0, x1, zb, x0, z0, x1, zb, x0, za);
@@ -73,7 +77,7 @@ export function buildSection(spec, nav, axis, at) {
   // the ground stands a hair before the cut, so a track that crosses it at a slant leaves no slivers on it, and the lines before that
   const GROUND = 0.02, LINE = 0.04;
   // earth takes its hatching on layer 3 (render/halftone.js); modelled surfaces stay flat
-  const soilM = mesh(soil, P.soil, GROUND); soilM.layers.enable(3); soilM.userData.info = { t: 'Soil and fill', cls: 'estimated', s: `Fill and glacial soil above bedrock. Thickness is a placeholder until the USGS bedrock map is ingested.`, refs: [{ id: 'usgs-dr1176', class: 'planned' }] };
+  const soilM = mesh(soil, P.soil, GROUND); soilM.layers.enable(3); soilM.userData.info = { t: 'Soil and fill', cls: 'estimated', s: `Fill and glacial soil above bedrock. Thickness is a placeholder until the USGS bedrock map is ingested.${cut.ground ? ' The slope of the hill follows surveyed ground heights.' : ''}`, refs: [...(cut.ground ? spec.hills[0].src.refs : []), { id: 'usgs-dr1176', class: 'planned' }] };
   const rockM = mesh(rock, P.rock, GROUND); rockM.layers.enable(3); rockM.userData.info = { t: 'Bedrock', cls: 'estimated', s: `Rock line drawn at ${-ROCK_Z} ft as a placeholder; USGS DR1176 will replace it.`, refs: [{ id: 'usgs-dr1176', class: 'planned' }] };
   const segs = [], outer = [], fine = [], parts = [];
   const L2 = (arr, x0, z0, x1, z1, eps = LINE) => { const a = place(x0, z0, eps), b = place(x1, z1, eps); arr.push(a.x, a.y, a.z, b.x, b.y, b.z); };
@@ -128,8 +132,9 @@ export function buildSection(spec, nav, axis, at) {
   if (beam.length) mesh(beam, BEAM, -2.5); // in its place, a bay's half beyond the cut
   if (beamUp.length) mesh(beamUp, BEAM, -0.05); // above the modelled ceiling, which would hide it
   if (steel.length) mesh(steel, P.ink, -0.03);
-  L2(outer, a0, DEEP, a1, DEEP); L2(outer, a0, 0, a0, DEEP); L2(outer, a1, 0, a1, DEEP);
-  for (let x = a0; x < a1; x += 24) L2(fine, x, ROCK_Z, Math.min(a1, x + 12), ROCK_Z);
+  const top = x => cut.ground ? cut.ground.z(x) : 0;
+  L2(outer, a0, DEEP, a1, DEEP); for (const a of [a0, a1]) L2(outer, a, top(a), a, DEEP);
+  for (let x = a0; x < a1; x += 24) if (top(x) > ROCK_Z) L2(fine, x, ROCK_Z, Math.min(a1, x + 12), ROCK_Z);
   for (const [arr, mat] of [[fine, thin], [parts, seen], [segs, ink], [outer, bold]]) if (arr.length) { const l = new LineSegments2(new LineSegmentsGeometry().setPositions(arr), mat); l.renderOrder = 6; g.add(l); }
   // labels: depth ruler, levels, streets
   const labels = [];
@@ -137,7 +142,7 @@ export function buildSection(spec, nav, axis, at) {
   const ruler = [];
   for (let z = Math.floor(Math.max(0, spec.view?.zRange?.[1] ?? 0) / 10) * 10; z > BOTTOM; z -= 10) { lab(z === 0 ? 'street 0 ft' : `${levelTick(z)} ft`, a0 - 6, z, 'tick', [0, 0.5]); ruler.push([labels.at(-1), z]); }
   // the depth ruler rides along the left edge of the screen (caller passes the along-coordinate there)
-  const setRuler = x => { for (const [o, z] of ruler) o.position.copy(place(x, z, -0.1)); };
+  const setRuler = (x, px) => { const by = tickEvery(px); for (const [o, z] of ruler) { o.position.copy(place(x, z, -0.1)); if (z % by) o.visible = false; } };
   lab(`rock line, est.`, a0 + 8, ROCK_Z - 3, 'tick');
   // names stand in the ground beside what they name, on a short leader, never over the drawing; one per line and level.
   // Along a platform there is no side, so the line's name goes in the hollow under it
@@ -169,11 +174,12 @@ export function buildSection(spec, nav, axis, at) {
   const frame = x => {
     const boxes = [...cut.roofs.map(r => r.box), ...cut.stages], off = b => Math.max(b[0] - x, x - b[2], 0), main = (cut.stages.length ? cut.stages : boxes).reduce((a, b) => (!a || off(b) < off(a) || off(b) === off(a) && b[2] - b[0] > a[2] - a[0] ? b : a), null);
     if (!main) return null;
+    if (cut.ground) { const b = boxes.concat(cut.ground.line.slice(1, -1).map(([p, z]) => [p, z, p, z])), [l, r, lo, hi] = [Math.min(...b.map(q => q[0])), Math.max(...b.map(q => q[2])), Math.min(...b.map(q => q[1])), Math.max(...b.map(q => q[3]))]; return { x: (l + r) / 2, w: r - l, z: (lo + hi) / 2, h: hi - lo, all: true }; } // the slope and all that lies under it
     const near = boxes.filter(b => b[0] < main[2] && b[2] > main[0]).sort((a, b) => b[3] - a[3]).reduce((s, b) => (Math.max(b[1] - s[1], s[0] - b[3]) < NEAR ? [Math.min(s[0], b[1]), Math.max(s[1], b[3])] : s), [main[1], main[3]]);
     const top = Math.abs(near[1]) < NEAR ? Math.max(near[1], 0) : near[1], bottom = near[0] > 0 && near[0] < NEAR ? 0 : near[0];
     // as wide as all it shows, unless a hall runs on too far to fit
     const seen = boxes.filter(b => b[1] < near[1] && b[3] > near[0] && b[0] < main[2] && b[2] > main[0]), l = Math.min(...seen.map(b => b[0])), r = Math.max(...seen.map(b => b[2])), [p, q] = r - l < 1.6 * (main[2] - main[0]) ? [l, r] : [main[0], main[2]];
     return { x: (p + q) / 2, w: q - p, z: (top + bottom) / 2, h: top - bottom };
   };
-  return { group: g, plane, kindAt, frame, labels, setRuler, along: [a0, a1], viewDir: axis === 'v' ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(1, 0, 0) };
+  return { group: g, plane, ground: cut.ground, kindAt, frame, labels, setRuler, along: [a0, a1], viewDir: axis === 'v' ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(1, 0, 0) };
 }

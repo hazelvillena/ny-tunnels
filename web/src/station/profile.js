@@ -21,7 +21,8 @@ export function profile(spec, nav, axis, at, [a0, a1], bottom) {
   // the sizes of the structure (library/typology.json tunnel_box)
   const { w: CLEAR, clear_h: HIGH, wall_t: WALL, floor_t: FLOOR, roof_t: ROOF, roof_cover: COVER, deck_t: DECK, pier_t: PIER, pier_pitch: PIERS, beam_flange: FLANGE } = Object.values(spec.types.tunnel_box)[0].dims;
   const sp = spec.frame?.bend || null, through = r => slice(laid(ringOf(r), sp), axis, at);
-  const open = [], solid = [[a0, -2, a1, 0]], slabs = [], hollow = [], boxes = [], flights = [], girders = [], stages = [], drains = [];
+  const ground = groundAt(spec, axis, at, [a0, a1]);
+  const open = [], solid = ground ? ground.flat.map(([p, q]) => [p, -2, q, 0]) : [[a0, -2, a1, 0]], slabs = [], hollow = [], boxes = [], flights = [], girders = [], stages = [], drains = [];
   const rooms = nav.rooms.filter(r => !r.mate && r.kind !== 'street'), tracks = tracksAt(spec, axis, at);
   for (const { x, bed, dims: d, open: el } of tracks) if (!el) drains.push([x - d.trough_w / 2, bed - d.trough_d, x + d.trough_w / 2, bed]); // the drain between the rails
   open.push(...drains);
@@ -104,8 +105,39 @@ export function profile(spec, nav, axis, at, [a0, a1], bottom) {
     else if (c.kind === SOLID) edge.push([c.x0, c.z1, c.x1, c.z1]);
   }));
   const sloped = flights.length ? carve(cells.flat(), flights, flat, xs, zs, cut, edge) : { cells: cells.flat(), pieces: [], cut, edge };
-  const kindAt = (x, z) => { const k = flat(x, z); return flights.some(f => f.inner(x, z)) ? OPEN : k === EARTH && flights.some(f => f.outer(x, z)) ? SOLID : k; };
-  return { tracks, small, ...sloped, kindAt, vaults, roofs, open, solid, girders, stages, flights };
+  if (ground) trim(sloped, ground, flat);
+  const kindAt = (x, z) => { const k = flat(x, z); return k === EARTH && ground && z > ground.z(x) ? AIR : flights.some(f => f.inner(x, z)) ? OPEN : k === EARTH && flights.some(f => f.outer(x, z)) ? SOLID : k; };
+  return { tracks, small, ...sloped, ground, kindAt, vaults, roofs, open, solid, girders, stages, flights };
+}
+
+// the ground where a surveyed hill falls away along the cut (pipeline/hills.py): level at the street, down the hill, and
+// level again at its foot. Null where the cut meets no hill
+function groundAt(spec, axis, at, [a0, a1]) {
+  const h = axis === 'v' && (spec.hills || []).find(h => at > h.across[0] && at < h.across[1]); if (!h) return null;
+  const dir = Math.sign(h.to[0] - h.from[0]), hill = h.line.map(([d, z]) => [h.from[0] + dir * d, z]), foot = hill.at(-1)[1];
+  const line = dir > 0 ? [[a0, 0], ...hill, [a1, foot]] : [[a0, foot], ...hill.reverse(), [a1, 0]];
+  const z = x => { const i = Math.max(1, line.findIndex(p => p[0] >= x)), [p, q] = [line[i - 1], line[i]]; return p[1] + (q[1] - p[1]) * (x - p[0]) / (q[0] - p[0] || 1); };
+  return { line, z, flat: [dir > 0 ? [a0, h.from[0]] : [h.from[0], a1]] };
+}
+// earth stops at the ground, and the ground is drawn wherever it is earth
+function trim(out, { line, z, flat: level }, flat) {
+  const box = c => [[c.x0, c.z0], [c.x1, c.z0], [c.x1, c.z1], [c.x0, c.z1]], runs = line.slice(1).map((q, i) => [line[i], q]);
+  const earth = [...out.cells.filter(c => c.kind === EARTH).map(box), ...out.pieces.filter(p => p.kind === EARTH).map(p => p.poly)];
+  out.cells = out.cells.filter(c => c.kind !== EARTH); out.pieces = out.pieces.filter(p => p.kind !== EARTH);
+  for (const poly of earth) for (const [p, q] of runs) {
+    let part = poly; for (const side of [([x]) => x - p[0], ([x]) => q[0] - x, ([x, y]) => p[1] + (q[1] - p[1]) * (x - p[0]) / (q[0] - p[0] || 1) - y]) part = part && clip(part, side);
+    if (part) out.pieces.push({ kind: EARTH, poly: part });
+  }
+  const paved = x => level.some(([p, q]) => x >= p && x <= q);
+  out.edge = out.edge.filter(([x0, z0, x1, z1]) => z0 !== 0 || z1 !== 0 || paved((x0 + x1) / 2));
+  for (const [p, q] of runs) {
+    if (paved((p[0] + q[0]) / 2)) continue;
+    const n = Math.max(1, Math.ceil(q[0] - p[0])), on = t => [p[0] + (q[0] - p[0]) * t / n, p[1] + (q[1] - p[1]) * t / n]; let from = null;
+    for (let i = 0; i <= n; i++) {
+      const [x, y] = on(i + 0.5), show = i < n && flat(x, y - 0.05) === EARTH;
+      if (show && from === null) from = i; if (!show && from !== null) { out.edge.push([...on(from), ...on(i)]); from = null; }
+    }
+  }
 }
 
 // a flight's shafts, one to a run of steps and a level one to each landing between them, as its stair is built (stairs.js)

@@ -6,7 +6,7 @@ import { normalizeSpec } from '../src/data/spec.js';
 import { buildNav } from '../src/nav/navmesh.js';
 import { profile, AIR, EARTH, SOLID, OPEN } from '../src/station/profile.js';
 import { shown } from '../src/station/build.js';
-import { WEIGHT, weightAt, buildSection, carsAt } from '../src/station/section.js';
+import { WEIGHT, weightAt, buildSection, carsAt, tickEvery } from '../src/station/section.js';
 import { P } from '../src/ink.js';
 import { stairPlan } from '../src/station/stairs.js';
 
@@ -26,6 +26,22 @@ it('a line is thin beside what it draws: small parts never take the weight of th
     expect(w.fine <= w.part && w.cut < w.edge).toBe(true);
   }
 });
+
+it('a section over a surveyed hill follows it: earth under the ground line, air over it, and the line drawn once', () => {
+  const s = complexes.map(([, c]) => normalizeSpec(c)).find(s => s.hills?.length); if (!s) return;
+  const h = s.hills[0], nav = buildNav(s), at = h.from[1], [a0, a1] = [-FAR, FAR], p = profile(s, nav, 'v', at, [a0, a1], BOTTOM), dir = Math.sign(h.to[0] - h.from[0]);
+  expect(s.view.sections.some(c => c.axis === 'v' && c.at > h.across[0] && c.at < h.across[1])).toBe(true); // and a button opens it
+  for (const [d, z] of h.line.slice(1, -2)) {
+    const x = h.from[0] + dir * d;
+    expect(p.kindAt(x, z + 1)).toBe(AIR); expect(p.kindAt(x, z - 1)).toBe(EARTH);
+    expect(p.edge.some(([x0, z0, x1, z1]) => Math.min(x0, x1) <= x && Math.max(x0, x1) >= x && Math.min(z0, z1) - 0.1 <= z && Math.max(z0, z1) + 0.1 >= z)).toBe(true);
+  }
+  const foot = h.line.at(-1)[1], shapes = [...p.cells.map(c => ({ kind: c.kind, poly: [[c.x0, c.z0], [c.x1, c.z1]] })), ...p.pieces];
+  expect(Math.max(...shapes.filter(c => c.kind === EARTH && c.poly.every(([x]) => dir * (x - h.to[0]) > -0.01)).flatMap(c => c.poly.map(q => q[1])))).toBeCloseTo(foot, 1);
+  expect(profile(s, nav, 'v', h.across[1] + 50, [a0, a1], BOTTOM).ground).toBe(null); // the survey says nothing of the ground elsewhere
+});
+
+it('the depths down the ruler never touch, however far out', () => { for (const px of [0.1, 0.5, 0.9, 1.5, 1.96, 12]) expect(tickEvery(px) * px).toBeGreaterThanOrEqual(17); expect(tickEvery(2)).toBe(10); });
 
 it('soil is warm and rock cool: the hatch tells them apart by it (render/halftone.js)', () => {
   const [soil, rock] = [P.soil, P.rock].map(c => parseInt(c.slice(1, 3), 16) - parseInt(c.slice(5), 16));

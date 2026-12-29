@@ -308,7 +308,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       const x = sec.axis === 'v' ? THREE.MathUtils.lerp(p0.x, p1.x, (-sec.at - p0.z) / (p1.z - p0.z))
         : -THREE.MathUtils.lerp(p0.z, p1.z, (sec.at - p0.x) / (p1.x - p0.x));
       const [a0, a1] = section.along;
-      section.setRuler(THREE.MathUtils.clamp(x, a0 - 40, a1));
+      section.setRuler(THREE.MathUtils.clamp(x, a0 - 40, a1), Math.min(innerWidth, innerHeight) / sp);
     }
     declutter();
     bumps(dt);
@@ -336,10 +336,11 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       part.setStyle({ fill: f, line: deep(floor) ? 0.8 : above ? 0.5 : f ? 1 : 0.4, dashed: above || (!far && st === 'unknown') || (!!truth && part.info.cls === 'estimated'), truth });
     }
     const under = view === 'walk' ? z < -3 : true; // one street state: a ghost over the station
-    cx.parts.lid.setStyle({ fill: under ? 0 : 1, line: under ? 0.4 : 1, dashed: under, truth });
+    cx.parts.lid.setStyle({ fill: under ? 0 : 1, line: section?.ground ? 0 : under ? 0.4 : 1, dashed: under, truth });
     cx.parts.entrances.setStyle({ fill: under ? 0 : 1, line: under ? 0 : 1, truth }); // markers stand on the street: they go when it does
     const whole = view === 'section' || view === 'axon' && cutZ === null || view === 'walk' && !under; // a house closes over its hall until you look inside it
     cx.parts.land.setStyle({ fill: +whole, line: +whole, truth });
+    for (const m of cx.parts.land.plots || []) m.visible = !section; // cut open, the real ground is drawn
     for (const t of cx.parts.trains) {
       const shell = [...cx.parts.shells.values()].find(p => p.id.startsWith(t.train.t.line) || p.rooms.some(id => nav.byId.get(id).line === t.train.t.line && Math.abs(levelOf(nav.byId.get(id)) - t.train.t.rail) < 8));
       t.setStyle({ fill: shell ? shell.style.fill : 1, line: shell ? shell.style.line : 1, dashed: false, truth });
@@ -355,7 +356,8 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     }
     for (const p of links) other(p, p.z);
     for (const t of cx.parts.tunnels) { const g = deep(t.z); t.setStyle({ fill: g ? 0 : 1, line: g ? 0.8 : 1, dashed: g || !!truth, truth }); }
-    for (const [t, axis] of tunnelAxis) t.group.visible = !(section && axis === sec.axis); // cut across the tracks, a tunnel is the dark mouth the section draws
+    for (const t of cx.parts.tunnels) t.group.visible = !section?.ground; // past a hill's slope is air, and the lines beyond it are still in the ground
+    for (const [t, axis] of tunnelAxis) t.group.visible = !section?.ground && !(section && axis === sec.axis); // cut across the tracks, a tunnel is the dark mouth the section draws
     ghostPart.setStyle({ fill: 0.8, line: 0.8, truth });
     if (section && section.washed !== truth) {
       section.washed = truth;
@@ -674,8 +676,8 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       buildSec();
       const F = VIEW.section_focus || {}, mid = opt.focus ?? F[sec.axis] ?? (sec.axis === 'v' ? (bu0 + bu1) / 2 : (bv0 + bv1) / 2), f = section.frame(mid), wide = innerWidth / innerHeight;
       // it opens close, on the box the cut runs through: all of its width, or its height where it runs on past the screen
-      const box = f && f.w < LONG, side = innerWidth > 700 ? PANEL : 0, span = f ? Math.max(f.h * 1.7, box ? Math.min(f.w * 1.35 / wide * innerWidth / (innerWidth - side), f.h * (wide < 1 ? TALL : Infinity)) : 0) : VIEW.spans.section * Math.min(1, wide);
-      const x = box ? f.x - side / 2 * span / innerHeight : mid, fz = f ? f.z : F.z ?? VIEW.overview.z; // clear of the panel of levels on the left
+      const box = f && (f.all || f.w < LONG), side = innerWidth > 700 ? PANEL : 0, span = f?.all ? Math.max(f.h * 1.4 * Math.min(1, wide), f.w * 1.25 / Math.max(wide, 1) * innerWidth / (innerWidth - side)) : f ? Math.max(f.h * 1.7, box ? Math.min(f.w * 1.35 / wide * innerWidth / (innerWidth - side), f.h * (wide < 1 ? TALL : Infinity)) : 0) : VIEW.spans.section * Math.min(1, wide);
+      const x = box ? f.x - (side / 2 || (f.all ? 22 : 0) * Math.max(1, innerHeight / innerWidth)) * span / innerHeight : mid, fz = f ? f.z : F.z ?? VIEW.overview.z; // clear of the panel of levels on the left
       const p = root.localToWorld(cx.V(...(sec.axis === 'v' ? [x, sec.at] : [sec.at, x]), fz)); // a cut is a flat plane, whatever the track does
       rig.view(p, worldDir(section.viewDir), opt.span || span);
     } else {

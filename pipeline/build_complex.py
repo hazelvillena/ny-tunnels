@@ -266,7 +266,7 @@ def build(cid, system_path, out_path):
             (h0, _, h1, _), (_, v0, _, v1) = (next(r["rect"] for r in lay["rooms"] if r["id"] == e["room"]) for e in (near, far))
             mid, edge = (v0 + v1) / 2, h1 if far["u"] > h1 else h0
             k = abs(far["u"] - edge) / line[-1][0]
-            spec.setdefault("hills", []).append({"from": [edge, mid], "to": [far["u"], mid], "line": [[round(d * k, 1), round(z - line[0][1], 1)] for d, z in line],
+            spec.setdefault("hills", []).append({"from": [edge, mid], "to": [far["u"], mid], "across": [v0, v1], "line": [[round(d * k, 1), round(z - line[0][1], 1)] for d, z in line],
                                                  "src": {"class": "sourced", "refs": [{"id": "usgs-3dep", "class": "sourced", **{k: lib["sources"]["usgs-3dep"][k] for k in ("title", "url")}}]}})
     # elevators: MTA asset inventory rows, placed by their data point unless the layout moves them (with a reason);
     # z lists every landing the record's note names
