@@ -129,11 +129,6 @@ export function elevator(u, v, z0, z1, { w: s, cab_h }, color) {
   return solid(p);
 }
 
-// the block of ground a house stands on in the whole view: paving over earth, just under the street
-export function plot([u0, v0, u1, v1], { dims: D, colors: C }) {
-  const A = D.wall_t + D.apron, box = [u0 - A, u1 + A, v0 - A, v1 + A];
-  return solid([[boxGeo(...box, -0.8, -0.05), C.pier], [boxGeo(...box, -D.ground_t, -0.8), P.soil]]);
-}
 // a stone elevator house over the hall `rect` at street level: rough walls, arched openings between piers on its long
 // sides, a door on the short ones, and a hipped slate roof
 export function lodge([u0, v0, u1, v1], { dims: D, colors: C }) {

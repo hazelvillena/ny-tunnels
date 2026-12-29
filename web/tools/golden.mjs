@@ -93,7 +93,7 @@ const shoot = async set => { const p = await open(set[0].hash, set[0].vp); for (
   const vp = v.vp || DESK;
   await p.setViewportSize({ ...vp, height: vp.height + 1 }); await p.setViewportSize(vp); await p.waitForTimeout(700);
   await p.evaluate(() => document.fonts.ready.then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))));
-  const shot = await webp(p, dataUrl(await p.screenshot(), 'image/png'));
+  const shot = await webp(p, dataUrl(await p.screenshot({ timeout: 180000 }), 'image/png'));
   const path = `${OUT}${v.file}.webp`, gold = `${GOLD}${v.file}.webp`;
   fs.mkdirSync(path.slice(0, path.lastIndexOf('/')), { recursive: true });
   fs.writeFileSync(path, Buffer.from(shot.split(',')[1], 'base64'));
@@ -103,7 +103,7 @@ const shoot = async set => { const p = await open(set[0].hash, set[0].vp); for (
     console.log(`${v.file.padEnd(28)} ${fs.existsSync(gold) ? `${(d * 100).toFixed(2)}% moved` : 'new'}${d > MOVED ? '  <-' : ''}`);
   } else console.log(v.file);
 } await p.close(); };
-const todo = [...sets.values()]; await Promise.all([1, 2, 3].map(async () => { for (let s; (s = todo.shift());) await shoot(s); }));
+const todo = [...sets.values()]; await Promise.all(Array.from({ length: +(arg('--jobs') || 3) }).map(async () => { for (let s; (s = todo.shift());) await shoot(s); }));
 await b.close();
 const bad = report.filter(([, d]) => d > MOVED);
 if (bad.length) console.log(`\n${bad.length} view(s) moved: look at ${OUT}, then --approve if intended`);

@@ -23,7 +23,7 @@ import { stairPlan, railsOf } from './stairs.js';
 import { finishTexture, BAY } from './finishes.js';
 import { pixelPerson, redress, TRUE_FT } from '../people/sprites.js';
 import { lookFor, dress, YOU } from '../people/cast.js';
-import { columnSign, elevator, entranceMarker, lodge, plot, fareArray, wallPanel, MARINE_GRILL } from '../kit/fittings.js';
+import { columnSign, elevator, entranceMarker, lodge, fareArray, wallPanel, MARINE_GRILL } from '../kit/fittings.js';
 import { amenity } from '../kit/amenities.js';
 import { wallArt, picture, pictures } from '../kit/wallart.js';
 import { entrance, openingOf } from '../kit/entrance.js';
@@ -739,10 +739,10 @@ export function buildComplex(spec, nav, around = []) {
       m.position.copy(V(e.u, e.v, e.z ?? STREET_Z)); ent.mesh(m, null);
     }
     ent.finish(); root.add(ent.group); parts.entrances = ent;
-    // what stands over a deep station: its elevator house, on its block of ground (the hill itself is drawn in the section)
-    const land = new Part('land', null);
-    for (const r of rooms) if (r.house) { const t = typeOf(spec, 'station_house', r.house); land.mesh(typed(lodge(r.rect, t), t), null); const m = typed(plot(r.rect, t), t); land.mesh(m, null); (land.plots ||= []).push(m); }
-    land.finish(); root.add(land.group); parts.land = land;
+    // what stands over a deep station: its elevator house, drawn in the section and from the street; with the street lifted off, its outline only
+    const land = new Part('land', null), mark = new Part('mark', null);
+    for (const r of rooms) if (r.house) { const t = typeOf(spec, 'station_house', r.house); land.mesh(typed(lodge(r.rect, t), t), null); const [u0, v0, u1, v1] = r.rect, c = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]; c.forEach((p, i) => mark.inkPts.push(V(...p, 0), V(...c[(i + 1) % 4], 0))); }
+    for (const p of [land, mark]) { p.finish(); root.add(p.group); parts[p.id] = p; }
   }
 
   // the player: yellow raincoat

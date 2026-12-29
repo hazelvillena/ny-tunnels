@@ -65,7 +65,7 @@ them. Every stop in the city is now drawn; the odd-shaped ones took a rule or a 
   estimate. Lengths: OSM outlines; a disagreement with Wikipedia is printed as `lint`, not hidden.
 - **A deep station is deep because of a hill.** Its street and its far entrance lie at different heights: read the ground at both
   (`pipeline/hills.py`), climb the passage between them as a ramp, and draw the hill as solid earth in
-  the section through it, never as a ribbon in the whole view. Its house is drawn only where a source
+  the section through it, never in the whole view, where the street and what stands on it are lifted off. Its house is drawn only where a source
   describes one (`library/entrances.json` `house`).
 - **Mapped stairs give places, not depths.** Tried on Columbus Circle, Times Sq, Atlantic Av, Delancey St, Metropolitan Av
   and Jackson Hts: heights read from the length of OpenStreetMap's stairs put the J M Z under the F and the 1 beside the A,
