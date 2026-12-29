@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { complexes } from './complexes.js';
 import { buildNav } from '../src/nav/navmesh.js';
-import { column, levelsOf, spread, openAt } from '../src/nav/levels.js';
+import { column, levelsOf, spread, openAt, spotOn } from '../src/nav/levels.js';
 
 describe.each(complexes)('levels: %s', (id, spec) => {
   const nav = { rooms: buildNav(spec).rooms.filter(r => !r.mate) }, L = levelsOf(spec, nav.rooms);
@@ -33,4 +33,13 @@ it('opens a floor under the one close above it', () => {
   expect(openAt(-29.5, [-19.5, -20.5], 0.25)).toBe(-20.75);
   expect(openAt(-50, [-19.5], 0.25)).toBe(-39);
   expect(openAt(-40, [], 0.25)).toBe(-29); // nothing over it: the usual height
+});
+it('the knife stops at the lowest floor: under a viaduct it never cuts down to the bare street', () => {
+  const c = column([{ z: 28 }, { z: 14 }, { z: 0, street: true }], 40, 44);
+  expect(c.cut(88)).toBe(20); expect(c.cut(500)).toBe(20);
+  expect(column([{ z: 0, street: true }, { z: -17 }, { z: -30 }], 12, 44).cut(500)).toBe(-24);
+});
+it('finds the nearest floor of a level, in from its edge', () => {
+  const rooms = [{ rect: [0, 0, 600, 20] }, { rect: [0, 100, 60, 160] }];
+  expect(spotOn(rooms, 900, 5)).toEqual([585, 10]); expect(spotOn(rooms, 20, 400)).toEqual([20, 145]); expect(spotOn(rooms, 300, 12)).toEqual([300, 10]);
 });

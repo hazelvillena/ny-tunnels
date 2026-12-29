@@ -19,7 +19,7 @@ import { peopled } from './people/sprites.js';
 import { placeStations, passages } from './station/hub.js';
 import { tunnelOf } from './station/tunnels.js';
 import { forget } from './people/sprites.js';
-import { levelsOf, openAt } from './nav/levels.js';
+import { levelsOf, openAt, spotOn } from './nav/levels.js';
 import { createLive } from './live/feed.js';
 import { buildSection, carsAt, ACCENT } from './station/section.js';
 import { lookFor } from './people/cast.js';
@@ -713,8 +713,16 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     if (view === 'section') { const t = root.worldToLocal(rig.target()); t.y = l.z + 6; rig.view(root.localToWorld(t), worldDir(section.viewDir), Math.min(rig.span(), 220)); return; }
     setLevel(l.street ? null : l.z);
     if (l.street) { const all = frameAll(rig.dir()); rig.view(all.target, rig.dir(), all.span); return; }
-    const box = new THREE.Box3(); for (const r of l.rooms) { box.expandByPoint(toWorldRaw(r.rect[0], r.rect[1], l.z)); box.expandByPoint(toWorldRaw(r.rect[2], r.rect[3], l.z + 10)); }
+    const box = new THREE.Box3(); for (const p of floorsOf(l)) box.expandByPoint(p).expandByPoint(p.setY(p.y + 10));
     rig.fit(box, true, 0.12);
+  }
+  const lookingAt = () => uv(root.worldToLocal(rig.over(root.position.y + (cutZ === null ? VIEW.overview.z : cutZ - 6)))); // [u, v] in the middle of the screen, on the floor that is open
+  // points across a level's floors, bends and all
+  const floorsOf = l => l.rooms.flatMap(({ rect: [a, b, c, d] }) => [0, 1, 2, 3, 4, 5, 6, 7, 8].flatMap(i => [0, 0.5, 1].map(j => toWorldRaw(...(c - a > d - b ? [a + (c - a) * i / 8, b + (d - b) * j] : [a + (c - a) * j, b + (d - b) * i / 8]), l.z))));
+  // a slide opens a level where you are. With none of its floors in view, the drawing slides to the nearest
+  function bringIn(l) {
+    if (!l.rooms.length || floorsOf(l).some(p => { p.project(camera); return p.x > (innerWidth > 700 ? -0.55 : -0.8) && p.x < 0.8 && Math.abs(p.y) < 0.7; })) return;
+    rig.view(toWorldRaw(...spotOn(l.rooms, ...lookingAt()), l.z + 4), rig.dir(), rig.span());
   }
   // go to a place on the plan: the level you are on if it has a room there, else the platform under it
   function goTo(u, v) {
@@ -793,8 +801,8 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       root.traverse(o => { const info = o.userData.info || o.userData.part?.info; if (!info || seen.has(info)) return; seen.add(info); const k = kindOf(o, o.userData.part); n[k] = (n[k] || 0) + 1; });
       return n;
     },
-    get view() { return view; }, get cutZ() { return cutZ; }, sec, setCut, deepest, top: TOP, levels, openFor, goLevel, goTo, moveSection, arrive, dispose,
-    lookingAt() { const l = root.worldToLocal(rig.over(root.position.y + (cutZ === null ? VIEW.overview.z : cutZ - 6))); return uv(l); },
+    get view() { return view; }, get cutZ() { return cutZ; }, sec, setCut, deepest, top: TOP, levels, openFor, goLevel, bringIn, goTo, moveSection, arrive, dispose,
+    lookingAt,
     get focusZ() { return cutZ === null ? null : placeOf.get(focusId)?.r.z ?? null; },
     playerAt: () => [me.state.u, me.state.v], playerZ: () => me.state.z,
     get near() { return near; }, set near(p) { if (!p) { near = null; return; } const l = root.worldToLocal(new THREE.Vector3(p[0], 0, -p[1])); near = uv(l); },
