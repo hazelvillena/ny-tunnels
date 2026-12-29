@@ -187,7 +187,8 @@ function dive(sp) {
 // and zooming out comes back up: far enough over a station, you are on the map again, where you are
 const SURFACE = 6500;
 const overStation = () => mode === 'station' && !rig.flying && fx.view !== 'walk' && fx.view !== 'section';
-function surface(sp) { if (overStation() && sp > SURFACE) leave({ stay: true }); }
+// not on the way in: a press or a touch cuts the flight short while it is still high up, and the move finishes (settle)
+function surface(sp) { if (overStation() && !(rig.zoomed > 0) && Math.min(sp, rig.heading()) > SURFACE) leave({ stay: true }); }
 function leave(at) { diving = null; history.pushState(null, '', '#map'); go('map', null, at); }
 const upFrom = () => leave({ target: rig.over(), span: SURFACE });
 // let go between the two, the drawing finishes the move: in to the whole station, or out to the map

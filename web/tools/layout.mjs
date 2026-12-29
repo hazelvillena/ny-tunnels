@@ -100,7 +100,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       if (truth) { await p.evaluate(() => document.getElementById('t-truth').click()); await p.waitForTimeout(600); }
       await p.evaluate(() => document.fonts.ready);
       const boxes = await p.evaluate(measure, BOXES);
-      const found = [...collisions(boxes.filter(b => !OVER[name]?.test(b.id)), size.width, size.height), ...await p.evaluate(ragged, HANGS), ...(vpName === 'phone' ? await p.evaluate(small, BOXES) : [])];
+      const found = [...collisions(boxes.filter(b => !OVER[name]?.test(b.id)), size.width, size.height), ...await p.evaluate(ragged, HANGS), ...(await p.evaluate(on => (on && !document.body.classList.contains('mode-station') ? ['the station was left for the map'] : []), hash === `#${cx}`)), ...(vpName === 'phone' ? await p.evaluate(small, BOXES) : [])];
       const tag = `${vpName.padEnd(6)} ${cx} ${name}${truth ? ' +layer' : ''}`;
       for (const f of found) bad.push(`${tag}: ${f}`);
       console.log(`${tag.padEnd(40)} ${found.length ? found.join('; ') : 'ok'}`);
