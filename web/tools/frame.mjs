@@ -13,9 +13,9 @@ export async function sheet(b, base, size, dpr = 1) {
 
 // `ft` of a station from edge to edge, trains in: round the spot on a platform with the most people (`at` platform),
 // over its fare control (`at` hall), or from outside with nothing cut away (`at` outside)
-export async function closeUp(p, id, { ft, at = 'platform' }) {
+export async function closeUp(p, id, { ft, at = 'platform' }, again = 2) {
   await p.evaluate(id => __nyt.open(id, { quiet: true, there: true }), id);
-  await p.evaluate(async ({ ft, at }) => {
+  const there = await p.evaluate(async ({ ft, at }) => {
     const { fx, rig } = __nyt, on = fx.nav.rooms.filter(r => r.kind === 'platform' && !r.mate), people = [];
     fx.root.traverse(o => { if (o.userData.person && o.userData.person !== 'you' && o.userData.room) people.push(o); });
     const near = q => people.filter(o => o.position.distanceTo(q.position) < 40).length;
@@ -29,8 +29,12 @@ export async function closeUp(p, id, { ft, at = 'platform' }) {
     fx.root.traverse(o => { if (o.isCSS2DObject) o.visible = false; });
     if (at === 'outside') { fx.setLevel(null); t.y = r.z / 2; } else fx.setCut(!hall && fx.openFor(r) < r.z + 11 ? fx.openFor(r) : r.z + (r.z > 0 ? 9 : 13)); // under a floor close above; else under the canopy of an elevated platform, or over the walls
     rig.view(fx.root.localToWorld(t), fx.overview.dir, ft, false);
+    for (let i = 0; i < 80 && !fx.root.visible; i++) await new Promise(done => setTimeout(done, 100));
     await new Promise(done => setTimeout(done, 900)); for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+    return fx.root.visible;
   }, { ft, at });
+  // while a page is still opening, its map can take the screen back: ask again, and never take the map for the station
+  if (!there) { if (!again) throw new Error('never came on screen'); await closeUp(p, id, { ft, at }, again - 1); }
 }
 
 // read off the canvas itself: a browser's screenshot waits for a drawing that never stops moving
