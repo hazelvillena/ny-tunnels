@@ -21,6 +21,7 @@ import { tunnelOf } from './station/tunnels.js';
 import { forget } from './people/sprites.js';
 import { levelsOf, openAt, spotOn } from './nav/levels.js';
 import { createLive } from './live/feed.js';
+import { minutes, soonest } from './live/next.js';
 import { buildSection, carsAt, ACCENT } from './station/section.js';
 import { lookFor } from './people/cast.js';
 import { ISO, SEAT, FLOOR_T } from './kit/geom.js';
@@ -535,9 +536,16 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     const now = Date.now() / 1000, out = [];
     for (const [d, label] of [['N', 'Next uptown'], ['S', line.street === 'Fulton St' ? 'Next to Brooklyn' : 'Next downtown']]) {
       const l = (live.board.get(line.stop + d) || []).filter(e => !e.end && e.dep > now).slice(0, 3);
-      if (l.length) out.push([label, l.map(e => `${ROUTE_ALIAS[e.route] || e.route} · ${e.at <= now ? 'now' : `${Math.max(1, Math.round((e.at - now) / 60))} min`}`).join(', ')]);
+      if (l.length) out.push([label, l.map(e => `${ROUTE_ALIAS[e.route] || e.route} · ${minutes(e.at, now)}`).join(', ')]);
     }
     return out.length ? out : [['Next trains', 'none due in the next 2 hours']];
+  }
+  // the stops whose platforms are on screen: those of the level you opened, if it has any; all of them with none in view
+  function stopsInView() {
+    const f = cutZ === null || view === 'section' ? null : placeOf.get(focusId)?.r.z ?? levels.find(l => l.z <= cutZ - 2)?.z ?? null, all = places.filter(p => p.r.kind === 'platform' && p.S.spec.lines[p.r.line]?.stop);
+    const seen = all.filter(at => { const [a, b, c, d] = at.r.rect; for (let i = 0; i <= 8; i++) { const p = spot(at, a + (c - a) * (c - a > d - b ? i / 8 : 0.5), b + (d - b) * (c - a > d - b ? 0.5 : i / 8), at.r.z).project(camera); if (Math.abs(p.x) < 0.95 && Math.abs(p.y) < 0.95) return true; } return false; });
+    const level = seen.filter(p => f !== null && Math.abs(p.r.z - f) < 3), of = level.length ? level : seen;
+    return of.length ? [...new Set(of.map(p => p.S.spec.lines[p.r.line].stop))] : lines.map(l => l.stop);
   }
   let selected = null;
   // select a part; `item` {object, instance} is the exact mesh clicked, stroked in the accent by the outline pass
@@ -808,6 +816,9 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     get near() { return near; }, set near(p) { if (!p) { near = null; return; } const l = root.worldToLocal(new THREE.Vector3(p[0], 0, -p[1])); near = uv(l); },
     // what the station panel lists (ui/place.js): the board now, and a way out marked in the drawing
     lines, liveBadge, departures: () => (live.active() ? lines.map(line => ({ line, rows: nextTrains(line) })) : null),
+    // what the live sign shows (ui/monitor.js): null while there are no live times
+    liveStatus: () => live.status,
+    arrivals() { if (!live.active() || !names) return null; const stops = stopsInView(); return soonest(live.board, stops, names, Date.now() / 1000).map(t => ({ ...t, stops: stops.join() })); },
     showExit(e, name) { exitPin.element.textContent = name; exitPin.position.copy(V(e.u, e.v, 4)); exitPin.visible = true; setView('axon', { target: toWorld(e.u, e.v, -8), span: 260 }); },
     hideExit() { exitPin.visible = false; },
     // back to the landing drawing: no cut of yours, auto cut free to follow zoom

@@ -83,7 +83,12 @@ body[data-view=section] #where{max-width:calc(50vw - 230px)}
 #where .crumb{color:var(--quiet);overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}#where b{overflow:hidden;text-overflow:ellipsis}#where .depth{margin-left:var(--s1);font-weight:700}#where .disc{color:var(--quiet);font-size:var(--t-xs)}
 #hub{align-self:flex-start;display:flex;flex-wrap:wrap;max-width:100%;padding:0;pointer-events:auto}#hub button{display:flex;align-items:center;border:0;border-left:1px solid var(--rule,var(--quiet));background:none;padding:0 7px;min-height:28px;cursor:pointer}#hub button:first-child{border-left:0}
 #hub i{font-style:normal}#hub button:hover,#hub button:focus-visible{background:var(--surface-2)}#hub [aria-pressed=true]{box-shadow:inset 0 -3px var(--accent)}body.touch #hub button{min-height:36px}
-@keyframes live-pulse{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){#live.live i{animation:none}}
+/* the live sign, last under the station's name: a lit board with where its times come from (ui/monitor.js) */
+#monitor{display:block;width:min(390px,calc(100vw - 2 * var(--s4)));padding:4px 4px 0;border:var(--bw) solid var(--ink);background:var(--led-board);color:var(--surface);font:600 var(--t-xs)/22px var(--font-n);text-align:left;pointer-events:auto;cursor:pointer}
+#monitor canvas{display:block;width:100%;aspect-ratio:127/29}#monitor > span{display:flex;align-items:center;gap:6px;padding:0 4px}#monitor em{margin-left:auto;font-style:normal;color:var(--rule)}#monitor:hover em{text-decoration:underline}
+#monitor i{width:7px;height:7px;border-radius:50%;background:var(--quiet)}#monitor.live i{background:var(--led);animation:live-pulse 2s ease-in-out infinite}
+body:not(.mode-station) #monitor,body:has(:is(#place,#coach):not([hidden])) #monitor{display:none}
+@keyframes live-pulse{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){#monitor.live i,#live.live i{animation:none}}
 #hint{position:fixed;left:50%;bottom:var(--s4);transform:translateX(-50%);font:var(--t-s) var(--font-n);color:var(--quiet);text-align:center;max-width:46vw;padding:3px 10px;background:var(--surface-a);transition:opacity .4s,visibility .4s;pointer-events:none}
 #hint.off,body:has(#intro:not([hidden])) #hint{opacity:0;visibility:hidden}
 
@@ -98,7 +103,7 @@ body[data-view=section] #where{max-width:calc(50vw - 230px)}
 @media (max-width:700px){#detail .item{float:left;width:112px;height:112px;margin:0 var(--s3) var(--s2) 0}}
 
 /* the core (ui/lift.js): the ground as a column of levels, and the knife that cuts through them */
-#cut{position:fixed;left:var(--s4);top:calc(50% + 40px);transform:translateY(-50%);display:flex;flex-direction:column;width:var(--cut-w);z-index:var(--z-hud)}
+#cut{position:fixed;left:var(--s4);top:calc(var(--hud-b,0px) + var(--s3));bottom:var(--s3);height:fit-content;margin-block:auto;display:flex;flex-direction:column;width:var(--cut-w);z-index:var(--z-hud)}
 #cut button{border:0;background:none;cursor:pointer;font:600 var(--t-s) var(--font-n);padding:0}
 #cut .stack{position:relative;touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none}[data-view=section] #cut .stack,[data-view=walk] #cut .stack{cursor:default}
 #cut .earth{position:absolute;left:0;right:0;bottom:0;background:var(--earth);opacity:.42;border-top:2px solid var(--ink);pointer-events:none}
@@ -376,8 +381,9 @@ body:has(#place:not([hidden])) #cut{display:none}
   #where .crumb{display:block;color:var(--ink);font:700 var(--t-l)/1.2 var(--font-n)}#where .crumb i{display:none}#where b{font-weight:500;color:var(--quiet)}#where .depth{font-weight:500;color:var(--quiet)}#where .disc{margin-left:var(--s1)}
   #where::after{content:'';position:absolute;right:12px;top:50%;width:7px;height:7px;margin:-6px 0 0;border:solid var(--ink);border-width:0 2px 2px 0;rotate:45deg}
   #hub{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-56px;max-width:var(--bar)}#hub button{min-height:var(--hit)!important;flex:none;padding:0 9px}
+  #monitor{width:var(--bar);margin-left:-56px}body:has(:is(#intro,#detail,#menu):not([hidden])) #monitor,.truth #monitor{display:none}
   /* thumb side: the column of levels and its knife. Other side: turn */
-  #cut{left:auto;right:var(--s3);top:auto;bottom:var(--foot);transform:none;width:62px}#cut .stack{height:var(--core-h)}#cut svg{display:none}
+  #cut{left:auto;right:var(--s3);top:auto;bottom:var(--foot);margin:0;width:62px}#cut .stack{height:var(--core-h)}#cut svg{display:none}
   #cut .stops button{padding:0;flex-direction:column;justify-content:center;gap:1px}#cut .stops button[aria-pressed=true]{box-shadow:none}#cut .stops small{font-size:var(--t-xs);line-height:1}#cut em{display:none}
   #cut .flag{left:auto;right:100%;height:34px;top:-18.5px}#cut .knife::before{top:-20px;height:38px}
   body[data-view=section] :is(#cut,#navc),#where .depth{display:none!important} /* the tab on the column says it */
@@ -391,7 +397,7 @@ body:has(#place:not([hidden])) #cut{display:none}
   #welcome{left:var(--s3);right:var(--s3);bottom:var(--foot);width:auto;padding:14px 14px 12px}#welcome h1{font-size:23px;margin:0 28px 0 0;white-space:nowrap}#welcome p{display:none}#welcome .btn{min-height:var(--hit)}
   #welcome ul{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2);margin:12px 0}#welcome li{display:block;border:0;padding:10px 0 0}#welcome b{display:block;font-size:var(--t-m);margin-top:4px}#welcome li span{font-size:var(--t-s)}
   #intro{top:calc(max(10px,env(safe-area-inset-top)) + 60px);bottom:auto;width:var(--bar)}.hubbed #intro{top:calc(max(10px,env(safe-area-inset-top)) + 116px)}.truth #intro{display:none}
-  #toast{top:calc(max(10px,env(safe-area-inset-top)) + 60px)}.hubbed.mode-station #toast{top:calc(max(10px,env(safe-area-inset-top)) + 112px)}
+  #toast{top:calc(max(10px,env(safe-area-inset-top)) + 60px)}.mode-station #toast{top:calc(var(--hud-b,50px) + var(--s3))}
   /* signs in the drawing are smaller, and a hub's own lines are in its row of bullets */
   .lab.next button{min-height:30px!important;font-size:var(--t-xs);padding:2px 7px 2px 4px}.lab.next.mate{display:none}.lab.next span::after{content:none}
   .peek .bul{display:none}.peek .cap{max-width:calc(var(--d) + 6px)}

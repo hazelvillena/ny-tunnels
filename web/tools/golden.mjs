@@ -49,6 +49,7 @@ const open = async (hash, vp = DESK) => {
   await p.route('**', r => (KEEP.test(r.request().url()) || r.request().url().startsWith(new URL(BASE).origin) ? r.continue() : r.abort()));
   await p.addInitScript(() => { localStorage.setItem('nyt-onboarded-2', '1'); for (const k of ['nyt-intro', 'nyt-welcome']) localStorage.setItem(k, '1'); });
   await p.goto(BASE + hash);
+  await p.addStyleTag({ content: '#monitor { display: none !important }' }); // live times are never the same twice
   return p;
 };
 

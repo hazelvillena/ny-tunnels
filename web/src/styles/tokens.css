@@ -24,6 +24,10 @@
   --derived:#3f74d8;
   --estimated:#f0a818;
   --artistic:#d24f9e;
+  /* the live sign (ui/monitor.js): its board, a dot lit and one dark */
+  --led-board:#0a0b0a;
+  --led:#35f05a;
+  --led-off:#242826;
   /* line */
   --bw:1.25px;
   --shadow-c:rgba(24,24,26,.14);

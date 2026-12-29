@@ -20,6 +20,7 @@ import { steer, homeward } from './nav/steer.js';
 import { createLift } from './ui/lift.js';
 import { createSlice } from './ui/slice.js';
 import { createPlace } from './ui/place.js';
+import { createMonitor } from './ui/monitor.js';
 import { createChrome } from './ui/chrome.js';
 import { createSearch } from './ui/search.js';
 import { createNear } from './ui/near.js';
@@ -103,7 +104,7 @@ function mount(c, next) {
   old?.dispose();
   label(c);
   fx.near = near.spot && [near.spot.x, near.spot.y];
-  ui.bind(fx); lift.bind(fx); slice.bind(fx); place.bind(fx); hubBar(c);
+  ui.bind(fx); lift.bind(fx); slice.bind(fx); place.bind(fx); monitor.bind(fx); hubBar(c);
   if (window.__nyt) window.__nyt.fx = fx;
 }
 // the lines of a transfer complex, as one row of bullets: press one to change to it
@@ -431,6 +432,7 @@ function stepBubbles() {
 const place = createPlace($('place'), { data, colorFor, neighbours: id => lines.neighbours(id), onNext: visit, onOpenPanel: () => { ui.close(); cards.hide(); chrome.closeMenu(); }, onView: v => ui.showView(v),
   city: () => ({ facts: [['Routes', String(city.stats.routes)], ['Stations', String(city.stats.stations)], ['Drawn inside', `${placesOf(registry.complexes).length} places, ${Object.keys(MAPPED).length} stations`], ['Depths', `${city.stats.doc} documented, the rest estimated`], ['Track and stations', 'MTA GTFS, MTA Stations']] }),
   station: () => [['Entrances', `${fx.spec.entrances.length} from MTA data`], ['Depths', depthsOf(fx.spec)]] });
+const monitor = createMonitor($('monitor'), { colorFor, still: reduce, onOpen: () => place.open('trains') });
 const chrome = createChrome({ onTour: () => { if (mode !== 'station') go('station'); ui.onboard(true); } });
 const slice = createSlice($('slice'), { onMove: () => ui.syncSection() });
 const lift = createLift($('cut'), { onView: v => ui.showView(v), onSection: () => ui.syncSection() });
