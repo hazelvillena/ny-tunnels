@@ -4,8 +4,8 @@
 import * as THREE from 'three';
 import { P, floorTex } from '../ink.js';
 import { SHADE, solid, boxGeo } from '../kit/geom.js';
-import { columns, columnDepth, track, platformEdge, tunnelBox, bench, bin, stair, escalator, guard } from '../kit/parts.js';
-import { columnSign, elevator, entranceMarker, fareArray } from '../kit/fittings.js';
+import { columns, columnDepth, track, platformEdge, tunnelBox, bench, bin, stair, escalator, guard, ramp } from '../kit/parts.js';
+import { columnSign, elevator, entranceMarker, fareArray, lodge } from '../kit/fittings.js';
 import { amenity } from '../kit/amenities.js';
 import { wallArt, picture } from '../kit/wallart.js';
 import { entrance } from '../kit/entrance.js';
@@ -85,7 +85,8 @@ export const SPECIMEN = {
     return g;
   },
   entrance_globe: t => entranceMarker(t),
-  station_house: t => entranceMarker(t),
+  station_house: t => (t.look === 'lodge' ? lodge([-30, -18, 30, 18], t) : entranceMarker(t)),
+  ramp: t => ramp({ rect: [0, 0, 60, 12], ramp: { axis: 'u', z0: 0, z1: 5 } }, t.dims, t.color).mesh,
   amenity: (t, spec) => {
     const l = lines(spec)[0], at = { u: 0, v: 0, z: 0, axis: 'u', n: -1 };
     return amenity(t, at, { routes: l.routes, color: l.color, text: l.station, top: SAMPLE.wall_h - 2 });

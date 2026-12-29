@@ -16,6 +16,31 @@ class TracksTest(unittest.TestCase):
         self.assertTrue(known.all())
         self.assertEqual(set(z), {-50.0})
 
+    def test_a_route_belongs_to_a_division_only_beside_its_stops(self):
+        # the N rises over the F, M and R at Queens Plaza: they are IND there, and it is not
+        run = np.column_stack([self.line((0, 0), (3000, 0)), np.zeros(len(self.line((0, 0), (3000, 0))))])
+        stops = [(0, 0, "BMT"), (1000, 0, "BMT"), (2000, 0, "IND"), (3000, 0, "IND")]
+        reach = lambda d: [(p[0, 0], p[-1, 0]) for p in B.beside(run, stops, d)]
+        (a, b), = reach("BMT")
+        self.assertEqual((a, round(b, -2)), (0, 2000))
+        (a, b), = reach("IND")
+        self.assertEqual((round(a, -2), b), (1000, 3000))
+        self.assertEqual(reach("IRT"), [])
+        self.assertEqual(len(B.beside(run, [], "IND")), 1)  # no stop on it to say: kept
+
+    def test_a_stop_s_own_tracks_lie_at_its_depth(self):
+        def load(name):
+            with open(os.path.join(B.DATA, name)) as f:
+                return json.load(f)
+        tracks, stops = {t["id"]: np.array(t["pts"]) for t in load("tracks.json")["tracks"]}, load("system.json")["stations"]
+        for name, ids in {"Queens Plaza": ["IND-D-1", "IND-D-2", "IND-D-3", "IND-D-4"], "39 Av-Dutch Kills": ["BMT-G-1", "BMT-G-2"],
+                          "Jamaica Center-Parsons/Archer": ["BMT-J-1", "BMT-J-2"]}.items():
+            s = next(s for s in stops if s["name"] == name)
+            for i in ids:
+                p = tracks[i]
+                near = p[np.hypot(*(p[:, :2] - [s["x"], s["y"]]).T).argmin()]
+                self.assertAlmostEqual(near[2], s["z"], delta=6, msg=f"{name} {i}")
+
     def test_two_lines_that_cross_at_one_height_are_moved_a_tunnel_apart(self):
         done = [("IND-A-1", self.line((-2000, 0), (2000, 0)), None, "a"), ("BMT-J-1", self.line((0, -2000), (0, 2000)), None, "b")]
         done = [(i, q, np.full(len(q), -40.0), c) for i, q, _, c in done]

@@ -23,12 +23,12 @@ import { stairPlan, railsOf } from './stairs.js';
 import { finishTexture, BAY } from './finishes.js';
 import { pixelPerson, redress, TRUE_FT } from '../people/sprites.js';
 import { lookFor, dress, YOU } from '../people/cast.js';
-import { columnSign, elevator, entranceMarker, fareArray, wallPanel, MARINE_GRILL } from '../kit/fittings.js';
+import { columnSign, elevator, entranceMarker, hillside, lodge, fareArray, wallPanel, MARINE_GRILL } from '../kit/fittings.js';
 import { amenity } from '../kit/amenities.js';
 import { wallArt, picture, pictures } from '../kit/wallart.js';
 import { entrance, openingOf } from '../kit/entrance.js';
 const ART = { 'marine-grill': MARINE_GRILL };
-import { columns, columnDepth, track, invert, cars, bulletTex, platformEdge, tunnelBox, bench, bin, stair as kitStair, escalator as kitEscalator, guard, threeSides } from '../kit/parts.js';
+import { columns, columnDepth, track, invert, cars, bulletTex, platformEdge, tunnelBox, bench, bin, ramp, stair as kitStair, escalator as kitEscalator, guard, threeSides } from '../kit/parts.js';
 
 // three-tone faces and the spec frame from the kit (kit/geom.js)
 import { SEAT, FLOOR_T, SHADE, V, boxGeo, solid, shaded, toned } from '../kit/geom.js';
@@ -337,6 +337,7 @@ const turnedSides = (r, sides) => sides.map(e => e.map(p => turnedOut(r, ...p)))
 function stairs(spec, part, room) {
   const r = { ...room, rect: runOf(room) }; // drawn square, then turned
   const isEsc = r.kind === 'escalator', st = typeOf(spec, ...r.type);
+  if (r.kind === 'ramp') { typed(part.mesh(ramp(r, st.dims, st.color).mesh, null), st); return; }
   const k = isEsc ? kitEscalator(r, st.dims, st.color) : kitStair(r, st, railsOf(spec, st));
   Object.assign(part.mesh(turnWith(r, k.mesh), null).userData, { lod: 0.5, flight: true }); part.outline(k.body === k.mesh.geometry ? k.body : turnWith(r, k.body));
   // a rail stands rail_h over its tread: shown wherever its tread is, cut where its tread is cut
@@ -663,7 +664,7 @@ export function buildComplex(spec, nav, around = []) {
       }
     }
     part.finish(); root.add(part.group); parts.rooms.set(r.id, part);
-    const o = lab(`${esc(r.name)}<small>${r.ramp ? r.kind === 'escalator' ? 'escalators' : 'stairs' : levelShort(r.z)}</small>`, 'room');
+    const o = lab(`${esc(r.name)}<small>${r.ramp ? r.kind === 'escalator' ? 'escalators' : r.kind === 'ramp' ? 'ramp' : 'stairs' : levelShort(r.z)}</small>`, 'room');
     const cz = r.z ?? (r.ramp.z0 + r.ramp.z1) / 2;
     o.position.copy(V(...middleOf(r), cz + 7)); o.userData.scale = 'room'; o.userData.part = part;
     if (r.kind !== 'stair' && r.kind !== 'escalator' || r.entrance !== undefined) { root.add(o); labels.push(o); }
@@ -735,9 +736,14 @@ export function buildComplex(spec, nav, around = []) {
       const t = typeOf(spec, ...(e.type === 'Stair' ? ['entrance_globe', 'green'] : e.type === 'Station House' ? ['station_house', 'glass_pavilion'] : ['entrance_globe', 'door_globe']));
       const m = typed(entranceMarker(t, e.type === 'Stair'), t, `${where}${t.look === 'globe' ? ' Globe colour estimated: the MTA record has no booth hours.' : ''}`,
         { t: `Entrance: ${e.type}`, cls: e.src?.class || 'estimated', refs: e.src?.refs || [] });
-      m.position.copy(V(e.u, e.v, STREET_Z)); ent.mesh(m, null);
+      m.position.copy(V(e.u, e.v, e.z ?? STREET_Z)); ent.mesh(m, null);
     }
     ent.finish(); root.add(ent.group); parts.entrances = ent;
+    // what stands over a deep station: its elevator house, and the hill it goes down through
+    const land = new Part('land', null);
+    for (const r of rooms) if (r.house) { const t = typeOf(spec, 'station_house', r.house); land.mesh(typed(lodge(r.rect, t), t), null); }
+    for (const h of spec.hills || []) { const m = hillside(h); m.userData.info = { t: 'The hill', cls: h.src.class, refs: h.src.refs, s: `The ground falls ${Math.round(-h.line.at(-1)[1])} ft between these two entrances. Surveyed heights, drawn as a slice through the surface.` }; land.mesh(m, null); }
+    land.finish(); root.add(land.group); parts.land = land;
   }
 
   // the player: yellow raincoat

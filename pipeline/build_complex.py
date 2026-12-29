@@ -229,13 +229,15 @@ def build(cid, system_path, out_path):
                 room.update({"floor_panel": shades[panel]} if panel else {})
         if r.get("ramp"):
             # which stair it is follows from where it goes and how wide it is; escalators are one type
-            fam, run, i = "escalator" if r["kind"] == "escalator" else "stair", r.get("run") or r["rect"], r["ramp"]["axis"] == "u"
-            room["type"] = [fam, r.get("type") or ("escalator" if fam == "escalator" else rules.flight_type(
+            fam, run, i = r["kind"] if r["kind"] in ("escalator", "ramp") else "stair", r.get("run") or r["rect"], r["ramp"]["axis"] == "u"
+            room["type"] = [fam, r.get("type") or ({"escalator": "escalator", "ramp": "passage_ramp"}[fam] if fam != "stair" else rules.flight_type(
                             r["ramp"]["z0"], r["ramp"]["z1"], run[2 + i] - run[i], library.typ(lib, "stair", "wide_stair")["dims"]["centre_rail_over"]))]
             use(lib, *room["type"])
             if room["type"][1] == "street_stair":  # what stands round it on the sidewalk
                 room["around"] = r.get("around") or rules.entrance_type(lib, lay["lines"].get(r.get("line"), {}).get("stop"))
                 use(lib, "entrance", room["around"])
+        if r.get("house"):
+            use(lib, "station_house", r["house"])
         for fc in r.get("fare", []):
             for tid, _ in fc["devices"]:
                 use(lib, "fare_control", tid)
@@ -253,6 +255,19 @@ def build(cid, system_path, out_path):
         spec["entrances"].append({"id": f"e{i}", "type": kind, "u": round(u, 1), "v": round(v, 1),
                                   "lat": lat, "lon": lon, "room": room,
                                   "src": {"class": "sourced", "refs": [table["ent"]]}})
+    # the hill between a deep station's street and an entrance far below it (pipeline/hills.py), from one entrance to the other
+    at = {e["id"]: e for e in spec["entrances"]}
+    for i, line in lib["heights"]["hills"].get(lay["anchor_stop"], {}).items():
+        far = at.get(f"e{i}")
+        near = min((e for e in at.values() if e is not far and e["room"]), key=lambda e: math.hypot(e["u"] - far["u"], e["v"] - far["v"])) if far and far["room"] else None
+        if near:
+            far["z"] = round(line[-1][1] - line[0][1], 1)
+            # drawn over its passage, from the house to the door: the heights are the survey's, the line is the drawing's
+            (h0, _, h1, _), (_, v0, _, v1) = (next(r["rect"] for r in lay["rooms"] if r["id"] == e["room"]) for e in (near, far))
+            mid, edge = (v0 + v1) / 2, h1 if far["u"] > h1 else h0
+            k = abs(far["u"] - edge) / line[-1][0]
+            spec.setdefault("hills", []).append({"from": [edge, mid], "to": [far["u"], mid], "line": [[round(d * k, 1), round(z - line[0][1], 1)] for d, z in line],
+                                                 "src": {"class": "sourced", "refs": [{"id": "usgs-3dep", "class": "sourced", **{k: lib["sources"]["usgs-3dep"][k] for k in ("title", "url")}}]}})
     # elevators: MTA asset inventory rows, placed by their data point unless the layout moves them (with a reason);
     # z lists every landing the record's note names
     spec["equipment"] = []

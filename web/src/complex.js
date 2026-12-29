@@ -106,7 +106,8 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   const VIEW = spec.view, START = VIEW.start;
   // the top of the drawing: the street for a subway, the canopy of an elevated line; an uncut view starts here
   const slabs = stations.flatMap(S => S.cx.slabs);
-  const TOP = Math.max(0, ...specs.map(x => Math.ceil(x.view.zRange[1])));
+  // over everything there is to open: a hall on the street too, or its cut would run through its floor
+  const TOP = Math.max(0, ...specs.map(x => Math.ceil(x.view.zRange[1])), ...specs.flatMap(x => x.rooms.filter(r => r.shell && !r.ramp && r.z > -1).map(r => Math.ceil(r.z + r.ceil + 1))));
   const me = createMover(nav, START);
   const prev = { u: me.state.u, v: me.state.v, z: me.state.z };
   const fog = createFog(nav, window.localStorage, `nyt-fog:${spec.id}`);
@@ -178,7 +179,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     if (r) { focusId = r.id; cutGoal = Math.min(TOP - 1, openFor(r)); autoCut = true; }
     else if (autoCut && sp > AUTO_OUT && !rig.flying) cutGoal = null;
     if (!autoCut) return;
-    const goal = cutGoal ?? 0, cur = cutZ ?? 0;
+    const goal = cutGoal ?? TOP, cur = cutZ ?? TOP;
     let next = cur + (goal - cur) * (1 - Math.exp(-dt * 7));
     if (Math.abs(goal - next) < 0.05) next = goal;
     if (cutGoal === null && next > TOP - 0.5) { cutZ = null; autoCut = false; focusId = null; applyClip(); return; }
@@ -337,6 +338,8 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     const under = view === 'walk' ? z < -3 : true; // one street state: a ghost over the station
     cx.parts.lid.setStyle({ fill: under ? 0 : 1, line: under ? 0.4 : 1, dashed: under, truth });
     cx.parts.entrances.setStyle({ fill: under ? 0 : 1, line: under ? 0 : 1, truth }); // markers stand on the street: they go when it does
+    const whole = view === 'section' || view === 'axon' && cutZ === null || view === 'walk' && !under; // a house closes over its hall until you look inside it
+    cx.parts.land.setStyle({ fill: +whole, line: +whole, truth });
     for (const t of cx.parts.trains) {
       const shell = [...cx.parts.shells.values()].find(p => p.id.startsWith(t.train.t.line) || p.rooms.some(id => nav.byId.get(id).line === t.train.t.line && Math.abs(levelOf(nav.byId.get(id)) - t.train.t.rail) < 8));
       t.setStyle({ fill: shell ? shell.style.fill : 1, line: shell ? shell.style.line : 1, dashed: false, truth });
@@ -348,7 +351,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       for (const [, part] of C.parts.shells) other(part, Math.min(...part.rooms.map(id => levelOf(N.byId.get(id)))));
       for (const t of C.parts.trains) other(t, t.train.t.rail);
       for (const t of C.parts.tunnels) other(t, t.z);
-      C.parts.lid.setStyle({ fill: 0, line: 0, truth }); C.parts.entrances.setStyle({ fill: 0, line: 0, truth });
+      C.parts.lid.setStyle({ fill: 0, line: 0, truth }); C.parts.land.setStyle({ fill: +(cutZ === null && view === 'axon'), line: 1, truth }); C.parts.entrances.setStyle({ fill: 0, line: 0, truth });
     }
     for (const p of links) other(p, p.z);
     for (const t of cx.parts.tunnels) { const g = deep(t.z); t.setStyle({ fill: g ? 0 : 1, line: g ? 0.8 : 1, dashed: g || !!truth, truth }); }

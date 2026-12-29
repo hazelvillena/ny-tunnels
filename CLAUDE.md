@@ -25,6 +25,7 @@ python3 pipeline/interior.py 610                   # a complex drawn from its pl
 python3 pipeline/station_files.py <pages.json>     # station files from Wikipedia infoboxes; --write to save
 python3 pipeline/station_colors.py <pages.json>    # library/colors.json: each stop's real colours
 python3 pipeline/audit.py                         # what is wrong with every drawing and what to fix first; <id> for one; --keep the counts
+python3 pipeline/hills.py 190-st-a                 # the hill over a deep station's passage, from USGS ground heights
 python3 pipeline/draft_all.py /tmp/drafts          # every station a template takes, into a scratch registry
 python3 -m unittest discover -s pipeline && python3 pipeline/library.py
 python3 pipeline/track_coverage.py                 # OSM tracks against the station files (after a refresh)

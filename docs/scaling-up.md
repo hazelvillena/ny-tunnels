@@ -63,6 +63,9 @@ them. Every stop in the city is now drawn; the odd-shaped ones took a rule or a 
   stop positions and OSM outlines `derived`. The drawing shows the difference (the How we know layer).
 - **Prefer records to rules, rules to guesses.** Depths: documented, then summed escalator and elevator rises, then the laser survey (`library/heights.json`), then the
   estimate. Lengths: OSM outlines; a disagreement with Wikipedia is printed as `lint`, not hidden.
+- **A deep station is deep because of a hill.** Its street and its far entrance lie at different heights: read the ground at both
+  (`pipeline/hills.py`), climb the passage between them as a ramp, and draw the hill. Its house is drawn only where a source
+  describes one (`library/entrances.json` `house`).
 - **Mapped stairs give places, not depths.** Tried on Columbus Circle, Times Sq, Atlantic Av, Delancey St, Metropolitan Av
   and Jackson Hts: heights read from the length of OpenStreetMap's stairs put the J M Z under the F and the 1 beside the A,
   under one flat hall. Those complexes keep their template until a plan or record gives each level its height.

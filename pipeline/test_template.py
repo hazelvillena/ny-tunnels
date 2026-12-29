@@ -51,12 +51,19 @@ class Drafts(unittest.TestCase):
     def test_a_passage_from_the_lower_hall_reaches_a_far_entrance(self):
         lay = template.draft("145", "t")  # 190 St: Bennett Avenue, at the foot of the hill
         way = next(r for r in lay["rooms"] if r["kind"] == "passage")
-        self.assertEqual((way["entrance"], way["z"]), (0, next(r["z"] for r in lay["rooms"] if r["kind"] == "mezzanine" and r["z"] < 0)))
+        self.assertEqual((way["entrance"], way["z"]), (0, next(r["ramp"]["z1"] for r in lay["rooms"] if r["kind"] == "ramp")))
 
     def test_a_house_beside_a_terminal_at_grade_is_not_under_its_platforms(self):
         lay = template.draft("138", "t")  # Canarsie-Rockaway Pkwy: rails 1 ft over the street
         plats = [r for r in lay["rooms"] if r["kind"] == "platform"]
         self.assertFalse([r["id"] for r in lay["rooms"] if r["kind"] == "mezzanine" for p in plats if template.overlap(r["rect"], p["rect"])])
+
+    def test_a_ramp_climbs_to_the_street_at_the_foot_of_the_hill(self):
+        rooms = {r["id"]: r for r in template.draft("145", "t")["rooms"]}
+        hill = library.load()["heights"]["hills"]["A05"]["0"]
+        ramp, hall = next(r for r in rooms.values() if r["kind"] == "ramp"), rooms["a-low"]
+        self.assertEqual(ramp["ramp"]["z0"], hall["z"])
+        self.assertAlmostEqual(ramp["ramp"]["z1"], hill[-1][1] - hill[0][1], places=1)
 
     def test_a_fare_hall_lies_beside_its_own_platform(self):
         rooms = template.draft("197", "t")["rooms"]

@@ -90,6 +90,19 @@ class Along:
         return known, self.pts[i, 2], i
 
 
+def beside(line, stops, division):
+    """The parts of a route's line that belong to a division: between two of the route's stops, those of either's
+    (stops: x, y, division). The N is no IND line where its viaduct passes over the IND's tunnel."""
+    at = sorted((int(d.argmin()), v) for x, y, v in stops for d in [np.hypot(*(line[:, :2] - [x, y]).T)] if d.min() < STOP)
+    if not at:
+        return [line]
+    i, own = np.array([k for k, _ in at]), np.array([v == division for _, v in at])
+    n = np.arange(len(line))
+    keep = own[np.clip(np.searchsorted(i, n, "right") - 1, 0, None)] | own[np.clip(np.searchsorted(i, n), None, len(i) - 1)]
+    cut = np.flatnonzero(np.diff(keep.astype(int))) + 1
+    return [p for p, k in zip(np.split(line, cut), np.split(keep, cut)) if k[0] and len(p) > 1]
+
+
 def sample(p, step=STEP):
     seg = np.hypot(*np.diff(p, axis=0).T)
     cum = np.concatenate([[0], np.cumsum(seg)])
@@ -237,8 +250,9 @@ def main(gdb, system=os.path.join(DATA, "system.json"), out=os.path.join(DATA, "
             dense = np.column_stack([np.interp(s, seg, a[:, k]) for k in range(3)])
             for d, ids in DIVISION.items():
                 if r["id"] in ids:
-                    pts[d].append(dense)
-                    col[d].append(r["color"])
+                    parts = beside(dense, [(t["x"], t["y"], t["division"]) for t in S["stations"] if r["id"] in t["routes"] and r["id"] in DIVISION.get(t["division"], ())], d)  # the J keeps its own tracks into the IND's Jamaica Center
+                    pts[d] += parts
+                    col[d] += [r["color"]] * len(parts)
     tree = {d: Along(p, col[d]) for d, p in pts.items()}
     g, done, wait = CFG["max_grade"], [], []
     for tid, p in read(gdb):
@@ -251,7 +265,7 @@ def main(gdb, system=os.path.join(DATA, "system.json"), out=os.path.join(DATA, "
         known, zs, i = tree[d].of(q)
         cs = tree[d].col
         if known.mean() > 0.3:
-            c = max(set(cs[k] for k in i[known]), key=[cs[k] for k in i[known]].count)
+            c = max(sorted({cs[k] for k in i[known]}), key=[cs[k] for k in i[known]].count)
             done.append((tid, q, grade(s, zs, known, g), c))
         else:
             wait.append((tid, s, q))

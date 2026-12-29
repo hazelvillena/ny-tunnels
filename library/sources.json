@@ -9,6 +9,8 @@
   "feis-175-park": {"title": "175 Park Avenue FEIS, ch. 9 Transportation (NYC Planning, 2021): plans of Grand Central-42 St as of 2019", "url": "https://www.nyc.gov/assets/planning/download/pdf/applicants/env-review/proj-commodore/09-feis.pdf", "kind": "agency"},
   "feis-east-midtown": {"title": "Greater East Midtown Rezoning FEIS, ch. 12 Transportation (NYC Planning, 2017): station plans", "url": "https://www.nyc.gov/assets/planning/download/pdf/applicants/env-review/gem/12_feis.pdf", "kind": "agency"},
   "feis-penn-area": {"title": "Pennsylvania Station Area Project FEIS, ch. 14 Transportation (Empire State Development, 2022): station plans", "url": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-14-Transportation.pdf", "kind": "agency"},
+  "nrhp-190-st": {"title": "190th Street Subway Station (IND), National Register of Historic Places listing 05000225", "url": "https://npgallery.nps.gov/AssetDetail/NRIS/05000225", "kind": "agency"},
+  "usgs-3dep": {"title": "USGS 3D Elevation Program: ground heights", "url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer", "kind": "record"},
   "nyct-station-plans": {"title": "NYC Transit station plans, in the subway's National Register files (National Archives)", "url": "https://catalog.archives.gov/medialz/electronic-records/rg-079/NPS_NY/05000232.pdf", "kind": "agency"},
   "feis-second-av": {"title": "Second Avenue Subway FEIS, ch. 2 Project Alternatives (MTA, 2004): planned station depths", "url": "https://www.mta.info/document/22101", "kind": "agency"},
   "mta-envelopes": {"title": "MTA Subway and Rail Station Envelopes (2D public-area polygons, ZR 66-00)", "url": "https://data.ny.gov/d/vkng-7ivg", "kind": "open data"},

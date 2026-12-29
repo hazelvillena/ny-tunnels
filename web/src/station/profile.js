@@ -110,7 +110,7 @@ export function profile(spec, nav, axis, at, [a0, a1], bottom) {
 
 // a flight's shafts, one to a run of steps and a level one to each landing between them, as its stair is built (stairs.js)
 function shafts({ kind, ramp: { z0, z1 } }, x0, x1, thick) {
-  if (kind === 'escalator') return [shaft(x0, z0, x1, z1, thick)];
+  if (kind !== 'stair') return [shaft(x0, z0, x1, z1, thick)];
   const len = x1 - x0, { steps, risers } = stairPlan(z1 - z0, len), low = Math.min(z0, z1), k = Math.abs(z1 - z0) / risers, pts = [[0, low]];
   for (const s of steps) if (s.landing) pts.push([s.a, low + s.k * k], [s.b, low + s.k * k]);
   pts.push([len, Math.max(z0, z1)]);

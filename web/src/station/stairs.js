@@ -28,6 +28,7 @@ export function footZ(r, u, v, flat = 0) {
   const { axis, z0, z1 } = r.ramp, run = runOf(r), [a, b] = axis === 'u' ? [run[0], run[2]] : [run[1], run[3]], len = b - a;
   [u, v] = own(r, u, v);
   const x = Math.min(len, Math.max(0, (axis === 'u' ? u : v) - a)), s = z1 > z0 ? x : len - x, low = Math.min(z0, z1), rise = Math.abs(z1 - z0);
+  if (r.kind === 'ramp') return low + rise * s / len;
   if (r.kind !== 'escalator') return low + treadAt(stairPlan(rise, len), rise, s, len);
   const f = Math.min(flat, len * 0.2);
   return low + rise * Math.min(1, Math.max(0, (s - f) / (len - 2 * f)));

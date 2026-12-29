@@ -53,6 +53,7 @@ GROW = 140            # as much longer as a landing gets to hold its street stai
 GROUP = 160.0         # entrances closer than this along the line share one landing and fare array
 HOUSE = 30.0          # a street-level station house: width round its entrance
 HOUSE_HEAD = 12.0
+RAMP = 0.12           # the steepest a passage is drawn as a ramp; past it the heights do not agree, and it stays level
 HOUSE_LOW = 7.0       # ... or as little as this in an embankment, whose street may dip to pass under the tracks
 FARE_W = 16.0         # a fare room beside a shallow platform
 LANDING = 4.0         # clear floor between a landing and the next stair
@@ -749,11 +750,24 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
             last = land  # the hall over the platforms, whose far end their stairs leave from
             if sunk:
                 land["hall"] = "street"
+                if t := rules.house_type(lib, st["id"]):
+                    land["house"] = t
                 last = {"id": f"{key}-low{tag}", "name": " ".join(filter(None, (side, "lower mezzanine"))).capitalize(), "line": key, "kind": "mezzanine",
                         "rect": [q(box[0]), rect[1], q(box[2]), rect[3]], "z": round(top_z + MEZZ_OVER, 2), "ceil": 9, "shell": True, "src": ["est"], "hall": len(named) - 1}
                 rooms.append(last)
                 for i, _, u, v in away:
                     b, c = last["rect"], v_c - d * MEZZ_DEPTH / 4  # off the hall's unpaid half
+                    s, out = (1, b[2]) if u > b[2] else (-1, b[0])
+                    along = lambda x0, x1: [q(min(x0, x1)), q(c - UNDERPASS / 2), q(max(x0, x1)), q(c + UNDERPASS / 2)]
+                    hill = lib["heights"].get("hills", {}).get(st["id"], {}).get(str(i))
+                    door, foot = round(hill[-1][1] - hill[0][1], 2) if hill else last["z"], u - s * 4 * LANDING
+                    slope = abs(door - last["z"]) / max(1, abs(foot - out))
+                    if 0.01 < slope <= RAMP:  # the street out there lies lower than the station's: the passage climbs to it
+                        src["hill"] = {"id": "usgs-3dep", "class": "sourced", "note": "The ground at each end, from the survey"}
+                        rooms.append({"id": f"{key}-way{i}-ramp", "name": f"Ramp to entrance {i + 1}", "line": key, "kind": "ramp", "rect": along(out, foot), "src": ["ent", "hill", "est"],
+                                      "ramp": {"axis": "u", **dict(zip(("z0", "z1"), (last["z"], door)[::s]))}})
+                        rooms.append({"id": f"{key}-way{i}", "name": f"Entrance {i + 1}, below the hill", "line": key, "kind": "passage", "z": door, "ceil": 8, "shell": True, "src": ["ent", "hill", "est"], "entrance": i, "rect": along(foot, u)})
+                        continue
                     rooms.append({"id": f"{key}-way{i}", "name": f"Passage to entrance {i + 1}", "line": key, "kind": "passage", "z": last["z"], "ceil": 8, "shell": True, "src": ["ent", "est"], "entrance": i,
                                   "rect": [b[2], q(c - UNDERPASS / 2), q(u), q(c + UNDERPASS / 2)] if u > b[2] else [q(u), q(c - UNDERPASS / 2), b[0], q(c + UNDERPASS / 2)]})
             if len(named) > 1 and not house and z - top_z - MEZZ_OVER > HALLS:

@@ -271,6 +271,11 @@ def entrance_type(lib, stop):
     return next((t for t, stops in shown.items() if stop in stops), lib["typology"]["families"]["entrance"]["default"])
 
 
+def house_type(lib, stop):
+    """The building over a stop's elevators, where a source describes it (library/entrances.json), else None."""
+    return next((t for t, stops in lib["entrances"]["by_id"]["house"]["v"].items() if stop in stops), None)
+
+
 if __name__ == "__main__":
     got = rises_by_stop()
     print(f"{len(got)} stops get a platform level from summed rises")

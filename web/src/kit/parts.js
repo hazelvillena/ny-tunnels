@@ -203,6 +203,14 @@ export function escalator(r, { step_depth: D, step_w, unit_w, angle, flat_steps,
   return { mesh: solid(pieces), body: pieces[0][0], units };
 }
 
+// a ramp: one sloping floor between two low walls
+export function ramp(r, { waist, wall_t: t, wall_h: h }, color) {
+  const { axis, z0, z1 } = r.ramp, [u0, v0, u1, v1] = r.rect, [a, b, c0, c1] = axis === 'u' ? [u0, u1, v0, v1] : [v0, v1, u0, u1];
+  const strip = (p, q, lo, hi) => { const m = (p + q) / 2, flip = axis === 'u' ? 1 : -1, sh = new THREE.Shape([[a, z0 + lo], [b, z1 + lo], [b, z1 + hi], [a, z0 + hi]].map(([s, z]) => new THREE.Vector2(s * flip, z))), g = new THREE.ExtrudeGeometry(sh, { depth: q - p, bevelEnabled: false }); if (axis === 'u') g.translate(0, 0, -m - (q - p) / 2); else { g.rotateY(Math.PI / 2); g.translate(p, 0, 0); } return g; };
+  const floor = strip(c0, c1, -waist, 0);
+  return { mesh: solid([[floor, color], [strip(c0 - t, c0, -waist, h), P.concrete], [strip(c1, c1 + t, -waist, h), P.concrete]]), body: floor };
+}
+
 // guard rail around an opening at height H (from the stair type), mid rail, posts at most 4 ft apart.
 // `sides` [[a, b], ...] in (u, v).
 export function guard(sides, z, H, color = K.handrail, picket = 0) {

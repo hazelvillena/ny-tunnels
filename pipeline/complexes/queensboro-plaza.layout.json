@@ -328,9 +328,10 @@
    "rail": 43.64,
    "dir": 1,
    "routes": [
-    "7"
+    "N",
+    "W"
    ],
-   "color": "#9A38A1"
+   "color": "#F6BC26"
   },
   {
    "id": "nw7-t2",
@@ -360,9 +361,10 @@
    "rail": 25.64,
    "dir": -1,
    "routes": [
-    "7"
+    "N",
+    "W"
    ],
-   "color": "#9A38A1"
+   "color": "#F6BC26"
   }
  ],
  "equipment": [
