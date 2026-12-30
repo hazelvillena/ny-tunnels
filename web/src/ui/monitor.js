@@ -2,10 +2,10 @@
 // line is always the next train; the second goes through the ones after it. It lists the platforms on screen, so it
 // follows you as you zoom in or open a level. Press it for every train.
 import { minutes } from '../live/next.js';
-import { paint, textDots, widthOf, bulletDots, lamp, fitted, linesTall, ROW, PAD, BULLET } from './led.js';
+import { fitBoard, paint, textDots, widthOf, bulletDots, lamp, fitted, linesTall, ROW, PAD, BULLET } from './led.js';
 import { T } from '../theme.js';
 
-const PITCH = 3, TURN = 4000, SLIDE = 55, REST = 1400; // css px between dots; ms a train has the second line, a sliding name takes per dot and rests at its ends
+const SHORT = 600, TURN = 4000, SLIDE = 55, REST = 1400; // px: a window lower than this gets the next train only; ms a train has the second line, a sliding name takes per dot and rests at its ends
 const NOTES = { connecting: ['Connecting'], sim: ['No live times now', 'Trains are simulated'], none: ['No trains due', 'in the next 2 hours'] };
 
 export function createMonitor(el, { colorFor, onOpen, still = false }) {
@@ -31,14 +31,14 @@ export function createMonitor(el, { colorFor, onOpen, still = false }) {
       { x, y: y + 2, dots: textDots(to), color: T.led, clip: [x0, x1 - 4] }, { x: x1, y: y + 2, dots: textDots(due), color: T.led }] };
   }
   function draw(now) {
-    const cols = Math.floor(canvas.clientWidth / PITCH); if (!cols) return false;
+    const dpr = Math.min(3, devicePixelRatio), { cols, pitch } = fitBoard(canvas.parentElement.clientWidth - 2 * canvas.offsetLeft, dpr), n = innerHeight < SHORT ? 1 : 2; if (cols < 1) return false;
     const after = Math.max(0, trains.length - 1);
     if (after > 1 && !held && !still && now - turned > TURN) { turn = (turn + 1) % after; turned = now; }
     turn = Math.min(turn, Math.max(0, after - 1));
-    const lines = trains.length ? [[trains[0], 0], [trains[turn + 1], turn + 1]].filter(([t]) => t).map(([t, i], y) => line(t, i, PAD + y * ROW, cols, now))
-      : (NOTES[state] || []).map((t, y) => ({ over: 0, items: [{ x: PAD + 1, y: PAD + y * ROW + 2, dots: textDots(t), color: T.led }] }));
-    const items = lines.flatMap(l => l.items), dpr = Math.min(3, devicePixelRatio), pic = `${cols}|${dpr}|${items.map(i => `${i.x},${i.y},${i.color},${i.dots.length},${i.dots.slice(0, 40)}`)}|${trains.map(t => t.to + minutes(t.at, Date.now() / 1000))}|${turn}`;
-    if (pic !== drawn) { drawn = pic; paint(canvas, items, { cols, rows: linesTall(2), pitch: canvas.clientWidth / cols, off: T.ledOff, dpr }); }
+    const lines = trains.length ? [[trains[0], 0], [trains[turn + 1], turn + 1]].slice(0, n).filter(([t]) => t).map(([t, i], y) => line(t, i, PAD + y * ROW, cols, now))
+      : (NOTES[state] || []).slice(0, n).map((t, y) => ({ over: 0, items: [{ x: PAD + 1, y: PAD + y * ROW + 2, dots: textDots(t), color: T.led }] }));
+    const items = lines.flatMap(l => l.items), pic = `${cols}|${pitch}|${n}|${dpr}|${items.map(i => `${i.x},${i.y},${i.color},${i.dots.length},${i.dots.slice(0, 40)}`)}|${trains.map(t => t.to + minutes(t.at, Date.now() / 1000))}|${turn}`;
+    if (pic !== drawn) { drawn = pic; const rows = linesTall(n); Object.assign(canvas.style, { width: `${cols * pitch}px`, height: `${rows * pitch}px` }); paint(canvas, items, { cols, rows, pitch, off: T.ledOff, dpr }); }
     return lines.some(l => l.over);
   }
   let readAt = -1e9;

@@ -82,6 +82,9 @@ export function fitted(name, room) {
 
 export const ROW = 14, PAD = 2; // dots: from one line to the next; round the edge
 export const linesTall = n => n * ROW + PAD * 2 - (ROW - BULLET);
+// the board for a sign `width` css px wide: about COLS dots across, each a whole number of screen pixels so none blurs
+const COLS = 122;
+export function fitBoard(width, dpr = 1) { const pitch = Math.max(Math.ceil(1.5 * dpr), Math.round(width / COLS * dpr)) / dpr; return { pitch, cols: Math.floor(width / pitch + 1e-6) }; }
 // paints `items` [{ x, y, dots, color, clip: [from, to] }] on a board `cols` by `rows` dots, `pitch` css px apart
 export function paint(canvas, items, { cols, rows, pitch, off, dpr = 1 }) {
   const W = Math.round(cols * pitch * dpr), H = Math.round(rows * pitch * dpr), g = canvas.getContext('2d'), s = pitch * dpr;
@@ -92,7 +95,7 @@ export function paint(canvas, items, { cols, rows, pitch, off, dpr = 1 }) {
   const layers = new Map([[off, []]]);
   for (let k = 0; k < cols * rows; k++) { const c = lit.get(k) || off; if (!layers.has(c)) layers.set(c, []); layers.get(c).push(k); }
   for (const [color, dots] of layers) {
-    const r = s * (color === off ? 0.28 : 0.46); g.beginPath();
+    const r = s * (color === off ? 0.28 : s < 3 ? 0.55 : 0.46); g.beginPath();
     for (const k of dots) { const x = (k % cols + 0.5) * s, y = (Math.floor(k / cols) + 0.5) * s; g.moveTo(x + r, y); g.arc(x, y, r, 0, 7); }
     g.fillStyle = color; g.fill();
   }
