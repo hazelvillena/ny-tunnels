@@ -12,5 +12,6 @@ Rules for working in the repo: [CLAUDE.md](../CLAUDE.md).
 - [definition-of-done](definition-of-done.md): what a clean station passes, and where each stands
 - [interaction](interaction.md): moving, seeing, the rulebook for desktop and phone
 - [visual-language](visual-language.md): lines, colour, true details
+- [poster](poster.md): any station taken apart on one sheet, and which stations are ready for it
 - [live-server](live-server.md): anonymous presence
 - [adr/](adr/): decisions; [plans/](plans/): build plans; [research/](research/): audits and studies ([stairs, entrances and wall art](research/stairs-entrances-and-wall-art.md)); [golden/](golden/): approved views
