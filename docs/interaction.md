@@ -52,7 +52,7 @@ Picking a level clips the model just above it. Depths read as plain feet and hei
 
 Zoom into the paper between stations and a button offers the way back to the station.
 
-Click anything (a person too) to outline it in red and open its card: a small cube of the station cut out round it (`render/item.js`), what it is, where, the next trains and a fact or two, then the actions (walk here, section, plan). Everything else, and how it is known, is under Details and sources. The card is a callout beside what you clicked, its pointer on it, and follows it as the view or the person moves; on a phone it is a sheet at the bottom that moves to the top when it would cover it. The quick tour, in More, has four steps; each step sits beside the control it explains.
+Click anything (a person too) to outline it in red and open its card: a picture of that thing alone, whole or, when it is longer than a train car, a clean square piece of it (`render/item.js`), what it is, where, the next trains and a fact or two, then the actions (walk here, section, plan). Everything else, and how it is known, is under Details and sources. The card is a callout beside what you clicked, its pointer on it, and follows it as the view or the person moves; on a phone it is a sheet at the bottom that moves to the top when it would cover it. The quick tour, in More, has four steps; each step sits beside the control it explains.
 
 Section offers the streets that cross the station; a station with none (most drafts) gets a cut along its longest platform and one across the line.
 

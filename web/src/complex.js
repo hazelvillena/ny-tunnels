@@ -475,7 +475,12 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     const p = root.worldToLocal(hit.point.clone()), r = nav.byId.get(hit.object.userData.room);
     if (!r) return null;
     // keep a step inside the room's edge so you land on the floor, not in a wall
-    const [u, v] = uv(p); return { ...onFloor(nav, { u, v, room: r.id }), at: p };
+    const [u, v] = uv(p); return { ...onFloor(nav, { u, v, room: r.id }), at: p, hit };
+  }
+  // the axes of the track beside a spot in the world, where a station curves; null: it is straight there
+  function alongAt(point, S = stations[0]) {
+    const h = S.turn(S.uv(S.root.worldToLocal(point.clone()))[1]); if (Math.abs(h) < 0.005) return null;
+    return new THREE.Matrix4().makeRotationY(-h).premultiply(new THREE.Matrix4().makeRotationFromQuaternion(S.root.getWorldQuaternion(new THREE.Quaternion()))).setPosition(point);
   }
   const floorOf = id => { const r = nav.byId.get(id); return plain(r) && !spec.frame.bend ? r.rect : undefined; }; // what a wave is kept to
   // a wave spreads from where you are going, and beats until you get there
@@ -836,7 +841,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   return {
     spec, nav, root, riders, parts: cx.parts, you: cx.you, fog, bounds,
     host, get guest() { return guest; },
-    setView, goInside, setLevel, describe, select, boxOf, applyClip,
+    setView, goInside, setLevel, describe, alongAt, select, boxOf, applyClip,
     // how many things in the drawing are known each way: every part, and every fitting with its own card
     kinds() {
       const seen = new Set(), n = {};

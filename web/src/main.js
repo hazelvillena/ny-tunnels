@@ -391,13 +391,13 @@ renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.
 renderer.domElement.addEventListener('pointerup', e => { if (e.pointerType !== 'touch' && down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) <= 5) press(e); });
 rig.onTap = press;
 rig.eager = () => mode === 'station' && fx.view === 'walk';
-// the thing you pressed, cut out as a small cube (render/item.js); the next frame puts the drawing's own detail back
+// the thing you pressed, drawn alone (render/item.js); the next frame puts the drawing's own detail back
 const item = createItem({ renderer, scene, halftone, outline, detail: (cam, px) => { inkLOD(px, 'axon'); updatePeople(cam, px, 1); scene.updateMatrixWorld(); } });
 function portrait(h, spot) {
   outline.select(null); outline.kind(null); glide?.drop(); stale = true;
   try {
-    const o = h?.object, at = !o ? spot.at : fx.root.worldToLocal(o.isSprite ? o.getWorldPosition(new THREE.Vector3()) : h.point.clone());
-    return `<img class="item" alt="" src="${item(fx.root, at, fx.view === 'axon' || fx.view === 'walk' ? rig.dir() : fx.overview.dir, o, h?.instanceId)}">`;
+    const hit = h || spot.hit;
+    return `<img class="item" alt="" src="${item(hit, fx.view === 'axon' || fx.view === 'walk' ? rig.dir() : fx.overview.dir, fx.alongAt(hit.point, hit.object.userData.station))}">`;
   } finally { layer.again(); }
 }
 // what a click or a tap on the drawing does
@@ -621,7 +621,7 @@ function overlay() {
   if (mode === 'station') ui.follow();
   for (const b of bubbles) b.o.element.style.zIndex = BUBBLE_Z; // the label renderer depth-sorts; speech always on top
 }
-if (import.meta.env.DEV || location.search.includes('debug')) window.__nyt = { rig, ray, scene, camera, halftone, setSpan: sp => rig.cc.zoomTo(H0 / sp, false), open: openComplex };
+if (import.meta.env.DEV || location.search.includes('debug')) window.__nyt = { rig, ray, scene, camera, halftone, pick, portrait, setSpan: sp => rig.cc.zoomTo(H0 / sp, false), open: openComplex };
 if (landing(location.hash, DRAWN) === 'station') mount(here, await draw(here));
 $('loading').remove();
 sharpen(0); resize();
