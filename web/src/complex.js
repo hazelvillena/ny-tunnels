@@ -8,6 +8,7 @@ import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { middleOf, inside, plain, areaOf, piecesOf } from './core/shape.js';
 import { createMover, WALK, RUN, STAIR } from './nav/move.js';
 import { findPath, lengthOf, byStair, onFloor } from './nav/path.js';
+import { spareFaces } from './render/spare.js';
 import { footZ } from './station/stairs.js';
 import { consistOn } from './trains.js';
 import { createWaves, footRing } from './render/wave.js';
