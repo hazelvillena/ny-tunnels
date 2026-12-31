@@ -36,7 +36,7 @@ def landings(e):
     """Where an elevator or escalator stops, first to last: an elevator's own record says; an escalator's is read from the
     MTA's words for what it serves ("mezzanine to 7 platform for ..."). [] where the words name no single place."""
     links = e.get("links") or []
-    if len(links) > 1 or not links and e.get("kind") != "escalator":
+    if not links and e.get("kind") != "escalator":
         return links
     def place(text):
         m = re.search(r"(?:(upper|lower|intermediate|central|western|eastern|transfer)\s+)?(mezzanine|platform|overpass)", text, re.I)
@@ -47,6 +47,8 @@ def landings(e):
         return "platform" if m[2].lower() == "platform" else f"{m[1].lower()} mezzanine" if m[1] else "mezzanine_1"
     ends = re.split(r"\s+to\s+", re.split(r"\s(?:for|and access)\s", e.get("serving") or "")[0], maxsplit=1)
     got = [place(t) for t in ends]
+    if len(links) > 1:  # some records list the street for an elevator whose words run from mezzanine to platform: the words win
+        return [l for l in links if l != "street"] if len(got) == 2 and None not in got and "street" not in got and len(links) > 2 else links
     if links:  # an elevator whose record leaves out where it starts
         return [got[0], *links] if len(got) == 2 and got[0] and got[0] not in links else links
     return got if len(got) == 2 and None not in got and got[0] != got[1] else []

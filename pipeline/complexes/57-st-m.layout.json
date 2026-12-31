@@ -457,6 +457,6 @@
   "short": "57 St"
  },
  "lint": [
-  "elevator EL621: no clear place on the floors it joins; not drawn"
+  "elevator EL621 (Mezzanine to M (F nights, weekends) platform.): the drawing has no two floors it joins; not drawn"
  ]
 }

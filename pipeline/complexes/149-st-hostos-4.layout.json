@@ -437,7 +437,7 @@
   "short": "149 St-Hostos 4"
  },
  "lint": [
-  "elevator EL101: no clear place on the floors it joins; not drawn",
-  "elevator EL102: no clear place on the floors it joins; not drawn"
+  "elevator EL101 (Transfer mezzanine to Woodlawn-bound 4 platform and Bronx-bound 2/5 platform.): the drawing has no two floors it joins; not drawn",
+  "elevator EL102 (Transfer mezzanine to Manhattan-bound 4 platform and Manhattan-bound 2/5 platform.): the drawing has no two floors it joins; not drawn"
  ]
 }

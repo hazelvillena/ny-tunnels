@@ -451,6 +451,6 @@
  },
  "lint": [
   "elevator EL480: no clear place on the floors it joins; not drawn",
-  "elevator EL481: no clear place on the floors it joins; not drawn"
+  "elevator EL481 (Mezzanine to platform for Far Rockaway-bound service.): the drawing has no two floors it joins; not drawn"
  ]
 }

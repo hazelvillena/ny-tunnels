@@ -75,6 +75,12 @@ class Rules(unittest.TestCase):
         self.assertEqual(z, -21.0)
         self.assertIn("disagree by 10 ft", note)
 
+    def test_an_elevator_whose_words_run_from_mezzanine_to_platform_stays_off_the_street(self):
+        said = lambda t: rules.landings({"kind": "elevator", "links": ["street", "mezzanine_1", "platform"], "serving": t})
+        self.assertEqual(said("mezzanine to uptown A/B/C/D platform"), ["mezzanine_1", "platform"])
+        self.assertIn("street", said("footbridge to Manhattan-bound C platform"))
+        self.assertIn("street", said("Bedford Av and N 7 St (NE corner) to mezzanine"))
+
     def test_an_escalators_landings_are_read_from_what_it_serves(self):
         said = lambda t: rules.landings({"kind": "escalator", "serving": t})
         self.assertEqual(said("mezzanine to 21 St & 41 Ave (NE corner)"), ["mezzanine_1", "street"])
