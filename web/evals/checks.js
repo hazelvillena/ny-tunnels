@@ -58,6 +58,20 @@ export const checks = {
     return out;
   },
   'nobody in a wheelchair is put on a stair': ({ spec, cx }) => cx.npcs.filter(g => g.children[0].userData.look.seated && spec.rooms.find(r => r.id === g.userData.spot.room)?.ramp).map(g => [g.userData.spot.room, 'a wheelchair on its steps']),
+  'a street stair comes down wholly outside the gates': ({ spec }) => spec.rooms.filter(r => r.fare?.length).flatMap(r => spec.rooms.filter(q => q.ramp && !q.turn).flatMap(q => {
+    const [m] = doorsOf(r, [q]); if (!m) return [];
+    const [u0, v0, u1, v1] = q.rect, ends = (q.ramp.axis === 'u' ? [v0, v1] : [u0, u1]).map(e => [e, e > (q.ramp.axis === 'u' ? m[1] : m[0]) ? -0.5 : 0.5]).map(([e, i]) => (q.ramp.axis === 'u' ? [m[0], e + i] : [e + i, m[1]]));
+    return unpaid(r, [ends[0]], ...ends[1]) ? [] : [[q.id, `the gates of ${r.id} run into its foot`]];
+  })),
+  // gates that stand along a room's side are the way out of it there: what they open onto is a floor, not a wall
+  'gates open onto a floor': ({ spec }) => spec.rooms.flatMap(r => (r.fare || []).filter(f => f.axis && f.through != null).flatMap(f => {
+    const i = f.axis === 'v' ? 0 : 1, side = [r.rect[i], r.rect[i + 2]].find(e => Math.abs(e - f.at) < 1.6); if (side === undefined) return [];
+    const onto = spec.rooms.some(q => q !== r && !q.ramp && q.kind !== 'street' && Math.abs(q.z - r.z) < 4 && q.rect[1 - i] <= f.through && q.rect[3 - i] >= f.through && q.rect[i] - 1 <= side && q.rect[i + 2] + 1 >= side);
+    return onto ? [] : [[r.id, 'its gates open onto a wall']];
+  })),
+  'an elevator ends at the top of its shaft': ({ cx }) => {
+    const out = []; cx.root.traverse(o => { const t = o.userData.info?.t; if (!o.isMesh || !o.userData.lift) return; const { top } = o.userData.lift; o.geometry.computeBoundingBox(); if (o.geometry.boundingBox.max.y > top + 0.7) out.push([t, `rises ${(o.geometry.boundingBox.max.y - top).toFixed(1)} ft past it`]); }); return out;
+  },
   // corners and joints
   'walls of different rooms that meet close the corner': ({ cx, wallsOf }) => {
     const W = wallsOf(cx).filter(w => w.ends.flat().every(Boolean)), out = new Set(), d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);

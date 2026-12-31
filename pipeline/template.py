@@ -46,6 +46,7 @@ MEZZ_UNDER = 16.0     # elevated: station house floor to platform,
 MEZZ_SNUG = 14.0      # ... or as little as this where a lower deck would leave no clearance over the street
 MEZZ_MIN = 14.0       # cover a mezzanine needs (9 ft headroom, roof, 3 ft of ground), or the street clearance under it (elevated)
 MEZZ_DEPTH = 36.0     # mezzanine length along the tracks
+GATE = 2.5  # ft a stair's foot keeps from the wall the turnstiles stand along
 STAIR_W = 6.0
 # MTA entrance types a template draws: an easement is a stair inside a building; a ramp or passage is drawn as the way in it is
 ENTRY = ("Stair", "Station House", "Easement - Street", "Easement - Passage", "Stair/Escalator", "Stair/Ramp", "Stair/Ramp/Walkway")
@@ -659,11 +660,12 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
         z0, z1 = (z_at, z_end) if d > 0 else (z_end, z_at)
         return {"id": id_, "name": re.sub("^(Street s|S)tair", "Emergency stair", name) if abs(z_end - z_at) > CLIMB else name, "line": key, "kind": "stair", "rect": rect(across if free is None else free), "ramp": {"axis": axis, "z0": z0, "z1": z1}, "src": src}
 
-    def street_stairs(land, es, unpaid, doorway=False):
+    def street_stairs(land, es, unpaid, doorway=0):
         """Each entrance's stair from the street to land, on the unpaid part of land's edge: beside it (along u) when
         the entrance is beside it, else off its unpaid end (along v); the first of those with room, never out over
         the tracks. The unpaid end grows until every stair has its place. An entrance left without is noted, not drawn.
-        doorway: the turnstiles stand in the way to the platform, so the whole room is unpaid."""
+        doorway: the turnstiles stand in the way to the platform, on this side along u (+1/-1), so the room is unpaid up
+        to them and no stair comes down across their line."""
         if abs(land["z"]) < 1:  # a station house, or a landing at grade: the street walks straight in
             for i, *_ in es:
                 land.setdefault("entrance", i)
@@ -672,11 +674,12 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
         def place(grown):
             r = [first[0], q(first[1] - grown * (unpaid < 0)), first[2], q(first[3] + grown * (unpaid > 0))]
             half = (r[1], r[3]) if doorway else (r[1], line) if unpaid < 0 else (line, r[3])
+            across = (r[0] + GATE * (doorway < 0), r[2] - GATE * (doorway > 0))
             got, left = [], []
             for i, e, u, v in es:
                 toward = 1 if u > (r[0] + r[2]) / 2 else -1
                 side = lambda s: stair("", f"Street stair {i + 1}", "u", r[2] if s > 0 else r[0], s, min(max(v, half[0] + STAIR_W / 2), half[1] - STAIR_W / 2), land["z"], 0, [], half, False, got)
-                end = lambda: stair("", f"Street stair {i + 1}", "v", r[3] if unpaid > 0 else r[1], unpaid, min(max(u, r[0] + STAIR_W / 2), r[2] - STAIR_W / 2), land["z"], 0, [], (r[0], r[2]), False, got)
+                end = lambda: stair("", f"Street stair {i + 1}", "v", r[3] if unpaid > 0 else r[1], unpaid, min(max(u, across[0] + STAIR_W / 2), across[1] - STAIR_W / 2), land["z"], 0, [], across, False, got)
                 beside = u < r[0] or u > r[2]
                 tries = ([lambda: side(toward)] if beside else []) + [end, lambda: side(toward), lambda: side(-toward)]
                 new = next((x for x in (t() for t in tries) if x and not overlap(x["rect"], box)), None)
@@ -839,7 +842,7 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
                     return again()
                 rooms.append(land)
                 landings.append((land, fl[1], fl[0], mine))
-                street_stairs(land, mine, -fl[1] if fl[0] == "u" else 1 if v_mid >= v_c else -1, fl[0] == "v")
+                street_stairs(land, mine, -fl[1] if fl[0] == "u" else 1 if v_mid >= v_c else -1, fl[1] if fl[0] == "v" else 0)
         # stacked: stairs from the top level to each level below, either side of the landing (and clear of its own stairs)
         clear = MEZZ_DEPTH / 2 + LANDING + (stair_run(abs((0 if house else mz_z) - top_z)) if has_mz or house else 0)
         for j, p in enumerate(lows):
@@ -907,6 +910,10 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
         fits = int(((r[2] - r[0] if axis == "u" else r[3] - r[1]) - 2 - dims["emergency_gate"]["w"]) / dims["turnstile"]["pitch"])
         crowd, turn = turn > fits, max(1, min(turn, fits))
         at, frm = (q(r[3] - MEZZ_DEPTH / 2 if paid > 0 else r[1] + MEZZ_DEPTH / 2), r[0] + 1) if axis == "u" else (at, r[1] + 1) if land["id"] in gates else (r[0] + 1 if paid < 0 else r[2] - 1, r[1] + 1)
+        if axis == "v" and land["id"] not in gates:  # beside a platform that starts or ends along the room, the gates open onto it, not onto the wall past its end
+            on = [p["rect"] for p in rooms if p["kind"] == "platform" and abs(p["z"] - land["z"]) < 1 and abs(p["rect"][2 if paid < 0 else 0] - r[0 if paid < 0 else 2]) < 1 and p["rect"][1] < r[3] and p["rect"][3] > r[1]]
+            if on:
+                frm = max(r[1] + 1, min(on[0][1] + 1, r[3] - 1 - turn * dims["turnstile"]["pitch"] - dims["emergency_gate"]["w"]))
         land["fare"] = [{"axis": axis, "at": at, "from": q(frm), "cls": "derived", "src": ["mta-amenities"],
                          "why": f"The MTA amenities record counts {fare.get('turnstile', 'no')} turnstiles at this station; drawn {turn} here "
                                 f"({'as many as the drawn room holds; ' if crowd else ''}split {'estimated, line' if land['id'] in gates else 'and position'} {'read off its plan' if land['id'] in gates else 'estimated'})", "devices": [["turnstile", turn], ["emergency_gate", 1]]}]

@@ -119,7 +119,7 @@ export const MARINE_GRILL = canvasTex(Math.round(11.6 * 32), Math.round(8.2 * 32
 
 // elevator: a shaft of panels in the type's `color` on a steel frame from its lowest to its highest landing, the cab
 // parked at the bottom (MTA asset inventory gives which levels it links; size typical, 7 × 7 ft)
-const shaftTop = z1 => (Math.abs(z1) > 2 ? z1 + 9 : z1 + 0.5); // a street landing's kiosk is not drawn while the street is
+export const shaftTop = z1 => (Math.abs(z1) > 2 ? z1 + 9 : z1 + 0.5); // a street landing's kiosk is not drawn while the street is
 // what fills a shaft seen from above, so one cut by a level reads as cut, not as an empty tube
 export const shaftCore = (u, v, z0, z1, { w }) => { const h = w / 2 - 0.25; return solid([[boxGeo(u - h, u + h, v - h, v + h, z0, shaftTop(z1)), '#4d5560']]); };
 export function elevator(u, v, z0, z1, { w: s, cab_h, door_w, door_h }, color, doors = null) {
@@ -130,7 +130,7 @@ export function elevator(u, v, z0, z1, { w: s, cab_h, door_w, door_h }, color, d
   p.push([boxGeo(u - h - 0.1, u + h + 0.1, v - h - 0.1, v + h + 0.1, top, top + 0.6), '#4d5560']); // machine cap
   p.push([boxGeo(u - h + 0.4, u + h - 0.4, v - h + 0.4, v + h - 0.4, z0, z0 + cab_h), '#8f969c']); // cab
   // at each landing a pair of doors in a dark frame, a lit sign over them
-  if (doors) for (const z of new Set(doors.stops)) {
+  if (doors) for (const z of new Set(doors.stops)) if (z + door_h < top) {
     const along = doors.side[0] === 'u', out = doors.side[1] === '1' ? 1 : -1;
     const on = (a0, a1, d, h0, h1, c) => { const q = [out * (h - 0.05), out * (h + d)].sort((a, b) => a - b); p.push([along ? boxGeo(u + q[0], u + q[1], v + a0, v + a1, z + h0, z + h1) : boxGeo(u + a0, u + a1, v + q[0], v + q[1], z + h0, z + h1), c]); };
     on(-door_w / 2 - 0.3, door_w / 2 + 0.3, 0.05, 0, door_h + 0.3, '#4d5560');

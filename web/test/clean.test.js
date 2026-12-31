@@ -68,8 +68,9 @@ describe.each(complexes)('clean: %s', (id, raw) => {
     expect([...hit]).toEqual([]);
   });
   it('walls that meet at a corner close it', () => {
+    // (or a neighbour's wall in line with one of them closes it)
     const open = new Set(), long = walls.filter(w => Math.hypot(...w.ends[0][0].map((x, i) => x - w.ends[1][0][i])) > 3.6); // a jog no longer than a wall is thick has no outer corner of its own, nor has a spike
-    for (const w of long) for (const x of long) if (w !== x && w.part === x.part) for (const [i, o] of w.ends) for (const [j, p] of x.ends) if (near(i, j) && !near(o, p) && Math.hypot(o[0] - i[0], o[1] - i[1]) < 3.5) open.add(`${w.part} at ${i.map(Math.round)}`);
+    for (const w of long) for (const x of long) if (w !== x && w.part === x.part) for (const [i, o] of w.ends) for (const [j, p] of x.ends) if (near(i, j) && !near(o, p) && Math.hypot(o[0] - i[0], o[1] - i[1]) < 3.5 && !walls.some(y => y.part !== w.part && y.ends.some(e => near(e[1], o) || near(e[1], p)))) open.add(`${w.part} at ${i.map(Math.round)}`);
     expect([...open]).toEqual([]);
   });
   it('a tunnel starts square on the station it leaves, and no wall of it stands in another track', () => {

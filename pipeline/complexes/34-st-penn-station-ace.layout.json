@@ -163,7 +163,7 @@
     -69.0,
     -55.5,
     -53.0,
-    -19.5
+    -12.5
    ],
    "z": -16.6,
    "ceil": 9,
@@ -180,11 +180,11 @@
      "src": [
       "mta-amenities"
      ],
-     "why": "The MTA amenities record counts 49 turnstiles at this station; drawn 10 here (as many as the drawn room holds; split and position estimated)",
+     "why": "The MTA amenities record counts 49 turnstiles at this station; drawn 12 here (as many as the drawn room holds; split and position estimated)",
      "devices": [
       [
        "turnstile",
-       10
+       12
       ],
       [
        "emergency_gate",
@@ -267,9 +267,9 @@
    "kind": "stair",
    "rect": [
     -101.0,
-    -25.5,
+    -18.5,
     -69.0,
-    -19.5
+    -12.5
    ],
    "ramp": {
     "axis": "u",
@@ -289,9 +289,9 @@
    "kind": "stair",
    "rect": [
     -101.0,
-    -32.5,
+    -25.5,
     -69.0,
-    -26.5
+    -19.5
    ],
    "ramp": {
     "axis": "u",
@@ -310,15 +310,15 @@
    "line": "ace",
    "kind": "stair",
    "rect": [
+    -101.0,
+    -32.5,
     -69.0,
-    -19.5,
-    -63.0,
-    12.5
+    -26.5
    ],
    "ramp": {
-    "axis": "v",
-    "z0": -16.6,
-    "z1": 0
+    "axis": "u",
+    "z0": 0,
+    "z1": -16.6
    },
    "src": [
     "ent",
@@ -332,10 +332,10 @@
    "line": "ace",
    "kind": "stair",
    "rect": [
-    -60.0,
-    -19.5,
-    -54.0,
-    12.5
+    -67.0,
+    -12.5,
+    -61.0,
+    19.5
    ],
    "ramp": {
     "axis": "v",
@@ -456,9 +456,9 @@
    "line": "ace",
    "kind": "stair",
    "rect": [
-    51.0,
+    53.5,
     -12.5,
-    57.0,
+    59.5,
     19.5
    ],
    "ramp": {

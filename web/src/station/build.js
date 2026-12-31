@@ -23,7 +23,7 @@ import { footZ, cutShort, stairPlan, railsOf } from './stairs.js';
 import { finishTexture, BAY } from './finishes.js';
 import { pixelPerson, redress, TRUE_FT } from '../people/sprites.js';
 import { lookFor, dress, YOU } from '../people/cast.js';
-import { columnSign, elevator, shaftCore, entranceMarker, lodge, fareArray, wallPanel, MARINE_GRILL } from '../kit/fittings.js';
+import { columnSign, elevator, shaftCore, shaftTop, entranceMarker, lodge, fareArray, wallPanel, MARINE_GRILL } from '../kit/fittings.js';
 import { amenity } from '../kit/amenities.js';
 import { wallArt, picture, pictures } from '../kit/wallart.js';
 import { entrance, openingOf } from '../kit/entrance.js';
@@ -31,7 +31,7 @@ const ART = { 'marine-grill': MARINE_GRILL };
 import { columns, columnDepth, track, invert, cars, bulletTex, platformEdge, tunnelBox, bench, bin, ramp, stair as kitStair, escalator as kitEscalator, guard, threeSides } from '../kit/parts.js';
 
 // three-tone faces and the spec frame from the kit (kit/geom.js)
-import { SEAT, FLOOR_T, SHADE, V, boxGeo, solid, fine, shaded, toned } from '../kit/geom.js';
+import { SEAT, FLOOR_T, SHADE, V, boxGeo, solid, shaded, toned } from '../kit/geom.js';
 import { ditherFade } from '../render/dither.js';
 import { wash, layerAlpha, kindOf } from '../render/wash.js';
 import { ftIn, levelShort, levelLong, levelList } from '../data/level.js';
@@ -294,7 +294,6 @@ function buildWalls(part, rect, floor, top, finish, platH, rooms, self, cap = P.
   // (which may stand a little inside this room's edge): ft it gives up there
   const DEEP = 4, butts = (key, sd) => {
     const i = { u0: 0, v0: 1, u1: 2, v1: 3 }, k = i[key], o = i[sd.key], far = sd.key[1] === '1', out = rect[o];
-    if (side[key].runs.some(r => (far ? r[1] > side[key].b - 0.01 : r[0] < side[key].a + 0.01))) return 0;
     const into = q => (key[1] === '1' ? rect[k] - q[(k + 2) % 4] : q[(k + 2) % 4] - rect[k]); // how far this room runs into it
     const by = boxes.filter(({ rect: q, z0, z1 }) => q !== rect && into(q) > -0.05 && into(q) < DEEP && (far ? q[o] > out + 0.05 && q[o - 2] < out : q[o] < out - 0.05 && q[o + 2] > out) && z0 < floor + 1 && z1 > top - 1.5).map(({ rect: q }) => into(q));
     return by.length ? T + Math.max(...by) : 0;
@@ -306,7 +305,8 @@ function buildWalls(part, rect, floor, top, finish, platH, rooms, self, cap = P.
       const len = b - a, horiz = sd.key[0] === 'v', far = sd.key[1] === '1';
       const g = new THREE.BoxGeometry(horiz ? len : T, H, horiz ? T : len);
       g.translate(0, H / 2, 0);
-      const meets = (key, end) => side[key].runs.some(r => (far ? r[1] > side[key].b - 0.01 : r[0] < side[key].a + 0.01) && end) ? T : 0;
+      const flush = key => { const k = { u0: 0, v0: 1, u1: 2, v1: 3 }[key], o = { u0: 0, v0: 1, u1: 2, v1: 3 }[sd.key]; return boxes.some(({ rect: q, z0, z1 }) => q !== rect && Math.abs(q[o] - rect[o]) < 0.05 && Math.abs(q[(k + 2) % 4] - rect[k]) < 0.05 && z0 < floor + 1 && z1 > floor + 1); }; // a neighbour's wall in line with this one already closes the corner
+      const meets = (key, end) => !flush(key) && side[key].runs.some(r => (far ? r[1] > side[key].b - 0.01 : r[0] < side[key].a + 0.01) && end) ? T : 0;
       const [lo, hi] = [meets(horiz ? 'u0' : 'v0', a < sd.a + 0.01), meets(horiz ? 'u1' : 'v1', b > sd.b - 0.01)];
       if (horiz) mitre(g, 'x', far ? -1 : 1, lo, hi); else mitre(g, 'z', far ? 1 : -1, hi, lo); // three's z runs against v
       const inner = { u0: 0, u1: 1, v0: 5, v1: 4 }[sd.key];
@@ -373,22 +373,22 @@ function guardRound(spec, part, st, sides, z) {
   Object.assign(whole(typed(part.mesh(guard(sides, z, H, t.color, t.dims.picket), null), t, 'Railing around the opening in the floor.'), H).userData, { lod: RAIL_PX, flight: true });
 }
 // for a picture with the street lifted off, where a flight must still arrive somewhere: a cut block of the ground round the
-// stairs that come up together, sidewalk on soil, and a dashed line from each corner down to the floor they climb from
-const PIECE = { round: 3.5, apart: 6, walk: 0.8, soil: 1.4, dash: [1.2, 1], line: 0.1 }; // ft: ground kept round an opening; how near two blocks join; thicknesses; the dashes
+// stairs that come up together, sidewalk on soil
+const PIECE = { round: 3.5, apart: 6, walk: 0.8, soil: 1.4 }; // ft: ground kept round an opening; how near two blocks join; thicknesses
 function groundPieces(spec, rooms) {
-  const out = rooms.filter(r => r.around && r.ramp).map(r => { const hole = openingOf(runOf(r), r.ramp, typeOf(spec, 'entrance', r.around).dims), w = PIECE.round; return { first: r, holes: [hole], foot: Math.min(r.ramp.z0, r.ramp.z1), rect: [hole[0] - w, hole[1] - w, hole[2] + w, hole[3] + w] }; });
+  // an escalator has no railing on record: its opening ends at the headroom the station's street stairs keep
+  const room = r => (r.around ? typeOf(spec, 'entrance', r.around) : r.kind === 'escalator' && Math.max(r.ramp.z0, r.ramp.z1) === STREET_Z && Object.values(spec.types.entrance || {}).find(t => t.dims?.headroom))?.dims;
+  const out = rooms.filter(r => r.ramp && room(r)).map(r => { const hole = openingOf(runOf(r), r.ramp, room(r)), w = PIECE.round; return { first: r, holes: [hole], rect: [hole[0] - w, hole[1] - w, hole[2] + w, hole[3] + w] }; });
   for (let i = 0; i < out.length; i++) for (let j = i + 1; j < out.length; j++) {
     const [a, b] = [out[i], out[j]]; if (a.first.turn || b.first.turn || !overlap(a.rect, b.rect, PIECE.apart)) continue;
-    Object.assign(a, { holes: [...a.holes, ...b.holes], foot: Math.min(a.foot, b.foot), rect: [Math.min(a.rect[0], b.rect[0]), Math.min(a.rect[1], b.rect[1]), Math.max(a.rect[2], b.rect[2]), Math.max(a.rect[3], b.rect[3])] });
+    Object.assign(a, { holes: [...a.holes, ...b.holes], rect: [Math.min(a.rect[0], b.rect[0]), Math.min(a.rect[1], b.rect[1]), Math.max(a.rect[2], b.rect[2]), Math.max(a.rect[3], b.rect[3])] });
     out.splice(j, 1); j = i;
   }
   return out;
 }
-function groundPiece(part, { first, holes, foot, rect }) {
-  const { walk, soil, dash: [on, gap], line: t } = PIECE, z = STREET_Z - walk, rods = [], put = m => { turnWith(first, m); Object.assign(m.userData, { off: true, piece: true, base: STREET_Z }); m.visible = false; return m; };
+function groundPiece(part, { first, holes, rect }) {
+  const { walk, soil } = PIECE, z = STREET_Z - walk, put = m => { turnWith(first, m); Object.assign(m.userData, { off: true, piece: true, base: STREET_Z }); m.visible = false; return m; };
   put(part.mesh(slab(cornersOf(rect), holes, STREET_Z, walk, P.sidewalk, P.concrete), 'ink', 30)); put(part.mesh(slab(cornersOf(rect), holes, z, soil, P.soil, P.soil), 'ink', 30));
-  for (const [u, v] of cornersOf([rect[0] + t, rect[1] + t, rect[2] - t, rect[3] - t])) for (let h = z - soil - gap; h - on > foot; h -= on + gap) rods.push([boxGeo(u - t / 2, u + t / 2, v - t / 2, v + t / 2, h - on, h), P.ink]);
-  if (rods.length) put(part.mesh(fine(rods), null));
 }
 // what stands on the sidewalk round a street stair, from its type, with the MTA's own point for it on its card
 function sidewalk(spec, part, r) {
@@ -725,7 +725,7 @@ export function buildComplex(spec, nav, around = []) {
     // the MTA position is approximate: slide the shaft along the room until it clears columns, gates and openings
     // along the room if it can, else across it (a railing down its length bars the way)
     const long = host.rect[3] - host.rect[1] > host.rect[2] - host.rect[0] ? 'v' : 'u';
-    const m = elevator(e.u, e.v, e.z0, e.z1, elT.dims, elT.color, { side: doorSide(e, host.rect), stops: e.stops || [e.z0, e.z1] }); m.userData.lod = 0.8;
+    const m = elevator(e.u, e.v, e.z0, e.z1, elT.dims, elT.color, { side: doorSide(e, host.rect), stops: e.stops || [e.z0, e.z1] }); m.userData.lod = 0.8; m.userData.lift = { top: shaftTop(e.z1) };
     const clear = axis => clearShift(footprint(m), (keeps.get(host.id) || []).filter(k => k !== at), axis), first = clear(long), along = first === null ? (long === 'v' ? 'u' : 'v') : long, d = first ?? clear(along) ?? 0;
     m.position.copy(V(along === 'u' ? d : 0, along === 'v' ? d : 0, 0));
     typed(m, elT, `${e.note} (MTA record). Stops at ${levelList(e.stops || [e.z0, e.z1])}.${e.moved ? ` Position ${e.moved}.` : ' Position from MTA data (approximate).'}${d ? ` Moved ${Math.abs(d)} ft clear of a column, gate or stair.` : ''}`,

@@ -156,7 +156,7 @@
     {
      "axis": "v",
      "at": -24.0,
-     "from": 31.0,
+     "from": 47.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
