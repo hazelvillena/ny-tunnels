@@ -478,26 +478,26 @@
    "code": "EL710",
    "at": [
     7.5,
-    -27.8
+    -22.5
    ],
    "z": [
     -63.0,
     -50.0,
     0
    ],
-   "why": "moved 16 ft onto the floors it joins"
+   "why": "moved 21 ft onto the floors it joins"
   },
   {
    "code": "EL711",
    "at": [
     49.0,
-    -27.8
+    -22.5
    ],
    "z": [
     -63.0,
     -50.0
    ],
-   "why": "moved 173 ft onto the floors it joins"
+   "why": "moved 178 ft onto the floors it joins"
   }
  ],
  "entrances": {

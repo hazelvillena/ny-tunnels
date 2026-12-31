@@ -689,7 +689,7 @@
    "code": "EL234",
    "at": [
     25.5,
-    103.2
+    103.5
    ],
    "z": [
     -27.0,
@@ -701,25 +701,25 @@
    "code": "EL235",
    "at": [
     19.5,
-    27.5
+    22.5
    ],
    "z": [
     -40.0,
     -27.0
    ],
-   "why": "moved 3072 ft onto the floors it joins"
+   "why": "moved 3074 ft onto the floors it joins"
   },
   {
    "code": "EL236",
    "at": [
     -21.0,
-    27.5
+    22.5
    ],
    "z": [
     -40.0,
     -27.0
    ],
-   "why": "moved 3196 ft onto the floors it joins"
+   "why": "moved 3198 ft onto the floors it joins"
   }
  ],
  "entrances": {

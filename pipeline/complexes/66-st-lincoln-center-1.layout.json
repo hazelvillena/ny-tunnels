@@ -448,7 +448,7 @@
    "code": "EL237",
    "at": [
     41.0,
-    103.5
+    103.2
    ],
    "z": [
     -13.6,
@@ -459,14 +459,14 @@
   {
    "code": "EL238",
    "at": [
-    -41.5,
-    104.5
+    -35.5,
+    104.2
    ],
    "z": [
     -13.6,
     0
    ],
-   "why": "moved 2 ft onto the floors it joins"
+   "why": "moved 8 ft onto the floors it joins"
   }
  ],
  "entrances": {

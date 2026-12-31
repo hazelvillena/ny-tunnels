@@ -301,31 +301,31 @@
    "code": "EL415X",
    "at": [
     -22.5,
-    -46.5
+    -51.5
    ],
    "z": [
     0,
     14.0
    ],
-   "why": "moved 22 ft onto the floors it joins"
+   "why": "moved 26 ft onto the floors it joins"
   },
   {
    "code": "EL416X",
    "at": [
     -15.0,
-    -30.8
+    -30.5
    ],
    "z": [
     14.0,
     30.0
    ],
-   "why": "moved 131 ft onto the floors it joins"
+   "why": "moved 130 ft onto the floors it joins"
   },
   {
    "code": "EL417X",
    "at": [
     13.0,
-    -30.8
+    -30.5
    ],
    "z": [
     14.0,

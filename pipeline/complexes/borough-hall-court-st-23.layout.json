@@ -369,19 +369,19 @@
    "code": "EL317",
    "at": [
     0.5,
-    218.8
+    224.0
    ],
    "z": [
     -18.0,
     0
    ],
-   "why": "moved 73 ft onto the floors it joins"
+   "why": "moved 77 ft onto the floors it joins"
   },
   {
    "code": "EL318",
    "at": [
     -9.5,
-    204.0
+    203.0
    ],
    "z": [
     -51.3,

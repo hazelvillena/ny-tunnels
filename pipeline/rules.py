@@ -313,6 +313,19 @@ MEZZ = 28.0    # ft: a platform with a mezzanine over it lies at least this deep
 SEEN = {"columns": "columns", "trim": "tile band", "tablet": "name tablet", "field": "wall"}  # what a photo adds to a station's paint
 
 
+LEGIBLE = 3.0  # contrast, lighter to darker, that large letters need (WCAG 2.2, 1.4.3)
+
+
+def legible(a, b):
+    """The contrast between two colours, words or hex: 1 (the same) to 21."""
+    import library
+    def light(c):
+        c = c if c.startswith("#") else library.shade(c)
+        return sum(k * (x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4) for k, x in zip((0.2126, 0.7152, 0.0722), (int(c[i:i + 2], 16) / 255 for i in (1, 3, 5))))
+    lo, hi = sorted((light(a), light(b)))
+    return (hi + 0.05) / (lo + 0.05)
+
+
 def paint(said, color, elevated, usual, seen={}):
     """The colours a station is drawn in, {part: (colour words or hex, why)}: what its article says (library/colors.json),
     else what its photo shows (library/seen.json; an article that gives the tile band speaks for the wall), else `usual`,
@@ -331,8 +344,10 @@ def paint(said, color, elevated, usual, seen={}):
     band = out.get("trim", (None,))[0]
     out.setdefault("trim", (color, "No record of the tile band: drawn in the line's colour."))
     out.setdefault("border", (color if not band else "white" if band == "white" else "black", ""))  # a white band is no band
-    out.setdefault("tablet", ("black", ""))
-    out.setdefault("letters", ("white", ""))
+    # nobody hangs a name that cannot be read: of the tablet and its letters, the one no source gives is the one that gives way
+    for part, other, usual_, else_ in (("tablet", "letters", "black", "white"), ("letters", "tablet", "white", "black")):
+        reads = other not in out or legible(usual_, out[other][0]) >= LEGIBLE
+        out.setdefault(part, (usual_ if reads else else_, ""))
     out.setdefault("columns", (out["trim"][0], "No record of the column paint: it follows the tile band."))
     return out
 

@@ -494,19 +494,19 @@
    "code": "EL131",
    "at": [
     19.0,
-    -62.5
+    -67.5
    ],
    "z": [
     -27.0,
     0
    ],
-   "why": "moved 59 ft onto the floors it joins"
+   "why": "moved 63 ft onto the floors it joins"
   },
   {
    "code": "EL132",
    "at": [
     32.0,
-    -42.8
+    -42.5
    ],
    "z": [
     -40.0,
@@ -518,19 +518,19 @@
    "code": "EL134",
    "at": [
     83.5,
-    -42.8
+    -42.5
    ],
    "z": [
     -40.0,
     -27.0
    ],
-   "why": "moved 70 ft onto the floors it joins"
+   "why": "moved 69 ft onto the floors it joins"
   },
   {
    "code": "EL135",
    "at": [
     9.0,
-    -42.8
+    -42.5
    ],
    "z": [
     -40.0,

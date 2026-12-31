@@ -744,13 +744,13 @@
    "code": "EL708",
    "at": [
     -6.0,
-    36.8
+    42.0
    ],
    "z": [
     -50.0,
     -18.0
    ],
-   "why": "moved 60 ft onto the floors it joins"
+   "why": "moved 64 ft onto the floors it joins"
   }
  ],
  "entrances": {

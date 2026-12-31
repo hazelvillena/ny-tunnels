@@ -337,19 +337,19 @@
    "code": "EL302",
    "at": [
     25.0,
-    97.0
+    97.2
    ],
    "z": [
     -40.0,
     -27.0
    ],
-   "why": "moved 128 ft onto the floors it joins"
+   "why": "moved 127 ft onto the floors it joins"
   },
   {
    "code": "EL303",
    "at": [
     -16.5,
-    97.0
+    97.2
    ],
    "z": [
     -40.0,

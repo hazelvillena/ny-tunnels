@@ -27,6 +27,14 @@ class Colors(unittest.TestCase):
         self.assertEqual((got["columns"][0], got["trim"][0], got["border"][0]), ("red", "olive", "black"))
         self.assertEqual(rules.paint({"trim": "gold"}, "#8e5c33", False, {}, {"tablet": "blue"})["tablet"][0], "black")
 
+    def test_a_name_can_be_read_on_its_tablet(self):
+        pair = lambda said, seen={}: tuple(rules.paint(said, "#8e5c33", False, {}, seen)[k][0] for k in ("letters", "tablet"))
+        self.assertEqual(pair({}), ("white", "black"))
+        self.assertEqual(pair({"trim": "green", "letters": "black"}), ("black", "white"))  # Wall St
+        self.assertEqual(pair({}, {"tablet": "gold"}), ("black", "gold"))                   # Canal St
+        self.assertEqual(pair({"letters": "white", "tablet": "yellow"}), ("white", "yellow"))  # an article outranks the rule
+        self.assertNotIn("letters", sc.colours('Signs have black lettering. The name reads in letters on a black background.'))
+
     def test_a_floor_is_the_station_s_own_or_concrete(self):
         self.assertEqual(rules.floor({"floor": "tile", "color": "rose", "panel": "tan", "photo": "File:x"}, False)[:3], ("tile", "rose", "tan"))
         self.assertEqual(rules.floor({}, True)[:2], ("concrete", "grey"))

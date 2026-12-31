@@ -572,37 +572,37 @@
    "code": "EL287X",
    "at": [
     -27.0,
-    302.8
+    308.0
    ],
    "z": [
     -27.0,
     0
    ],
-   "why": "moved 53 ft onto the floors it joins"
+   "why": "moved 55 ft onto the floors it joins"
   },
   {
    "code": "EL294X",
    "at": [
     -27.0,
-    -281.0
+    -286.0
    ],
    "z": [
     -27.0,
     0
    ],
-   "why": "moved 532 ft onto the floors it joins"
+   "why": "moved 536 ft onto the floors it joins"
   },
   {
    "code": "EL295X",
    "at": [
     -10.0,
-    318.8
+    319.0
    ],
    "z": [
     -27.0,
     0
    ],
-   "why": "moved 11 ft onto the floors it joins"
+   "why": "moved 10 ft onto the floors it joins"
   }
  ],
  "entrances": {

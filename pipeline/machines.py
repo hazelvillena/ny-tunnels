@@ -6,11 +6,12 @@ elevator stands on every floor it stops at, as near its record's point as the st
 street it lands before the turnstiles, down to a platform behind them. What the draft has no floor for is said, not drawn.
 """
 import math, re
-import rules
+import fare, rules
 from template import ESC_FLAT, INCLINE, LANDING, RUNOFF, STAIR_W, overlap, q
 
 HALF, CLEAR = 3.5, 1.5  # ft: half a shaft (library/typology.json, elevator), and the floor kept free round it
 EDGE = 2.5              # ft of platform kept between a shaft and the trains
+GATES = 7.0             # ft of floor on both sides of the turnstiles where riders queue and come through: a shaft stands off it where it can
 AWAY = 20.0             # ft an elevator will stand further from its record's point to leave a flight its full run-off
 SIDE = 1.0              # ft between a stair and the escalator beside it
 
@@ -98,12 +99,16 @@ def escalators(rooms, recs, to_uv, clear, box, lint, named):
             lint.append(f"{said}: no room for it between its floors; not drawn")
 
 
-def elevators(rooms, recs, to_uv, paid, lint, named):
+def elevators(rooms, recs, to_uv, paid, lint, named, dims):
     flats = [r for r in rooms if not r.get("ramp") and r["kind"] != "street"]
     out, shafts, stairs = [], [], [r["rect"] for r in rooms if r.get("ramp")]
     # the floor off both ends of every flight, where riders step on and off: a shaft stands on the first of it only where nothing else is left
     feet = [([x if i != k + 2 * n else x + ft * (2 * n - 1) for i, x in enumerate(r["rect"])], z, cost) for ft, cost in ((LANDING, 1000), (RUNOFF, AWAY)) for r in rooms if r.get("ramp")
             for k in [0 if r["ramp"]["axis"] == "u" else 1] for n, z in enumerate((r["ramp"]["z0"], r["ramp"]["z1"])) if abs(z) >= 1]
+    for r in flats:
+        for f in r.get("fare", []) if dims else ():
+            (a, b), at = fare.stand(f, dims), f["at"]
+            feet.append(([a, at - GATES, b, at + GATES] if f["axis"] == "u" else [at - GATES, a, at + GATES, b], r["z"], 3 * AWAY))
     for e in recs:
         want = list(dict.fromkeys(level(l, named) for l in rules.landings(e)))
         if len(named) > 1 and any(r.get("hall") == "street" for r in flats):  # the upper hall is the house at the street
@@ -148,24 +153,30 @@ def elevators(rooms, recs, to_uv, paid, lint, named):
                         cost += max((c for f, c in off if overlap([u - HALF, v - HALF, u + HALF, v + HALF], f)), default=0)
                     if (best is None or cost < best[0]) and not any(overlap(pad, t) for t in busy) and not any(overlap([u - HALF, v - HALF, u + HALF, v + HALF], t) for t in shafts):
                         best = (cost, u, v, s)
-                    v += 0.5
+                    v += 0.25
                 u += 1
         if not best:
             lint.append(f"elevator {e['code']}: no clear place on the floors it joins; not drawn")
             continue
-        _, u, v, s = best
+        cost, u, v, s = best
         far = math.dist(at, (u, v)) if at else None
         out.append({"code": e["code"], "at": [round(u, 1), round(v, 1)], "z": sorted({r["z"] for r in s} | ({0} if "street" in want else set())),
-                    "why": f"moved {far:.0f} ft onto the floors it joins" if far is not None else "placed on the floors it joins; the record has no point", "on": s[-1]["id"]})
+                    "why": f"moved {far:.0f} ft onto the floors it joins" if far is not None else "placed on the floors it joins; the record has no point", "on": s[-1]["id"], "cost": cost})
         shafts.append([u - HALF - 0.5, v - HALF - 0.5, u + HALF + 0.5, v + HALF + 0.5])  # half a foot between two side by side
+    on_landing = sum(o.pop("cost") >= 1000 for o in out)
     for o in out:
         del o["on"]
-    return out
+    return out, on_landing
 
 
-def draw(rooms, recs, to_uv, paid, clear=lambda rect, ramp, stay: True, box=None, named=({"mezzanine_1"},)):
+def draw(rooms, recs, to_uv, paid, clear=lambda rect, ramp, stay: True, box=None, named=({"mezzanine_1"},), dims=None):
     """Adds the escalators to `rooms`; returns the layout's elevators, and what could not be drawn. `paid`: {room with
     turnstiles: which side of them is paid, +1 or -1}."""
     lint = []
     escalators(rooms, [e for e in recs if e["kind"] == "escalator"], to_uv, clear, box, lint, named)
-    return elevators(rooms, [e for e in recs if e["kind"] == "elevator"], to_uv, paid, lint, named), lint
+    recs, tries = [e for e in recs if e["kind"] == "elevator"], []
+    for d in (dims, None):  # clear of the turnstiles, unless that leaves one of the station's own elevators no place, or only a flight's landing
+        said = []
+        tries.append((elevators(rooms, recs, to_uv, paid, said, named, d), said))
+    (lifts, _), said = max(tries, key=lambda t: (len(t[0][0]), -t[0][1]))
+    return lifts, lint + said

@@ -553,7 +553,7 @@
    "code": "EL438",
    "at": [
     -19.5,
-    16.2
+    16.5
    ],
    "z": [
     -40.0,
@@ -565,13 +565,13 @@
    "code": "EL439",
    "at": [
     18.5,
-    16.2
+    16.5
    ],
    "z": [
     -40.0,
     -27.0
    ],
-   "why": "moved 46 ft onto the floors it joins"
+   "why": "moved 45 ft onto the floors it joins"
   }
  ],
  "entrances": {

@@ -459,13 +459,13 @@
    "code": "EL510",
    "at": [
     -26.5,
-    -195.8
+    -190.5
    ],
    "z": [
     -40.0,
     -27.0
    ],
-   "why": "moved 40 ft onto the floors it joins"
+   "why": "moved 45 ft onto the floors it joins"
   },
   {
    "code": "EL511",

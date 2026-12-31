@@ -548,7 +548,7 @@
    "code": "EL229",
    "at": [
     -17.0,
-    -117.2
+    -117.0
    ],
    "z": [
     -30.0,
@@ -560,13 +560,13 @@
    "code": "EL230",
    "at": [
     21.0,
-    342.0
+    342.2
    ],
    "z": [
     -30.0,
     -17.0
    ],
-   "why": "moved 168 ft onto the floors it joins"
+   "why": "moved 167 ft onto the floors it joins"
   }
  ],
  "entrances": {

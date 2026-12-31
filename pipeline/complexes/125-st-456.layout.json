@@ -395,7 +395,7 @@
    "code": "EL125",
    "at": [
     6.5,
-    118.8
+    118.5
    ],
    "z": [
     -15.0,
@@ -407,13 +407,13 @@
    "code": "EL126",
    "at": [
     -3.0,
-    101.0
+    96.0
    ],
    "z": [
     -28.0,
     -15.0
    ],
-   "why": "moved 11 ft onto the floors it joins"
+   "why": "moved 12 ft onto the floors it joins"
   }
  ],
  "entrances": {

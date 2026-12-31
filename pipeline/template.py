@@ -941,7 +941,7 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
                                 f"({'as many as the drawn room holds; ' if crowd else ''}split {'estimated, line' if land['id'] in gates else 'and position'} {'read off its plan' if land['id'] in gates else 'estimated'})", "devices": [["turnstile", turn], ["emergency_gate", 1]]}]
     # its elevators and escalators are the MTA's own (pipeline/machines.py)
     lifts, missing = machines.draw(rooms, machine, to_uv, {l[0]["id"]: l[1] for l in landings},
-                                   lambda rect, ramp, stay: not blocked(rect, *((ramp["z0"], ramp["z1"]) if stay == 0 else (ramp["z1"], ramp["z0"])), ramp["axis"], 1 if stay == 0 else -1), box, named if any("hall" in r for r in rooms) else [set().union(*named)])
+                                   lambda rect, ramp, stay: not blocked(rect, *((ramp["z0"], ramp["z1"]) if stay == 0 else (ramp["z1"], ramp["z0"])), ramp["axis"], 1 if stay == 0 else -1), box, named if any("hall" in r for r in rooms) else [set().union(*named)], {t: {"dims": d} for t, d in dims.items()})
     for r in rooms:
         r.pop("hall", None)
     lint += missing

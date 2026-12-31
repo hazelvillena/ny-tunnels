@@ -317,7 +317,7 @@
    "code": "EL221",
    "at": [
     16.5,
-    -1.2
+    -1.0
    ],
    "z": [
     -17.0,
@@ -329,13 +329,13 @@
    "code": "EL224",
    "at": [
     11.0,
-    -21.0
+    -26.0
    ],
    "z": [
     -30.0,
     -17.0
    ],
-   "why": "moved 63 ft onto the floors it joins"
+   "why": "moved 68 ft onto the floors it joins"
   }
  ],
  "entrances": {

@@ -673,7 +673,7 @@
    "code": "EL231X",
    "at": [
     15.0,
-    249.2
+    249.5
    ],
    "z": [
     -27.0,
@@ -685,19 +685,19 @@
    "code": "EL232",
    "at": [
     -34.5,
-    -1.5
+    -6.5
    ],
    "z": [
     -40.0,
     -27.0
    ],
-   "why": "moved 58 ft onto the floors it joins"
+   "why": "moved 61 ft onto the floors it joins"
   },
   {
    "code": "EL233",
    "at": [
     14.0,
-    -1.5
+    -1.2
    ],
    "z": [
     -40.0,

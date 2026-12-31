@@ -5,6 +5,7 @@ import { approach, stepFree, doorsOf, feetOf, unpaid, FOOT } from '../src/statio
 import * as THREE from 'three';
 import { areaOf } from '../src/core/shape.js';
 import { planCutOf, planShows } from '../src/nav/levels.js';
+import { contrast } from '../src/core/contrast.js';
 
 const SEEN = 0.5, NEAR = 45, FEW = 6; // share of the largest floor a plan opens on; ft round where a walk starts; things there
 const kind = (spec, fam) => new Set(Object.values(spec.types[fam]).map(t => t.name));
@@ -97,6 +98,16 @@ export const checks = {
       const k = r.ramp.axis === 'u' ? 0 : 1, f = [...r.rect]; if (Math.abs(z) < 1) return [];
       f[k + 2 - 2 * n] = r.rect[k + 2 * n]; f[k + 2 * n] = r.rect[k + 2 * n] + (n ? 4 : -4);
       return lifts.filter(e => (e.stops || [e.z0, e.z1]).some(s => Math.abs(s - z) < 1) && e.u + h > f[0] && e.u - h < f[2] && e.v + h > f[1] && e.v - h < f[3]).map(e => [r.id, `${e.code} stands where riders step off`]);
+    }));
+  },
+  'a name can be read on its tablet': ({ spec }) => Object.entries(spec.lines).filter(([, l]) => l.paint?.tablet && contrast(l.paint.letters, l.paint.tablet) < 1.5).map(([k, l]) => [k, `${l.paint.letters} letters on ${l.paint.tablet}`]),
+  // riders queue there and come through (pipeline/machines.py, GATES)
+  'an elevator leaves the floor at the turnstiles clear': ({ spec }) => {
+    const h = (spec.types.elevator?.elevator.dims.w || 7) / 2;
+    return spec.rooms.flatMap(r => approach(r, spec.types.fare_control || {}).flatMap(([a, b, c, d], i) => {
+      const f = r.fare[i], [u, v] = f.axis === 'u' ? [0, 1] : [1, 0], q = [u ? f.at - 5 : a, v ? f.at - 5 : b, u ? f.at + 5 : c, v ? f.at + 5 : d];
+      return (spec.equipment || []).filter(e => e.kind === 'elevator' && (e.stops || [e.z0, e.z1]).some(z => Math.abs(z - r.z) < 1) && e.u > r.rect[0] && e.u < r.rect[2] && e.v > r.rect[1] && e.v < r.rect[3] && e.u + h > q[0] && e.u - h < q[2] && e.v + h > q[1] && e.v - h < q[3])
+        .map(e => [r.id, `${e.code} stands ${(Math.abs(e[v ? 'v' : 'u'] - f.at) - h).toFixed(1)} ft from the turnstiles`]);
     }));
   },
   'no column of a hall stands before its gates or at the foot of a flight': ctx => {

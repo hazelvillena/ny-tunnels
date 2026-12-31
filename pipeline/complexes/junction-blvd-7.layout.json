@@ -344,7 +344,7 @@
    "code": "EL425",
    "at": [
     -22.5,
-    44.8
+    45.0
    ],
    "z": [
     0,
@@ -356,19 +356,19 @@
    "code": "EL426",
    "at": [
     -15.0,
-    25.0
+    20.0
    ],
    "z": [
     14.0,
     29.6
    ],
-   "why": "moved 17 ft onto the floors it joins"
+   "why": "moved 22 ft onto the floors it joins"
   },
   {
    "code": "EL427",
    "at": [
-    9.5,
-    25.0
+    10.5,
+    25.2
    ],
    "z": [
     14.0,

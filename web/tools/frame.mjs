@@ -64,7 +64,16 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
       // (nor the piece beside a way in that hides its foot from the eye)
       const e = dir.clone().applyQuaternion(fx.root.quaternion.clone().invert()), hides = (o, w) => fx.nav.rooms.some(r => { if (!r.ramp || r.turn || Math.max(r.ramp.z0, r.ramp.z1) !== 0) return false; const k = r.ramp.axis === 'u' ? 0 : 1, uv = [o.position.x, -o.position.z], to = [e.x, -e.z][1 - k];
         return w.n[k] && [k, k + 2].some(i => Math.abs(r.rect[i] - uv[k]) < 1) && (uv[1 - k] - (r.rect[1 - k] + r.rect[3 - k]) / 2) * to > 0; });
-      fx.root.traverse(o => { const w = o.userData.wall; if (w && bare.some(b => b.id === o.userData.part?.id) && Math.max(o.geometry.parameters.width, o.geometry.parameters.depth) < (hides(o, w) ? 12 : 6)) o.userData.wall = { ...w, n: [dir.x, -dir.z] }; });
+      fx.root.traverse(o => { const w = o.userData.wall; if (w && bare.some(b => b.id === o.userData.part?.id) && Math.max(o.geometry.parameters.width, o.geometry.parameters.depth) < (hides(o, w) ? 12 : 6)) {
+        const n = [e.x, -e.z]; o.userData.wall = { ...w, n }; const { width, depth } = o.geometry.parameters; // and what hangs on it goes with it
+        const k = w.n[0] ? 1 : 0, at = k ? -o.position.z : o.position.x, half = (k ? depth : width) / 2, on = p => Math.abs(p[k] - at) < half && Math.abs(p[1 - k] - (k ? o.position.x : -o.position.z)) < 2;
+        fx.root.traverse(q => {
+          const m = q.userData.wallN, hung = q.userData.hung; if (!hung || m[0] !== w.n[0] || m[1] !== w.n[1] || q.userData.part?.id !== o.userData.part.id || !hung.some(on)) return;
+          if (hung.every(on)) { q.userData.wallN = n; return; }
+          // one mesh holds every picture on that side: those on the low piece are cut out of it
+          for (const x of [q, ...q.children]) if (x.isMesh) { const was = [x.material].flat(), now = was.map(a => { const c = a.clone(); c.clippingPlanes = [[at - half, -1], [at + half, 1]].map(([d, s]) => { const pl = was[0].clippingPlanes[0].clone(); pl.normal.set(k ? 0 : s, 0, k ? -s : 0); pl.constant = -s * d; return pl.applyMatrix4(fx.root.matrixWorld); }); c.clipIntersection = true; return c; }); x.material = Array.isArray(x.material) ? now : now[0]; }
+        });
+      } });
       const own = []; fx.root.traverse(o => { if (o.isMesh && o.userData.station) own.push(o); });
       for (const s of own[0]?.userData.station.spec.shells || []) {
         const spans = []; for (const { rect, z, c, to, past } of bare) for (const edge of [s.rect[c], s.rect[c + 2]]) {
@@ -102,7 +111,7 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
     fx.root.traverse(o => { if (clear.includes(o.userData.part?.id) || clear.includes(o.userData.spot?.room)) o.userData.off = true, o.visible = false; }); // `clear`: a room the frame would slice is left out whole
     // and the wall it came through is closed: the piece beside the way in runs on across it
     for (const r of fx.nav.rooms) if (r.ramp && clear.includes(r.id)) {
-      const k = r.ramp.axis === 'u' ? 0 : 1, low = Math.min(r.ramp.z0, r.ramp.z1), q = fx.nav.rooms.find(q => !q.ramp && q.fare?.length && !q.poly && Math.abs(q.z - low) < 1 && [r.rect[k] - q.rect[k + 2], r.rect[k + 2] - q.rect[k]].some(d => Math.abs(d) < 0.6)); if (!q || clear.includes(q.id)) continue;
+      const k = r.ramp.axis === 'u' ? 0 : 1, low = Math.min(r.ramp.z0, r.ramp.z1), q = fx.nav.rooms.find(q => !q.ramp && q.fare?.length && !q.poly && Math.abs(q.z - low) < 1 && r.rect[1 - k] < q.rect[3 - k] && r.rect[3 - k] > q.rect[1 - k] && [r.rect[k] - q.rect[k + 2], r.rect[k + 2] - q.rect[k]].some(d => Math.abs(d) < 0.6)); if (!q || clear.includes(q.id)) continue;
       const far = Math.abs(r.rect[k] - q.rect[k + 2]) < 0.6, at = q.rect[far ? k + 2 : k] + (far ? 0.6 : -0.6), pos = o => (k ? -o.position.z : o.position.x), beside = []; fx.root.traverse(o => { const w = o.userData.wall; if (w && o.userData.part?.id === q.id && w.n[k] && Math.abs(pos(o) - at) < 0.3) beside.push(o); });
       const size = o => (k ? o.geometry.parameters.width : o.geometry.parameters.depth) / 2, mid = o => (k ? o.position.x : -o.position.z), e0 = q.rect[1 - k], e1 = q.rect[3 - k], corner = o => mid(o) - size(o) < e0 + 0.1 || mid(o) + size(o) > e1 - 0.1;
       const [one, two] = [...beside].sort((x, y) => mid(x) - mid(y)); // a piece each side of the way in: the first, with its mitred corner, is drawn out over the second
@@ -112,6 +121,7 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
       }
       const w = beside.sort((x, y) => corner(x) - corner(y) || size(y) - size(x))[0]; if (!w) continue; const { width, height, depth } = w.geometry.parameters, a0 = mid(w) - size(w), b0 = mid(w) + size(w), a = Math.min(a0, Math.max(e0, r.rect[1 - k])), b = Math.max(b0, Math.min(e1, r.rect[3 - k])), c = (a + b) / 2, g = new w.geometry.constructor(k ? b - a : width, height, k ? depth : b - a);
       g.translate(0, height / 2, 0); w.geometry = g; if (k) w.position.x = c; else w.position.z = -c;
+      for (const o of beside) if (o !== w && mid(o) > a - 0.1 && mid(o) < b + 0.1) o.removeFromParent(); // the short pieces between ways in that it now covers
       // where the way in took the corner, the other wall turns it
       for (const [end, was, now] of [[e0, a0, a], [e1, b0, b]]) if (Math.abs(now - end) < 0.1 && Math.abs(was - end) > 0.1) fx.root.traverse(o => {
         const x = o.userData.wall; if (!x || o.userData.part?.id !== q.id || !x.n[1 - k] || Math.abs((k ? o.position.x : -o.position.z) - end) > 0.7) return;

@@ -56,6 +56,8 @@ def colours(text):
             m = next((m for w in ways if (m := re.search(w, s))), None)
             if m and library.shade(m[1]) and not (k in ("columns", "trim") and m[1].strip() == "black"):  # "columns ... black name plates"
                 out[k] = re.sub(r"\s+", " ", m[1]).strip(" -")
+    if "letters" in out and out["letters"] == out.get("tablet"):  # two sentences about two signs: no name is written in its own ground's colour
+        del out["letters"]
     return out
 
 
