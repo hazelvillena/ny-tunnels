@@ -429,7 +429,7 @@ const halo = new CSS2DObject(Object.assign(document.createElement('div'), { clas
 let met = false, seekAt = 0;
 function seek(now, sp) {
   if (!hunt || now - seekAt < 250) return; seekAt = now;
-  const s = hunt.place; halo.position.set(s.x, s.z, -s.y); halo.visible = mode === 'map' && labelsOn && sp < HALO; // his trail: a ring of gold over his station
+  const s = hunt.place; halo.position.set(s.x, s.z, -s.y); halo.visible = mode === 'map' && labelsOn && sp < HALO; // his trail: a glow of gold round his station
   const him = fx?.guest; if (met || mode !== 'station' || !him?.sprite.visible || rig.flying) return;
   const you = fx.playerAt(), p = him.g.localToWorld(chest.set(0, 4, 0)).project(camera);
   if (!nearGuest({ walk: fx.view === 'walk' && fx.started, ft: Math.hypot(you[0] - him.u, you[1] - him.v), rise: Math.abs(fx.playerZ() - him.z), span: sp, x: p.x, y: p.y })) return;

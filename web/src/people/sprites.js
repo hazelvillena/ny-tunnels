@@ -57,6 +57,18 @@ export function pixelPerson(look) {
   return s;
 }
 
+// the light a guest gives off: a soft disc of their gold behind them, `AURA` ft across
+const AURA = 13;
+export function aura(color) {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  for (const [at, a] of [[0, 1], [0.35, 0.95], [0.65, 0.45], [1, 0]]) r.addColorStop(at, `${color}${Math.round(a * 255).toString(16).padStart(2, '0')}`);
+  g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetUnits: -45 })); // drawn a few ft nearer the eye, or the floor would cut it off in a line
+  s.scale.set(AURA, AURA, 1); s.position.y = 2.6; s.renderOrder = 1; Object.assign(s.userData, { cls: 'artistic', clipLift: TRUE_FT, aura: true }); return s;
+}
+
 // the same sprite as another person
 export function redress(s, look) {
   const { t, sil } = texFor(look); s.userData.look = look;
@@ -78,9 +90,9 @@ export const overCut = (feet, planes, lift) => (planes || []).some(p => p.normal
 export function updatePeople(camera, pxPerFt, dpr) {
   const zoomFade = smooth(...FADE_PX, pxPerFt * dpr);
   camera.getWorldDirection(cam); fore.copy(cam).multiplyScalar(-FORE); const k = upright(cam.y); cam.y = 0; cam.normalize(); right.set(-cam.z, 0, cam.x);
-  for (const s of people) {
+  for (const s of people) { // (a guest shows from any height: a glint of gold in the whole station)
     const g = s.parent, part = s.userData.part;
-    const fade = g?.visible ? zoomFade * (part ? smooth(0.3, 0.7, part.style.fill) : 1) : 0;
+    const fade = g?.visible ? (s.userData.look?.halo ? 1 : zoomFade) * (part ? smooth(0.3, 0.7, part.style.fill) : 1) : 0;
     s.userData.fade.value = fade; s.userData.solid.value = fade >= 1 ? 1 : 0; s.visible = fade > 0;
     if (!s.visible) continue;
     if (overCut(g.getWorldPosition(wp).y, s.material.clippingPlanes, s.userData.clipLift || 0)) { s.visible = false; continue; }
