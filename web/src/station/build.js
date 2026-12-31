@@ -551,17 +551,28 @@ const lab = (html, cls = '') => { const d = document.createElement('div'); d.cla
 const infoFrom = (t, s, src) => ({ t, s, cls: src?.class || 'estimated', refs: src?.refs || [] });
 
 // ----- elevated structure (library typology: elevated) -----
-// a canopy over the middle of each platform, at the deck's roof line
+// what is over a platform in the open: its canopy at `top`, its own height over the floor, and in its place the rooms built low across the cut
+function shelter(spec, p, s, el) {
+  const top = Math.max(s.ceil, p.z + el.dims.canopy_h);
+  return { top, low: top > s.ceil + 0.01 ? spec.rooms.filter(r => !r.ramp && r.kind !== 'street' && r.z > s.ceil && overlap(r.rect, p.rect, 0)).map(r => r.rect) : [] };
+}
+// a canopy over the middle of each platform, at the deck's roof line, up to any room built low across it
 // `wells`: the stairs that come down through them, from a station house across a cut
-function canopies(part, plats, top, el, slabs, paint, wells) {
+function canopies(part, plats, el, slabs, paint, over, wellsAt) {
   const { canopy_t: t, canopy_cover: c } = el.dims;
   for (const p of plats) {
+    const { top, low } = over(p), wells = wellsAt(top);
     const [u0, v0, u1, v1] = p.rect, al = v1 - v0 >= u1 - u0, inset = ((al ? v1 - v0 : u1 - u0) * (1 - c)) / 2;
-    const r = al ? [u0, v0 + inset, u1, v1 - inset] : [u0 + inset, v0, u1 - inset, v1];
-    const cut = wells.filter(w => overlap(w, r, 0)).map(w => [Math.max(w[0], r[0] + 0.1), Math.max(w[1], r[1] + 0.1), Math.min(w[2], r[2] - 0.1), Math.min(w[3], r[3] - 0.1)]);
-    if (cut.length) part.mesh(slab(cornersOf(r), cut, top, t, paint.canopy, paint.canopy), 'ink', 30); else part.box(r[0], r[2], r[1], r[3], top - t, top, paint.canopy, 'ink');
+    const a = al ? 1 : 0, whole = al ? [u0, v0 + inset, u1, v1 - inset] : [u0 + inset, v0, u1 - inset, v1];
+    let runs = [[whole[a], whole[a + 2]]]; for (const q of low) runs = runs.flatMap(([x, y]) => [[x, Math.min(y, q[a])], [Math.max(x, q[a + 2]), y]].filter(([x, y]) => y - x > 1));
+    for (const [x, y] of runs) {
+      const r = al ? [u0, x, u1, y] : [x, v0, y, v1];
+      const cut = wells.filter(w => overlap(w, r, 0)).map(w => [Math.max(w[0], r[0] + 0.1), Math.max(w[1], r[1] + 0.1), Math.min(w[2], r[2] - 0.1), Math.min(w[3], r[3] - 0.1)]);
+      if (cut.length) part.mesh(slab(cornersOf(r), cut, top, t, paint.canopy, paint.canopy), 'ink', 30); else part.box(r[0], r[2], r[1], r[3], top - t, top, paint.canopy, 'ink');
+      (part.group.userData.canopies ||= []).push({ rect: r, z: top - t, top });
+    }
+    slabs.push([top - t, top]);
   }
-  slabs.push([top - t, top]);
 }
 // the ground under the deck of a line on an embankment, and the walls that hold it
 function earthwork(tun, { u: [u0, u1], top, wall: t, runs }) {
@@ -645,7 +656,7 @@ export function buildComplex(spec, nav, around = []) {
     const walls = buildWalls(part, s.rect, s.floor, el && plat ? Math.max(plat.z + el.dims.windscreen_h, STREET_Z - (under ? 1.5 : 0)) : s.ceil, fin, plat ? plat.z - s.floor : 0, rooms, null, line.color || P.cap, bay, (si % 7) * 0.06, line.tablet ?? (line.station || '').toUpperCase(), line.color || P.concrete, ways, boxes, dressed);
     for (const m of walls) typed(m, fin.type, m.userData.wall.bare ? 'Past the end of the platform the finish stops and the tunnel is bare concrete; where exactly is estimated.' : fin.extra, fin.over);
     wallMeshes.push(...walls);
-    if (el) canopies(part, mine.filter(r => r.kind === 'platform' && shellOf(r) === s), s.ceil, el, slabs, line.paint, [...rooms.filter(r => r.ramp && Math.min(r.ramp.z0, r.ramp.z1) < s.ceil - 1 && Math.max(r.ramp.z0, r.ramp.z1) > s.ceil - 0.1).map(r => r.rect), ...lifts.filter(l => l.e.z0 < s.ceil - 1 && l.e.z1 > s.ceil - 0.1).map(l => l.at)]);
+    if (el) canopies(part, mine.filter(r => r.kind === 'platform' && shellOf(r) === s), el, slabs, line.paint, p => shelter(spec, p, s, el), top => [...rooms.filter(r => r.ramp && Math.min(r.ramp.z0, r.ramp.z1) < top - 1 && Math.max(r.ramp.z0, r.ramp.z1) > s.ceil - 0.1).map(r => r.rect), ...lifts.filter(l => l.e.z0 < top - 1 && l.e.z1 > s.ceil - 0.1).map(l => l.at)]);
     for (const t of own) {
       // where the track runs is its own claim (pipeline/rules.py track_src): derived from GTFS or placed by hand
       const k = track(t, trackT.dims), where = t.src && { cls: t.src.class, refs: t.src.refs };
@@ -899,14 +910,14 @@ const seedOf = id => [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 21474
 const randFrom = id => { let s = seedOf(id); return () => (s = (s * 16807) % 2147483647) / 2147483647; };
 const FACE = { u0: -Math.PI / 2, u1: Math.PI / 2, v0: 0, v1: Math.PI };
 // everything in the room that is not its structure (typology family `amenity`, placed by place.js furnish)
-function fill(spec, part, r, line, { grid = null, keep, wells, top, walls, panels = [] }) {
+function fill(spec, part, r, line, { grid = null, keep, wells, top, walls, panels = [], under = null, low = 0 }) {
   const types = Object.values(spec.types.amenity || {}), rooms = spec.rooms;
   // the record counts a whole station: its rooms of the right kind share it evenly
   const share = t => {
     const has = q => t.place.on.includes(q.kind) && (t.place.where !== 'fare' || q.fare?.length), n = spec.amenities?.[r.line]?.[t.record_key];
     return n ? Math.ceil(n / rooms.filter(q => q.line === r.line && has(q)).length) : 0;
   };
-  const signs = { routes: line.routes || [], color: line.color, colors: line.colors, text: line.station || '', top }, items = furnish(r, types, { grid, walls, keep, wells, share, top, doors: doorsOf(r, rooms), lanes: approach(r, spec.types.fare_control || {}) });
+  const signs = { routes: line.routes || [], color: line.color, colors: line.colors, text: line.station || '', top }, items = furnish(r, types, { grid, walls, keep, wells, share, top, doors: doorsOf(r, rooms), lanes: approach(r, spec.types.fare_control || {}) }).filter(i => !under || i.t.place.where !== 'hang' || !under(i.at.u, i.at.v, i.t.dims.w / 2) || r.z + i.t.dims.bottom + i.t.dims.h < low);
   const lights = items.filter(i => i.t.look === 'striplight');
   const put = (m, t, lod, h, mounted = false) => { whole(typed(part.mesh(m, null), t, t.record_key ? `The MTA counts ${spec.amenities[r.line][t.record_key]} at this station.` : ''), h); Object.assign(m.userData, { lod, cls: 'estimated', mounted }); for (const c of m.children) Object.assign(c.userData, { clipLift: h, info: m.userData.info, cls: 'estimated', mounted }); return m; };
   // a mesh for each kind of picture and way the walls face: art goes when the wall it hangs on is cut low
@@ -928,17 +939,18 @@ function platformDetails(spec, part, r, line, npcs, rats, shell, colT, grid, kee
   const signT = T('sign', line.sign), binT = T('bin', 'platform_bin'), benchT = T('bench', 'oak_1973');
   const [u0, v0, u1, v1] = r.rect, { along, back } = grid, z = r.z, run = along ? 'v' : 'u';
   // columns stop under what they carry: a canopy's top is its own
-  const top = shell ? shell.ceil - (line.el ? T('elevated', line.el).dims.canopy_t : 0) : z + 12, cols = grid.pts;
+  const el = shell && line.el && T('elevated', line.el), { top: lid, low } = el ? shelter(spec, r, shell, el) : { top: shell ? shell.ceil : z + 12, low: [] }, top = lid - (el ? el.dims.canopy_t : 0), cols = grid.pts;
+  const under = (u, v, m = 1) => low.some(q => overlap([u, v, u, v], q, m)); // beneath a room built low across the platform
   // `mounted`: part of the surface it sits on (an edge strip in the floor, a plate on a column), never an overlap
   for (const e of r.edge || []) whole(typed(part.mesh(platformEdge(r.rect, e, z, edgeT.dims), null), edgeT), 0.5).userData.mounted = true;
   // a sign type with a `band` paints the column behind its plates (IRT: a cream band round the shaft)
   const band = signT.band && line.station && { z0: signT.dims.bottom - signT.dims.band, z1: signT.dims.bottom + signT.dims.h + signT.dims.band, color: signT.band };
-  if (cols.length) typed(part.mesh(columns(cols, z, top, colT.look, colT.dims.w, line.paint?.columns || P.steelDark, run, band), null), colT, line.paint_src?.columns.note).userData.lod = 1.6;
+  for (const [cs, top_] of [[cols.filter(c => !under(...c)), top], [cols.filter(c => under(...c)), shell ? shell.ceil : top]]) if (cs.length) typed(part.mesh(columns(cs, z, top_, colT.look, colT.dims.w, line.paint?.columns || P.steelDark, run, band), null), colT, line.paint_src?.columns.note).userData.lod = 1.6;
   const cw = colT.dims.w / 2; keep.push(...cols.map(([u, v]) => [u - cw, v - cw, u + cw, v + cw]));
   // station-name plates on every `every`th column, both faces across the platform, at the sign type's height
   const signName = line.station, every = signT.dims.every;
   if (signName) for (const [i, [cu, cv]] of cols.entries()) {
-    if (i % every !== every >> 1) continue;
+    if (i % every !== every >> 1 || under(cu, cv) && z + signT.dims.bottom + signT.dims.h > shell.ceil) continue; // no plate where the ceiling is lower than it
     const e = (r.edge || []).find(e => Math.abs((e[0] === 'u' ? cu : cv) - ({ u0, u1, v0, v1 })[e]) < back + 1); if (!e) continue;
     const sg = columnSign(cu, cv, z + signT.dims.bottom, e[0], signName, signT.dims, columnDepth(colT.look, colT.dims.w));
     // a plate is cut with its column, never left floating over a cut shaft
@@ -956,7 +968,7 @@ function platformDetails(spec, part, r, line, npcs, rats, shell, colT, grid, kee
     const bm = whole(typed(part.mesh(bench(u, v, z, run, benchT.dims), null), benchT), benchT.dims.back_h);
     bm.userData.cls = 'sourced'; bm.userData.lod = 2.5; keep.push(footprint(bm));
   }
-  fill(spec, part, r, line, { grid, keep, wells, top, walls: [] });
+  fill(spec, part, r, line, { grid, keep, wells, top, walls: [], under: low.length ? under : null, low: shell?.ceil });
   // people: anywhere on the platform that's free
   const rnd = randFrom(r.id), L = grid.a1 - grid.a0, W = along ? u1 - u0 : v1 - v0; let clear = [(u0 + u1) / 2, (v0 + v1) / 2];
   for (let k = 0; k < Math.ceil(L / CROWD.platform_per * busy(spec)); k++) {

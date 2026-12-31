@@ -152,6 +152,13 @@ export const checks = {
     const onto = spec.rooms.some(q => q !== r && !q.ramp && q.kind !== 'street' && Math.abs(q.z - r.z) < 4 && q.rect[1 - i] <= f.through && q.rect[3 - i] >= f.through && q.rect[i] - 1 <= side && q.rect[i + 2] + 1 >= side);
     return onto ? [] : [[r.id, 'its gates open onto a wall']];
   })),
+  'nothing on a platform comes up through its canopy': ({ spec, cx }) => {
+    const roofs = [], out = new Set(), names = new Set([...kind(spec, 'sign'), ...Object.values(spec.types.amenity || {}).filter(t => t.place.where === 'hang').map(t => t.name)]), p = new THREE.Vector3(); cx.root.updateMatrixWorld(true);
+    cx.root.traverse(o => roofs.push(...(o.userData.canopies || [])));
+    if (roofs.length) cx.root.traverse(o => { const t = o.userData.info?.t, P = names.has(t) && o.isMesh && o.geometry.attributes.position; if (!P) return;
+      for (let i = 0; i < P.count; i++) { cx.root.worldToLocal(p.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld)); if (roofs.some(({ rect: r, z, top }) => p.y > top + 0.05 && p.y < z + 4 && p.x > r[0] && p.x < r[2] && -p.z > r[1] && -p.z < r[3])) { out.add(`${t} at ${spot([p.x, -p.z])}`); break; } } });
+    return [...out].map(x => ['canopy', x]);
+  },
   'an elevator ends at the top of its shaft': ({ cx }) => {
     const out = []; cx.root.traverse(o => { const t = o.userData.info?.t; if (!o.isMesh || !o.userData.lift) return; const { top } = o.userData.lift; o.geometry.computeBoundingBox(); if (o.geometry.boundingBox.max.y > top + 0.7) out.push([t, `rises ${(o.geometry.boundingBox.max.y - top).toFixed(1)} ft past it`]); }); return out;
   },

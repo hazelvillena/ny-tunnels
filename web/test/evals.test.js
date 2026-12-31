@@ -38,6 +38,7 @@ const PLANTS = {
   'an elevator to the street arrives at a landing on it': ['whitehall-st-south-ferry-1', (s, { cx }) => cx.root.traverse(o => { if (o.userData.info?.t === 'Street landing') o.userData.info = null; })],
   'sidewalk pieces lie apart, and what stands on one stays on it': ['grand-central-42-st-456', (s, { cx }) => cx.root.traverse(o => { if (o.userData.ground === 'wall') o.geometry.rotateY(0.8); })],
   'gates open onto a floor': ['astor-pl-6', s => { s.rooms.find(q => q.fare?.length && q.shell).fare[0].through += 900; }],
+  'nothing on a platform comes up through its canopy': ['avenue-u-n', (s, { cx }) => cx.root.traverse(o => { for (const c of o.userData.canopies || []) c.z -= 2.9, c.top -= 2.9; })],
   'an elevator ends at the top of its shaft': ['168-st-washington-hts-1', (s, { cx }) => cx.root.traverse(o => { if (o.userData.lift) o.userData.lift.top -= 5; })],
   'nobody in a wheelchair is put on a stair': ['astor-pl-6', (s, { cx }) => { const g = cx.npcs.find(g => g.userData.staged && s.rooms.find(r => r.id === g.userData.spot.room)?.ramp); g.children[0].userData.look = { ...g.children[0].userData.look, seated: true }; }],
   'no two walls or floors share a face, which would flicker': ['astor-pl-6', (s, ctx) => { const [w] = ctx.cx.walls; ctx.cx.walls.push(Object.create(w, { userData: { value: { ...w.userData, part: { id: 'twin' } } } })); }],
