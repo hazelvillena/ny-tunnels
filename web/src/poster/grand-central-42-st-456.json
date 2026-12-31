@@ -1,0 +1,12 @@
+{
+ "title": ["Grand", "Central"],
+ "floors": {"hall": "Main hall", "central": "Transfer halls"},
+ "why": "The three compositions the owner chose by eye: close on where the 4 5 6 cross the 7, with the long hall to the shuttle running off the sheet.",
+ "angles": {
+  "crossing": {"at": [50, 20, -60], "ft": 640, "lift": {"street": 170, "hall": 170, "456": 0, "central": -105, "7": -185}},
+  "cascade": {"at": [35, 20, -60], "ft": 640, "lift": {"street": 165, "hall": 165, "456": 0, "central": -90, "7": -170}},
+  "spine": {"at": [20, -10, -60], "ft": 640, "lift": {"street": 190, "hall": 190, "456": 0, "central": -95, "7": -170}}
+ },
+ "bubbles": [{"id": "p-hall", "drop": true}],
+ "out": []
+}
