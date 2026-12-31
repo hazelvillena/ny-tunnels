@@ -3,5 +3,18 @@
  {"check": "a vault stays open: no floor covers more than a third of it", "id": "roosevelt-island-m", "why": "Its mezzanine hangs in the vault, in view of the tracks (its article)."},
  {"check": "a vault stays open: no floor covers more than a third of it", "id": "grand-central-42-st-7", "why": "Open: the halls over it are placed by its hub's plan, and need checking against it."},
  {"check": "walls of different rooms that meet close the corner", "id": "grand-central-42-st-456", "why": "Open: an angled hall read off the plan meets the box about 5 in off."},
- {"check": "walls of different rooms that meet close the corner", "id": "far-rockaway-mott-av-a", "why": "Open: the hall and the deck are drawn half a foot apart in width."}
+ {"check": "walls of different rooms that meet close the corner", "id": "far-rockaway-mott-av-a", "why": "Open: the hall and the deck are drawn half a foot apart in width."},
+ {"check": "no two walls or floors share a face, which would flicker", "id": "28-st-1", "why": "Open: a stub of wall a foot or two long stands where a hall ends flush with the platform."},
+ {"check": "no two walls or floors share a face, which would flicker", "id": "arthur-kill-sir", "why": "Open: a stub of wall a foot or two long stands where a hall ends flush with the platform."},
+ {"check": "no two walls or floors share a face, which would flicker", "id": "avenue-j-q", "why": "Open: its platform runs to the very face of the embankment's wall."},
+ {"check": "no two walls or floors share a face, which would flicker", "id": "cypress-av-6", "why": "Open: a stub of wall a foot or two long stands where a hall ends flush with the platform."},
+ {"check": "no two walls or floors share a face, which would flicker", "id": "fulton", "why": "Open: its passages were laid by hand 2 ft into the boxes they meet, at other heights."},
+ {"check": "no two walls or floors share a face, which would flicker", "id": "grand-central-42-st-s", "why": "Open: halls read off the plan meet the box at its corners."},
+ {"check": "no two walls or floors share a face, which would flicker", "id": "myrtle-av-mjz", "why": "Open: a stub of wall a foot or two long stands where a hall ends flush with the platform."},
+ {"check": "no two walls or floors share a face, which would flicker", "id": "new-dorp-sir", "why": "Open: a stub of wall a foot or two long stands where a hall ends flush with the platform."},
+ {"check": "no two walls or floors share a face, which would flicker", "id": "old-town-sir", "why": "Open: a stub of wall a foot or two long stands where a hall ends flush with the platform."},
+ {"check": "no two walls or floors share a face, which would flicker", "id": "prince-s-bay-sir", "why": "Open: a stub of wall a foot or two long stands where a hall ends flush with the platform."},
+ {"check": "no two walls or floors share a face, which would flicker", "id": "richmond-valley-sir", "why": "Open: a stub of wall a foot or two long stands where a hall ends flush with the platform."},
+ {"check": "no two walls or floors share a face, which would flicker", "id": "st-george-sir", "why": "Open: a stub of wall a foot or two long stands where a hall ends flush with the platform."},
+ {"check": "no two walls or floors share a face, which would flicker", "id": "wall-st-45", "why": "Open: a stub of wall a foot or two long stands where a hall ends flush with the platform."}
 ]

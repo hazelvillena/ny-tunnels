@@ -13,10 +13,11 @@ export async function sheet(b, base, size, dpr = 1, h = size) {
 
 // `ft` of a station from edge to edge, trains in: round the spot on a platform with the most people (`at` platform),
 // over its fare control (`at` hall), from outside with nothing cut away (`at` outside), or where the way in comes down to
-// a platform, floors and all (`at` landing)
-export async function closeUp(p, id, { ft, at = 'platform' }, again = 2) {
+// a platform, floors and all (`at` landing). A composed picture says where itself: `look` [u, v, z] ft in the station's own frame,
+// from which side (`turn`, degrees round from the usual one), `cut` ft (null: nothing), how low the eye is (`low`, 1 the usual)
+export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low = 1, cut }, again = 2) {
   await p.evaluate(id => __nyt.open(id, { quiet: true, there: true }), id);
-  const there = await p.evaluate(async ({ ft, at }) => {
+  const there = await p.evaluate(async ({ ft, at, look, turn, low, cut }) => {
     const { fx, rig } = __nyt, on = fx.nav.rooms.filter(r => r.kind === 'platform' && !r.mate), people = [];
     fx.root.traverse(o => { if (o.userData.spot && !o.userData.spot.aboard && fx.nav.byId.has(o.userData.spot.room)) people.push(o); });
     const near = q => people.filter(o => o.position.distanceTo(q.position) < 40).length;
@@ -42,13 +43,15 @@ export async function closeUp(p, id, { ft, at = 'platform' }, again = 2) {
     fx.root.traverse(o => { if (o.isCSS2DObject || o === fx.parts.lid.group) o.visible = false; }); // a picture of the station: no labels, no street over it, and nobody's own figure
     fx.root.children.find(o => o.children.some(c => c.userData.person === 'you' || c.children.some(x => x.userData.person === 'you')))?.removeFromParent();
     if (at === 'outside') { fx.setLevel(null); t.y = r.z / 2; } else if (at === 'landing') fx.setLevel(null); else fx.setCut(!hall && fx.openFor(r) < r.z + 11 ? fx.openFor(r) : r.z + (r.z > 0 ? 9 : 13)); // under a floor close above; else under the canopy of an elevated platform, or over the walls
-    rig.view(fx.root.localToWorld(t), fx.overview.dir, ft, false);
+    const dir = fx.overview.dir.clone().applyAxisAngle(fx.overview.dir.clone().set(0, 1, 0), turn * Math.PI / 180); dir.y *= low;
+    if (look) { t.set(look[0], look[2], -look[1]); if (cut === null) fx.setLevel(null); else fx.setCut(cut ?? look[2] + 9); }
+    rig.view(fx.root.localToWorld(t), dir.normalize(), ft, false);
     for (let i = 0; i < 80 && !fx.root.visible; i++) await new Promise(done => setTimeout(done, 100));
     await new Promise(done => setTimeout(done, 900)); for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
     return fx.root.visible;
-  }, { ft, at });
+  }, { ft, at, look, turn, low, cut });
   // while a page is still opening, its map can take the screen back: ask again, and never take the map for the station
-  if (!there) { if (!again) throw new Error('never came on screen'); await closeUp(p, id, { ft, at }, again - 1); }
+  if (!there) { if (!again) throw new Error('never came on screen'); await closeUp(p, id, { ft, at, look, turn, low, cut }, again - 1); }
 }
 
 // read off the canvas itself: a browser's screenshot waits for a drawing that never stops moving

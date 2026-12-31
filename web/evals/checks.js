@@ -62,6 +62,24 @@ export const checks = {
     }
     return [...out].map(s => { const [a, b, at, g] = s.split('|'); return [at, `${a} stops ${g} ft short of ${b}`]; });
   },
+  'no two walls or floors share a face, which would flicker': ({ cx }) => {
+    const F = new Map(), v = new THREE.Vector3(), out = new Map(), solid = [...cx.walls]; cx.root.traverse(o => { if (o.userData.deck) solid.push(o); });
+    for (const m of solid) {
+      m.updateMatrix(); const p = m.geometry.attributes.position, ix = m.geometry.index, n = ix ? ix.count : p.count, mine = new Map();
+      for (let i = 0; i < n; i += 3) {
+        const t = [0, 1, 2].map(k => v.fromBufferAttribute(p, ix ? ix.getX(i + k) : i + k).applyMatrix4(m.matrix).toArray()), a = [0, 1, 2].find(k => Math.abs(t[0][k] - t[1][k]) < 1e-3 && Math.abs(t[0][k] - t[2][k]) < 1e-3); if (a === undefined) continue;
+        const [b, c] = [0, 1, 2].filter(k => k !== a), turn = (t[1][b] - t[0][b]) * (t[2][c] - t[0][c]) - (t[1][c] - t[0][c]) * (t[2][b] - t[0][b]); if (Math.abs(turn) < 1e-3) continue;
+        const key = `${a}|${turn > 0}|${t[0][a].toFixed(2)}`, q = mine.get(key) || [Infinity, Infinity, -Infinity, -Infinity]; mine.set(key, q);
+        for (const x of t) { q[0] = Math.min(q[0], x[b]); q[1] = Math.min(q[1], x[c]); q[2] = Math.max(q[2], x[b]); q[3] = Math.max(q[3], x[c]); }
+      }
+      for (const [k, q] of mine) if (!m.userData.deck || !k.startsWith('1')) F.set(k, [...(F.get(k) || []), { q, id: m.userData.part.id }]); // a floor's top is cut round its openings: its bounds say nothing
+    }
+    for (const [k, list] of F) for (const [i, x] of list.entries()) for (const y of list.slice(i + 1)) if (x.id !== y.id) {
+      const w = Math.min(x.q[2], y.q[2]) - Math.max(x.q[0], y.q[0]), h = Math.min(x.q[3], y.q[3]) - Math.max(x.q[1], y.q[1]);
+      if (w > 0.1 && h > 0.1 && w * h > 0.5) out.set(`${[x.id, y.id].sort()}`, [`${'xyz'[k[0]]} ${k.split('|')[2]}`, `${x.id} and ${y.id} share ${Math.round(w * h)} sq ft`]);
+    }
+    return [...out.values()];
+  },
   // solid and standing
   'every column stands on a floor and reaches what it carries': ctx => {
     const { spec } = ctx, out = [], b = new THREE.Box3(), M = new THREE.Matrix4();

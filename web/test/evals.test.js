@@ -16,7 +16,8 @@ const PLANTS = {
   'a vault stays open: no floor covers more than a third of it': ['168-st-washington-hts-1', s => { s.rooms.find(r => r.id === '1-low').rect[1] -= 200; }],
   'plan opens on the station, not on bare ground': ['smith-9-sts-fg', (s, ctx) => { ctx.nav = { rooms: ctx.nav.rooms.map(r => ({ ...r, shared: r.id === 'fg-mz' || undefined, shell: true })) }; }],
   'a walk starts among things, not on bare ground': ['astor-pl-6', s => { s.view.start = { u: 900, v: 900, room: 'street' }; }],
-  'walls of different rooms that meet close the corner': ['kingston-av-3', (s, ctx) => { const w = ctx.cx.walls.find(m => m.userData.part.id === '3-fare' && m.userData.wall.n[1]); w.position.x -= 1.7; }],
+  'walls of different rooms that meet close the corner': ['kingston-av-3', (s, ctx) => { const w = ctx.cx.walls.find(m => m.userData.part.id === '3-fare' && m.userData.wall.n[1]); w.position.x -= 0.5; }],
+  'no two walls or floors share a face, which would flicker': ['astor-pl-6', (s, ctx) => { const [w] = ctx.cx.walls; ctx.cx.walls.push(Object.create(w, { userData: { value: { ...w.userData, part: { id: 'twin' } } } })); }],
   'every column stands on a floor and reaches what it carries': ['astor-pl-6', (s, ctx) => { ctx.cx.root.traverse(o => { if (o.isInstancedMesh && /olumn/.test(o.userData.info?.t || '')) o.geometry.translate(0, 2, 0); }); }],
 };
 describe('each check sees its fault', () => {

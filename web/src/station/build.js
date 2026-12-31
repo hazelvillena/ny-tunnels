@@ -249,7 +249,7 @@ function shutRuns(shut, a, b) {
 // `ways` [{ pts: [[u, v, z]...], half }]: tracks; a wall opens where one runs through it. Walls that meet at a corner are mitred, so they close it
 // `bay` {axis, origin}: walls along that axis start their finish BAY on the column lines (origin + BAY·k), so
 // pilasters meet columns and tablets sit centred between them (LPC LP-1096)
-function buildWalls(part, rect, floor, top, finish, platH, rooms, self, cap = P.cap, bay = null, lift = 0, name = '', outer = P.concrete, ways = []) {
+function buildWalls(part, rect, floor, top, finish, platH, rooms, self, cap = P.cap, bay = null, lift = 0, name = '', outer = P.concrete, ways = [], boxes = []) {
   // `lift` raises a box's wall tops a hair so neighbouring boxes' coplanar caps never z-fight into specks
   const [u0, v0, u1, v1] = rect, T = 1.2, H = top - floor + lift, out = [];
   const sides = [
@@ -290,8 +290,19 @@ function buildWalls(part, rect, floor, top, finish, platH, rooms, self, cap = P.
     sd.runs = letThrough(ways, runs, sd.at, sd.b, floor, top);
   }
   const side = Object.fromEntries(sides.map(sd => [sd.key, sd]));
+  // where a side is open to a neighbour (`boxes` {rect, z0, z1}) whose own wall runs on past this corner, the wall stops at that one's outer face
+  // (which may stand a little inside this room's edge): ft it gives up there
+  const DEEP = 4, butts = (key, sd) => {
+    const i = { u0: 0, v0: 1, u1: 2, v1: 3 }, k = i[key], o = i[sd.key], far = sd.key[1] === '1', out = rect[o];
+    if (side[key].runs.some(r => (far ? r[1] > side[key].b - 0.01 : r[0] < side[key].a + 0.01))) return 0;
+    const into = q => (key[1] === '1' ? rect[k] - q[(k + 2) % 4] : q[(k + 2) % 4] - rect[k]); // how far this room runs into it
+    const by = boxes.filter(({ rect: q, z0, z1 }) => q !== rect && into(q) > -0.05 && into(q) < DEEP && (far ? q[o] > out + 0.05 && q[o - 2] < out : q[o] < out - 0.05 && q[o + 2] > out) && z0 < floor + 1 && z1 > top - 1.5).map(({ rect: q }) => into(q));
+    return by.length ? T + Math.max(...by) : 0;
+  };
   for (const sd of sides) {
-    for (const [a, b] of sd.runs) {
+    for (let [a, b] of sd.runs) {
+      const [near, past] = sd.key[0] === 'v' ? ['u0', 'u1'] : ['v0', 'v1'];
+      if (a < sd.a + 0.01) a += butts(near, sd); if (b > sd.b - 0.01) b -= butts(past, sd); if (b - a < 0.05) continue;
       const len = b - a, horiz = sd.key[0] === 'v', far = sd.key[1] === '1';
       const g = new THREE.BoxGeometry(horiz ? len : T, H, horiz ? T : len);
       g.translate(0, H / 2, 0);
@@ -547,6 +558,7 @@ export function buildComplex(spec, nav, around = []) {
     if (inBox(spec, [u, v, t.rail])) return false;
     return !spec.tracks.some(o => o !== t && o.axis === t.axis && Math.abs(o.rail - t.rail) < 8 && Math.abs(o.at - c) < bedW / 2 && tunnelOf(spec, o).some((T, i) => (i ? x < o.range[1] + T : x > o.range[0] - T) && x > o.range[0] - tunnelOf(spec, o)[0] && x < o.range[1] + tunnelOf(spec, o)[1]));
   });
+  const boxes = [...spec.shells.map(s => ({ rect: s.rect, z0: s.floor, z1: s.ceil })), ...rooms.filter(r => r.shell && !r.ramp && !r.poly).map(r => ({ rect: r.rect, z0: r.z, z1: r.z + r.ceil }))];
   // ----- shells: track bed, walls, tracks (no roof is drawn, so no line stands for one: it would float across the trains) -----
   for (const [si, s] of spec.shells.entries()) {
     const line = spec.lines[s.line];
@@ -563,7 +575,7 @@ export function buildComplex(spec, nav, around = []) {
     // the shell wears its line's colour outside and along its cut top, so a box reads as its line (visual-language.md)
     const fin = finishOf(s.finish || line.finish, line);
     // an elevated platform is open above its windscreens, under a canopy; a subway box is walled to its roof
-    const walls = buildWalls(part, s.rect, s.floor, el && plat ? plat.z + el.dims.windscreen_h : s.ceil, fin, plat ? plat.z - s.floor : 0, rooms, null, line.color || P.cap, bay, (si % 7) * 0.06, line.tablet ?? (line.station || '').toUpperCase(), line.color || P.concrete, ways);
+    const walls = buildWalls(part, s.rect, s.floor, el && plat ? plat.z + el.dims.windscreen_h : s.ceil, fin, plat ? plat.z - s.floor : 0, rooms, null, line.color || P.cap, bay, (si % 7) * 0.06, line.tablet ?? (line.station || '').toUpperCase(), line.color || P.concrete, ways, boxes);
     for (const m of walls) typed(m, fin.type, fin.extra, fin.over);
     wallMeshes.push(...walls);
     if (el) canopies(part, mine.filter(r => r.kind === 'platform' && shellOf(r) === s), s.ceil, el, slabs, line.paint);
@@ -659,7 +671,7 @@ export function buildComplex(spec, nav, around = []) {
       }
       if (r.shell) {
         const fin = finishOf(!line.finish || line.finish === 'windscreen' ? 'fulton-center' : line.finish, line, `In ${r.name}.`);
-        const walls = buildWalls(part, r.rect, r.z, r.z + r.ceil, fin, 0, rooms, r, P.cap, null, 0.03 + (rooms.indexOf(r) % 7) * 0.06, '', P.concrete, ways);
+        const walls = buildWalls(part, r.rect, r.z, r.z + r.ceil, fin, 0, rooms, r, P.cap, null, 0.03 + (rooms.indexOf(r) % 7) * 0.06, '', P.concrete, ways, boxes);
         for (const m of walls) typed(m, fin.type, fin.extra, fin.over);
         wallMeshes.push(...walls);
         // furnished from the walls in: columns, then what stands or hangs there, then people in what is left
