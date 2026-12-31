@@ -96,9 +96,9 @@ function body(c, facing, frame) {
   if (!back) {
     if (['coat', 'trench', 'suit', 'jacket', 'cardigan', 'parka'].includes(wear)) {
       const d = wear === 'suit' ? 9 : wear === 'coat' || wear === 'parka' ? 5 : hem - sh; // how far it stands open
-      for (let i = 0; i <= Math.min(d, hem - sh); i++) { const w = wear === 'jacket' || wear === 'cardigan' ? 2 : Math.max(0, 2 - i / (d / 2.2)); g.rect(mid - w, sh + i, mid + w * 0.6, sh + i, 'inner'); }
+      for (let i = 0; i <= Math.min(d, hem - sh); i++) { const w = wear === 'jacket' || wear === 'cardigan' ? 2 : Math.max(0, (c.portrait ? 3 : 2) - i / (d / 2.2)); g.rect(mid - w, sh + i, mid + w * 0.6, sh + i, 'inner'); }
       g.line([mid, sh + Math.min(d, hem - sh)], [mid, hem], 'topF');
-      if (wear === 'suit') { g.line([mid, sh + 1], [mid, sh + 9], c.tie ? 'accent' : 'inner'); }
+      if (wear === 'suit') { g.line([mid, sh + 1], [mid, sh + 9], c.tie ? 'accent' : 'inner'); if (c.portrait) g.line([mid - 1, sh + 1], [mid - 1, sh + 8], 'accentF'); }
       if (wear === 'trench' || wear === 'coat') for (const y of [sh + 8, sh + 13]) g.px(mid - 2, y, 'topF');
     }
     if (wear === 'shirt' || wear === 'uniform') { g.line([mid, sh], [mid, hem], 'topF'); g.px(mid - 1, sh, 'inner'); g.px(mid + 1, sh, 'inner'); }
@@ -122,15 +122,15 @@ function body(c, facing, frame) {
   else if (has('backpack') || has('delivery') || has('guitar')) g.line([L + 3, sh], [L + 2, sh + 10], has('backpack') ? 'packF' : 'bagF');
   if (has('messenger')) { g.line([L + 1, sh], [R, hip - 2], 'bagF'); g.part().rect(R - 3, hip - 2, R + 4, hip + 5, 'bag').rect(R - 3, hip, R + 4, hip, 'bagF'); }
 
-  head(g, c, wears, kid, back);
-  if (c.halo) halo(g, CX, top - 8);
+  if (c.portrait) portrait(g, c.portrait[back ? 'back' : 'front'], neck); else head(g, c, wears, kid, back);
   arm(g, c, wears, 0, S, has);
   props(g, c, wears, S, has);
   return g;
 }
 
-// a ring of gold over the head, seen a little from above
-function halo(g, x, y) { g.part(); for (let a = 0; a < 6.283; a += 0.05) for (const r of [0, 1]) g.px(x + (9 - r) * Math.cos(a), y + (3 - r * 0.7) * Math.sin(a), Math.sin(a) < 0 ? 'haloF' : 'halo'); }
+// a guest's own head, texel by texel (library/people.json `portrait`), its chin on the neck
+const TEXEL = { h: 'hair', b: 'eye', m: 'eye', e: 'eye', s: 'lit', S: 'skinF', g: 'beardF', w: 'white', t: 'white' };
+function portrait(g, rows, neck) { g.part().rect(CX - 2, neck - 1, CX + 2, neck + 2, 'skinF'); g.part(); rows.forEach((r, j) => [...r].forEach((t, i) => TEXEL[t] && g.px(CX - 6 + i, neck + 1 - rows.length + j, TEXEL[t]))); }
 
 // `far` 1: the arm behind the body, away from the light
 function arm(g, c, { shoulder, hip, sh, k }, far, S, has) {
@@ -146,6 +146,7 @@ function arm(g, c, { shoulder, hip, sh, k }, far, S, has) {
   g.part().limb([x, y], el, w, w, s);
   if (c.sleeves === 'short') g.limb([el[0], el[1] - 3], ha, 2, 2, skin); else g.limb(el, ha, w, w - 1, s);
   g.part().rect(ha[0] - 1, ha[1], ha[0] + 1, ha[1] + 2, c.gloves ? 'accent' : skin);
+  if (pose === 'wave') g.rect(ha[0] - 1, ha[1] - 3, ha[0] - 1, ha[1], skin).rect(ha[0] + 1, ha[1] - 3, ha[0] + 1, ha[1], skin).rect(ha[0] - 2, ha[1] + 1, ha[0] - 2, ha[1] + 1, skin).rect(ha[0] - 1, ha[1] + 3, ha[0] + 1, ha[1] + 3, 'inner'); // an open hand, and a cuff
   g[far ? 'handF' : 'hand'] = ha;
 }
 
@@ -260,7 +261,7 @@ function palette(c) {
   for (const [k, v] of Object.entries(base)) { out[k] = hex(v); out[k + 'F'] = dark(out[k]); }
   // faces stay in good light: skin shades toward a warm brown, never navy
   out.skinF = mix(out.skin, hex('#6b2f2a'), 0.3); out.white = hex('#f4ede2');
-  out.haloF = mix(out.halo, hex('#b06a12'), 0.4); // gold shades to amber
+  out.lit = out.skin; out.beardF = mix(out.skin, out.hair, 0.72);
   out.mouth = mix(out.skinF, hex('#8c2f2f'), 0.4); out.blush = mix(out.skin, hex('#c8553d'), 0.28);
   return out;
 }
@@ -274,6 +275,18 @@ function flip(px) {
   for (let i = 0; i < a.length; i++) out[i - i % W + W - 1 - i % W] = a[i];
   return new Uint8ClampedArray(out.buffer);
 }
+// a guest stands out: a band of gold round the whole figure, outside its ink, breaking up at its edge
+const GLOW = 4;
+function glow(out, gold) {
+  const pale = light(gold);
+  for (let n = 1; n <= GLOW; n++) {
+    const was = out.slice(), on = (x, y) => x >= 0 && x < W && y >= 0 && y < H && was[(y * W + x) * 4 + 3];
+    for (let y = 1; y < H; y++) for (let x = 1; x < W - 1; x++) {
+      if (on(x, y) || !(on(x + 1, y) || on(x - 1, y) || on(x, y + 1) || on(x, y - 1)) || n === GLOW && (x + y) % 2) continue;
+      out.set([...(n < GLOW - 1 ? gold : pale), 255], (y * W + x) * 4);
+    }
+  }
+}
 export function drawFrame(c, facing, frame) {
   if (MIRROR[facing]) return flip(drawFrame(c, MIRROR[facing], frame));
   const g = body(c, facing, frame), col = palette(c), out = new Uint8ClampedArray(W * H * 4), ink = hex(INK), { s, p } = g;
@@ -284,7 +297,7 @@ export function drawFrame(c, facing, frame) {
     let rgb;
     if (k) {
       rgb = col[k];
-      if (PLAIN[k] ??= !/^(eye|mouth|glass|reflect|blush|halo|white|screen|paper)|F$/.test(k)) {
+      if (PLAIN[k] ??= !/^(eye|mouth|glass|reflect|blush|lit|white|screen|paper)|F$/.test(k)) {
         let r = 1, l = 1; while (r < 9 && at(x + r, y) === p[i]) r++; while (l < 9 && at(x - l, y) === p[i]) l++;
         const w = r + l - 1;
         if (w > 3 && r <= Math.max(1, Math.round(w * 0.28))) rgb = k === 'skin' ? mix(rgb, col.skinF, 0.6) : dark(rgb);
@@ -294,6 +307,7 @@ export function drawFrame(c, facing, frame) {
     } else if (over) rgb = ink;
     if (rgb) { const o = i * 4; out[o] = rgb[0]; out[o + 1] = rgb[1]; out[o + 2] = rgb[2]; out[o + 3] = 255; }
   }
+  if (c.halo) glow(out, col.halo);
   return out;
 }
 

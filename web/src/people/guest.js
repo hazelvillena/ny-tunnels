@@ -41,10 +41,10 @@ export const near = ({ walk, ft, rise, span, x, y }) => (walk ? ft < WALK && ris
 // the same station and win always give the same spot, so a reload does not move him
 export function randFrom(id, n = 0) { let s = [...`${id}${n}`].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 2147483646, 7) + 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
-// somewhere to stand: a platform or hall of the station's own, clear of its edges and of everything on it (`keeps`: room id -> rects)
+// somewhere to stand: a platform of the station's own (you land on one), else a hall, clear of its edges and of everything on it (`keeps`: room id -> rects)
 export function standAt(nav, keeps, rnd) {
-  const rooms = nav.rooms.filter(r => !r.ramp && !r.mate && ['platform', 'concourse', 'mezzanine'].includes(r.kind) && keeps.has(r.id)), hit = ([a, b, c, d], u, v, m) => u > a - m && u < c + m && v > b - m && v < d + m;
-  for (const m of [ROOM, 1, 0]) for (let k = 0; k < 200 && rooms.length; k++) {
+  const all = nav.rooms.filter(r => !r.ramp && !r.mate && keeps.has(r.id)), hit = ([a, b, c, d], u, v, m) => u > a - m && u < c + m && v > b - m && v < d + m;
+  for (const rooms of [['platform'], ['concourse', 'mezzanine']].map(kinds => all.filter(r => kinds.includes(r.kind)))) for (const m of [ROOM, 1, 0]) for (let k = 0; k < 200 && rooms.length; k++) {
     const r = rooms[Math.floor(rnd() * rooms.length)], [a, b, c, d] = r.rect, u = a + rnd() * (c - a), v = b + rnd() * (d - b);
     const floor = [[-WALL, 0], [WALL, 0], [0, -WALL], [0, WALL]].every(([x, y]) => nav.contains(r, u + x, v + y));
     if (floor && !keeps.get(r.id).some(q => hit(q, u, v, m)) && !(r.holes || []).some(q => hit(q, u, v, m))) return { u, v, z: r.z, room: r.id };

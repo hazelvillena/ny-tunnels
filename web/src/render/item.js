@@ -24,7 +24,7 @@ export function createItem({ renderer, scene, halftone, outline, detail }) {
   const canvas = Object.assign(document.createElement('canvas'), { width: PX, height: PX }), box = new THREE.Box3(), M = new THREE.Matrix4(), v = new THREE.Vector3();
   // the size of what was hit, in the station's axes
   function sizeOf(root, o, instance) {
-    if (o.isSprite) return [2, o.userData.look?.halo ? 8 : 6, 2]; // room over the head for a halo
+    if (o.isSprite) return [2, o.userData.look?.halo ? 7 : 6, 2]; // room for a guest's band of gold
     if (!o.geometry) return [MOST, 1, MOST];
     o.geometry.boundingBox || o.geometry.computeBoundingBox(); M.copy(root.matrixWorld).invert().multiply(o.matrixWorld);
     if (o.isInstancedMesh && instance != null) { const I = new THREE.Matrix4(); o.getMatrixAt(instance, I); M.multiply(I); }
@@ -36,7 +36,7 @@ export function createItem({ renderer, scene, halftone, outline, detail }) {
     renderer.clippingPlanes = AXES.flatMap((n, i) => [new THREE.Plane(v.set(...n).clone(), -min[i]), new THREE.Plane(v.set(...n).clone().negate(), max[i])]).map(p => p.applyMatrix4(root.matrixWorld));
     const hide = o => { if (o.visible) { o.visible = false; hidden.push(o); } }, mid = new THREE.Vector3(...min).add(v.set(...max)).multiplyScalar(0.5);
     for (const o of scene.children) if (o !== root) hide(o);
-    root.traverse(o => { if (o.isSprite && o !== object && root.worldToLocal(o.getWorldPosition(v)).distanceTo(mid) > ft * 0.42) hide(o); });
+    root.traverse(o => { if (o.isSprite && o !== object && (o.userData.aura || root.worldToLocal(o.getWorldPosition(v)).distanceTo(mid) > ft * 0.42)) hide(o); });
     const target = root.localToWorld(mid.clone()), half = ft * 0.88; // the corners of the cube, with a little paper round them
     Object.assign(cam, { left: -half, right: half, top: half, bottom: -half }); cam.position.copy(target).addScaledVector(dir, 300); cam.lookAt(target); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     const pxPerFt = PX / (2 * half); detail(cam, pxPerFt);

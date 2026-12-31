@@ -18,7 +18,7 @@ import { createRiders, createRats } from './station/riders.js';
 import { peopled } from './people/sprites.js';
 import { placeStations, passages } from './station/hub.js';
 import { tunnelOf } from './station/tunnels.js';
-import { forget } from './people/sprites.js';
+import { forget, aura } from './people/sprites.js';
 import { levelsOf, openAt, planCutOf, PLAN_DEEP, spotOn } from './nav/levels.js';
 import { createLive } from './live/feed.js';
 import { minutes, soonest } from './live/next.js';
@@ -251,8 +251,8 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   function host(look, rnd) {
     const at = standAt(nav, cx.keeps, rnd); if (!at) return null;
     const part = new Part('guest', { t: look.name, cls: 'artistic', s: look.note, refs: [] }), g = person(part, at.u, at.v, at.z, { look }), s = g.children[0];
-    s.userData.room = at.room; s.userData.base = at.z; part.finish(); root.add(part.group); part.group.traverse(cutWith);
-    return guest = { g, sprite: s, ...at };
+    s.userData.room = at.room; s.userData.base = at.z; const glow = aura(look.color.halo); glow.userData.base = at.z; g.add(glow); s.material.transparent = true; s.renderOrder = 2; /* over their own light */ part.finish(); root.add(part.group); part.group.traverse(cutWith);
+    return guest = { g, glow, sprite: s, ...at };
   }
   presence.on('emote', e => { const i = presence.peers.findIndex(p => p.id === e.from); if (i >= 0 && ghosts[i].visible) bubble(ghosts[i], e.text); });
 
@@ -301,7 +301,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     cx.you.rotation.y = s.heading - turn(v);
     cx.you.userData.still = rides; here.visible = view === 'walk';
     if (s.moving && !r.ramp) cx.you.position.y += Math.abs(Math.sin(performance.now() / 90)) * 0.3;
-    if (guest) { camera.getWorldDirection(tmp).negate().applyQuaternion(invQ.copy(root.quaternion).invert()); guest.g.rotation.y = Math.atan2(tmp.x, tmp.z) + 0.5; }
+    if (guest) { camera.getWorldDirection(tmp).negate().applyQuaternion(invQ.copy(root.quaternion).invert()); guest.g.rotation.y = Math.atan2(tmp.x, tmp.z) + 0.5; guest.glow.material.opacity = still ? 0.9 : 0.8 + 0.2 * Math.sin(performance.now() / 500); }
     waves.step(dt, innerHeight / sp, renderer.getPixelRatio());
     presence.peers.forEach((p, i) => { const g = ghosts[i]; g.position.copy(V(p.mover.state.u, p.mover.state.v, p.mover.state.z)); g.rotation.y = p.mover.state.heading - turn(p.mover.state.v); });
     for (const S of stations) for (const t of S.cx.parts.trains) stepTrain(t, dt, live, names);
@@ -666,11 +666,11 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     return best.dir;
   }
   const along = w => tallDir(dir => Math.abs(w.x * dir.z - w.z * dir.x)); // the one in which `w` runs most nearly up the page
-  // down among the people: the platform with the most of them (of the line stopping at `stop`, if given), as the map's lens shows it
+  // down among the people: the platform the guest is on, else with the most of them (of the line stopping at `stop`, if given), as the map's lens shows it
   function goInside(stop = null, gait) {
     const all = nav.rooms.filter(r => r.kind === 'platform' && !r.mate), own = all.filter(r => stop && spec.lines[r.line]?.stop === stop), on = new Set((own.length ? own : all).map(r => r.id));
     const roomOf = o => o.children[0].userData.room, folk = cx.npcs.filter(o => o.visible && on.has(roomOf(o))), near = o => folk.filter(p => p.position.distanceTo(o.position) < 40).length;
-    const best = folk.map(o => [near(o), o]).sort((a, b) => b[0] - a[0])[0]?.[1], r = nav.byId.get(best && roomOf(best)) || all.find(x => on.has(x.id)); if (!r) { setView('axon'); return; }
+    const best = guest && nav.byId.get(guest.room).kind === 'platform' ? guest.g : folk.map(o => [near(o), o]).sort((a, b) => b[0] - a[0])[0]?.[1], r = nav.byId.get(best && roomOf(best)) || all.find(x => on.has(x.id)); if (!r) { setView('axon'); return; }
     const phone = innerWidth < innerHeight, span = phone ? 90 : 110, [a, b, c, d] = r.rect; // ft across a phone, or up a wide screen
     const keep = (p, lo, hi) => (hi - lo < span ? (lo + hi) / 2 : THREE.MathUtils.clamp(p, lo + span / 2, hi - span / 2)), long = c - a > d - b;
     const [bu, bv] = best ? uv(best.position) : [0, 0], u = long && best ? keep(bu, a, c) : (a + c) / 2, v = !long && best ? keep(bv, b, d) : (b + d) / 2;
