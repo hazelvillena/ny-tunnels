@@ -1,5 +1,6 @@
 // The poster's rules, the same for every station: which floors it comes apart into, how far they part, how the drawing
 // fills the sheet, and where the bubbles, names and notes go. Floors part straight up or down, never sideways.
+import { bent } from '../core/bend.js';
 import { runOf, turnedOut } from '../core/shape.js';
 
 export const SHEET = { w: 1000, h: 1500, cell: 5, edge: 44 }; // a 24 × 36 in sheet in its own units (1 = 1.73 pt); `cell`: how finely it is searched for room
@@ -33,12 +34,12 @@ export function floorsOf(rooms, names = {}) {
 export const tierOf = (floors, z) => floors.find(f => z >= f.from && z < f.to);
 
 // from each stair's head to the floor it reaches, in the drawing's ft: { id, from, to, u, v, z }
-export function guidesOf(rooms, floors) {
+export function guidesOf(rooms, floors, bend = null) { // `bend`: a curved station's spine (core/bend.js): the plan is straight, the drawing is not
   return rooms.filter(r => r.ramp).flatMap(r => {
     const [u0, v0, u1, v1] = runOf(r), { axis, z0, z1 } = r.ramp, head = headOf(r), far = z1 > z0; // z0 at the run's low end, z1 at its high end
     const from = tierOf(floors, footOf(r)).id, to = tierOf(floors, head).id; if (from === to || to === 'street') return []; // no street is drawn: a stair that climbs to it says so in words
     const [u, v] = turnedOut(r, axis === 'u' ? (far ? u1 : u0) : (u0 + u1) / 2, axis === 'v' ? (far ? v1 : v0) : (v0 + v1) / 2);
-    return [{ id: r.id, from, to, u, v, z: head }];
+    const [x, y] = bent(bend, u, v); return [{ id: r.id, from, to, u: x, v: y, z: head }];
   });
 }
 

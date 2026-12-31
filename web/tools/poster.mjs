@@ -27,7 +27,7 @@ const real = ([u, v, ...z]) => [...bent(spec.frame.bend, u, v).slice(0, 2), ...z
 const linesOf = r => (r.line ? spec.lines[r.line].routes : r.name.split(' platform')[0].split(' ').filter(x => x.length === 1));
 const rooms = spec.rooms.map(r => (r.kind === 'platform' ? { ...r, on: linesOf(r).join('') } : r)), floors = floorsOf(rooms, hand.floors), angles = ANGLES.filter(a => arg('--angle', a.id).split(',').includes(a.id)).map(a => ({ ...a, az: a.az + (spec.tracks[0].axis === 'u' ? 90 : 0) }));
 for (const f of floors) f.routes = [...new Set(f.lines.join('').split(''))].map(bullet);
-const { cell } = SHEET, cols = SHEET.w / cell, rows = SHEET.h / cell, guides = guidesOf(rooms, floors).map(g => { const [u, v] = real([g.u, g.v]); return { ...g, u, v }; }), LOOSE = 1.9; // the first look holds this many times the station's longest side
+const { cell } = SHEET, cols = SHEET.w / cell, rows = SHEET.h / cell, guides = guidesOf(rooms, floors, spec.frame.bend), LOOSE = 1.9; // the first look holds this many times the station's longest side
 fs.mkdirSync(OUT, { recursive: true });
 
 // ---------- what the close-ups show ----------
@@ -47,7 +47,7 @@ function closeUps() {
   if (climb) out.push({ id: 'climb', name: 'The long climb', note: `${climb.kind === 'escalator' ? 'Escalators' : 'A stair'} rising ${Math.round(rise(climb))} ft`, along: like.map(r => [...mid(r), (footOf(r) + headOf(r)) / 2, headOf(r) - 0.5]), cut: null, z: footOf(climb), ...VIEW.climb, ft: Math.max(38, rise(climb) * VIEW.climb.ft) });
   // the ways in from the sidewalk, from the middle out, none beside another: whichever each sheet shows best
   const doors = spec.entrances.filter(e => !/passage/i.test(e.type)).map(e => rooms.find(r => r.id === e.room)).filter(r => r && headOf(r) === 0 && rise(r) < 30).sort((a, b) => Math.hypot(...mid(a)) - Math.hypot(...mid(b))), some = []; for (const r of doors) if (some.length < 7 && !some.some(q => Math.hypot(mid(q)[0] - mid(r)[0], mid(q)[1] - mid(r)[1]) < 60)) some.push(r);
-  if (some.length) out.push({ id: 'street', name: 'From the street', note: `One of ${spec.entrances.length} ways in`, along: some.map(r => [...mid(r), -3]), cut: 'street', ...VIEW.street });
+  if (some.length) out.push({ id: 'street', name: 'From the street', note: `One of ${spec.entrances.length} ways in`, along: some.map(r => [...mid(r), -3]), up: some.map(r => FLIGHTS.find(f => f.id === r.id).d), cut: 'street', ...VIEW.street });
   const mine = hand.bubbles || []; return [...out.filter(b => !mine.some(m => m.id === b.id && m.drop)).map(b => ({ ...b, ...mine.find(m => m.id === b.id) })), ...mine.filter(m => !m.drop && !out.some(b => b.id === m.id))];
 }
 
@@ -63,7 +63,8 @@ const peopled = (p, above = false) => p.evaluate(({ crowd, above, body }) => {
   for (const { cx } of S) if (cx.youPart) Object.defineProperty(cx.youPart.group, 'visible', { get: () => false, set() {} }); // nobody's own figure
   const cast = [...new Map(folk.map(o => [o.children[0].userData.look?.id, o])).values()]; // one of each kind of rider, dealt in turn: nobody stands beside a double
   const own = [...S].find(x => x.root === fx.root) || [...S][0]; if (!folk.length) return;
-  window.__top = 1e9; window.__off = new Set(); if (above) for (const { nav, cx } of S) for (const [rid, part] of cx.parts.rooms) { const r = nav.byId.get(rid), z = r.ramp ? Math.min(r.ramp.z0, r.ramp.z1) : r.z; let on = part.group.visible; Object.defineProperty(part.group, 'visible', { get: () => on && z < __top && !__off.has(rid), set: v => { on = v; } }); } // a close-up looks in under the floor above
+  window.__top = window.__bed = 1e9; window.__off = new Set(); if (above) for (const { nav, cx } of S) for (const [rid, part] of cx.parts.rooms) { const r = nav.byId.get(rid), z = r.ramp ? Math.min(r.ramp.z0, r.ramp.z1) : r.z; let on = part.group.visible; Object.defineProperty(part.group, 'visible', { get: () => on && z < __top && !__off.has(rid), set: v => { on = v; } }); } // a close-up looks in under the floor above
+  if (above) for (const { nav, cx } of S) for (const [part, z] of [...cx.parts.trains.map(x => [x, x.train.t.rail]), ...cx.parts.tunnels.map(x => [x, x.z]), ...[...cx.parts.shells.values()].map(x => [x, Math.min(...x.rooms.map(q => { const r = nav.byId.get(q); return r.ramp ? Math.min(r.ramp.z0, r.ramp.z1) : r.z; }))])]) { let on = part.group.visible; Object.defineProperty(part.group, 'visible', { get: () => on && z < __bed, set: v => { on = v; } }); } // and under its tracks
   const twin = o => { const all = []; o.traverse(x => all.push([x, x.userData])); for (const [x] of all) x.userData = {}; const k = o.clone(); for (const [x, u] of all) x.userData = u; k.children[0].userData = { ...o.children[0].userData }; return k; }; // three copies userData as text, which a loop in it breaks
   const wheels = o => { const l = o.children[0].userData.look; return l?.seated || l?.carry?.some(x => /cart/.test(x)); }; // nobody takes a wheelchair or a cart down a stair
   const partOf = id => { for (const { cx } of S) if (cx.parts.rooms.has(id)) return cx.parts.rooms.get(id); };
@@ -218,7 +219,7 @@ async function closeUpsDrawn() {
   const kept = `${OUT}/close-ups.json`, old = fs.existsSync(kept) ? JSON.parse(fs.readFileSync(kept)) : {}, again = process.argv.includes('--again'), todo = closeUps(), out = [];
   const key = c => JSON.stringify(c), queue = todo.filter(c => (again || old[c.id]?.key !== key(c)) && (!ONLY || ONLY.includes(c.id)));
   const looking = async (w, dpr) => { const p = await sheet(b, BASE, w, dpr); await closeUp(p, id, { ft: 600, at: 'outside' }); await peopled(p, true); const c = queue[0]; await take(p, { ...c, look: c.look || c.along[0], turn: 35 }); await p.evaluate(async () => { for (let i = 0; i < 90; i++) await new Promise(requestAnimationFrame); }); return p; };
-  const take = async (p, w) => { const { r, name, note, lines, along, views, z, top, id: _, ...how } = { ...w, look: [...real(w.look.slice(0, 3)), ...w.look.slice(3)] }; await p.evaluate(([t, c, s]) => { window.__top = t; window.__cut = c; window.__street = s; }, [how.look[3] ?? top ?? 1e9, how.cut === null || how.cut === 'street' ? 1e9 : how.look[2] + 9, how.cut === 'street']); await p.evaluate(() => __nyt.fx.root.traverse(o => { const d = o.userData; if (d.near) { d.near = d.off = false; o.visible = true; } if (d.piece) { d.off = true; o.visible = false; } })); /* the last view's street goes */ await p.evaluate(() => __off.clear()); await closeUp(p, id, how);
+  const take = async (p, w) => { const { r, name, note, lines, along, up, views, z, top, id: _, ...how } = { ...w, look: [...real(w.look.slice(0, 3)), ...w.look.slice(3)] }; await p.evaluate(([t, c, s, bed]) => { window.__top = t; window.__bed = t < 1e8 ? bed : 1e9; window.__cut = c; window.__street = s; }, [how.look[3] ?? top ?? 1e9, how.cut === null || how.cut === 'street' ? 1e9 : how.look[2] + 9, how.cut === 'street', how.look[2]]); await p.evaluate(() => __nyt.fx.root.traverse(o => { const d = o.userData; if (d.near) { d.near = d.off = false; o.visible = true; } if (d.piece) { d.off = true; o.visible = false; } })); /* the last view's street goes */ await p.evaluate(() => __off.clear()); await closeUp(p, id, how);
     // a stair to a floor left off that climbs towards the eye is only its underside, hung in the air: it is left off, whole. So is what hangs from a ceiling that is not drawn
     await p.evaluate(async ({ flights, hung, cut, LIFTS }) => {
       const { fx, rig } = __nyt, eye = rig.dir().clone().applyQuaternion(fx.root.quaternion.clone().invert()); for (const f of flights) if (f.top > cut && f.d[0] * eye.x - f.d[1] * eye.z > 0) __off.add(f.id);
@@ -230,11 +231,13 @@ async function closeUpsDrawn() {
     for (let i = 0; i < 14400; i++) { const x = i % 120, y = i / 120 | 0; if (Math.hypot(x - 60, y - 60) > 59) continue; n++; const [R, G, B] = [d[4 * i], d[4 * i + 1], d[4 * i + 2]]; if (Math.abs(R - 237) < 5 && Math.abs(G - 237) < 5 && Math.abs(B - 235) < 5) blank++; busy += Math.min(90, Math.abs(R - d[4 * i + 4]) + Math.abs(G - d[4 * i + 5]) + Math.abs(B - d[4 * i + 6])); }
     return busy / n / 30 - 2 * blank / n;
   });
+  // the way in is seen from its open end or not at all: from the other, only the first steps are drawn
+  const facesAway = (p, w) => (w.up ? p.evaluate(d => { const { fx, rig } = __nyt, eye = rig.dir().clone().applyQuaternion(fx.root.quaternion.clone().invert()); return d[0] * eye.x - d[1] * eye.z > 0 ? 2 : 0; }, w.up[w.along.indexOf(w.look)]) : 0);
   // chosen small, which is quick; only the ones chosen are drawn at full size
   const ways = queue.flatMap(c => (c.views && !PROOF ? c.views.map(([look, turn]) => ({ ...c, look, turn })) : c.turn !== undefined ? [c] : TURNS.flatMap(turn => (c.along || [c.look]).map(look => ({ ...c, look, turn }))))), tops = new Map(), seen = [];
   if (queue.length) {
     if (!PROOF) for (let i = ways.length; i--;) if (ways[i].views) tops.set(`${ways[i].id} ${ways[i].look}`, { s: -i, w: ways.splice(i, 1)[0] }); // picked by eye: nothing to choose
-    if (ways.length) await Promise.all([0, 1, 2].map(async () => { const p = await looking(240, 1); for (let w; (w = ways.shift());) { await take(p, w); const s = await score(p), k = `${w.id} ${w.look}`; if (PROOF) seen.push({ w, s, img: await p.evaluate(() => document.querySelector('#stage canvas').toDataURL('image/webp', 0.9)) }); if (!tops.has(k) || s > tops.get(k).s) tops.set(k, { s, w }); } await p.context().close(); }));
+    if (ways.length) await Promise.all([0, 1, 2].map(async () => { const p = await looking(240, 1); for (let w; (w = ways.shift());) { await take(p, w); const s = await score(p) - (await facesAway(p, w)), k = `${w.id} ${w.look}`; if (PROOF) seen.push({ w, s, img: await p.evaluate(() => document.querySelector('#stage canvas').toDataURL('image/webp', 0.9)) }); if (!tops.has(k) || s > tops.get(k).s) tops.set(k, { s, w }); } await p.context().close(); }));
     if (PROOF) { await proof(seen); return []; }
     const p = await looking(460, 1.6 * Math.max(1, DPR));
     for (const c of queue) {
