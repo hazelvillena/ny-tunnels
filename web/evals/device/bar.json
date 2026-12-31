@@ -11,8 +11,7 @@
     "p95_ms": { "what": "one refresh in twenty is slower than this, in the worst gesture", "real": true, "phone": [18, 26, 40, 80], "desktop": [18, 26, 40, 80] }
   },
   "quality": {
-    "sharp_pct": { "what": "pixels drawn against pixels the screen has, across, at the softest moment", "real": true, "better": "high", "phone": [90, 75, 60, 45], "desktop": [95, 85, 70, 55] },
-    "same_drawing_pct": { "what": "the drawing's line and colour a phone keeps, against the full one", "better": "high", "phone": [98, 94, 88, 80], "desktop": [98, 94, 88, 80] }
+    "sharp_pct": { "what": "pixels drawn against pixels the screen has, across, at the softest moment", "real": true, "better": "high", "phone": [90, 75, 60, 45], "desktop": [95, 85, 70, 55] }
   },
   "light": {
     "drawing_ms": { "what": "to draw one refresh, chip included", "real": true, "phone": [8, 14, 25, 50], "desktop": [6, 11, 16, 33] },

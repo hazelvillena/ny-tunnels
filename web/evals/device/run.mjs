@@ -31,7 +31,7 @@ async function city(kind) { const p = await page(kind, '#map'); await p.waitForT
 // one whole drawing of the heaviest station, what it holds, and what a visit leaves behind
 async function heavy(kind) {
   const p = await page(kind, `#${HEAVY}`, '?debug'); await settled(p);
-  if (FAULT === 'leak') await p.evaluate(() => { const gl = document.createElement('canvas').getContext('webgl2'), keep = window.keep = []; addEventListener('popstate', () => 0); const was = history.pushState; history.pushState = function (...a) { const t = gl.createTexture(); gl.bindTexture(3553, t); gl.texStorage2D(3553, 1, 0x8058, 2048, 2048); keep.push(t); return was.apply(this, a); }; });
+  if (FAULT === 'leak') await p.evaluate(() => { const gl = document.querySelector('#stage canvas').getContext('webgl2'), was = history.pushState; history.pushState = function (...a) { const t = gl.createTexture(), old = gl.getParameter(0x8069); gl.bindTexture(3553, t); gl.texStorage2D(3553, 1, 0x8058, 2048, 2048); gl.bindTexture(3553, old); return was.apply(this, a); }; });
   const one = await p.evaluate(async () => { const r = () => new Promise(requestAnimationFrame), a = []; await r(); for (let i = 0; i < 4; i++) { const c = __gpu.calls, t = __gpu.tris; await r(); a.push([__gpu.calls - c, __gpu.tris - t]); } return a.reduce((x, y) => [x[0] + y[0] / a.length, x[1] + y[1] / a.length], [0, 0]); });
   const held = [await p.evaluate(() => __gpu.bytes)];
   for (const id of kind === 'phone' || kinds.length === 1 ? VISITS : []) { // what is left behind is the same drawing on any screen: once is enough
