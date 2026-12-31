@@ -10,7 +10,8 @@ const CROSS = { step: 20, arm: 2.3, w: 0.45, o: 0.34 }; // the app's drafting pa
 let glyphs = {}; export const setGlyphs = g => { glyphs = g; };
 export const widthOf = (s, size, { n = false, w = 500 } = {}) => { const g = glyphs[`${n ? 'n' : 'a'}${w}`]; return [...String(s)].reduce((t, c) => t + (g?.[c] ?? (n ? 0.46 : 0.58)), 0) * size; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const text = (x, y, s, size, { w = 500, fill = PEN.ink, a = 'start', n = false, gap = 0 } = {}) => `<text x="${x}" y="${y}" font-size="${size}" font-weight="${w}" fill="${fill}" text-anchor="${a}"${fill === PEN.quiet ? ` stroke="${PEN.paper}" stroke-width="3" stroke-linejoin="round" paint-order="stroke"` : ''}${gap ? ` letter-spacing="${gap}"` : ''} font-family="${n ? 'Archivo Narrow' : 'Archivo'}">${esc(s)}</text>`;
+let said = []; // where words went on the sheet being drawn: no cross runs through them
+const text = (x, y, s, size, { w = 500, fill = PEN.ink, a = 'start', n = false, gap = 0 } = {}) => { const l = widthOf(s, size, { n, w }), x0 = x - (a === 'middle' ? l / 2 : a === 'end' ? l : 0); said.push([x0, y - size * 0.8, x0 + l, y + size * 0.25]); return `<text x="${x}" y="${y}" font-size="${size}" font-weight="${w}" fill="${fill}" text-anchor="${a}"${gap ? ` letter-spacing="${gap}"` : ''} font-family="${n ? 'Archivo Narrow' : 'Archivo'}">${esc(s)}</text>`; };
 // words in lines no wider than `max`, as few as they need and as even as they can be: no word is left on a line alone
 export const wrap = (s, max, size) => {
   const words = String(s || '').split(' ').filter(Boolean), at = m => { const out = []; for (const w of words) if (out.length && widthOf(`${out.at(-1)} ${w}`, size, { n: true }) <= m) out[out.length - 1] += ` ${w}`; else out.push(w); return out; };
@@ -38,8 +39,8 @@ const leader = ({ line: [p, q], knee }) => `<path d="M${p}${knee ? `L${knee}` : 
 // `title`: { rows, lines, facts, depths: [{ name, z, color }], small }; `per`: ft to a unit
 export function sheetSvg({ layers, bubbles, tags, title, at, per, shape = 'wide', fonts = '' }) {
   const { w, h } = SHEET, c = CROSS, out = [];
-  out.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="100%" height="100%"><defs><style>${fonts}</style><pattern id="x" width="${c.step}" height="${c.step}" patternUnits="userSpaceOnUse"><path d="M${c.step / 2 - c.arm} ${c.step / 2}h${2 * c.arm}M${c.step / 2} ${c.step / 2 - c.arm}v${2 * c.arm}" stroke="${PEN.cross}" stroke-width="${c.w}" opacity="${c.o}"/></pattern></defs>`);
-  out.push(`<rect width="${w}" height="${h}" fill="${PEN.paper}"/><rect width="${w}" height="${h}" fill="url(#x)"/>`);
+  out.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="100%" height="100%"><defs><style>${fonts}</style></defs>`);
+  out.push(`<rect width="${w}" height="${h}" fill="${PEN.paper}"/>`, ''); const paper = out.length - 1; said = [];
   for (const l of layers) out.push(l.img ? `<image href="${l.img}" width="${w}" height="${h}"/>` : '', ...l.guides.map(g => `<path d="M${g.a}L${g.b}" stroke="${PEN.red}" stroke-width="${PEN.guide}" stroke-dasharray="${PEN.dash}" stroke-dashoffset="${(-g.a[1] % PERIOD).toFixed(2)}" fill="none"/>`)); // dashes keep step down the whole sheet, so two on one line never fill each other in
   for (const b of bubbles) if (b.put.line) out.push(wedge(b.put));
   for (const b of bubbles) {
@@ -62,7 +63,9 @@ export function sheetSvg({ layers, bubbles, tags, title, at, per, shape = 'wide'
   const zs = title.depths.map(f => f.z), top = Math.max(...zs), k = 150 / (top - Math.min(...zs) || 1); let last = -1e9;
   out.push(text(d, e + 10, 'How deep each floor really is', 10.5, { w: 700 }));
   for (const f of title.depths) { const at = e + 30 + (top - f.z) * k, ty = last = Math.max(at + 3, last + 11); out.push(`<path d="M${d} ${at}h46" stroke="${f.color || PEN.ink}" stroke-width="${f.color ? 4 : 1.4}"/><path d="M${d + 48} ${at}L${d + 56} ${ty - 3}" stroke="${PEN.ink}" stroke-width="${PEN.hair}"/>`, text(d + 59, ty, f.name, TYPE.small + 0.6, { n: true }), f.z ? text(d + 176, ty, `${Math.round(Math.abs(f.z))} ft`, TYPE.small + 0.6, { n: true, w: 700, a: 'end' }) : ''); }
-  const ft = tickOf(per), L = ft / per; out.push(`<path d="M${d} ${e + 218}v5h${L}v-5M${d + L / 2} ${e + 220}v3" stroke="${PEN.ink}" stroke-width="1" fill="none"/>`, text(d + L + 6, e + 224, `${ft} ft`, TYPE.small + 0.6, { n: true }));
+  const ft = tickOf(per), L = ft / per; out.push(`<path d="M${d} ${e + 218}v5h${L}v-5M${d + L / 2} ${e + 220}v3" stroke="${PEN.ink}" stroke-width="1" fill="none"/>`, text(d + L + 6, e + 224, `${ft} ft across`, TYPE.small + 0.6, { n: true }));
   if (title.north) { const [i, j] = title.north, X = d + 162, Y = e + 218, R = 9; out.push(`<circle cx="${X}" cy="${Y}" r="${R}" fill="none" stroke="${PEN.ink}" stroke-width="${PEN.lead}"/><path d="M${X - i * R} ${Y - j * R}L${X + i * R} ${Y + j * R}" stroke="${PEN.ink}" stroke-width="${PEN.lead}"/><path d="M${X + i * R} ${Y + j * R}L${X - j * 3.4} ${Y + i * 3.4}L${X + j * 3.4} ${Y - i * 3.4}Z" fill="${PEN.ink}"/>`, text(X + i * (R + 6), Y + j * (R + 6) + 3, 'N', TYPE.small + 0.6, { n: true, w: 700, a: 'middle' })); }
+  const free = (x, y) => !said.some(b => x > b[0] - c.arm - 2 && x < b[2] + c.arm + 2 && y > b[1] - c.arm - 1 && y < b[3] + c.arm + 1); let d0 = ''; for (let y = c.step / 2; y < h; y += c.step) for (let x = c.step / 2; x < w; x += c.step) if (free(x, y)) d0 += `M${x - c.arm} ${y}h${2 * c.arm}M${x} ${y - c.arm}v${2 * c.arm}`;
+  out[paper] = `<path d="${d0}" stroke="${PEN.cross}" stroke-width="${c.w}" opacity="${c.o}"/>`;
   return out.join('') + '</svg>';
 }
