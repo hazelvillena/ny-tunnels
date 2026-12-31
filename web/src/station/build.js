@@ -323,7 +323,7 @@ function buildWalls(part, rect, floor, top, finish, platH, rooms, self, cap = P.
       const cu = horiz ? (a + b) / 2 : sd.key === 'u0' ? u0 - T / 2 : u1 + T / 2;
       const cv = horiz ? (sd.key === 'v0' ? v0 - T / 2 : v1 + T / 2) : (a + b) / 2;
       m.position.copy(V(cu, cv, floor));
-      m.userData.wall = { n: sd.n, H, cap: mats[2].color.clone(), bay: [s0 - d * ou * BAY, BAY], ...(run.bare && { bare: true }) }; // `bay`: where one of its bays begins, a name in the middle of each
+      m.userData.wall = { n: sd.n, H, finish: finish.id, cap: mats[2].color.clone(), bay: [s0 - d * ou * BAY, BAY], ...(run.bare && { bare: true }) }; // `bay`: where one of its bays begins, a name in the middle of each
       part.mesh(m, 'ink', 20);
       out.push(m);
     }
@@ -552,11 +552,14 @@ const infoFrom = (t, s, src) => ({ t, s, cls: src?.class || 'estimated', refs: s
 
 // ----- elevated structure (library typology: elevated) -----
 // a canopy over the middle of each platform, at the deck's roof line
-function canopies(part, plats, top, el, slabs, paint) {
+// `wells`: the stairs that come down through them, from a station house across a cut
+function canopies(part, plats, top, el, slabs, paint, wells) {
   const { canopy_t: t, canopy_cover: c } = el.dims;
   for (const p of plats) {
     const [u0, v0, u1, v1] = p.rect, al = v1 - v0 >= u1 - u0, inset = ((al ? v1 - v0 : u1 - u0) * (1 - c)) / 2;
-    if (al) part.box(u0, u1, v0 + inset, v1 - inset, top - t, top, paint.canopy, 'ink'); else part.box(u0 + inset, u1 - inset, v0, v1, top - t, top, paint.canopy, 'ink');
+    const r = al ? [u0, v0 + inset, u1, v1 - inset] : [u0 + inset, v0, u1 - inset, v1];
+    const cut = wells.filter(w => overlap(w, r, 0)).map(w => [Math.max(w[0], r[0] + 0.1), Math.max(w[1], r[1] + 0.1), Math.min(w[2], r[2] - 0.1), Math.min(w[3], r[3] - 0.1)]);
+    if (cut.length) part.mesh(slab(cornersOf(r), cut, top, t, paint.canopy, paint.canopy), 'ink', 30); else part.box(r[0], r[2], r[1], r[3], top - t, top, paint.canopy, 'ink');
   }
   slabs.push([top - t, top]);
 }
@@ -619,8 +622,8 @@ export function buildComplex(spec, nav, around = []) {
   // ----- shells: track bed, walls, tracks (no roof is drawn, so no line stands for one: it would float across the trains) -----
   for (const [si, s] of spec.shells.entries()) {
     const line = spec.lines[s.line];
-    const el = line.el && typeOf(spec, 'elevated', line.el);
-    const part = new Part(s.id, infoFrom(`${line.name} station ${el ? 'deck' : 'box'}`, `${line.layout}. ${el ? 'Over' : 'Under'} ${line.street}${line.opened ? `, opened ${line.opened}` : ''}.`, s.src));
+    const el = line.el && typeOf(spec, 'elevated', line.el), [box, where, run] = el ? el.says : ['box', 'Under', 'running tunnel'], cut = el?.id === 'open_cut'; // a cut runs on between its walls, as a tunnel does
+    const part = new Part(s.id, infoFrom(`${line.name} station ${box}`, `${line.layout}. ${where} ${line.street}${line.opened ? `, opened ${line.opened}` : ''}.`, s.src));
     const [u0, v0, u1, v1] = s.rect;
     // trackbed slab, opened wherever a stair or escalator passes down through it (else a solid box)
     const through = rooms.filter(r => r.ramp && Math.min(r.ramp.z0, r.ramp.z1) < s.floor - 0.5 && Math.max(r.ramp.z0, r.ramp.z1) > s.floor - 1.5 &&
@@ -636,11 +639,13 @@ export function buildComplex(spec, nav, around = []) {
       const c = key[0] === 'u' ? 0 : 1, a = 1 - c, at = c + (key[1] === '1' ? 2 : 0), long = beside.filter(r => r.rect[a + 2] - r.rect[a] > r.rect[c + 2] - r.rect[c]); if (el || !long.length) return null;
       const by = long.filter(r => Math.abs(r.rect[at] - s.rect[at]) < 3), on = by.length ? by : long; return [Math.min(...on.map(r => r.rect[a])), Math.max(...on.map(r => r.rect[a + 2]))];
     };
-    // an elevated platform is open above its windscreens, under a canopy; a subway box is walled to its roof
-    const walls = buildWalls(part, s.rect, s.floor, el && plat ? plat.z + el.dims.windscreen_h : s.ceil, fin, plat ? plat.z - s.floor : 0, rooms, null, line.color || P.cap, bay, (si % 7) * 0.06, line.tablet ?? (line.station || '').toUpperCase(), line.color || P.concrete, ways, boxes, dressed);
+    // a floor across a cut that reaches past its walls rests on them: they stop under it
+    const under = cut && mine.some(r => !r.ramp && r.kind !== 'street' && r.z > s.ceil && r.z < 1 && (r.rect[0] < u0 - 2 || r.rect[2] > u1 + 2));
+    // an elevated platform is open above its windscreens, under a canopy; a cut is walled to the street; a subway box to its roof
+    const walls = buildWalls(part, s.rect, s.floor, el && plat ? Math.max(plat.z + el.dims.windscreen_h, STREET_Z - (under ? 1.5 : 0)) : s.ceil, fin, plat ? plat.z - s.floor : 0, rooms, null, line.color || P.cap, bay, (si % 7) * 0.06, line.tablet ?? (line.station || '').toUpperCase(), line.color || P.concrete, ways, boxes, dressed);
     for (const m of walls) typed(m, fin.type, m.userData.wall.bare ? 'Past the end of the platform the finish stops and the tunnel is bare concrete; where exactly is estimated.' : fin.extra, fin.over);
     wallMeshes.push(...walls);
-    if (el) canopies(part, mine.filter(r => r.kind === 'platform' && shellOf(r) === s), s.ceil, el, slabs, line.paint);
+    if (el) canopies(part, mine.filter(r => r.kind === 'platform' && shellOf(r) === s), s.ceil, el, slabs, line.paint, [...rooms.filter(r => r.ramp && Math.min(r.ramp.z0, r.ramp.z1) < s.ceil - 1 && Math.max(r.ramp.z0, r.ramp.z1) > s.ceil - 0.1).map(r => r.rect), ...lifts.filter(l => l.e.z0 < s.ceil - 1 && l.e.z1 > s.ceil - 0.1).map(l => l.at)]);
     for (const t of own) {
       // where the track runs is its own claim (pipeline/rules.py track_src): derived from GTFS or placed by hand
       const k = track(t, trackT.dims), where = t.src && { cls: t.src.class, refs: t.src.refs };
@@ -651,19 +656,19 @@ export function buildComplex(spec, nav, around = []) {
     }
     // running tunnels past each end: trackbed, rails and two low walls, open on top so trains read inside
     // (an elevated line: the deck runs on as a viaduct, open at the sides)
-    const tun = new Part(`${s.id}-tunnel`, { ...typeInfo(el || boxT, `Drawn straight for up to ${TUNNEL} ft past the station, then on the MTA’s own alignment (station/approach.js).`), t: `${line.name} ${el ? 'viaduct' : 'running tunnel'}`, cls: 'estimated' });
+    const tun = new Part(`${s.id}-tunnel`, { ...typeInfo(el || boxT, `Drawn straight for up to ${TUNNEL} ft past the station, then on the MTA’s own alignment (station/approach.js).`), t: `${line.name} ${run}`, cls: 'estimated' });
     for (const t of own) {
       const T = tunnelOf(spec, t);
       for (const [x0, x1] of [[t.range[0] - T[0], t.range[0]], [t.range[1], t.range[1] + T[1]]]) {
         if (x1 - x0 < 1) continue;
         const k = track({ ...t, range: [x0, x1] }, trackT.dims); typed(tun.mesh(k.rails, null), trackT).userData.lod = 1.2; typed(tun.mesh(k.ties, null), trackT).userData.lod = 2;
         const ends = [x0, ...(t.axis === 'v' ? [v0, v1] : [u0, u1]).filter(x => x > x0 + 0.1 && x < x1 - 0.1), x1]; // its walls start where the station's end
-        for (let i = 1; i < ends.length; i++) typed(tun.mesh(tunnelBox({ ...t, range: [ends[i - 1], ends[i]] }, el ? { ...boxT.dims, wall_h: 0 } : boxT.dims, el ? undefined : walled(t, (ends[i - 1] + ends[i]) / 2)), null), el || boxT);
+        for (let i = 1; i < ends.length; i++) typed(tun.mesh(tunnelBox({ ...t, range: [ends[i - 1], ends[i]] }, el && !cut ? { ...boxT.dims, wall_h: 0 } : boxT.dims, el && !cut ? undefined : walled(t, (ends[i - 1] + ends[i]) / 2)), null), el || boxT);
         slabs.push([t.rail - 0.9 - boxT.dims.floor_t, t.rail - 0.9]);
       }
     }
     if (el?.dims.wall_t) earthwork(tun, banks(spec, rooms).find(b => b.shell === s));
-    else if (el) bents(tun, part, s, own.map(t => [t.range[0] - tunnelOf(spec, t)[0], t.range[1] + tunnelOf(spec, t)[1]]), el, rooms);
+    else if (el?.id === 'steel_el') bents(tun, part, s, own.map(t => [t.range[0] - tunnelOf(spec, t)[0], t.range[1] + tunnelOf(spec, t)[1]]), el, rooms);
     tun.finish(); root.add(tun.group); tun.z = s.floor; parts.tunnels.push(tun);
     // side-platform stations: a row of steel columns between the two tracks, one per roof bent (there is no roof over an elevated one)
     if (!el && !(s.roof?.kind === 'vault' && (s.roof.spans || 1) === 1) && /side platforms/.test(line.layout || '') && own.length === 2 && own[0].axis === own[1].axis && own[0].rail === own[1].rail) {
@@ -737,7 +742,7 @@ export function buildComplex(spec, nav, around = []) {
         if (sides.length) guardRound(spec, part, st, sides, r.z);
       }
       if (r.shell) {
-        const fin = finishOf(!line.finish || line.finish === 'windscreen' ? 'fulton-center' : line.finish, line, `In ${r.name}.`);
+        const fin = finishOf(!line.finish || line.el ? 'fulton-center' : line.finish, line, `In ${r.name}.`);
         const walls = buildWalls(part, r.rect, r.z, r.z + r.ceil, fin, 0, rooms, r, P.cap, null, 0.03 + (rooms.indexOf(r) % 7) * 0.06, '', P.concrete, ways, boxes);
         for (const m of walls) typed(m, fin.type, fin.extra, fin.over);
         wallMeshes.push(...walls);

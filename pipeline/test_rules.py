@@ -59,6 +59,12 @@ class Rules(unittest.TestCase):
         bank = lambda structure, z: rules.banked({"structure": structure, "z": z})
         self.assertEqual([bank("Elevated", 30), bank("Viaduct", 26), bank("Embankment", 12), bank("Open Cut", 14.6), bank("Open Cut", -12)], [False, False, True, True, False])
 
+    def test_a_station_in_the_open_is_in_a_cut_or_on_the_ground(self):
+        lib = library.load()
+        at = lambda structure, z, sid="X": rules.open_air({"id": sid, "structure": structure, "z": z}, lib["tunnel"])
+        self.assertEqual([at("Open Cut", -20), at("At Grade", 0), at("Open Cut", 14.6), at("Subway", -20), at("Open Cut", -20, "504")], ["open_cut", "at_grade", None, None, None])
+        self.assertEqual({rules.WINDSCREEN}, {t["dims"]["windscreen_h"] for t in lib["typology"]["families"]["elevated"]["types"]})
+
     def test_the_map_holds_every_clear_height(self):
         at = self.stations()
         for sid, (z, _, _) in rules.surveyed(self.divisions()).items():

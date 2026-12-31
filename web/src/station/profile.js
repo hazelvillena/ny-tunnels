@@ -14,7 +14,7 @@ const over = (a, b) => a[0] < b[2] - 0.01 && a[2] > b[0] + 0.01;
 // the tracks the cut crosses: where each stands in it, and its dims (library/typology.json track)
 export function tracksAt(spec, axis, at) {
   const sp = spec.frame?.bend, dims = Object.values(spec.types?.track || {})[0]?.dims;
-  return dims ? spec.tracks.filter(t => t.axis === axis && at > t.range[0] && at < t.range[1]).map(t => ({ t, dims, x: sp ? bent(sp, t.at, at)[0] : t.at, bed: t.rail - dims.rail_h - dims.plate_t, open: spec.lines[t.line].structure === 'elevated' })) : [];
+  return dims ? spec.tracks.filter(t => t.axis === axis && at > t.range[0] && at < t.range[1]).map(t => ({ t, dims, x: sp ? bent(sp, t.at, at)[0] : t.at, bed: t.rail - dims.rail_h - dims.plate_t, open: /^(elevated|open)$/.test(spec.lines[t.line].structure) })) : [];
 }
 
 export function profile(spec, nav, axis, at, [a0, a1], bottom) {
@@ -32,6 +32,13 @@ export function profile(spec, nav, axis, at, [a0, a1], bottom) {
     // a flight that crosses the cut is met at one height, in its own shaft
     if (r.ramp && !r.turn && r.ramp.axis === axis) { const k = axis === 'v' ? 1 : 0, f = (at - r.rect[k]) / (r.rect[k + 2] - r.rect[k]), z = r.ramp.z0 + (r.ramp.z1 - r.ramp.z0) * f; if (z < 0) { open.push([x0, z, x1, z + HEADROOM]); solid.push([x0 - WALL, z - DECK, x1 + WALL, Math.min(z + HEADROOM + ROOF, 0)]); } }
   }
+  // a line in an open cut: sky down to its tracks, under whatever is built across it
+  for (const s of spec.shells) if (spec.lines[s.line].structure === 'open' && s.floor < 0) for (const [x0, x1] of through(s)) {
+    const bed = Math.min(...tracks.filter(k => k.t.line === s.line && k.x > x0 && k.x < x1).map(k => k.bed)), z0 = Number.isFinite(bed) ? bed : s.floor - BED;
+    const over = rooms.filter(r => !r.ramp && r.z > s.ceil && r.z < 1).flatMap(r => through(r).map(([p, q]) => [Math.max(p, x0), Math.min(q, x1), r.z - BED])).filter(([p, q]) => q > p), at = [...new Set([x0, x1, ...over.flatMap(([p, q]) => [p, q])])].sort((p, q) => p - q);
+    for (let i = 1; i < at.length; i++) open.push([at[i - 1], z0, at[i], Math.min(0, ...over.filter(([p, q]) => p < at[i] - 0.01 && q > at[i - 1] + 0.01).map(o => o[2]))]);
+    solid.push([x0 - WALL, s.floor - 2 * BED, x1 + WALL, Math.max(s.floor, z0)], [x0 - WALL, s.floor, x0, 0], [x1, s.floor, x1 + WALL, 0]);
+  }
   for (const s of spec.shells) if (s.roof || spec.lines[s.line].structure === 'subway' || !spec.lines[s.line].structure) for (const [x0, x1] of through(s)) {
     const bed = Math.min(...tracks.filter(k => k.t.line === s.line && k.t.rail > s.floor && k.t.rail < s.ceil && k.x > x0 && k.x < x1).map(k => k.bed)), z0 = Number.isFinite(bed) ? bed : s.floor - BED; // tracks lie in concrete
     open.push([x0, z0, x1, s.ceil]); solid.push([x0 - WALL, s.floor - 2 * BED, x1 + WALL, Math.max(s.floor, z0)]); boxes.push({ r: [x0, s.floor - BED, x1, s.ceil], roof: s.roof, shell: s });
@@ -48,11 +55,11 @@ export function profile(spec, nav, axis, at, [a0, a1], bottom) {
     const [lo, hi] = tunnelOf(spec, t);
     for (const [k, x0, x1] of [['lo', t.range[0] - lo, t.range[0]], ['hi', t.range[1], t.range[1] + hi]]) {
       if (x1 - x0 < 1) continue;
-      const key = t.line + k, b = tun.get(key) || { x0, x1, c0: Infinity, c1: -Infinity, z0: t.rail - BED, z1: t.rail + HIGH };
+      const key = t.line + k, b = tun.get(key) || { x0, x1, c0: Infinity, c1: -Infinity, z0: t.rail - BED, z1: t.rail + HIGH, sky: spec.lines[t.line].structure === 'open' };
       b.c0 = Math.min(b.c0, t.at - CLEAR / 2); b.c1 = Math.max(b.c1, t.at + CLEAR / 2); tun.set(key, b);
     }
   }
-  for (const b of tun.values()) if (at > b.c0 && at < b.c1 && b.z0 < 0) { open.push([b.x0, b.z0, b.x1, b.z1]); solid.push([b.x0, b.z0 - FLOOR, b.x1, b.z1 + WALL]); }
+  for (const b of tun.values()) if (at > b.c0 && at < b.c1 && b.z0 < 0) { const top = b.sky ? 0 : b.z1; open.push([b.x0, b.z0, b.x1, top]); solid.push([b.x0, b.z0 - FLOOR, b.x1, b.sky ? 0 : top + WALL]); }
   // a platform is a slab on piers over a hollow, not a block; over a street, a deck on steel girders
   for (const r of rooms) if (r.kind === 'platform') for (const [x0, x1] of through(r)) {
     const sh = spec.shells.find(s => through(s).length && r.z > s.floor && r.z < s.ceil), z0 = sh ? sh.floor : r.z - 3 * BED, el = spec.lines[r.line]?.structure === 'elevated';

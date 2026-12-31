@@ -150,6 +150,15 @@ def build(cid, system_path, out_path):
             s = stops[ln["stop"]]
             u, v = to_uv(s["x"], s["y"])
             spec["stops"][k] = {"stop": ln["stop"], "u": round(u), "v": round(v), "z_est": s["z"]}
+    # a line in the open has no box over it: it stands under a canopy, below any room built across it
+    for k, ln in lay["lines"].items():
+        el = ln.get("structure", "subway") == "subway" and ln.get("stop") in stops and rules.open_air(stops[ln["stop"]], lib["tunnel"])
+        if el:
+            ln.update({"structure": "open", "el": el})
+            for sh in (s for s in lay["shells"] if s["line"] == k):
+                z = max(r["z"] for r in lay["rooms"] if r["kind"] == "platform" and r.get("line") == k)
+                over = [r["z"] - rules.DECK for r in lay["rooms"] if not r.get("ramp") and r["kind"] != "street" and r["z"] > z + 6]
+                sh["ceil"] = round(min([z + library.typ(lib, "elevated", el)["dims"]["canopy_h"], *over]), 2)
     # trains per route from the library (R-train): class, car count, body
     for k, ln in lay["lines"].items():
         ln["consist"] = [{"route": rt, **library.consist(lib, k)} for rt in ln.get("routes", []) for k in [library.car_key(rt, ln.get("stop"))] if k in lib["cars"]["routes"]]
@@ -193,13 +202,13 @@ def build(cid, system_path, out_path):
         for key, fam in (("finish", "wall"), ("column", "column"), ("sign", "sign")):
             ln[key] = ln.get(key) or lib["typology"]["families"][fam]["default"]
             use(lib, fam, ln[key])
-        if ln.get("structure") == "elevated":  # the steel el it stands on
-            ln["finish"] = "windscreen"
+        if ln.get("structure", "subway") != "subway":  # in the open: what it stands on or in
+            ln["finish"] = "retaining" if ln.get("el") == "open_cut" else "windscreen"
             ln["el"] = ln.get("el") or lib["typology"]["families"]["elevated"]["default"]
             use(lib, "elevated", ln["el"])
         # its colours: the station's own where its article or photo gives them, else by rule (pipeline/rules.py paint)
         said = lib["colors"].get(ln.get("stop"), {})
-        got = rules.paint(said, ln.get("color") or "#808183", ln.get("structure") == "elevated", lib["usual"], lib["seen"].get(ln.get("stop"), {}))
+        got = rules.paint(said, ln.get("color") or "#808183", ln.get("structure", "subway") != "subway", lib["usual"], lib["seen"].get(ln.get("stop"), {}))
         hand = types["wall"][ln["finish"]].get("column")
         if hand and "columns" not in said:
             got["columns"] = (hand, "")

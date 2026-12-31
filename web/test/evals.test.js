@@ -19,6 +19,7 @@ const PLANTS = {
   'nothing hangs half hidden behind a booth or a machine': ['delancey-st-essex-st-mjz', (s, { cx }) => { let at, id; cx.root.traverse(o => { if (o.userData.sells) { at = o.userData.sells; id = o.userData.part.id; } }); cx.root.traverse(o => { if (o.userData.hung && o.userData.part.id === id) o.userData.hung.push([...at]); }); }],
   'nothing stands in the way to the turnstiles': ['astor-pl-6', (s, { cx }) => { const r = s.rooms.find(q => q.fare?.length), f = r.fare[0], n = cx.npcs.find(q => q.userData.spot && !q.userData.staged && !q.userData.spot.aboard); Object.assign(n.userData.spot, f.axis === 'v' ? { u: f.at + 3, v: f.from + 3 } : { u: f.from + 3, v: f.at + 3 }); n.position.y = r.z; }],
   'a hall beside a platform gathers only the entrances near it': ['houston-st-1', s => { s.entrances.find(e => e.id === 'e1').v -= 200; }],
+  'a station in the open has no tunnel round it': ['newkirk-plaza-bq', s => { s.shells[0].roof = { kind: 'jack' }; }],
   'station tile stops where the platform does': ['astor-pl-6', (s, { cx }) => cx.walls.forEach(m => { delete m.userData.wall.bare; })],
   'nobody stands in a wall': ['astor-pl-6', (s, { cx }) => { cx.npcs.find(n => !n.userData.staged).userData.spot.u -= 400; }],
   'no mezzanine where the article puts the turnstiles at platform level': ['astor-pl-6', s => { s.rooms.find(r => r.kind === 'mezzanine').z += 10; }],

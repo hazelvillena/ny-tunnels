@@ -47,6 +47,7 @@ returns its note, which the drawing shows.
 | Rises | Platform depth, summed from MTA escalator and elevator rises out from the street; beats an estimate, never a documented depth | derived |
 | Survey | Platform height at stops in the open air: the rails, read off the USGS laser survey (`library/heights.json`, only its `clear` readings), plus a car floor; beats an estimate, never a record | derived |
 | Over or under | A stop is drawn over the street where the MTA files it so or its measured height says so: "Open Cut" is a label for a stretch of line, not a height. Raised but not filed as elevated: an embankment | derived |
+| In the open | A stop on or below the street that the MTA files Open Cut or At Grade has no roof and no tile: concrete walls up to the street in a cut, windscreens on the ground. An article that puts one underground wins (`library/tunnel.json`, `cover.underground`) | derived |
 | Track source | A track is derived where it follows its routes' GTFS shapes (median distance under 20 ft), else placed by hand | derived / estimated |
 | Platform length | OpenStreetMap outline length, matched by route name and overlap; a disagreement with the drawing is printed as lint | derived |
 | Passing routes | Routes whose shapes pass a stop without serving it run on express tracks there | derived |

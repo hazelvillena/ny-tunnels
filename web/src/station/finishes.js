@@ -72,6 +72,11 @@ const FINISH = {
     g.fillStyle = paint.frame; for (let x = 0; x < W; x += 5 * PX) g.fillRect(x, 0, 0.3 * PX, H);
     for (const y of [0, H - p - 3.4 * PX, H - p - 0.5 * PX]) band(g, W, y, 0.25 * PX, paint.frame);
   },
+  // the wall of an open cut: plain concrete, a joint every bay, a coping along its top
+  retaining: (g, W, H) => {
+    g.fillStyle = P.concrete; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#00000026'; g.fillRect(0, 0, 0.12 * PX, H); g.fillRect(0, 1.1 * PX, W, 0.12 * PX);
+  },
   // 4 5 (1905): pink marble wainscot with bronze vents, white glass tile, pink marble pilasters every 15 ft,
   // "F" plaques, Clermont faience under blue swags, white-on-blue "Fulton Street" tablets, faience cornice (Wikipedia).
   'lex-1905': (g, W, H, p, name) => {

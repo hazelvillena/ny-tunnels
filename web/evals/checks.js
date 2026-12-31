@@ -76,6 +76,10 @@ export const checks = {
     return [...sets].filter(([, n]) => Math.max(...n) - Math.min(...n) > 1).map(([set]) => [p.id, `${set} repeats early`]);
   }),
   'an elevator to the street arrives at a landing on it': ({ spec, cx }) => { const n = (spec.equipment || []).filter(e => e.kind === 'elevator' && Math.abs(e.z1) < 2 && e.z1 - e.z0 >= 3).length; let up = 0, drawn = 0; cx.root.traverse(o => { if (o.userData.info?.t === 'Street landing') up++; if (o.userData.lift?.top > 0 && o.userData.lift.top < 2.5) drawn++; }); return n && up < drawn ? [['street', `${drawn - up} of ${drawn} stop short`]] : []; },
+  'a station in the open has no tunnel round it': ({ spec, cx, facts }) => Object.keys(spec.lines).filter(l => facts.open(spec, l)).flatMap(l => {
+    const own = spec.shells.filter(s => s.line === l), tile = cx.walls.some(m => own.some(s => s.id === m.userData.part.id) && !/^(retaining|windscreen)$/.test(m.userData.wall.finish));
+    return [...own.filter(s => s.roof).map(s => [s.id, `a ${s.roof.kind} roof over it`]), ...(tile ? [[l, 'subway tile on its walls']] : [])];
+  }),
   'station tile stops where the platform does': ({ spec, cx }) => cx.walls.flatMap(m => {
     const s = spec.shells.find(b => b.id === m.userData.part.id), w = m.userData.wall; if (!s || w.bare || Math.abs(w.n[0]) < 0.99 || spec.lines[s.line]?.structure !== 'subway') return [];
     const on = spec.rooms.filter(r => r.kind === 'platform' && r.line === s.line && r.z > s.floor && r.z < s.ceil && r.rect[3] - r.rect[1] > r.rect[2] - r.rect[0]), by = on.filter(r => Math.abs(w.n[0] < 0 ? r.rect[0] - s.rect[0] : r.rect[2] - s.rect[2]) < 3), use = by.length ? by : on; if (!use.length || spec.frame?.bend) return [];

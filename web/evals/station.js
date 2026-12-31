@@ -11,6 +11,7 @@ const read = p => JSON.parse(readFileSync(new URL(p, import.meta.url)));
 const { tracks } = read('../public/data/tracks.json'), by = Object.fromEntries(read('../../library/tunnel.json').entries.map(e => [e.id, e]));
 const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.05, has = (id, stop) => by[id].stops.includes(stop);
 const filed = Object.assign({}, ...readdirSync(new URL('../../library/stations/', import.meta.url)).filter(f => f.endsWith('.json')).map(f => read(`../../library/stations/${f}`).stations)); // by MTA station id
+const stops = Object.fromEntries(read('../public/data/system.json').stations.map(s => [s.id, s]));
 export const facts = {
   // does its article put the turnstiles on the platforms' own level
   levelFare: (spec, line) => filed[spec.lines[line]?.mrn]?.fare === 'platform level',
@@ -19,6 +20,8 @@ export const facts = {
     const stop = spec.lines[r.line]?.stop, mine = spec.rooms.filter(q => q.kind === 'platform' && q.line === r.line), top = Math.max(...mine.map(q => q.z));
     return has('columns.none', stop) || !!facts.vault(stop) || has('columns.none_north', stop) && r.rect[0] === Math.max(...mine.map(q => q.rect[0])) || has('columns.none_lower', stop) && r.z < top - 6;
   },
+  // does the MTA file it in the open, on or below the street, and no article put it under a roof
+  open(spec, line) { const s = stops[spec.lines[line]?.stop]; return !!s && /^(Open Cut|At Grade)/.test(s.structure) && spec.lines[line].structure !== 'elevated' && !has('cover.underground', s.id); },
   vault: stop => (has('roof.vault', stop) ? { spans: 1, ...by['vault.size'].v[stop] } : has('roof.vault_twin', stop) ? { spans: 2 } : null),
 };
 // a wall as built: its two ends, each [inner corner, outer corner] in plan, and the heights it stands between

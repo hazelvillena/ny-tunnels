@@ -10,6 +10,8 @@ import functools, glob, json, math, os, re, statistics
 HERE = os.path.dirname(os.path.abspath(__file__))
 OPEN = os.path.join(HERE, "..", "web", "public", "data", "open")
 UP = ("Elevated", "Viaduct", "Embankment")
+WINDSCREEN = 7.0  # ft: how high a windscreen stands over its platform (library/typology.json elevated)
+DECK = 1.5  # ft: a floor laid across an open cut, over the canopies under it; estimated
 RAISED = 9.0  # ft: a platform this far over the street has its rails 5 ft up, past what a sloping street can account for (library/heights.json)  # platforms above the street; everything else goes down
 SPREAD = 3.0   # ft: landings reached two ways that disagree by more are reported, not hidden
 DEPTH = (3.0, 200.0)  # ft: a summed level outside this is a misread record, not a station
@@ -175,6 +177,15 @@ def raised(st):
 def banked(st):
     """Whether a raised stop stands on filled ground: filed so, or filed as lying on or in the ground and measured above it."""
     return raised(st) and label(st) not in ("Elevated", "Viaduct")
+
+
+def open_air(st, tunnel):
+    """How a stop on or below the street stands in the open (library/typology.json elevated): in a cut, or on the ground
+    where a windscreen on its platform reaches over the street. None for a tunnel, a raised stop, and one filed in a cut
+    whose article puts it under a roof (library/tunnel.json `cover.underground`)."""
+    if raised(st) or label(st) not in ("Open Cut", "At Grade") or st["id"] in tunnel["by_id"]["cover.underground"]["stops"]:
+        return None
+    return "open_cut" if st["z"] <= -WINDSCREEN else "at_grade"
 
 
 def rises_by_stop():
