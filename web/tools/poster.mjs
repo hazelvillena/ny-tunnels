@@ -138,7 +138,7 @@ async function apart(w, dpr) {
       all, ends: () => ends.map(e => ({ routes: e.line.routes, stop: e.stop, heading: [e.h[0], -e.h[1]] })),
       // past an end where no rider goes, the track is not drawn
       end: dead => { for (const [i, e] of ends.entries()) if (dead[i]) for (const t of new Set(outs.filter(o => o.stop === e.stop && o.routes === e.line.routes).map(o => o.t))) t.group.traverse(o => {
-        const g = o.isMesh && !o.isInstancedMesh && o.geometry, a = g?.attributes.position; if (!a) return; o.updateWorldMatrix(true, false); const v = v3.clone(), past = Array.from({ length: a.count }, (_, k) => { v.fromBufferAttribute(a, k).applyMatrix4(o.matrixWorld); return (v.x - e.q.x) * e.h[0] + (v.z - e.q.z) * e.h[1] > 0; }), at = g.index ? [...g.index.array] : past.map((_, k) => k), keep = [];
+        const g = o.geometry, a = g?.attributes?.position; if (!a || o.isInstancedMesh) return; o.updateWorldMatrix(true, false); const v = v3.clone(), past = Array.from({ length: a.count }, (_, k) => { v.fromBufferAttribute(a, k).applyMatrix4(o.matrixWorld); return (v.x - e.q.x) * e.h[0] + (v.z - e.q.z) * e.h[1] > 0; }), at = g.index ? [...g.index.array] : past.map((_, k) => k), keep = [];
         for (let k = 0; k < at.length; k += 3) if (!at.slice(k, k + 3).some(n => past[n])) keep.push(at[k], at[k + 1], at[k + 2]);
         g.setIndex(keep); g.clearGroups(); }); },
       // where each floor's tracks leave, each way: the farthest point of them still on the sheet
