@@ -2,7 +2,7 @@
 // is structure with a sourced spacing, so it goes first; everything estimated (fare arrays, bins, people) is placed
 // in the bays between columns and clear of stair openings, never through something else.
 
-import { inside } from '../core/shape.js';
+import { inside, runOf, turnedOut } from '../core/shape.js';
 // whether a point stands on a room's floor, `m` ft clear of its walls
 export const clearOf = (r, u, v, m) => !r.poly || [[0, 0], [m, 0], [-m, 0], [0, m], [0, -m]].every(([a, b]) => inside(r, u + a, v + b));
 
@@ -61,7 +61,18 @@ const footOf = (t, { u, v, axis, n, w: width }, proud = 0) => {
   const w = (width ?? t.dims.w ?? t.dims.len) / 2, d = t.dims.d ?? 0.5, [s0, s1] = proud ? [0, d + proud] : [-d / 2, d / 2], a = Math.min(n * s0, n * s1), b = Math.max(n * s0, n * s1);
   return axis === 'u' ? [u - w, v + a, u + w, v + b] : [u + a, v - w, u + b, v + w];
 };
-export function furnish(r, types, { grid = null, walls = [], keep = [], wells = r.holes || [], share = () => null, top = r.z + 10 }) {
+// where the street comes into a room: the end, on its floor, of each stair, escalator or ramp whose other end is the street
+export const doorsOf = (r, rooms) => rooms.filter(q => q.ramp && Math.min(Math.abs(q.ramp.z0), Math.abs(q.ramp.z1)) < 1).flatMap(q => {
+  const [u0, v0, u1, v1] = runOf(q), { axis, z0, z1 } = q.ramp, first = Math.abs(z0) > Math.abs(z1); if (Math.abs((first ? z0 : z1) - r.z) > 1) return [];
+  const at = turnedOut(q, ...(axis === 'u' ? [first ? u0 : u1, (v0 + v1) / 2] : [(u0 + u1) / 2, first ? v0 : v1]));
+  return at[0] > r.rect[0] - 3 && at[0] < r.rect[2] + 3 && at[1] > r.rect[1] - 3 && at[1] < r.rect[3] + 3 ? [at] : [];
+});
+// is (u, v) on the street's side of every line of gates in the room: null where no stair says which side that is
+export function unpaid(r, doors, u, v) {
+  const side = (f, [a, b]) => Math.sign(f.line ? (f.line[2] - f.line[0]) * (b - f.line[1]) - (f.line[3] - f.line[1]) * (a - f.line[0]) : (f.axis === 'u' ? b : a) - f.at);
+  return doors.length ? doors.some(d => r.fare.every(f => side(f, d) === side(f, [u, v]))) : null;
+}
+export function furnish(r, types, { grid = null, walls = [], keep = [], wells = r.holes || [], share = () => null, top = r.z + 10, doors = [] }) {
   const out = [], air = [], [u0, v0, u1, v1] = r.rect, along = grid ? grid.along : v1 - v0 > u1 - u0;
   const a0 = along ? v0 : u0, a1 = along ? v1 : u1, mid = along ? (u0 + u1) / 2 : (v0 + v1) / 2, breadth = along ? u1 - u0 : v1 - v0;
   const at = (s, c = mid, axis = along ? 'v' : 'u', n = 1) => ({ u: along ? c : s, v: along ? s : c, z: r.z, axis, n });
@@ -87,7 +98,7 @@ export function furnish(r, types, { grid = null, walls = [], keep = [], wells = 
       if (!keep.some(k => overlap(footOf(t, p, 1), k))) add(t, p, keep, footOf(t, p, 0.01));
     } else if (where.startsWith('fare') && r.fare?.length && breadth > t.dims.d + 8) {
       const f = r.fare[0], fl = f.from + 8, c = f.line ? [(f.line[0] + f.line[2]) / 2, (f.line[1] + f.line[3]) / 2] : f.axis === 'u' ? [fl, f.at] : [f.at, fl], far = p => Math.hypot(p.u - c[0], p.v - c[1]);
-      const slots = walls.flatMap(w => { const q = []; for (let s = w.a + t.dims.w / 2 + 1; s <= w.b - t.dims.w / 2 - 1; s += 0.5) q.push({ ...(w.axis === 'u' ? { u: s, v: w.at } : { u: w.at, v: s }), z: r.z, axis: w.axis, n: w.n }); return q; }).sort((a, b) => far(a) - far(b));
+      const slots = walls.flatMap(w => { const q = []; for (let s = w.a + t.dims.w / 2 + 1; s <= w.b - t.dims.w / 2 - 1; s += 0.5) q.push({ ...(w.axis === 'u' ? { u: s, v: w.at } : { u: w.at, v: s }), z: r.z, axis: w.axis, n: w.n }); return q; }).filter(p => unpaid(r, doors, p.u, p.v) !== false).sort((a, b) => far(a) - far(b)); // you pay before the gates
       for (let left = where === 'fare_one' ? 1 : n; left > 0; left--) {
         const p = slots.find(p => !keep.some(k => overlap(footOf(t, p, 4), k, 0.4))); if (!p) break;
         add(t, p, keep, footOf(t, p, 0.01));

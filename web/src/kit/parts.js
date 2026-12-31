@@ -142,6 +142,12 @@ export function stair(r, t, rails) {
   // its shape without the treads: what a ghost of it draws, so a flight above you is a few fine lines, not a hatch
   const plain = [[0, zLow], ...nodes, [len, zLow + H], ...under].filter(([s, z], i, a) => !i || Math.hypot(s - a[i - 1][0], z - a[i - 1][1]) > 0.01);
   const body = prism(new THREE.Shape(plain.map(([s, z]) => new THREE.Vector2(S(s), z))));
+  // the walls a stair runs down between, cut low so its steps show
+  if (t.cheek) {
+    const { cheek_w: w, cheek_over: o } = t.dims, line = nodes.map(([s, z], i) => [i ? (i === nodes.length - 1 ? len : s) : 0, z + o]);
+    const side = new THREE.Shape([...line, ...under].map(([s, z]) => new THREE.Vector2(S(s), z)));
+    pieces.push([prism(side, -0.02, w), t.cheek], [prism(side, wid - w, wid + 0.02), t.cheek]);
+  }
   // the painted steps: a skin over the riser and the front of the tread
   if (t.strip) for (const st of [first, last]) {
     const z = zLow + st.k * rise, e = 0.03, d = Math.min(t.dims.strip_in / 12, st.b - st.a);

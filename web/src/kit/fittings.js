@@ -122,13 +122,21 @@ export const MARINE_GRILL = canvasTex(Math.round(11.6 * 32), Math.round(8.2 * 32
 const shaftTop = z1 => (Math.abs(z1) > 2 ? z1 + 9 : z1 + 0.5); // a street landing's kiosk is not drawn while the street is
 // what fills a shaft seen from above, so one cut by a level reads as cut, not as an empty tube
 export const shaftCore = (u, v, z0, z1, { w }) => { const h = w / 2 - 0.25; return solid([[boxGeo(u - h, u + h, v - h, v + h, z0, shaftTop(z1)), '#4d5560']]); };
-export function elevator(u, v, z0, z1, { w: s, cab_h }, color) {
+export function elevator(u, v, z0, z1, { w: s, cab_h, door_w, door_h }, color, doors = null) {
   const h = s / 2, p = [], top = shaftTop(z1);
   p.push([boxGeo(u - h, u + h, v - h, v + h, z0 - 0.4, z0), '#5b6168']); // pit cap
   for (const [a, b] of [[-h, -h], [h, -h], [h, h], [-h, h]]) p.push([boxGeo(u + a - 0.2, u + a + 0.2, v + b - 0.2, v + b + 0.2, z0, top), '#4d5560']);
   for (const [a0, a1, b0, b1] of [[-h, h, -h, -h + 0.1], [-h, h, h - 0.1, h], [-h, -h + 0.1, -h, h], [h - 0.1, h, -h, h]]) p.push([boxGeo(u + a0, u + a1, v + b0, v + b1, z0, top), color]);
   p.push([boxGeo(u - h - 0.1, u + h + 0.1, v - h - 0.1, v + h + 0.1, top, top + 0.6), '#4d5560']); // machine cap
   p.push([boxGeo(u - h + 0.4, u + h - 0.4, v - h + 0.4, v + h - 0.4, z0, z0 + cab_h), '#8f969c']); // cab
+  // at each landing a pair of doors in a dark frame, a lit sign over them
+  if (doors) for (const z of new Set(doors.stops)) {
+    const along = doors.side[0] === 'u', out = doors.side[1] === '1' ? 1 : -1;
+    const on = (a0, a1, d, h0, h1, c) => { const q = [out * (h - 0.05), out * (h + d)].sort((a, b) => a - b); p.push([along ? boxGeo(u + q[0], u + q[1], v + a0, v + a1, z + h0, z + h1) : boxGeo(u + a0, u + a1, v + q[0], v + q[1], z + h0, z + h1), c]); };
+    on(-door_w / 2 - 0.3, door_w / 2 + 0.3, 0.05, 0, door_h + 0.3, '#4d5560');
+    for (const [a, b] of [[-door_w / 2, -0.05], [0.05, door_w / 2]]) on(a, b, 0.1, 0.05, door_h, '#dfe3e6');
+    if (z + door_h + 1.4 < top) on(-door_w / 2, door_w / 2, 0.15, door_h + 0.5, door_h + 1.2, '#1f4f9c');
+  }
   return solid(p);
 }
 

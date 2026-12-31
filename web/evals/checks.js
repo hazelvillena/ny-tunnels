@@ -1,6 +1,7 @@
 // What every drawing is measured against, on geometry alone. Each check is a rule somebody broke once: it takes a
 // built station and returns the places where the rule is broken, `[where, what]`. New lesson, new check, with a planted
 // fault beside it (plants.js) that proves the check sees it.
+import { doorsOf, unpaid } from '../src/station/place.js';
 import * as THREE from 'three';
 import { areaOf } from '../src/core/shape.js';
 import { planCutOf, planShows } from '../src/nav/levels.js';
@@ -49,6 +50,12 @@ export const checks = {
       o.geometry.boundingBox || o.geometry.computeBoundingBox(); b.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); if (b.distanceToPoint(at) < NEAR && b.max.y > z - 4 && b.min.y < z + 14) n++;
     });
     return n < FEW ? [[spot([u, v, z]), `${n} things within ${NEAR} ft`]] : [];
+  },
+  // it works as a station
+  'you buy your fare before the gates': ({ spec, cx }) => {
+    const out = [];
+    cx.root.traverse(o => { if (!o.userData.sells) return; const r = spec.rooms.find(r => inPart(o, r.id)); if (r?.fare?.length && unpaid(r, doorsOf(r, spec.rooms), ...o.userData.sells) === false) out.push([spot([...o.userData.sells, r.z]), `${o.userData.info?.t || 'machine'} stands past them`]); });
+    return out;
   },
   // corners and joints
   'walls of different rooms that meet close the corner': ({ cx, wallsOf }) => {

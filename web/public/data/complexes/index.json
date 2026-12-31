@@ -6,7 +6,7 @@
    "short": "Fulton St",
    "file": "fulton.json",
    "anchor_stop": "418",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "riders": 36716380,
    "stops": [
     "418",
@@ -39,7 +39,7 @@
    "short": "Grant Av",
    "file": "grant-av-a.json",
    "anchor_stop": "A57",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "riders": 979924,
    "stops": [
@@ -52,7 +52,7 @@
    "short": "Kingston Av",
    "file": "kingston-av-3.json",
    "anchor_stop": "249",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "stacked",
    "riders": 967997,
    "stops": [
@@ -65,7 +65,7 @@
    "short": "Gates Av",
    "file": "gates-av-jz.json",
    "anchor_stop": "J30",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 962558,
    "stops": [
@@ -78,7 +78,7 @@
    "short": "Bedford Av",
    "file": "bedford-av-l.json",
    "anchor_stop": "L08",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "riders": 9344859,
    "stops": [
@@ -91,7 +91,7 @@
    "short": "72 St",
    "file": "72-st-123.json",
    "anchor_stop": "123",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 9163643,
    "stops": [
@@ -104,7 +104,7 @@
    "short": "57 St-7 Av",
    "file": "57-st-7-av-nqrw.json",
    "anchor_stop": "R14",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 8332516,
    "stops": [
@@ -117,7 +117,7 @@
    "short": "96 St",
    "file": "96-st-123.json",
    "anchor_stop": "120",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 8250494,
    "stops": [
@@ -130,7 +130,7 @@
    "short": "49 St",
    "file": "49-st-nrw.json",
    "anchor_stop": "R15",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 7238830,
    "stops": [
@@ -156,7 +156,7 @@
    "short": "77 St",
    "file": "77-st-6.json",
    "anchor_stop": "627",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 6450643,
    "stops": [
@@ -169,7 +169,7 @@
    "short": "33 St",
    "file": "33-st-6.json",
    "anchor_stop": "632",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 6299061,
    "stops": [
@@ -182,7 +182,7 @@
    "short": "50 St",
    "file": "50-st-1.json",
    "anchor_stop": "126",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 6157630,
    "stops": [
@@ -195,7 +195,7 @@
    "short": "Forest Hills-71 Av",
    "file": "forest-hills-71-av-efmr.json",
    "anchor_stop": "G08",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 6143430,
    "stops": [
@@ -208,7 +208,7 @@
    "short": "23 St-Baruch College",
    "file": "23-st-baruch-college-6.json",
    "anchor_stop": "634",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 5797889,
    "stops": [
@@ -234,7 +234,7 @@
    "short": "DeKalb Av",
    "file": "dekalb-av-bqr.json",
    "anchor_stop": "R30",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 5453719,
    "stops": [
@@ -247,7 +247,7 @@
    "short": "68 St-Hunter College",
    "file": "68-st-hunter-college-6.json",
    "anchor_stop": "628",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 5283611,
    "stops": [
@@ -260,7 +260,7 @@
    "short": "125 St",
    "file": "125-st-456.json",
    "anchor_stop": "621",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "stacked",
    "riders": 5182019,
    "stops": [
@@ -273,7 +273,7 @@
    "short": "Crown Hts-Utica Av",
    "file": "crown-hts-utica-av-34.json",
    "anchor_stop": "250",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "stacked",
    "riders": 5017661,
    "stops": [
@@ -286,7 +286,7 @@
    "short": "23 St",
    "file": "23-st-ce.json",
    "anchor_stop": "A30",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 4970363,
    "stops": [
@@ -299,7 +299,7 @@
    "short": "66 St-Lincoln Center",
    "file": "66-st-lincoln-center-1.json",
    "anchor_stop": "124",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 4925860,
    "stops": [
@@ -312,7 +312,7 @@
    "short": "23 St",
    "file": "23-st-rw.json",
    "anchor_stop": "R19",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 4686801,
    "stops": [
@@ -325,7 +325,7 @@
    "short": "28 St",
    "file": "28-st-6.json",
    "anchor_stop": "633",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 4593011,
    "stops": [
@@ -338,7 +338,7 @@
    "short": "Times Sq-42 St S",
    "file": "times-sq-42-st-s.json",
    "anchor_stop": "902",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "hub": {
     "id": "times-sq-42-st",
@@ -355,7 +355,7 @@
    "short": "Times Sq-42 St N Q R W",
    "file": "times-sq-42-st-nqrw.json",
    "anchor_stop": "R16",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "hub": {
     "id": "times-sq-42-st",
@@ -372,7 +372,7 @@
    "short": "Times Sq-42 St 1 2 3",
    "file": "times-sq-42-st-123.json",
    "anchor_stop": "127",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "hub": {
     "id": "times-sq-42-st",
@@ -389,7 +389,7 @@
    "short": "42 St-Port Authority Bus Terminal A C E",
    "file": "times-sq-42-st-ace.json",
    "anchor_stop": "A27",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "hub": {
     "id": "times-sq-42-st",
@@ -406,7 +406,7 @@
    "short": "Times Sq-42 St 7",
    "file": "times-sq-42-st-7.json",
    "anchor_stop": "725",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "hub": {
     "id": "times-sq-42-st",
@@ -474,7 +474,7 @@
    "short": "34 St-Herald Sq N Q R W",
    "file": "34-st-herald-sq-nqrw.json",
    "anchor_stop": "R17",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "hub": {
     "id": "34-st-herald-sq",
@@ -491,7 +491,7 @@
    "short": "34 St-Herald Sq B D F M",
    "file": "34-st-herald-sq-bdfm.json",
    "anchor_stop": "D17",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "hub": {
     "id": "34-st-herald-sq",
@@ -508,7 +508,7 @@
    "short": "14 St-Union Sq 4 5 6",
    "file": "14-st-union-sq-456.json",
    "anchor_stop": "635",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "hub": {
     "id": "14-st-union-sq",
@@ -525,7 +525,7 @@
    "short": "14 St-Union Sq N Q R W",
    "file": "14-st-union-sq-nqrw.json",
    "anchor_stop": "R20",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "hub": {
     "id": "14-st-union-sq",
@@ -542,7 +542,7 @@
    "short": "14 St-Union Sq L",
    "file": "14-st-union-sq-l.json",
    "anchor_stop": "L03",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "hub": {
     "id": "14-st-union-sq",
@@ -559,7 +559,7 @@
    "short": "34 St-Penn Station",
    "file": "34-st-penn-station-ace.json",
    "anchor_stop": "A28",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "local-express",
    "riders": 19891577,
    "stops": [
@@ -572,7 +572,7 @@
    "short": "34 St-Penn Station",
    "file": "34-st-penn-station-123.json",
    "anchor_stop": "128",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "local-express",
    "riders": 16896133,
    "stops": [
@@ -585,7 +585,7 @@
    "short": "59 St-Columbus Circle 1",
    "file": "59-st-columbus-circle-1.json",
    "anchor_stop": "125",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "hub": {
     "id": "59-st-columbus-circle",
@@ -602,7 +602,7 @@
    "short": "59 St-Columbus Circle A C B D",
    "file": "59-st-columbus-circle-acbd.json",
    "anchor_stop": "A24",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "hub": {
     "id": "59-st-columbus-circle",
@@ -619,7 +619,7 @@
    "short": "74 St-Broadway 7",
    "file": "jackson-hts-roosevelt-av-74-st-7.json",
    "anchor_stop": "710",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "hub": {
     "id": "jackson-hts-roosevelt-av-74-st",
@@ -636,7 +636,7 @@
    "short": "Jackson Hts-Roosevelt Av E F M R",
    "file": "jackson-hts-roosevelt-av-74-st-efmr.json",
    "anchor_stop": "G14",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "hub": {
     "id": "jackson-hts-roosevelt-av-74-st",
@@ -653,7 +653,7 @@
    "short": "Flushing-Main St",
    "file": "flushing-main-st-7.json",
    "anchor_stop": "701",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 13918538,
    "stops": [
@@ -666,7 +666,7 @@
    "short": "51 St 6",
    "file": "lexington-av-51-53-sts-6.json",
    "anchor_stop": "630",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "hub": {
     "id": "lexington-av-51-53-sts",
@@ -683,7 +683,7 @@
    "short": "Lexington Av/53 St E F",
    "file": "lexington-av-51-53-sts-ef.json",
    "anchor_stop": "F11",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "hub": {
     "id": "lexington-av-51-53-sts",
@@ -700,7 +700,7 @@
    "short": "47-50 Sts-Rockefeller Ctr",
    "file": "47-50-sts-rockefeller-ctr-bdfm.json",
    "anchor_stop": "D15",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 13141514,
    "stops": [
@@ -713,7 +713,7 @@
    "short": "5 Av 7",
    "file": "42-st-bryant-pk-5-av-7.json",
    "anchor_stop": "724",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "hub": {
     "id": "42-st-bryant-pk-5-av",
@@ -730,7 +730,7 @@
    "short": "42 St-Bryant Pk B D F M",
    "file": "42-st-bryant-pk-5-av-bdfm.json",
    "anchor_stop": "D16",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "hub": {
     "id": "42-st-bryant-pk-5-av",
@@ -747,7 +747,7 @@
    "short": "W 4 St-Wash Sq A C E",
    "file": "w-4-st-wash-sq-ace.json",
    "anchor_stop": "A32",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "hub": {
     "id": "w-4-st-wash-sq",
@@ -764,7 +764,7 @@
    "short": "W 4 St-Wash Sq B D F M",
    "file": "w-4-st-wash-sq-bdfm.json",
    "anchor_stop": "D20",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "hub": {
     "id": "w-4-st-wash-sq",
@@ -781,7 +781,7 @@
    "short": "8 Av L",
    "file": "14-st-8-av-l.json",
    "anchor_stop": "L01",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "hub": {
     "id": "14-st-8-av",
@@ -798,7 +798,7 @@
    "short": "14 St A C E",
    "file": "14-st-8-av-ace.json",
    "anchor_stop": "A31",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "hub": {
     "id": "14-st-8-av",
@@ -815,7 +815,7 @@
    "short": "Canal St R W",
    "file": "canal-st-rw.json",
    "anchor_stop": "R23",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "hub": {
     "id": "canal-st",
@@ -832,7 +832,7 @@
    "short": "Canal St 6",
    "file": "canal-st-6.json",
    "anchor_stop": "639",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "hub": {
     "id": "canal-st",
@@ -849,7 +849,7 @@
    "short": "Canal St J Z",
    "file": "canal-st-jz.json",
    "anchor_stop": "M20",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "hub": {
     "id": "canal-st",
@@ -866,7 +866,7 @@
    "short": "Canal St N Q",
    "file": "canal-st-nq.json",
    "anchor_stop": "Q01",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "hub": {
     "id": "canal-st",
@@ -883,7 +883,7 @@
    "short": "14 St 1 2 3",
    "file": "14-st-6-av-123.json",
    "anchor_stop": "132",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "hub": {
     "id": "14-st-6-av",
@@ -900,7 +900,7 @@
    "short": "6 Av L",
    "file": "14-st-6-av-l.json",
    "anchor_stop": "L02",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "hub": {
     "id": "14-st-6-av",
@@ -917,7 +917,7 @@
    "short": "14 St F M",
    "file": "14-st-6-av-fm.json",
    "anchor_stop": "D19",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "hub": {
     "id": "14-st-6-av",
@@ -934,7 +934,7 @@
    "short": "59 St 4 5 6",
    "file": "lexington-av-59-st-456.json",
    "anchor_stop": "629",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "stacked-side",
    "hub": {
     "id": "lexington-av-59-st",
@@ -951,7 +951,7 @@
    "short": "Lexington Av/59 St N R W",
    "file": "lexington-av-59-st-nrw.json",
    "anchor_stop": "R11",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "hub": {
     "id": "lexington-av-59-st",
@@ -968,7 +968,7 @@
    "short": "Atlantic Av-Barclays Ctr 2 3 4 5",
    "file": "atlantic-av-barclays-ctr-2345.json",
    "anchor_stop": "235",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "local-express",
    "hub": {
     "id": "atlantic-av-barclays-ctr",
@@ -985,7 +985,7 @@
    "short": "Atlantic Av-Barclays Ctr D N R",
    "file": "atlantic-av-barclays-ctr-dnr.json",
    "anchor_stop": "R31",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "hub": {
     "id": "atlantic-av-barclays-ctr",
@@ -1002,7 +1002,7 @@
    "short": "Atlantic Av-Barclays Ctr B Q",
    "file": "atlantic-av-barclays-ctr-bq.json",
    "anchor_stop": "D24",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "hub": {
     "id": "atlantic-av-barclays-ctr",
@@ -1019,7 +1019,7 @@
    "short": "Bleecker St 6",
    "file": "broadway-lafayette-st-bleecker-st-6.json",
    "anchor_stop": "637",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "hub": {
     "id": "broadway-lafayette-st-bleecker-st",
@@ -1036,7 +1036,7 @@
    "short": "Broadway-Lafayette St B D F M",
    "file": "broadway-lafayette-st-bleecker-st-bdfm.json",
    "anchor_stop": "D21",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "hub": {
     "id": "broadway-lafayette-st-bleecker-st",
@@ -1053,7 +1053,7 @@
    "short": "86 St",
    "file": "86-st-456.json",
    "anchor_stop": "626",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "stacked-side",
    "riders": 10022766,
    "stops": [
@@ -1066,7 +1066,7 @@
    "short": "Jay St-MetroTech R",
    "file": "jay-st-metrotech-r.json",
    "anchor_stop": "R29",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "hub": {
     "id": "jay-st-metrotech",
@@ -1083,7 +1083,7 @@
    "short": "Jay St-MetroTech A C F",
    "file": "jay-st-metrotech-acf.json",
    "anchor_stop": "A41",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "hub": {
     "id": "jay-st-metrotech",
@@ -1100,7 +1100,7 @@
    "short": "Delancey St-Essex St M J Z",
    "file": "delancey-st-essex-st-mjz.json",
    "anchor_stop": "M18",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island-side",
    "hub": {
     "id": "delancey-st-essex-st",
@@ -1117,7 +1117,7 @@
    "short": "Delancey St-Essex St F",
    "file": "delancey-st-essex-st-f.json",
    "anchor_stop": "F15",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "hub": {
     "id": "delancey-st-essex-st",
@@ -1134,7 +1134,7 @@
    "short": "Sutphin Blvd-Archer Av-JFK Airport",
    "file": "sutphin-blvd-archer-av-jfk-airport-ejz.json",
    "anchor_stop": "G06",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "stacked",
    "riders": 6951245,
    "stops": [
@@ -1147,7 +1147,7 @@
    "short": "72 St",
    "file": "72-st-q.json",
    "anchor_stop": "Q03",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "riders": 6922124,
    "stops": [
@@ -1160,7 +1160,7 @@
    "short": "125 St",
    "file": "125-st-acbd.json",
    "anchor_stop": "A15",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 6109385,
    "stops": [
@@ -1173,7 +1173,7 @@
    "short": "Jamaica Center-Parsons/Archer",
    "file": "jamaica-center-parsons-archer-ejz.json",
    "anchor_stop": "G05",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "stacked",
    "riders": 6012436,
    "stops": [
@@ -1186,7 +1186,7 @@
    "short": "86 St",
    "file": "86-st-q.json",
    "anchor_stop": "Q04",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "riders": 5982981,
    "stops": [
@@ -1199,7 +1199,7 @@
    "short": "Junction Blvd",
    "file": "junction-blvd-7.json",
    "anchor_stop": "707",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express, elevated",
    "riders": 5980355,
    "stops": [
@@ -1212,7 +1212,7 @@
    "short": "Kew Gardens-Union Tpke",
    "file": "kew-gardens-union-tpke-ef.json",
    "anchor_stop": "F06",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 4920439,
    "stops": [
@@ -1225,7 +1225,7 @@
    "short": "Bowling Green",
    "file": "bowling-green-45.json",
    "anchor_stop": "420",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island-side",
    "riders": 4795529,
    "stops": [
@@ -1238,7 +1238,7 @@
    "short": "103 St-Corona Plaza",
    "file": "103-st-corona-plaza-7.json",
    "anchor_stop": "706",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 4515657,
    "stops": [
@@ -1251,7 +1251,7 @@
    "short": "2 Av",
    "file": "2-av-f.json",
    "anchor_stop": "F14",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 4512234,
    "stops": [
@@ -1264,7 +1264,7 @@
    "short": "Vernon Blvd-Jackson Av",
    "file": "vernon-blvd-jackson-av-7.json",
    "anchor_stop": "721",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 4410756,
    "stops": [
@@ -1277,7 +1277,7 @@
    "short": "7 Av",
    "file": "7-av-ebd.json",
    "anchor_stop": "D14",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "stacked",
    "riders": 4338839,
    "stops": [
@@ -1290,7 +1290,7 @@
    "short": "Woodhaven Blvd",
    "file": "woodhaven-blvd-mr.json",
    "anchor_stop": "G11",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 4306797,
    "stops": [
@@ -1316,7 +1316,7 @@
    "short": "Grand Av-Newtown",
    "file": "grand-av-newtown-mr.json",
    "anchor_stop": "G12",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 4197527,
    "stops": [
@@ -1329,7 +1329,7 @@
    "short": "Wall St",
    "file": "wall-st-23.json",
    "anchor_stop": "230",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "riders": 4190081,
    "stops": [
@@ -1342,7 +1342,7 @@
    "short": "Canal St",
    "file": "canal-st-ace.json",
    "anchor_stop": "A34",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 4176516,
    "stops": [
@@ -1355,7 +1355,7 @@
    "short": "8 St-NYU",
    "file": "8-st-nyu-rw.json",
    "anchor_stop": "R21",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 4100476,
    "stops": [
@@ -1368,7 +1368,7 @@
    "short": "96 St",
    "file": "96-st-q.json",
    "anchor_stop": "Q05",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "riders": 4087784,
    "stops": [
@@ -1381,7 +1381,7 @@
    "short": "Kings Hwy",
    "file": "kings-hwy-bq.json",
    "anchor_stop": "D35",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express, elevated",
    "riders": 4083619,
    "stops": [
@@ -1394,7 +1394,7 @@
    "short": "86 St",
    "file": "86-st-1.json",
    "anchor_stop": "121",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 4081572,
    "stops": [
@@ -1407,7 +1407,7 @@
    "short": "90 St-Elmhurst Av",
    "file": "90-st-elmhurst-av-7.json",
    "anchor_stop": "708",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 4070329,
    "stops": [
@@ -1420,7 +1420,7 @@
    "short": "5 Av/53 St",
    "file": "5-av-53-st-ef.json",
    "anchor_stop": "F12",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "stacked",
    "riders": 4028180,
    "stops": [
@@ -1433,7 +1433,7 @@
    "short": "York St",
    "file": "york-st-f.json",
    "anchor_stop": "F18",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "riders": 3942755,
    "stops": [
@@ -1446,7 +1446,7 @@
    "short": "61 St-Woodside",
    "file": "61-st-woodside-7.json",
    "anchor_stop": "712",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express, elevated",
    "riders": 3885870,
    "stops": [
@@ -1459,7 +1459,7 @@
    "short": "Flatbush Av-Brooklyn College",
    "file": "flatbush-av-brooklyn-college-25.json",
    "anchor_stop": "247",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 3885517,
    "stops": [
@@ -1472,7 +1472,7 @@
    "short": "Chambers St",
    "file": "chambers-st-123.json",
    "anchor_stop": "137",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 3856925,
    "stops": [
@@ -1485,7 +1485,7 @@
    "short": "Spring St",
    "file": "spring-st-ce.json",
    "anchor_stop": "A33",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 3851254,
    "stops": [
@@ -1498,7 +1498,7 @@
    "short": "96 St",
    "file": "96-st-6.json",
    "anchor_stop": "625",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 3829827,
    "stops": [
@@ -1511,7 +1511,7 @@
    "short": "Astor Pl",
    "file": "astor-pl-6.json",
    "anchor_stop": "636",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 3827368,
    "stops": [
@@ -1524,7 +1524,7 @@
    "short": "Lexington Av/63 St",
    "file": "lexington-av-63-st-mq.json",
    "anchor_stop": "B08",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "stacked",
    "riders": 3795651,
    "stops": [
@@ -1537,7 +1537,7 @@
    "short": "3 Av-149 St",
    "file": "3-av-149-st-25.json",
    "anchor_stop": "221",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 3755754,
    "stops": [
@@ -1550,7 +1550,7 @@
    "short": "Jamaica-179 St",
    "file": "jamaica-179-st-f.json",
    "anchor_stop": "F01",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 3754789,
    "stops": [
@@ -1563,7 +1563,7 @@
    "short": "36 St",
    "file": "36-st-dnr.json",
    "anchor_stop": "R36",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 3741382,
    "stops": [
@@ -1576,7 +1576,7 @@
    "short": "Prince St",
    "file": "prince-st-rw.json",
    "anchor_stop": "R22",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 3737691,
    "stops": [
@@ -1589,7 +1589,7 @@
    "short": "East Broadway",
    "file": "east-broadway-f.json",
    "anchor_stop": "F16",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "riders": 3725165,
    "stops": [
@@ -1602,7 +1602,7 @@
    "short": "79 St",
    "file": "79-st-1.json",
    "anchor_stop": "122",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 3684380,
    "stops": [
@@ -1615,7 +1615,7 @@
    "short": "5 Av/59 St",
    "file": "5-av-59-st-nrw.json",
    "anchor_stop": "R13",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 3631268,
    "stops": [
@@ -1628,7 +1628,7 @@
    "short": "Wall St",
    "file": "wall-st-45.json",
    "anchor_stop": "419",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 3616474,
    "stops": [
@@ -1641,7 +1641,7 @@
    "short": "111 St",
    "file": "111-st-7.json",
    "anchor_stop": "705",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 3507443,
    "stops": [
@@ -1654,7 +1654,7 @@
    "short": "82 St-Jackson Hts",
    "file": "82-st-jackson-hts-7.json",
    "anchor_stop": "709",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 3461841,
    "stops": [
@@ -1667,7 +1667,7 @@
    "short": "Houston St",
    "file": "houston-st-1.json",
    "anchor_stop": "134",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 3376374,
    "stops": [
@@ -1680,7 +1680,7 @@
    "short": "Queens Plaza",
    "file": "queens-plaza-efr.json",
    "anchor_stop": "G21",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 4264070,
    "stops": [
@@ -1693,7 +1693,7 @@
    "short": "Astoria-Ditmars Blvd",
    "file": "astoria-ditmars-blvd-nw.json",
    "anchor_stop": "R01",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island, elevated",
    "riders": 3358528,
    "stops": [
@@ -1706,7 +1706,7 @@
    "short": "Utica Av",
    "file": "utica-av-ac.json",
    "anchor_stop": "A48",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 3333602,
    "stops": [
@@ -1719,7 +1719,7 @@
    "short": "Spring St",
    "file": "spring-st-6.json",
    "anchor_stop": "638",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 3301551,
    "stops": [
@@ -1732,7 +1732,7 @@
    "short": "125 St",
    "file": "125-st-23.json",
    "anchor_stop": "225",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 3247968,
    "stops": [
@@ -1745,7 +1745,7 @@
    "short": "81 St-Museum of Natural History",
    "file": "81-st-museum-of-natural-history-cb.json",
    "anchor_stop": "A21",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "stacked",
    "riders": 3205539,
    "stops": [
@@ -1758,7 +1758,7 @@
    "short": "46 St-Bliss St",
    "file": "46-st-bliss-st-7.json",
    "anchor_stop": "714",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 3193966,
    "stops": [
@@ -1771,7 +1771,7 @@
    "short": "23 St",
    "file": "23-st-1.json",
    "anchor_stop": "130",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 3190149,
    "stops": [
@@ -1784,7 +1784,7 @@
    "short": "Christopher St-Stonewall",
    "file": "christopher-st-stonewall-1.json",
    "anchor_stop": "133",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 3148550,
    "stops": [
@@ -1797,7 +1797,7 @@
    "short": "Church Av",
    "file": "church-av-bq.json",
    "anchor_stop": "D28",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 3141548,
    "stops": [
@@ -1810,7 +1810,7 @@
    "short": "28 St",
    "file": "28-st-1.json",
    "anchor_stop": "129",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 3125817,
    "stops": [
@@ -1836,7 +1836,7 @@
    "short": "116 St-Columbia University",
    "file": "116-st-columbia-university-1.json",
    "anchor_stop": "117",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 3080021,
    "stops": [
@@ -1849,7 +1849,7 @@
    "short": "30 Av",
    "file": "30-av-nw.json",
    "anchor_stop": "R04",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 3053771,
    "stops": [
@@ -1862,7 +1862,7 @@
    "short": "Elmhurst Av",
    "file": "elmhurst-av-mr.json",
    "anchor_stop": "G13",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 3034699,
    "stops": [
@@ -1875,7 +1875,7 @@
    "short": "63 Dr-Rego Park",
    "file": "63-dr-rego-park-mr.json",
    "anchor_stop": "G10",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 3030016,
    "stops": [
@@ -1888,7 +1888,7 @@
    "short": "Marcy Av",
    "file": "marcy-av-mjz.json",
    "anchor_stop": "M16",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 2990191,
    "stops": [
@@ -1901,7 +1901,7 @@
    "short": "DeKalb Av",
    "file": "dekalb-av-l.json",
    "anchor_stop": "L16",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 2977273,
    "stops": [
@@ -1914,7 +1914,7 @@
    "short": "Hoyt-Schermerhorn Sts",
    "file": "hoyt-schermerhorn-sts-acg.json",
    "anchor_stop": "A42",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 2974357,
    "stops": [
@@ -1927,7 +1927,7 @@
    "short": "Carroll St",
    "file": "carroll-st-fg.json",
    "anchor_stop": "F21",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 2966235,
    "stops": [
@@ -1940,7 +1940,7 @@
    "short": "Myrtle Av",
    "file": "myrtle-av-mjz.json",
    "anchor_stop": "M11",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express, elevated",
    "riders": 2907438,
    "stops": [
@@ -1953,7 +1953,7 @@
    "short": "57 St",
    "file": "57-st-m.json",
    "anchor_stop": "B10",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "riders": 2874901,
    "stops": [
@@ -1966,7 +1966,7 @@
    "short": "Cathedral Pkwy (110 St)",
    "file": "cathedral-pkwy-1.json",
    "anchor_stop": "118",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 2839596,
    "stops": [
@@ -1979,7 +1979,7 @@
    "short": "7 Av",
    "file": "7-av-fg.json",
    "anchor_stop": "F24",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 2829632,
    "stops": [
@@ -1992,7 +1992,7 @@
    "short": "116 St",
    "file": "116-st-6.json",
    "anchor_stop": "622",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 2829613,
    "stops": [
@@ -2005,7 +2005,7 @@
    "short": "High St",
    "file": "high-st-ac.json",
    "anchor_stop": "A40",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "riders": 2794519,
    "stops": [
@@ -2018,7 +2018,7 @@
    "short": "Broadway",
    "file": "broadway-nw.json",
    "anchor_stop": "R05",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 2777762,
    "stops": [
@@ -2031,7 +2031,7 @@
    "short": "Steinway St",
    "file": "steinway-st-mr.json",
    "anchor_stop": "G19",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 2775019,
    "stops": [
@@ -2044,7 +2044,7 @@
    "short": "Canarsie-Rockaway Pkwy",
    "file": "canarsie-rockaway-pkwy-l.json",
    "anchor_stop": "L29",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "riders": 2738227,
    "stops": [
@@ -2057,7 +2057,7 @@
    "short": "103 St",
    "file": "103-st-1.json",
    "anchor_stop": "119",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 2730233,
    "stops": [
@@ -2070,7 +2070,7 @@
    "short": "103 St",
    "file": "103-st-6.json",
    "anchor_stop": "624",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 2704260,
    "stops": [
@@ -2083,7 +2083,7 @@
    "short": "Parkchester",
    "file": "parkchester-6.json",
    "anchor_stop": "608",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express, elevated",
    "riders": 2656444,
    "stops": [
@@ -2096,7 +2096,7 @@
    "short": "137 St-City College",
    "file": "137-st-city-college-1.json",
    "anchor_stop": "115",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 2624188,
    "stops": [
@@ -2109,7 +2109,7 @@
    "short": "Sheepshead Bay",
    "file": "sheepshead-bay-bq.json",
    "anchor_stop": "D39",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express, elevated",
    "riders": 2613837,
    "stops": [
@@ -2122,7 +2122,7 @@
    "short": "86 St",
    "file": "86-st-r.json",
    "anchor_stop": "R44",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "riders": 2601460,
    "stops": [
@@ -2135,7 +2135,7 @@
    "short": "8 Av",
    "file": "8-av-n.json",
    "anchor_stop": "N02",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 2581216,
    "stops": [
@@ -2148,7 +2148,7 @@
    "short": "72 St",
    "file": "72-st-cb.json",
    "anchor_stop": "A22",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "stacked",
    "riders": 2536587,
    "stops": [
@@ -2161,7 +2161,7 @@
    "short": "Greenpoint Av",
    "file": "greenpoint-av-g.json",
    "anchor_stop": "G26",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 2503714,
    "stops": [
@@ -2174,7 +2174,7 @@
    "short": "86 St",
    "file": "86-st-cb.json",
    "anchor_stop": "A20",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "stacked",
    "riders": 2502462,
    "stops": [
@@ -2187,7 +2187,7 @@
    "short": "135 St",
    "file": "135-st-23.json",
    "anchor_stop": "224",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 2447805,
    "stops": [
@@ -2200,7 +2200,7 @@
    "short": "Brighton Beach",
    "file": "brighton-beach-bq.json",
    "anchor_stop": "D40",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express, elevated",
    "riders": 2435757,
    "stops": [
@@ -2213,7 +2213,7 @@
    "short": "Nassau Av",
    "file": "nassau-av-g.json",
    "anchor_stop": "G28",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 2410976,
    "stops": [
@@ -2226,7 +2226,7 @@
    "short": "Prospect Park",
    "file": "prospect-park-bqs.json",
    "anchor_stop": "D26",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 2393999,
    "stops": [
@@ -2239,7 +2239,7 @@
    "short": "Astoria Blvd",
    "file": "astoria-blvd-nw.json",
    "anchor_stop": "R03",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express, elevated",
    "riders": 2392833,
    "stops": [
@@ -2265,7 +2265,7 @@
    "short": "40 St-Lowery St",
    "file": "40-st-lowery-st-7.json",
    "anchor_stop": "715",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 2369861,
    "stops": [
@@ -2278,7 +2278,7 @@
    "short": "Jefferson St",
    "file": "jefferson-st-l.json",
    "anchor_stop": "L15",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 2339596,
    "stops": [
@@ -2304,7 +2304,7 @@
    "short": "175 St",
    "file": "175-st-a.json",
    "anchor_stop": "A07",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "riders": 2295591,
    "stops": [
@@ -2317,7 +2317,7 @@
    "short": "Mets-Willets Point",
    "file": "mets-willets-point-7.json",
    "anchor_stop": "702",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "local-express, elevated",
    "riders": 2286358,
    "stops": [
@@ -2330,7 +2330,7 @@
    "short": "110 St",
    "file": "110-st-6.json",
    "anchor_stop": "623",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 2230840,
    "stops": [
@@ -2343,7 +2343,7 @@
    "short": "Nevins St",
    "file": "nevins-st-2345.json",
    "anchor_stop": "234",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 2225214,
    "stops": [
@@ -2369,7 +2369,7 @@
    "short": "53 St",
    "file": "53-st-r.json",
    "anchor_stop": "R40",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 2148121,
    "stops": [
@@ -2382,7 +2382,7 @@
    "short": "96 St",
    "file": "96-st-cb.json",
    "anchor_stop": "A19",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "stacked",
    "riders": 2142068,
    "stops": [
@@ -2395,7 +2395,7 @@
    "short": "Bedford-Nostrand Avs",
    "file": "bedford-nostrand-avs-g.json",
    "anchor_stop": "G33",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 2129811,
    "stops": [
@@ -2408,7 +2408,7 @@
    "short": "7 Av",
    "file": "7-av-bq.json",
    "anchor_stop": "D25",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 2070624,
    "stops": [
@@ -2460,7 +2460,7 @@
    "short": "Church Av",
    "file": "church-av-25.json",
    "anchor_stop": "244",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 2049968,
    "stops": [
@@ -2473,7 +2473,7 @@
    "short": "Church Av",
    "file": "church-av-fg.json",
    "anchor_stop": "F27",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 2032761,
    "stops": [
@@ -2486,7 +2486,7 @@
    "short": "157 St",
    "file": "157-st-1.json",
    "anchor_stop": "113",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 2032088,
    "stops": [
@@ -2499,7 +2499,7 @@
    "short": "116 St",
    "file": "116-st-23.json",
    "anchor_stop": "226",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 2029088,
    "stops": [
@@ -2512,7 +2512,7 @@
    "short": "Hunts Point Av",
    "file": "hunts-point-av-6.json",
    "anchor_stop": "613",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 2007961,
    "stops": [
@@ -2525,7 +2525,7 @@
    "short": "Morgan Av",
    "file": "morgan-av-l.json",
    "anchor_stop": "L14",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1946177,
    "stops": [
@@ -2538,7 +2538,7 @@
    "short": "Newkirk Plaza",
    "file": "newkirk-plaza-bq.json",
    "anchor_stop": "D31",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 1933940,
    "stops": [
@@ -2551,7 +2551,7 @@
    "short": "45 St",
    "file": "45-st-r.json",
    "anchor_stop": "R39",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1919250,
    "stops": [
@@ -2564,7 +2564,7 @@
    "short": "Flushing Av",
    "file": "flushing-av-mj.json",
    "anchor_stop": "M12",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 1915716,
    "stops": [
@@ -2577,7 +2577,7 @@
    "short": "46 St",
    "file": "46-st-mr.json",
    "anchor_stop": "G18",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1905120,
    "stops": [
@@ -2590,7 +2590,7 @@
    "short": "33 St-Rawson St",
    "file": "33-st-rawson-st-7.json",
    "anchor_stop": "716",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 1897444,
    "stops": [
@@ -2616,7 +2616,7 @@
    "short": "Inwood-207 St",
    "file": "inwood-207-st-a.json",
    "anchor_stop": "A02",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "riders": 1895849,
    "stops": [
@@ -2629,7 +2629,7 @@
    "short": "Fordham Rd",
    "file": "fordham-rd-4.json",
    "anchor_stop": "407",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 1883017,
    "stops": [
@@ -2642,7 +2642,7 @@
    "short": "125 St",
    "file": "125-st-1.json",
    "anchor_stop": "116",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 1875437,
    "stops": [
@@ -2655,7 +2655,7 @@
    "short": "Halsey St",
    "file": "halsey-st-l.json",
    "anchor_stop": "L19",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1870876,
    "stops": [
@@ -2668,7 +2668,7 @@
    "short": "18 St",
    "file": "18-st-1.json",
    "anchor_stop": "131",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1842994,
    "stops": [
@@ -2681,7 +2681,7 @@
    "short": "231 St",
    "file": "231-st-1.json",
    "anchor_stop": "104",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 1840725,
    "stops": [
@@ -2694,7 +2694,7 @@
    "short": "E 180 St",
    "file": "e-180-st-25.json",
    "anchor_stop": "213",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express, elevated",
    "riders": 1823752,
    "stops": [
@@ -2707,7 +2707,7 @@
    "short": "Winthrop St",
    "file": "winthrop-st-25.json",
    "anchor_stop": "243",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1795618,
    "stops": [
@@ -2720,7 +2720,7 @@
    "short": "67 Av",
    "file": "67-av-mr.json",
    "anchor_stop": "G09",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1794514,
    "stops": [
@@ -2759,7 +2759,7 @@
    "short": "3 Av-138 St",
    "file": "3-av-138-st-6.json",
    "anchor_stop": "619",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 1777583,
    "stops": [
@@ -2772,7 +2772,7 @@
    "short": "Rector St",
    "file": "rector-st-1.json",
    "anchor_stop": "139",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1774477,
    "stops": [
@@ -2785,7 +2785,7 @@
    "short": "Fordham Rd",
    "file": "fordham-rd-bd.json",
    "anchor_stop": "D05",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 1744887,
    "stops": [
@@ -2798,7 +2798,7 @@
    "short": "Euclid Av",
    "file": "euclid-av-ac.json",
    "anchor_stop": "A55",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 1725447,
    "stops": [
@@ -2811,7 +2811,7 @@
    "short": "110 St-Malcolm X Plaza",
    "file": "110-st-malcolm-x-plaza-23.json",
    "anchor_stop": "227",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "riders": 1724630,
    "stops": [
@@ -2824,7 +2824,7 @@
    "short": "Montrose Av",
    "file": "montrose-av-l.json",
    "anchor_stop": "L13",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1723698,
    "stops": [
@@ -2837,7 +2837,7 @@
    "short": "Cathedral Pkwy (110 St)",
    "file": "cathedral-pkwy-cb.json",
    "anchor_stop": "A17",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1719813,
    "stops": [
@@ -2850,7 +2850,7 @@
    "short": "169 St",
    "file": "169-st-f.json",
    "anchor_stop": "F02",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1678035,
    "stops": [
@@ -2863,7 +2863,7 @@
    "short": "Tremont Av",
    "file": "tremont-av-bd.json",
    "anchor_stop": "D07",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 1670336,
    "stops": [
@@ -2876,7 +2876,7 @@
    "short": "Grand Army Plaza",
    "file": "grand-army-plaza-23.json",
    "anchor_stop": "237",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "riders": 1649959,
    "stops": [
@@ -2889,7 +2889,7 @@
    "short": "167 St",
    "file": "167-st-bd.json",
    "anchor_stop": "D10",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1639315,
    "stops": [
@@ -2902,7 +2902,7 @@
    "short": "Hoyt St",
    "file": "hoyt-st-23.json",
    "anchor_stop": "233",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1637203,
    "stops": [
@@ -2915,7 +2915,7 @@
    "short": "145 St",
    "file": "145-st-1.json",
    "anchor_stop": "114",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1631438,
    "stops": [
@@ -2928,7 +2928,7 @@
    "short": "Bay Pkwy",
    "file": "bay-pkwy-d.json",
    "anchor_stop": "B21",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express, elevated",
    "riders": 1595440,
    "stops": [
@@ -2941,7 +2941,7 @@
    "short": "191 St",
    "file": "191-st-1.json",
    "anchor_stop": "110",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1591139,
    "stops": [
@@ -2967,7 +2967,7 @@
    "short": "167 St",
    "file": "167-st-4.json",
    "anchor_stop": "413",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 1537605,
    "stops": [
@@ -2980,7 +2980,7 @@
    "short": "36 Av",
    "file": "36-av-nw.json",
    "anchor_stop": "R06",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 1535072,
    "stops": [
@@ -2993,7 +2993,7 @@
    "short": "Bay Pkwy",
    "file": "bay-pkwy-n.json",
    "anchor_stop": "N07",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1531260,
    "stops": [
@@ -3006,7 +3006,7 @@
    "short": "Kingsbridge Rd",
    "file": "kingsbridge-rd-4.json",
    "anchor_stop": "406",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 1517827,
    "stops": [
@@ -3019,7 +3019,7 @@
    "short": "Fulton St",
    "file": "fulton-st-g.json",
    "anchor_stop": "G36",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1513101,
    "stops": [
@@ -3032,7 +3032,7 @@
    "short": "Grand St",
    "file": "grand-st-l.json",
    "anchor_stop": "L12",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1501124,
    "stops": [
@@ -3045,7 +3045,7 @@
    "short": "Parsons Blvd",
    "file": "parsons-blvd-f.json",
    "anchor_stop": "F03",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 1490007,
    "stops": [
@@ -3058,7 +3058,7 @@
    "short": "Simpson St",
    "file": "simpson-st-25.json",
    "anchor_stop": "217",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 1459018,
    "stops": [
@@ -3071,7 +3071,7 @@
    "short": "Dyckman St",
    "file": "dyckman-st-a.json",
    "anchor_stop": "A03",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1458960,
    "stops": [
@@ -3084,7 +3084,7 @@
    "short": "Fort Hamilton Pkwy",
    "file": "fort-hamilton-pkwy-n.json",
    "anchor_stop": "N03",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1457711,
    "stops": [
@@ -3097,7 +3097,7 @@
    "short": "Mosholu Pkwy",
    "file": "mosholu-pkwy-4.json",
    "anchor_stop": "402",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 1431622,
    "stops": [
@@ -3110,7 +3110,7 @@
    "short": "Franklin St",
    "file": "franklin-st-1.json",
    "anchor_stop": "136",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1425936,
    "stops": [
@@ -3123,7 +3123,7 @@
    "short": "Broad St",
    "file": "broad-st-jz.json",
    "anchor_stop": "M23",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1420639,
    "stops": [
@@ -3136,7 +3136,7 @@
    "short": "Newkirk Av-Little Haiti",
    "file": "newkirk-av-little-haiti-25.json",
    "anchor_stop": "246",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1415844,
    "stops": [
@@ -3149,7 +3149,7 @@
    "short": "116 St",
    "file": "116-st-cb.json",
    "anchor_stop": "A16",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1396523,
    "stops": [
@@ -3162,7 +3162,7 @@
    "short": "15 St-Prospect Park",
    "file": "15-st-prospect-park-fg.json",
    "anchor_stop": "F25",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "riders": 1392575,
    "stops": [
@@ -3175,7 +3175,7 @@
    "short": "207 St",
    "file": "207-st-1.json",
    "anchor_stop": "108",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 1386825,
    "stops": [
@@ -3188,7 +3188,7 @@
    "short": "Parkside Av",
    "file": "parkside-av-q.json",
    "anchor_stop": "D27",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1375527,
    "stops": [
@@ -3214,7 +3214,7 @@
    "short": "Bedford Park Blvd",
    "file": "bedford-park-blvd-bd.json",
    "anchor_stop": "D03",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 1372221,
    "stops": [
@@ -3227,7 +3227,7 @@
    "short": "79 St",
    "file": "79-st-d.json",
    "anchor_stop": "B18",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 1371139,
    "stops": [
@@ -3240,7 +3240,7 @@
    "short": "Pelham Pkwy",
    "file": "pelham-pkwy-25.json",
    "anchor_stop": "211",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 1369205,
    "stops": [
@@ -3253,7 +3253,7 @@
    "short": "Burnside Av",
    "file": "burnside-av-4.json",
    "anchor_stop": "409",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express, elevated",
    "riders": 1347869,
    "stops": [
@@ -3266,7 +3266,7 @@
    "short": "Clinton-Washington Avs",
    "file": "clinton-washington-avs-g.json",
    "anchor_stop": "G35",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1341287,
    "stops": [
@@ -3279,7 +3279,7 @@
    "short": "170 St",
    "file": "170-st-bd.json",
    "anchor_stop": "D09",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1340918,
    "stops": [
@@ -3292,7 +3292,7 @@
    "short": "Clark St",
    "file": "clark-st-23.json",
    "anchor_stop": "231",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "riders": 1332430,
    "stops": [
@@ -3305,7 +3305,7 @@
    "short": "Fort Hamilton Pkwy",
    "file": "fort-hamilton-pkwy-fg.json",
    "anchor_stop": "F26",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1331118,
    "stops": [
@@ -3318,7 +3318,7 @@
    "short": "Dyckman St",
    "file": "dyckman-st-1.json",
    "anchor_stop": "109",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 1328328,
    "stops": [
@@ -3331,7 +3331,7 @@
    "short": "Canal St",
    "file": "canal-st-1.json",
    "anchor_stop": "135",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1318067,
    "stops": [
@@ -3344,7 +3344,7 @@
    "short": "Avenue U",
    "file": "avenue-u-q.json",
    "anchor_stop": "D37",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 1317485,
    "stops": [
@@ -3357,7 +3357,7 @@
    "short": "Lafayette Av",
    "file": "lafayette-av-c.json",
    "anchor_stop": "A43",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1316600,
    "stops": [
@@ -3370,7 +3370,7 @@
    "short": "Rector St",
    "file": "rector-st-rw.json",
    "anchor_stop": "R26",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1315740,
    "stops": [
@@ -3383,7 +3383,7 @@
    "short": "18 Av",
    "file": "18-av-d.json",
    "anchor_stop": "B19",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 1313819,
    "stops": [
@@ -3396,7 +3396,7 @@
    "short": "174 St",
    "file": "174-st-25.json",
    "anchor_stop": "215",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 1295894,
    "stops": [
@@ -3409,7 +3409,7 @@
    "short": "9 Av",
    "file": "9-av-d.json",
    "anchor_stop": "B12",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 1290453,
    "stops": [
@@ -3422,7 +3422,7 @@
    "short": "Prospect Av",
    "file": "prospect-av-25.json",
    "anchor_stop": "219",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 1279342,
    "stops": [
@@ -3435,7 +3435,7 @@
    "short": "Sterling St",
    "file": "sterling-st-25.json",
    "anchor_stop": "242",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1278323,
    "stops": [
@@ -3448,7 +3448,7 @@
    "short": "Kings Hwy",
    "file": "kings-hwy-n.json",
    "anchor_stop": "N08",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1272514,
    "stops": [
@@ -3461,7 +3461,7 @@
    "short": "Sutter Av-Rutland Rd",
    "file": "sutter-av-rutland-rd-3.json",
    "anchor_stop": "251",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 1270446,
    "stops": [
@@ -3474,7 +3474,7 @@
    "short": "Norwood-205 St",
    "file": "norwood-205-st-d.json",
    "anchor_stop": "D01",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "riders": 1264590,
    "stops": [
@@ -3500,7 +3500,7 @@
    "short": "Classon Av",
    "file": "classon-av-g.json",
    "anchor_stop": "G34",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1255732,
    "stops": [
@@ -3513,7 +3513,7 @@
    "short": "Bay Ridge-95 St",
    "file": "bay-ridge-95-st-r.json",
    "anchor_stop": "R45",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "riders": 1231807,
    "stops": [
@@ -3526,7 +3526,7 @@
    "short": "Fresh Pond Rd",
    "file": "fresh-pond-rd-m.json",
    "anchor_stop": "M04",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island, elevated",
    "riders": 1226767,
    "stops": [
@@ -3539,7 +3539,7 @@
    "short": "Elder Av",
    "file": "elder-av-6.json",
    "anchor_stop": "611",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 1220043,
    "stops": [
@@ -3552,7 +3552,7 @@
    "short": "Cortelyou Rd",
    "file": "cortelyou-rd-q.json",
    "anchor_stop": "D30",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1209196,
    "stops": [
@@ -3565,7 +3565,7 @@
    "short": "Ozone Park-Lefferts Blvd",
    "file": "ozone-park-lefferts-blvd-a.json",
    "anchor_stop": "A65",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island, elevated",
    "riders": 1197817,
    "stops": [
@@ -3578,7 +3578,7 @@
    "short": "Avenue M",
    "file": "avenue-m-q.json",
    "anchor_stop": "D34",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 1193376,
    "stops": [
@@ -3591,7 +3591,7 @@
    "short": "Kingsbridge Rd",
    "file": "kingsbridge-rd-bd.json",
    "anchor_stop": "D04",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 1188991,
    "stops": [
@@ -3604,7 +3604,7 @@
    "short": "Morrison Av-Soundview",
    "file": "morrison-av-soundview-6.json",
    "anchor_stop": "610",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 1188324,
    "stops": [
@@ -3617,7 +3617,7 @@
    "short": "West Farms Sq-E Tremont Av",
    "file": "west-farms-sq-e-tremont-av-25.json",
    "anchor_stop": "214",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 1174254,
    "stops": [
@@ -3630,7 +3630,7 @@
    "short": "135 St",
    "file": "135-st-cb.json",
    "anchor_stop": "A14",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1167657,
    "stops": [
@@ -3643,7 +3643,7 @@
    "short": "18 Av",
    "file": "18-av-n.json",
    "anchor_stop": "N05",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1163525,
    "stops": [
@@ -3656,7 +3656,7 @@
    "short": "Gun Hill Rd",
    "file": "gun-hill-rd-25.json",
    "anchor_stop": "208",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express, elevated",
    "riders": 1157759,
    "stops": [
@@ -3669,7 +3669,7 @@
    "short": "170 St",
    "file": "170-st-4.json",
    "anchor_stop": "412",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 1144066,
    "stops": [
@@ -3682,7 +3682,7 @@
    "short": "Avenue J",
    "file": "avenue-j-q.json",
    "anchor_stop": "D33",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 1136741,
    "stops": [
@@ -3695,7 +3695,7 @@
    "short": "20 Av",
    "file": "20-av-d.json",
    "anchor_stop": "B20",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 1133178,
    "stops": [
@@ -3708,7 +3708,7 @@
    "short": "Briarwood",
    "file": "briarwood-ef.json",
    "anchor_stop": "F05",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1117574,
    "stops": [
@@ -3721,7 +3721,7 @@
    "short": "Jackson Av",
    "file": "jackson-av-25.json",
    "anchor_stop": "220",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 1115807,
    "stops": [
@@ -3747,7 +3747,7 @@
    "short": "71 St",
    "file": "71-st-d.json",
    "anchor_stop": "B17",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 1083874,
    "stops": [
@@ -3760,7 +3760,7 @@
    "short": "Bergen St",
    "file": "bergen-st-23.json",
    "anchor_stop": "236",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1080406,
    "stops": [
@@ -3773,7 +3773,7 @@
    "short": "Castle Hill Av",
    "file": "castle-hill-av-6.json",
    "anchor_stop": "607",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 1072289,
    "stops": [
@@ -3786,7 +3786,7 @@
    "short": "Forest Av",
    "file": "forest-av-m.json",
    "anchor_stop": "M05",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island, elevated",
    "riders": 1068792,
    "stops": [
@@ -3799,7 +3799,7 @@
    "short": "Beverly Rd",
    "file": "beverly-rd-25.json",
    "anchor_stop": "245",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1064238,
    "stops": [
@@ -3812,7 +3812,7 @@
    "short": "New Lots Av",
    "file": "new-lots-av-3.json",
    "anchor_stop": "257",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island, elevated",
    "riders": 1062253,
    "stops": [
@@ -3825,7 +3825,7 @@
    "short": "103 St",
    "file": "103-st-cb.json",
    "anchor_stop": "A18",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "stacked",
    "riders": 1049733,
    "stops": [
@@ -3838,7 +3838,7 @@
    "short": "Far Rockaway-Mott Av",
    "file": "far-rockaway-mott-av-a.json",
    "anchor_stop": "H11",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island, elevated",
    "riders": 1038970,
    "stops": [
@@ -3851,7 +3851,7 @@
    "short": "Jamaica-Van Wyck",
    "file": "jamaica-van-wyck-e.json",
    "anchor_stop": "G07",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "riders": 1029426,
    "stops": [
@@ -3864,7 +3864,7 @@
    "short": "Woodhaven Blvd",
    "file": "woodhaven-blvd-jz.json",
    "anchor_stop": "J15",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 1021051,
    "stops": [
@@ -3877,7 +3877,7 @@
    "short": "Bowery",
    "file": "bowery-jz.json",
    "anchor_stop": "M19",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 1002766,
    "stops": [
@@ -3890,7 +3890,7 @@
    "short": "Lorimer St",
    "file": "lorimer-st-mj.json",
    "anchor_stop": "M13",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 1000009,
    "stops": [
@@ -3903,7 +3903,7 @@
    "short": "Brook Av",
    "file": "brook-av-6.json",
    "anchor_stop": "618",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 997094,
    "stops": [
@@ -3916,7 +3916,7 @@
    "short": "Wilson Av",
    "file": "wilson-av-l.json",
    "anchor_stop": "L20",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "stacked",
    "riders": 995225,
    "stops": [
@@ -3929,7 +3929,7 @@
    "short": "Kosciuszko St",
    "file": "kosciuszko-st-j.json",
    "anchor_stop": "J31",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 992472,
    "stops": [
@@ -3942,7 +3942,7 @@
    "short": "Saratoga Av",
    "file": "saratoga-av-3.json",
    "anchor_stop": "252",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 992367,
    "stops": [
@@ -3955,7 +3955,7 @@
    "short": "Myrtle-Willoughby Avs",
    "file": "myrtle-willoughby-avs-g.json",
    "anchor_stop": "G32",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 991485,
    "stops": [
@@ -3968,7 +3968,7 @@
    "short": "Fort Hamilton Pkwy",
    "file": "fort-hamilton-pkwy-d.json",
    "anchor_stop": "B13",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 974595,
    "stops": [
@@ -3981,7 +3981,7 @@
    "short": "238 St",
    "file": "238-st-1.json",
    "anchor_stop": "103",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 974081,
    "stops": [
@@ -3994,7 +3994,7 @@
    "short": "Knickerbocker Av",
    "file": "knickerbocker-av-m.json",
    "anchor_stop": "M09",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 960998,
    "stops": [
@@ -4020,7 +4020,7 @@
    "short": "20 Av",
    "file": "20-av-n.json",
    "anchor_stop": "N06",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 954581,
    "stops": [
@@ -4033,7 +4033,7 @@
    "short": "182-183 Sts",
    "file": "182-183-sts-bd.json",
    "anchor_stop": "D06",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 930847,
    "stops": [
@@ -4046,7 +4046,7 @@
    "short": "36 St",
    "file": "36-st-mr.json",
    "anchor_stop": "G20",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 928716,
    "stops": [
@@ -4059,7 +4059,7 @@
    "short": "Marble Hill-225 St",
    "file": "marble-hill-225-st-1.json",
    "anchor_stop": "106",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 924432,
    "stops": [
@@ -4072,7 +4072,7 @@
    "short": "Hunters Point Av",
    "file": "hunters-point-av-7.json",
    "anchor_stop": "720",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 916223,
    "stops": [
@@ -4085,7 +4085,7 @@
    "short": "Sutphin Blvd",
    "file": "sutphin-blvd-f.json",
    "anchor_stop": "F04",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 908861,
    "stops": [
@@ -4098,7 +4098,7 @@
    "short": "80 St",
    "file": "80-st-a.json",
    "anchor_stop": "A59",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 908085,
    "stops": [
@@ -4111,7 +4111,7 @@
    "short": "176 St",
    "file": "176-st-4.json",
    "anchor_stop": "410",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 903320,
    "stops": [
@@ -4124,7 +4124,7 @@
    "short": "39 Av-Dutch Kills",
    "file": "39-av-dutch-kills-nw.json",
    "anchor_stop": "R08",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 898522,
    "stops": [
@@ -4137,7 +4137,7 @@
    "short": "Rockaway Av",
    "file": "rockaway-av-3.json",
    "anchor_stop": "253",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 898015,
    "stops": [
@@ -4150,7 +4150,7 @@
    "short": "52 St",
    "file": "52-st-7.json",
    "anchor_stop": "713",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 896111,
    "stops": [
@@ -4163,7 +4163,7 @@
    "short": "Central Av",
    "file": "central-av-m.json",
    "anchor_stop": "M10",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 885711,
    "stops": [
@@ -4189,7 +4189,7 @@
    "short": "Westchester Sq-E Tremont Av",
    "file": "westchester-sq-e-tremont-av-6.json",
    "anchor_stop": "604",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 881801,
    "stops": [
@@ -4202,7 +4202,7 @@
    "short": "Avenue U",
    "file": "avenue-u-n.json",
    "anchor_stop": "N09",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 881494,
    "stops": [
@@ -4215,7 +4215,7 @@
    "short": "174-175 Sts",
    "file": "174-175-sts-bd.json",
    "anchor_stop": "D08",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 880174,
    "stops": [
@@ -4228,7 +4228,7 @@
    "short": "Halsey St",
    "file": "halsey-st-j.json",
    "anchor_stop": "J29",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 876059,
    "stops": [
@@ -4241,7 +4241,7 @@
    "short": "25 Av",
    "file": "25-av-d.json",
    "anchor_stop": "B22",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 864515,
    "stops": [
@@ -4254,7 +4254,7 @@
    "short": "Middle Village-Metropolitan Av",
    "file": "middle-village-metropolitan-av-m.json",
    "anchor_stop": "M01",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island, elevated",
    "riders": 858742,
    "stops": [
@@ -4267,7 +4267,7 @@
    "short": "183 St",
    "file": "183-st-4.json",
    "anchor_stop": "408",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 855083,
    "stops": [
@@ -4280,7 +4280,7 @@
    "short": "Neck Rd",
    "file": "neck-rd-q.json",
    "anchor_stop": "D38",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 849807,
    "stops": [
@@ -4293,7 +4293,7 @@
    "short": "Eastchester-Dyre Av",
    "file": "eastchester-dyre-av-5.json",
    "anchor_stop": "501",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "riders": 846321,
    "stops": [
@@ -4319,7 +4319,7 @@
    "short": "Beverley Rd",
    "file": "beverley-rd-q.json",
    "anchor_stop": "D29",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 823199,
    "stops": [
@@ -4332,7 +4332,7 @@
    "short": "Crescent St",
    "file": "crescent-st-jz.json",
    "anchor_stop": "J20",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island, elevated",
    "riders": 820833,
    "stops": [
@@ -4345,7 +4345,7 @@
    "short": "Ditmas Av",
    "file": "ditmas-av-f.json",
    "anchor_stop": "F29",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 817974,
    "stops": [
@@ -4358,7 +4358,7 @@
    "short": "Bedford Park Blvd-Lehman College",
    "file": "bedford-park-blvd-lehman-college-4.json",
    "anchor_stop": "405",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 816944,
    "stops": [
@@ -4371,7 +4371,7 @@
    "short": "St Lawrence Av",
    "file": "st-lawrence-av-6.json",
    "anchor_stop": "609",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 796829,
    "stops": [
@@ -4384,7 +4384,7 @@
    "short": "Mt Eden Av",
    "file": "mt-eden-av-4.json",
    "anchor_stop": "411",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 794831,
    "stops": [
@@ -4397,7 +4397,7 @@
    "short": "Allerton Av",
    "file": "allerton-av-25.json",
    "anchor_stop": "210",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 792059,
    "stops": [
@@ -4410,7 +4410,7 @@
    "short": "E 149 St",
    "file": "e-149-st-6.json",
    "anchor_stop": "615",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 791605,
    "stops": [
@@ -4423,7 +4423,7 @@
    "short": "Nostrand Av",
    "file": "nostrand-av-3.json",
    "anchor_stop": "248",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "stacked",
    "riders": 790007,
    "stops": [
@@ -4436,7 +4436,7 @@
    "short": "Gun Hill Rd",
    "file": "gun-hill-rd-5.json",
    "anchor_stop": "503",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 786681,
    "stops": [
@@ -4449,7 +4449,7 @@
    "short": "President St-Medgar Evers College",
    "file": "president-st-medgar-evers-college-25.json",
    "anchor_stop": "241",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "riders": 781262,
    "stops": [
@@ -4462,7 +4462,7 @@
    "short": "Broadway",
    "file": "broadway-g.json",
    "anchor_stop": "G30",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 780649,
    "stops": [
@@ -4475,7 +4475,7 @@
    "short": "New Lots Av",
    "file": "new-lots-av-l.json",
    "anchor_stop": "L27",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 758826,
    "stops": [
@@ -4488,7 +4488,7 @@
    "short": "75 Av",
    "file": "75-av-ef.json",
    "anchor_stop": "F07",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 753577,
    "stops": [
@@ -4501,7 +4501,7 @@
    "short": "18 Av",
    "file": "18-av-f.json",
    "anchor_stop": "F30",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express, elevated",
    "riders": 750367,
    "stops": [
@@ -4514,7 +4514,7 @@
    "short": "50 St",
    "file": "50-st-d.json",
    "anchor_stop": "B14",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 740397,
    "stops": [
@@ -4527,7 +4527,7 @@
    "short": "Pennsylvania Av",
    "file": "pennsylvania-av-3.json",
    "anchor_stop": "255",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 720320,
    "stops": [
@@ -4540,7 +4540,7 @@
    "short": "Buhre Av",
    "file": "buhre-av-6.json",
    "anchor_stop": "602",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 712212,
    "stops": [
@@ -4553,7 +4553,7 @@
    "short": "233 St",
    "file": "233-st-25.json",
    "anchor_stop": "205",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 701300,
    "stops": [
@@ -4566,7 +4566,7 @@
    "short": "85 St-Forest Pkwy",
    "file": "85-st-forest-pkwy-j.json",
    "anchor_stop": "J16",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 674472,
    "stops": [
@@ -4592,7 +4592,7 @@
    "short": "Intervale Av",
    "file": "intervale-av-25.json",
    "anchor_stop": "218",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 668133,
    "stops": [
@@ -4605,7 +4605,7 @@
    "short": "Avenue H",
    "file": "avenue-h-q.json",
    "anchor_stop": "D32",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 653233,
    "stops": [
@@ -4618,7 +4618,7 @@
    "short": "Seneca Av",
    "file": "seneca-av-m.json",
    "anchor_stop": "M06",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island, elevated",
    "riders": 642489,
    "stops": [
@@ -4631,7 +4631,7 @@
    "short": "Harlem-148 St",
    "file": "harlem-148-st-3.json",
    "anchor_stop": "301",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "riders": 633360,
    "stops": [
@@ -4644,7 +4644,7 @@
    "short": "W 8 St-NY Aquarium",
    "file": "w-8-st-ny-aquarium-fq.json",
    "anchor_stop": "D42",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "stacked-side, elevated",
    "riders": 630407,
    "stops": [
@@ -4657,7 +4657,7 @@
    "short": "Bay 50 St",
    "file": "bay-50-st-d.json",
    "anchor_stop": "B23",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 630339,
    "stops": [
@@ -4670,7 +4670,7 @@
    "short": "145 St",
    "file": "145-st-3.json",
    "anchor_stop": "302",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 622586,
    "stops": [
@@ -4683,7 +4683,7 @@
    "short": "Hewes St",
    "file": "hewes-st-mj.json",
    "anchor_stop": "M14",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 622271,
    "stops": [
@@ -4696,7 +4696,7 @@
    "short": "Livonia Av",
    "file": "livonia-av-l.json",
    "anchor_stop": "L26",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 621105,
    "stops": [
@@ -4709,7 +4709,7 @@
    "short": "Kings Hwy",
    "file": "kings-hwy-f.json",
    "anchor_stop": "F35",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express, elevated",
    "riders": 616897,
    "stops": [
@@ -4722,7 +4722,7 @@
    "short": "75 St-Elderts Ln",
    "file": "75-st-elderts-ln-jz.json",
    "anchor_stop": "J17",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 616060,
    "stops": [
@@ -4735,7 +4735,7 @@
    "short": "69 St",
    "file": "69-st-7.json",
    "anchor_stop": "711",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 614908,
    "stops": [
@@ -4748,7 +4748,7 @@
    "short": "East 105 St",
    "file": "east-105-st-l.json",
    "anchor_stop": "L28",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "riders": 612692,
    "stops": [
@@ -4761,7 +4761,7 @@
    "short": "Pelham Pkwy",
    "file": "pelham-pkwy-5.json",
    "anchor_stop": "504",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 611534,
    "stops": [
@@ -4774,7 +4774,7 @@
    "short": "Longwood Av",
    "file": "longwood-av-6.json",
    "anchor_stop": "614",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 611102,
    "stops": [
@@ -4800,7 +4800,7 @@
    "short": "Sutter Av",
    "file": "sutter-av-l.json",
    "anchor_stop": "L25",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 591335,
    "stops": [
@@ -4813,7 +4813,7 @@
    "short": "Bushwick Av-Aberdeen St",
    "file": "bushwick-av-aberdeen-st-l.json",
    "anchor_stop": "L21",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 587512,
    "stops": [
@@ -4826,7 +4826,7 @@
    "short": "155 St",
    "file": "155-st-bd.json",
    "anchor_stop": "D12",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 578849,
    "stops": [
@@ -4839,7 +4839,7 @@
    "short": "Flushing Av",
    "file": "flushing-av-g.json",
    "anchor_stop": "G31",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 571692,
    "stops": [
@@ -4852,7 +4852,7 @@
    "short": "Baychester Av",
    "file": "baychester-av-5.json",
    "anchor_stop": "502",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 568420,
    "stops": [
@@ -4878,7 +4878,7 @@
    "short": "225 St",
    "file": "225-st-25.json",
    "anchor_stop": "206",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 566412,
    "stops": [
@@ -4891,7 +4891,7 @@
    "short": "155 St",
    "file": "155-st-c.json",
    "anchor_stop": "A11",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 551397,
    "stops": [
@@ -4904,7 +4904,7 @@
    "short": "Nereid Av",
    "file": "nereid-av-25.json",
    "anchor_stop": "204",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 547941,
    "stops": [
@@ -4917,7 +4917,7 @@
    "short": "Avenue X",
    "file": "avenue-x-f.json",
    "anchor_stop": "F38",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 543097,
    "stops": [
@@ -4930,7 +4930,7 @@
    "short": "219 St",
    "file": "219-st-25.json",
    "anchor_stop": "207",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 540510,
    "stops": [
@@ -4943,7 +4943,7 @@
    "short": "Cypress Av",
    "file": "cypress-av-6.json",
    "anchor_stop": "617",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 540044,
    "stops": [
@@ -4956,7 +4956,7 @@
    "short": "Morris Park",
    "file": "morris-park-5.json",
    "anchor_stop": "505",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 539136,
    "stops": [
@@ -4969,7 +4969,7 @@
    "short": "86 St",
    "file": "86-st-n.json",
    "anchor_stop": "N10",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 536435,
    "stops": [
@@ -4982,7 +4982,7 @@
    "short": "Van Siclen Av",
    "file": "van-siclen-av-jz.json",
    "anchor_stop": "J23",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island, elevated",
    "riders": 526115,
    "stops": [
@@ -4995,7 +4995,7 @@
    "short": "Chauncey St",
    "file": "chauncey-st-jz.json",
    "anchor_stop": "J28",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 524550,
    "stops": [
@@ -5008,7 +5008,7 @@
    "short": "104 St",
    "file": "104-st-jz.json",
    "anchor_stop": "J14",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 520768,
    "stops": [
@@ -5021,7 +5021,7 @@
    "short": "Avenue N",
    "file": "avenue-n-f.json",
    "anchor_stop": "F33",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 517120,
    "stops": [
@@ -5034,7 +5034,7 @@
    "short": "88 St",
    "file": "88-st-a.json",
    "anchor_stop": "A60",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 512111,
    "stops": [
@@ -5047,7 +5047,7 @@
    "short": "215 St",
    "file": "215-st-1.json",
    "anchor_stop": "107",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 499779,
    "stops": [
@@ -5060,7 +5060,7 @@
    "short": "Avenue P",
    "file": "avenue-p-f.json",
    "anchor_stop": "F34",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 497220,
    "stops": [
@@ -5073,7 +5073,7 @@
    "short": "Van Siclen Av",
    "file": "van-siclen-av-3.json",
    "anchor_stop": "256",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 488286,
    "stops": [
@@ -5086,7 +5086,7 @@
    "short": "121 St",
    "file": "121-st-jz.json",
    "anchor_stop": "J12",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 487544,
    "stops": [
@@ -5099,7 +5099,7 @@
    "short": "Burke Av",
    "file": "burke-av-25.json",
    "anchor_stop": "209",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 483144,
    "stops": [
@@ -5112,7 +5112,7 @@
    "short": "Beach 67 St",
    "file": "beach-67-st-a.json",
    "anchor_stop": "H06",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 474354,
    "stops": [
@@ -5125,7 +5125,7 @@
    "short": "111 St",
    "file": "111-st-j.json",
    "anchor_stop": "J13",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 466213,
    "stops": [
@@ -5138,7 +5138,7 @@
    "short": "Bronx Park East",
    "file": "bronx-park-east-25.json",
    "anchor_stop": "212",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 454565,
    "stops": [
@@ -5151,7 +5151,7 @@
    "short": "Zerega Av",
    "file": "zerega-av-6.json",
    "anchor_stop": "606",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 447499,
    "stops": [
@@ -5164,7 +5164,7 @@
    "short": "Norwood Av",
    "file": "norwood-av-jz.json",
    "anchor_stop": "J21",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island, elevated",
    "riders": 435271,
    "stops": [
@@ -5177,7 +5177,7 @@
    "short": "55 St",
    "file": "55-st-d.json",
    "anchor_stop": "B15",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 414476,
    "stops": [
@@ -5190,7 +5190,7 @@
    "short": "Cleveland St",
    "file": "cleveland-st-j.json",
    "anchor_stop": "J22",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island, elevated",
    "riders": 408727,
    "stops": [
@@ -5203,7 +5203,7 @@
    "short": "111 St",
    "file": "111-st-a.json",
    "anchor_stop": "A64",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 399392,
    "stops": [
@@ -5216,7 +5216,7 @@
    "short": "Avenue U",
    "file": "avenue-u-f.json",
    "anchor_stop": "F36",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 389889,
    "stops": [
@@ -5229,7 +5229,7 @@
    "short": "Middletown Rd",
    "file": "middletown-rd-6.json",
    "anchor_stop": "603",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 381627,
    "stops": [
@@ -5242,7 +5242,7 @@
    "short": "Alabama Av",
    "file": "alabama-av-jz.json",
    "anchor_stop": "J24",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island, elevated",
    "riders": 381501,
    "stops": [
@@ -5255,7 +5255,7 @@
    "short": "104 St",
    "file": "104-st-a.json",
    "anchor_stop": "A63",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 348198,
    "stops": [
@@ -5268,7 +5268,7 @@
    "short": "Beach 60 St",
    "file": "beach-60-st-a.json",
    "anchor_stop": "H07",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 346648,
    "stops": [
@@ -5281,7 +5281,7 @@
    "short": "Whitlock Av",
    "file": "whitlock-av-6.json",
    "anchor_stop": "612",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 339766,
    "stops": [
@@ -5294,7 +5294,7 @@
    "short": "E 143 St-St Mary's St",
    "file": "e-143-st-st-mary-s-st-6.json",
    "anchor_stop": "616",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 339311,
    "stops": [
@@ -5307,7 +5307,7 @@
    "short": "Neptune Av",
    "file": "neptune-av-f.json",
    "anchor_stop": "F39",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island, elevated",
    "riders": 327701,
    "stops": [
@@ -5320,7 +5320,7 @@
    "short": "21 St",
    "file": "21-st-g.json",
    "anchor_stop": "G24",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "riders": 297628,
    "stops": [
@@ -5333,7 +5333,7 @@
    "short": "Avenue I",
    "file": "avenue-i-f.json",
    "anchor_stop": "F31",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 291856,
    "stops": [
@@ -5346,7 +5346,7 @@
    "short": "Beach 25 St",
    "file": "beach-25-st-a.json",
    "anchor_stop": "H10",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 266886,
    "stops": [
@@ -5359,7 +5359,7 @@
    "short": "Cypress Hills",
    "file": "cypress-hills-j.json",
    "anchor_stop": "J19",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 209400,
    "stops": [
@@ -5372,7 +5372,7 @@
    "short": "Beach 90 St",
    "file": "beach-90-st-as.json",
    "anchor_stop": "H12",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 201002,
    "stops": [
@@ -5385,7 +5385,7 @@
    "short": "Bay Pkwy",
    "file": "bay-pkwy-f.json",
    "anchor_stop": "F32",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 188414,
    "stops": [
@@ -5398,7 +5398,7 @@
    "short": "Rockaway Park-Beach 116 St",
    "file": "rockaway-park-beach-116-st-as.json",
    "anchor_stop": "H15",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "riders": 186949,
    "stops": [
@@ -5411,7 +5411,7 @@
    "short": "Aqueduct-N Conduit Av",
    "file": "aqueduct-n-conduit-av-a.json",
    "anchor_stop": "H02",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 183711,
    "stops": [
@@ -5424,7 +5424,7 @@
    "short": "Beach 36 St",
    "file": "beach-36-st-a.json",
    "anchor_stop": "H09",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 156565,
    "stops": [
@@ -5437,7 +5437,7 @@
    "short": "Beach 44 St",
    "file": "beach-44-st-a.json",
    "anchor_stop": "H08",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 121638,
    "stops": [
@@ -5450,7 +5450,7 @@
    "short": "Beach 98 St",
    "file": "beach-98-st-as.json",
    "anchor_stop": "H13",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 86079,
    "stops": [
@@ -5463,7 +5463,7 @@
    "short": "Beach 105 St",
    "file": "beach-105-st-as.json",
    "anchor_stop": "H14",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 64543,
    "stops": [
@@ -5476,7 +5476,7 @@
    "short": "Broad Channel",
    "file": "broad-channel-as.json",
    "anchor_stop": "H04",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 60775,
    "stops": [
@@ -5489,7 +5489,7 @@
    "short": "Tompkinsville",
    "file": "tompkinsville-sir.json",
    "anchor_stop": "S30",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "riders": 0,
    "stops": [
@@ -5502,7 +5502,7 @@
    "short": "Stapleton",
    "file": "stapleton-sir.json",
    "anchor_stop": "S29",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island, elevated",
    "riders": 0,
    "stops": [
@@ -5515,7 +5515,7 @@
    "short": "Clifton",
    "file": "clifton-sir.json",
    "anchor_stop": "S28",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 0,
    "stops": [
@@ -5528,7 +5528,7 @@
    "short": "Grasmere",
    "file": "grasmere-sir.json",
    "anchor_stop": "S27",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "riders": 0,
    "stops": [
@@ -5541,7 +5541,7 @@
    "short": "Old Town",
    "file": "old-town-sir.json",
    "anchor_stop": "S26",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 0,
    "stops": [
@@ -5554,7 +5554,7 @@
    "short": "Dongan Hills",
    "file": "dongan-hills-sir.json",
    "anchor_stop": "S25",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 0,
    "stops": [
@@ -5567,7 +5567,7 @@
    "short": "Jefferson Av",
    "file": "jefferson-av-sir.json",
    "anchor_stop": "S24",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 0,
    "stops": [
@@ -5580,7 +5580,7 @@
    "short": "Grant City",
    "file": "grant-city-sir.json",
    "anchor_stop": "S23",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 0,
    "stops": [
@@ -5593,7 +5593,7 @@
    "short": "New Dorp",
    "file": "new-dorp-sir.json",
    "anchor_stop": "S22",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 0,
    "stops": [
@@ -5606,7 +5606,7 @@
    "short": "Oakwood Heights",
    "file": "oakwood-heights-sir.json",
    "anchor_stop": "S21",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 0,
    "stops": [
@@ -5619,7 +5619,7 @@
    "short": "Bay Terrace",
    "file": "bay-terrace-sir.json",
    "anchor_stop": "S20",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island, elevated",
    "riders": 0,
    "stops": [
@@ -5632,7 +5632,7 @@
    "short": "Great Kills",
    "file": "great-kills-sir.json",
    "anchor_stop": "S19",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 0,
    "stops": [
@@ -5645,7 +5645,7 @@
    "short": "Eltingville",
    "file": "eltingville-sir.json",
    "anchor_stop": "S18",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 0,
    "stops": [
@@ -5658,7 +5658,7 @@
    "short": "Annadale",
    "file": "annadale-sir.json",
    "anchor_stop": "S17",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 0,
    "stops": [
@@ -5671,7 +5671,7 @@
    "short": "Huguenot",
    "file": "huguenot-sir.json",
    "anchor_stop": "S16",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 0,
    "stops": [
@@ -5684,7 +5684,7 @@
    "short": "Prince's Bay",
    "file": "prince-s-bay-sir.json",
    "anchor_stop": "S15",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 0,
    "stops": [
@@ -5697,7 +5697,7 @@
    "short": "Pleasant Plains",
    "file": "pleasant-plains-sir.json",
    "anchor_stop": "S14",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 0,
    "stops": [
@@ -5710,7 +5710,7 @@
    "short": "Richmond Valley",
    "file": "richmond-valley-sir.json",
    "anchor_stop": "S13",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 0,
    "stops": [
@@ -5723,7 +5723,7 @@
    "short": "Tottenville",
    "file": "tottenville-sir.json",
    "anchor_stop": "S09",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "riders": 0,
    "stops": [
@@ -5736,7 +5736,7 @@
    "short": "59 St",
    "file": "59-st-nr.json",
    "anchor_stop": "R41",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "riders": 3010405,
    "stops": [
@@ -5749,7 +5749,7 @@
    "short": "Rockaway Blvd",
    "file": "rockaway-blvd-a.json",
    "anchor_stop": "A61",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 1375396,
    "stops": [
@@ -5762,7 +5762,7 @@
    "short": "138 St-Grand Concourse",
    "file": "138-st-grand-concourse-45.json",
    "anchor_stop": "416",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 873969,
    "stops": [
@@ -5775,7 +5775,7 @@
    "short": "Freeman St",
    "file": "freeman-st-25.json",
    "anchor_stop": "216",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 863005,
    "stops": [
@@ -5788,7 +5788,7 @@
    "short": "Junius St",
    "file": "junius-st-3.json",
    "anchor_stop": "254",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 521738,
    "stops": [
@@ -5801,7 +5801,7 @@
    "short": "Whitehall St-South Ferry R W",
    "file": "whitehall-st-south-ferry-rw.json",
    "anchor_stop": "R27",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "hub": {
     "id": "whitehall-st-south-ferry",
@@ -5818,7 +5818,7 @@
    "short": "South Ferry 1",
    "file": "whitehall-st-south-ferry-1.json",
    "anchor_stop": "142",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "hub": {
     "id": "whitehall-st-south-ferry",
@@ -5835,7 +5835,7 @@
    "short": "Court Sq 7",
    "file": "court-sq-23-st-7.json",
    "anchor_stop": "719",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "hub": {
     "id": "court-sq-23-st",
@@ -5852,7 +5852,7 @@
    "short": "Court Sq G",
    "file": "court-sq-23-st-g.json",
    "anchor_stop": "G22",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "hub": {
     "id": "court-sq-23-st",
@@ -5869,7 +5869,7 @@
    "short": "Court Sq-23 St E F",
    "file": "court-sq-23-st-ef.json",
    "anchor_stop": "F09",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "hub": {
     "id": "court-sq-23-st",
@@ -5886,7 +5886,7 @@
    "short": "161 St-Yankee Stadium 4",
    "file": "161-st-yankee-stadium-4.json",
    "anchor_stop": "414",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "hub": {
     "id": "161-st-yankee-stadium",
@@ -5903,7 +5903,7 @@
    "short": "161 St-Yankee Stadium B D",
    "file": "161-st-yankee-stadium-bd.json",
    "anchor_stop": "D11",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "hub": {
     "id": "161-st-yankee-stadium",
@@ -5920,7 +5920,7 @@
    "short": "Myrtle-Wyckoff Avs M",
    "file": "myrtle-wyckoff-avs-m.json",
    "anchor_stop": "M08",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island, elevated",
    "hub": {
     "id": "myrtle-wyckoff-avs",
@@ -5937,7 +5937,7 @@
    "short": "Myrtle-Wyckoff Avs L",
    "file": "myrtle-wyckoff-avs-l.json",
    "anchor_stop": "L17",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "hub": {
     "id": "myrtle-wyckoff-avs",
@@ -5988,7 +5988,7 @@
    "short": "Lorimer St L",
    "file": "metropolitan-av-lorimer-st-l.json",
    "anchor_stop": "L10",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "hub": {
     "id": "metropolitan-av-lorimer-st",
@@ -6005,7 +6005,7 @@
    "short": "Metropolitan Av G",
    "file": "metropolitan-av-lorimer-st-g.json",
    "anchor_stop": "G29",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "hub": {
     "id": "metropolitan-av-lorimer-st",
@@ -6022,7 +6022,7 @@
    "short": "Botanic Garden S",
    "file": "franklin-av-medgar-evers-college-botanic-garden-s.json",
    "anchor_stop": "S04",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "hub": {
     "id": "franklin-av-medgar-evers-college-botanic-garden",
@@ -6039,7 +6039,7 @@
    "short": "Franklin Av-Medgar Evers College 2 3 4 5",
    "file": "franklin-av-medgar-evers-college-botanic-garden-2345.json",
    "anchor_stop": "239",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "hub": {
     "id": "franklin-av-medgar-evers-college-botanic-garden",
@@ -6056,7 +6056,7 @@
    "short": "4 Av-9 St R",
    "file": "4-av-9-st-r.json",
    "anchor_stop": "R33",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "hub": {
     "id": "4-av-9-st",
@@ -6073,7 +6073,7 @@
    "short": "4 Av-9 St F G",
    "file": "4-av-9-st-fg.json",
    "anchor_stop": "F23",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "hub": {
     "id": "4-av-9-st",
@@ -6124,7 +6124,7 @@
    "short": "23 St",
    "file": "23-st-fm.json",
    "anchor_stop": "D18",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 6380971,
    "stops": [
@@ -6137,7 +6137,7 @@
    "short": "Court St R",
    "file": "borough-hall-court-st-r.json",
    "anchor_stop": "R28",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "hub": {
     "id": "borough-hall-court-st",
@@ -6154,7 +6154,7 @@
    "short": "Borough Hall 4 5",
    "file": "borough-hall-court-st-45.json",
    "anchor_stop": "423",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "hub": {
     "id": "borough-hall-court-st",
@@ -6171,7 +6171,7 @@
    "short": "Borough Hall 2 3",
    "file": "borough-hall-court-st-23.json",
    "anchor_stop": "232",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "stacked",
    "hub": {
     "id": "borough-hall-court-st",
@@ -6188,7 +6188,7 @@
    "short": "Brooklyn Bridge-City Hall 4 5 6",
    "file": "brooklyn-bridge-city-hall-chambers-st-456.json",
    "anchor_stop": "640",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "hub": {
     "id": "brooklyn-bridge-city-hall-chambers-st",
@@ -6205,7 +6205,7 @@
    "short": "Chambers St J Z",
    "file": "brooklyn-bridge-city-hall-chambers-st-jz.json",
    "anchor_stop": "M21",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "hub": {
     "id": "brooklyn-bridge-city-hall-chambers-st",
@@ -6222,7 +6222,7 @@
    "short": "Coney Island-Stillwell Av",
    "file": "coney-island-stillwell-av-dfnq.json",
    "anchor_stop": "D43",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "islands, elevated",
    "riders": 3355520,
    "stops": [
@@ -6235,7 +6235,7 @@
    "short": "Bergen St",
    "file": "bergen-st-fg.json",
    "anchor_stop": "F20",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 2883475,
    "stops": [
@@ -6248,7 +6248,7 @@
    "short": "Broadway Junction J Z",
    "file": "broadway-junction-jz.json",
    "anchor_stop": "J27",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express, elevated",
    "hub": {
     "id": "broadway-junction",
@@ -6265,7 +6265,7 @@
    "short": "Broadway Junction L",
    "file": "broadway-junction-l.json",
    "anchor_stop": "L22",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island-side, elevated",
    "hub": {
     "id": "broadway-junction",
@@ -6282,7 +6282,7 @@
    "short": "Broadway Junction A C",
    "file": "broadway-junction-ac.json",
    "anchor_stop": "A51",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "hub": {
     "id": "broadway-junction",
@@ -6333,7 +6333,7 @@
    "short": "City Hall",
    "file": "city-hall-rw.json",
    "anchor_stop": "R24",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island",
    "riders": 1195127,
    "stops": [
@@ -6346,7 +6346,7 @@
    "short": "Pelham Bay Park",
    "file": "pelham-bay-park-6.json",
    "anchor_stop": "601",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island, elevated",
    "riders": 1131292,
    "stops": [
@@ -6359,7 +6359,7 @@
    "short": "Eastern Pkwy-Brooklyn Museum",
    "file": "eastern-pkwy-brooklyn-museum-23.json",
    "anchor_stop": "238",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1130630,
    "stops": [
@@ -6372,7 +6372,7 @@
    "short": "New Utrecht Av N",
    "file": "62-st-new-utrecht-av-n.json",
    "anchor_stop": "N04",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "hub": {
     "id": "62-st-new-utrecht-av",
@@ -6389,7 +6389,7 @@
    "short": "62 St D",
    "file": "62-st-new-utrecht-av-d.json",
    "anchor_stop": "B16",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express, elevated",
    "hub": {
     "id": "62-st-new-utrecht-av",
@@ -6406,7 +6406,7 @@
    "short": "Woodlawn",
    "file": "woodlawn-4.json",
    "anchor_stop": "401",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island, elevated",
    "riders": 1062002,
    "stops": [
@@ -6419,7 +6419,7 @@
    "short": "Smith-9 Sts",
    "file": "smith-9-sts-fg.json",
    "anchor_stop": "F22",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side, elevated",
    "riders": 1060846,
    "stops": [
@@ -6432,7 +6432,7 @@
    "short": "Van Cortlandt Park-242 St",
    "file": "van-cortlandt-park-242-st-1.json",
    "anchor_stop": "101",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island, elevated",
    "riders": 971174,
    "stops": [
@@ -6445,7 +6445,7 @@
    "short": "Howard Beach-JFK Airport",
    "file": "howard-beach-jfk-airport-a.json",
    "anchor_stop": "H03",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 955312,
    "stops": [
@@ -6458,7 +6458,7 @@
    "short": "163 St-Amsterdam Av",
    "file": "163-st-amsterdam-av-c.json",
    "anchor_stop": "A10",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 890931,
    "stops": [
@@ -6471,7 +6471,7 @@
    "short": "Wakefield-241 St",
    "file": "wakefield-241-st-2.json",
    "anchor_stop": "201",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island, elevated",
    "riders": 880309,
    "stops": [
@@ -6484,7 +6484,7 @@
    "short": "Ocean Pkwy",
    "file": "ocean-pkwy-q.json",
    "anchor_stop": "D41",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express, elevated",
    "riders": 608019,
    "stops": [
@@ -6497,7 +6497,7 @@
    "short": "Atlantic Av",
    "file": "atlantic-av-l.json",
    "anchor_stop": "L24",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "island, elevated",
    "riders": 556450,
    "stops": [
@@ -6510,7 +6510,7 @@
    "short": "Park Pl",
    "file": "park-pl-s.json",
    "anchor_stop": "S03",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "one-side",
    "riders": 398060,
    "stops": [
@@ -6523,7 +6523,7 @@
    "short": "Aqueduct Racetrack",
    "file": "aqueduct-racetrack-a.json",
    "anchor_stop": "H01",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "one-side, elevated",
    "riders": 167490,
    "stops": [
@@ -6536,7 +6536,7 @@
    "short": "50 St",
    "file": "50-st-ce.json",
    "anchor_stop": "A25",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "stacked-side",
    "riders": 5730921,
    "stops": [
@@ -6549,7 +6549,7 @@
    "short": "145 St A C",
    "file": "145-st-ac.json",
    "anchor_stop": "A12",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "hub": {
     "id": "145-st",
@@ -6566,7 +6566,7 @@
    "short": "145 St B D",
    "file": "145-st-bd.json",
    "anchor_stop": "D13",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "express",
    "hub": {
     "id": "145-st",
@@ -6583,7 +6583,7 @@
    "short": "Queensboro Plaza",
    "file": "queensboro-plaza.json",
    "anchor_stop": "R09",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "stacked, elevated",
    "riders": 3422964,
    "stops": [
@@ -6597,7 +6597,7 @@
    "short": "Northern Blvd",
    "file": "northern-blvd-mr.json",
    "anchor_stop": "G16",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 1437955,
    "stops": [
@@ -6610,7 +6610,7 @@
    "short": "Arthur Kill",
    "file": "arthur-kill-sir.json",
    "anchor_stop": "S11",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "side",
    "riders": 0,
    "stops": [
@@ -6636,7 +6636,7 @@
    "short": "St George",
    "file": "st-george-sir.json",
    "anchor_stop": "S31",
-   "built": "Dec 29, 2026",
+   "built": "Dec 31, 2026",
    "template": "islands",
    "riders": 0,
    "stops": [

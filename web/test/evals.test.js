@@ -17,6 +17,7 @@ const PLANTS = {
   'plan opens on the station, not on bare ground': ['smith-9-sts-fg', (s, ctx) => { ctx.nav = { rooms: ctx.nav.rooms.map(r => ({ ...r, shared: r.id === 'fg-mz' || undefined, shell: true })) }; }],
   'a walk starts among things, not on bare ground': ['astor-pl-6', s => { s.view.start = { u: 900, v: 900, room: 'street' }; }],
   'walls of different rooms that meet close the corner': ['kingston-av-3', (s, ctx) => { const w = ctx.cx.walls.find(m => m.userData.part.id === '3-fare' && m.userData.wall.n[1]); w.position.x -= 0.5; }],
+  'you buy your fare before the gates': ['astor-pl-6', (s, { cx }) => { const r = s.rooms.find(q => q.fare?.length && q.shell), f = r.fare[0]; cx.root.traverse(o => { if (o.userData.sells) { const a = f.axis === 'u' ? 1 : 0; o.userData.sells[a] = 2 * f.at - o.userData.sells[a]; } }); }],
   'no two walls or floors share a face, which would flicker': ['astor-pl-6', (s, ctx) => { const [w] = ctx.cx.walls; ctx.cx.walls.push(Object.create(w, { userData: { value: { ...w.userData, part: { id: 'twin' } } } })); }],
   'every column stands on a floor and reaches what it carries': ['astor-pl-6', (s, ctx) => { ctx.cx.root.traverse(o => { if (o.isInstancedMesh && /olumn/.test(o.userData.info?.t || '')) o.geometry.translate(0, 2, 0); }); }],
 };

@@ -18,7 +18,7 @@ import { along } from './approach.js';
 import { bent, unbend, along as measure } from '../core/bend.js';
 import { middleOf, turnedOut, runOf, ringOf, inside, inRing, cornersOf, sidesOf, area, areaOf, rowAt } from '../core/shape.js';
 import { typeOf, typeInfo, typed } from './types.js';
-import { columnGrid, fareInBay, inBays, overlap, clearShift, clearOf, furnish, hang, roomColumns } from './place.js';
+import { columnGrid, fareInBay, inBays, overlap, clearShift, clearOf, furnish, hang, roomColumns, doorsOf } from './place.js';
 import { cutShort, stairPlan, railsOf } from './stairs.js';
 import { finishTexture, BAY } from './finishes.js';
 import { pixelPerson, redress, TRUE_FT } from '../people/sprites.js';
@@ -701,7 +701,7 @@ export function buildComplex(spec, nav, around = []) {
     // the MTA position is approximate: slide the shaft along the room until it clears columns, gates and openings
     // along the room if it can, else across it (a railing down its length bars the way)
     const long = host.rect[3] - host.rect[1] > host.rect[2] - host.rect[0] ? 'v' : 'u';
-    const m = elevator(e.u, e.v, e.z0, e.z1, elT.dims, elT.color); m.userData.lod = 0.8;
+    const m = elevator(e.u, e.v, e.z0, e.z1, elT.dims, elT.color, { side: doorSide(e, host.rect), stops: e.stops || [e.z0, e.z1] }); m.userData.lod = 0.8;
     const clear = axis => clearShift(footprint(m), (keeps.get(host.id) || []).filter(k => k !== at), axis), first = clear(long), along = first === null ? (long === 'v' ? 'u' : 'v') : long, d = first ?? clear(along) ?? 0;
     m.position.copy(V(along === 'u' ? d : 0, along === 'v' ? d : 0, 0));
     typed(m, elT, `${e.note} (MTA record). Stops at ${levelList(e.stops || [e.z0, e.z1])}.${e.moved ? ` Position ${e.moved}.` : ' Position from MTA data (approximate).'}${d ? ` Moved ${Math.abs(d)} ft clear of a column, gate or stair.` : ''}`,
@@ -780,6 +780,8 @@ export function buildComplex(spec, nav, around = []) {
   return { root, parts, floors, slabs, walls: wallMeshes, panels, labels, npcs, rats, keeps, you, youPart, V };
 }
 
+// the side an elevator's doors face: the longest clear run of floor from it (estimated: no record says)
+const doorSide = ({ u, v }, [u0, v0, u1, v1]) => Object.entries({ u0: u - u0, u1: u1 - u, v0: v - v0, v1: v1 - v }).sort((a, b) => b[1] - a[1])[0][0];
 // the way a person turns to look out over a platform's edge
 const seedOf = id => [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 2147483646, 7) + 1;
 const randFrom = id => { let s = seedOf(id); return () => (s = (s * 16807) % 2147483647) / 2147483647; };
@@ -792,7 +794,7 @@ function fill(spec, part, r, line, { grid = null, keep, wells, top, walls, panel
     const has = q => t.place.on.includes(q.kind) && (t.place.where !== 'fare' || q.fare?.length), n = spec.amenities?.[r.line]?.[t.record_key];
     return n ? Math.ceil(n / rooms.filter(q => q.line === r.line && has(q)).length) : 0;
   };
-  const signs = { routes: line.routes || [], color: line.color, text: line.station || '', top }, items = furnish(r, types, { grid, walls, keep, wells, share, top });
+  const signs = { routes: line.routes || [], color: line.color, text: line.station || '', top }, items = furnish(r, types, { grid, walls, keep, wells, share, top, doors: doorsOf(r, rooms) });
   const lights = items.filter(i => i.t.look === 'striplight');
   const put = (m, t, lod, h, mounted = false) => { whole(typed(part.mesh(m, null), t, t.record_key ? `The MTA counts ${spec.amenities[r.line][t.record_key]} at this station.` : ''), h); Object.assign(m.userData, { lod, cls: 'estimated', mounted }); for (const c of m.children) Object.assign(c.userData, { clipLift: h, info: m.userData.info, cls: 'estimated', mounted }); return m; };
   // a mesh for each kind of picture and way the walls face: art goes when the wall it hangs on is cut low
@@ -803,7 +805,7 @@ function fill(spec, part, r, line, { grid = null, keep, wells, top, walls, panel
     m.userData.wallN = axis === 'u' ? [0, -n] : [-n, 0]; panels.push(m);
   }
   if (lights.length) put(mergeSolids(lights.map(i => amenity(i.t, i.at, { top }))), lights[0].t, 3, 0, true).userData.only = 'section'; // from above, a ceiling's lights would hang in mid-air
-  for (const { t, at } of items) if (t.look !== 'striplight') put(amenity(t, at, signs), t, 2, top - r.z, !!t.dims.bottom);
+  for (const { t, at } of items) if (t.look !== 'striplight') { const m = put(amenity(t, at, signs), t, 2, top - r.z, !!t.dims.bottom); if (t.place.where.startsWith('fare')) m.userData.sells = [at.u, at.v]; }
 }
 const mergeSolids = ms => { const m = ms[0]; m.geometry = mergeGeometries(ms.map(x => x.geometry)); return m; };
 
