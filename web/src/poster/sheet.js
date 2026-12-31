@@ -1,9 +1,9 @@
 // The poster's sheet: every mark on it that is not the drawing itself, as one SVG in the sheet's own units (layout.js),
 // so type and lines stay sharp at any size. All weights, sizes and colours are here, once.
-import { SHEET } from './layout.js';
+import { SHEET, wedgeOf } from './layout.js';
 
-export const PEN = { ink: '#18181a', quiet: '#6c6c6e', paper: '#ededeb', cut: '#fbfaf6', red: '#e0362c', cross: '#1f2550', ring: 2.2, lead: 0.7, guide: 0.9, dash: '4.2 3.2', hair: 0.45 };
-export const TYPE = { title: 74, line: 66, name: 15, note: 10.2, small: 8.4, bullet: 9 };
+export const PEN = { ink: '#18181a', quiet: '#6c6c6e', paper: '#ededeb', cut: '#fbfaf6', red: '#e0362c', cross: '#1f2550', ring: 2, lead: 0.7, wedge: 0.6, tint: 0.1, shade: 0.13, guide: 0.9, dash: '4.2 3.2', hair: 0.45 };
+export const TYPE = { title: 74, line: 66, name: 15, note: 10.2, small: 8.4, bullet: 9, label: 14 };
 const CROSS = { step: 20, arm: 2.3, w: 0.45, o: 0.34 }; // the app's drafting paper (render/noise.js), at the sheet's scale
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const text = (x, y, s, size, { w = 500, fill = PEN.ink, a = 'start', n = false, gap = 0 } = {}) => `<text x="${x}" y="${y}" font-size="${size}" font-weight="${w}" fill="${fill}" text-anchor="${a}"${gap ? ` letter-spacing="${gap}"` : ''} font-family="${n ? 'Archivo Narrow' : 'Archivo'}">${esc(s)}</text>`;
@@ -12,24 +12,29 @@ const bullets = (x, y, lines, r) => lines.map((l, i) => `<circle cx="${x + r + i
 const across = (n, r) => n * (2 * r + 3);
 
 export const CAPTION = 150, TITLES = { wide: { w: 470, h: 236, dx: 312, dy: 0 }, tall: { w: 290, h: 456, dx: 0, dy: 222 } };
-export const captionOf = b => ({ w: CAPTION, h: 10 + TYPE.name + wrap(b.note, CAPTION, TYPE.note).length * TYPE.note * 1.25 });
+// a lens wears its name in a box over its lower edge, its lines beside it, as on the city map; the note goes under
+const labelOf = b => ({ w: b.name.length * TYPE.label * 0.49 + 16 + across(b.lines?.length || 0, 7.5), h: TYPE.label + 9 });
+export const captionOf = b => ({ w: Math.max(CAPTION, labelOf(b).w), h: labelOf(b).h / 2 + 4 + wrap(b.note, CAPTION, TYPE.note).length * TYPE.note * 1.25 });
 export const tagOf = t => ({ w: Math.max((t.lines?.length ? across(t.lines.length, TYPE.bullet) + 4 : 0) + (t.name ? t.name.length * TYPE.name * 0.56 : 0), ...t.notes.map(n => n.length * TYPE.note * 0.46)) + 6, h: (t.name ? TYPE.name * 1.3 : 0) + t.notes.length * TYPE.note * 1.25 + 4 });
 export const tickOf = perUnit => [10, 25, 50, 100, 200].find(f => f / perUnit > 55) || 400;
 
-const leader = ([p, q]) => `<path d="M${p}L${q}" stroke="${PEN.ink}" stroke-width="${PEN.lead}" fill="none"/><circle cx="${q[0]}" cy="${q[1]}" r="3.4" fill="${PEN.red}" stroke="${PEN.cut}" stroke-width=".8"/>`;
+const spot = ([x, y], r = 3) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${PEN.red}" stroke="${PEN.cut}" stroke-width=".8"/>`;
+const wedge = ({ x, y, r, line: [, q] }) => { const [a, b] = wedgeOf([x, y], r, q); return `<path d="M${a}L${q}L${b}Z" fill="${PEN.ink}" fill-opacity="${PEN.tint}"/><path d="M${a}L${q}L${b}" fill="none" stroke="${PEN.ink}" stroke-width="${PEN.wedge}" stroke-linejoin="round"/>${spot(q)}`; };
+const leader = ([p, q]) => `<path d="M${p}L${q}" stroke="${PEN.ink}" stroke-width="${PEN.lead}" fill="none"/>${spot(q)}`;
 
-// `layers`: lowest floor first, [{ img, guides: [[x0, y0, x1, y1]] }]; `bubbles`, `tags`: what is said, with `put` from layout.js place();
+// `layers`: lowest floor first, [{ img, guides: [{ a, b }] }]; `bubbles`, `tags`: what is said, with `put` from layout.js place();
 // `title`: { rows, lines, facts, depths: [{ name, z, color }], small }; `per`: ft to a unit
 export function sheetSvg({ layers, bubbles, tags, title, at, per, shape = 'wide', fonts = '' }) {
   const { w, h } = SHEET, c = CROSS, out = [];
   out.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="100%" height="100%"><defs><style>${fonts}</style><pattern id="x" width="${c.step}" height="${c.step}" patternUnits="userSpaceOnUse"><path d="M${c.step / 2 - c.arm} ${c.step / 2}h${2 * c.arm}M${c.step / 2} ${c.step / 2 - c.arm}v${2 * c.arm}" stroke="${PEN.cross}" stroke-width="${c.w}" opacity="${c.o}"/></pattern></defs>`);
   out.push(`<rect width="${w}" height="${h}" fill="${PEN.paper}"/><rect width="${w}" height="${h}" fill="url(#x)"/>`);
-  for (const l of layers) out.push(l.img ? `<image href="${l.img}" width="${w}" height="${h}"/>` : '', `<path d="${l.guides.map(g => `M${g[0]} ${g[1]}L${g[2]} ${g[3]}`).join('')}" stroke="${PEN.red}" stroke-width="${PEN.guide}" stroke-dasharray="${PEN.dash}" fill="none"/>`);
-  for (const b of bubbles) if (b.put.line) out.push(leader(b.put.line));
+  for (const l of layers) out.push(l.img ? `<image href="${l.img}" width="${w}" height="${h}"/>` : '', `<path d="${l.guides.map(g => `M${g.a}L${g.b}`).join('')}" stroke="${PEN.red}" stroke-width="${PEN.guide}" stroke-dasharray="${PEN.dash}" fill="none"/>`);
+  for (const b of bubbles) if (b.put.line) out.push(wedge(b.put));
   for (const b of bubbles) {
-    const { x, y } = b.put, id = `c-${b.id}`;
-    out.push(`<clipPath id="${id}"><circle cx="${x}" cy="${y}" r="${b.r}"/></clipPath><circle cx="${x}" cy="${y}" r="${b.r}" fill="${PEN.cut}"/><image href="${b.img}" x="${x - b.r}" y="${y - b.r}" width="${2 * b.r}" height="${2 * b.r}" clip-path="url(#${id})"/><circle cx="${x}" cy="${y}" r="${b.r}" fill="none" stroke="${PEN.ink}" stroke-width="${PEN.ring}"/>`);
-    out.push(text(x, y + b.r + 8 + TYPE.name * 0.8, b.name, TYPE.name, { w: 700, a: 'middle' }), ...wrap(b.note, CAPTION, TYPE.note).map((s, i) => text(x, y + b.r + 8 + TYPE.name * 0.8 + (i + 1) * TYPE.note * 1.25, s, TYPE.note, { n: true, a: 'middle', fill: PEN.quiet })));
+    const { x, y, r } = b.put, id = `c-${b.id}`, l = labelOf(b), top = y + r - l.h / 2, dots = across(b.lines?.length || 0, 7.5);
+    out.push(`<circle cx="${x + 2.5}" cy="${y + 4}" r="${r + 0.5}" fill="${PEN.ink}" opacity="${PEN.shade}"/><clipPath id="${id}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath><circle cx="${x}" cy="${y}" r="${r}" fill="${PEN.cut}"/><image href="${b.img}" x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" clip-path="url(#${id})"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${PEN.ink}" stroke-width="${PEN.ring}"/>`);
+    out.push(`<rect x="${x - l.w / 2}" y="${top}" width="${l.w}" height="${l.h}" fill="${PEN.cut}" stroke="${PEN.ink}" stroke-width="1.2"/>`, bullets(x - l.w / 2 + 6, top + l.h / 2, b.lines || [], 7.5), text(x + dots / 2, top + l.h / 2 + TYPE.label * 0.34, b.name, TYPE.label, { w: 700, n: true, a: 'middle' }));
+    out.push(...wrap(b.note, CAPTION, TYPE.note).map((s, i) => text(x, y + r + l.h / 2 + 4 + TYPE.note * (0.85 + i * 1.25), s, TYPE.note, { n: true, a: 'middle', fill: PEN.quiet })));
   }
   for (const t of tags) {
     const s = tagOf(t), x = t.put.x - s.w / 2 + 3; let y = t.put.y - s.h / 2; if (t.put.line) out.push(leader(t.put.line));
