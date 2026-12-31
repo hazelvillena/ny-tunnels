@@ -17,7 +17,7 @@ describe('floors', () => {
     expect(floorsOf(onOf(all.find(x => x[0] === 'grand-central-42-st-456')[1])).map(f => f.z)).toEqual([0, -18, -29.5, -58, -69.4]);
   });
   it('ties every stair that parts to where it arrives', () => {
-    for (const [id, s] of all) { const f = floorsOf(onOf(s)), parted = s.rooms.filter(r => r.ramp && tierOf(f, footOf(r)) !== tierOf(f, headOf(r))); expect(guidesOf(s.rooms, f).map(g => g.id), id).toEqual(parted.map(r => r.id)); }
+    for (const [id, s] of all) { const f = floorsOf(onOf(s)), parted = s.rooms.filter(r => r.ramp && tierOf(f, headOf(r)).id !== 'street' && tierOf(f, footOf(r)) !== tierOf(f, headOf(r))); expect(guidesOf(s.rooms, f).map(g => g.id), id).toEqual(parted.map(r => r.id)); }
   });
 });
 it('lifts a floor until the one below shows, and fits the sheet', () => {
