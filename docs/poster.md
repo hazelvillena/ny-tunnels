@@ -17,8 +17,9 @@ From `web/`, with the app built and served (`npm run build && npx vite preview -
 4. **Draw.** `--close` draws the close-ups once for all three sheets; then `--angle crossing` (and `cascade`, `spine`)
    `--dpr 2 --pdf`. `--lay` lays a sheet out again from what was drawn, without drawing.
 5. **Check.** Each sheet is measured as it is laid out (`faults()`); any `FAULT` line must be gone.
-6. **Judge.** The jury (`web/evals/jury.md`) sees each `close-*.webp` alone, with one known to be weak mixed in, then each sheet. A fault that would repeat is
-   fixed in the rule. The owner's eye has the last word.
+6. **Judge.** Four fresh judges (`web/evals/jury.md`) see each sheet with a copy that has faults planted in it. Each scores
+   their seat, beauty, craft and words, 1 to 5. A sheet passes when none is under 4 and all caught the planted faults. A
+   fault that would repeat is fixed in the rule, then judged again. The owner's eye has the last word.
 
 ## The parts
 
@@ -27,15 +28,18 @@ From `web/`, with the app built and served (`npm run build && npx vite preview -
 | Sides | `layout.js` ANGLES | Crossing, cascade, spine: the same three angles, measured from the platforms. |
 | Floors | `floorsOf`, `arrange` | Each platform level is a floor; so is all between two. They part straight up, in true order, until each shows 70% of itself. A stair rides with the floor at its foot. |
 | Dashes | `guidesOf`, `dashes` | From a stair's head to the floor it reaches, only where both ends land on something drawn. Side by side, one speaks for all. None to the street, which is not drawn. |
-| Bubbles | `poster.mjs` closeUps, VIEW | The gates, a platform of each line, the longest climb, a street stair on its piece of sidewalk. A low eye, close in, under the floor above. Nothing hangs from a ceiling that is not drawn, and no stair shows only its underside. |
+| Bubbles | `poster.mjs` closeUps, VIEW | The gates, a platform of each line, the longest climb, a street stair on its piece of sidewalk. A low eye, close in, under the floor above. A platform is seen where there is most room between stairs, a street stair with nothing under the hall it reaches, and a stair leans in its lens as on the sheet. Nothing hangs from a ceiling that is not drawn, and no stair shows only its underside. |
 | Wedge | `wedgeOf` | A thin pair of lines from the spot to the bubble's edges, as on the city map. |
 | People | `crowdOf`, `peopled` | In the halls, thickest by stairs and gates; in twos and threes where a bubble looks; on the stairs. For scale, not a count. One of each kind dealt in turn, clear of the gates and platform edges, nobody on wheels on a stair. |
-| Tracks | `poster.mjs` apart | Past the station, their line's colour, naming the next stop. One that serves no platform here is left out. |
+| Tracks | `poster.mjs` apart | Past the station, their line's colour, naming the next stop. One that serves no platform here, or runs on past the last stop, is left out. |
 | Placing | `place`, `layOut` | Title, bubbles as big as fit, names. A bubble may cover a track running off, never the station. A name with no room near its place is left off. |
-| Pen | `sheet.js` PEN, TYPE | Every weight, size and colour, once. Type and lines are vector. |
+| Names | `tagOf`, `ledger` | A name's line starts level with its first line, by its last letter, and is short. It lands on open floor, in the broad part of a hall, never on a wall or stair. Every floor and hall has a name; a platform off the sheet is named where its hall leaves. |
+| Words | `sayOf`, `climbOf`, `linksOf` | Each caption says one true thing worth noticing, from what is on record, printed nowhere else on the sheet. A hall says what it links. |
+| Pen | `sheet.js` PEN, TYPE | Every weight, size and colour, once. Type and lines are vector; letters are measured, and no cross of the paper runs through a word. |
 
 ## The checks
 
 `faults()` fails a sheet when a dash ends in the air, a bubble points at bare paper, is missing or is too small to read,
-lines cross each other or run through a caption, or two things overlap. `test/poster.test.js` plants each fault to prove it is
+lines cross each other or run through a caption, two things overlap, a floor has no name, or a name's line
+starts away from its words, is too long or points at bare paper. `test/poster.test.js` plants each fault to prove it is
 seen, and checks floors and dashes on every station.

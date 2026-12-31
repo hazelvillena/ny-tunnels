@@ -61,6 +61,7 @@ describe('a sheet is checked before anyone looks at it', () => {
 it('names the next stop each way', () => {
   const st = JSON.parse(fs.readFileSync(new URL('../public/data/system.json', import.meta.url))).stations, here = st.find(s => s.id === '631');
   expect([[-0.3, -0.95], [0.3, 0.95]].map(h => nextStop(st, here, ['4', '5', '6'], h))).toEqual(['33 St', '51 St']);
+  const s = st.find(s => s.id === '901'); expect([[-0.87, 0.48], [0.87, -0.48]].map(h => nextStop(st, s, ['S'], h))).toEqual(['Times Sq-42 St', undefined]); // not another shuttle's stop
 });
 it('takes only a station known well enough to be seen this close', () => {
   const by = Object.fromEntries(all.map(([id, s]) => [id, lacks(s, floorsOf(onOf(s)))]));
