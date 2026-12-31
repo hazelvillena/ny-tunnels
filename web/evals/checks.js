@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { areaOf } from '../src/core/shape.js';
 import { planCutOf, planShows } from '../src/nav/levels.js';
 import { contrast } from '../src/core/contrast.js';
+import { between } from '../src/station/tunnels.js';
 
 const SEEN = 0.5, NEAR = 45, FEW = 6; // share of the largest floor a plan opens on; ft round where a walk starts; things there
 const kind = (spec, fam) => new Set(Object.values(spec.types[fam]).map(t => t.name));
@@ -104,6 +105,11 @@ export const checks = {
     const out = [], rails = new Map(spec.rooms.map(r => [r.id, railsOf(r)]));
     cx.root.traverse(o => { const [p, id, m] = o.userData.sells ? [o.userData.sells, o.userData.part?.id, 2.4] : o.userData.look?.stays ? [[o.parent.position.x, -o.parent.position.z], o.parent.userData.spot.room, 3] : []; if (p && rails.get(id)?.some(k => overlap([...p, ...p], k, m))) out.push([id, `${o.userData.look?.name || o.userData.info?.t} at ${spot(p)} is against the railing`]); });
     return out;
+  },
+  'the ground between two tunnels is solid': ({ spec, cx }) => {
+    const { w, wall_t } = Object.values(spec.types.tunnel_box)[0].dims, fills = []; cx.root.traverse(o => { if (o.userData.between) { o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox; fills.push([b.min.x, -b.max.z, b.max.x, -b.min.z]); } });
+    return spec.shells.filter(s => !spec.lines[s.line].el).flatMap(s => between(spec, spec.tracks.filter(t => t.line === s.line && t.rail > s.floor && t.rail < s.ceil), w / 2 + wall_t))
+      .filter(([t, , c0, c1, x0, x1]) => !fills.some(f => overlap(f, t.axis === 'v' ? [c0 + 0.1, x0 + 0.1, c1 - 0.1, x1 - 0.1] : [x0 + 0.1, c0 + 0.1, x1 - 0.1, c1 - 0.1]))).map(([t, , c0, , x0]) => [t.line, `a hole beside its tunnel at ${spot(t.axis === 'v' ? [c0, x0] : [x0, c0])}`]);
   },
   'no booth or machine stands at the foot of a street stair': ({ spec, cx }) => {
     const out = [], feet = new Map(spec.rooms.map(r => [r.id, doorsOf(r, spec.rooms)]));

@@ -13,7 +13,7 @@ import { consistOn } from '../trains.js';
 import { feedOf, runTrain } from './run.js';
 import { banks } from './bank.js';
 import { weigh } from './section.js';
-import { tunnelOf, TUNNEL, inBox } from './tunnels.js';
+import { tunnelOf, TUNNEL, inBox, between } from './tunnels.js';
 import { along } from './approach.js';
 import { bent, unbend, along as measure } from '../core/bend.js';
 import { middleOf, own, boundsOf, turnedOut, runOf, ringOf, inside, inRing, cornersOf, sidesOf, area, areaOf, rowAt } from '../core/shape.js';
@@ -361,7 +361,7 @@ function stairs(spec, part, room) {
   Object.assign(part.mesh(turnWith(r, k.mesh), null).userData, { lod: 0.5, flight: true, base: Math.min(r.ramp.z0, r.ramp.z1), under: TRUSS, stub: !isEsc && !r.turn && (h => stubOf(r, st, k.plan, h)) }); part.outline(k.body === k.mesh.geometry ? k.body : turnWith(r, k.body));
   // a rail stands rail_h over its tread: shown wherever its tread is, cut where its tread is cut
   // one on a wall goes with it: seen from above the walls are left off, and it would hang in the air
-  for (const [side, rails] of Object.entries(k.rails || {})) { const h = typeOf(spec, 'handrail', st.rails[side]); Object.assign(whole(typed(part.mesh(turnWith(r, rails), null), h, stairText(r, st.dims)), (h.dims.screen_h || h.dims.h) + 0.2).userData, { lod: RAIL_PX, flight: true, climb: climbOf(r, k.plan), skip: h.fixed === 'wall' ? 'axon' : undefined }); }
+  for (const [side, rails] of Object.entries(k.rails || {})) { const h = typeOf(spec, 'handrail', st.rails[side]); Object.assign(whole(typed(part.mesh(turnWith(r, rails), null), h, stairText(r, st.dims)), (h.dims.screen_h || h.dims.h) + 0.2).userData, { lod: side === 'centre' ? CENTRE_PX : RAIL_PX, flight: true, climb: climbOf(r, k.plan), skip: h.fixed === 'wall' ? 'axon' : undefined }); }
   if (r.around) sidewalk(spec, part, r);
 }
 // a flight's foot and head on its middle line, and how much of the way up is left under a level cut at `z`: a rail ends where its treads do
@@ -520,7 +520,7 @@ function train(spec, t, i) {
   return part;
 }
 
-const TRAIN_PX = 2.4, ROOF_PX = 1.1, RAIL_PX = 3.5; // rails and guards are thin bars: below this they break into specks
+const TRAIN_PX = 2.4, ROOF_PX = 1.1, RAIL_PX = 3.5, CENTRE_PX = 9; // rails and guards are thin bars: below this they break into specks; the bare double rail down the middle of a stair, into stray wires
 export function stepTrain(part, dt, live = null, names = null) {
   runTrain(part, dt, live, names);
   const tr = part.train, { t, T } = tr, a = t.range[0] - T[0], b = t.range[1] + T[1];
@@ -679,6 +679,7 @@ export function buildComplex(spec, nav, around = []) {
         slabs.push([t.rail - 0.9 - boxT.dims.floor_t, t.rail - 0.9]);
       }
     }
+    if (!el) for (const [t, o, c0, c1, x0, x1] of between(spec, own, half)) typed(tun.mesh(solid([[boxGeo(...(t.axis === 'v' ? [c0, c1, x0, x1] : [x0, x1, c0, c1]), t.rail - 0.9 - boxT.dims.floor_t, t.rail + boxT.dims.wall_h), P.soil]]), null), boxT, `The ground between this tunnel and the one ${Math.round(Math.abs(o.at - t.at))} ft beside it, cut at the same height.`).userData.between = true;
     if (el?.dims.wall_t) earthwork(tun, banks(spec, rooms).find(b => b.shell === s));
     else if (el?.id === 'steel_el') bents(tun, part, s, own.map(t => [t.range[0] - tunnelOf(spec, t)[0], t.range[1] + tunnelOf(spec, t)[1]]), el, rooms);
     tun.finish(); root.add(tun.group); tun.z = s.floor; parts.tunnels.push(tun);
