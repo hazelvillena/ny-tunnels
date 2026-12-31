@@ -4,6 +4,7 @@ import { SHEET, wedgeOf } from './layout.js';
 
 export const PEN = { ink: '#18181a', quiet: '#6c6c6e', paper: '#ededeb', cut: '#fbfaf6', red: '#e0362c', cross: '#1f2550', ring: 2, lead: 0.7, wedge: 0.6, tint: 0.1, shade: 0.13, guide: 0.9, dash: '4.2 3.2', hair: 0.45 };
 export const TYPE = { title: 74, line: 66, name: 15, note: 10.2, small: 8.4, bullet: 9, label: 14 };
+const PERIOD = PEN.dash.split(' ').reduce((s, x) => s + +x, 0);
 const CROSS = { step: 20, arm: 2.3, w: 0.45, o: 0.34 }; // the app's drafting paper (render/noise.js), at the sheet's scale
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const text = (x, y, s, size, { w = 500, fill = PEN.ink, a = 'start', n = false, gap = 0 } = {}) => `<text x="${x}" y="${y}" font-size="${size}" font-weight="${w}" fill="${fill}" text-anchor="${a}"${gap ? ` letter-spacing="${gap}"` : ''} font-family="${n ? 'Archivo Narrow' : 'Archivo'}">${esc(s)}</text>`;
@@ -28,7 +29,7 @@ export function sheetSvg({ layers, bubbles, tags, title, at, per, shape = 'wide'
   const { w, h } = SHEET, c = CROSS, out = [];
   out.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="100%" height="100%"><defs><style>${fonts}</style><pattern id="x" width="${c.step}" height="${c.step}" patternUnits="userSpaceOnUse"><path d="M${c.step / 2 - c.arm} ${c.step / 2}h${2 * c.arm}M${c.step / 2} ${c.step / 2 - c.arm}v${2 * c.arm}" stroke="${PEN.cross}" stroke-width="${c.w}" opacity="${c.o}"/></pattern></defs>`);
   out.push(`<rect width="${w}" height="${h}" fill="${PEN.paper}"/><rect width="${w}" height="${h}" fill="url(#x)"/>`);
-  for (const l of layers) out.push(l.img ? `<image href="${l.img}" width="${w}" height="${h}"/>` : '', `<path d="${l.guides.map(g => `M${g.a}L${g.b}`).join('')}" stroke="${PEN.red}" stroke-width="${PEN.guide}" stroke-dasharray="${PEN.dash}" fill="none"/>`);
+  for (const l of layers) out.push(l.img ? `<image href="${l.img}" width="${w}" height="${h}"/>` : '', ...l.guides.map(g => `<path d="M${g.a}L${g.b}" stroke="${PEN.red}" stroke-width="${PEN.guide}" stroke-dasharray="${PEN.dash}" stroke-dashoffset="${(-g.a[1] % PERIOD).toFixed(2)}" fill="none"/>`)); // dashes keep step down the whole sheet, so two on one line never fill each other in
   for (const b of bubbles) if (b.put.line) out.push(wedge(b.put));
   for (const b of bubbles) {
     const { x, y, r } = b.put, id = `c-${b.id}`, l = labelOf(b), top = y + r - l.h / 2, dots = across(b.lines?.length || 0, 7.5);
