@@ -7,10 +7,11 @@ street it lands before the turnstiles, down to a platform behind them. What the 
 """
 import math, re
 import rules
-from template import ESC_FLAT, INCLINE, STAIR_W, overlap, q
+from template import ESC_FLAT, INCLINE, LANDING, RUNOFF, STAIR_W, overlap, q
 
 HALF, CLEAR = 3.5, 1.5  # ft: half a shaft (library/typology.json, elevator), and the floor kept free round it
 EDGE = 2.5              # ft of platform kept between a shaft and the trains
+AWAY = 20.0             # ft an elevator will stand further from its record's point to leave a flight its full run-off
 SIDE = 1.0              # ft between a stair and the escalator beside it
 
 
@@ -100,6 +101,9 @@ def escalators(rooms, recs, to_uv, clear, box, lint, named):
 def elevators(rooms, recs, to_uv, paid, lint, named):
     flats = [r for r in rooms if not r.get("ramp") and r["kind"] != "street"]
     out, shafts, stairs = [], [], [r["rect"] for r in rooms if r.get("ramp")]
+    # the floor off both ends of every flight, where riders step on and off: a shaft stands on the first of it only where nothing else is left
+    feet = [([x if i != k + 2 * n else x + ft * (2 * n - 1) for i, x in enumerate(r["rect"])], z, cost) for ft, cost in ((LANDING, 1000), (RUNOFF, AWAY)) for r in rooms if r.get("ramp")
+            for k in [0 if r["ramp"]["axis"] == "u" else 1] for n, z in enumerate((r["ramp"]["z0"], r["ramp"]["z1"])) if abs(z) >= 1]
     for e in recs:
         want = list(dict.fromkeys(level(l, named) for l in rules.landings(e)))
         if len(named) > 1 and any(r.get("hall") == "street" for r in flats):  # the upper hall is the house at the street
@@ -130,6 +134,7 @@ def elevators(rooms, recs, to_uv, paid, lint, named):
                     a, b, c, d = (a, max(b, lo), c, min(d, hi)) if f["axis"] == "u" else (max(a, lo), b, min(c, hi), d)
             low, top = min(x["z"] for x in s), max([x["z"] for x in s] + [0] * ("street" in want))
             busy = stairs + [r["rect"] for r in flats if r not in s and r in mz and low < r["z"] < top]  # nor through a hall it does not stop at
+            off = [(f, cost) for f, z, cost in feet if any(abs(x["z"] - z) < 1 for x in s)]
             crowd = 400 * sum(o["on"] == s[-1]["id"] for o in out)
             if set(want) == {"street", "platform"}:  # straight from the street: the first platform it comes to
                 crowd += 400 * (s[-1]["kind"] == "platform" and s[-1]["z"] < max(r["z"] for r in plats))
@@ -139,6 +144,8 @@ def elevators(rooms, recs, to_uv, paid, lint, named):
                 while v <= d - HALF + 1e-6:
                     pad = [u - HALF - CLEAR, v - HALF - CLEAR, u + HALF + CLEAR, v + HALF + CLEAR]
                     cost = crowd + (math.dist(at, (u, v)) if at else abs(v))
+                    if best is None or cost < best[0]:
+                        cost += max((c for f, c in off if overlap([u - HALF, v - HALF, u + HALF, v + HALF], f)), default=0)
                     if (best is None or cost < best[0]) and not any(overlap(pad, t) for t in busy) and not any(overlap([u - HALF, v - HALF, u + HALF, v + HALF], t) for t in shafts):
                         best = (cost, u, v, s)
                     v += 0.5

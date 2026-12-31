@@ -194,68 +194,6 @@
    "entrance": 3
   },
   {
-   "id": "mr-fares1",
-   "name": "South fare control",
-   "line": "mr",
-   "kind": "mezzanine",
-   "rect": [
-    24.0,
-    -316.0,
-    40.0,
-    -280.0
-   ],
-   "z": -40.0,
-   "ceil": 9,
-   "shell": true,
-   "src": [
-    "est"
-   ],
-   "fare": [
-    {
-     "axis": "v",
-     "at": 25.0,
-     "from": -315.0,
-     "cls": "derived",
-     "src": [
-      "mta-amenities"
-     ],
-     "why": "The MTA amenities record counts 9 turnstiles at this station; drawn 2 here (split and position estimated)",
-     "devices": [
-      [
-       "turnstile",
-       2
-      ],
-      [
-       "emergency_gate",
-       1
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "e2",
-   "name": "Street stair 3",
-   "line": "mr",
-   "kind": "stair",
-   "rect": [
-    40.0,
-    -316.0,
-    124.0,
-    -310.0
-   ],
-   "ramp": {
-    "axis": "u",
-    "z0": -40.0,
-    "z1": 0
-   },
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 2
-  },
-  {
    "id": "mr-faren0",
    "name": "North fare control",
    "line": "mr",
@@ -318,15 +256,15 @@
    "entrance": 1
   },
   {
-   "id": "mr-faren1",
-   "name": "North fare control",
+   "id": "mr-fares1",
+   "name": "South fare control",
    "line": "mr",
    "kind": "mezzanine",
    "rect": [
     24.0,
-    259.5,
+    -316.0,
     40.0,
-    295.5
+    -280.0
    ],
    "z": -40.0,
    "ceil": 9,
@@ -338,7 +276,69 @@
     {
      "axis": "v",
      "at": 25.0,
-     "from": 260.5,
+     "from": -315.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 9 turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "mr",
+   "kind": "stair",
+   "rect": [
+    40.0,
+    -316.0,
+    124.0,
+    -310.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -40.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "id": "mr-faren1",
+   "name": "North fare control",
+   "line": "mr",
+   "kind": "mezzanine",
+   "rect": [
+    24.0,
+    241.5,
+    40.0,
+    277.5
+   ],
+   "z": -40.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": 25.0,
+     "from": 242.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -364,9 +364,9 @@
    "kind": "stair",
    "rect": [
     40.0,
-    259.5,
+    256.5,
     124.0,
-    265.5
+    262.5
    ],
    "ramp": {
     "axis": "u",

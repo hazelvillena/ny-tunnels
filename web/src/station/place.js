@@ -34,6 +34,13 @@ export function fareInBay(fc, grid) {
   return crosses ? { ...fc, at: grid.bay(fc.at), moved: grid.bay(fc.at) !== fc.at } : fc;
 }
 
+// the floor in front of a room's turnstiles, both sides: what stands there would be in the way of everyone who pays
+const APPROACH = 6; export const FOOT = 9; // and round the foot of a stair
+export const approach = (r, { turnstile, emergency_gate }) => (r.fare || []).filter(f => !f.line).map(f => {
+  const len = f.devices.reduce((n, [id, k]) => n + (id === 'turnstile' ? k * turnstile.dims.pitch : id === 'emergency_gate' ? k * emergency_gate.dims.w : 0), 0);
+  return Object.assign(f.axis === 'u' ? [f.from, f.at - APPROACH, f.from + len, f.at + APPROACH] : [f.at - APPROACH, f.from, f.at + APPROACH, f.from + len], { floor: true }); // bare floor, which an elevator may take
+});
+
 // estimated fittings at bay centres every `pitch` ft, starting `first` ft in, skipping openings and fare lines
 export function inBays(grid, mid, pitch, first, keep) {
   const out = [];
@@ -102,7 +109,7 @@ export function furnish(r, types, { grid = null, walls = [], keep = [], wells = 
       const f = r.fare[0], fl = f.from + 8, c = f.line ? [(f.line[0] + f.line[2]) / 2, (f.line[1] + f.line[3]) / 2] : f.axis === 'u' ? [fl, f.at] : [f.at, fl], far = p => Math.hypot(p.u - c[0], p.v - c[1]);
       const slots = walls.flatMap(w => { const q = []; for (let s = w.a + t.dims.w / 2 + 1; s <= w.b - t.dims.w / 2 - 1; s += 0.5) q.push({ ...(w.axis === 'u' ? { u: s, v: w.at } : { u: w.at, v: s }), z: r.z, axis: w.axis, n: w.n }); return q; }).filter(p => unpaid(r, doors, p.u, p.v) !== false).sort((a, b) => far(a) - far(b)); // you pay before the gates
       for (let left = where === 'fare_one' ? 1 : n; left > 0; left--) {
-        const p = slots.find(p => !keep.some(k => overlap(footOf(t, p, 4), k, 0.4))); if (!p) break;
+        const free = slots.filter(p => !keep.some(k => overlap(footOf(t, p, 4), k, 0.4))), p = free.find(p => !doors.some(([u, v]) => overlap(footOf(t, p), [u, v, u, v], FOOT))) || free[0]; if (!p) break; // and never in front of the stair you come down by
         add(t, p, keep, footOf(t, p, 0.01));
       }
     }
@@ -134,14 +141,17 @@ export function hang(r, types, { walls = [], keep = [], seed = 1 }) {
   return out;
 }
 // ceiling columns of a wide room under the street: two rows a quarter in from the walls, on the line's column spacing.
-// Estimated, and only for spans a flat roof needs help with; halls wider than HALL are drawn clear
+// None in front of the gates, nor within FOOT of the foot of a flight. Estimated, and only for spans a flat roof needs help with; halls wider than HALL are drawn clear
 const SPAN = 24, HALL = 60;
-export function roomColumns(r, pitch, keep) {
+export function roomColumns(r, pitch, keep, feet = []) {
   const [u0, v0, u1, v1] = r.rect, along = v1 - v0 > u1 - u0, b = along ? u1 - u0 : v1 - v0, a0 = along ? v0 : u0, a1 = along ? v1 : u1, pts = [];
   if (b < SPAN || b > HALL) return pts;
   for (const k of [0.25, 0.75]) for (let s = a0 + pitch / 2; s < a1; s += pitch) {
     const c = (along ? u0 : v0) + b * k, [u, v] = along ? [c, s] : [s, c];
-    if (clearOf(r, u, v, 2) && !keep.some(q => overlap(rectAt(u, v, 0.6), q, 1.5))) pts.push([u, v]);
+    if (clearOf(r, u, v, 2) && !feet.some(([a, b]) => overlap([u, v, u, v], [a, b, a, b], FOOT)) && !keep.some(q => overlap(rectAt(u, v, 0.6), q, 1.5))) pts.push([u, v]);
   }
   return pts;
 }
+
+// whether an elevator, a ramp or the street itself reaches a room without steps
+export const stepFree = (spec, r) => Math.abs(r.z) < 1 || spec.rooms.some(q => q.kind === 'ramp') || (spec.equipment || []).some(e => e.kind === 'elevator' && (e.stops || [e.z0, e.z1]).some(z => Math.abs(z - r.z) < 1) && e.u > r.rect[0] - 15 && e.u < r.rect[2] + 15 && e.v > r.rect[1] - 15 && e.v < r.rect[3] + 15);

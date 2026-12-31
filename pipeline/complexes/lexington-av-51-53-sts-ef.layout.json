@@ -288,9 +288,9 @@
    "kind": "stair",
    "rect": [
     -62.5,
-    -80.5,
+    -76.5,
     -23.5,
-    -74.5
+    -70.5
    ],
    "ramp": {
     "axis": "u",
@@ -310,9 +310,9 @@
    "kind": "stair",
    "rect": [
     20.0,
-    -80.5,
+    -76.5,
     59.0,
-    -74.5
+    -70.5
    ],
    "ramp": {
     "axis": "u",
@@ -464,14 +464,14 @@
   {
    "code": "EL203X",
    "at": [
-    -18.0,
+    -10.0,
     -431.0
    ],
    "z": [
     -18.0,
     0
    ],
-   "why": "moved 286 ft onto the floors it joins"
+   "why": "moved 290 ft onto the floors it joins"
   },
   {
    "code": "EL245",

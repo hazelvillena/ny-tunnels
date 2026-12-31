@@ -151,7 +151,7 @@
     {
      "axis": "u",
      "at": -301.0,
-     "from": -30.5,
+     "from": -20.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -275,7 +275,7 @@
     {
      "axis": "u",
      "at": 271.5,
-     "from": -30.5,
+     "from": -20.5,
      "cls": "derived",
      "src": [
       "mta-amenities"

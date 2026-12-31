@@ -138,9 +138,9 @@
    "kind": "mezzanine",
    "rect": [
     -51.5,
-    -66.5,
+    -58.5,
     -35.5,
-    -30.5
+    -22.5
    ],
    "z": -25.0,
    "ceil": 9,
@@ -152,7 +152,7 @@
     {
      "axis": "v",
      "at": -36.5,
-     "from": -65.5,
+     "from": -57.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -200,9 +200,9 @@
    "kind": "mezzanine",
    "rect": [
     12.0,
-    -66.5,
+    -75.0,
     28.0,
-    -30.5
+    -39.0
    ],
    "z": -25.0,
    "ceil": 9,
@@ -214,7 +214,7 @@
     {
      "axis": "v",
      "at": 13.0,
-     "from": -65.5,
+     "from": -74.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -286,14 +286,14 @@
   {
    "code": "EL755",
    "at": [
-    15.5,
-    -34.0
+    -39.0,
+    -26.0
    ],
    "z": [
     -25.0,
     0
    ],
-   "why": "moved 85 ft onto the floors it joins"
+   "why": "moved 91 ft onto the floors it joins"
   }
  ],
  "entrances": {

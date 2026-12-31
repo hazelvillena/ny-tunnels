@@ -163,7 +163,7 @@
     -69.0,
     -55.5,
     -53.0,
-    -12.5
+    -19.5
    ],
    "z": -16.6,
    "ceil": 9,
@@ -180,11 +180,11 @@
      "src": [
       "mta-amenities"
      ],
-     "why": "The MTA amenities record counts 49 turnstiles at this station; drawn 12 here (as many as the drawn room holds; split and position estimated)",
+     "why": "The MTA amenities record counts 49 turnstiles at this station; drawn 10 here (as many as the drawn room holds; split and position estimated)",
      "devices": [
       [
        "turnstile",
-       12
+       10
       ],
       [
        "emergency_gate",
@@ -200,13 +200,13 @@
    "line": "ace",
    "kind": "stair",
    "rect": [
-    -101.0,
-    -55.5,
     -69.0,
-    -49.5
+    -87.5,
+    -63.0,
+    -55.5
    ],
    "ramp": {
-    "axis": "u",
+    "axis": "v",
     "z0": 0,
     "z1": -16.6
    },
@@ -222,13 +222,13 @@
    "line": "ace",
    "kind": "stair",
    "rect": [
-    -101.0,
-    -48.5,
-    -69.0,
-    -42.5
+    -62.0,
+    -87.5,
+    -56.0,
+    -55.5
    ],
    "ramp": {
-    "axis": "u",
+    "axis": "v",
     "z0": 0,
     "z1": -16.6
    },
@@ -245,9 +245,9 @@
    "kind": "stair",
    "rect": [
     -101.0,
-    -41.5,
+    -55.5,
     -69.0,
-    -35.5
+    -49.5
    ],
    "ramp": {
     "axis": "u",
@@ -267,9 +267,9 @@
    "kind": "stair",
    "rect": [
     -101.0,
-    -18.5,
+    -25.5,
     -69.0,
-    -12.5
+    -19.5
    ],
    "ramp": {
     "axis": "u",
@@ -288,15 +288,15 @@
    "line": "ace",
    "kind": "stair",
    "rect": [
-    -101.0,
-    -25.5,
     -69.0,
-    -19.5
+    -19.5,
+    -63.0,
+    12.5
    ],
    "ramp": {
-    "axis": "u",
-    "z0": 0,
-    "z1": -16.6
+    "axis": "v",
+    "z0": -16.6,
+    "z1": 0
    },
    "src": [
     "ent",
@@ -310,15 +310,15 @@
    "line": "ace",
    "kind": "stair",
    "rect": [
-    -101.0,
-    -32.5,
-    -69.0,
-    -26.5
+    -62.0,
+    -19.5,
+    -56.0,
+    12.5
    ],
    "ramp": {
-    "axis": "u",
-    "z0": 0,
-    "z1": -16.6
+    "axis": "v",
+    "z0": -16.6,
+    "z1": 0
    },
    "src": [
     "ent",
@@ -332,15 +332,15 @@
    "line": "ace",
    "kind": "stair",
    "rect": [
-    -67.0,
-    -12.5,
-    -61.0,
-    19.5
+    -101.0,
+    -32.5,
+    -69.0,
+    -26.5
    ],
    "ramp": {
-    "axis": "v",
-    "z0": -16.6,
-    "z1": 0
+    "axis": "u",
+    "z0": 0,
+    "z1": -16.6
    },
    "src": [
     "ent",
@@ -419,7 +419,7 @@
     51.0,
     -55.5,
     67.0,
-    -12.5
+    -19.5
    ],
    "z": -16.6,
    "ceil": 9,
@@ -436,11 +436,11 @@
      "src": [
       "mta-amenities"
      ],
-     "why": "The MTA amenities record counts 49 turnstiles at this station; drawn 12 here (as many as the drawn room holds; split and position estimated)",
+     "why": "The MTA amenities record counts 49 turnstiles at this station; drawn 10 here (as many as the drawn room holds; split and position estimated)",
      "devices": [
       [
        "turnstile",
-       12
+       10
       ],
       [
        "emergency_gate",
@@ -457,14 +457,14 @@
    "kind": "stair",
    "rect": [
     53.5,
-    -12.5,
+    -87.5,
     59.5,
-    19.5
+    -55.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": -16.6,
-    "z1": 0
+    "z0": 0,
+    "z1": -16.6
    },
    "src": [
     "ent",
@@ -478,15 +478,15 @@
    "line": "ace",
    "kind": "stair",
    "rect": [
+    61.0,
+    -87.5,
     67.0,
-    -55.5,
-    99.0,
-    -49.5
+    -55.5
    ],
    "ramp": {
-    "axis": "u",
-    "z0": -16.6,
-    "z1": 0
+    "axis": "v",
+    "z0": 0,
+    "z1": -16.6
    },
    "src": [
     "ent",
@@ -501,9 +501,9 @@
    "kind": "stair",
    "rect": [
     67.0,
-    -48.5,
+    -55.5,
     99.0,
-    -42.5
+    -49.5
    ],
    "ramp": {
     "axis": "u",
@@ -523,9 +523,9 @@
    "kind": "stair",
    "rect": [
     67.0,
-    -41.5,
+    -48.5,
     99.0,
-    -35.5
+    -42.5
    ],
    "ramp": {
     "axis": "u",
@@ -544,13 +544,13 @@
    "line": "ace",
    "kind": "stair",
    "rect": [
+    61.0,
+    -19.5,
     67.0,
-    -18.5,
-    99.0,
-    -12.5
+    12.5
    ],
    "ramp": {
-    "axis": "u",
+    "axis": "v",
     "z0": -16.6,
     "z1": 0
    },
@@ -566,10 +566,10 @@
    "line": "ace",
    "kind": "stair",
    "rect": [
-    61.0,
-    -12.5,
-    67.0,
-    19.5
+    54.0,
+    -19.5,
+    60.0,
+    12.5
    ],
    "ramp": {
     "axis": "v",

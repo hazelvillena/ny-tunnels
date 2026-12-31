@@ -141,9 +141,9 @@
    "kind": "mezzanine",
    "rect": [
     -41.0,
-    -27.5,
+    -17.0,
     -25.0,
-    8.5
+    19.0
    ],
    "z": -20.0,
    "ceil": 9,
@@ -155,7 +155,7 @@
     {
      "axis": "v",
      "at": -26.0,
-     "from": -26.5,
+     "from": -16.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -195,68 +195,6 @@
     "est"
    ],
    "entrance": 1
-  },
-  {
-   "id": "sir-fares1",
-   "name": "South fare control",
-   "line": "sir",
-   "kind": "mezzanine",
-   "rect": [
-    20.5,
-    -27.5,
-    36.5,
-    8.5
-   ],
-   "z": -20.0,
-   "ceil": 9,
-   "shell": true,
-   "src": [
-    "est"
-   ],
-   "fare": [
-    {
-     "axis": "v",
-     "at": 21.5,
-     "from": -26.5,
-     "cls": "derived",
-     "src": [
-      "mta-amenities"
-     ],
-     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
-     "devices": [
-      [
-       "turnstile",
-       2
-      ],
-      [
-       "emergency_gate",
-       1
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "e0",
-   "name": "Street stair 1",
-   "line": "sir",
-   "kind": "stair",
-   "rect": [
-    36.5,
-    -23.5,
-    78.5,
-    -17.5
-   ],
-   "ramp": {
-    "axis": "u",
-    "z0": -20.0,
-    "z1": 0
-   },
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 0
   },
   {
    "id": "sir-faren0",
@@ -319,6 +257,68 @@
     "est"
    ],
    "entrance": 3
+  },
+  {
+   "id": "sir-fares1",
+   "name": "South fare control",
+   "line": "sir",
+   "kind": "mezzanine",
+   "rect": [
+    20.5,
+    -38.5,
+    36.5,
+    -2.5
+   ],
+   "z": -20.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": 21.5,
+     "from": -37.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "sir",
+   "kind": "stair",
+   "rect": [
+    36.5,
+    -23.5,
+    78.5,
+    -17.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -20.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
   },
   {
    "id": "sir-faren1",

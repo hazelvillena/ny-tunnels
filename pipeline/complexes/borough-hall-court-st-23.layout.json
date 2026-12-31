@@ -220,9 +220,9 @@
    "kind": "stair",
    "rect": [
     -52.0,
-    213.5,
+    217.5,
     -13.0,
-    219.5
+    223.5
    ],
    "ramp": {
     "axis": "u",
@@ -368,14 +368,14 @@
   {
    "code": "EL317",
    "at": [
-    -7.5,
+    0.5,
     218.8
    ],
    "z": [
     -18.0,
     0
    ],
-   "why": "moved 68 ft onto the floors it joins"
+   "why": "moved 73 ft onto the floors it joins"
   },
   {
    "code": "EL318",

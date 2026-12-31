@@ -156,7 +156,7 @@
     {
      "axis": "u",
      "at": -143.5,
-     "from": -53.5,
+     "from": -43.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -266,9 +266,9 @@
    "kind": "stair",
    "rect": [
     63.5,
-    -149.5,
+    -153.5,
     121.5,
-    -143.5
+    -147.5
    ],
    "ramp": {
     "axis": "u",
@@ -288,9 +288,9 @@
    "kind": "stair",
    "rect": [
     -112.5,
-    -149.5,
+    -153.5,
     -54.5,
-    -143.5
+    -147.5
    ],
    "ramp": {
     "axis": "u",
@@ -482,14 +482,14 @@
   {
    "code": "EL142",
    "at": [
-    -49.0,
+    -41.0,
     -158.0
    ],
    "z": [
     -27.0,
     0
    ],
-   "why": "moved 25 ft onto the floors it joins"
+   "why": "moved 31 ft onto the floors it joins"
   },
   {
    "code": "EL143",

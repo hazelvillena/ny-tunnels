@@ -257,9 +257,9 @@
    "kind": "stair",
    "rect": [
     23.0,
-    -53.0,
+    -57.0,
     62.0,
-    -47.0
+    -51.0
    ],
    "ramp": {
     "axis": "u",
@@ -303,50 +303,50 @@
   {
    "code": "EL107",
    "at": [
-    19.5,
-    -34.2
-   ],
-   "z": [
-    -107.3,
-    -18.0
-   ],
-   "why": "moved 27 ft onto the floors it joins"
-  },
-  {
-   "code": "EL108",
-   "at": [
-    19.5,
-    -41.8
-   ],
-   "z": [
-    -107.3,
-    -18.0
-   ],
-   "why": "moved 32 ft onto the floors it joins"
-  },
-  {
-   "code": "EL109",
-   "at": [
-    11.5,
-    -34.2
-   ],
-   "z": [
-    -107.3,
-    -18.0
-   ],
-   "why": "moved 42 ft onto the floors it joins"
-  },
-  {
-   "code": "EL110",
-   "at": [
-    3.5,
+    8.5,
     -32.8
    ],
    "z": [
     -107.3,
     -18.0
    ],
-   "why": "moved 48 ft onto the floors it joins"
+   "why": "moved 29 ft onto the floors it joins"
+  },
+  {
+   "code": "EL108",
+   "at": [
+    9.5,
+    -40.2
+   ],
+   "z": [
+    -107.3,
+    -18.0
+   ],
+   "why": "moved 40 ft onto the floors it joins"
+  },
+  {
+   "code": "EL109",
+   "at": [
+    0.5,
+    -32.8
+   ],
+   "z": [
+    -107.3,
+    -18.0
+   ],
+   "why": "moved 50 ft onto the floors it joins"
+  },
+  {
+   "code": "EL110",
+   "at": [
+    1.5,
+    -40.2
+   ],
+   "z": [
+    -107.3,
+    -18.0
+   ],
+   "why": "moved 54 ft onto the floors it joins"
   }
  ],
  "entrances": {

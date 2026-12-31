@@ -11,6 +11,12 @@ describe.each(reference)('evals: %s', id => {
 });
 // a sound station, one thing in it broken, and the check that must say so
 const PLANTS = {
+  'a wheelchair only where there is a step-free way': ['astor-pl-6', (s, { cx }) => { const n = cx.npcs.find(q => /p0$/.test(q.userData.spot?.room)); n.children[0].userData.look = { ...n.children[0].userData.look, seated: true }; }],
+  'room to step off a stair before the first turnstile': ['59-st-columbus-circle-acbd', s => { const r = s.rooms.find(q => q.id === 'acbd-mzs'); r.fare[0].from = r.rect[0] + 1; }],
+  'an elevator leaves the foot of a stair or an escalator clear': ['59-st-columbus-circle-acbd', s => { const r = s.rooms.find(q => q.id === 'e6'), e = s.equipment.find(q => q.code === 'EL276X'); e.u = r.rect[2] + 5; e.v = (r.rect[1] + r.rect[3]) / 2; }],
+  'no column of a hall stands before its gates or at the foot of a flight': ['59-st-columbus-circle-acbd', (s, { cx }) => { const r = s.rooms.find(q => q.fare?.length), f = r.fare[0], names = new Set(Object.values(s.types.column).map(t => t.name)); cx.root.traverse(o => { if (o.isInstancedMesh && names.has(o.userData.info?.t) && o.userData.part?.id === r.id) { const m = o.matrixWorld.clone(); o.getMatrixAt(0, m); m.elements[12] = f.from + 5; m.elements[14] = -(f.at + 3); o.setMatrixAt(0, m); } }); }],
+  'nothing stands in the way to the turnstiles': ['astor-pl-6', (s, { cx }) => { const r = s.rooms.find(q => q.fare?.length), f = r.fare[0], n = cx.npcs.find(q => q.userData.spot && !q.userData.staged && !q.userData.spot.aboard); Object.assign(n.userData.spot, f.axis === 'v' ? { u: f.at + 3, v: f.from + 3 } : { u: f.from + 3, v: f.at + 3 }); n.position.y = r.z; }],
+  'a hall beside a platform gathers only the entrances near it': ['houston-st-1', s => { s.entrances.find(e => e.id === 'e1').v -= 200; }],
   'station tile stops where the platform does': ['astor-pl-6', (s, { cx }) => cx.walls.forEach(m => { delete m.userData.wall.bare; })],
   'nobody stands in a wall': ['astor-pl-6', (s, { cx }) => { cx.npcs.find(n => !n.userData.staged).userData.spot.u -= 400; }],
   'no mezzanine where the article puts the turnstiles at platform level': ['astor-pl-6', s => { s.rooms.find(r => r.kind === 'mezzanine').z += 10; }],
@@ -21,7 +27,7 @@ const PLANTS = {
   'a walk starts among things, not on bare ground': ['astor-pl-6', s => { s.view.start = { u: 900, v: 900, room: 'street' }; }],
   'walls of different rooms that meet close the corner': ['kingston-av-3', (s, ctx) => { const w = ctx.cx.walls.find(m => m.userData.part.id === '3-fare' && m.userData.wall.n[1]); w.position.x -= 0.5; }],
   'you buy your fare before the gates': ['astor-pl-6', (s, { cx }) => { const r = s.rooms.find(q => q.fare?.length && q.shell), f = r.fare[0]; cx.root.traverse(o => { if (o.userData.sells) { const a = f.axis === 'u' ? 1 : 0; o.userData.sells[a] = 2 * f.at - o.userData.sells[a]; } }); }],
-  'a street stair comes down wholly outside the gates': ['astor-pl-6', s => { const r = s.rooms.find(q => q.fare?.length && q.shell), f = r.fare[0], i = f.axis === 'v' ? 0 : 1, q = s.rooms.find(x => x.around && x.ramp?.axis === f.axis); const mid = (q.rect[i] + q.rect[i + 2]) / 2; q.rect[i] += f.at - mid; q.rect[i + 2] += f.at - mid; }],
+  'a street stair comes down wholly outside the gates': ['houston-st-1', s => { const r = s.rooms.find(q => q.fare?.length && q.shell), f = r.fare[0], i = f.axis === 'v' ? 0 : 1, q = s.rooms.find(x => x.around && x.ramp?.axis === f.axis); const mid = (q.rect[i] + q.rect[i + 2]) / 2; q.rect[i] += f.at - mid; q.rect[i + 2] += f.at - mid; }],
   'every route on a sign has its own colour': ['astor-pl-6', s => { delete Object.values(s.lines)[0].colors; }],
   'no picture hangs again in a room until all of its kind have': ['astor-pl-6', (s, { cx }) => { const p = [...cx.parts.rooms.values()][1]; p.group.children[0].userData.hung = { of: 16, hung: [['ad', 1, 'u', 1], ['ad', 1, 'u', 1]] }; }],
   'an elevator to the street arrives at a landing on it': ['whitehall-st-south-ferry-1', (s, { cx }) => cx.root.traverse(o => { if (o.userData.info?.t === 'Street landing') o.userData.info = null; })],

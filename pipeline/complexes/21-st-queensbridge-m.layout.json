@@ -151,7 +151,7 @@
     {
      "axis": "u",
      "at": 179.0,
-     "from": -24.0,
+     "from": -14.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -219,9 +219,9 @@
    "kind": "escalator",
    "rect": [
     -51.0,
-    179.0,
+    183.0,
     -25.0,
-    185.0
+    189.0
    ],
    "ramp": {
     "axis": "u",
@@ -242,9 +242,9 @@
    "kind": "escalator",
    "rect": [
     -51.0,
-    186.0,
+    190.0,
     -25.0,
-    192.0
+    196.0
    ],
    "ramp": {
     "axis": "u",
@@ -289,20 +289,20 @@
   {
    "code": "EL405",
    "at": [
-    -19.5,
+    -11.5,
     184.2
    ],
    "z": [
     -11.0,
     0
    ],
-   "why": "moved 137 ft onto the floors it joins"
+   "why": "moved 143 ft onto the floors it joins"
   },
   {
    "code": "EL406",
    "at": [
     -21.5,
-    167.0
+    168.5
    ],
    "z": [
     -22.0,
@@ -314,7 +314,7 @@
    "code": "EL407",
    "at": [
     19.0,
-    167.0
+    168.5
    ],
    "z": [
     -22.0,

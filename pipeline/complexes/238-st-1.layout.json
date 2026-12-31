@@ -137,9 +137,9 @@
    "kind": "mezzanine",
    "rect": [
     -59.0,
-    110.5,
+    24.0,
     -43.0,
-    146.5
+    60.0
    ],
    "z": 24.7,
    "ceil": 9,
@@ -151,16 +151,16 @@
     {
      "axis": "v",
      "at": -44.0,
-     "from": 111.5,
+     "from": 25.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
      ],
-     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 2 here (split and position estimated)",
+     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 1 here (split and position estimated)",
      "devices": [
       [
        "turnstile",
-       2
+       1
       ],
       [
        "emergency_gate",
@@ -177,9 +177,9 @@
    "kind": "stair",
    "rect": [
     -51.5,
-    146.5,
+    60.0,
     -45.5,
-    195.5
+    109.0
    ],
    "ramp": {
     "axis": "v",
@@ -193,15 +193,15 @@
    "entrance": 0
   },
   {
-   "id": "1-fare1",
-   "name": "Fare control",
+   "id": "1-fares1",
+   "name": "South fare control",
    "line": "1",
    "kind": "mezzanine",
    "rect": [
     38.5,
-    110.5,
+    86.0,
     54.5,
-    146.5
+    122.0
    ],
    "z": 24.7,
    "ceil": 9,
@@ -213,7 +213,7 @@
     {
      "axis": "v",
      "at": 39.5,
-     "from": 111.5,
+     "from": 87.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -239,9 +239,9 @@
    "kind": "stair",
    "rect": [
     41.0,
-    146.5,
+    122.0,
     47.0,
-    195.5
+    171.0
    ],
    "ramp": {
     "axis": "v",
@@ -255,15 +255,55 @@
    "entrance": 1
   },
   {
+   "id": "1-faren1",
+   "name": "North fare control",
+   "line": "1",
+   "kind": "mezzanine",
+   "rect": [
+    38.5,
+    221.0,
+    54.5,
+    257.0
+   ],
+   "z": 24.7,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": 39.5,
+     "from": 222.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 1 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       1
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "id": "e2",
    "name": "Street stair 3",
    "line": "1",
    "kind": "stair",
    "rect": [
-    48.0,
-    146.5,
-    54.0,
-    195.5
+    41.0,
+    257.0,
+    47.0,
+    306.0
    ],
    "ramp": {
     "axis": "v",

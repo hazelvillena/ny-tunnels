@@ -1,7 +1,7 @@
 // What every drawing is measured against, on geometry alone. Each check is a rule somebody broke once: it takes a
 // built station and returns the places where the rule is broken, `[where, what]`. New lesson, new check, with a planted
 // fault beside it (plants.js) that proves the check sees it.
-import { doorsOf, unpaid } from '../src/station/place.js';
+import { approach, stepFree, doorsOf, feetOf, unpaid, FOOT } from '../src/station/place.js';
 import * as THREE from 'three';
 import { areaOf } from '../src/core/shape.js';
 import { planCutOf, planShows } from '../src/nav/levels.js';
@@ -22,6 +22,12 @@ export const checks = {
     return out;
   },
   'no mezzanine where the article puts the turnstiles at platform level': ({ spec, facts }) => spec.rooms.filter(r => r.kind === 'mezzanine' && facts.levelFare(spec, r.line) && spec.rooms.every(p => p.kind !== 'platform' || p.line !== r.line || Math.abs(p.z - r.z) > 3)).map(r => [r.id, 'a hall between the street and the platforms']),
+  'a hall beside a platform gathers only the entrances near it': ({ spec, facts }) => spec.rooms.flatMap(h => {
+    if (h.kind !== 'mezzanine' || !h.fare?.length || !facts.levelFare(spec, h.line) || spec.rooms.filter(p => p.kind === 'platform' && p.line === h.line && Math.abs(p.z - h.z) < 1).length < 2) return [];
+    const [a, b, c, d] = h.rect, up = spec.rooms.filter(r => r.entrance !== undefined && r.ramp && [r.ramp.z0, r.ramp.z1].includes(h.z) && r.rect[0] < c + 0.1 && r.rect[2] > a - 0.1 && r.rect[1] < d + 0.1 && r.rect[3] > b - 0.1);
+    const at = up.flatMap(r => spec.entrances.filter(e => e.room === r.id).map(e => e.v)), reach = d - b + 2 * Math.max(0, ...up.map(r => Math.max(r.rect[2] - r.rect[0], r.rect[3] - r.rect[1]))), far = Math.max(...at) - Math.min(...at);
+    return at.length && far > reach + 20 ? [[h.id, `entrances ${Math.round(far)} ft apart on the map come down to one hall that reaches ${Math.round(reach)}`]] : []; // 20: as near as the map's points are
+  }),
   'a vault is drawn as one, at its published size': ({ spec, facts }) => spec.shells.flatMap(s => {
     const v = facts.vault(stopOf(spec, s.line)); if (!v) return [];
     const w = Math.min(s.rect[2] - s.rect[0], s.rect[3] - s.rect[1]), h = s.ceil + (s.roof?.rise || 0) - s.floor, out = [];
@@ -75,6 +81,36 @@ export const checks = {
     const on = spec.rooms.filter(r => r.kind === 'platform' && r.line === s.line && r.z > s.floor && r.z < s.ceil && r.rect[3] - r.rect[1] > r.rect[2] - r.rect[0]), by = on.filter(r => Math.abs(w.n[0] < 0 ? r.rect[0] - s.rect[0] : r.rect[2] - s.rect[2]) < 3), use = by.length ? by : on; if (!use.length || spec.frame?.bend) return [];
     const mid = -m.position.z, half = m.geometry.parameters.depth / 2, past = Math.max(Math.min(...use.map(r => r.rect[1])) - (mid - half), mid + half - Math.max(...use.map(r => r.rect[3]))); return past > 3 ? [[s.id, `runs ${Math.round(past)} ft past it`]] : [];
   }),
+  'room to step off a stair before the first turnstile': ({ spec }) => spec.rooms.flatMap(r => approach(r, spec.types.fare_control || {}).flatMap(([a, b, c, d], i) => {
+    const f = r.fare[i]; if (f.axis !== 'u' || c - a > r.rect[2] - r.rect[0] - 22) return []; // a row nearly as wide as the hall has nowhere else to be
+    return spec.rooms.filter(q => q.entrance !== undefined && q.ramp?.axis === 'u' && !q.turn && [q.ramp.z0, q.ramp.z1].includes(r.z) && q.rect[1] < d && q.rect[3] > b && Math.min(Math.abs(q.rect[2] - r.rect[0]), Math.abs(q.rect[0] - r.rect[2])) < 1)
+      .filter(q => (q.rect[0] < r.rect[0] ? a - q.rect[2] : q.rect[0] - c) < 8).map(q => [q.id, `lands ${Math.round(q.rect[0] < r.rect[0] ? a - q.rect[2] : q.rect[0] - c)} ft from the gates of ${r.id}`]);
+  })),
+  // the 4 ft off a flight's end is where riders step on and off (pipeline/template.py, LANDING)
+  'an elevator leaves the foot of a stair or an escalator clear': ({ spec }) => {
+    const h = (spec.types.elevator?.elevator.dims.w || 7) / 2, lifts = (spec.equipment || []).filter(e => e.kind === 'elevator');
+    return spec.rooms.filter(r => r.ramp).flatMap(r => [r.ramp.z0, r.ramp.z1].flatMap((z, n) => {
+      const k = r.ramp.axis === 'u' ? 0 : 1, f = [...r.rect]; if (Math.abs(z) < 1) return [];
+      f[k + 2 - 2 * n] = r.rect[k + 2 * n]; f[k + 2 * n] = r.rect[k + 2 * n] + (n ? 4 : -4);
+      return lifts.filter(e => (e.stops || [e.z0, e.z1]).some(s => Math.abs(s - z) < 1) && e.u + h > f[0] && e.u - h < f[2] && e.v + h > f[1] && e.v - h < f[3]).map(e => [r.id, `${e.code} stands where riders step off`]);
+    }));
+  },
+  'no column of a hall stands before its gates or at the foot of a flight': ctx => {
+    const { spec } = ctx, M = new THREE.Matrix4(), p = new THREE.Vector3(), rooms = spec.rooms, out = [];
+    for (const o of cols(ctx)) {
+      const r = rooms.find(q => inPart(o, q.id) && q.kind !== 'platform'); if (!r) continue;
+      const feet = feetOf(r, rooms), ways = approach(r, spec.types.fare_control || {});
+      for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M); p.setFromMatrixPosition(M); const [u, v] = [p.x, -p.z]; if (feet.some(([a, b]) => Math.max(Math.abs(u - a), Math.abs(v - b)) < FOOT - 0.1) || ways.some(([a, b, c, d]) => u > a && u < c && v > b && v < d)) out.push([r.id, `a column at ${spot([u, v])}`]); }
+    }
+    return out;
+  },
+  'nothing stands in the way to the turnstiles': ({ spec, cx }) => {
+    const out = [], ways = spec.rooms.flatMap(r => approach(r, spec.types.fare_control || {}).map(w => [r, w])), add = (what, u, v, z) => { for (const [r, [a, b, c, d]] of ways) if (Math.abs(r.z - z) < 1 && u > a && u < c && v > b && v < d) out.push([r.id, `${what} at ${spot([u, v])}`]); };
+    for (const n of cx.npcs) { const s = n.userData.spot; if (s && !n.userData.staged && !s.aboard && !s.run) add('somebody', s.u, s.v, n.position.y); }
+    for (const n of cx.npcs) if (n.userData.staged && n.children[0].userData.look?.stays) out.push([n.children[0].userData.look.id, 'at work, and going through the gates or up a stair']);
+    return out;
+  },
+  'a wheelchair only where there is a step-free way': ({ spec, cx }) => cx.npcs.filter(n => n.children[0].userData.look?.seated).flatMap(n => { const r = spec.rooms.find(q => q.id === n.userData.spot?.room); return r && !r.ramp && !stepFree(spec, r) ? [[r.id, 'a rider in a wheelchair, and stairs the only way in']] : []; }),
   'nobody stands in a wall': ({ spec, cx }) => cx.npcs.flatMap(n => { const { u, v, room } = n.userData.spot || {}, r = spec.rooms.find(q => q.id === room); return !r || r.ramp || n.userData.staged || u > r.rect[0] + 0.5 && u < r.rect[2] - 0.5 && v > r.rect[1] + 0.5 && v < r.rect[3] - 0.5 ? [] : [[room, `someone at ${spot([u, v])}`]]; }),
   'sidewalk pieces lie apart, and what stands on one stays on it': ({ cx }) => {
     const all = []; cx.root.traverse(o => { if (o.userData.ground) { const a = o.geometry.attributes.position; all.push({ id: o.userData.part.id, kind: o.userData.ground, pts: Array.from({ length: a.count }, (_, i) => [a.getX(i), a.getZ(i)]) }); } });

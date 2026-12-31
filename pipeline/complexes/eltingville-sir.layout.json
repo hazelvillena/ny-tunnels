@@ -156,7 +156,7 @@
     {
      "axis": "v",
      "at": -26.5,
-     "from": -182.0,
+     "from": -181.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -196,68 +196,6 @@
     "est"
    ],
    "entrance": 1
-  },
-  {
-   "id": "sir-fares1",
-   "name": "South fare control",
-   "line": "sir",
-   "kind": "mezzanine",
-   "rect": [
-    18.5,
-    -183.0,
-    34.5,
-    -147.0
-   ],
-   "z": 21.7,
-   "ceil": 9,
-   "shell": true,
-   "src": [
-    "est"
-   ],
-   "fare": [
-    {
-     "axis": "v",
-     "at": 19.5,
-     "from": -182.0,
-     "cls": "derived",
-     "src": [
-      "mta-amenities"
-     ],
-     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
-     "devices": [
-      [
-       "turnstile",
-       2
-      ],
-      [
-       "emergency_gate",
-       1
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "e0",
-   "name": "Street stair 1",
-   "line": "sir",
-   "kind": "stair",
-   "rect": [
-    34.5,
-    -183.0,
-    79.5,
-    -177.0
-   ],
-   "ramp": {
-    "axis": "u",
-    "z0": 21.7,
-    "z1": 0
-   },
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 0
   },
   {
    "id": "sir-faren0",
@@ -320,6 +258,68 @@
     "est"
    ],
    "entrance": 2
+  },
+  {
+   "id": "sir-fare1",
+   "name": "Fare control",
+   "line": "sir",
+   "kind": "mezzanine",
+   "rect": [
+    18.5,
+    -183.0,
+    34.5,
+    -147.0
+   ],
+   "z": 21.7,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": 19.5,
+     "from": -182.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "sir",
+   "kind": "stair",
+   "rect": [
+    28.5,
+    -228.0,
+    34.5,
+    -183.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 0,
+    "z1": 21.7
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
   }
  ],
  "tracks": [

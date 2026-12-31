@@ -309,18 +309,6 @@
   {
    "code": "EL115",
    "at": [
-    19.0,
-    63.2
-   ],
-   "z": [
-    -192.0,
-    0
-   ],
-   "why": "moved 301 ft onto the floors it joins"
-  },
-  {
-   "code": "EL116",
-   "at": [
     11.0,
     63.2
    ],
@@ -328,19 +316,31 @@
     -192.0,
     0
    ],
-   "why": "moved 119 ft onto the floors it joins"
+   "why": "moved 309 ft onto the floors it joins"
   },
   {
-   "code": "EL120",
+   "code": "EL116",
    "at": [
-    19.0,
+    11.0,
     70.8
    ],
    "z": [
     -192.0,
     0
    ],
-   "why": "moved 109 ft onto the floors it joins"
+   "why": "moved 124 ft onto the floors it joins"
+  },
+  {
+   "code": "EL120",
+   "at": [
+    3.0,
+    63.2
+   ],
+   "z": [
+    -192.0,
+    0
+   ],
+   "why": "moved 114 ft onto the floors it joins"
   }
  ],
  "entrances": {

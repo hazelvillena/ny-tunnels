@@ -222,9 +222,9 @@
    "kind": "stair",
    "rect": [
     -64.5,
-    193.0,
+    197.0,
     -25.5,
-    199.0
+    203.0
    ],
    "ramp": {
     "axis": "u",
@@ -244,9 +244,9 @@
    "kind": "stair",
    "rect": [
     25.5,
-    193.0,
+    197.0,
     64.5,
-    199.0
+    203.0
    ],
    "ramp": {
     "axis": "u",
@@ -353,18 +353,6 @@
   {
    "code": "EL611",
    "at": [
-    -20.0,
-    198.2
-   ],
-   "z": [
-    -18.0,
-    0
-   ],
-   "why": "moved 554 ft onto the floors it joins"
-  },
-  {
-   "code": "EL612",
-   "at": [
     -12.0,
     198.2
    ],
@@ -372,31 +360,43 @@
     -18.0,
     0
    ],
-   "why": "moved 560 ft onto the floors it joins"
+   "why": "moved 556 ft onto the floors it joins"
+  },
+  {
+   "code": "EL612",
+   "at": [
+    -4.0,
+    198.2
+   ],
+   "z": [
+    -18.0,
+    0
+   ],
+   "why": "moved 562 ft onto the floors it joins"
   },
   {
    "code": "EL613",
    "at": [
     -22.0,
-    180.0
+    182.5
    ],
    "z": [
     -50.0,
     -18.0
    ],
-   "why": "moved 816 ft onto the floors it joins"
+   "why": "moved 818 ft onto the floors it joins"
   },
   {
    "code": "EL614",
    "at": [
     20.5,
-    180.0
+    182.5
    ],
    "z": [
     -50.0,
     -18.0
    ],
-   "why": "moved 855 ft onto the floors it joins"
+   "why": "moved 857 ft onto the floors it joins"
   }
  ],
  "entrances": {

@@ -283,9 +283,9 @@
    "kind": "stair",
    "rect": [
     24.5,
-    -300.0,
+    -304.0,
     62.5,
-    -294.0
+    -298.0
    ],
    "ramp": {
     "axis": "u",
@@ -498,19 +498,19 @@
    "code": "EL292",
    "at": [
     18.0,
-    -245.0
+    -236.5
    ],
    "z": [
     -30.0,
     0
    ],
-   "why": "moved 16 ft onto the floors it joins"
+   "why": "moved 20 ft onto the floors it joins"
   },
   {
    "code": "EL293",
    "at": [
     -19.5,
-    -241.0
+    -236.5
    ],
    "z": [
     -30.0,

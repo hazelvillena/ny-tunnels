@@ -131,15 +131,15 @@
    ]
   },
   {
-   "id": "a-fare0",
-   "name": "Fare control",
+   "id": "a-fares0",
+   "name": "South fare control",
    "line": "a",
    "kind": "mezzanine",
    "rect": [
     -80.0,
-    -35.5,
+    -229.0,
     -64.0,
-    0.5
+    -193.0
    ],
    "z": -40.0,
    "ceil": 9,
@@ -151,16 +151,16 @@
     {
      "axis": "v",
      "at": -65.0,
-     "from": -34.5,
+     "from": -228.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
      ],
-     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 2 here (split and position estimated)",
+     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 1 here (split and position estimated)",
      "devices": [
       [
        "turnstile",
-       2
+       1
       ],
       [
        "emergency_gate",
@@ -177,9 +177,9 @@
    "kind": "stair",
    "rect": [
     -164.0,
-    -35.5,
+    -214.0,
     -80.0,
-    -29.5
+    -208.0
    ],
    "ramp": {
     "axis": "u",
@@ -193,15 +193,55 @@
    "entrance": 3
   },
   {
+   "id": "a-faren0",
+   "name": "North fare control",
+   "line": "a",
+   "kind": "mezzanine",
+   "rect": [
+    -80.0,
+    54.5,
+    -64.0,
+    90.5
+   ],
+   "z": -40.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": -65.0,
+     "from": 55.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 3 turnstiles at this station; drawn 1 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       1
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "id": "e6",
    "name": "Street stair 7",
    "line": "a",
    "kind": "stair",
    "rect": [
     -164.0,
-    -5.5,
+    54.5,
     -80.0,
-    0.5
+    60.5
    ],
    "ramp": {
     "axis": "u",
@@ -221,9 +261,9 @@
    "kind": "stair",
    "rect": [
     -72.5,
-    0.5,
+    90.5,
     -66.5,
-    84.5
+    174.5
    ],
    "ramp": {
     "axis": "v",
@@ -243,9 +283,9 @@
    "kind": "mezzanine",
    "rect": [
     49.5,
-    -35.5,
+    -32.0,
     65.5,
-    0.5
+    4.0
    ],
    "z": -40.0,
    "ceil": 9,
@@ -257,7 +297,7 @@
     {
      "axis": "v",
      "at": 50.5,
-     "from": -34.5,
+     "from": -31.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -283,14 +323,14 @@
    "kind": "stair",
    "rect": [
     52.0,
-    0.5,
+    -116.0,
     58.0,
-    84.5
+    -32.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -40.0,
-    "z1": 0
+    "z0": 0,
+    "z1": -40.0
    },
    "src": [
     "ent",
@@ -305,9 +345,9 @@
    "kind": "stair",
    "rect": [
     65.5,
-    -35.5,
+    -32.0,
     149.5,
-    -29.5
+    -26.0
    ],
    "ramp": {
     "axis": "u",
@@ -326,13 +366,13 @@
    "line": "a",
    "kind": "stair",
    "rect": [
+    59.5,
+    4.0,
     65.5,
-    -5.5,
-    149.5,
-    0.5
+    88.0
    ],
    "ramp": {
-    "axis": "u",
+    "axis": "v",
     "z0": -40.0,
     "z1": 0
    },
@@ -348,10 +388,10 @@
    "line": "a",
    "kind": "stair",
    "rect": [
-    59.0,
-    0.5,
-    65.0,
-    84.5
+    52.0,
+    4.0,
+    58.0,
+    88.0
    ],
    "ramp": {
     "axis": "v",

@@ -57,6 +57,7 @@ HOUSE_HEAD = 12.0
 RAMP = 0.12           # the steepest a passage is drawn as a ramp; past it the heights do not agree, and it stays level
 HOUSE_LOW = 7.0       # ... or as little as this in an embankment, whose street may dip to pass under the tracks
 FARE_W = 16.0         # a fare room beside a shallow platform
+RUNOFF = 10.0          # clear floor from a street stair's foot to the first turnstile
 LANDING = 4.0         # clear floor between a landing and the next stair
 DEEP = 45.0           # platforms deeper than this hang their mezzanine under the street, not over the box, and ...
 SHALLOW = 18.0        # ... this far under it (Grand Central: ES255, 42 St to the main mezzanine)
@@ -603,12 +604,23 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
     ents = [x for x in ents if off(*x[2:]) <= far]
     if not ents and not meet:
         raise SystemExit(f"{name}: every entrance is more than {far:.0f} ft from the platforms; needs a hand layout")
+    # side platforms with their turnstiles beside them share no hall: each platform's entrances are grouped, and given halls, on their own
+    near = lambda x: min(tops, key=lambda t: abs((t["rect"][0] + t["rect"][2]) / 2 - x[2]))
+    apart = not has_mz and not meet and len(tops) > 1 and all(len(t["edge"]) == 1 for t in tops) and not any(e["type"] == "Station House" for _, e, *_ in ents) and \
+        all(any(near(x) is t for x in ents) for t in tops)
     groups = []
-    for x in sorted(ents, key=lambda x: x[3]):
+    for x in [] if apart else sorted(ents, key=lambda x: x[3]):
         if groups and x[3] - groups[-1][-1][3] <= group:
             groups[-1].append(x)
         else:
             groups.append([x])
+    def split(g, reach):  # no more of them to a hall than its own length and a flight off each end reach, parted at the widest gap
+        if g[-1][3] - g[0][3] <= reach:
+            return [g]
+        k = max(range(1, len(g)), key=lambda k: g[k][3] - g[k - 1][3])
+        return split(g[:k], reach) + split(g[k:], reach)
+    for t in tops if apart else []:
+        groups += split(sorted((x for x in ents if near(x) is t), key=lambda x: x[3]), (MEZZ_DEPTH + 2 * stair_run(abs(top_z))) * group / GROUP)
     import machines  # (it takes its stair sizes from here)
     # two landings that would run into each other are one; a deep station's halls and stairs reach further
     machine = [e for s in shared or [st["id"]] for e in rules.machines(cx_all).get(s, [])]
@@ -618,7 +630,7 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
     middle = lambda g: min(max(sum(v for *_, v in g) / len(g), box[1] + MEZZ_DEPTH / 2), box[3] - MEZZ_DEPTH / 2)
     k = 1
     while k < len(groups):
-        if middle(groups[k]) - middle(groups[k - 1]) < MEZZ_DEPTH + LANDING + reach:
+        if near(groups[k][0]) is near(groups[k - 1][0]) and middle(groups[k]) - middle(groups[k - 1]) < MEZZ_DEPTH + LANDING + reach if apart else middle(groups[k]) - middle(groups[k - 1]) < MEZZ_DEPTH + LANDING + reach:
             groups[k - 1] += groups.pop(k)
             k = max(1, k - 1)
         else:
@@ -672,18 +684,23 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
                 land.setdefault("entrance", i)
             return
         first, line = list(land["rect"]), (land["rect"][1] + land["rect"][3]) / 2
+        def head(x):  # where it comes up
+            (a, b, c, e), k = x["rect"], x["ramp"]["z1"] > x["ramp"]["z0"]
+            return ((c if k else a), (b + e) / 2) if x["ramp"]["axis"] == "u" else ((a + c) / 2, e if k else b)
         def place(grown):
             r = [first[0], q(first[1] - grown * (unpaid < 0)), first[2], q(first[3] + grown * (unpaid > 0))]
-            half = (r[1], r[3]) if doorway else (r[1], line) if unpaid < 0 else (line, r[3])
+            half = (r[1], r[3]) if doorway else (r[1], line - LANDING) if unpaid < 0 else (line + LANDING, r[3])
             across = (r[0] + GATE * (doorway < 0), r[2] - GATE * (doorway > 0))
             got, left = [], []
             for i, e, u, v in es:
                 toward = 1 if u > (r[0] + r[2]) / 2 else -1
                 side = lambda s: stair("", f"Street stair {i + 1}", "u", r[2] if s > 0 else r[0], s, min(max(v, half[0] + STAIR_W / 2), half[1] - STAIR_W / 2), land["z"], 0, [], half, False, got)
-                end = lambda: stair("", f"Street stair {i + 1}", "v", r[3] if unpaid > 0 else r[1], unpaid, min(max(u, across[0] + STAIR_W / 2), across[1] - STAIR_W / 2), land["z"], 0, [], across, False, got)
+                end = lambda way=unpaid: stair("", f"Street stair {i + 1}", "v", r[3] if way > 0 else r[1], way, min(max(u, across[0] + STAIR_W / 2), across[1] - STAIR_W / 2), land["z"], 0, [], across, False, got)
                 beside = u < r[0] or u > r[2]
                 tries = ([lambda: side(toward)] if beside else []) + [end, lambda: side(toward), lambda: side(-toward)]
-                new = next((x for x in (t() for t in tries) if x and not overlap(x["rect"], box)), None)
+                fits = (x for x in (t() for t in tries + ([lambda: end(-unpaid)] if doorway else [])) if x and not overlap(x["rect"], box))
+                # beside a platform both ends of the room are unpaid: the way that comes up nearest the entrance's own place
+                new = min(fits, key=lambda x: math.dist(head(x), (u, v)), default=None) if doorway else next(fits, None)
                 if new:
                     got.append({**new, "id": f"e{i}", "src": ["ent", "est"], "entrance": i})
                 else:
@@ -706,7 +723,8 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
             lint.append(f"entrance {i + 1}: no room left for its stair at the {land['name'].lower()}; not drawn")
 
     for g, es in enumerate(groups):
-        tag = ("s", "n")[g] if len(groups) == 2 else str(g + 1) if len(groups) > 2 else ""
+        row = [x for x in groups if not apart or near(x[0]) is near(es[0])]
+        tag = ("s", "n")[row.index(es)] if len(row) == 2 else str(row.index(es) + 1) if len(row) > 2 else ""
         side = {"s": "South", "n": "North"}.get(tag, f"Entrance {tag}" if tag else "")
         v_mid = sum(v for *_, v in es) / len(es) if es else to_uv(*meet)[1]
         v_c = min(max(v_mid, box[1] + MEZZ_DEPTH / 2), box[3] - MEZZ_DEPTH / 2)
@@ -815,11 +833,10 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
         elif es:
             # a fare room beside each top platform, on its side away from the tracks (or past its end for an island),
             # fed by the entrances nearest it; a platform none is nearest borrows one from a platform with two
-            near = lambda x: min(tops, key=lambda t: abs((t["rect"][0] + t["rect"][2]) / 2 - x[2]))
             own = {t["id"]: [x for x in es if near(x) is t] for t in tops}
             for t in tops:
                 rich = max(own.values(), key=len)
-                if not own[t["id"]] and len(rich) > 1:
+                if not apart and not own[t["id"]] and len(rich) > 1:
                     x = min(rich, key=lambda x: abs((t["rect"][0] + t["rect"][2]) / 2 - x[2]))
                     rich.remove(x); own[t["id"]].append(x)
             for j, p in enumerate(tops):
@@ -911,6 +928,10 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
         fits = int(((r[2] - r[0] if axis == "u" else r[3] - r[1]) - 2 - dims["emergency_gate"]["w"]) / dims["turnstile"]["pitch"])
         crowd, turn = turn > fits, max(1, min(turn, fits))
         at, frm = (q(r[3] - MEZZ_DEPTH / 2 if paid > 0 else r[1] + MEZZ_DEPTH / 2), r[0] + 1) if axis == "u" else (at, r[1] + 1) if land["id"] in gates else (r[0] + 1 if paid < 0 else r[2] - 1, r[1] + 1)
+        if axis == "u" and land["id"] not in gates:  # room to step off a stair that comes in at the side, before the first gate
+            foot = [any("entrance" in x and x.get("ramp", {}).get("axis") == "u" and abs(x["rect"][2 - 2 * k] - r[2 * k]) < 0.6 and r[1] - 0.1 < x["rect"][3] and x["rect"][1] < r[3] + 0.1 for x in rooms) for k in (0, 1)]
+            lo, hi = r[0] + 1 + RUNOFF * foot[0], r[2] - 1 - RUNOFF * foot[1] - turn * dims["turnstile"]["pitch"] - dims["emergency_gate"]["w"]
+            frm = lo if lo <= hi else frm
         if axis == "v" and land["id"] not in gates:  # beside a platform that starts or ends along the room, the gates open onto it, not onto the wall past its end
             on = [p["rect"] for p in rooms if p["kind"] == "platform" and abs(p["z"] - land["z"]) < 1 and abs(p["rect"][2 if paid < 0 else 0] - r[0 if paid < 0 else 2]) < 1 and p["rect"][1] < r[3] and p["rect"][3] > r[1]]
             if on:

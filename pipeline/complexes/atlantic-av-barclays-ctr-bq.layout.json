@@ -274,7 +274,7 @@
     {
      "axis": "u",
      "at": 162.0,
-     "from": -28.5,
+     "from": -18.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -340,9 +340,9 @@
    "kind": "stair",
    "rect": [
     -68.5,
-    260.0,
+    264.0,
     -29.5,
-    266.0
+    270.0
    ],
    "ramp": {
     "axis": "u",
@@ -449,13 +449,13 @@
    "code": "EL307",
    "at": [
     -10.5,
-    149.0
+    151.5
    ],
    "z": [
     -60.0,
     -47.0
    ],
-   "why": "moved 165 ft onto the floors it joins"
+   "why": "moved 168 ft onto the floors it joins"
   }
  ],
  "entrances": {

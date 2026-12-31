@@ -132,8 +132,8 @@
    ]
   },
   {
-   "id": "25-fares0",
-   "name": "South fare control",
+   "id": "25-fare0",
+   "name": "Fare control",
    "line": "25",
    "kind": "mezzanine",
    "rect": [
@@ -194,8 +194,8 @@
    "entrance": 0
   },
   {
-   "id": "25-faren1",
-   "name": "North fare control",
+   "id": "25-fare1",
+   "name": "Fare control",
    "line": "25",
    "kind": "mezzanine",
    "rect": [

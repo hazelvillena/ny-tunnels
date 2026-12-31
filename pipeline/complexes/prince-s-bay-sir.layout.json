@@ -135,15 +135,15 @@
    ]
   },
   {
-   "id": "sir-fares0",
-   "name": "South fare control",
+   "id": "sir-fare0",
+   "name": "Fare control",
    "line": "sir",
    "kind": "mezzanine",
    "rect": [
     -54.0,
-    -200.5,
+    -192.5,
     -38.0,
-    -164.5
+    -156.5
    ],
    "z": -20.0,
    "ceil": 9,
@@ -155,7 +155,7 @@
     {
      "axis": "v",
      "at": -39.0,
-     "from": -194.0,
+     "from": -191.5,
      "cls": "derived",
      "src": [
       "mta-amenities"

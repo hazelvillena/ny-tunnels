@@ -5,7 +5,7 @@
 // drift a little along it, on a pattern pinned to the drawing so it holds still when you pan.
 // Method: O. Shehata, "Better outline rendering using surface IDs with WebGL"; Red Blob Games, isometric outlines.
 import * as THREE from 'three';
-import { createLight, biasFt } from './light.js';
+import { createLight, biasFt, CHINK } from './light.js';
 import { NOISE, handOf } from './noise.js';
 
 const ID_VERT = `#include <common>
@@ -30,7 +30,7 @@ const ID_FRAG = `uniform float uId;
     gl_FragColor = vec4(mod(uId, 256.0) / 255.0, floor(uId / 256.0) / 255.0, o * 0.5 + 0.5);
   }`;
 const EDGE_FRAG = `uniform sampler2D tId, tDepth, tSel; uniform vec2 texel; uniform float range, ftPx, detail, selW, weight; uniform vec2 pen; uniform vec3 tone; uniform vec3 ink, accent, ring, shade, sun; varying vec2 vUv;
-  uniform sampler2D tSun; uniform mat4 toSun; uniform vec2 sunTexel, pin; uniform float sunBias, handScale, hand;
+  uniform sampler2D tSun; uniform mat4 toSun; uniform vec2 sunTexel, sunChink, pin; uniform float sunBias, handScale, hand;
   ${NOISE}
   vec2 idOf(vec4 c) { return c.rg; }
   vec3 nOf(vec4 c) { vec2 o = c.ba * 2.0 - 1.0; vec3 n = vec3(o, 1.0 - abs(o.x) - abs(o.y)); if (n.z < 0.0) n.xy = (1.0 - abs(n.yx)) * sign(n.xy); return normalize(n); }
@@ -42,6 +42,8 @@ const EDGE_FRAG = `uniform sampler2D tId, tDepth, tSel; uniform vec2 texel; unif
     if (min(q.x, q.y) < 0.0 || max(q.x, q.y) > 1.0) return 0.0;
     float s = 0.0;
     for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) s += texture2D(tSun, q.xy + vec2(i, j) * sunTexel * 0.7).r + sunBias < q.z ? 1.0 : 0.0;
+    // through a chink in a floor well above, so little light comes down that it only looks like a slip of the pen
+    if (s < 6.0) for (int i = 0; i < 4; i++) { vec2 e = vec2(cos(float(i) * 0.785), sin(float(i) * 0.785)) * sunChink.x; if (max(texture2D(tSun, q.xy + e).r, texture2D(tSun, q.xy - e).r) + sunChink.y < q.z) return 1.0; }
     return smoothstep(0.3, 0.7, s / 9.0);
   }
   // a bold stroke just outside a silhouette (tSel): the selected item's, over everything, or that of all things of a kind, where they show
@@ -144,7 +146,7 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
   const rt = new THREE.WebGLRenderTarget(2, 2, { depthTexture: new THREE.DepthTexture(2, 2, THREE.FloatType), magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter });
   const idMat = new THREE.ShaderMaterial({ uniforms: { uId: { value: 0 } }, vertexShader: ID_VERT, fragmentShader: ID_FRAG, clipping: true, side: THREE.DoubleSide });
   const edgeMat = new THREE.ShaderMaterial({
-    uniforms: { tId: { value: rt.texture }, tDepth: { value: rt.depthTexture }, tSel: { value: selRT.texture }, tSun: { value: light.rt.depthTexture }, toSun: { value: new THREE.Matrix4() }, sunTexel: { value: new THREE.Vector2(1 / light.rt.width, 1 / light.rt.height) }, sunBias: { value: 0 }, sun: { value: new THREE.Vector3() }, shade: { value: new THREE.Color(shade) }, pin: { value: new THREE.Vector2() }, handScale: { value: 60 }, hand: { value: 1 }, texel: { value: new THREE.Vector2() }, pen: { value: new THREE.Vector2() }, tone: { value: new THREE.Vector3(...PEN.tone) }, range: { value: 1 }, ftPx: { value: 1 }, weight: { value: 1 }, detail: { value: 1 }, selW: { value: 0 }, ink: { value: new THREE.Color(ink) }, ring: { value: new THREE.Color(accent) } },
+    uniforms: { tId: { value: rt.texture }, tDepth: { value: rt.depthTexture }, tSel: { value: selRT.texture }, tSun: { value: light.rt.depthTexture }, toSun: { value: new THREE.Matrix4() }, sunTexel: { value: new THREE.Vector2(1 / light.rt.width, 1 / light.rt.height) }, sunBias: { value: 0 }, sunChink: { value: new THREE.Vector2() }, sun: { value: new THREE.Vector3() }, shade: { value: new THREE.Color(shade) }, pin: { value: new THREE.Vector2() }, handScale: { value: 60 }, hand: { value: 1 }, texel: { value: new THREE.Vector2() }, pen: { value: new THREE.Vector2() }, tone: { value: new THREE.Vector3(...PEN.tone) }, range: { value: 1 }, ftPx: { value: 1 }, weight: { value: 1 }, detail: { value: 1 }, selW: { value: 0 }, ink: { value: new THREE.Color(ink) }, ring: { value: new THREE.Color(accent) } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: EDGE_FRAG, blending: THREE.NoBlending, depthTest: false, depthWrite: false,
   });
@@ -265,7 +267,7 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
       yield;
       u.toSun.value.multiplyMatrices(light.cam.projectionMatrix, light.cam.matrixWorldInverse).multiply(inv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).invert());
       u.sun.value.copy(light.dir).transformDirection(camera.matrixWorldInverse);
-      u.sunBias.value = biasFt(light.texelFt, u.ftPx.value) / (light.cam.far - light.cam.near);
+      u.sunBias.value = biasFt(light.texelFt, u.ftPx.value) / (light.cam.far - light.cam.near); u.sunChink.value.set(CHINK.half / (light.cam.right - light.cam.left), CHINK.over / (light.cam.far - light.cam.near));
       const hand = handOf(camera, origin, { x: W, y: H }, dpr, pxPerFt); u.pin.value.copy(hand.pin); u.handScale.value = hand.unit;
       u.hand.value = 0.9 * dpr * THREE.MathUtils.smoothstep(pxPerFt, 0.7, 3); // no wobble where parts are a few pixels wide
       quad.material = edgeMat; renderer.setRenderTarget(inkRT); renderer.clear(); renderer.render(quad, cam);

@@ -197,6 +197,68 @@
    "entrance": 1
   },
   {
+   "id": "sir-faren0",
+   "name": "North fare control",
+   "line": "sir",
+   "kind": "mezzanine",
+   "rect": [
+    -40.5,
+    54.5,
+    -24.5,
+    90.5
+   ],
+   "z": -20.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": -25.5,
+     "from": 55.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "sir",
+   "kind": "stair",
+   "rect": [
+    -82.5,
+    69.5,
+    -40.5,
+    75.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -20.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
    "id": "sir-fares1",
    "name": "South fare control",
    "line": "sir",
@@ -217,7 +279,7 @@
     {
      "axis": "v",
      "at": 19.5,
-     "from": -104.0,
+     "from": -102.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -259,77 +321,15 @@
    "entrance": 0
   },
   {
-   "id": "sir-faren0",
-   "name": "North fare control",
-   "line": "sir",
-   "kind": "mezzanine",
-   "rect": [
-    -40.5,
-    81.0,
-    -24.5,
-    117.0
-   ],
-   "z": -20.0,
-   "ceil": 9,
-   "shell": true,
-   "src": [
-    "est"
-   ],
-   "fare": [
-    {
-     "axis": "v",
-     "at": -25.5,
-     "from": 82.0,
-     "cls": "derived",
-     "src": [
-      "mta-amenities"
-     ],
-     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
-     "devices": [
-      [
-       "turnstile",
-       2
-      ],
-      [
-       "emergency_gate",
-       1
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "e3",
-   "name": "Street stair 4",
-   "line": "sir",
-   "kind": "stair",
-   "rect": [
-    -33.5,
-    117.0,
-    -27.5,
-    159.0
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": -20.0,
-    "z1": 0
-   },
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 3
-  },
-  {
    "id": "sir-faren1",
    "name": "North fare control",
    "line": "sir",
    "kind": "mezzanine",
    "rect": [
     18.5,
-    81.0,
+    107.0,
     34.5,
-    117.0
+    143.0
    ],
    "z": -20.0,
    "ceil": 9,
@@ -341,7 +341,7 @@
     {
      "axis": "v",
      "at": 19.5,
-     "from": 82.0,
+     "from": 108.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -366,13 +366,13 @@
    "line": "sir",
    "kind": "stair",
    "rect": [
-    21.0,
-    117.0,
-    27.0,
-    159.0
+    34.5,
+    122.0,
+    76.5,
+    128.0
    ],
    "ramp": {
-    "axis": "v",
+    "axis": "u",
     "z0": -20.0,
     "z1": 0
    },

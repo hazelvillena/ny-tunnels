@@ -138,9 +138,9 @@
    "kind": "mezzanine",
    "rect": [
     -43.0,
-    -38.0,
+    -38.5,
     -27.0,
-    -2.0
+    -2.5
    ],
    "z": -25.0,
    "ceil": 9,
@@ -152,7 +152,7 @@
     {
      "axis": "v",
      "at": -28.0,
-     "from": -37.0,
+     "from": -37.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -192,68 +192,6 @@
     "est"
    ],
    "entrance": 0
-  },
-  {
-   "id": "25-fares1",
-   "name": "South fare control",
-   "line": "25",
-   "kind": "mezzanine",
-   "rect": [
-    19.0,
-    -38.0,
-    35.0,
-    -2.0
-   ],
-   "z": -25.0,
-   "ceil": 9,
-   "shell": true,
-   "src": [
-    "est"
-   ],
-   "fare": [
-    {
-     "axis": "v",
-     "at": 20.0,
-     "from": -37.0,
-     "cls": "derived",
-     "src": [
-      "mta-amenities"
-     ],
-     "why": "The MTA amenities record counts 7 turnstiles at this station; drawn 2 here (split and position estimated)",
-     "devices": [
-      [
-       "turnstile",
-       2
-      ],
-      [
-       "emergency_gate",
-       1
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "e1",
-   "name": "Street stair 2",
-   "line": "25",
-   "kind": "stair",
-   "rect": [
-    35.0,
-    -22.5,
-    90.0,
-    -16.5
-   ],
-   "ramp": {
-    "axis": "u",
-    "z0": -25.0,
-    "z1": 0
-   },
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 1
   },
   {
    "id": "25-faren0",
@@ -316,6 +254,68 @@
     "est"
    ],
    "entrance": 2
+  },
+  {
+   "id": "25-fare1",
+   "name": "Fare control",
+   "line": "25",
+   "kind": "mezzanine",
+   "rect": [
+    19.0,
+    -37.5,
+    35.0,
+    -1.5
+   ],
+   "z": -25.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": 20.0,
+     "from": -36.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 7 turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e1",
+   "name": "Street stair 2",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    35.0,
+    -22.5,
+    90.0,
+    -16.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": -25.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1
   }
  ],
  "tracks": [

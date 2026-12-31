@@ -211,7 +211,7 @@
     {
      "axis": "u",
      "at": -331.0,
-     "from": -48.5,
+     "from": -38.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -321,9 +321,9 @@
    "kind": "stair",
    "rect": [
     36.0,
-    -337.0,
+    -341.0,
     94.0,
-    -331.0
+    -335.0
    ],
    "ramp": {
     "axis": "u",
@@ -437,7 +437,7 @@
     {
      "axis": "u",
      "at": -68.0,
-     "from": -48.5,
+     "from": -38.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -503,9 +503,9 @@
    "kind": "stair",
    "rect": [
     36.0,
-    -68.0,
+    -64.0,
     94.0,
-    -62.0
+    -58.0
    ],
    "ramp": {
     "axis": "u",
@@ -525,9 +525,9 @@
    "kind": "stair",
    "rect": [
     -107.5,
-    -68.0,
+    -64.0,
     -49.5,
-    -62.0
+    -58.0
    ],
    "ramp": {
     "axis": "u",
@@ -865,14 +865,14 @@
   {
    "code": "EL208X",
    "at": [
-    32.0,
+    21.5,
     -73.5
    ],
    "z": [
-    -40.0,
+    -58.0,
     -27.0
    ],
-   "why": "moved 28 ft onto the floors it joins"
+   "why": "moved 34 ft onto the floors it joins"
   }
  ],
  "entrances": {

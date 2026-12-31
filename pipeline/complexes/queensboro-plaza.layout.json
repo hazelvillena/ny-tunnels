@@ -221,9 +221,9 @@
    "kind": "stair",
    "rect": [
     22.0,
-    62.5,
+    66.5,
     50.0,
-    68.5
+    72.5
    ],
    "ramp": {
     "axis": "u",
@@ -395,14 +395,14 @@
   {
    "code": "EL791X",
    "at": [
-    -18.0,
-    75.2
+    -12.0,
+    67.8
    ],
    "z": [
     0,
     14.0
    ],
-   "why": "moved 67 ft onto the floors it joins"
+   "why": "moved 72 ft onto the floors it joins"
   }
  ],
  "entrances": {

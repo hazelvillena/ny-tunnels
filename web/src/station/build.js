@@ -18,7 +18,7 @@ import { along } from './approach.js';
 import { bent, unbend, along as measure } from '../core/bend.js';
 import { middleOf, own, boundsOf, turnedOut, runOf, ringOf, inside, inRing, cornersOf, sidesOf, area, areaOf, rowAt } from '../core/shape.js';
 import { typeOf, typeInfo, typed } from './types.js';
-import { columnGrid, fareInBay, inBays, overlap, clearShift, clearOf, furnish, hang, roomColumns, doorsOf, feetOf } from './place.js';
+import { columnGrid, fareInBay, approach, stepFree, inBays, overlap, clearShift, clearOf, furnish, hang, roomColumns, doorsOf, feetOf } from './place.js';
 import { footZ, cutShort, stairPlan, railsOf } from './stairs.js';
 import { finishTexture, BAY } from './finishes.js';
 import { pixelPerson, redress, TRUE_FT } from '../people/sprites.js';
@@ -317,6 +317,7 @@ function buildWalls(part, rect, floor, top, finish, platH, rooms, self, cap = P.
       const ou = bay && bay.axis === (horiz ? 'u' : 'v') ? (((-d * (bay.origin - s0) / BAY) % 1) + 1) % 1 : 0;
       const mats = [0, 1, 2, 3, 4, 5].map(i => i === inner && !run.bare ? texMat(finishTexture(finish.id, finish.tile, H, platH, name, finish.paint), len / BAY, 1, SHADE[i], ou) : flat(i === inner ? P.concrete : outer, SHADE[i]));
       mats[2] = flat(cap);
+      for (const [on, i] of [[run[0] > sd.a + 0.01, horiz ? 1 : 4], [run[1] < sd.b - 0.01, horiz ? 0 : 5]]) if (on) mats[i] = flat(P.concrete, SHADE[i]); // the side of a way through is wall, not the outside of the box
       if (name && !run.bare) { mats.push(texMat(finishTexture(finish.id, finish.tile, H, platH, '', finish.paint), len / BAY, 1, SHADE[inner], ou)); wholeBays(g, inner, 6, len / BAY, ou); }
       const m = new THREE.Mesh(g, mats);
       const cu = horiz ? (a + b) / 2 : sd.key === 'u0' ? u0 - T / 2 : u1 + T / 2;
@@ -357,7 +358,7 @@ function stairs(spec, part, room) {
   const isEsc = r.kind === 'escalator', st = typeOf(spec, ...r.type);
   if (r.kind === 'ramp') { typed(part.mesh(ramp(r, st.dims, st.color).mesh, null), st); return; }
   const k = isEsc ? kitEscalator(r, st.dims, st.color, st.line_color) : kitStair(r, st, railsOf(spec, st));
-  Object.assign(part.mesh(turnWith(r, k.mesh), null).userData, { lod: 0.5, flight: true, base: Math.min(r.ramp.z0, r.ramp.z1), under: TRUSS }); part.outline(k.body === k.mesh.geometry ? k.body : turnWith(r, k.body));
+  Object.assign(part.mesh(turnWith(r, k.mesh), null).userData, { lod: 0.5, flight: true, base: Math.min(r.ramp.z0, r.ramp.z1), under: TRUSS, stub: !isEsc && !r.turn && (h => stubOf(r, st, k.plan, h)) }); part.outline(k.body === k.mesh.geometry ? k.body : turnWith(r, k.body));
   // a rail stands rail_h over its tread: shown wherever its tread is, cut where its tread is cut
   // one on a wall goes with it: seen from above the walls are left off, and it would hang in the air
   for (const [side, rails] of Object.entries(k.rails || {})) { const h = typeOf(spec, 'handrail', st.rails[side]); Object.assign(whole(typed(part.mesh(turnWith(r, rails), null), h, stairText(r, st.dims)), (h.dims.screen_h || h.dims.h) + 0.2).userData, { lod: RAIL_PX, flight: true, climb: climbOf(r, k.plan), skip: h.fixed === 'wall' ? 'axon' : undefined }); }
@@ -368,6 +369,13 @@ function climbOf(r, plan) {
   const [u0, v0, u1, v1] = r.rect, { axis, z0, z1 } = r.ramp, u = (u0 + u1) / 2, v = (v0 + v1) / 2, ends = (axis === 'u' ? [[u0, v], [u1, v]] : [[u, v0], [u, v1]]).map(p => turnedOut(r, ...p));
   const [low, high] = z1 > z0 ? ends : ends.reverse(), foot = Math.min(z0, z1), len = axis === 'u' ? u1 - u0 : v1 - v0;
   return { low: V(...low, foot), high: V(...high, Math.max(z0, z1)), left: z => cutShort(plan, Math.abs(z1 - z0), len, z - foot) };
+}
+// the first steps of a flight cut short `h` ft over its foot, for a picture it would stand in front of: solid under each step, square at the cut
+function stubOf(r, { tread, strip, dims: { waist } }, plan, h) {
+  const [u0, v0, u1, v1] = r.rect, { axis, z0, z1 } = r.ramp, along = axis === 'u', len = along ? u1 - u0 : v1 - v0, rise = Math.abs(z1 - z0) / plan.risers, up = z1 > z0, foot = Math.min(z0, z1), S = s => (along ? u0 : v0) + (up ? s : len - s);
+  const box = (a, b, lo, hi, color) => { const [p, q] = [S(a), S(b)].sort((x, y) => x - y); return [along ? boxGeo(p, q, v0, v1, lo, hi) : boxGeo(u0, u1, p, q, lo, hi), color]; };
+  const steps = plan.steps.filter(s => !s.landing && s.k * rise <= h), end = steps.at(-1).b;
+  return solid([box(0, steps[0].a, foot - waist, foot - 0.02, tread), ...steps.map(s => box(s.a, s.b, foot - waist, foot + s.k * rise, tread)), ...(strip ? [box(steps[0].a, steps[0].b, foot + rise, foot + rise + 0.03, strip)] : []), box(end, end + 0.05, foot - waist, foot + steps.at(-1).k * rise, '#ffffff')]);
 }
 // the railing round a stair's opening in the floor over it: the stair's own pickets, else those of a platform stair
 function guardRound(spec, part, st, sides, z) {
@@ -396,7 +404,7 @@ function groundPiece(part, { first, holes, rect }) {
   const { walk, soil } = PIECE, z = STREET_Z - walk, put = m => { turnWith(first, m); onlyInPicture(part, m); m.userData.lightless = true; }; // lifted off with the street, it throws no shade on the walls below
   const top = part.mesh(slab(cornersOf(rect), holes, STREET_Z, walk, P.sidewalk, P.concrete), 'ink', 30); top.userData.ground = 'walk'; put(top); put(part.mesh(slab(cornersOf(rect), holes, z, soil, P.soil, P.soil), 'ink', 30));
 }
-// an easement comes up inside a building (the MTA's word for it): its walls cut at the sill, open where you walk out, a globe by the door
+// an easement comes up inside a building (the MTA's word for it): its walls cut at the sill, open where you walk out, a globe each side of the door
 function lobby(spec, part, { first, rect: [u0, v0, u1, v1] }) {
   const { wall: T, sill: H, door } = PIECE, out = highEnd(first), [mu, mv] = [(u0 + u1) / 2, (v0 + v1) / 2], z = STREET_Z, p = [], t = typeOf(spec, 'entrance_globe', 'door_globe');
   for (const [k, a0, a1, b0, b1] of [['u0', u0, u0 + T, v0, v1], ['u1', u1 - T, u1, v0, v1], ['v0', u0 + T, u1 - T, v0, v0 + T], ['v1', u0 + T, u1 - T, v1 - T, v1]]) {
@@ -409,8 +417,8 @@ function lobby(spec, part, { first, rect: [u0, v0, u1, v1] }) {
     const w = Math.min(len * 0.7, 13), h = H - 0.7, g = new THREE.PlaneGeometry(w, h); g.rotateY(turn); g.translate(u, z + 0.35 + h / 2, -v);
     const b = part.mesh(turnWith(first, new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: nameFace(w, h, signOf(spec, spec.lines[first.line] || {})) }))), null); onlyInPicture(part, b);
   }
-  const m = entranceMarker(t), at = { u0: [u0 + T / 2, mv + door / 2 + 1], u1: [u1 - T / 2, mv + door / 2 + 1], v0: [mu + door / 2 + 1, v0 + T / 2], v1: [mu + door / 2 + 1, v1 - T / 2] }[out];
-  m.position.copy(V(...turnedOut(first, ...at), z)); part.mesh(m, null); onlyInPicture(part, m);
+  for (const s of [-1, 1]) { const m = entranceMarker(t), at = { u0: [u0 + T / 2, mv + s * (door / 2 + 1)], u1: [u1 - T / 2, mv + s * (door / 2 + 1)], v0: [mu + s * (door / 2 + 1), v0 + T / 2], v1: [mu + s * (door / 2 + 1), v1 - T / 2] }[out];
+  m.position.copy(V(...turnedOut(first, ...at), z)); part.mesh(m, null); onlyInPicture(part, m); }
 }
 // what an entrance's sign says: the station, and every train it is a way to, its own line's first
 const signOf = (spec, line) => ({ station: line.station || spec.name, routes: [...new Set([...(line.routes || []), ...Object.keys(spec.served || {})])], color: line.color, colors: { ...spec.served, ...line.colors } });
@@ -446,7 +454,9 @@ export function person(part, u, v, z, opt = {}) {
 }
 
 // whoever comes back is someone else
-const onFoot = seed => { while (lookFor(seed).seated) seed++; return seed; }; // nobody in a wheelchair is put on a stair
+const onFoot = seed => { while (lookFor(seed).seated || lookFor(seed).stays) seed++; return seed; }; // nobody in a wheelchair, or at work where they stand, is put on a stair
+// who a seed is in a room: a rider in a wheelchair is only where an elevator, a ramp or the street itself could have brought them
+const whoIn = (spec, r, seed) => { if (!stepFree(spec, r)) while (lookFor(seed).seated) seed++; return seed; };
 export const someoneElse = (g, walks) => { const seed = Math.floor(Math.random() * CROWD.looks); redress(g.children[0], lookFor(walks ? onFoot(seed) : seed)); };
 
 // the trains a track shows, one per route that stops there: class and car count from the library (trains.js, R-train). A
@@ -700,7 +710,7 @@ export function buildComplex(spec, nav, around = []) {
         const facts = fc.devices.map(([id, n]) => [spec.types.fare_control[id].name, `${n}`]);
         m.userData.info = { t: 'Fare control', s: `${what}. ${fc.why}${fc.moved ? ' Set between two columns.' : ''}`, cls: fc.cls || 'estimated', refs, facts };
         keep.push(footprint(m));
-        npcs.push(...payers(part, r, fc, spec.types.fare_control, keep));
+        npcs.push(...payers(part, r, fc, spec.types.fare_control, keep, !stepFree(spec, r)));
         }
         // railing shuts the rest of the line, to the walls and the stairs in its way (its end posts stand beside the gates, not in them)
         const railT = spec.types.fare_control.railing;
@@ -712,6 +722,7 @@ export function buildComplex(spec, nav, around = []) {
           far.userData.lodMax = RAIL_PX; far.userData.car = true; far.userData.info = g.userData.info; far.userData.mounted = true;
         }
       }
+      if (grid) keep.push(...rooms.filter(q => q !== r && q.fare?.length && Math.abs(q.z - r.z) < 1 && overlap(q.rect, r.rect, 1)).flatMap(q => approach(q, spec.types.fare_control)));
       if (grid) platformDetails(spec, part, r, line, npcs, rats, shellOf(r), colT, grid, keep, wells);
       keeps.set(r.id, keep);
       for (const a of r.art || []) { const pm = part.mesh(wallPanel(ART[a.id], a.axis, r.rect[{ u0: 0, v0: 1, u1: 2, v1: 3 }[a.wall]], a.wall.endsWith('1') ? -1 : 1, a.at, a.at + a.w, r.z + 1.5, r.z + 1.5 + a.h), null); pm.userData.wallN = a.axis === 'v' ? [0, a.wall.endsWith('1') ? 1 : -1] : [a.wall.endsWith('1') ? 1 : -1, 0]; panels.push(pm); pm.userData.info = { ...infoFrom(a.name, a.note, r.src), facts: [['Artwork', a.name]] }; }
@@ -731,17 +742,18 @@ export function buildComplex(spec, nav, around = []) {
         for (const m of walls) typed(m, fin.type, fin.extra, fin.over);
         wallMeshes.push(...walls);
         // furnished from the walls in: columns, then what stands or hangs there, then people in what is left
-        const pts = roomColumns(r, colT.dims.spacing, keep), top = r.z + r.ceil, cw = colT.dims.w / 2;
+        const pts = roomColumns(r, colT.dims.spacing, [...keep, ...approach(r, spec.types.fare_control)], feetOf(r, rooms)), top = r.z + r.ceil, cw = colT.dims.w / 2;
         if (pts.length) { typed(part.mesh(columns(pts, r.z, top, colT.look, colT.dims.w, line.paint?.columns || P.steelDark, 'u'), null), colT, 'Placed by rule in a wide room; positions estimated.').userData.lod = 1.6; keep.push(...pts.map(([u, v]) => [u - cw, v - cw, u + cw, v + cw])); }
         const runs = r.poly ? walls.map(m => m.userData.wall.run).filter(Boolean) : walls.map(m => { const { width: w, depth: d } = m.geometry.parameters, [nu, nv] = m.userData.wall.n, L = Math.max(nu ? d : w, 0), u = m.position.x, v = -m.position.z; return nu ? { axis: 'v', n: -nu, at: nu < 0 ? r.rect[0] : r.rect[2], a: v - L / 2, b: v + L / 2 } : { axis: 'u', n: -nv, at: nv < 0 ? r.rect[1] : r.rect[3], a: u - L / 2, b: u + L / 2 }; });
         fill(spec, part, r, line, { keep, wells, top, walls: runs, panels });
       }
       if (r.kind !== 'platform') {
         const [u0, v0, u1, v1] = r.rect, rnd = randFrom(r.id);
+        keep.push(...approach(r, spec.types.fare_control)); // nobody loiters in front of the gates
         const feet = r.fare?.length ? feetOf(r, rooms) : [], pitch = spec.types.fare_control?.turnstile?.dims.pitch || 3;
         const full = Math.round(Math.min(CROWD.room_max, Math.floor(areaOf(r) / CROWD.room_per)) * busy(spec));
         for (let k = 0, on = 0; on < full && k < full * 3; k++) {
-          let u = u0 + 3 + rnd() * (u1 - u0 - 6), v = v0 + 3 + rnd() * (v1 - v0 - 6), rot = rnd() * 6; const seed = Math.floor(rnd() * CROWD.looks);
+          let u = u0 + 3 + rnd() * (u1 - u0 - 6), v = v0 + 3 + rnd() * (v1 - v0 - 6), rot = rnd() * 6; const seed = whoIn(spec, r, Math.floor(rnd() * CROWD.looks));
           if (feet.length && rnd() < CROWD.on_way) { // on the way from a stair to the gates, or back
             const [a, b] = feet[Math.floor(rnd() * feet.length)], f = r.fare[Math.floor(rnd() * r.fare.length)], g = rowAt(f, (f.line ? 0 : f.from) + rnd() * pitch * (f.devices.find(([id]) => id === 'turnstile')?.[1] || 1)), s = 0.1 + rnd() * 0.75;
             u = Math.min(u1 - 2, Math.max(u0 + 2, a + (g[0] - a) * s + (rnd() - 0.5) * 4)); v = Math.min(v1 - 2, Math.max(v0 + 2, b + (g[1] - b) * s + (rnd() - 0.5) * 4)); rot = Math.atan2(g[0] - a, b - g[1]) + (rnd() < 0.6 ? 0 : Math.PI);
@@ -765,7 +777,7 @@ export function buildComplex(spec, nav, around = []) {
     // along the room if it can, else across it (a railing down its length bars the way)
     const long = host.rect[3] - host.rect[1] > host.rect[2] - host.rect[0] ? 'v' : 'u';
     const m = elevator(e.u, e.v, e.z0, e.z1, elT.dims, elT.color, { side: doorSide(e, host.rect), stops: e.stops || [e.z0, e.z1] }); m.userData.lod = 0.8; m.userData.lift = { top: shaftTop(e.z1) };
-    const clear = axis => clearShift(footprint(m), (keeps.get(host.id) || []).filter(k => k !== at), axis), first = clear(long), along = first === null ? (long === 'v' ? 'u' : 'v') : long, d = first ?? clear(along) ?? 0;
+    const clear = axis => clearShift(footprint(m), (keeps.get(host.id) || []).filter(k => k !== at && !k.floor), axis), first = clear(long), along = first === null ? (long === 'v' ? 'u' : 'v') : long, d = first ?? clear(along) ?? 0;
     m.position.copy(V(along === 'u' ? d : 0, along === 'v' ? d : 0, 0));
     typed(m, elT, `${e.note} (MTA record). Stops at ${levelList(e.stops || [e.z0, e.z1])}.${e.moved ? ` Position ${e.moved}.` : ' Position from MTA data (approximate).'}${d ? ` Moved ${Math.abs(d)} ft clear of a column, gate or stair.` : ''}`,
       { t: `Elevator ${e.code}`, cls: e.src?.class || 'estimated', refs: e.src?.refs || [] });
@@ -859,20 +871,20 @@ const doorSide = ({ u, v }, [u0, v0, u1, v1]) => Object.entries({ u0: u - u0, u1
 const TRIP = { stair: [0.24, 0.54], lanes: 3, behind: [4, 6.5] }; // how far up a stair; a rider to every so many turnstiles; ft behind one another
 const staged = (part, u, v, z, rot, seed) => { const g = person(part, u, v, z, { seed, rot }); g.visible = false; g.userData.staged = true; g.children[0].userData.base = z; return g; };
 // no two of them the same figure while there are others left
-const trip = new Set(), another = (seed, walks) => { if (trip.size > 16) trip.clear(); let s = seed; for (let i = 0; i < CROWD.looks && (trip.has(lookFor(s).id) || walks && lookFor(s).seated); i++) s++; trip.add(lookFor(s).id); return s; };
+const trip = new Set(), another = (seed, walks) => { if (trip.size > 16) trip.clear(); let s = seed; for (let i = 0; i < CROWD.looks && (trip.has(lookFor(s).id) || lookFor(s).stays || walks && lookFor(s).seated); i++) s++; trip.add(lookFor(s).id); return s; };
 function climbers(spec, part, r) {
   const rnd = randFrom(`${r.id}-trip`), [u0, v0, u1, v1] = runOf(r), u = r.ramp.axis === 'u', E = r.kind === 'escalator' && typeOf(spec, ...r.type).dims, long = u ? u1 - u0 : v1 - v0, lo = Math.min(r.ramp.z0, r.ramp.z1);
   // an escalator carries one abreast, on steps that run level at both ends
   const onStep = k => { const flat = Math.min(E.flat_steps * E.step_depth, long * 0.2); return lo + Math.min(1, Math.max(0, (k * long - flat) / (long - 2 * flat))) * Math.abs(r.ramp.z1 - r.ramp.z0) + 0.3; };
   return TRIP.stair.map((k, i) => { const s = (r.ramp.z1 > r.ramp.z0 ? k : 1 - k) + (rnd() - 0.5) * 0.1, a = E ? 0.5 : i ? 0.3 : 0.7, at = turnedOut(r, ...(u ? [u0 + (u1 - u0) * s, v0 + (v1 - v0) * a] : [u0 + (u1 - u0) * a, v0 + (v1 - v0) * s])); return staged(part, ...at, E ? onStep(r.ramp.z1 > r.ramp.z0 ? s : 1 - s) : footZ(r, ...at), FACE[`${r.ramp.axis}${rnd() < 0.5 ? 0 : 1}`], another(Math.floor(rnd() * CROWD.looks), true)); });
 }
-function payers(part, r, fc, types, keep) {
+function payers(part, r, fc, types, keep, walks) {
   const t = types.turnstile, n = fc.devices.find(([id]) => id === 'turnstile')?.[1] || 0, rnd = randFrom(`${r.id}-gates`), out = [], from = fc.line ? 0 : fc.from, across = fc.axis === 'u' || fc.line ? 'v' : 'u';
   for (let i = 0; i < n - 1; i += TRIP.lanes) {
     const a = from + (i + Math.floor(rnd() * Math.min(TRIP.lanes, n - 1 - i))) * t.dims.pitch + (t.dims.w + t.dims.pitch) / 2, way = rnd() < 0.6 ? 1 : -1;
     for (const off of [way * (rnd() - 0.5), -way * (TRIP.behind[0] + rnd() * (TRIP.behind[1] - TRIP.behind[0]))]) {
       const [u, v] = rowAt(fc, a, off), first = Math.abs(off) < 1; if (!first && (!clearOf(r, u, v, 1.5) || keep.slice(0, -1).some(k => overlap([u, v, u, v], k, 1.2)))) continue;
-      out.push(staged(part, u, v, r.z, FACE[`${across}${way > 0 ? 1 : 0}`], another(Math.floor(rnd() * CROWD.looks))));
+      out.push(staged(part, u, v, r.z, FACE[`${across}${way > 0 ? 1 : 0}`], another(Math.floor(rnd() * CROWD.looks), walks)));
     }
   }
   return out;
@@ -947,12 +959,12 @@ function platformDetails(spec, part, r, line, npcs, rats, shell, colT, grid, kee
     if (keep.some(k => overlap([pu, pv, pu, pv], k, 1.5))) continue;
     keep.push([pu, pv, pu, pv]); clear = [pu, pv];
     const e = (r.edge || [])[Math.floor(rnd() * (r.edge?.length || 1))];
-    npcs.push(person(part, pu, pv, z, { seed: Math.floor(rnd() * CROWD.looks), rot: e && rnd() < 0.7 ? FACE[e] + rnd() - 0.5 : rnd() * 6 }));
+    npcs.push(person(part, pu, pv, z, { seed: whoIn(spec, r, Math.floor(rnd() * CROWD.looks)), rot: e && rnd() < 0.7 ? FACE[e] + rnd() - 0.5 : rnd() * 6 }));
   }
   if (r.edge?.length && rnd() < CROWD.rat) for (let k = 0; k < 8; k++) {
     const s = grid.a0 + 20 + rnd() * (L - 40 - CROWD.rat_run), at = x => (along ? [mid, x] : [x, mid]), [a, b] = [at(s), at(s + CROWD.rat_run)];
     if (keep.some(q => overlap([...a, ...b], q, 0.5))) continue;
     const g = person(part, ...a, z, { look: dress('pizzarat', k) }); g.userData.run = [a, b].map(([u, v]) => ({ u, v, z })); rats.push(g); break;
   }
-  if (r.edge?.length) for (let k = 0; k < CROWD.aboard; k++) npcs.push(person(part, ...clear, z, { seed: Math.floor(rnd() * CROWD.looks), aboard: true }));
+  if (r.edge?.length) for (let k = 0; k < CROWD.aboard; k++) npcs.push(person(part, ...clear, z, { seed: whoIn(spec, r, Math.floor(rnd() * CROWD.looks)), aboard: true }));
 }

@@ -131,7 +131,7 @@
     {
      "axis": "u",
      "at": -635.0,
-     "from": -3.0,
+     "from": 7.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -215,7 +215,7 @@
     {
      "axis": "u",
      "at": -76.0,
-     "from": -3.0,
+     "from": 7.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -261,9 +261,9 @@
    "kind": "escalator",
    "rect": [
     -55.0,
-    -76.0,
+    -72.0,
     -4.0,
-    -70.0
+    -66.0
    ],
    "ramp": {
     "axis": "u",
@@ -360,9 +360,9 @@
    "name": "Street escalator 2",
    "rect": [
     -55.0,
-    -69.0,
+    -65.0,
     -4.0,
-    -63.0
+    -59.0
    ]
   }
  ],
@@ -397,25 +397,25 @@
    "code": "EL247",
    "at": [
     15.0,
-    -89.0
+    -86.5
    ],
    "z": [
     -38.7,
     -25.7
    ],
-   "why": "moved 102 ft onto the floors it joins"
+   "why": "moved 104 ft onto the floors it joins"
   },
   {
    "code": "EL248",
    "at": [
-    1.5,
+    9.5,
     -70.8
    ],
    "z": [
     -25.7,
     0
    ],
-   "why": "moved 33 ft onto the floors it joins"
+   "why": "moved 40 ft onto the floors it joins"
   }
  ],
  "entrances": {

@@ -10,6 +10,9 @@ const R = new THREE.Vector3(), U = new THREE.Vector3(), B = new THREE.Vector3(),
 // wins over fill). Leave either out and floors shade themselves in stripes, the drawing's worst at a low sharpness.
 export const biasFt = (texelFt, pixelFt) => 0.12 + 1.5 * (texelFt + pixelFt);
 
+// light through a gap up to twice `half` ft wide in what stands `over` ft or more above is left out: it reads as a stray mark
+export const CHINK = { half: 1, over: 8 };
+
 export function createLight(size) {
   const rt = new THREE.WebGLRenderTarget(size, size, { depthTexture: new THREE.DepthTexture(size, size, THREE.FloatType), minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 2);
