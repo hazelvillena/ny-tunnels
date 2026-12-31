@@ -80,6 +80,7 @@ export function arrange(floors, masks, { ft, el, area: into }) {
 }
 
 const ACROSS = 30, REACH = 165, LONG = 150, KNEE = 11, GAP = 5, SPREAD = 26, APART = 48, ONDASH = 400, MOST = 64, LABEL = 12, BEHIND = 600; // what a leader pays for each cell it runs on over the station; how long a name's leader may be, past which the name is left off; how far a bubble, past which each unit costs thirty; a name's leader leaves level with its first line, this far, from this near its last letter, and lands this far from any other spot, a name's farther if it can; what it costs a name to land nearer, or on a dash; the most of the station a bubble's lines may cross; how far up its lens a bubble's label reaches, and what a line running behind it costs
+const SHUN = 200; // what each cell of another floor costs that a bubble's line runs over, or a name's (`shun`: those cells)
 const AIR = 16, LEAN = 400, OVER = 12; // a bubble asked to try one side of its spot (`lean`, an angle) pays this to go square to it; a bubble may lie over a track that only runs off the sheet, never over the station: what each covered cell costs
 const cross = (a, b, c, d) => { const s = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); return s(a, b, c) * s(a, b, d) < 0 && s(c, d, a) * s(c, d, b) < 0; };
 export const crossings = lines => lines.flatMap((a, i) => lines.slice(i + 1).filter(b => cross(...a, ...b)).map(b => [a, b]));
@@ -109,6 +110,7 @@ export function place(items, busy, { fixed = [], keep = 10, seen = new Map(), da
   const shape = (i, x, y, r = i.r) => (r ? [x - Math.max(r, i.w / 2), y - r, x + Math.max(r, i.w / 2), y + r + i.h] : [x - i.w / 2, y - i.h / 2, x + i.w / 2, y + i.h / 2]), under = (i, x, y, r) => [x - i.w / 2, y + r, x + i.w / 2, y + r + i.h];
   const hits = (a, b) => a[0] < b[2] + keep && b[0] < a[2] + keep && a[1] < b[3] + keep && b[1] < a[3] + keep, off = b => b[0] < edge || b[1] < edge || b[2] > W - edge || b[3] > H - edge;
   const over = (p, q, most = 3) => { const k = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / cell)); let n = 0; for (let j = 0; j <= k; j++) n += Math.min(most, busy[Math.floor((p[1] + (q[1] - p[1]) * j / k) / cell) * cols + Math.floor((p[0] + (q[0] - p[0]) * j / k) / cell)] || 0); return n; };
+  const strange = (p, q, set) => steps(p, q, cell).filter(([x, y]) => set.has(Math.floor(y / cell) * cols + Math.floor(x / cell))).length;
   // what is drawn under a thing at a place is the same whatever else is on the sheet: kept from one layout to the next in `seen`
   const under0 = (i, x, y) => { const key = `${i.r || 0} ${i.w} ${i.h}`; if (!seen.has(key)) seen.set(key, new Map()); const m = seen.get(key), at = y * W + x; if (!m.has(at)) m.set(at, (i.r ? disc(x, y, i.r + 8, hard) + drawn(under(i, x, y, i.r)) : drawn(shape(i, x, y))) ? -1 : i.r ? disc(x, y, i.r, any) : 0); return m.get(at); };
   // a name's leader leaves its first line on the side its place is, level, then turns to it; it never doubles back, nor runs over its own words
@@ -136,7 +138,7 @@ export function place(items, busy, { fixed = [], keep = 10, seen = new Map(), da
         const far = at ? Math.hypot(at[0] - x, at[1] - y) : i.right ? W - b[2] + H - b[3] : b[0] + H - b[3]; if ((best && far >= best.cost) || (at && (i.r ? far < i.r + 16 : far > REACH + i.w))) continue; // a thing tied to nothing, the title, goes low, and left or right
         ok ??= under0(i, x, y) >= 0 && !ties.some(t => through(...t.seg, b)); if (!ok) break;
         if (at && ties.some(t => Math.hypot(t.seg[1][0] - at[0], t.seg[1][1] - at[1]) < SPREAD)) continue; const segs = at ? tied(i, x, y, i.r, b, at) : []; if (!segs || (at && !i.r && segs.reduce((s, [p, q]) => s + Math.hypot(q[0] - p[0], q[1] - p[1]), 0) > REACH)) continue; if (at && !free(i, segs, x, y, i.r, at)) continue;
-        const n = Math.max(0, ...segs.map(s => over(...s, i.r ? 2 : 3))); if (i.r && n > MOST) continue; const cost = far + (i.r ? 20 : 8) * n + ACROSS * Math.max(0, n - 16) + (i.r ? OVER * under0(i, x, y) + (i.label && segs.some(s => through(...s, [x - i.label / 2, y + i.r - LABEL, x + i.label / 2, y + i.r + LABEL], 0)) ? BEHIND : 0) + 30 * Math.max(0, far - i.r - LONG) : ACROSS * 4 * dashed.filter(d => segs.some(s => cross(...s, ...d))).length + (at && dashed.some(([p, q]) => Math.abs(at[0] - p[0]) < 14 && at[1] > Math.min(p[1], q[1]) - 6 && at[1] < Math.max(p[1], q[1]) + 6) ? ONDASH : 0) + (at && ties.some(t => Math.hypot(t.seg[1][0] - at[0], t.seg[1][1] - at[1]) < APART) ? ONDASH : 0));
+        const n = Math.max(0, ...segs.map(s => over(...s, i.r ? 2 : 3))); if (i.r && n > MOST) continue; const cost = far + (i.r ? 20 : 8) * n + ACROSS * Math.max(0, n - 16) + (i.shun && segs.length ? SHUN * Math.max(...segs.map(([p, q]) => strange(p, q, i.shun))) : 0) + (i.r ? OVER * under0(i, x, y) + (i.label && segs.some(s => through(...s, [x - i.label / 2, y + i.r - LABEL, x + i.label / 2, y + i.r + LABEL], 0)) ? BEHIND : 0) + 30 * Math.max(0, far - i.r - LONG) : ACROSS * 4 * dashed.filter(d => segs.some(s => cross(...s, ...d))).length + (at && dashed.some(([p, q]) => Math.abs(at[0] - p[0]) < 14 && at[1] > Math.min(p[1], q[1]) - 6 && at[1] < Math.max(p[1], q[1]) + 6) ? ONDASH : 0) + (at && ties.some(t => Math.hypot(t.seg[1][0] - at[0], t.seg[1][1] - at[1]) < APART) ? ONDASH : 0));
         const side = i.lean && at ? LEAN * (1 - ((x - at[0]) * Math.cos(i.lean) + (y - at[1]) * Math.sin(i.lean)) / far) : 0; if (!best || cost + side < best.cost) best = { cost: cost + side, side, x, y, b, segs, at };
       }
     }
@@ -196,6 +198,8 @@ export function nextStops(stations, here, routes, heading) {
   const by = new Map(); for (const r of routes) { const to = nextStop(stations, here, [r], heading); if (to) by.set(to, [...(by.get(to) || []), r]); }
   const first = nextStop(stations, here, routes, heading); return [...by].map(([to, on]) => ({ on, to })).sort((a, b) => (b.to === first) - (a.to === first));
 }
+// who leaves by which of the `ways` side by side: with four, the first service (the local) by the outer two and the rest by the inner. → [{ id, on: [way], is: [service] }]
+export const leaveBy = (ways, first, more) => (ways.length === 4 && more.length ? [{ id: '', on: [ways[0], ways[3]], is: [first] }, { id: 'x', on: ways.slice(1, 3), is: more }] : [{ id: '', on: ways, is: [first, ...more] }]);
 export function nextStop(stations, here, routes, heading) {
   return stations.filter(s => s.complex !== here.complex && s.routes.some(r => routes.includes(r) && (r !== 'S' || s.line === here.line))) // three shuttles share the letter S
     .map(s => ({ s, dx: s.x - here.x, dy: s.y - here.y })).map(q => ({ ...q, d: Math.hypot(q.dx, q.dy) }))
@@ -204,6 +208,7 @@ export function nextStop(stations, here, routes, heading) {
 
 // the bubbles as big as they all have room for: sizes and orders are tried, since the first to choose may shut the others in;
 // from the best of them each bubble in turn is made bigger while the whole gains by it. Names go in what is left. → { put, k, shape }, or null
+const EMPTY = 10, HEAD = 130; // what each unit of bare paper over the drawing costs, past this much
 const SMALLER = 8000, PUSHED = 15, BIG = 9000, UNNAMED = 8000, UNLED = 6000; // what is lost by drawing the station at half its size, four times over; and by each cell of it pushed off the sheet; what a bubble gains by being as big again: worth this many units of leader, and more to a small one than to a big; what a floor with no name costs, and a track that does not say where it goes
 export function layOut(titles, bubbles, tags, busy, dashed = [], orders = 80) {
   let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, found = [], starts = [], seen = new Map();
@@ -233,12 +238,12 @@ export function layOut(titles, bubbles, tags, busy, dashed = [], orders = 80) {
 
 // where on the sheet the drawing should sit, and how big, so that title and bubbles all have room: tried on a quick drawing's
 // cells (`busy`) before the full one is made. `at`: a bubble's spots. → { s, dx, dy } in the sheet's units, or null when nowhere will do
-export function settle(titles, bubbles, busy, tries = [1.08, 1, 0.92].flatMap(s => [0, -80, 80].flatMap(dy => [0, -45, 45].map(dx => ({ s, dx, dy }))))) {
+export function settle(titles, bubbles, busy, tries = [1.08, 1, 0.92].flatMap(s => [0, -80, -160, 80].flatMap(dy => [0, -45, 45].map(dx => ({ s, dx, dy }))))) {
   const { cell, w: W, h: H } = SHEET, cols = W / cell, rows = H / cell, keep = (v, n) => Math.min(n - 1, Math.max(0, Math.floor(v / cell))); let best = null;
   for (const { s, dx, dy } of tries) {
     const now = Array.from({ length: cols * rows }, (_, i) => busy[keep(((Math.floor(i / cols) + 0.5) * cell - H / 2 - dy) / s + H / 2, rows) * cols + keep(((i % cols + 0.5) * cell - W / 2 - dx) / s + W / 2, cols)]);
     const own = bubbles.map(b => ({ ...b, at: b.at.map(([x, y]) => [(x - W / 2) * s + W / 2 + dx, (y - H / 2) * s + H / 2 + dy]).filter(([x, y]) => x > 0 && y > 0 && x < W && y < H) })); if (own.some(b => !b.at.length)) continue;
-    const l = layOut(titles, own, [], now, [], 2), lost = busy.reduce((n, v, i) => { if (v < 2) return n; const x = ((i % cols + 0.5) * cell - W / 2) * s + W / 2 + dx, y = ((Math.floor(i / cols) + 0.5) * cell - H / 2) * s + H / 2 + dy; return n + (x < 8 || y < 8 || x > W - 8 || y > H - 8); }, 0), score = l && l.score - SMALLER * (1 - s) - PUSHED * lost; if (l && (!best || score > best.score)) best = { s, dx, dy, score };
+    const l = layOut(titles, own, [], now, [], 2), lost = busy.reduce((n, v, i) => { if (v < 2) return n; const x = ((i % cols + 0.5) * cell - W / 2) * s + W / 2 + dx, y = ((Math.floor(i / cols) + 0.5) * cell - H / 2) * s + H / 2 + dy; return n + (x < 8 || y < 8 || x > W - 8 || y > H - 8); }, 0), high = ((Math.floor(busy.findIndex(v => v > 1) / cols) + 0.5) * cell - H / 2) * s + H / 2 + dy, score = l && l.score - SMALLER * (1 - s) - PUSHED * lost - EMPTY * Math.max(0, high - HEAD); if (l && (!best || score > best.score)) best = { s, dx, dy, score };
   }
   return best;
 }

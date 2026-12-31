@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'fs';
 import { unbend } from '../src/core/bend.js';
-import { floorsOf, tierOf, guidesOf, footOf, headOf, arrange, place, crossings, dashes, faults, crowdOf, nextStop, nextStops, framed, lacks, versions, settle, ANGLES, VERSIONS, SHEET } from '../src/poster/layout.js';
+import { floorsOf, tierOf, guidesOf, footOf, headOf, arrange, place, crossings, dashes, faults, crowdOf, nextStop, nextStops, leaveBy, framed, lacks, versions, settle, ANGLES, VERSIONS, SHEET } from '../src/poster/layout.js';
 
 const dir = new URL('../public/data/complexes/', import.meta.url), read = f => JSON.parse(fs.readFileSync(new URL(f, dir)));
 const all = read('index.json').complexes.map(c => [c.id, read(c.file)]);
@@ -64,6 +64,15 @@ it('names the next stop each way', () => {
   expect(nextStops(st, here, ['4', '5', '6'], [-0.3, -0.95])).toEqual([{ on: ['6'], to: '33 St' }, { on: ['4', '5'], to: '14 St-Union Sq' }]); // the express skips the local's stop
   const s = st.find(s => s.id === '901'); expect([[-0.87, 0.48], [0.87, -0.48]].map(h => nextStop(st, s, ['S'], h))).toEqual(['Times Sq-42 St', undefined]); // not another shuttle's stop
 });
+it('names the local on the outer tracks and the express on the inner', () => {
+  const six = { on: ['6'], to: '33 St' }, express = [{ on: ['4', '5'], to: '14 St-Union Sq' }];
+  expect(leaveBy([0, 1, 2, 3], six, express).map(t => t.on)).toEqual([[0, 3], [1, 2]]);
+  expect(leaveBy([0, 1], six, express)).toEqual([{ id: '', on: [0, 1], is: [six, ...express] }]);
+});
+it('sends the lines of a bubble round a floor that is not its own', () => {
+  const cols = SHEET.w / SHEET.cell, busy = Array(cols * SHEET.h / SHEET.cell).fill(0), shun = new Set(); for (let y = 160; y < 170; y++) for (let x = 60; x < 160; x++) { busy[y * cols + x] = 2; shun.add(y * cols + x); }
+  const at = [500, 780], b = { id: 'b', r: 80, w: 100, h: 30, at }; expect(place([{ ...b, shun }], busy).b.y).toBeLessThan(800);
+});
 it('takes only a station known well enough to be seen this close', () => {
   const by = Object.fromEntries(all.map(([id, s]) => [id, lacks(s, floorsOf(onOf(s)))]));
   expect(by['grand-central-42-st-456']).toEqual([]); expect(by['fulton']).toContain('halls not placed from a plan');
@@ -82,6 +91,10 @@ describe('two versions of every station', () => {
     expect(await run([])).toEqual(ANGLES.slice(0, VERSIONS).map(a => a.id)); expect(await run(['spine'])).toEqual(['crossing', 'cascade']);
     expect((await run(ANGLES.slice(1).map(a => a.id))).length).toBe(1);
   });
+});
+it('raises a drawing that leaves the top of the sheet bare', () => {
+  const cols = SHEET.w / SHEET.cell, busy = Array(cols * SHEET.h / SHEET.cell).fill(0); for (let y = 60; y < 130; y++) for (let x = 60; x < 140; x++) busy[y * cols + x] = 2;
+  expect(settle({ low: { w: 300, h: 200 } }, [{ id: 'b', r: 80, w: 100, h: 30, at: [[500, 480]] }], busy).dy).toBeLessThan(0);
 });
 it('moves a drawing that leaves its title no room to where it does', () => {
   const cols = SHEET.w / 5, busy = Array.from({ length: cols * 300 }, (_, i) => { const x = (i % cols) * 5, y = Math.floor(i / cols) * 5; return x > 300 && x < 700 && y > 200 && y < 1300 ? 2 : y > 1050 && y < 1300 ? 2 : 0; });
