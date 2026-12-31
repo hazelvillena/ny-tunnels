@@ -372,11 +372,14 @@ function guardRound(spec, part, st, sides, z) {
   const own = spec.types[st.type[0]][st.type[1]].rails, t = [own?.side, typeOf(spec, 'stair', 'internal_stair').rails.side].map(id => spec.types.handrail[id]).find(h => h?.dims.picket), H = t.dims.screen_h;
   Object.assign(whole(typed(part.mesh(guard(sides, z, H, t.color, t.dims.picket), null), t, 'Railing around the opening in the floor.'), H).userData, { lod: RAIL_PX, flight: true });
 }
+const PIECE = 3.5; // ft of sidewalk kept round a street stair's opening
 // what stands on the sidewalk round a street stair, from its type, with the MTA's own point for it on its card
 function sidewalk(spec, part, r) {
   const t = typeOf(spec, 'entrance', r.around), line = spec.lines[r.line] || {}, e = spec.entrances.find(x => x.room === r.id), seed = seedOf(r.id);
   const ad = typeOf(spec, 'wall_art', 'wall_wrap'), k = entrance(t, openingOf(r.rect, r.ramp, t.dims), highEnd(r), {
     station: line.station || spec.name, routes: line.routes || [], color: line.color, globe: t.globe && typeOf(spec, 'entrance_globe', t.globe), print: picture(ad, seed % pictures(ad), 6, 2.4) });
+  // its own piece of the sidewalk: for a picture with the street lifted off, where a flight must still arrive somewhere
+  { const [a, b, c, d] = openingOf(r.rect, r.ramp, t.dims), w = PIECE, m = part.mesh(slab(cornersOf([a - w, b - w, c + w, d + w]), [[a, b, c, d]], STREET_Z, 0.8, P.sidewalk, P.concrete), 'ink', 30); turnWith(r, m); m.userData.off = true; m.visible = false; m.userData.piece = true; m.userData.base = STREET_Z; }
   const where = `${e ? `MTA entrance point at ${e.lat.toFixed(5)}, ${e.lon.toFixed(5)}. ` : ''}${t.globe ? 'Globe colour estimated: the MTA record has no booth hours.' : ''}`;
   for (const [m, lod] of [[k.solid, 0.8], [k.fine, RAIL_PX]]) {
     turnWith(r, m); for (const c of m.children) turnWith(r, c);
