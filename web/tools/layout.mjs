@@ -39,7 +39,7 @@ const STATES = [
   ['axon', null],
   ['axon-pick', 'pick'],
   ['cut', '__nyt.fx.setCut(-30)'],
-  ['levels', `document.querySelector('#cut .stops button:last-child').click()`],
+  ['levels', `[...document.querySelectorAll('#cut .stops [data-level]')].at(-1).click()`],
   ['section', view('section')],
   ['plan', view('plan')],
   ['walk', view('walk')],

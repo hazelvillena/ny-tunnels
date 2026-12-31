@@ -111,7 +111,7 @@ every screen to it.
 | Where to go | Top right: City, Ride, Library, More | One bar at the bottom: City, Near me, Ride, Library |
 | In a station | The four drawings, top centre | The same bar holds the four drawings; the way back is top left |
 | Find a station | Top left, Near me beside it | Across the top, More beside it |
-| Levels | A panel, left | One small control, right: the level you are on, one up, one down. Press it for the list, or slide: the row under your thumb opens |
+| Levels | A panel, left | One small control, right: the level you are on, one up, one down. Press it for the list, or slide: the row under your thumb opens. The platforms of the stations it joins are in the list: press one to change there |
 | A level | Framed whole | Come in on, close enough to see people, a long floor turned to run up the page |
 | Lines of a hub, turn, live sign | On screen | In the station's sheet; under More; one line, only with live times |
 | Section | The plans carry the cut | One tray: a bar to slide the cut along, which never stops on bare ground |

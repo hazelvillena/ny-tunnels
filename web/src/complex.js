@@ -437,7 +437,10 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   }
 
   // ----- HUD: breadcrumb and levels -----
-  const levels = levelsOf(spec, nav.rooms.filter(r => !r.mate));
+  const levelsIn = S => levelsOf(S.spec, S.nav.rooms.filter(r => !r.mate)).map(l => ({ ...l, lines: l.lines.map(x => ({ ...x, color: (!x.pill && colorFor?.(x.n)) || x.color })) }));
+  const levels = levelsIn(stations[0]);
+  // the platforms of the hub's other stations, each with the stop to change to
+  const others = mates.flatMap(S => levelsIn(S).map(l => ({ ...l, stop: l.rooms.map(r => r.kind === 'platform' && S.spec.lines[r.line].stop).find(Boolean) })).filter(l => l.stop));
   let whereKey = '';
   function hud(z) {
     // walking: where you are; otherwise: what the view is looking at
@@ -820,6 +823,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   function arrive(stop) {
     const key = Object.keys(spec.lines).find(k => spec.lines[k].stop === stop), r = nav.rooms.find(x => x.kind === 'platform' && x.line === key);
     if (r) setView('axon', { target: toWorldRaw(...midOf(r), r.z + 4), span: 300 });
+    if (r && PHONE.matches) goLevel(levels.find(l => l.rooms.includes(r)), midOf(r));
   }
   let near = null; // where you really are, [u, v] (ui/near.js)
   function dispose() {
@@ -886,7 +890,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       root.traverse(o => { const info = o.userData.info || o.userData.part?.info; if (!info || seen.has(info)) return; seen.add(info); const k = kindOf(o, o.userData.part); n[k] = (n[k] || 0) + 1; });
       return n;
     },
-    get view() { return view; }, get cutZ() { return cutZ; }, sec, setCut, deepest, top: TOP, levels, openFor, goLevel, bringIn, goTo, moveSection, arrive, dispose,
+    get view() { return view; }, get cutZ() { return cutZ; }, sec, setCut, deepest, top: TOP, levels, others, change: onNext, openFor, goLevel, bringIn, goTo, moveSection, arrive, dispose,
     lookingAt,
     get focusZ() { return cutZ === null ? null : placeOf.get(focusId)?.r.z ?? null; },
     playerAt: () => [me.state.u, me.state.v], playerZ: () => me.state.z,

@@ -17,7 +17,7 @@ const TOUCH = 44, FREE = 0.7, INSIDE = 200, REACH = 0.4, CLOSE = 9; // px: a fin
 // ---------- what is on screen, read from the picture's own geometry and not from the app's idea of it ----------
 const look = () => {
   const { fx, camera, ray } = __nyt, q = s => document.querySelector(s), shown = e => !!e && e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
-  const rows = [...document.querySelectorAll('#cut .stops button')], small = shown(q('#cut .mini')), flag = shown(q('#cut .flag')) || !small ? q('#cut .flag') : q('#cut .now'), // a phone's column rests as one small control
+  const rows = [...document.querySelectorAll('#cut .stops [data-level]')], small = shown(q('#cut .mini')), flag = shown(q('#cut .flag')) || !small ? q('#cut .flag') : q('#cut .now'), // a phone's column rests as one small control
      box = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); };
   const solid = fx.pickables().filter(o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return ([].concat(o.material)[0]?.opacity ?? 1) > 0.5; });
   const kept = h => [].concat(h.object.material)[0].clippingPlanes?.every(p => p.distanceToPoint(h.point) >= -0.1) ?? true, v = fx.overview.target.clone();
@@ -44,7 +44,8 @@ const look = () => {
     row: rows.findIndex(b => b.getAttribute('aria-pressed') === 'true'), column: shown(q('#cut')), flag: shown(flag) ? flag.innerText.replace(/\s+/g, ' ').trim() : '', flagBox: shown(flag) ? box(flag) : null,
     name: shown(q('#where')) ? q('#where').innerText.replace(/\s+/g, ' ').trim() : '', cut: fx.cutZ, you: fx.view === 'walk' ? fx.playerZ() : null, boxes, free: free / 800, W: innerWidth, H: innerHeight, phone: innerWidth <= 700 || innerHeight <= 500,
     span: __nyt.rig.span(), dead: small && !q('#cut.open') ? [] : rows.map((b, i) => { const [x0, y0, x1, y1] = box(b); let own = 0; for (let k = 0; k < 11; k++) own += b.contains(document.elementFromPoint((x0 + x1) / 2, y0 + (k + 0.5) / 11 * (y1 - y0))); return { i, own: own / 11 }; }),
-    sec: { ...fx.sec }, line: q('#secbar [aria-pressed=true]')?.textContent || '', any: fx.anyOnScreen(), card: shown(q('#detail')),
+    sec: { ...fx.sec }, line: q('#secbar [aria-pressed=true]')?.textContent || '', any: fx.anyOnScreen(),
+    missing: [...document.querySelectorAll('#hub:not([hidden]) button[aria-pressed=false]')].map(b => b.textContent).filter(n => ![...document.querySelectorAll('#cut .stops .other b')].some(e => n.includes(e.textContent))), card: shown(q('#detail')),
     ticks: [...document.querySelectorAll('#labels .tick, #stage .tick')].filter(shown).map(e => { const [a, t, c, d] = box(e), on = document.elementFromPoint((a + c) / 2, (t + d) / 2)?.closest('#cut, #hud, #top, #tools, #secbar, #views, #slice, #navc'); return { text: e.textContent.trim(), under: on?.id || '' }; }),
     meets: fx.levels.flatMap(l => l.rooms).filter(r => r.kind === 'platform' && (k => r.rect[k] < fx.sec.at && r.rect[k + 2] > fx.sec.at)(fx.sec.axis === 'v' ? 1 : 0)).length,
   };
@@ -69,6 +70,8 @@ export const CHECKS = {
   'the cut is where its button says': (s, ask) => ask.line && s.line !== ask.line && `asked for ${ask.line}, ${s.line || 'none'} is pressed`,
 };
 export const PHONE_CHECKS = {
+  'the list has the platforms of every station joined to this one': s => s.missing.length && `not in the list: ${s.missing.join(', ')}`,
+  'you change to a platform, not to a view from afar': (s, ask) => ask.change && (s.span > INSIDE || !s.levels[s.row]?.all) && `arrived ${Math.round(s.span)} ft across the screen, ${s.row < 0 ? 'no level' : nameOf(s.levels[s.row])} marked`,
   'a finger can hit it': s => { const bad = s.boxes.filter(({ r }) => r[3] - r[1] < TOUCH - 1 || r[2] - r[0] < TOUCH - 1); return bad.length && `under ${TOUCH} px: ${bad.map(b => `${b.id} ${b.r[2] - b.r[0]}×${b.r[3] - b.r[1]}`).join(', ')}`; },
   'every level can be pressed all over': (s, ask) => { const bad = s.column && s.row >= 0 && !ask.sheet && !ask.moving ? s.dead.filter(d => d.i !== s.row && d.own < 0.7) : []; return bad.length && `${bad.map(d => `${nameOf(s.levels[d.i])} answers on ${Math.round(d.own * 100)}% of its row`).join(', ')}: the knife's grip lies over the rest`; },
   'a thumb can reach it': s => { const bad = s.boxes.filter(b => /^(Axon|Section|Plan|Walk|slice|Level above|Level below)$/.test(b.id) && b.r[3] < REACH * s.H); return bad.length && `too high for a thumb: ${bad.map(b => b.id).join(', ')}`; },
@@ -100,7 +103,7 @@ async function hands(p, phone) {
     async two([x, y], k, deg = 0) { const r = k > 1 ? 40 : 110, pt = f => { const a = deg * f * Math.PI / 180 - 0.6, d = r * (1 + (k - 1) * f); return [[x + d * Math.cos(a), y + d * Math.sin(a)], [x - d * Math.cos(a), y - d * Math.sin(a)]]; }; at = [x, y]; await touch('touchStart', pt(0)); for (let i = 1; i <= 12; i++) { await touch('touchMove', pt(i / 12)); await pause(25); } await touch('touchEnd', []); },
     key: k => { at = null; return p.keyboard.press(k); }, wheel: async (xy, d) => { at = xy; await p.mouse.move(...xy); for (let i = 0; i < 6; i++) { await p.mouse.wheel(0, d / 6); await pause(40); } },
     mid, pause,
-    row: i => mid(`#cut .stops button[data-i="${i}"]`), level: async i => { if (phone && !await p.evaluate(() => document.querySelector('#cut').matches('.open'))) { await h.press('#cut .now'); await p.waitForFunction(() => { const s = document.querySelector('#cut .stack'); return s.checkVisibility({ visibilityProperty: true }) && !s.getAnimations().length; }); } await h.press(await mid(`#cut .stops button[data-i="${i}"] span`)); }, grip: () => (phone ? mid('#cut .now') : h.knife()), knife: () => p.evaluate(() => { const r = document.querySelector('#cut .knife').getBoundingClientRect(); return [r.left + r.width / 2, r.top + 1]; }),
+    row: i => mid(`#cut .stops button[data-level="${i}"]`), level: async i => { if (phone && !await p.evaluate(() => document.querySelector('#cut').matches('.open'))) { await h.press('#cut .now'); await p.waitForFunction(() => { const s = document.querySelector('#cut .stack'); return s.checkVisibility({ visibilityProperty: true }) && !s.getAnimations().length; }); } await h.press(await mid(`#cut .stops button[data-level="${i}"] span`)); }, grip: () => (phone ? mid('#cut .now') : h.knife()), knife: () => p.evaluate(() => { const r = document.querySelector('#cut .knife').getBoundingClientRect(); return [r.left + r.width / 2, r.top + 1]; }),
     // the camera and the column at rest. Its flights are hurried (they end in the same place): a page drawn in software takes a minute over one
     rest: () => p.evaluate(async () => { const { rig, camera } = __nyt; if (!rig.hurried) { rig.hurried = rig.update; rig.update = dt => rig.hurried(dt * 8); } for (let n = 0, was = null, same = 0; n < 200 && same < 8; n++) { await new Promise(r => setTimeout(r, 100)); const k = `${rig.flying}|${[...camera.matrixWorld.elements, camera.zoom].map(x => x.toFixed(2))}|${document.querySelector('#cut .knife').style.top}`; same = !rig.flying && k === was ? same + 1 : 0; was = k; } }),
   };
@@ -116,7 +119,7 @@ const opened = h => h.p.waitForFunction(() => { const s = document.querySelector
 const slideTo = (h, c, i) => async () => { // on a phone the column opens under the thumb, and the row it lies on is the level; on a desk the knife is dragged from where it lies
   await h.down(await h.grip()); const [x, y] = h.at();
   if (h.phone) { await h.to([x, y - 8]); await opened(h); await h.to([x, (await h.row(i))[1]]); return; }
-  const d = await h.p.evaluate(i => { const y = e => parseFloat(e.style.top); return y(document.querySelectorAll('#cut .stops button')[i]) + 3 - y(document.querySelector('#cut .knife')); }, i), way = Math.sign(d) || 1;
+  const d = await h.p.evaluate(i => { const y = e => parseFloat(e.style.top); return y(document.querySelectorAll('#cut .stops [data-level]')[i]) + 3 - y(document.querySelector('#cut .knife')); }, i), way = Math.sign(d) || 1;
   await h.to([x, y + way * 6]); await h.to([x, y + way * 6 + d]);
 };
 const whole = (h, c) => ['Press Street, to see the whole station', () => h.level(c.street), { level: c.street }];
@@ -139,6 +142,10 @@ export const JOURNEYS = {
       whole(h, c),
       ...few(floors(c), 3).map((_, k) => [`Press the down arrow, ${['once', 'again', 'and again'][k]}`, () => h.press('#cut .mini [data-d="1"]'), { level: Math.min(c.n - 1, c.street + k + 1), press: true }]).filter((_, k) => c.street + k + 1 < c.n),
     ],
+    change: (h, c) => (c.others.length ? [
+      whole(h, c),
+      ['Press the platform of a station joined to this one, in the list', async () => { const was = await h.p.evaluate(() => location.hash); await h.press('#cut .now'); await opened(h); await h.press(await h.mid(`#cut .stops [data-i="${c.others.at(-1)}"]`)); await h.p.waitForFunction(w => location.hash !== w, was, { timeout: 60000 }); await h.pause(1500); }, { change: true }],
+    ] : []),
     pinch: (h, c) => [
       whole(h, c),
       ['Press the lowest level', () => h.level(floors(c).at(-1)), { level: floors(c).at(-1), press: true }],
@@ -227,9 +234,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     try {
       await p.route('**', r => (/^https:\/\/fonts\./.test(r.request().url()) || r.request().url().startsWith(new URL(BASE).origin) ? r.continue() : r.abort()));
       await p.addInitScript(() => { for (const k of ['nyt-intro', 'nyt-welcome', 'nyt-onboarded-2']) localStorage.setItem(k, '1'); });
-      await p.goto(`${BASE}#${cx}`); await p.waitForFunction(() => window.__nyt?.fx?.root.visible && document.querySelector('#cut .stops button'), null, { timeout: 60000 });
+      await p.goto(`${BASE}#${cx}`); await p.waitForFunction(() => window.__nyt?.fx?.root.visible && document.querySelector('#cut .stops [data-level]'), null, { timeout: 60000 });
       const h = await hands(p, phone); await h.rest(); await p.evaluate(() => document.fonts.ready);
-      const c = await p.evaluate(() => { const l = __nyt.fx.levels, [a, b] = document.querySelectorAll('#cut .stops button'); return { n: l.length, street: l.findIndex(x => x.street), z: l.map(x => Math.round(x.z)), gap: b ? b.getBoundingClientRect().top - a.getBoundingClientRect().top : 44, lines: [...document.querySelectorAll('#secbar button[data-axis]')].map(x => x.textContent) }; });
+      const c = await p.evaluate(() => { const l = __nyt.fx.levels, [a, b] = document.querySelectorAll('#cut .stops [data-level]'); return { others: [...document.querySelectorAll('#cut .stops .other')].map(b => b.dataset.i), n: l.length, street: l.findIndex(x => x.street), z: l.map(x => Math.round(x.z)), gap: b ? b.getBoundingClientRect().top - a.getBoundingClientRect().top : 44, lines: [...document.querySelectorAll('#secbar button[data-axis]')].map(x => x.textContent) }; });
       for (const [i, [say, run, ask]] of make(h, c).entries()) {
         what = say; const before = PLANT === 'stale' && await p.evaluate(() => new Promise(done => requestAnimationFrame(() => { const s = document.querySelector('#stage canvas'), k = Object.assign(document.createElement('canvas'), { width: s.width, height: s.height }); k.getContext('2d').drawImage(s, 0, 0); done(k.toDataURL()); })));
         await run?.(); await h.rest(); steps++;
