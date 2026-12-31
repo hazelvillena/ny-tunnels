@@ -136,14 +136,15 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
     for (const o of people) { const d = o.position.clone().sub(t), x = d.dot(across), y = d.dot(rise), h = 6 * rise.y; if (Math.abs(Math.abs(x) - half) < 1.6 || y < -half && y + h > -half || y < half && y + h > half) o.userData.off = true, o.visible = false; }
     let spec; fx.root.traverse(o => { spec ||= o.userData.station?.spec; }); fx.root.updateMatrixWorld(true);
     const small = new Set(['sign', 'amenity', 'wall_art', 'kiosk', 'bench', 'bin'].flatMap(f => Object.values(spec?.types[f] || {}).map(x => x.name))), sliced = [];
-    const maps = [], hung = []; fx.root.traverse(o => {
-      if (!small.has(o.userData.info?.t)) return; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    const maps = [], hung = []; fx.root.traverse(o => { // what hangs in a frame goes with it, never alone
+      if (!small.has(o.userData.info?.t) || o.parent.userData.hung) return; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
       o.traverse(m => { if (!m.isMesh || m.isInstancedMesh || !m.geometry.attributes.position) return; m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox;
         for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) { const d = fx.root.worldToLocal(eye.clone().set(x, y, z).applyMatrix4(m.matrixWorld)).sub(t), a = d.dot(across), c = d.dot(rise); x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, c); y1 = Math.max(y1, c); } });
       const inside = x0 >= -half && x1 <= half && y0 >= -half && y1 <= half, outside = x1 < -half || x0 > half || y1 < -half || y0 > half; if (!inside && !outside && x1 - x0 < half) sliced.push(o); else if (inside) (/^Map/.test(o.userData.info.t) ? maps : /^Hanging/.test(o.userData.info.t) ? hung : []).push([o, x0, y0, x1, y1]);
     });
     for (const [o, a, b, c, d] of hung) if (maps.some(([, p, q, r, s]) => a < r && c > p && b < s && d > q)) sliced.push(o); // nor does a sign hang across a map
     for (const o of sliced) o.userData.off = true, o.visible = false;
+    fx.root.traverse(o => { if (o.visible && o.userData.wallN && o.children.some(c => !c.visible)) throw new Error(`${o.userData.info?.t}: a frame with nothing in it`); });
     rig.view(fx.root.localToWorld(t.clone()), dir.normalize(), ft, false);
     for (let i = 0; i < 80 && !fx.root.visible; i++) await new Promise(done => setTimeout(done, 100));
     await new Promise(done => setTimeout(done, 900)); for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
