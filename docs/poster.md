@@ -40,7 +40,7 @@ From `web/`, with the app built and served (`npm run build && npx vite preview -
 
 ## The checks
 
-`faults()` fails a sheet when a dash ends in the air, a bubble points at bare paper, is missing or is too small to read,
+`faults()` fails a sheet when a dash ends in the air, a bubble points at bare paper or at something hidden, is missing or is too small to read,
 lines cross each other or run through a caption, two things overlap, a floor has no name, or a name's line
 starts away from its words, is too long or points at bare paper. `test/poster.test.js` plants each fault to prove it is
 seen, and checks floors and dashes on every station.
