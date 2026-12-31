@@ -199,7 +199,7 @@ export function nextStop(stations, here, routes, heading) {
 
 // the bubbles as big as they all have room for: sizes and orders are tried, since the first to choose may shut the others in;
 // from the best of them each bubble in turn is made bigger while the whole gains by it. Names go in what is left. → { put, k, shape }, or null
-const BIG = 9000, UNNAMED = 8000, UNLED = 3000; // what a bubble gains by being as big again: worth this many units of leader, and more to a small one than to a big; what a floor with no name costs, and a track that does not say where it goes
+const SMALLER = 4000, BIG = 9000, UNNAMED = 8000, UNLED = 3000; // what is lost by drawing the station at half its size, twice over; what a bubble gains by being as big again: worth this many units of leader, and more to a small one than to a big; what a floor with no name costs, and a track that does not say where it goes
 export function layOut(titles, bubbles, tags, busy, dashed = [], orders = 80) {
   let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, found = [], seen = new Map();
   const names = early => tags.filter(x => x.must || x.wanted).map(x => ({ ...x, turn: x.wanted ? 3.5 : (early ?? rnd() < 0.5) ? 0.5 : 3 })); // the floors' own names go down before the bubbles, or straight after them, or some of each: whichever leaves the better sheet
@@ -222,6 +222,18 @@ export function layOut(titles, bubbles, tags, busy, dashed = [], orders = 80) {
     if (best.own.every(b => put[b.id])) found.push({ put, k: best.own.reduce((s, b) => s + b.r / b.full, 0) / best.own.length, shape, score: -best.cost / bubbles.length - tags.reduce((s, x) => s + (put[x.id] ? 0 : x.must ? 150 : 40), 0) });
   }
   return found.sort((a, b) => b.score - a.score)[0] || null;
+}
+
+// where on the sheet the drawing should sit, and how big, so that title and bubbles all have room: tried on a quick drawing's
+// cells (`busy`) before the full one is made. `at`: a bubble's spots. → { s, dx, dy } in the sheet's units, or null when nowhere will do
+export function settle(titles, bubbles, busy, tries = [1, 0.92, 0.85].flatMap(s => [0, -80, 80, -160].flatMap(dy => [0, -40, 40].map(dx => ({ s, dx, dy }))))) {
+  const { cell, w: W, h: H } = SHEET, cols = W / cell, rows = H / cell, keep = (v, n) => Math.min(n - 1, Math.max(0, Math.floor(v / cell))); let best = null;
+  for (const { s, dx, dy } of tries) {
+    const now = Array.from({ length: cols * rows }, (_, i) => busy[keep(((Math.floor(i / cols) + 0.5) * cell - H / 2 - dy) / s + H / 2, rows) * cols + keep(((i % cols + 0.5) * cell - W / 2 - dx) / s + W / 2, cols)]);
+    const own = bubbles.map(b => ({ ...b, at: b.at.map(([x, y]) => [(x - W / 2) * s + W / 2 + dx, (y - H / 2) * s + H / 2 + dy]).filter(([x, y]) => x > 0 && y > 0 && x < W && y < H) })); if (own.some(b => !b.at.length)) continue;
+    const l = layOut(titles, own, [], now, [], 3), score = l && l.score - SMALLER * (1 - s); if (l && (!best || score > best.score)) best = { s, dx, dy, score };
+  }
+  return best;
 }
 
 // what is wrong with a sheet laid out, measured on the sheet itself: → [what, ...], none when it is fit to be looked at.
