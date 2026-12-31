@@ -35,7 +35,7 @@ export function fareInBay(fc, grid) {
 }
 
 // the floor in front of a room's turnstiles, both sides: what stands there would be in the way of everyone who pays
-const APPROACH = 6; export const FOOT = 9; // and round the foot of a stair
+const APPROACH = 6; export const FOOT = 9, LANDS = 4; // and round the foot of a stair, and on its very landing
 export const approach = (r, { turnstile, emergency_gate }) => (r.fare || []).filter(f => !f.line).map(f => {
   const len = f.devices.reduce((n, [id, k]) => n + (id === 'turnstile' ? k * turnstile.dims.pitch : id === 'emergency_gate' ? k * emergency_gate.dims.w : 0), 0);
   return Object.assign(f.axis === 'u' ? [f.from, f.at - APPROACH, f.from + len, f.at + APPROACH] : [f.at - APPROACH, f.from, f.at + APPROACH, f.from + len], { floor: true }); // bare floor, which an elevator may take
@@ -64,7 +64,7 @@ export function clearShift(fp, keep, axis, max = 30, step = 0.5) {
 // midpoint, `ceiling` in rows, `wall` along the walls, `fare` and `fare_one` on the wall nearest the turnstiles.
 // A type with a `record_key` is drawn as many times as the MTA counts it, shared over the rooms it can be in, and not
 // at all where the record has none. `keep` holds what stands on the floor, `wells` what passes through the ceiling, `walls` the runs [{ axis, n, at, a, b }].
-const footOf = (t, { u, v, axis, n, w: width }, proud = 0) => {
+export const footOf = (t, { u, v, axis, n, w: width }, proud = 0) => {
   const w = (width ?? t.dims.w ?? t.dims.len) / 2, d = t.dims.d ?? 0.5, [s0, s1] = proud ? [0, d + proud] : [-d / 2, d / 2], a = Math.min(n * s0, n * s1), b = Math.max(n * s0, n * s1);
   return axis === 'u' ? [u - w, v + a, u + w, v + b] : [u + a, v - w, u + b, v + w];
 };
@@ -87,6 +87,9 @@ export const behindOf = items => items.filter(i => i.t.place.where.startsWith('f
 // the floor a buyer and the next in line stand on in front of a machine, and one rider asking at a booth
 export const QUEUE = { fare: 5, fare_one: 3 };
 export const queueOf = (t, at) => footOf(t, at, QUEUE[t.place.where] - 0.01);
+// ft a machine stands off the railing that shuts a fare line, and that railing's footprints
+export const RAIL_OFF = 2;
+export const railsOf = r => (r.fare || []).filter(f => f.axis).flatMap(f => (f.rail || []).map(([a, b]) => (f.axis === 'u' ? [a, f.at - 0.2, b, f.at + 0.2] : [f.at - 0.2, a, f.at + 0.2, b])));
 export function furnish(r, types, { grid = null, walls = [], keep = [], wells = r.holes || [], share = () => null, top = r.z + 10, doors = [], lanes = [] }) {
   const out = [], air = [], [u0, v0, u1, v1] = r.rect, along = grid ? grid.along : v1 - v0 > u1 - u0;
   const a0 = along ? v0 : u0, a1 = along ? v1 : u1, mid = along ? (u0 + u1) / 2 : (v0 + v1) / 2, breadth = along ? u1 - u0 : v1 - v0;
@@ -111,18 +114,30 @@ export function furnish(r, types, { grid = null, walls = [], keep = [], wells = 
     } else if (where === 'wall') for (const w of walls) for (let s = w.a + first; s < w.b - t.dims.w / 2; s += pitch) {
       const p = { ...(w.axis === 'u' ? { u: s, v: w.at } : { u: w.at, v: s }), z: r.z, axis: w.axis, n: w.n };
       if (!keep.some(k => overlap(footOf(t, p, 1), k))) add(t, p, keep, footOf(t, p, 0.01));
-    } else if (where.startsWith('fare') && r.fare?.length && breadth > t.dims.d + 8) {
-      const f = r.fare[0], fl = f.from + 8, c = f.line ? [(f.line[0] + f.line[2]) / 2, (f.line[1] + f.line[3]) / 2] : f.axis === 'u' ? [fl, f.at] : [f.at, fl], far = p => Math.hypot(p.u - c[0], p.v - c[1]);
-      const slots = walls.flatMap(w => { const q = []; for (let s = w.a + t.dims.w / 2 + 1; s <= w.b - t.dims.w / 2 - 1; s += 0.5) q.push({ ...(w.axis === 'u' ? { u: s, v: w.at } : { u: w.at, v: s }), z: r.z, axis: w.axis, n: w.n }); return q; }).filter(p => unpaid(r, doors, p.u, p.v) !== false).sort((a, b) => far(a) - far(b)); // you pay before the gates
-      for (let left = where === 'fare_one' ? 1 : n; left > 0; left--) {
-        const free = slots.filter(p => !keep.some(k => overlap(footOf(t, p, 4), k, 0.4))), walks = p => +doors.some(([u, v]) => overlap(footOf(t, p), [u, v, u, v], FOOT)), queues = p => +lanes.some(k => overlap(queueOf(t, p), k)), turned = p => +((p.axis === 'u' ? -p.n : p.n) < 0);
-        // not in front of the stair you come down by, nor with its queue across the gates; and, all else being equal, with its face to the reader
-        const p = free.map(p => [4 * walks(p) + 2 * queues(p) + turned(p), p]).sort((a, b) => a[0] - b[0])[0]?.[1]; if (!p) break;
-        add(t, p, keep, footOf(t, p, 0.01));
-      }
     }
   }
+  if (r.fare?.length) sell();
   return out;
+
+  // a booth and the machines share the walls before the gates: whichever is set first takes the best place, so both orders are tried,
+  // each minding the railing from the start and not
+  function sell() {
+    const f = r.fare[0], fl = f.from + 8, c = f.line ? [(f.line[0] + f.line[2]) / 2, (f.line[1] + f.line[3]) / 2] : f.axis === 'u' ? [fl, f.at] : [f.at, fl], far = p => Math.hypot(p.u - c[0], p.v - c[1]), rails = railsOf(r);
+    const todo = types.filter(t => t.place.on.includes(r.kind) && t.place.where.startsWith('fare') && breadth > t.dims.d + 8).map(t => [t, t.place.where === 'fare_one' ? 1 : t.record_key ? share(t) || 0 : 0]);
+    const slotsOf = t => walls.flatMap(w => { const q = []; for (let s = w.a + t.dims.w / 2 + 1; s <= w.b - t.dims.w / 2 - 1; s += 0.5) q.push({ ...(w.axis === 'u' ? { u: s, v: w.at } : { u: w.at, v: s }), z: r.z, axis: w.axis, n: w.n }); return q; }).filter(p => unpaid(r, doors, p.u, p.v) !== false).sort((a, b) => far(a) - far(b)); // you pay before the gates
+    const set = (order, heed) => {
+      const got = [], stands = [...keep]; let cost = 0;
+      for (const [t, n] of order) for (let left = n, slots = slotsOf(t); left > 0; left--) {
+        const near = (p, m) => doors.some(([u, v]) => overlap(footOf(t, p), [u, v, u, v], m)), free = slots.filter(p => !near(p, LANDS) && !stands.some(k => overlap(footOf(t, p, 4), k, 0.4))), walks = p => +near(p, FOOT), queues = p => +lanes.some(k => overlap(queueOf(t, p), k)), turned = p => +((p.axis === 'u' ? -p.n : p.n) < 0), fenced = p => +rails.some(k => overlap(footOf(t, p), k, RAIL_OFF));
+        // as many as the room holds: never on a stair's landing, better not in front of the stair you come down by, nor with its queue across the gates, nor against the railing; and, all else being equal, with its face to the reader
+        const [price, p] = free.map(p => [64 * walks(p) + 32 * queues(p) + 2 * heed * fenced(p) + turned(p), p]).sort((a, b) => a[0] - b[0])[0] || []; if (!p) { cost += 256 * left; break; }
+        cost += price + 2 * !heed * fenced(p); got.push([t, p]); stands.push(footOf(t, p, 0.01));
+      }
+      return { got, cost };
+    };
+    const tries = [1, 0].flatMap(heed => [todo, [...todo].reverse()].map(o => set(o, heed))), best = tries.reduce((a, b) => (b.cost < a.cost ? b : a));
+    for (const [t, p] of best.got) add(t, p, keep, footOf(t, p, 0.01));
+  }
 }
 // ---------- what hangs on a room's walls (typology family `wall_art`): [{ t, at: { u, v, z, axis, n, w, pick } }] ----------
 // Which piece hangs where is estimated: no record says. A type's `share` is how often it is picked. A long one (`long`:

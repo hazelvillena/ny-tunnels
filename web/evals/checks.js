@@ -1,7 +1,7 @@
 // What every drawing is measured against, on geometry alone. Each check is a rule somebody broke once: it takes a
 // built station and returns the places where the rule is broken, `[where, what]`. New lesson, new check, with a planted
 // fault beside it (plants.js) that proves the check sees it.
-import { approach, stepFree, doorsOf, feetOf, unpaid, FOOT } from '../src/station/place.js';
+import { railsOf, overlap, approach, stepFree, doorsOf, feetOf, unpaid, FOOT, LANDS } from '../src/station/place.js';
 import * as THREE from 'three';
 import { areaOf } from '../src/core/shape.js';
 import { planCutOf, planShows } from '../src/nav/levels.js';
@@ -99,6 +99,21 @@ export const checks = {
       f[k + 2 - 2 * n] = r.rect[k + 2 * n]; f[k + 2 * n] = r.rect[k + 2 * n] + (n ? 4 : -4);
       return lifts.filter(e => (e.stops || [e.z0, e.z1]).some(s => Math.abs(s - z) < 1) && e.u + h > f[0] && e.u - h < f[2] && e.v + h > f[1] && e.v - h < f[3]).map(e => [r.id, `${e.code} stands where riders step off`]);
     }));
+  },
+  'a machine and a stall stand off the railing': ({ spec, cx }) => {
+    const out = [], rails = new Map(spec.rooms.map(r => [r.id, railsOf(r)]));
+    cx.root.traverse(o => { const [p, id, m] = o.userData.sells ? [o.userData.sells, o.userData.part?.id, 2.4] : o.userData.look?.stays ? [[o.parent.position.x, -o.parent.position.z], o.parent.userData.spot.room, 3] : []; if (p && rails.get(id)?.some(k => overlap([...p, ...p], k, m))) out.push([id, `${o.userData.look?.name || o.userData.info?.t} at ${spot(p)} is against the railing`]); });
+    return out;
+  },
+  'no booth or machine stands at the foot of a street stair': ({ spec, cx }) => {
+    const out = [], feet = new Map(spec.rooms.map(r => [r.id, doorsOf(r, spec.rooms)]));
+    cx.root.traverse(o => { const { body, sells, part, info } = o.userData; if (body && feet.get(part?.id)?.some(([u, v]) => overlap(body, [u, v, u, v], LANDS))) out.push([part.id, `${info?.t} at ${spot(sells)}`]); });
+    return out;
+  },
+  // a step off each one's own foot, where the hall has another place for one of them (pipeline/template.py stair)
+  'two street stairs do not land on one corner': ({ spec }) => {
+    const up = spec.rooms.filter(r => r.entrance !== undefined && r.ramp && !r.turn && r.kind === 'stair').map(r => { const k = r.ramp.axis === 'u' ? 0 : 1, low = r.ramp.z0 < r.ramp.z1, at = r.rect[low ? k : k + 2], f = [...r.rect]; f[k] = low ? at - 4 : at; f[k + 2] = low ? at : at + 4; return { r, k, f, z: Math.min(r.ramp.z0, r.ramp.z1) }; });
+    return up.flatMap((a, i) => up.slice(i + 1).filter(b => a.k !== b.k && Math.abs(a.z - b.z) < 1 && overlap(a.f, b.f)).map(b => [a.r.id, `and ${b.r.id} land on one corner`]));
   },
   'a name can be read on its tablet': ({ spec }) => Object.entries(spec.lines).filter(([, l]) => l.paint?.tablet && contrast(l.paint.letters, l.paint.tablet) < 1.5).map(([k, l]) => [k, `${l.paint.letters} letters on ${l.paint.tablet}`]),
   // riders queue there and come through (pipeline/machines.py, GATES)

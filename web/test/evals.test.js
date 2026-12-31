@@ -4,6 +4,7 @@ import { checks } from '../evals/checks.js';
 import { station, specOf, facts } from '../evals/station.js';
 import reference from '../evals/reference.json';
 import exceptions from '../evals/exceptions.json';
+import { doorsOf } from '../src/station/place.js';
 
 describe.each(reference)('evals: %s', id => {
   const ctx = station(specOf(id));
@@ -13,6 +14,9 @@ describe.each(reference)('evals: %s', id => {
 const PLANTS = {
   'a wheelchair only where there is a step-free way': ['astor-pl-6', (s, { cx }) => { const n = cx.npcs.find(q => /p0$/.test(q.userData.spot?.room)); n.children[0].userData.look = { ...n.children[0].userData.look, seated: true }; }],
   'room to step off a stair before the first turnstile': ['59-st-columbus-circle-acbd', s => { const r = s.rooms.find(q => q.id === 'acbd-mzs'); r.fare[0].from = r.rect[0] + 1; }],
+  'a machine and a stall stand off the railing': ['myrtle-wyckoff-avs-l', (s, { cx }) => { const r = s.rooms.find(q => q.fare?.[0].rail?.length), f = r.fare[0]; cx.root.traverse(o => { if (o.userData.sells && o.userData.part?.id === r.id) o.userData.sells = [f.rail[0][0] + 1, f.at + 1]; }); }],
+  'no booth or machine stands at the foot of a street stair': ['49-st-nrw', (s, { cx }) => { const r = s.rooms.find(q => q.fare?.length && doorsOf(q, s.rooms).length), [u, v] = doorsOf(r, s.rooms)[0]; cx.root.traverse(o => { if (o.userData.body && o.userData.part?.id === r.id) o.userData.body = [u, v, u + 3, v + 3]; }); }],
+  'two street stairs do not land on one corner': ['49-st-nrw', s => { const up = s.rooms.filter(r => r.entrance !== undefined && r.ramp && r.kind === 'stair' && !r.turn), a = up[0], b = up.find(r => r.ramp.axis !== a.ramp.axis && Math.min(r.ramp.z0, r.ramp.z1) === Math.min(a.ramp.z0, a.ramp.z1)), foot = r => (r.ramp.z0 < r.ramp.z1 ? r.rect.slice(0, 2) : r.rect.slice(2)), [p, q] = [foot(a), foot(b)]; a.rect = a.rect.map((x, i) => x + q[i % 2] - p[i % 2] + [-2, 2][i % 2]); }],
   'a name can be read on its tablet': ['wall-st-23', s => { const l = Object.values(s.lines)[0]; l.paint.letters = l.paint.tablet; }],
   'an elevator leaves the floor at the turnstiles clear': ['myrtle-wyckoff-avs-l', s => { const r = s.rooms.find(q => q.fare?.length), f = r.fare[0], e = s.equipment.find(q => q.code === 'EL397'); e.u = f.from + 6; e.v = f.at + 5.5; }],
   'an elevator leaves the foot of a stair or an escalator clear': ['59-st-columbus-circle-acbd', s => { const r = s.rooms.find(q => q.id === 'e6'), e = s.equipment.find(q => q.code === 'EL276X'); e.u = r.rect[2] + 5; e.v = (r.rect[1] + r.rect[3]) / 2; }],

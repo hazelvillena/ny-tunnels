@@ -666,8 +666,12 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
         taken = [r["rect"] for r in (*rooms, *more) if r.get("ramp")] + \
             [[r["rect"][0] - 60, r["door"] - 6, r["rect"][2] + 60, r["door"] + 6] for r in rooms if "door" in r and not src]  # street stairs leave the transfer's doorways free
         tries = [across + k * (STAIR_W + 1) * sgn for k in range(12) for sgn in ((1, -1) if k else (1,))]
-        free = next((c for c in tries if room[0] + STAIR_W / 2 <= c <= room[1] - STAIR_W / 2 and not any(overlap(rect(c), t) for t in taken)
-                     and not blocked(rect(c), z_at, z_end, axis, d)), None)
+        clear = [c for c in tries if room[0] + STAIR_W / 2 <= c <= room[1] - STAIR_W / 2 and not any(overlap(rect(c), t) for t in taken)
+                 and not blocked(rect(c), z_at, z_end, axis, d)]
+        # each with floor of its own to step off onto: two do not land on one corner, where there is another place
+        off = lambda x, ax, at, d: [min(at, at - d * LANDING), x[1], max(at, at - d * LANDING), x[3]] if ax == "u" else [x[0], min(at, at - d * LANDING), x[2], max(at, at - d * LANDING)]
+        lands = [off(m["rect"], a, m["rect"][k + 2 * (dd < 0)], dd) for m in more for a in [m["ramp"]["axis"]] for k in [0 if a == "u" else 1] for dd in [1 if m["ramp"]["z1"] > m["ramp"]["z0"] else -1]]
+        free = next((c for c in clear if not any(overlap(off(rect(c), axis, at, d), t) for t in lands)), next(iter(clear), None))
         if free is None and not force:
             return None
         z0, z1 = (z_at, z_end) if d > 0 else (z_end, z_at)

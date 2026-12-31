@@ -18,7 +18,7 @@ import { along } from './approach.js';
 import { bent, unbend, along as measure } from '../core/bend.js';
 import { middleOf, own, boundsOf, turnedOut, runOf, ringOf, inside, inRing, cornersOf, sidesOf, area, areaOf, rowAt } from '../core/shape.js';
 import { typeOf, typeInfo, typed } from './types.js';
-import { columnGrid, fareInBay, approach, stepFree, behindOf, queueOf, inBays, overlap, clearShift, clearOf, furnish, hang, roomColumns, doorsOf, feetOf } from './place.js';
+import { columnGrid, fareInBay, approach, stepFree, behindOf, queueOf, footOf, inBays, overlap, clearShift, clearOf, furnish, hang, roomColumns, doorsOf, feetOf } from './place.js';
 import { footZ, cutShort, stairPlan, railsOf } from './stairs.js';
 import { finishTexture, BAY } from './finishes.js';
 import { pixelPerson, redress, TRUE_FT } from '../people/sprites.js';
@@ -443,6 +443,7 @@ function sidewalk(spec, part, r) {
 // `on_way` the share of a hall's people who are between a stair and the gates; `rat` the share of platforms with a pizza rat, which runs `rat_run` ft and back
 export const CROWD = { platform_per: 18, aboard: 8, room_per: 420, room_max: 26, looks: 104, rat: 0.3, rat_run: 14, usual: 1.6e6, swing: 0.35, least: 0.7, most: 1.8, on_way: 0.6 };
 // how full a station is, against the middle one: by the MTA's riders there in the last 12 months
+const STALL = 4; // ft round whoever has set up shop: a cart or a tripod stands beside them
 export const busy = spec => { const n = spec.people?.riders_12mo; return n ? Math.min(CROWD.most, Math.max(CROWD.least, (n / CROWD.usual) ** CROWD.swing)) : 1; };
 export function person(part, u, v, z, opt = {}) {
   const g = new THREE.Group(); g.position.copy(V(u, v, z)); g.rotation.y = opt.rot ?? 0; g.userData.spot = { u, v, room: part.id, aboard: !!opt.aboard }; g.visible = !opt.aboard;
@@ -770,11 +771,11 @@ export function buildComplex(spec, nav, around = []) {
         const full = Math.round(Math.min(CROWD.room_max, Math.floor(areaOf(r) / CROWD.room_per)) * busy(spec));
         for (let k = 0, on = 0; on < full && k < full * 3; k++) {
           let u = u0 + 3 + rnd() * (u1 - u0 - 6), v = v0 + 3 + rnd() * (v1 - v0 - 6), rot = rnd() * 6; const seed = whoIn(spec, r, Math.floor(rnd() * CROWD.looks));
-          if (feet.length && rnd() < CROWD.on_way) { // on the way from a stair to the gates, or back
+          const stall = lookFor(seed).stays; if (feet.length && rnd() < CROWD.on_way && !stall) { // on the way from a stair to the gates, or back
             const [a, b] = feet[Math.floor(rnd() * feet.length)], f = r.fare[Math.floor(rnd() * r.fare.length)], g = rowAt(f, (f.line ? 0 : f.from) + rnd() * pitch * (f.devices.find(([id]) => id === 'turnstile')?.[1] || 1)), s = 0.1 + rnd() * 0.75;
             u = Math.min(u1 - 2, Math.max(u0 + 2, a + (g[0] - a) * s + (rnd() - 0.5) * 4)); v = Math.min(v1 - 2, Math.max(v0 + 2, b + (g[1] - b) * s + (rnd() - 0.5) * 4)); rot = Math.atan2(g[0] - a, b - g[1]) + (rnd() < 0.6 ? 0 : Math.PI);
           }
-          if (clearOf(r, u, v, 2) && !keep.some(q => overlap([u, v, u, v], q, 1.5))) { on++; keep.push([u, v, u, v]); npcs.push(person(part, u, v, r.z, { seed, rot })); }
+          if (clearOf(r, u, v, 2) && !keep.some(q => overlap([u, v, u, v], q, stall ? STALL : 1.5))) { on++; keep.push([u, v, u, v]); npcs.push(person(part, u, v, r.z, { seed, rot })); }
         }
       }
     }
@@ -928,7 +929,7 @@ function fill(spec, part, r, line, { grid = null, keep, wells, top, walls, panel
     m.userData.wallN = axis === 'u' ? [0, -n] : [-n, 0]; m.userData.hung = on.map(i => [i.at.u, i.at.v]); panels.push(m);
   }
   if (lights.length) put(mergeSolids(lights.map(i => amenity(i.t, i.at, { top }))), lights[0].t, 3, 0, true).userData.only = 'section'; // from above, a ceiling's lights would hang in mid-air
-  for (const { t, at } of items) if (t.look !== 'striplight') { const m = put(amenity(t, at, signs), t, 2, top - r.z, !!t.dims.bottom); if (t.place.where.startsWith('fare')) Object.assign(m.userData, { sells: [at.u, at.v], queue: queueOf(t, at), turned: (at.axis === 'u' ? -at.n : at.n) < 0, hides: behindOf([{ t, at }])[0] }); }
+  for (const { t, at } of items) if (t.look !== 'striplight') { const m = put(amenity(t, at, signs), t, 2, top - r.z, !!t.dims.bottom); if (t.place.where.startsWith('fare')) Object.assign(m.userData, { sells: [at.u, at.v], queue: queueOf(t, at), body: footOf(t, at), turned: (at.axis === 'u' ? -at.n : at.n) < 0, hides: behindOf([{ t, at }])[0] }); }
 }
 const mergeSolids = ms => { const m = ms[0]; m.geometry = mergeGeometries(ms.map(x => x.geometry)); return m; };
 

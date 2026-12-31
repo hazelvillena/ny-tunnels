@@ -15,7 +15,9 @@ A picture passes with no seat under 4 on any question. Scores are not averaged.
 1. Its seat's own question, above.
 2. Beauty. Would you hang it? Name what the eye goes to first, and whether that is the thing worth seeing.
 3. Craft. Does every line, joint, crop and gap look meant? Name the one that looks left over.
-4. Words. Does each label sit against its line, and say one true, precise thing worth noticing there? Name the weakest.
+4. Words. Does each label sit against its line, and say one true, precise thing worth noticing there? Titles and
+   captions describe: they name the thing and state a fact on record about it. A slogan, a pun, a boast or an invitation is a
+   fault, however short. Name the weakest.
    Signs drawn in the scene are not labels: skip this one when the picture has none.
 
 **Each judge says**, for every picture: the scores; its subject in five words; the weakest spot, by place in the picture; any
