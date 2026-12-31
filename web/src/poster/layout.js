@@ -78,6 +78,9 @@ export function wedgeOf([x, y], r, [u, v]) {
   return [1, -1].map(k => [x - Math.cos(t + k * s) * r, y - Math.sin(t + k * s) * r]);
 }
 
+// the same with the line between them: what may not cross another thing
+const linesOf = (x, y, r, at) => { const L = Math.hypot(at[0] - x, at[1] - y); return [...wedgeOf([x, y], r, at), [x + (at[0] - x) * r / L, y + (at[1] - y) * r / L]].map(p => [p, at]); };
+
 // room on the sheet for each thing: `busy` is what is drawn (cols × rows cells: 0 paper, 1 track, 2 the station itself). An item
 // { id, w, h, r?, at? } takes a box w × h, or a circle of radius r with a caption w × h under it; it is tied to `at`, or to the
 // best of several. What is `first`, then the biggest, go first, each to the nearest clear paper from which its lines cross no
@@ -92,7 +95,7 @@ export function place(items, busy, { fixed = [], keep = 10, seen = new Map() } =
   const over = (p, q) => { let n = 0; for (const [x, y] of steps(p, q, cell)) n += busy[Math.floor(y / cell) * cols + Math.floor(x / cell)] || 0; return n; };
   // what is drawn under a thing at a place is the same whatever else is on the sheet: kept from one layout to the next in `seen`
   const under0 = (i, x, y) => { const key = `${i.r || 0} ${i.w} ${i.h}`; if (!seen.has(key)) seen.set(key, new Map()); const m = seen.get(key), at = y * W + x; if (!m.has(at)) m.set(at, (i.r ? disc(x, y, i.r + 8, hard) + drawn(under(i, x, y, i.r)) : drawn(shape(i, x, y))) ? -1 : i.r ? disc(x, y, i.r, any) : 0); return m.get(at); };
-  const tied = (i, x, y, r, b, at) => (i.r ? wedgeOf([x, y], r, at).map(p => [p, at]) : [[[Math.min(b[2], Math.max(b[0], at[0])), Math.min(b[3], Math.max(b[1], at[1]))], at]]);
+  const tied = (i, x, y, r, b, at) => (i.r ? linesOf(x, y, r, at) : [[[Math.min(b[2], Math.max(b[0], at[0])), Math.min(b[3], Math.max(b[1], at[1]))], at]]);
   const clear = (i, x, y, r, own) => !(i.r ? disc(x, y, r + 8, hard) + drawn(under(i, x, y, r)) : drawn(shape(i, x, y))) && !ties.some(t => t.id !== own && through(...t.seg, shape(i, x, y, r)));
   // its lines clear every other line, box and spot, and its own caption
   const free = (i, segs, x, y, r, at, own) => !segs.some(s => ties.some(t => t.id !== own && cross(...t.seg, ...s)) || boxes.some(o => o.id !== own && through(...s, o)) || (i.r && at[1] > y + r && through(...s, under(i, x, y, r + 6), 0))) && !boxes.some(o => o.id !== own && at[0] > o[0] - 6 && at[0] < o[2] + 6 && at[1] > o[1] - 6 && at[1] < o[3] + 6);
@@ -158,7 +161,9 @@ export function crowdOf(rooms, inside, { per = 240, most = 420, near = 45, apart
   }
   for (const r of ramps) {
     const [u0, v0, u1, v1] = runOf(r), up = r.ramp.axis === 'v', long = up ? v1 - v0 : u1 - u0, wide = up ? u1 - u0 : v1 - v0;
-    for (let s = 3 + rnd() * step; s < long - 3; s += step * (0.6 + rnd())) { const w = wide * (0.5 + (rnd() < 0.5 ? -1 : 1) * 0.18), [u, v] = turnedOut(r, u0 + (up ? w : s), v0 + (up ? s : w)); out.push({ room: r.id, u, v, on: true }); }
+    for (let s = 3 + rnd() * step; s < long - 3; s += step * (0.6 + rnd())) { const w = wide * (r.kind === 'escalator' ? 0.5 : 0.5 + (rnd() < 0.5 ? -1 : 1) * 0.18), [u, v] = turnedOut(r, u0 + (up ? w : s), v0 + (up ? s : w)); out.push({ room: r.id, u, v, on: true }); }
+    // and on the piece of sidewalk a street stair comes up to, when a close-up draws it: one arriving, two beside the railing
+    if (headOf(r) === 0 && r.kind === 'stair') for (const [s, w] of [[1.045, 0.5], [0.8, -0.32], [0.62, 1.32]]) { const k = r.ramp.z1 > r.ramp.z0 ? s : 1 - s, [u, v] = turnedOut(r, u0 + (up ? w * wide : k * long), v0 + (up ? k * long : w * wide)); out.push({ room: r.id, u, v, z: 0, walk: true }); }
   }
   return out;
 }
@@ -186,6 +191,19 @@ export function layOut(titles, bubbles, tags, busy, orders = 16) {
     if (best.own.every(b => put[b.id])) found.push({ put, k: best.own.reduce((s, b) => s + b.r / b.full, 0) / best.own.length, shape, score: -best.cost / bubbles.length - tags.reduce((s, x) => s + (put[x.id] ? 0 : x.must ? 150 : 40), 0) });
   }
   return found.sort((a, b) => b.score - a.score)[0] || null;
+}
+
+// what is wrong with a sheet laid out, measured on the sheet itself: → [what, ...], none when it is fit to be looked at.
+// `dashes` as drawn, `cells` what each floor covers, `put` where everything went, `bubbles` their ids
+const LEAST_R = 60; // a smaller bubble shows nothing worth a bubble
+export function faults({ dashes: drawn, cells, put, bubbles, busy }) {
+  const out = [], boxes = Object.entries(put).filter(([, p]) => p).map(([id, p]) => ({ id, ...p })), on = p => lands(p, { has: i => busy[i] > 0 });
+  for (const g of drawn) for (const [end, floor] of [['a', g.from], ['b', g.to]]) if (!lands(g[end], cells[floor])) out.push(`the dash from ${g.id} ends in the air`);
+  for (const id of bubbles) { const p = put[id]; if (!p) { out.push(`${id} is not on the sheet`); continue; } if (p.r < LEAST_R) out.push(`${id} is too small to read`); if (!on(p.line[1])) out.push(`${id} points at bare paper`); }
+  const ties = boxes.flatMap(p => (!p.line ? [] : (p.r ? linesOf(p.x, p.y, p.r, p.line[1]) : [p.line]).map(seg => ({ id: p.id, seg }))));
+  ties.forEach((t, i) => { for (const o of ties.slice(i + 1)) if (o.id !== t.id && cross(...t.seg, ...o.seg)) out.push(`the lines of ${t.id} and ${o.id} cross`); for (const b of boxes) if (b.id !== t.id && through(...t.seg, b.box, 0)) out.push(`a line of ${t.id} runs through ${b.id}`); });
+  boxes.forEach((a, i) => { if (a.box[0] < 0 || a.box[1] < 0 || a.box[2] > SHEET.w || a.box[3] > SHEET.h) out.push(`${a.id} runs off the sheet`); for (const b of boxes.slice(i + 1)) if (a.box[0] < b.box[2] && b.box[0] < a.box[2] && a.box[1] < b.box[3] && b.box[1] < a.box[3]) out.push(`${a.id} lies over ${b.id}`); });
+  return [...new Set(out)];
 }
 
 // is a station worth a poster? It must come apart into three floors or more, have a stair to every platform, and have most
