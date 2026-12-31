@@ -126,7 +126,7 @@ async function apart(w, dpr) {
     for (const { q, z, h, line, stop } of ends) { let best = null; for (const [t, m] of pts) for (const x of m) { const d = Math.hypot(x.x - q.x, x.z - q.z); if (Math.abs(x.y - q.y) < 14 && d < 60 && (!best || d < best.d)) best = { t, d }; } if (best) { floorOf.set(best.t, tier(z).id); outs.push({ t: best.t, q, h, floor: tier(z).id, routes: line.routes, stop }); paint(best.t, line.color); } }
     const put = (part, floor, track = false) => { if (!floor) { lost.push(part.id); return; } const holder = new root.constructor(); part.group.parent.add(holder); holder.add(part.group); const x = { part, holder, floor, track, on: true }; all.push(x); show(part.group, () => x.on); }; // a train places itself on every frame: lift what it stands in
     for (const { nav, cx } of stations) {
-      for (const [id, part] of cx.parts.rooms) if (nav.byId.get(id).kind !== 'street') put(part, tier(foot(nav.byId.get(id))).id);
+      for (const [id, part] of cx.parts.rooms) if (nav.byId.get(id).kind !== 'street') { put(part, tier(foot(nav.byId.get(id))).id); if (nav.byId.get(id).ramp && all.at(-1)?.part === part) all.at(-1).stair = true; }
       for (const [, part] of cx.parts.shells) put(part, tier(Math.min(...part.rooms.map(q => foot(nav.byId.get(q))))).id);
       for (const part of cx.parts.trains) put(part, tier(part.train.t.rail + 4).id), all.at(-1).train = true;
       for (const part of cx.parts.tunnels) if (!part.id.startsWith('track-')) put(part, tier(part.z + 4).id); else if (floorOf.has(part)) put(part, floorOf.get(part), true); else hide(part.group);
@@ -190,7 +190,7 @@ async function draw(a, small, big, shots) {
         if (P.all.some(x => x.floor === f.id && x.track)) { // a floor is named by its rooms, not by a track far down the line
           const r = P.clear(await P.shot(x => x.floor === f.id && !x.track), paper), own = cells.filter(i => r.data[(Math.floor((Math.floor(i / cols) + 0.5) * r.height / rows) * r.width + Math.floor((i % cols + 0.5) * r.width / cols)) * 4 + 3]); cells.length = 0; cells.push(...own);
         }
-        if (P.all.some(x => x.floor === f.id && x.train)) { const bare = P.clear(await P.shot(x => x.floor === f.id && !x.train && !gone(x.part.id)), paper), D = d.data, B = bare.data; roofs[f.id] = Array.from({ length: cols * rows }, (_, i) => i).filter(i => { let n = 0; for (let a = 0.2; a < 1; a += 0.3) for (let b = 0.2; b < 1; b += 0.3) { const k = (Math.floor((Math.floor(i / cols) + a) * d.height / rows) * d.width + Math.floor((i % cols + b) * d.width / cols)) * 4; if (Math.abs(D[k] - B[k]) + Math.abs(D[k + 1] - B[k + 1]) + Math.abs(D[k + 2] - B[k + 2]) > 60) n++; } return n > 1; }); }
+        if (P.all.some(x => x.floor === f.id && (x.train || x.stair))) { const bare = P.clear(await P.shot(x => x.floor === f.id && !x.train && !x.stair && !gone(x.part.id)), paper), D = d.data, B = bare.data; roofs[f.id] = Array.from({ length: cols * rows }, (_, i) => i).filter(i => { let n = 0; for (let a = 0.2; a < 1; a += 0.3) for (let b = 0.2; b < 1; b += 0.3) { const k = (Math.floor((Math.floor(i / cols) + a) * d.height / rows) * d.width + Math.floor((i % cols + b) * d.width / cols)) * 4; if (Math.abs(D[k] - B[k]) + Math.abs(D[k + 1] - B[k + 1]) + Math.abs(D[k + 2] - B[k + 2]) > 60) n++; } return n > 1; }); }
         full = cells.slice(); for (const i of cells) busy[i] = 2;
       }
       seen[f.id] = new Set(cells);

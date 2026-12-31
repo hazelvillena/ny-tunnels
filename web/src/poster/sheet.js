@@ -20,7 +20,7 @@ export const wrap = (s, max, size) => {
 const bullets = (x, y, lines, r) => lines.map((l, i) => `<circle cx="${x + r + i * (2 * r + 3)}" cy="${y}" r="${r}" fill="${l.color}"/>${text(x + r + i * (2 * r + 3), y + r * 0.5, l.id, r * 1.4, { w: 700, a: 'middle', fill: l.dark ? PEN.ink : '#fff' })}`).join('');
 const across = (n, r) => n * (2 * r + 3);
 
-export const CAPTION = 150, TITLES = { wide: { w: 470, h: 236, dx: 312, dy: 0 }, tall: { w: 290, h: 456, dx: 0, dy: 222 } };
+export const CAPTION = 150, TITLES = { wide: { w: 500, h: 236, dx: 312, dy: 0 }, tall: { w: 290, h: 456, dx: 0, dy: 222 } };
 // a lens wears its name in a box over its lower edge, its lines beside it, as on the city map; the note goes under
 const labelOf = b => ({ w: widthOf(b.name, TYPE.label, { n: true, w: 700 }) + 16 + across(b.lines?.length || 0, 7.5), h: TYPE.label + 9 });
 export const captionOf = b => ({ label: labelOf(b).w, w: Math.max(CAPTION, labelOf(b).w), h: labelOf(b).h / 2 + 4 + wrap(b.note, CAPTION, TYPE.note).length * TYPE.note * 1.25 });
