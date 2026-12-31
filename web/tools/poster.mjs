@@ -9,6 +9,7 @@ import fs from 'fs';
 import { GL, sheet, closeUp } from './frame.mjs';
 import { SHEET, ANGLES, floorsOf, tierOf, footOf, headOf, guidesOf, arrange, layOut, dashes, faults, crowdOf, nextStop } from '../src/poster/layout.js';
 import { buildNav } from '../src/nav/navmesh.js';
+import { runOf, turnedOut } from '../src/core/shape.js';
 import { footZ } from '../src/station/stairs.js';
 import { W as WIDE, H as HIGH, PX_PER_FT, FACINGS, FRAMES } from '../src/people/pixel.js';
 import { sheetSvg, captionOf, tagOf, TITLES } from '../src/poster/sheet.js';
@@ -46,15 +47,21 @@ function closeUps() {
   const mine = hand.bubbles || []; return [...out.filter(b => !mine.some(m => m.id === b.id && m.drop)).map(b => ({ ...b, ...mine.find(m => m.id === b.id) })), ...mine.filter(m => !m.drop && !out.some(b => b.id === m.id))];
 }
 
+// each stair's way up on the plan, and what hangs from ceilings
+const FLIGHTS = ramps.map(r => { const [a, b, c, d] = runOf(r), k = Math.sign(r.ramp.z1 - r.ramp.z0), u = r.ramp.axis === 'u', p = turnedOut(r, u ? a : (a + c) / 2, u ? (b + d) / 2 : b), q = turnedOut(r, u ? c : (a + c) / 2, u ? (b + d) / 2 : d); return { id: r.id, top: headOf(r), d: [(q[0] - p[0]) * k, (q[1] - p[1]) * k] }; });
+const LIFTS = Object.values(spec.types.elevator || {}).map(t => t.name); // from the street, a cut shaft is a blank box in front
+const HUNG = Object.values(spec.types.amenity || {}).filter(t => t.dims?.bottom && t.look !== 'striplight').map(t => t.name);
 const nav = buildNav(spec), crowd = crowdOf(nav.rooms, (r, u, v) => nav.contains(r, u, v), { looks: closeUps().flatMap(c => c.along || [c.look]) }).map(c => (c.on ? { ...c, z: footZ(nav.byId.get(c.room), c.u, c.v) } : c));
 // every train in and standing, on every line, and the halls with people in them: the same on the sheet and in the close-ups
 const peopled = (p, above = false) => p.evaluate(({ crowd, above, body }) => {
   const { fx } = __nyt, S = new Set(), folk = []; fx.root.traverse(o => { if (o.userData.station) S.add(o.userData.station); if (o.userData.spot?.aboard) Object.defineProperty(o, 'visible', { get: () => false, set() {} }); else if (o.userData.spot && !o.userData.run && o.children[0]?.isSprite && o.children[0].userData.person !== 'you') folk.push(o); });
   for (const { cx } of S) for (const x of cx.parts.trains) { x.train.wear?.(x.train.routes?.[0]); Object.assign(x.train, { phase: 'dwell', low: x.train.stop, timer: 1e9 }); }
   for (const { cx } of S) if (cx.youPart) Object.defineProperty(cx.youPart.group, 'visible', { get: () => false, set() {} }); // nobody's own figure
+  const cast = [...new Map(folk.map(o => [o.children[0].userData.look?.id, o])).values()]; // one of each kind of rider, dealt in turn: nobody stands beside a double
   const own = [...S].find(x => x.root === fx.root) || [...S][0]; if (!folk.length) return;
-  window.__top = 1e9; if (above) for (const { nav, cx } of S) for (const [rid, part] of cx.parts.rooms) { const r = nav.byId.get(rid), z = r.ramp ? Math.min(r.ramp.z0, r.ramp.z1) : r.z; let on = part.group.visible; Object.defineProperty(part.group, 'visible', { get: () => on && z < __top, set: v => { on = v; } }); } // a close-up looks in under the floor above
+  window.__top = 1e9; window.__off = new Set(); if (above) for (const { nav, cx } of S) for (const [rid, part] of cx.parts.rooms) { const r = nav.byId.get(rid), z = r.ramp ? Math.min(r.ramp.z0, r.ramp.z1) : r.z; let on = part.group.visible; Object.defineProperty(part.group, 'visible', { get: () => on && z < __top && !__off.has(rid), set: v => { on = v; } }); } // a close-up looks in under the floor above
   const twin = o => { const all = []; o.traverse(x => all.push([x, x.userData])); for (const [x] of all) x.userData = {}; const k = o.clone(); for (const [x, u] of all) x.userData = u; k.children[0].userData = { ...o.children[0].userData }; return k; }; // three copies userData as text, which a loop in it breaks
+  const wheels = o => { const l = o.children[0].userData.look; return l?.seated || l?.carry?.some(x => /cart/.test(x)); }; // nobody takes a wheelchair or a cart down a stair
   const partOf = id => { for (const { cx } of S) if (cx.parts.rooms.has(id)) return cx.parts.rooms.get(id); };
   window.__cut = 1e9; window.__street = false; own.root.updateMatrixWorld(true);
   // the app draws only the people it made, and by its own zoom: these stand for the picture, each facing a way of their own
@@ -63,7 +70,8 @@ const peopled = (p, above = false) => p.evaluate(({ crowd, above, body }) => {
     if (!worn.has(i)) worn.set(i, [alone(s.material), alone(s.userData.occluder)]); [s.material, s.userData.occluder] = worn.get(i); s.visible = true;
     s.onBeforeRender = (r, scene, cam) => { const y = cam.matrixWorld.elements[9], k = Math.max(0.6, Math.sqrt(Math.max(0, 1 - y * y))); s.scale.set(k * body.w, k * body.h, 1); s.updateMatrixWorld(true); };
   };
-  crowd.forEach((c, i) => { let who; const part = partOf(c.room); if (!part) return; const g = twin(folk[(who = i * 29 % Math.min(72, folk.length))]), s = g.children[0]; dressed(s, who); g.position.copy(part.group.worldToLocal(own.root.localToWorld(own.at(c.u, c.v, c.z)))); Object.defineProperty(g, 'visible', { get: () => (c.walk ? window.__street : c.z + 5 < window.__cut) && !g.userData.near, set() {} }); g.userData.part = part; part.group.add(g); }); // whoever stands above a view's cut is left out of it
+  for (const o of folk) Object.defineProperty(o, 'visible', { get: () => false, set() {} }); // the app's own riders give way to these
+  crowd.forEach((c, i) => { let who; const part = partOf(c.room); if (!part) return; who = i * 5 % cast.length; if (cast.length % 5 === 0) who = i % cast.length; while (c.on && wheels(cast[who])) who = (who + 1) % cast.length; const g = twin(cast[who]), s = g.children[0]; dressed(s, who); if (c.on) s.castShadow = false; g.position.copy(part.group.worldToLocal(own.root.localToWorld(own.at(c.u, c.v, c.z)))); Object.defineProperty(g, 'visible', { get: () => (c.walk ? window.__street : c.z + 5 < window.__cut) && !g.userData.near, set() {} }); g.userData.part = part; part.group.add(g); }); // whoever stands above a view's cut is left out of it
 }, { crowd, above, body: { w: WIDE / PX_PER_FT, h: HIGH / PX_PER_FT, frames: FRAMES.length, cols: FACINGS.length * FRAMES.length } });
 
 const chrome = await chromium.launch(GL);
@@ -192,6 +200,7 @@ const face = (family, weight, file) => `@font-face{font-family:'${family}';font-
 const fonts = face('Archivo', '100 900', '@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2') + [500, 700].map(w => face('Archivo Narrow', w, `@fontsource/archivo-narrow/files/archivo-narrow-latin-${w}-normal.woff2`)).join('');
 
 // every view tried, on one page, best first by the numbers: the eye picks, and what it picks goes in the station's file (`look`, `turn`)
+const TURNS = arg('--turns', '60,35,-35,145,215').split(',').map(Number); // the sides each view is tried from
 const PROOF = process.argv.includes('--proof'), ONLY = arg('--only')?.split(','); // --only <kinds>: just those
 async function proof(seen) {
   const p = await (await chrome.newContext({ viewport: { width: 1500, height: 900 } })).newPage(), by = [...new Set(seen.map(x => x.w.id))].sort();
@@ -201,10 +210,15 @@ async function proof(seen) {
 // each close-up is tried from several sides, and at several spots along a platform; the one with the most drawn and the least
 // blank paper is kept. They are the same on every sheet, so they are kept beside it (--again to choose afresh)
 async function closeUpsDrawn() {
-  const kept = `${OUT}/close-ups.json`, old = fs.existsSync(kept) && !process.argv.includes('--again') ? JSON.parse(fs.readFileSync(kept)) : {}, todo = closeUps(), out = [];
-  const key = c => JSON.stringify(c), queue = todo.filter(c => old[c.id]?.key !== key(c) && (!ONLY || ONLY.includes(c.id)));
+  const kept = `${OUT}/close-ups.json`, old = fs.existsSync(kept) ? JSON.parse(fs.readFileSync(kept)) : {}, again = process.argv.includes('--again'), todo = closeUps(), out = [];
+  const key = c => JSON.stringify(c), queue = todo.filter(c => (again || old[c.id]?.key !== key(c)) && (!ONLY || ONLY.includes(c.id)));
   const looking = async (w, dpr) => { const p = await sheet(b, BASE, w, dpr); await closeUp(p, id, { ft: 600, at: 'outside' }); await peopled(p, true); const c = queue[0]; await take(p, { ...c, look: c.look || c.along[0], turn: 35 }); await p.evaluate(async () => { for (let i = 0; i < 90; i++) await new Promise(requestAnimationFrame); }); return p; };
-  const take = async (p, w) => { const { r, name, note, lines, along, views, z, top, id: _, ...how } = w; await p.evaluate(([t, c, s]) => { window.__top = t; window.__cut = c; window.__street = s; }, [how.look[3] ?? top ?? 1e9, how.cut === null || how.cut === 'street' ? 1e9 : how.look[2] + 9, how.cut === 'street']); await p.evaluate(() => __nyt.fx.root.traverse(o => { const d = o.userData; if (d.near) { d.near = d.off = false; o.visible = true; } if (d.piece) { d.off = true; o.visible = false; } })); /* the last view's street goes */ await closeUp(p, id, how); };
+  const take = async (p, w) => { const { r, name, note, lines, along, views, z, top, id: _, ...how } = w; await p.evaluate(([t, c, s]) => { window.__top = t; window.__cut = c; window.__street = s; }, [how.look[3] ?? top ?? 1e9, how.cut === null || how.cut === 'street' ? 1e9 : how.look[2] + 9, how.cut === 'street']); await p.evaluate(() => __nyt.fx.root.traverse(o => { const d = o.userData; if (d.near) { d.near = d.off = false; o.visible = true; } if (d.piece) { d.off = true; o.visible = false; } })); /* the last view's street goes */ await p.evaluate(() => __off.clear()); await closeUp(p, id, how);
+    // a stair to a floor left off that climbs towards the eye is only its underside, hung in the air: it is left off, whole. So is what hangs from a ceiling that is not drawn
+    await p.evaluate(async ({ flights, hung, cut, LIFTS }) => {
+      const { fx, rig } = __nyt, eye = rig.dir().clone().applyQuaternion(fx.root.quaternion.clone().invert()); for (const f of flights) if (f.top > cut && f.d[0] * eye.x - f.d[1] * eye.z > 0) __off.add(f.id);
+      fx.root.traverse(o => { if (LIFTS.includes(o.userData.info?.t) || hung.includes(o.userData.info?.t)) { const off = hung.includes(o.userData.info.t); o.userData.off = off; o.visible = !off; } }); for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame);
+    }, { flights: how.cut === null || how.cut === 'street' ? [] : FLIGHTS, hung: how.cut === 'street' ? [...HUNG, ...LIFTS] : HUNG, LIFTS, cut: Math.min(how.look[2] + 9, how.look[3] ?? top ?? 1e9) }); };
   const score = p => p.evaluate(() => {
     const src = document.querySelector('#stage canvas'), k = Object.assign(document.createElement('canvas'), { width: 120, height: 120 }), g = k.getContext('2d', { willReadFrequently: true }); g.drawImage(src, 0, 0, 120, 120);
     const d = g.getImageData(0, 0, 120, 120).data; let blank = 0, busy = 0, n = 0;
@@ -212,7 +226,7 @@ async function closeUpsDrawn() {
     return busy / n / 30 - 2 * blank / n;
   });
   // chosen small, which is quick; only the ones chosen are drawn at full size
-  const ways = queue.flatMap(c => (c.views && !PROOF ? c.views.map(([look, turn]) => ({ ...c, look, turn })) : c.turn !== undefined ? [c] : [35, -35, 145, 215].flatMap(turn => (c.along || [c.look]).map(look => ({ ...c, look, turn }))))), tops = new Map(), seen = [];
+  const ways = queue.flatMap(c => (c.views && !PROOF ? c.views.map(([look, turn]) => ({ ...c, look, turn })) : c.turn !== undefined ? [c] : TURNS.flatMap(turn => (c.along || [c.look]).map(look => ({ ...c, look, turn }))))), tops = new Map(), seen = [];
   if (queue.length) {
     if (!PROOF) for (let i = ways.length; i--;) if (ways[i].views) tops.set(`${ways[i].id} ${ways[i].look}`, { s: -i, w: ways.splice(i, 1)[0] }); // picked by eye: nothing to choose
     if (ways.length) await Promise.all([0, 1, 2].map(async () => { const p = await looking(240, 1); for (let w; (w = ways.shift());) { await take(p, w); const s = await score(p), k = `${w.id} ${w.look}`; if (PROOF) seen.push({ w, s, img: await p.evaluate(() => document.querySelector('#stage canvas').toDataURL('image/webp', 0.9)) }); if (!tops.has(k) || s > tops.get(k).s) tops.set(k, { s, w }); } await p.context().close(); }));
@@ -224,7 +238,7 @@ async function closeUpsDrawn() {
     }
     await p.context().close();
   }
-  for (const c of todo) out.push({ ...c, alts: old[c.id].alts }); return out;
+  for (const c of todo) if (old[c.id]) out.push({ ...c, alts: old[c.id].alts }); return out;
 }
 const t0 = Date.now(), log = s => console.log(s, ((Date.now() - t0) / 1000).toFixed(0) + 's');
 if (PROOF || process.argv.includes('--close')) { await closeUpsDrawn(); log('seen'); await b.close(); process.exit(); }
