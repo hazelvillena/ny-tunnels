@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'fs';
 import { unbend } from '../src/core/bend.js';
-import { floorsOf, tierOf, guidesOf, footOf, headOf, arrange, place, crossings, dashes, faults, crowdOf, nextStop, nextStops, framed, lacks, SHEET } from '../src/poster/layout.js';
+import { floorsOf, tierOf, guidesOf, footOf, headOf, arrange, place, crossings, dashes, faults, crowdOf, nextStop, nextStops, framed, lacks, versions, ANGLES, VERSIONS, SHEET } from '../src/poster/layout.js';
 
 const dir = new URL('../public/data/complexes/', import.meta.url), read = f => JSON.parse(fs.readFileSync(new URL(f, dir)));
 const all = read('index.json').complexes.map(c => [c.id, read(c.file)]);
@@ -71,4 +71,15 @@ it('takes only a station known well enough to be seen this close', () => {
 it('puts a point of one drawing where it lies in another', () => {
   const a = { origin: [100, 50], bearing_deg: 90 }, b = { origin: [0, 0], bearing_deg: 0 }, [u, v] = framed([10, 20], a, b); // v runs east, u south
   expect(u).toBeCloseTo(120); expect(v).toBeCloseTo(40); const back = framed([u, v], b, a); expect(back[0]).toBeCloseTo(10); expect(back[1]).toBeCloseTo(20);
+});
+describe('two versions of every station', () => {
+  const apart = (a, b) => Math.abs(((a - b + 540) % 360) - 180), run = bad => versions(ANGLES, VERSIONS, () => {}, a => !bad.includes(a.id));
+  it('looks along no platform, and from no two sides alike', () => {
+    expect(VERSIONS).toBe(2); expect(ANGLES.length).toBeGreaterThan(VERSIONS);
+    for (const [i, a] of ANGLES.entries()) { for (const axis of [0, 90, 180, 270]) expect(apart(a.az, axis), a.id).toBeGreaterThanOrEqual(20); for (const b of ANGLES.slice(i + 1)) expect(apart(a.az, b.az), `${a.id} ${b.id}`).toBeGreaterThanOrEqual(30); }
+  });
+  it('puts another side in for one that fails, and says when too few pass', async () => {
+    expect(await run([])).toEqual(ANGLES.slice(0, VERSIONS).map(a => a.id)); expect(await run(['spine'])).toEqual(['crossing', 'cascade']);
+    expect((await run(ANGLES.slice(1).map(a => a.id))).length).toBe(1);
+  });
 });

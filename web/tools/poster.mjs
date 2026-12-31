@@ -3,11 +3,11 @@
 // Each floor is drawn alone, on clear paper, and laid over the ones below: it throws no shadow on what it was lifted
 // from, and a guide passes behind the floor it rises to.
 //   npm run build && npx vite preview --port 4173 &
-//   node tools/poster.mjs <id> [--lay: only lay the sheet out again] [--angle crossing,cascade,spine] [--out dir] [--w 1600] [--dpr 1.5] [--pdf]
+//   node tools/poster.mjs <id> [--lay: only lay the sheet out again] [--angle crossing,cascade: only these; without it, two versions that pass] [--out dir] [--w 1600] [--dpr 1.5] [--pdf]
 import { createRequire } from 'module';
 import fs from 'fs';
 import { GL, sheet, closeUp } from './frame.mjs';
-import { SHEET, ANGLES, floorsOf, tierOf, footOf, headOf, guidesOf, arrange, layOut, dashes, faults, crowdOf, nextStop, nextStops, shaftsOf, framed } from '../src/poster/layout.js';
+import { SHEET, ANGLES, VERSIONS, versions, floorsOf, tierOf, footOf, headOf, guidesOf, arrange, layOut, dashes, faults, crowdOf, nextStop, nextStops, shaftsOf, framed } from '../src/poster/layout.js';
 import { buildNav } from '../src/nav/navmesh.js';
 import { bent } from '../src/core/bend.js';
 import { runOf, turnedOut } from '../src/core/shape.js';
@@ -25,7 +25,7 @@ const colorOf = r => (routes.find(x => x.id === r) || routes.find(x => r !== 'S'
 // where a point of the plan really lies: a station on a curve is laid out as if it were straight
 const real = ([u, v, ...z]) => [...bent(spec.frame.bend, u, v).slice(0, 2), ...z];
 const linesOf = r => (r.line ? spec.lines[r.line].routes : r.name.split(' platform')[0].split(' ').filter(x => x.length === 1));
-const rooms = spec.rooms.map(r => (r.kind === 'platform' ? { ...r, on: linesOf(r).join('') } : r)), floors = floorsOf(rooms, hand.floors), angles = ANGLES.filter(a => arg('--angle', a.id).split(',').includes(a.id)).map(a => ({ ...a, az: a.az + (spec.tracks[0].axis === 'u' ? 90 : 0) }));
+const rooms = spec.rooms.map(r => (r.kind === 'platform' ? { ...r, on: linesOf(r).join('') } : r)), floors = floorsOf(rooms, hand.floors), asked = arg('--angle'), angles = ANGLES.filter(a => (!asked || asked.split(',').includes(a.id)) && (!process.argv.includes('--lay') || fs.existsSync(`${arg('--out', '/tmp/poster')}/${a.id}.json`))).map(a => ({ ...a, az: a.az + (spec.tracks[0].axis === 'u' ? 90 : 0) }));
 for (const f of floors) f.routes = [...new Set(f.lines.join('').split(''))].map(bullet);
 const { cell } = SHEET, cols = SHEET.w / cell, rows = SHEET.h / cell, lifts = [...new Map(drawings.filter(c => c.id === id || (c.hub && c.hub.id === entry.hub?.id)).flatMap(c => { const d = c.id === id ? spec : read(`../public/data/complexes/${c.file}`); return (d.equipment || []).filter(e => e.kind === 'elevator').map(e => { const [u, v] = d === spec ? real([e.u, e.v]) : framed(bent(d.frame.bend, e.u, e.v), d.frame, spec.frame); return [e.code, { ...e, u, v }]; }); })).values()], guides = [...guidesOf(rooms, floors, spec.frame.bend), ...shaftsOf(lifts, floors)], LOOSE = 1.9; // the first look holds this many times the station's longest side
 fs.mkdirSync(OUT, { recursive: true });
@@ -46,9 +46,9 @@ const endsOf = on => { const c = drawings.filter(c => c.id === id || (c.hub && c
 const sayOf = (p, f) => {
   const l = layouts[p.on] || '', deep = f === floors.at(-1) && floors.length > 3 ? `The deepest platform, ${depth(p.z)}` : `${depth(p.z)[0].toUpperCase()}${depth(p.z).slice(1)}`;
   const ends = endsOf(p.on);
-  if (/^4 tracks, two island/.test(l)) return { name: 'Cross to the express', note: 'The local stops on one side of each platform, the express on the other' };
-  if (/^2 tracks, island/.test(l)) return ends.length === 2 ? { name: 'One platform, both ways', note: `Trains to ${ends[0]} on one side, to ${ends[1]} on the other` } : { name: 'One platform, both ways', note: `${deep}, with a track each way` };
-  return { name: 'On the platform', note: [l, deep].filter(Boolean).join('. ') };
+  if (/^4 tracks, two island/.test(l)) return { name: 'Local and express platforms', note: 'Local trains stop on one side of each platform, express trains on the other' };
+  if (/^2 tracks, island/.test(l)) return ends.length === 2 ? { name: 'Island platform', note: `Trains to ${ends[0]} on one side, to ${ends[1]} on the other` } : { name: 'Island platform', note: `${deep}, with a track each way` };
+  return { name: 'Platform', note: [l, deep].filter(Boolean).join('. ') };
 };
 // what a hall is for: the floors its stairs reach
 const linksOf = r => {
@@ -56,8 +56,8 @@ const linksOf = r => {
   return to.length > 1 ? `${by} link ${to[0]} to ${to.slice(1).join(' and ')}` : to.length ? `${by} to ${to[0]}` : '';
 };
 const climbOf = c => {
-  const a = floors.indexOf(tierOf(floors, headOf(c))), b = floors.indexOf(tierOf(floors, footOf(c))), past = floors.slice(a + 1, b).find(f => f.routes.length), n = ramps.filter(r => r.kind === c.kind && footOf(r) === footOf(c) && headOf(r) === headOf(c) && Math.hypot(mid(r)[0] - mid(c)[0], mid(r)[1] - mid(c)[1]) < 25).length, up = c.kind === 'escalator' ? 'ride' : 'climb';
-  return { name: past ? `Past ${called(past).replace(/^the (.*) platforms?$/, (_, x) => (x === 'upper' ? 'a floor of trains' : `the ${x}`))} in one ${up}` : `${Math.round(rise(c))} ft in one ${up}`, note: `${c.kind === 'escalator' ? (n > 1 ? `${['Two', 'Three', 'Four'][n - 2] || n} escalators climb` : 'An escalator climbs') : 'A stair climbs'} ${Math.round(rise(c))} ft, from ${called(floors[b])} to ${called(floors[a])}` };
+  const a = floors.indexOf(tierOf(floors, headOf(c))), b = floors.indexOf(tierOf(floors, footOf(c))), past = floors.slice(a + 1, b).find(f => f.routes.length), n = ramps.filter(r => r.kind === c.kind && footOf(r) === footOf(c) && headOf(r) === headOf(c) && Math.hypot(mid(r)[0] - mid(c)[0], mid(r)[1] - mid(c)[1]) < 25).length;
+  return { name: `${c.kind === 'escalator' ? 'Escalator' : 'Stair'}${n > 1 ? 's' : ''} to ${called(floors[a])}`, note: `${c.kind === 'escalator' ? (n > 1 ? `${['Two', 'Three', 'Four'][n - 2] || n} escalators climb` : 'An escalator climbs') : 'A stair climbs'} ${Math.round(rise(c))} ft, from ${called(floors[b])}${past ? `, passing ${called(past)}` : ` to ${called(floors[a])}`}` };
 };
 // down the middle of a platform, where the most room is between one stair and the next
 const betweenStairs = p => {
@@ -68,13 +68,13 @@ const betweenStairs = p => {
 function closeUps() {
   const out = [], many = new Set(floors.flatMap(f => f.lines)).size > 1, main = rooms.filter(r => r.kind === 'platform').sort((a, b) => size(b) - size(a)), wide = rooms.flatMap(r => (r.fare || []).map(f => ({ r, f, n: f.devices.reduce((s, d) => s + d[1], 0) }))), most = Math.max(...wide.map(g => g.n));
   const middle = ({ f, n }) => (f.line ? [(f.line[0] + f.line[2]) / 2, (f.line[1] + f.line[3]) / 2] : f.axis === 'u' ? [f.from + 1.5 * n, f.at] : [f.at, f.from + 1.5 * n]), gates = wide.filter(g => g.n > 0.6 * most).sort((a, b) => b.n - a.n).slice(0, 5);
-  if (gates.length) out.push({ id: 'hall', name: many ? 'Pay once, ride any line' : 'Where you pay', note: ([x, y]) => `${[...wide].sort((a, b) => Math.hypot(middle(a)[0] - x, middle(a)[1] - y) - Math.hypot(middle(b)[0] - x, middle(b)[1] - y))[0].n} of the station's ${wide.reduce((s, g) => s + g.n, 0)} gates${many ? '. Past them, changing trains is free' : ''}`, along: gates.map(g => [...middle(g), g.r.z + 3]), top: under(gates[0].r.z, gates[0].r.rect), ...VIEW.hall });
+  if (gates.length) out.push({ id: 'hall', name: 'Fare gates', note: ([x, y]) => `${[...wide].sort((a, b) => Math.hypot(middle(a)[0] - x, middle(a)[1] - y) - Math.hypot(middle(b)[0] - x, middle(b)[1] - y))[0].n} of the station's ${wide.reduce((s, g) => s + g.n, 0)} gates${many ? '. One fare covers a change to any line inside' : ''}`, along: gates.map(g => [...middle(g), g.r.z + 3]), top: under(gates[0].r.z, gates[0].r.rect), ...VIEW.hall });
   for (const f of floors) { const p = main.find(r => tierOf(floors, r.z) === f); if (p) out.push({ id: `p-${f.id}`, ...sayOf(p, f), lines: [...p.on].map(bullet), along: betweenStairs(p), top: under(p.z, p.rect), ...VIEW.platform }); }
   const climbs = ramps.filter(r => headOf(r) !== 0).sort((a, b) => rise(b) - rise(a)), climb = climbs[0], like = climbs.filter((r, i) => rise(r) > 0.75 * rise(climb) && r.kind === climb.kind && !climbs.slice(0, i).some(q => Math.hypot(mid(q)[0] - mid(r)[0], mid(q)[1] - mid(r)[1]) < 25)).slice(0, 3);
   if (climb) out.push({ id: 'climb', ...climbOf(climb), along: like.map(r => [...mid(r), (footOf(r) + headOf(r)) / 2, headOf(r) - 0.5]), cut: null, z: footOf(climb), ...VIEW.climb, ft: Math.max(38, rise(climb) * VIEW.climb.ft) });
   // the ways in from the sidewalk, from the middle out, none beside another: whichever each sheet shows best
   const doors = spec.entrances.filter(e => !/passage/i.test(e.type)).map(e => rooms.find(r => r.id === e.room)).filter(r => r && headOf(r) === 0 && rise(r) < 30).sort((a, b) => Math.hypot(...mid(a)) - Math.hypot(...mid(b))), some = []; for (const r of doors) if (some.length < 7 && !some.some(q => Math.hypot(mid(q)[0] - mid(r)[0], mid(q)[1] - mid(r)[1]) < 60)) some.push(r);
-  if (some.length) out.push({ id: 'street', name: `${spec.entrances.length} ways in`, note: ([x, y]) => { const r = [...some].sort((a, b) => Math.hypot(mid(a)[0] - x, mid(a)[1] - y) - Math.hypot(mid(b)[0] - x, mid(b)[1] - y))[0]; return `This one drops ${Math.round(rise(r))} ft from the street to ${called(tierOf(floors, footOf(r)))}`; }, along: some.map(r => [...mid(r), -3]), up: some.map(r => FLIGHTS.find(f => f.id === r.id).d), over: Math.min(...some.map(footOf)) - 6, cut: 'street', ...VIEW.street });
+  if (some.length) out.push({ id: 'street', name: 'Street entrance', note: ([x, y]) => { const r = [...some].sort((a, b) => Math.hypot(mid(a)[0] - x, mid(a)[1] - y) - Math.hypot(mid(b)[0] - x, mid(b)[1] - y))[0]; return `One of ${spec.entrances.length}. The stair goes down ${Math.round(rise(r))} ft to ${called(tierOf(floors, footOf(r)))}`; }, along: some.map(r => [...mid(r), -3]), up: some.map(r => FLIGHTS.find(f => f.id === r.id).d), over: Math.min(...some.map(footOf)) - 6, cut: 'street', ...VIEW.street });
   const mine = hand.bubbles || []; return [...out.filter(b => !mine.some(m => m.id === b.id && m.drop)).map(b => ({ ...b, ...mine.find(m => m.id === b.id) })), ...mine.filter(m => !m.drop && !out.some(b => b.id === m.id))];
 }
 
@@ -191,7 +191,7 @@ async function draw(a, small, big, shots) {
           const r = P.clear(await P.shot(x => x.floor === f.id && !x.track), paper), own = cells.filter(i => r.data[(Math.floor((Math.floor(i / cols) + 0.5) * r.height / rows) * r.width + Math.floor((i % cols + 0.5) * r.width / cols)) * 4 + 3]); cells.length = 0; cells.push(...own);
         }
         if (P.all.some(x => x.floor === f.id && (x.train || x.stair))) { const bare = P.clear(await P.shot(x => x.floor === f.id && !x.train && !x.stair && !gone(x.part.id)), paper), D = d.data, B = bare.data; roofs[f.id] = Array.from({ length: cols * rows }, (_, i) => i).filter(i => { let n = 0; for (let a = 0.2; a < 1; a += 0.3) for (let b = 0.2; b < 1; b += 0.3) { const k = (Math.floor((Math.floor(i / cols) + a) * d.height / rows) * d.width + Math.floor((i % cols + b) * d.width / cols)) * 4; if (Math.abs(D[k] - B[k]) + Math.abs(D[k + 1] - B[k + 1]) + Math.abs(D[k + 2] - B[k + 2]) > 60) n++; } return n > 1; }); }
-        full = cells.slice(); for (const i of cells) busy[i] = 2;
+        full = cells.slice(); for (const i of cells) busy[i] = 2; for (const i of roofs[f.id] || []) busy[i] = 3;
       }
       seen[f.id] = new Set(cells);
       layers.push({ id: f.id, img, cells: full, guides: guides.filter(g => g.from === f.id).map(g => ({ id: g.id, from: g.from, to: g.to, a: P.where(g.u, g.v, g.z + set.lift[g.from]), b: P.where(g.u, g.v, g.z + set.lift[g.to]) })) });
@@ -256,18 +256,20 @@ async function lay(a) {
   const kept = dashes(layers.flatMap(l => l.guides), floors, Object.fromEntries(floors.map(f => [f.id, new Set(layers.find(l => l.id === f.id)?.cells)]))); for (const l of layers) l.guides = kept.filter(g => g.from === l.id);
   for (const g of kept) for (let y = Math.min(g.a[1], g.b[1]); y < Math.max(g.a[1], g.b[1]); y += cell) busy[Math.floor(y / cell) * cols + Math.floor(g.a[0] / cell)] = 2;
   const shown = bubbles.map(x => ({ ...x, alts: x.alts.filter(({ at }) => at[0] > 0 && at[0] < SHEET.w && at[1] > 0 && at[1] < SHEET.h) })).filter(x => x.alts.length);
-  const laid = layOut(TITLES, shown.map(x => ({ id: x.id, r: x.r, ...captionOf(x), most: x.most, at: x.alts.map(y => y.at) })), tags.map(t => ({ id: t.id, ...tagOf(t), at: t.at, must: /^[frp]-/.test(t.id), wanted: /^to-/.test(t.id) })), busy, kept.map(g => [g.a, g.b])); if (!laid) { console.log(a.id, 'no room for the bubbles'); return; }
+  // every floor is named; one of platforms, by its bubble if there is no room to say it twice
+  const owed = i => /^[frp]-/.test(i) && !shown.some(x => x.id.startsWith('p-') && x.lines?.length && x.lines.map(l => l.id).join() === tags.find(t => t.id === i)?.lines?.map(l => l.id).join());
+  const laid = layOut(TITLES, shown.map(x => ({ id: x.id, r: x.r, ...captionOf(x), most: x.most, at: x.alts.map(y => y.at) })), tags.map(t => ({ id: t.id, ...tagOf(t), at: t.at, must: owed(t.id), wanted: /^to-/.test(t.id) })), busy, kept.map(g => [g.a, g.b])); if (!laid) { console.log(a.id, 'no room for the bubbles'); return false; }
   const { put, k, shape } = laid;
   const none = Object.keys(put).filter(i => !put[i]); if (none.length) console.log(a.id, 'no room for', none.join(' '));
   const mine = [...new Set(floors.flatMap(f => f.routes.map(r => r.id)))].map(bullet), name = hand.title || entry.name.split('-');
   const svg = sheetSvg({ layers, per, fonts, shape, at: put.title || { x: 270, y: 1300 }, bubbles: shown.filter(x => put[x.id]).map(x => { const y = x.alts.find(y => y.at === put[x.id].line[1]); return { ...x, r: put[x.id].r, put: put[x.id], img: y.img, note: y.note }; }), tags: tags.filter(t => put[t.id]).map(t => ({ ...t, put: put[t.id] })),
-    title: { rows: name, lines: mine, facts: [`${(entry.riders / 1e6).toFixed(1)} million riders a year`, `${spec.entrances.length} ways in, ${ramps.length} stairs and escalators`], north: set.north, depths: [...floors.filter(f => f.size || f.id === 'street'), ...rooms.filter(r => tags.some(t => t.id === `r-${r.id}`)).map(r => ({ name: r.name, z: r.z, routes: [] }))].sort((p, q) => q.z - p.z).map(f => ({ name: f.name === 'Platforms' ? `${f.routes.map(r => r.id).join(' ')} ${floorSaid(f).name.toLowerCase()}` : f.name, z: f.z, color: f.name === 'Platforms' ? f.routes[0]?.color : null })),
+    title: { rows: name, lines: mine, facts: [`${(entry.riders / 1e6).toFixed(1)} million riders a year`, `${spec.entrances.length} entrances, ${ramps.length} stairs and escalators`], north: set.north, depths: [...floors.filter(f => f.size || f.id === 'street'), ...rooms.filter(r => tags.some(t => t.id === `r-${r.id}`)).map(r => ({ name: r.name, z: r.z, routes: [] }))].sort((p, q) => q.z - p.z).map(f => ({ name: f.name === 'Platforms' ? `${f.routes.map(r => r.id).join(' ')} ${floorSaid(f).name.toLowerCase()}` : f.name, z: f.z, color: f.name === 'Platforms' ? f.routes[0]?.color : null })),
       small: [`Every floor is lifted straight up from where it lies; a red dash joins a stair to the floor it reaches. Drawn from open data; depths and halls are partly estimated.`] } });
-  const wrong = faults({ dashes: kept, cells: Object.fromEntries(floors.map(f => [f.id, new Set(layers.find(l => l.id === f.id)?.cells)])), put, bubbles: shown.map(b => b.id), busy }); for (const i of none) if (/^[frp]-/.test(i)) wrong.push(`${i} has no name on the sheet`); for (const w of wrong) console.log(`FAULT ${a.id}: ${w}`); if (wrong.length) process.exitCode = 1;
+  const wrong = faults({ dashes: kept, cells: Object.fromEntries(floors.map(f => [f.id, new Set(layers.find(l => l.id === f.id)?.cells)])), put, bubbles: shown.map(b => b.id), busy }); for (const i of none) if (owed(i)) wrong.push(`${i} has no name on the sheet`); for (const w of wrong) console.log(`FAULT ${a.id}: ${w}`); if (wrong.length) process.exitCode = 1;
   fs.writeFileSync(`${OUT}/${a.id}.svg`, svg);
   const p = await (await b.newContext({ viewport: { width: W, height: W * 1.5 }, deviceScaleFactor: DPR })).newPage(); await p.setContent(`<style>@page{size:24in 36in;margin:0}html,body{margin:0;height:100%}svg{display:block}</style>${svg}`); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300);
   await p.screenshot({ path: `${OUT}/${a.id}.png` }); if (process.argv.includes('--pdf')) await p.pdf({ path: `${OUT}/${a.id}.pdf`, width: '24in', height: '36in', printBackground: true, pageRanges: '1' });
-  console.log(a.id, JSON.stringify({ ft: Math.round(set.ft), lift: Object.fromEntries(Object.entries(set.lift).map(([k, v]) => [k, Math.round(v)])), k: +k.toFixed(2) })); await p.close();
+  console.log(a.id, JSON.stringify({ ft: Math.round(set.ft), lift: Object.fromEntries(Object.entries(set.lift).map(([k, v]) => [k, Math.round(v)])), k: +k.toFixed(2) })); await p.close(); return !wrong.length;
 }
 const face = (family, weight, file) => `@font-face{font-family:'${family}';font-weight:${weight};src:url(data:font/woff2;base64,${fs.readFileSync(at(`../node_modules/${file}`)).toString('base64')})}`;
 const fonts = face('Archivo', '100 900', '@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2') + [500, 700].map(w => face('Archivo Narrow', w, `@fontsource/archivo-narrow/files/archivo-narrow-latin-${w}-normal.woff2`)).join('');
@@ -317,9 +319,13 @@ async function closeUpsDrawn() {
 }
 const t0 = Date.now(), log = s => console.log(s, ((Date.now() - t0) / 1000).toFixed(0) + 's');
 if (PROOF || process.argv.includes('--close')) { await closeUpsDrawn(); log('seen'); await b.close(); process.exit(); }
+// every station gets VERSIONS sheets that pass, unless some are asked for by name: a side that fails gives way to the next
+let drawn = a => a;
 if (!process.argv.includes('--lay')) {
   const shots = await closeUpsDrawn(); log('close-ups'); // one at a time: two big pictures at once take longer than one after the other
   const small = angles.every(a => hand.angles?.[a.id]) ? null : await apart(400, 1), big = await apart(W, DPR); log('ready');
-  for (const a of angles) { await draw(a, small, big, shots); log(a.id); }
+  drawn = async a => { await draw(a, small, big, shots); log(a.id); };
 }
-await Promise.all(angles.map(lay)); log('laid out'); await b.close();
+const good = await versions(angles, asked ? angles.length : VERSIONS, drawn, lay); log(`laid out: ${good.join(', ') || 'none'} pass`);
+if (good.length < Math.min(VERSIONS, angles.length)) { console.log(`FAULT ${id}: ${good.length} of ${asked ? angles.length : VERSIONS} versions pass`); process.exitCode = 1; } else if (!asked) process.exitCode = 0;
+await b.close();

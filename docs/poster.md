@@ -14,8 +14,9 @@ From `web/`, with the app built and served (`npm run build && npx vite preview -
 3. **Pick.** Put the best in the station's file: `"bubbles": [{"id": "hall", "views": [[[u, v, z], turn], ...]}]`. Give two
    to five spots each: every sheet uses the one with room beside it. `"drop": true` leaves a bubble out. Floors can be
    renamed (`floors`) and a composition fixed (`angles`). With no file, the numbers pick.
-4. **Draw.** `--close` draws the close-ups once for all three sheets; then `--angle crossing` (and `cascade`, `spine`)
-   `--dpr 2 --pdf`. `--lay` lays a sheet out again from what was drawn, without drawing.
+4. **Draw.** `--close` draws the close-ups once for every sheet; then the same with
+   `--dpr 2 --pdf` makes **two versions**, never fewer: a side whose sheet has a `FAULT` gives way to the next of five, and
+   a run that ends with fewer than two that pass fails. `--angle crossing` redraws one. `--lay` lays a sheet out again from what was drawn, without drawing.
 5. **Check.** Each sheet is measured as it is laid out (`faults()`); any `FAULT` line must be gone.
 6. **Judge.** Four fresh judges (`web/evals/jury.md`) see each sheet with a copy that has faults planted in it. Each scores
    their seat, beauty, craft and words, 1 to 5. A sheet passes when none is under 4 and all caught the planted faults. A
@@ -25,7 +26,7 @@ From `web/`, with the app built and served (`npm run build && npx vite preview -
 
 | Part | Where | Rule |
 | --- | --- | --- |
-| Sides | `layout.js` ANGLES | Crossing, cascade, spine: the same three angles, measured from the platforms. |
+| Sides | `layout.js` ANGLES | Crossing and spine, with three in reserve: the same for every station, measured from its platforms. None looks straight along them, no two are near alike. |
 | Floors | `floorsOf`, `arrange` | Each platform level is a floor; so is all between two. They part straight up, in true order, until each shows 70% of itself. A stair rides with the floor at its foot. |
 | Dashes | `guidesOf`, `dashes` | From a stair's head to the floor it reaches, only where both ends land on something drawn. Side by side, one speaks for all. None to the street, which is not drawn. |
 | Bubbles | `poster.mjs` closeUps, VIEW | The gates, a platform of each line, the longest climb, a street stair on its piece of sidewalk. A low eye, close in, under the floor above. A platform is seen where there is most room between stairs, a street stair with nothing under the hall it reaches, and a stair leans in its lens as on the sheet. Nothing hangs from a ceiling that is not drawn, and no stair shows only its underside. |
@@ -33,8 +34,8 @@ From `web/`, with the app built and served (`npm run build && npx vite preview -
 | People | `crowdOf`, `peopled` | In the halls, thickest by stairs and gates; in twos and threes where a bubble looks; on the stairs. For scale, not a count. One of each kind dealt in turn, clear of the gates and platform edges, nobody on wheels on a stair. |
 | Tracks | `poster.mjs` apart | Past the station, their line's colour, naming the next stop. One that serves no platform here, or runs on past the last stop, is left out. |
 | Placing | `place`, `layOut` | Title, bubbles as big as fit, names. A bubble may cover a track running off, never the station. A name with no room near its place is left off. |
-| Names | `tagOf`, `ledger` | A name's line starts level with its first line, by its last letter, and is short. It lands on open floor, in the broad part of a hall, never on a wall, stair, elevator or train roof. Every floor and hall has a name; a platform off the sheet is named where its hall leaves. |
-| Words | `sayOf`, `climbOf`, `linksOf` | Each caption says one true thing worth noticing, from what is on record, printed nowhere else on the sheet. A hall says what it links. |
+| Names | `tagOf`, `ledger` | A name's line starts level with its first line, by its last letter, and is short. It lands on open floor, in the broad part of a hall, never on a wall, stair, elevator or train roof, and pays to cross one. Every floor and hall has a name, a platform's in its bubble if there is no room to say it twice; a platform off the sheet is named where its hall leaves. |
+| Words | `sayOf`, `climbOf`, `linksOf` | Plain and factual: a bubble's title names what is there, its note states one fact on record, printed nowhere else on the sheet. No slogans, no invitations. A hall says what it links. |
 | Pen | `sheet.js` PEN, TYPE | Every weight, size and colour, once. Type and lines are vector; letters are measured, and no cross of the paper runs through a word. |
 
 ## The checks
