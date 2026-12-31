@@ -105,7 +105,7 @@ export function place(items, busy, { fixed = [], keep = 10, seen = new Map(), da
   // what is drawn under a thing at a place is the same whatever else is on the sheet: kept from one layout to the next in `seen`
   const under0 = (i, x, y) => { const key = `${i.r || 0} ${i.w} ${i.h}`; if (!seen.has(key)) seen.set(key, new Map()); const m = seen.get(key), at = y * W + x; if (!m.has(at)) m.set(at, (i.r ? disc(x, y, i.r + 8, hard) + drawn(under(i, x, y, i.r)) : drawn(shape(i, x, y))) ? -1 : i.r ? disc(x, y, i.r, any) : 0); return m.get(at); };
   // a name's leader leaves its first line on the side its place is, level, then turns to it; it never doubles back, nor runs over its own words
-  const ledger = (i, x, y, b, at) => { const right = at[0] > x, s = right ? 1 : -1, p = [x + i.row[+right] + s * GAP, y + i.row[2]], q = [p[0] + s * KNEE, p[1]]; return (at[0] - q[0]) * s < 0 || through(q, at, b, 0) ? null : [[p, q], [q, at]]; };
+  const ledger = (i, x, y, b, at) => { const right = at[0] > x, s = right ? 1 : -1, p = [x + i.row[+right] + s * GAP, y + i.row[2]], q = [p[0] + s * KNEE, p[1]]; return (at[0] - q[0]) * s < 0 || through(q, at, [b[0], y + i.row[2] + 6, b[2], b[3]], 0) ? null : [[p, q], [q, at]]; };
   const tied = (i, x, y, r, b, at) => (i.r ? linesOf(x, y, r, at) : i.row ? ledger(i, x, y, b, at) : [[[Math.min(b[2], Math.max(b[0], at[0])), Math.min(b[3], Math.max(b[1], at[1]))], at]]);
   const clear = (i, x, y, r, own) => !(i.r ? disc(x, y, r + 8, hard) + drawn(under(i, x, y, r)) : drawn(shape(i, x, y))) && !ties.some(t => t.id !== own && through(...t.seg, shape(i, x, y, r)));
   // its lines clear every other line, box and spot, and its own caption
@@ -116,7 +116,7 @@ export function place(items, busy, { fixed = [], keep = 10, seen = new Map(), da
     q.r = r; q.box = b; q.line[0] = segs[0][0]; boxes.splice(boxes.findIndex(o => o.id === i.id), 1, Object.assign(b, { id: i.id })); ties.filter(t => t.id === i.id).forEach((t, k) => { t.seg = segs[k]; }); more = true;
   } } }; let grown = false;
   for (const i of [...items].sort((a, b) => !!b.first - !!a.first || (a.turn ?? 0) - (b.turn ?? 0) || (b.r || 0) - (a.r || 0) || b.w * b.h - a.w * a.h)) {
-    if (!i.r && !i.first && !i.must && !grown) { grow(); grown = true; }
+    if (!i.r && !i.first && !i.must && !i.wanted && !grown) { grow(); grown = true; }
     let best = null;
     for (let y = edge; y < H - edge; y += 10) for (let x = edge; x < W - edge; x += 10) {
       const b = shape(i, x, y); if (off(b) || boxes.some(o => hits(b, o)) || under0(i, x, y) < 0) continue;
@@ -192,11 +192,11 @@ export function nextStop(stations, here, routes, heading) {
 
 // the bubbles as big as they all have room for: sizes and orders are tried, since the first to choose may shut the others in;
 // from the best of them each bubble in turn is made bigger while the whole gains by it. Names go in what is left. → { put, k, shape }, or null
-const BIG = 9000, UNNAMED = 8000; // what a bubble gains by being as big again: worth this many units of leader, and more to a small one than to a big; what a floor with no name costs
+const BIG = 9000, UNNAMED = 8000, UNLED = 1500; // what a bubble gains by being as big again: worth this many units of leader, and more to a small one than to a big; what a floor with no name costs, and a track that does not say where it goes
 export function layOut(titles, bubbles, tags, busy, dashed = [], orders = 80) {
   let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, found = [], seen = new Map();
-  const names = early => tags.filter(x => x.must).map(x => ({ ...x, turn: (early ?? rnd() < 0.5) ? 0.5 : 3 })); // the floors' own names go down before the bubbles, or straight after them, or some of each: whichever leaves the better sheet
-  let last; const tried = (title, own, musts) => { const put = last = place([title, ...musts, ...own], busy, { seen, dashed }); return put.title && own.every(b => put[b.id]) ? own.reduce((s, b) => s + put[b.id].cost - BIG * Math.sqrt(b.r / b.full), 0) + musts.reduce((s, x) => s + (put[x.id] ? 0 : UNNAMED), 0) : null; };
+  const names = early => tags.filter(x => x.must || x.wanted).map(x => ({ ...x, turn: x.wanted ? 3.5 : (early ?? rnd() < 0.5) ? 0.5 : 3 })); // the floors' own names go down before the bubbles, or straight after them, or some of each: whichever leaves the better sheet
+  let last; const tried = (title, own, musts) => { const put = last = place([title, ...musts, ...own], busy, { seen, dashed }); return put.title && own.every(b => put[b.id]) ? own.reduce((s, b) => s + put[b.id].cost - BIG * Math.sqrt(b.r / b.full), 0) + musts.reduce((s, x) => s + (put[x.id] ? 0 : x.must ? UNNAMED : UNLED), 0) : null; };
   for (const [shape, t] of Object.entries(titles)) for (const right of [false, true]) {
     const title = { id: 'title', first: true, turn: 0, right, ...t }; let best = null;
     for (let k = 1.04; k > 0.6 || (!best && k > 0.45); k -= 0.11) for (let o = 0; o < orders; o++) {
@@ -211,7 +211,7 @@ export function layOut(titles, bubbles, tags, busy, dashed = [], orders = 80) {
       const musts = (rnd() < 0.4 ? names() : best.musts).map(x => (aim && !best.put[x.id] ? { ...x, turn: 0.3 } : x)), cost = tried(title, own, musts); if (cost !== null && cost < best.cost) best = { cost, own, musts, put: last };
     }
     for (let more = true; more;) { more = false; for (const b of bubbles) { const own = best.own.map(x => (x.id === b.id ? { ...x, r: Math.round(x.r * 1.1) } : x)); if (own.find(x => x.id === b.id).r > b.r * 1.35) continue; const cost = tried(title, own, best.musts); if (cost !== null && cost < best.cost) { best = { ...best, cost, own, put: last }; more = true; } } }
-    const put = place([title, ...best.musts, ...best.own.map(b => ({ ...b, most: b.r * 1.25 })), ...tags.filter(x => !x.must).map(x => ({ ...x, turn: 4 }))], busy, { seen, dashed });
+    const put = place([title, ...best.musts, ...best.own.map(b => ({ ...b, most: b.r * 1.25 })), ...tags.filter(x => !x.must && !x.wanted).map(x => ({ ...x, turn: 4 }))], busy, { seen, dashed });
     if (best.own.every(b => put[b.id])) found.push({ put, k: best.own.reduce((s, b) => s + b.r / b.full, 0) / best.own.length, shape, score: -best.cost / bubbles.length - tags.reduce((s, x) => s + (put[x.id] ? 0 : x.must ? 150 : 40), 0) });
   }
   return found.sort((a, b) => b.score - a.score)[0] || null;
