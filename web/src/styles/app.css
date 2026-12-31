@@ -98,7 +98,7 @@ body:not(.mode-station) #monitor,body:has(:is(#place,#coach):not([hidden])) #mon
 #compass svg{display:block}
 #scaletxt{font:600 var(--t-xs) var(--font-n)}
 
-/* the thing you pressed, as a small cube of the station (render/item.js) */
+/* the thing you pressed, drawn alone (render/item.js) */
 #detail .item{display:block;width:100%;height:132px;object-fit:contain;margin:0 0 var(--s2);background:var(--bg)}#detail .in:has(.item) .x{background:var(--surface)}
 @media (max-width:700px){#detail .item{float:left;width:112px;height:112px;margin:0 var(--s3) var(--s2) 0}}
 
