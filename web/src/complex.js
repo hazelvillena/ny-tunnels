@@ -24,6 +24,7 @@ import { createLive } from './live/feed.js';
 import { minutes, soonest } from './live/next.js';
 import { buildSection, carsAt, ACCENT } from './station/section.js';
 import { lookFor } from './people/cast.js';
+import { standAt } from './people/guest.js';
 import { ISO, SEAT, FLOOR_T } from './kit/geom.js';
 import { wash, kindOf } from './render/wash.js';
 import { ROUTE_ALIAS } from './data/routes.js';
@@ -245,6 +246,14 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     return g;
   });
   ghostPart.finish(); root.add(ghostPart.group); ghostPart.group.traverse(cutWith); // whoever walks in front of a cut goes with it
+  // the one guest (people/guest.js): on a floor of this station, clear of what stands there, and always turned to you
+  let guest = null;
+  function host(look, rnd) {
+    const at = standAt(nav, cx.keeps, rnd); if (!at) return null;
+    const part = new Part('guest', { t: look.name, cls: 'artistic', s: look.note, refs: [] }), g = person(part, at.u, at.v, at.z, { look }), s = g.children[0];
+    s.userData.room = at.room; s.userData.base = at.z; part.finish(); root.add(part.group); part.group.traverse(cutWith);
+    return guest = { g, sprite: s, ...at };
+  }
   presence.on('emote', e => { const i = presence.peers.findIndex(p => p.id === e.from); if (i >= 0 && ghosts[i].visible) bubble(ghosts[i], e.text); });
 
   // ----- simulation (fixed 60 Hz) -----
@@ -280,7 +289,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
 
   // ----- per-frame visuals -----
   const target = new THREE.Vector3();
-  const tmp = new THREE.Vector3();
+  const tmp = new THREE.Vector3(), invQ = new THREE.Quaternion();
   let onStart = () => {}, lift = 0;
   function frame(dt, alpha, sp, truth, labelsOn) {
     const s = me.state, u = prev.u + (s.u - prev.u) * alpha, v = prev.v + (s.v - prev.v) * alpha, z = prev.z + (s.z - prev.z) * alpha;
@@ -292,6 +301,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     cx.you.rotation.y = s.heading - turn(v);
     cx.you.userData.still = rides; here.visible = view === 'walk';
     if (s.moving && !r.ramp) cx.you.position.y += Math.abs(Math.sin(performance.now() / 90)) * 0.3;
+    if (guest) { camera.getWorldDirection(tmp).negate().applyQuaternion(invQ.copy(root.quaternion).invert()); guest.g.rotation.y = Math.atan2(tmp.x, tmp.z) + 0.5; }
     waves.step(dt, innerHeight / sp, renderer.getPixelRatio());
     presence.peers.forEach((p, i) => { const g = ghosts[i]; g.position.copy(V(p.mover.state.u, p.mover.state.v, p.mover.state.z)); g.rotation.y = p.mover.state.heading - turn(p.mover.state.v); });
     for (const S of stations) for (const t of S.cx.parts.trains) stepTrain(t, dt, live, names);
@@ -500,6 +510,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     return stop ? { ...d, room: null, go: () => onNext(stop) } : d; // another station of the hub: its card, and the way there
   }
   function describeIn({ spec, nav, cx }, o) {
+    if (o.userData.look?.halo) return guestCard(nav, o.userData);
     if (o.userData.person) return personCard({ spec, nav }, o.userData.person === 'you' ? lastRoom : o.userData.room, o.userData.person === 'you', o.userData.look);
     const part = o.userData.part, info = o.userData.info || part?.info || {};
     const room = nav.byId.get(o.userData.room || part?.id);
@@ -539,6 +550,8 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       person: true, aside: you ? '' : 'A made-up New Yorker, standing where the drawing put them. The numbers are real.',
       text: you ? 'You, walking the station. Click a floor to walk there.' : look.note };
   }
+  const guestCard = (nav, { look, room }) => ({ title: look.name, cls: 'artistic', refs: [], facts: [['In', nav.byId.get(room).name]], room: null, part: null, person: true, text: look.note,
+    aside: 'Drawn here for fun. He has no part in this app.' });
   function nextTrains(line) {
     const now = Date.now() / 1000, out = [];
     for (const [d, label] of [['N', 'Next uptown'], ['S', line.street === 'Fulton St' ? 'Next to Brooklyn' : 'Next downtown']]) {
@@ -820,6 +833,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
 
   return {
     spec, nav, root, riders, parts: cx.parts, you: cx.you, fog, bounds,
+    host, get guest() { return guest; },
     setView, goInside, setLevel, describe, select, boxOf, applyClip,
     // how many things in the drawing are known each way: every part, and every fitting with its own card
     kinds() {

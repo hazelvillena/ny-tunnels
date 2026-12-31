@@ -151,6 +151,7 @@ body:not(.mode-station) #cut{display:none}
 /* you, for real */
 .here{position:relative}.here i{display:block;width:16px;height:16px;border-radius:50%;background:var(--yellow);border:2px solid var(--ink);box-shadow:0 0 0 2px var(--surface-2)}
 .here i::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--ink);animation:pin-pulse 2.4s ease-out infinite}
+.halo{width:20px;height:8px;margin-top:-16px;border-radius:50%;border:2.5px solid var(--yellow);outline:1px solid var(--ink);pointer-events:none}.hide-labels .halo{display:none}
 .here b{position:absolute;left:24px;top:-1px;font:800 var(--t-s) var(--font);background:var(--yellow);border:var(--bw) solid var(--ink);padding:0 5px}
 /* next-stop signs at the ends of the tracks */
 .lab.next{padding:0;pointer-events:auto;background:var(--ink);display:flex;flex-direction:column}

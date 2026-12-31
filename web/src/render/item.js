@@ -24,7 +24,7 @@ export function createItem({ renderer, scene, halftone, outline, detail }) {
   const canvas = Object.assign(document.createElement('canvas'), { width: PX, height: PX }), box = new THREE.Box3(), M = new THREE.Matrix4(), v = new THREE.Vector3();
   // the size of what was hit, in the station's axes
   function sizeOf(root, o, instance) {
-    if (o.isSprite) return [2, 6, 2];
+    if (o.isSprite) return [2, o.userData.look?.halo ? 8 : 6, 2]; // room over the head for a halo
     if (!o.geometry) return [MOST, 1, MOST];
     o.geometry.boundingBox || o.geometry.computeBoundingBox(); M.copy(root.matrixWorld).invert().multiply(o.matrixWorld);
     if (o.isInstancedMesh && instance != null) { const I = new THREE.Matrix4(); o.getMatrixAt(instance, I); M.multiply(I); }
