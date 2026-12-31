@@ -34,6 +34,7 @@ cd web && npm test                                 # NYT_COMPLEXES=/tmp/drafts t
 cd web && node evals/run.mjs                       # every drawing against every check, in a minute; --quick the 12 reference ones; then the jury (evals/jury.md)
 cd web && npm run build && npx vite preview --port 4173 & node tools/golden.mjs   # --complex <ids>; --approve to accept
 cd web && node evals/device/run.mjs                # the device judge (evals/device/jury.md); on a real phone or computer open /device.html
+cd web && node evals/device/same.mjs               # what render/spare.js leaves out changes no pixel
 cd web && node tools/plates.mjs                    # a picture of each new station for the Library; --all to redraw
 cd web && node tools/peek.mjs                      # the look inside each station the map's lenses show; --all to redraw
 cd web && node tools/illustrate.mjs                # the Library's illustrations: add a station to library/illustrations.json first
