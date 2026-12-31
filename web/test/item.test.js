@@ -1,7 +1,7 @@
 import './canvas-stub.js';
 import * as THREE from 'three';
 import { expect, it } from 'vitest';
-import { faceOf, grow, pieceOf, piecesOf, thingOf, trim } from '../src/render/item.js';
+import { faceOf, grow, outmost, pieceOf, piecesOf, thingOf, trim } from '../src/render/item.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { specOf, station } from '../evals/station.js';
 
@@ -26,6 +26,8 @@ it('shuts a cut solid with a face as big as the cut, holes and all', () => {
   expect(area(faceOf(new THREE.BoxGeometry(4, 2, 30), new THREE.Matrix4(), 2, 3))).toBeCloseTo(8);
   const ring = new THREE.Shape([[0, 0], [6, 0], [6, 6], [0, 6]].map(p => new THREE.Vector2(...p))); ring.holes.push(new THREE.Path([[2, 2], [4, 2], [4, 4], [2, 4]].map(p => new THREE.Vector2(...p))));
   expect(area(faceOf(new THREE.ExtrudeGeometry(ring, { depth: 9, bevelEnabled: false }), new THREE.Matrix4(), 2, 4))).toBeCloseTo(32);
+  const wall = new THREE.BoxGeometry(1, 14, 40).toNonIndexed(), p = wall.attributes.position, open = []; for (let i = 0; i < p.count; i += 3) if (![0, 1, 2].every(j => p.getY(i + j) < 0)) for (let j = 0; j < 9; j++) open.push(p.array[i * 3 + j]);
+  expect(area(faceOf(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(open, 3)), new THREE.Matrix4(), 2, 3))).toBeCloseTo(14); // a wall has no underside
   expect(faceOf(new THREE.PlaneGeometry(4, 4), new THREE.Matrix4(), 0, 1)).toBeNull();
 });
 // under the ground, on an el, on a curve and in the open: whatever you press, only that is in its picture
@@ -41,8 +43,12 @@ it.each(['fulton', 'marcy-av-mjz', '14-st-union-sq-456', 'avenue-j-q'])('nothing
   });
   expect(seen.size).toBeGreaterThan(12);
 });
-it('trims the paper round the thing, and keeps a blank picture whole', () => {
-  const n = 20, d = new Uint8ClampedArray(n * n * 4).fill(240); expect(trim(d, n)).toEqual([0, 0, n, n]);
-  for (const [x, y] of [[8, 9], [11, 12]]) d.fill(0, (y * n + x) * 4, (y * n + x) * 4 + 3);
-  expect(trim(d, n, 2)).toEqual([6, 7, 8, 8]);
+it('finds what is drawn on the paper, and keeps a blank picture whole', () => {
+  const n = 20, d = new Uint8ClampedArray(n * 10 * 4).fill(240); expect(trim(d, n, 10)).toEqual([0, 0, n, 10]);
+  for (const [x, y] of [[8, 5], [11, 8]]) d.fill(0, (y * n + x) * 4, (y * n + x) * 4 + 3);
+  expect(trim(d, n, 10)).toEqual([8, 5, 4, 4]);
+});
+it('frames a thing by its corners, however many points it has', () => {
+  const all = []; for (let x = 0; x <= 10; x++) for (let y = 0; y <= 4; y++) for (let z = 0; z <= 30; z++) all.push([x, y, z]);
+  const few = outmost(all); expect(few.length).toBeLessThanOrEqual(96); for (const c of [[0, 0, 0], [10, 4, 30], [10, 0, 0], [0, 4, 30]]) expect(few).toContainEqual(c);
 });

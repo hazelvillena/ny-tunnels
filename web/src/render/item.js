@@ -1,10 +1,12 @@
-// What you pressed, as a thing you could pick up: that thing alone on paper, seen from the same corner as the drawing and
-// drawn by the same hand (halftone.js, outline.js). It is whole when it fits; of a long one (a wall, a track, a platform)
+// What you pressed, as a thing you could pick up: that very thing in the station, alone on paper and live. It is drawn by the
+// same hand (halftone.js, outline.js) from the side you look from, moves as it moves in the station, and turns as you drag it. It is whole when it fits; of a long one (a wall, a track, a platform)
 // you get a clean square piece round the spot you pressed. Nothing beside it, behind it or on it is in the picture.
 import * as THREE from 'three';
 import { T } from '../theme.js';
+import { createHalftone } from './halftone.js';
+import { createOutline } from './outline.js';
 
-const PX = 400, WHOLE = 80, LEAST = 10, MOST = 20; // px a side; ft: the longest thing shown whole (a 75 ft car); the side of a piece
+const WHOLE = 80, LEAST = 10, MOST = 20; // ft: the longest thing shown whole (a 75 ft car); the side of a piece
 const TOUCH = 0.3, SKIN = 0.05, NEAR = 26; // ft: parts this close are one thing; paper kept round it, so no face lies in the cut; on a curve, how far along it is looked at (over a facet, station/warp.js)
 const AXES = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], K = ['x', 'y', 'z'];
 
@@ -58,9 +60,11 @@ export function faceOf(g, m, k, at) {
     const [a, b] = ends, ka = key(a); if (ka !== key(b)) next.set(ka, [...(next.get(ka) || []), [a, b]]);
   }
   const path = new THREE.ShapePath();
-  for (const first of [...next.keys()]) while (next.get(first)?.length) {
-    const loop = []; let at2 = first; do { const s = next.get(at2)?.pop(); if (!s) break; loop.push(s[0]); at2 = key(s[1]); } while (at2 !== first);
-    if (at2 !== first || loop.length < 3) continue; // an open sheet has no inside
+  // an outline left open (a wall has no underside) is closed straight across, so it is followed from its loose end
+  const led = new Set([...next.values()].flat().map(s => key(s[1])));
+  for (const first of [...next.keys()].sort((a, b) => led.has(a) - led.has(b))) while (next.get(first)?.length) {
+    const loop = []; let spot = first, end = null; do { const s = next.get(spot)?.pop(); if (!s) break; loop.push(s[0]); end = s[1]; spot = key(end); } while (spot !== first);
+    if (spot !== first) loop.push(end); if (Math.abs(THREE.ShapeUtils.area(loop.map(([x, y]) => ({ x, y })))) < 1e-4) continue; // a sheet has no inside
     path.moveTo(...loop[0]); for (const q of loop.slice(1)) path.lineTo(...q); path.currentPath.closePath();
   }
   if (!path.subPaths.length) return null;
@@ -69,15 +73,19 @@ export function faceOf(g, m, k, at) {
   f.computeVertexNormals(); return f;
 }
 
-// [x, y, w, h] of what is drawn in a picture of `n` by `n` pixels: the part that is not the paper of its first pixel
-export function trim(data, n, pad = 6) {
-  let x0 = n, y0 = n, x1 = -1, y1 = -1;
-  for (let y = 0, i = 0; y < n; y++) for (let x = 0; x < n; x++, i += 4) if (Math.abs(data[i] - data[0]) + Math.abs(data[i + 1] - data[1]) + Math.abs(data[i + 2] - data[2]) > 24) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = y; }
-  if (x1 < 0) return [0, 0, n, n];
-  x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); return [x0, y0, Math.min(n, x1 + 1 + pad) - x0, Math.min(n, y1 + 1 + pad) - y0];
+// the few of `points` that stand farthest out, whichever way they are seen: enough to frame the thing by
+const WAYS = Array.from({ length: 96 }, (_, i) => { const y = 1 - (i + 0.5) / 48, r = Math.sqrt(1 - y * y), a = i * 2.39996; return [r * Math.cos(a), y, r * Math.sin(a)]; });
+export const outmost = points => [...new Set(WAYS.map(w => { let best = null, far = -Infinity; for (const p of points) { const d = p[0] * w[0] + p[1] * w[1] + p[2] * w[2]; if (d > far) { far = d; best = p; } } return best; }))];
+
+// [x, y, w, h] of what is drawn in a picture of `n` by `m` pixels: the part that is not the paper of its first pixel
+export function trim(data, n, m) {
+  let x0 = n, y0 = m, x1 = -1, y1 = -1;
+  for (let y = 0, i = 0; y < m; y++) for (let x = 0; x < n; x++, i += 4) if (Math.abs(data[i] - data[0]) + Math.abs(data[i + 1] - data[1]) + Math.abs(data[i + 2] - data[2]) > 24) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = y; }
+  return x1 < 0 ? [0, 0, n, m] : [x0, y0, x1 + 1 - x0, y1 + 1 - y0];
 }
 
-const drawn = o => o.isMesh && !o.isLineSegments2 && !o.userData.poche && !!o.geometry?.attributes.position;
+// (hidden for good, like the opening a stair makes in a floor, is no part of it; hidden at this zoom, like a railing's pickets, is)
+const drawn = o => o.isMesh && !o.isLineSegments2 && !o.userData.poche && !!o.geometry?.attributes.position && (o.visible || !!(o.userData.lod || o.userData.lodMax));
 const under = (o, m) => { for (let q = m; q; q = q.parent) if (q === o) return true; return false; };
 const carOf = o => { for (const { mesh } of o.userData.part?.train?.cars || []) if (under(mesh, o)) return mesh; return null; };
 // two lengths of one straight wall: the same across, end to end
@@ -87,7 +95,7 @@ const nameOf = o => (o.userData.info || o.userData.part?.info)?.t;
 // the thing a press on `o` means: { frame: its own axes, box: its extent in them, meshes: what draws it }. `along`: the axes of
 // the track where it curves, to look only at what is near and square to it
 export function thingOf(o, { faceIndex = null, instanceId = null } = {}, along = null) {
-  if (o.isSprite) { const p = o.getWorldPosition(new THREE.Vector3()), r = o.getWorldScale(new THREE.Vector3()).y * 0.6; return { frame: new THREE.Matrix4().setPosition(p), box: { min: [-r, -r, -r], max: [r, r, r] }, meshes: [o] }; }
+  if (o.isSprite) { const p = o.getWorldPosition(new THREE.Vector3()), r = o.getWorldScale(new THREE.Vector3()).y * 1.1; return { frame: new THREE.Matrix4().setPosition(p), box: { min: [-r, -r, -r], max: [r, r, r] }, meshes: [o] }; }
   const frame = (along || o.matrixWorld).clone(), back = frame.clone().invert(), M = new THREE.Matrix4(), I = new THREE.Matrix4(), B = new THREE.Box3(), p = new THREE.Vector3();
   const moved = (b, m) => { B.min.set(...b.min); B.max.set(...b.max); B.applyMatrix4(m); return { min: B.min.toArray(), max: B.max.toArray() }; };
   // the boxes of a mesh's pieces, by piece; null: none of it is near
@@ -109,47 +117,101 @@ export function thingOf(o, { faceIndex = null, instanceId = null } = {}, along =
   return { frame, box, meshes, rows: all.flatMap(([m, bs]) => (m.isInstancedMesh ? bs : [])) };
 }
 
-export function createItem({ renderer, scene, halftone, outline, detail }) {
-  const rt = new THREE.WebGLRenderTarget(PX, PX), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 600), px = new Uint8Array(PX * PX * 4);
-  const canvas = document.createElement('canvas'), white = new THREE.MeshBasicMaterial({ color: T.cut, side: THREE.DoubleSide }), v = new THREE.Vector3();
-  // `hit`: what the press met, or the floor under it; `dir`: where you look from; `along`: the axes of the track there, if it curves
-  return function take(hit, dir, along = null) {
-    let { frame, box, meshes, rows } = thingOf(hit.object, hit); const bends = along && Math.max(...box.min.map((v, i) => box.max[i] - v)) > WHOLE;
-    if (bends) ({ frame, box, meshes, rows } = thingOf(hit.object, hit, along));
-    const { min, max } = pieceOf(box, v.copy(hit.point).applyMatrix4(frame.clone().invert()).toArray(), bends ? 0 : WHOLE, rows);
-    const was = renderer.clippingPlanes, hidden = [], lit = [], cuts = new Map(), keep = new Set();
-    renderer.clippingPlanes = AXES.flatMap((n, i) => [new THREE.Plane(new THREE.Vector3(...n), SKIN - min[i]), new THREE.Plane(new THREE.Vector3(...n).negate(), max[i] + SKIN)]).map(p => p.applyMatrix4(frame));
-    // the corners of the piece, as you see them, fill the picture
-    const mid = new THREE.Vector3(...min).add(v.set(...max)).multiplyScalar(0.5).applyMatrix4(frame); cam.position.copy(mid).addScaledVector(dir, 300); cam.lookAt(mid); cam.updateMatrixWorld();
-    let half = 0; for (let i = 0; i < 8; i++) { v.set(...[0, 1, 2].map(a => (i >> a & 1 ? max : min)[a])).applyMatrix4(frame).applyMatrix4(cam.matrixWorldInverse); half = Math.max(half, Math.abs(v.x), Math.abs(v.y)); }
-    half *= 1.06; Object.assign(cam, { left: -half, right: half, top: half, bottom: -half }); cam.updateProjectionMatrix();
-    const pxPerFt = PX / (2 * half); detail(cam, pxPerFt);
-    // only the thing itself, and none of the cut the drawing is showing: the insides it would open are white, edged in ink
-    for (const m of meshes) { m.traverse(o => keep.add(o)); for (let q = m.parent; q; q = q.parent) keep.add(q); }
-    scene.traverse(o => { if (o.visible && !keep.has(o)) { o.visible = false; hidden.push(o); } });
-    for (const m of meshes) m.traverse(o => {
-      if (o.userData.poche && !o.layers.isEnabled(0)) { o.layers.enable(0); lit.push(o); }
-      const own = (o.userData.poche ? o.parent : o).userData.planes || [];
-      for (const x of [o.material, o.userData.occluder].flat()) for (const p of x?.clippingPlanes || []) if (!own.includes(p) && !cuts.has(p)) { cuts.set(p, p.clone()); p.normal.set(0, -1, 0); p.constant = 1e6; }
-    });
-    // a solid cut open is shut again with a flat white face on each side you can see
-    const faces = new THREE.Group(), back = frame.clone().invert(), M = new THREE.Matrix4(), look = v.copy(dir).transformDirection(back).toArray(); faces.matrixAutoUpdate = false; faces.matrix.copy(frame); scene.add(faces);
-    for (let k = 0; k < 3; k++) {
-      const far = look[k] > 0, at = far ? max[k] + SKIN - 0.01 : min[k] - SKIN + 0.01; if (far ? box.max[k] < at : box.min[k] > at) continue;
-      for (const m of meshes) if (drawn(m) && !m.isInstancedMesh) { const f = faceOf(m.geometry, M.multiplyMatrices(back, m.matrixWorld), k, at); if (f) { const x = new THREE.Mesh(f, white); x.layers.mask = m.layers.mask; faces.add(x); } }
+const SIZE = [270, 132], ROOM = 1.08, SHARP = 2; // css px, until the card says; paper round the thing; px a css px, at least
+const SWING = { from: 0.6, ms: 700 }, MOVES = 80, DRAG = 0.012; // radians it comes round by as it opens; ms between looks at a thing that moves by itself; radians a px you drag
+
+// `detail(cam, pxPerFt)`: the drawing's own detail for this picture; `still`: no motion that wasn't asked for
+export function createItem({ renderer, scene, detail, still = false }) {
+  // a pen and paper of its own: sharing the drawing's would resize its buffers, and move its light, on every picture
+  const halftone = createHalftone(renderer, { paper: T.bg }), outline = createOutline(renderer, { ink: T.ink, accent: T.accent, shade: T.shade });
+  const rt = new THREE.WebGLRenderTarget(2, 2), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 600), white = new THREE.MeshBasicMaterial({ color: T.cut, side: THREE.DoubleSide });
+  const planes = Array.from({ length: 6 }, () => new THREE.Plane()), M = new THREE.Matrix4(), I = new THREE.Matrix4(), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), way = new THREE.Vector3(), mid = new THREE.Vector3();
+  let it = null, px = null, img = null;
+  const drop = () => { if (it) for (const x of it.faces.children) x.geometry.dispose(); it = null; };
+
+  // take up what `hit` met, or the floor under it, and draw it on `canvas` from now on; `along`: the axes of the track there, if it curves
+  function show(canvas, hit, along = null) {
+    drop(); const o = hit.object;
+    let { frame, box, meshes, rows } = thingOf(o, hit); const bends = along && Math.max(...box.min.map((x, i) => box.max[i] - x)) > WHOLE;
+    if (bends) ({ frame, box, meshes, rows } = thingOf(o, hit, along)); else rows ??= [];
+    const back = frame.clone().invert(), { min, max } = pieceOf(box, v.copy(hit.point).applyMatrix4(back).toArray(), bends ? 0 : WHOLE, rows);
+    // a solid cut open is shut again with a flat white face
+    const faces = new THREE.Group(), points = [], cuts = [0, 1, 2].flatMap(k => [[min[k] > box.min[k], k, min[k] - SKIN + 0.01], [max[k] < box.max[k], k, max[k] + SKIN - 0.01]]).filter(([cut]) => cut);
+    // what to frame it by: all that stands inside the piece, and where its edges leave it
+    const inside = q => q.every((x, k) => x > min[k] - SKIN && x < max[k] + SKIN), put = (g, m) => {
+      const { index: ix, attributes: { position: p } } = g, all = Array.from({ length: p.count }, (_, i) => v.fromBufferAttribute(p, i).applyMatrix4(m).toArray()), n = ix ? ix.count : p.count, at = i => all[ix ? ix.getX(i) : i];
+      for (const q of all) if (inside(q)) points.push(q);
+      for (const [, k, c] of cuts) for (let i = 0; i < n; i++) { const a = at(i), b = at(i % 3 === 2 ? i - 2 : i + 1); if (a[k] < c === b[k] < c) continue; const f = (c - a[k]) / (b[k] - a[k]), q = a.map((x, j) => x + (b[j] - x) * f); if (inside(q)) points.push(q); }
+    };
+    faces.matrixAutoUpdate = false;
+    for (const [, k, at] of cuts) {
+      for (const m of meshes) if (drawn(m) && !m.isInstancedMesh) { const f = faceOf(m.geometry, M.multiplyMatrices(back, m.matrixWorld), k, at); if (f) { const x = new THREE.Mesh(f, white); x.layers.mask = m.layers.mask; faces.add(x); put(f, I.identity()); } }
     }
-    faces.updateMatrixWorld(true);
-    halftone.scene(scene, cam, { masked: true, origin: mid, pxPerFt, to: rt });
-    for (const _ of outline.passes(scene, cam, { pxPerFt, target: mid, origin: mid, to: rt, cast: true }));
-    halftone.sheet(rt); outline.lay(rt);
-    renderer.readRenderTargetPixels(rt, 0, 0, PX, PX, px); renderer.setRenderTarget(null);
-    faces.removeFromParent(); for (const x of faces.children) x.geometry.dispose();
-    renderer.clippingPlanes = was; for (const o of hidden) o.visible = true; for (const o of lit) o.layers.disable(0); for (const [p, q] of cuts) p.copy(q);
-    canvas.width = canvas.height = PX;
-    const g = canvas.getContext('2d'), img = g.createImageData(PX, PX), row = PX * 4; // read from the bottom up
-    for (let y = 0; y < PX; y++) img.data.set(px.subarray((PX - 1 - y) * row, (PX - y) * row), y * row);
+    for (const m of meshes) m.traverse(x => { if (!drawn(x)) return; M.multiplyMatrices(back, x.matrixWorld); if (!x.isInstancedMesh) put(x.geometry, M); else for (let i = 0; i < x.count; i++) { x.getMatrixAt(i, I); put(x.geometry, I.premultiply(M)); } });
+    const all = new Set(), line = new Set(); for (const m of meshes) { m.traverse(x => all.add(x)); for (let q = m.parent; q; q = q.parent) line.add(q); }
+    it = { o, canvas, min, max, faces, meshes, all, line, fixed: bends ? frame : null, points: outmost(points), person: o.isSprite, moves: !!(o.isSprite || carOf(o)), turn: 0, since: null, drawn: null, at: -1e9, held: false };
+    canvas.addEventListener('pointerdown', e => { if (!it || it.canvas !== canvas) return; it.held = true; it.x = e.clientX; try { canvas.setPointerCapture(e.pointerId); } catch { /* the finger is gone */ } });
+    canvas.addEventListener('pointermove', e => { if (!it?.held || it.canvas !== canvas) return; it.turn += (e.clientX - it.x) * DRAG; it.x = e.clientX; });
+    for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(k, () => { if (it?.canvas === canvas) it.held = false; });
+    canvas.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!d || it?.canvas !== canvas) return; e.preventDefault(); e.stopPropagation(); it.turn += d * 0.26; });
+  }
+
+  // the half width and height of the picture in ft, and its middle, from what is in it
+  function frameOn(aspect) {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    if (it.person) [x0, x1, y0, y1] = it.body || [it.min[0], it.max[0], it.min[1], it.max[1]];
+    else for (const p of it.points) { v.set(...p).applyMatrix4(it.faces.matrix).applyMatrix4(cam.matrixWorldInverse); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
+    const half = Math.max((y1 - y0) / 2, (x1 - x0) / 2 / aspect, 0.1) * ROOM, x = (x0 + x1) / 2, y = (y0 + y1) / 2;
+    Object.assign(cam, { left: x - half * aspect, right: x + half * aspect, top: y + half, bottom: y - half }); cam.updateProjectionMatrix(); return half;
+  }
+
+  function render(dir, W, H, dpr) {
+    const { o, min, max, faces, meshes } = it, hidden = [], lit = [], cuts = new Map(), was = renderer.clippingPlanes;
+    const aim = () => {
+      faces.matrix.copy(it.fixed || (it.person ? M.makeTranslation(o.getWorldPosition(v)) : o.matrixWorld));
+      mid.set(...min).add(v.set(...max)).multiplyScalar(0.5).applyMatrix4(faces.matrix); cam.position.copy(mid).addScaledVector(dir, 300); cam.lookAt(mid); cam.updateMatrixWorld();
+      return H / dpr / (2 * frameOn(W / H));
+    }, pxPerFt = aim(); detail(cam, pxPerFt); if (it.person) aim(); // a person turns to the eye, about their feet
+    if (!meshes.some(m => m.visible)) return false; for (let q = o.parent; q !== scene; q = q.parent) if (!q?.visible) return false; // it has left: its last picture stays
+    planes.forEach((p, i) => { const k = i >> 1; p.normal.set(...AXES[k]); if (i & 1) { p.normal.negate(); p.constant = max[k] + SKIN; } else p.constant = SKIN - min[k]; p.applyMatrix4(faces.matrix); });
+    renderer.clippingPlanes = planes;
+    // only the thing itself, and none of the cut the drawing is showing: the insides it would open are white, edged in ink
+    for (const q of it.line) for (const c of q.children) if (c.visible && !it.all.has(c) && !it.line.has(c)) { c.visible = false; hidden.push(c); }
+    for (const x of it.all) {
+      if (x.userData.poche && !x.layers.isEnabled(0)) { x.layers.enable(0); lit.push(x); }
+      const own = (x.userData.poche ? x.parent : x)?.userData.planes || [];
+      for (const y of [x.material, x.userData.occluder].flat()) for (const p of y?.clippingPlanes || []) if (!own.includes(p) && !cuts.has(p)) { cuts.set(p, p.clone()); p.normal.set(0, -1, 0); p.constant = 1e6; }
+    }
+    scene.add(faces); faces.updateMatrixWorld(true);
+    if (rt.width !== W || rt.height !== H) rt.setSize(W, H);
+    try {
+      halftone.scene(scene, cam, { masked: true, origin: mid, pxPerFt, to: rt });
+      for (const _ of outline.passes(scene, cam, { pxPerFt, target: mid, origin: mid, to: rt, cast: true }));
+      halftone.sheet(rt); outline.lay(rt);
+    } finally {
+      faces.removeFromParent(); renderer.setRenderTarget(null); renderer.clippingPlanes = was;
+      for (const x of hidden) x.visible = true; for (const x of lit) x.layers.disable(0); for (const [p, q] of cuts) p.copy(q);
+    }
+    if (px?.length !== W * H * 4) { px = new Uint8Array(W * H * 4); img = new ImageData(W, H); }
+    renderer.readRenderTargetPixels(rt, 0, 0, W, H, px); const row = W * 4;
+    for (let y = 0; y < H; y++) img.data.set(px.subarray((H - 1 - y) * row, (H - y) * row), y * row); // read from the bottom up
     for (let i = 3; i < img.data.length; i += 4) img.data[i] = 255;
-    const [x, y, w, h] = trim(img.data, PX); canvas.width = w; canvas.height = h;
-    g.putImageData(img, -x, -y); return canvas.toDataURL('image/webp', 0.9);
-  };
+    return true;
+  }
+
+  // the picture as it is `now`, seen from `dir`: drawn again only when the thing or the view has moved. True if it was
+  function draw(dir, now) {
+    if (!it) return false; it.since ??= now;
+    const t = still ? 1 : Math.min(1, (now - it.since) / SWING.ms), swing = SWING.from * (1 - t) ** 3;
+    way.copy(dir).applyAxisAngle(up, swing - it.turn);
+    if (it.drawn && it.drawn.angleTo(way) < 1e-3 && !(it.moves && now - it.at >= MOVES)) return false;
+    const { canvas } = it, dpr = renderer.getPixelRatio(), k = Math.max(SHARP, dpr), W = Math.round((canvas.clientWidth || SIZE[0]) * k), H = Math.round((canvas.clientHeight || SIZE[1]) * k);
+    if (!render(way, W, H, dpr)) return false;
+    if (it.person && !it.body) { // a figure fills less of its sprite than the sprite's own size says: look once, then come close
+      const [x, y, w, h] = trim(img.data, W, H), ft = (cam.top - cam.bottom) / H, l = cam.left + x * ft, top = cam.top - y * ft; it.body = [l, l + w * ft, top - h * ft, top]; render(way, W, H, dpr);
+    }
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    canvas.getContext('2d').putImageData(img, 0, 0); it.drawn = (it.drawn || new THREE.Vector3()).copy(way); it.at = now; return true;
+  }
+  return { show, draw, drop, get live() { return !!it; }, get held() { return !!it?.held; } };
 }

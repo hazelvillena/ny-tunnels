@@ -391,14 +391,17 @@ renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.
 renderer.domElement.addEventListener('pointerup', e => { if (e.pointerType !== 'touch' && down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) <= 5) press(e); });
 rig.onTap = press;
 rig.eager = () => mode === 'station' && fx.view === 'walk';
-// the thing you pressed, drawn alone (render/item.js); the next frame puts the drawing's own detail back
-const item = createItem({ renderer, scene, halftone, outline, detail: (cam, px) => { inkLOD(px, 'axon'); updatePeople(cam, px, 1); scene.updateMatrixWorld(); } });
-function portrait(h, spot) {
-  outline.select(null); outline.kind(null); glide?.drop(); stale = true;
-  try {
-    const hit = h || spot.hit;
-    return `<img class="item" alt="" src="${item(hit, fx.view === 'axon' || fx.view === 'walk' ? rig.dir() : fx.overview.dir, fx.alongAt(hit.point, hit.object.userData.station))}">`;
-  } finally { layer.again(); }
+// the thing you pressed, live in its card (render/item.js); the next frame puts the drawing's own detail back
+const item = createItem({ renderer, scene, still: reduce, detail: (cam, px) => { inkLOD(px, 'axon'); updatePeople(cam, px, 1); scene.updateMatrixWorld(); } });
+const PIC = '<canvas class="item" role="img" tabindex="0" aria-label="What you pressed. Drag to turn it"></canvas>';
+function look(hit) {
+  glide?.drop(); stale = true;
+  item.show($('detail').querySelector('.item'), hit, fx.alongAt(hit.point, hit.object.userData.station)); preview(performance.now());
+}
+function preview(now) {
+  if (!item.live || glide?.drawing) return; // never in the middle of a picture drawn a pass at a time
+  if ($('detail').hidden || mode !== 'station') { item.drop(); return; }
+  item.draw(fx.view === 'axon' || fx.view === 'walk' ? rig.dir() : fx.overview.dir, now);
 }
 // what a click or a tap on the drawing does
 function press(e) {
@@ -412,7 +415,7 @@ function press(e) {
       const spot = fx.floorAt(ray);
       if (spot) fx.wave(spot);
       if (h?.object === fx.guest?.sprite) win();
-      if (h || spot) { const d = h ? fx.describe(h.object) : fx.describe({ userData: { room: spot.room } }); d.spot = spot; d.pic = portrait(h, spot); if (hunt && h?.object === fx.guest?.sprite) d.text += ` You have found him ${hunt.wins === 1 ? 'once' : `${hunt.wins} times`}.`; fx.select(d.part, h && { object: h.object, instance: h.instanceId }); ui.open(d, anchorOf(h, spot)); } else { ui.close(); layer.clear(); }
+      if (h || spot) { const d = h ? fx.describe(h.object) : fx.describe({ userData: { room: spot.room } }); d.spot = spot; d.pic = PIC; if (hunt && h?.object === fx.guest?.sprite) d.text += ` You have found him ${hunt.wins === 1 ? 'once' : `${hunt.wins} times`}.`; fx.select(d.part, h && { object: h.object, instance: h.instanceId }); ui.open(d, anchorOf(h, spot)); look(h || spot.hit); } else { ui.close(); layer.clear(); }
       return;
     }
     if (h) { cards.infoCard(h.object.userData.info); return; }
@@ -557,6 +560,7 @@ addEventListener('click', () => { stale = true; }, true); // a press may change 
 function slides(now, moving) {
   if (warm || !glide.fits(camera)) return false;
   let fresh = false;
+  if (item.held && !glide.drawing) { preview(now); return true; } // under your finger: the drawing waits
   if (!glide.drawing && (stale || now >= nextAt || bare(glide.fits(camera)) && now > begun + 50)) { stale = false; begun = now; compose(now); glide.begin(camera, passes); }
   if (glide.drawing && glide.step(moving ? 1 : 2)) { const end = performance.now(); fresh = true; nextAt = moving ? end + Math.max(50, end - begun) : mode === 'map' ? end + 400 : 0; }
   if (moving || fresh) { glide.show(camera, scaled()); overlay(); peekStep(now); }
@@ -619,9 +623,10 @@ function* passes(cam, to = null) {
 function overlay() {
   labelRenderer.render(scene, camera);
   if (mode === 'station') ui.follow();
+  preview(performance.now());
   for (const b of bubbles) b.o.element.style.zIndex = BUBBLE_Z; // the label renderer depth-sorts; speech always on top
 }
-if (import.meta.env.DEV || location.search.includes('debug')) window.__nyt = { rig, ray, scene, camera, halftone, pick, portrait, setSpan: sp => rig.cc.zoomTo(H0 / sp, false), open: openComplex };
+if (import.meta.env.DEV || location.search.includes('debug')) window.__nyt = { rig, ray, scene, camera, halftone, pick, item, setSpan: sp => rig.cc.zoomTo(H0 / sp, false), open: openComplex };
 if (landing(location.hash, DRAWN) === 'station') mount(here, await draw(here));
 $('loading').remove();
 sharpen(0); resize();

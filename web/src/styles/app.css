@@ -97,8 +97,8 @@ body[data-view=section] #where{max-width:calc(50vw - 230px)}
 #compass svg{display:block}
 #scaletxt{font:600 var(--t-xs) var(--font-n)}
 
-/* the thing you pressed, drawn alone (render/item.js) */
-#detail .item{display:block;width:100%;height:132px;object-fit:contain;margin:0 0 var(--s2);background:var(--bg)}#detail .in:has(.item) .x{background:var(--surface)}
+/* the thing you pressed, live: drag to turn it (render/item.js) */
+#detail .item{display:block;width:100%;height:132px;object-fit:contain;margin:0 0 var(--s2);background:var(--bg);cursor:grab;touch-action:pan-y}#detail .item:active{cursor:grabbing}#detail .in:has(.item) .x{background:var(--surface)}
 @media (max-width:700px){#detail .item{float:left;width:112px;height:112px;margin:0 var(--s3) var(--s2) 0}}
 
 /* the core (ui/lift.js): the ground as a column of levels, and the knife that cuts through them */
