@@ -2,6 +2,7 @@
 // leader crosses another.
 import { describe, it, expect } from 'vitest';
 import fs from 'fs';
+import { unbend } from '../src/core/bend.js';
 import { floorsOf, tierOf, guidesOf, footOf, headOf, arrange, place, crossings, dashes, faults, crowdOf, nextStop, lacks, SHEET } from '../src/poster/layout.js';
 
 const dir = new URL('../public/data/complexes/', import.meta.url), read = f => JSON.parse(fs.readFileSync(new URL(f, dir)));
@@ -19,6 +20,10 @@ describe('floors', () => {
   it('ties every stair that parts to where it arrives', () => {
     for (const [id, s] of all) { const f = floorsOf(onOf(s)), parted = s.rooms.filter(r => r.ramp && tierOf(f, headOf(r)).id !== 'street' && tierOf(f, footOf(r)) !== tierOf(f, headOf(r))); expect(guidesOf(s.rooms, f).map(g => g.id), id).toEqual(parted.map(r => r.id)); }
   });
+});
+it('follows a curved station: each dash stands where its stair is drawn', () => {
+  const curved = all.filter(([, s]) => s.frame.bend); expect(curved.length).toBeGreaterThan(0);
+  for (const [id, s] of curved) { const f = floorsOf(onOf(s)), flat = guidesOf(s.rooms, f); guidesOf(s.rooms, f, s.frame.bend).forEach((g, i) => { const [u, v] = unbend(s.frame.bend, g.u, g.v); expect(Math.hypot(u - flat[i].u, v - flat[i].v), `${id} ${g.id}`).toBeLessThan(0.1); expect([g.u, g.v]).not.toEqual([flat[i].u, flat[i].v]); }); }
 });
 it('lifts a floor until the one below shows, and fits the sheet', () => {
   const m = { w: 200, h: 300, on: Array.from({ length: 60000 }, (_, i) => +(i % 200 >= 60 && i % 200 < 140 && i >= 120 * 200 && i < 160 * 200)) }, floors = [{ id: 'a', z: -10 }, { id: 'b', z: -30 }];
