@@ -80,7 +80,7 @@ export function arrange(floors, masks, { ft, el, area: into }) {
 }
 
 const ACROSS = 30, REACH = 165, LONG = 150, KNEE = 11, GAP = 5, SPREAD = 26, APART = 48, ONDASH = 400, MOST = 64, LABEL = 12, BEHIND = 600; // what a leader pays for each cell it runs on over the station; how long a name's leader may be, past which the name is left off; how far a bubble, past which each unit costs thirty; a name's leader leaves level with its first line, this far, from this near its last letter, and lands this far from any other spot, a name's farther if it can; what it costs a name to land nearer, or on a dash; the most of the station a bubble's lines may cross; how far up its lens a bubble's label reaches, and what a line running behind it costs
-const LEAN = 400, OVER = 12; // a bubble asked to try one side of its spot (`lean`, an angle) pays this to go square to it; a bubble may lie over a track that only runs off the sheet, never over the station: what each covered cell costs
+const AIR = 16, LEAN = 400, OVER = 12; // a bubble asked to try one side of its spot (`lean`, an angle) pays this to go square to it; a bubble may lie over a track that only runs off the sheet, never over the station: what each covered cell costs
 const cross = (a, b, c, d) => { const s = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); return s(a, b, c) * s(a, b, d) < 0 && s(c, d, a) * s(c, d, b) < 0; };
 export const crossings = lines => lines.flatMap((a, i) => lines.slice(i + 1).filter(b => cross(...a, ...b)).map(b => [a, b]));
 const steps = (p, q, by) => { const n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / by)); return Array.from({ length: n + 1 }, (_, k) => [p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n]); };
@@ -112,7 +112,11 @@ export function place(items, busy, { fixed = [], keep = 10, seen = new Map(), da
   // what is drawn under a thing at a place is the same whatever else is on the sheet: kept from one layout to the next in `seen`
   const under0 = (i, x, y) => { const key = `${i.r || 0} ${i.w} ${i.h}`; if (!seen.has(key)) seen.set(key, new Map()); const m = seen.get(key), at = y * W + x; if (!m.has(at)) m.set(at, (i.r ? disc(x, y, i.r + 8, hard) + drawn(under(i, x, y, i.r)) : drawn(shape(i, x, y))) ? -1 : i.r ? disc(x, y, i.r, any) : 0); return m.get(at); };
   // a name's leader leaves its first line on the side its place is, level, then turns to it; it never doubles back, nor runs over its own words
-  const ledger = (i, x, y, b, at) => { const right = at[0] > x, s = right ? 1 : -1, p = [x + i.row[+right] + s * GAP, y + i.row[2]], q = [p[0] + s * KNEE, p[1]]; return (at[0] - q[0]) * s < 0 || through(q, at, [b[0], y + i.row[2] + 6, b[2], b[3]], 0) ? null : [[p, q], [q, at]]; };
+  const ledger = (i, x, y, b, at) => {
+    const right = at[0] > x, s = right ? 1 : -1, p = [x + i.row[+right] + s * GAP, y + i.row[2]];
+    for (const u of [p[0] + s * KNEE, (right ? b[2] : b[0]) + s * GAP]) { const q = [u, p[1]]; if ((at[0] - u) * s >= 0 && !through(q, at, [b[0], y + i.row[2] + 6, b[2], b[3]], 0)) return [[p, q], [q, at]]; } // past the longer line under it, if it must
+    return null;
+  };
   const tied = (i, x, y, r, b, at) => (i.r ? linesOf(x, y, r, at) : i.row ? ledger(i, x, y, b, at) : [[[Math.min(b[2], Math.max(b[0], at[0])), Math.min(b[3], Math.max(b[1], at[1]))], at]]);
   const clear = (i, x, y, r, own) => !(i.r ? disc(x, y, r + 8, hard) + drawn(under(i, x, y, r)) : drawn(shape(i, x, y))) && !ties.some(t => t.id !== own && through(...t.seg, shape(i, x, y, r)));
   // its lines clear every other line, box and spot, and its own caption
@@ -137,7 +141,8 @@ export function place(items, busy, { fixed = [], keep = 10, seen = new Map(), da
       }
     }
     put[i.id] = best && { x: best.x, y: best.y, r: i.r, cost: best.cost - (best.side || 0), over: i.r ? under0(i, best.x, best.y) : 0, box: best.b, line: best.at && [best.segs[0][0], best.at], ...(i.row && best.segs.length > 1 && { knee: best.segs[0][1], row: [best.x + i.row[0], best.x + i.row[1], best.y + i.row[2]] }) };
-    if (best) { boxes.push(Object.assign(best.b, { id: i.id })); for (const seg of best.segs) ties.push({ id: i.id, seg }); if (i.r && i.most) round.push(i); }
+    if (best) { boxes.push(Object.assign(i.first ? [best.b[0] - AIR, best.b[1] - AIR, best.b[2] + AIR, best.b[3] + AIR] : best.b, { id: i.id })); // clear paper round the title
+      for (const seg of best.segs) ties.push({ id: i.id, seg }); if (i.r && i.most) round.push(i); }
   }
   if (!grown) grow();
   return put;
