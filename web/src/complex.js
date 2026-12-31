@@ -709,6 +709,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   const planZ = planCutOf(nav.rooms);
   let planCut = false; // Plan's own cut, cleared when you leave Plan
   const ACT = rig.cc.constructor.ACTION;
+  let home = null; // the side a phone first showed the whole station from
   let seenFrom = null; // where Axon was last looked at from: you come back to that side of it
   function setView(name, opt = {}) {
     const from = view; if (from === 'axon') seenFrom = rig.dir().clone();
@@ -755,7 +756,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
         if (opt.stay) { applyClip(); return; } // the camera is where you brought it
         const goal = opt.target && (opt.span || 1e9) < AUTO_IN && !manualCut && roomAt(opt.target);
         if (goal) { focusId = goal.id; cutGoal = Math.min(TOP - 1, openFor(goal)); autoCut = true; }
-        const dir = opt.dir || back && here && seenFrom || here?.dir || (innerWidth < innerHeight && !opt.target && (!here || back) ? tallDir() : isoDir()), all = opt.target || here ? null : frameAll(dir);
+        const dir = opt.dir || back && here && seenFrom || here?.dir || (innerWidth < innerHeight && !opt.target && (!here || back) ? tallDir() : isoDir()), all = opt.target || here ? null : frameAll(dir); if (all) home ??= dir;
         rig.view(opt.target || here?.target || all.target, dir, opt.span || here?.span || all?.span || VIEW.spans.axon, true, opt.gait);
       } else if (name === 'walk') {
         cutZ = null; follow = true; started = true;
@@ -777,7 +778,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     if (view === 'walk') { const r = l.street ? nav.byId.get(DOOR.room) : l.rooms[0], [u, v] = l.street ? [DOOR.u, DOOR.v] : midOf(r); teleportTo({ u, v, room: r.id }); return; }
     if (view === 'section') { cutZ = l.street ? null : l.z + 6; manualCut = true; planCut = false; focusId = null; if (l.rooms.length && !l.rooms.some(r => meets(r))) { setView('section'); return; } const t = root.worldToLocal(rig.target()); t.y = l.z + 6; rig.view(root.localToWorld(t), worldDir(section.viewDir), Math.min(rig.span(), 220)); return; }
     setLevel(l.street ? null : l.z);
-    if (l.street) { const all = frameAll(rig.dir()); rig.view(all.target, rig.dir(), all.span); return; }
+    if (l.street) { const dir = PHONE.matches && view === 'axon' ? home ??= tallDir() : rig.dir(), all = frameAll(dir); rig.view(all.target, dir, all.span); return; } // on a phone, where levels turn to fit, always from one side
     if (PHONE.matches) { comeTo(l, at); return; }
     const box = new THREE.Box3(); for (const p of floorsOf(l)) box.expandByPoint(p).expandByPoint(p.setY(p.y + 10));
     rig.fit(box, true, 0.12);
