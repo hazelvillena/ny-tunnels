@@ -53,6 +53,9 @@ describe('a sheet is checked before anyone looks at it', () => {
     expect(wrong([], { one: { ...put.one, line: [null, [680, 850]] }, two: { ...put.two, y: 350, box: [770, 270, 930, 470], line: [null, [320, 850]] } })).toContain('cross');
     expect(wrong([], { tag: { x: 270, y: 350, box: [240, 340, 300, 360] } })).toContain('runs through tag');
     expect(wrong([], { one: null })).toContain('not on the sheet');
+    const tag = { x: 500, y: 600, box: [440, 590, 560, 610], row: [443, 520, 600], line: [[525, 600], [600, 700]], knee: [536, 600] };
+    expect(wrong([], { tag: { ...tag, line: [[525, 600], [600, 805]], knee: undefined } })).toContain('too long');
+    expect(wrong([], { tag: { ...tag, line: [[560, 610], [600, 700]] } })).toContain('starts away from its words');
   });
 });
 it('names the next stop each way', () => {
