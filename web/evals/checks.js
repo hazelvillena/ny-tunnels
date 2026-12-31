@@ -63,6 +63,12 @@ export const checks = {
     const [u0, v0, u1, v1] = q.rect, ends = (q.ramp.axis === 'u' ? [v0, v1] : [u0, u1]).map(e => [e, e > (q.ramp.axis === 'u' ? m[1] : m[0]) ? -0.5 : 0.5]).map(([e, i]) => (q.ramp.axis === 'u' ? [m[0], e + i] : [e + i, m[1]]));
     return unpaid(r, [ends[0]], ...ends[1]) ? [] : [[q.id, `the gates of ${r.id} run into its foot`]];
   })),
+  'every route on a sign has its own colour': ({ spec }) => Object.entries(spec.lines).flatMap(([id, l]) => (l.routes || []).filter(r => !l.colors?.[r]).map(r => [id, `${r} would take its line's colour`])),
+  'no picture hangs again in a room until all of its kind have': ({ cx }) => [...cx.parts.rooms.values()].flatMap(p => {
+    const sets = new Map(); p.group.traverse(o => { for (const [set, i] of o.userData.hung?.hung || []) { if (!sets.has(set)) sets.set(set, Array(o.userData.hung.of).fill(0)); sets.get(set)[i]++; } });
+    return [...sets].filter(([, n]) => Math.max(...n) - Math.min(...n) > 1).map(([set]) => [p.id, `${set} repeats early`]);
+  }),
+  'an elevator to the street arrives at a landing on it': ({ spec, cx }) => { const n = (spec.equipment || []).filter(e => e.kind === 'elevator' && Math.abs(e.z1) < 2 && e.z1 - e.z0 >= 3).length; let up = 0, drawn = 0; cx.root.traverse(o => { if (o.userData.info?.t === 'Street landing') up++; if (o.userData.lift?.top > 0 && o.userData.lift.top < 2.5) drawn++; }); return n && up < drawn ? [['street', `${drawn - up} of ${drawn} stop short`]] : []; },
   // gates that stand along a room's side are the way out of it there: what they open onto is a floor, not a wall
   'gates open onto a floor': ({ spec }) => spec.rooms.flatMap(r => (r.fare || []).filter(f => f.axis && f.through != null).flatMap(f => {
     const i = f.axis === 'v' ? 0 : 1, side = [r.rect[i], r.rect[i + 2]].find(e => Math.abs(e - f.at) < 1.6); if (side === undefined) return [];

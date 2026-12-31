@@ -183,6 +183,10 @@ def build(cid, system_path, out_path):
     types = {f: {t["id"]: {**t, "src": [ref(s) for s in library.type_src(lib, f, t)]} for t in fam["types"]}
              for f, fam in lib["typology"]["families"].items()}
     use = library.typ  # validates an id against the typology
+    # its routes' own colours, for the signs its platforms share (library.route_colors)
+    of = library.route_colors(system)
+    for ln in lay["lines"].values():
+        ln["colors"] = {r: of[r] for r in ln.get("routes", []) if r in of}
     # a line's finish, column and sign types: its own, else the family's default (library/typology.json)
     laid = {}  # line -> its platforms' floor
     for lid, ln in lay["lines"].items():
@@ -237,7 +241,8 @@ def build(cid, system_path, out_path):
             room["type"] = [fam, r.get("type") or ({"escalator": "escalator", "ramp": "passage_ramp"}[fam] if fam != "stair" else rules.flight_type(
                             r["ramp"]["z0"], r["ramp"]["z1"], run[2 + i] - run[i], library.typ(lib, "stair", "wide_stair")["dims"]["centre_rail_over"]))]
             use(lib, *room["type"])
-            if room["type"][1] == "street_stair":  # what stands round it on the sidewalk
+            way_in = ent["rows"][r["entrance"]][0] if r.get("entrance") is not None else ""  # an easement is inside a building: no railing round it
+            if room["type"][1] == "street_stair" or fam == "escalator" and max(r["ramp"]["z0"], r["ramp"]["z1"]) == 0 and way_in and "Easement" not in way_in:  # what stands round it on the sidewalk
                 room["around"] = r.get("around") or rules.entrance_type(lib, lay["lines"].get(r.get("line"), {}).get("stop"))
                 use(lib, "entrance", room["around"])
         if r.get("house"):

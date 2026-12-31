@@ -264,6 +264,11 @@ const LETTERS = { roll: LIVERY.print, colour: LIVERY.print, led: LIVERY.amber, l
 // is roll or colour (docs/detail-system.md, Trains).
 const BULLET = { side: 0.8, front: 0.72, top: 0.55, roof: 3.6 }; // roof: on the map symbol a train is from far off
 const bullets = new Map();
+// a route's bullet painted on a sign: its own colour (`colors`, the MTA's, by route), else the line's
+export function dot(g, q, { colors = {}, color }, x, y, r) {
+  g.fillStyle = colors[q] || color; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  g.fillStyle = DARK_TEXT.has(q) ? '#141414' : '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${r * 1.45}px Helvetica, Arial, sans-serif`; g.fillText(q, x, y + r * 0.08);
+}
 export function bulletTex(label, color, rim = false) {
   const key = `${label}|${color}|${rim}`;
   if (!bullets.has(key)) bullets.set(key, canvasTex(128, 128, (g, w) => {

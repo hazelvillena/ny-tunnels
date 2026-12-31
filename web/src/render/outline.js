@@ -161,7 +161,7 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
     const key = m.clippingPlanes || idMat, off = !!m.polygonOffset;
     if (!idMats.has(key)) idMats.set(key, new Map());
     const byOff = idMats.get(key);
-    if (!byOff.has(off)) { const x = idMat.clone(); x.uniforms = idMat.uniforms; x.clippingPlanes = m.clippingPlanes || null; Object.assign(x, { polygonOffset: off, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }); byOff.set(off, x); }
+    if (!byOff.has(off)) { const x = idMat.clone(); x.uniforms = idMat.uniforms; x.clippingPlanes = m.clippingPlanes || null; Object.assign(x, { clipIntersection: m.clipIntersection, polygonOffset: off, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }); byOff.set(off, x); }
     return byOff.get(off);
   };
   const setId = function () { idMat.uniforms.uId.value = codeOf(this); for (const x of idMats.values()) for (const y of x.values()) y.uniformsNeedUpdate = true; };
