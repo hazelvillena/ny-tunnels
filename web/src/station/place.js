@@ -81,6 +81,9 @@ export function unpaid(r, doors, u, v) {
   const side = (f, [a, b]) => Math.sign(f.line ? (f.line[2] - f.line[0]) * (b - f.line[1]) - (f.line[3] - f.line[1]) * (a - f.line[0]) : (f.axis === 'u' ? b : a) - f.at);
   return doors.length ? doors.some(d => r.fare.every(f => side(f, d) === side(f, [u, v]))) : null;
 }
+// the wall a booth or a machine stands before, and as far to each side as it is deep, which it hides from a corner: nothing hangs there
+export const BEHIND = 6;
+export const behindOf = items => items.filter(i => i.t.place.where.startsWith('fare')).map(({ t, at }) => { const [a, b, c, d] = footOf(t, at), out = 1 + t.dims.d; return at.axis === 'u' ? [a - out, b - BEHIND, c + out, d + BEHIND] : [a - BEHIND, b - out, c + BEHIND, d + out]; });
 export function furnish(r, types, { grid = null, walls = [], keep = [], wells = r.holes || [], share = () => null, top = r.z + 10, doors = [] }) {
   const out = [], air = [], [u0, v0, u1, v1] = r.rect, along = grid ? grid.along : v1 - v0 > u1 - u0;
   const a0 = along ? v0 : u0, a1 = along ? v1 : u1, mid = along ? (u0 + u1) / 2 : (v0 + v1) / 2, breadth = along ? u1 - u0 : v1 - v0;
@@ -121,14 +124,14 @@ export function furnish(r, types, { grid = null, walls = [], keep = [], wells = 
 // the least length worth hanging) takes the middle of a wall that has room for it, cut to the wall; the framed ones
 // fill what is left, mostly one kind to a wall, as they are sold and hung.
 const ART = { ends: 5, gap: 3.4, long_wall: 30, long_each: 2, one_kind: 0.8 }; // ft from a wall's ends and between frames; the least wall for a long piece; one such wall in `long_each` has one
-export function hang(r, types, { walls = [], keep = [], seed = 1 }) {
+export function hang(r, types, { walls = [], keep = [], behind = [], seed = 1 }) {
   const out = [], mine = types.filter(t => t.place.on.includes(r.kind)); const picks = {}; let q = seed;
   const rnd = () => (q = (q * 16807) % 2147483647) / 2147483647; // `picks` deals each set's pictures in turn: none comes back until its set has run out
   const pickOf = ts => { let x = rnd() * ts.reduce((n, t) => n + t.place.share, 0); return ts.find(t => (x -= t.place.share) < 0) || ts.at(-1); };
   const framed = mine.filter(t => !t.place.long); if (!framed.length) return out;
   for (const wall of walls) {
     const at = (s, w) => ({ ...(wall.axis === 'u' ? { u: s, v: wall.at } : { u: wall.at, v: s }), z: r.z, axis: wall.axis, n: wall.n, w });
-    const put = (t, s, w) => { const p = { ...at(s, w), pick: picks[t.set] ??= seed % 24 }; if (keep.some(k => overlap(footOf(t, p, 1), k))) return false; keep.push(footOf(t, p, 0.01)); out.push({ t, at: p }); picks[t.set] += t.in_row || 1; return true; };
+    const put = (t, s, w) => { const p = { ...at(s, w), pick: picks[t.set] ??= seed % 24 }; if (keep.some(k => overlap(footOf(t, p, 1), k)) || behind.some(k => overlap(footOf(t, p), k))) return false; keep.push(footOf(t, p, 0.01)); out.push({ t, at: p }); picks[t.set] += t.in_row || 1; return true; };
     const L = wall.b - wall.a, long = mine.filter(t => t.place.long && L - 2 * ART.ends >= t.place.long);
     if (L >= ART.long_wall && long.length && rnd() * ART.long_each < 1) { const t = pickOf(long), w = Math.min(t.dims.w, L - 2 * ART.ends), c = (wall.a + wall.b) / 2; [0, 1, -1, 2, -2, 3, -3].some(k => Math.abs(k * 4) <= (L - w) / 2 - 1 && put(t, c + k * 4, w)); }
     const usual = pickOf(framed);

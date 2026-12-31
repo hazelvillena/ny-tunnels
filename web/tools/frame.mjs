@@ -40,7 +40,7 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
     // never off the end of a platform: a short one is seen at its middle
     const inside = (p, a, b) => (b - a < 2 * ft ? (a + b) / 2 : Math.min(b - ft, Math.max(a + ft, p)));
     if (best && !hall && at !== 'landing') { if (r.rect[2] - r.rect[0] > r.rect[3] - r.rect[1]) t.x = inside(best.position.x, r.rect[0], r.rect[2]); else t.z = inside(best.position.z, -r.rect[3], -r.rect[1]); }
-    for (const x of fx.parts.trains) x.train.wear(x.train.routes[0]), Object.assign(x.train, { phase: 'dwell', low: x.train.stop, timer: 1e9 }); for (const x of fx.parts.trains) if (clear.includes(x.train.t.id)) x.group.removeFromParent(); // `clear`: tracks between trains
+    for (const x of fx.parts.trains) x.train.wear(x.train.routes[0]), Object.assign(x.train, { phase: 'dwell', low: x.train.stop, timer: 1e9 }); for (const x of fx.parts.trains) if (clear.includes(x.train.t.id)) { x.group.removeFromParent(); x.train.phase = 'gone'; } // `clear`: tracks between trains
     fx.root.traverse(o => { if (o.isCSS2DObject || o === fx.parts.lid.group) o.visible = false; }); // a picture of the station: no labels, no street over it, and nobody's own figure
     fx.root.traverse(o => { if (/onductor/.test(o.userData.info?.t || '') && o.userData.part?.id !== 'you') o.userData.off = true, o.visible = false; }); // the conductor's board hangs from a ceiling no picture shows
     const stubs = new Map(), bare = []; if (cut === 'street') { // a flight that climbs towards the eye would stand in front of what it leads to: only its first steps are drawn, cut at the sill like the walls on that side
@@ -61,7 +61,10 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
     // a station's wall that stands before a way down or the turnstiles is cut at the sill along them: out of what lies in that box, nothing is drawn
     if (bare.length) {
       // so is a stub of a hall's own wall, too short to be more than a post before the foot of the stair
-      fx.root.traverse(o => { const w = o.userData.wall; if (w && bare.some(b => b.id === o.userData.part?.id) && Math.max(o.geometry.parameters.width, o.geometry.parameters.depth) < 6) o.userData.wall = { ...w, n: [dir.x, -dir.z] }; });
+      // (nor the piece beside a way in that hides its foot from the eye)
+      const e = dir.clone().applyQuaternion(fx.root.quaternion.clone().invert()), hides = (o, w) => fx.nav.rooms.some(r => { if (!r.ramp || r.turn || Math.max(r.ramp.z0, r.ramp.z1) !== 0) return false; const k = r.ramp.axis === 'u' ? 0 : 1, uv = [o.position.x, -o.position.z], to = [e.x, -e.z][1 - k];
+        return w.n[k] && [k, k + 2].some(i => Math.abs(r.rect[i] - uv[k]) < 1) && (uv[1 - k] - (r.rect[1 - k] + r.rect[3 - k]) / 2) * to > 0; });
+      fx.root.traverse(o => { const w = o.userData.wall; if (w && bare.some(b => b.id === o.userData.part?.id) && Math.max(o.geometry.parameters.width, o.geometry.parameters.depth) < (hides(o, w) ? 12 : 6)) o.userData.wall = { ...w, n: [dir.x, -dir.z] }; });
       const own = []; fx.root.traverse(o => { if (o.isMesh && o.userData.station) own.push(o); });
       for (const s of own[0]?.userData.station.spec.shells || []) {
         const spans = []; for (const { rect, z, c, to, past } of bare) for (const edge of [s.rect[c], s.rect[c + 2]]) {
@@ -75,7 +78,7 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
         const run = w => { const { width, depth } = w.geometry.parameters, m = x.c ? w.position.x : -w.position.z, h = (x.c ? width : depth) / 2; return [m - h, m + h]; }, on = walls.filter(w => Math.abs((x.c ? -w.position.z : w.position.x) - x.edge) < 2);
         for (const w of on) if (w.userData.wall.bare) { const [a, b] = run(w); if (Math.abs(a - x.b) < 15) x.b = b; if (Math.abs(b - x.a) < 15) x.a = a; } // where little but bare tunnel is left beyond, it stays low to the end
         // it stops flush with the end wall of a hall that stands against it, so the two make one corner; past a stair, 2 ft on
-        const halls = fx.nav.rooms.filter(r => r.fare?.length && !r.poly), [from, to] = [0, 1].map(i => { const e = i ? x.b : x.a, out = 2 * i - 1; return e + out * (halls.some(r => Math.abs(r.rect[1 - x.c + 2 * i] - e) < 0.1) ? -0.06 : 2); });
+        const halls = fx.nav.rooms.filter(r => r.fare?.length && !r.poly), [from, to] = [0, 1].map(i => { const e = i ? x.b : x.a, out = 2 * i - 1; return e + out * (halls.some(r => Math.abs(r.rect[1 - x.c + 2 * i] - e) < 0.1) ? -0.06 : 2); }).map((e, i) => { const w = on.find(w => !w.userData.wall.bare && w.userData.wall.bay && run(w)[0] < e && run(w)[1] > e), [o, bay] = w?.userData.wall.bay || []; return !w || halls.some(r => Math.abs(r.rect[1 - x.c + 2 * i] - (i ? x.b : x.a)) < 0.1) ? e : Math.abs((((e - o) / bay) % 1 + 1) % 1 - 0.5) * bay > 6 ? e : o + bay * (i ? Math.floor((e - o) / bay) : Math.ceil((e - o) / bay)); }); // or short of a name it would slice
         // the cut has a face of its own, along its top and up the end of what still stands
         const top = x.z + 3.5, cut = [];
         for (const w of on) {
@@ -97,13 +100,49 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
     const eye = dir.clone().normalize().applyQuaternion(fx.root.quaternion.clone().invert()), slabs = []; fx.root.traverse(o => { if (o.userData.piece && o.isMesh && o.visible && o.geometry && !o.isLineSegments2) { o.updateMatrix(); o.geometry.computeBoundingBox(); slabs.push(o.geometry.boundingBox.clone().applyMatrix4(o.matrix)); } });
     const behind = p => slabs.some(b => { let a = 0.5, z = 1e9; for (const k of ['x', 'y', 'z']) { const [m, n] = [(b.min[k] - p[k]) / eye[k], (b.max[k] - p[k]) / eye[k]]; a = Math.max(a, Math.min(m, n)); z = Math.min(z, Math.max(m, n)); } return a < z; });
     fx.root.traverse(o => { if (clear.includes(o.userData.part?.id) || clear.includes(o.userData.spot?.room)) o.userData.off = true, o.visible = false; }); // `clear`: a room the frame would slice is left out whole
+    // and the wall it came through is closed: the piece beside the way in runs on across it
+    for (const r of fx.nav.rooms) if (r.ramp && clear.includes(r.id)) {
+      const k = r.ramp.axis === 'u' ? 0 : 1, low = Math.min(r.ramp.z0, r.ramp.z1), q = fx.nav.rooms.find(q => !q.ramp && q.fare?.length && !q.poly && Math.abs(q.z - low) < 1 && [r.rect[k] - q.rect[k + 2], r.rect[k + 2] - q.rect[k]].some(d => Math.abs(d) < 0.6)); if (!q || clear.includes(q.id)) continue;
+      const far = Math.abs(r.rect[k] - q.rect[k + 2]) < 0.6, at = q.rect[far ? k + 2 : k] + (far ? 0.6 : -0.6), pos = o => (k ? -o.position.z : o.position.x), beside = []; fx.root.traverse(o => { const w = o.userData.wall; if (w && o.userData.part?.id === q.id && w.n[k] && Math.abs(pos(o) - at) < 0.3) beside.push(o); });
+      const size = o => (k ? o.geometry.parameters.width : o.geometry.parameters.depth) / 2, mid = o => (k ? o.position.x : -o.position.z), e0 = q.rect[1 - k], e1 = q.rect[3 - k], corner = o => mid(o) - size(o) < e0 + 0.1 || mid(o) + size(o) > e1 - 0.1;
+      const [one, two] = [...beside].sort((x, y) => mid(x) - mid(y)); // a piece each side of the way in: the first, with its mitred corner, is drawn out over the second
+      if (beside.length === 2 && mid(one) + size(one) < r.rect[1 - k] + 0.7 && mid(two) - size(two) > r.rect[3 - k] - 0.7) {
+        const P = one.geometry.attributes.position, ax = k ? 'X' : 'Z', by = (mid(two) + size(two) - mid(one) - size(one)) * (k ? 1 : -1), end = size(one) * (k ? 1 : -1);
+        for (let i = 0; i < P.count; i++) { const x = P[`get${ax}`](i); if (Math.sign(x) === Math.sign(end)) P[`set${ax}`](i, x + by); } P.needsUpdate = true; two.removeFromParent(); continue;
+      }
+      const w = beside.sort((x, y) => corner(x) - corner(y) || size(y) - size(x))[0]; if (!w) continue; const { width, height, depth } = w.geometry.parameters, a0 = mid(w) - size(w), b0 = mid(w) + size(w), a = Math.min(a0, Math.max(e0, r.rect[1 - k])), b = Math.max(b0, Math.min(e1, r.rect[3 - k])), c = (a + b) / 2, g = new w.geometry.constructor(k ? b - a : width, height, k ? depth : b - a);
+      g.translate(0, height / 2, 0); w.geometry = g; if (k) w.position.x = c; else w.position.z = -c;
+      // where the way in took the corner, the other wall turns it
+      for (const [end, was, now] of [[e0, a0, a], [e1, b0, b]]) if (Math.abs(now - end) < 0.1 && Math.abs(was - end) > 0.1) fx.root.traverse(o => {
+        const x = o.userData.wall; if (!x || o.userData.part?.id !== q.id || !x.n[1 - k] || Math.abs((k ? o.position.x : -o.position.z) - end) > 0.7) return;
+        const m = pos(o), L = k ? o.geometry.parameters.depth : o.geometry.parameters.width; if (Math.abs(m + (far ? L : -L) / 2 - (at - (far ? 0.6 : -0.6))) > 0.1) return;
+        const s = (L + 1.2) / L, n = m + (far ? 0.6 : -0.6); if (k) { o.scale.z = s; o.position.z = -n; } else { o.scale.x = s; o.position.x = n; }
+      });
+    }
+    const up = eye.clone().set(0, 1, 0), across = up.clone().cross(eye).normalize(), rise = eye.clone().cross(across);
     if (slabs.length) for (const o of people) if ([0.5, 3, 6].some(h => behind(o.position.clone().setY(o.position.y + h)))) { o.userData.off = true; o.visible = false; }
-    // nor by the edge of the picture: whoever stands across it is left out
-    const up = eye.clone().set(0, 1, 0), across = up.clone().cross(eye).normalize(), rise = eye.clone().cross(across), half = ft / 2;
+    // nor by the edge of the picture: whoever stands across it is left out, and so is any sign, poster, bin or bench
+    const half = ft / 2;
     for (const o of people) { const d = o.position.clone().sub(t), x = d.dot(across), y = d.dot(rise), h = 6 * rise.y; if (Math.abs(Math.abs(x) - half) < 1.6 || y < -half && y + h > -half || y < half && y + h > half) o.userData.off = true, o.visible = false; }
-    rig.view(fx.root.localToWorld(t), dir.normalize(), ft, false);
+    let spec; fx.root.traverse(o => { spec ||= o.userData.station?.spec; }); fx.root.updateMatrixWorld(true);
+    const small = new Set(['sign', 'amenity', 'wall_art', 'kiosk', 'bench', 'bin'].flatMap(f => Object.values(spec?.types[f] || {}).map(x => x.name))), sliced = [];
+    const maps = [], hung = []; fx.root.traverse(o => {
+      if (!small.has(o.userData.info?.t)) return; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      o.traverse(m => { if (!m.isMesh || m.isInstancedMesh || !m.geometry.attributes.position) return; m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox;
+        for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) { const d = fx.root.worldToLocal(eye.clone().set(x, y, z).applyMatrix4(m.matrixWorld)).sub(t), a = d.dot(across), c = d.dot(rise); x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, c); y1 = Math.max(y1, c); } });
+      const inside = x0 >= -half && x1 <= half && y0 >= -half && y1 <= half, outside = x1 < -half || x0 > half || y1 < -half || y0 > half; if (!inside && !outside && x1 - x0 < half) sliced.push(o); else if (inside) (/^Map/.test(o.userData.info.t) ? maps : /^Hanging/.test(o.userData.info.t) ? hung : []).push([o, x0, y0, x1, y1]);
+    });
+    for (const [o, a, b, c, d] of hung) if (maps.some(([, p, q, r, s]) => a < r && c > p && b < s && d > q)) sliced.push(o); // nor does a sign hang across a map
+    for (const o of sliced) o.userData.off = true, o.visible = false;
+    rig.view(fx.root.localToWorld(t.clone()), dir.normalize(), ft, false);
     for (let i = 0; i < 80 && !fx.root.visible; i++) await new Promise(done => setTimeout(done, 100));
     await new Promise(done => setTimeout(done, 900)); for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+    // nobody is shown as a sliver: not in the very lane of a turnstile, or with most of the body behind something solid
+    const gates = fx.nav.rooms.flatMap(r => (r.fare || []).filter(f => !f.line).map(f => ({ z: r.z, k: f.axis === 'u' ? 1 : 0, at: f.at })));
+    const solid = [], walk = o => { if (!o.visible || people.includes(o) || o.userData.wall) return; if (o.isMesh && !o.isLineSegments2 && (o.material?.opacity ?? 1) > 0.5) solid.push(o); o.children.forEach(walk); }; fx.root.updateMatrixWorld(true); fx.root.children.forEach(walk); // once the trains stand at their stops
+    const { ray } = __nyt, look3 = eye.clone().transformDirection(fx.root.matrixWorld), toward = look3.clone().negate(), mostly = o => [1.2, 2.8, 4.6].filter(h => { ray.set(fx.root.localToWorld(o.position.clone().setY(o.position.y + h)).addScaledVector(look3, 300), toward); return ray.intersectObjects(solid, false).some(x => x.distance < 299.5); }).length > 1;
+    for (const o of people) { const u = o.position.x, v = -o.position.z, y = o.position.y; if (gates.some(g => Math.abs(g.z - y) < 1 && Math.abs([u, v][g.k] - g.at) < 2.5) || Math.max(...[across, rise].map(k => Math.abs(o.position.clone().sub(t).dot(k)))) < ft / 2 + 6 && mostly(o)) o.userData.off = true, o.visible = false; }
+    for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
     return fx.root.visible;
   }, { ft, at, look, turn, low, cut, clear, whole });
   // while a page is still opening, its map can take the screen back: ask again, and never take the map for the station

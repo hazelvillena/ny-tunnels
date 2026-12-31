@@ -18,7 +18,7 @@ import { along } from './approach.js';
 import { bent, unbend, along as measure } from '../core/bend.js';
 import { middleOf, own, boundsOf, turnedOut, runOf, ringOf, inside, inRing, cornersOf, sidesOf, area, areaOf, rowAt } from '../core/shape.js';
 import { typeOf, typeInfo, typed } from './types.js';
-import { columnGrid, fareInBay, approach, stepFree, inBays, overlap, clearShift, clearOf, furnish, hang, roomColumns, doorsOf, feetOf } from './place.js';
+import { columnGrid, fareInBay, approach, stepFree, behindOf, inBays, overlap, clearShift, clearOf, furnish, hang, roomColumns, doorsOf, feetOf } from './place.js';
 import { footZ, cutShort, stairPlan, railsOf } from './stairs.js';
 import { finishTexture, BAY } from './finishes.js';
 import { pixelPerson, redress, TRUE_FT } from '../people/sprites.js';
@@ -323,7 +323,7 @@ function buildWalls(part, rect, floor, top, finish, platH, rooms, self, cap = P.
       const cu = horiz ? (a + b) / 2 : sd.key === 'u0' ? u0 - T / 2 : u1 + T / 2;
       const cv = horiz ? (sd.key === 'v0' ? v0 - T / 2 : v1 + T / 2) : (a + b) / 2;
       m.position.copy(V(cu, cv, floor));
-      m.userData.wall = { n: sd.n, H, cap: mats[2].color.clone(), ...(run.bare && { bare: true }) };
+      m.userData.wall = { n: sd.n, H, cap: mats[2].color.clone(), bay: [s0 - d * ou * BAY, BAY], ...(run.bare && { bare: true }) }; // `bay`: where one of its bays begins, a name in the middle of each
       part.mesh(m, 'ink', 20);
       out.push(m);
     }
@@ -905,14 +905,14 @@ function fill(spec, part, r, line, { grid = null, keep, wells, top, walls, panel
   const lights = items.filter(i => i.t.look === 'striplight');
   const put = (m, t, lod, h, mounted = false) => { whole(typed(part.mesh(m, null), t, t.record_key ? `The MTA counts ${spec.amenities[r.line][t.record_key]} at this station.` : ''), h); Object.assign(m.userData, { lod, cls: 'estimated', mounted }); for (const c of m.children) Object.assign(c.userData, { clipLift: h, info: m.userData.info, cls: 'estimated', mounted }); return m; };
   // a mesh for each kind of picture and way the walls face: art goes when the wall it hangs on is cut low
-  const art = hang(r, Object.values(spec.types.wall_art || {}), { walls: walls || [], keep, seed: seedOf(r.id) });
+  const art = hang(r, Object.values(spec.types.wall_art || {}), { walls: walls || [], keep, behind: behindOf(items), seed: seedOf(r.id) });
   for (const t of new Set(art.map(i => i.t))) for (const [axis, n] of [['u', 1], ['u', -1], ['v', 1], ['v', -1]]) {
     const on = art.filter(i => i.t === t && i.at.axis === axis && i.at.n === n); if (!on.length) continue;
     const m = put(wallArt(t, on.map(i => i.at)), t, 2, t.dims.h + t.dims.bottom, true);
-    m.userData.wallN = axis === 'u' ? [0, -n] : [-n, 0]; panels.push(m);
+    m.userData.wallN = axis === 'u' ? [0, -n] : [-n, 0]; m.userData.hung = on.map(i => [i.at.u, i.at.v]); panels.push(m);
   }
   if (lights.length) put(mergeSolids(lights.map(i => amenity(i.t, i.at, { top }))), lights[0].t, 3, 0, true).userData.only = 'section'; // from above, a ceiling's lights would hang in mid-air
-  for (const { t, at } of items) if (t.look !== 'striplight') { const m = put(amenity(t, at, signs), t, 2, top - r.z, !!t.dims.bottom); if (t.place.where.startsWith('fare')) m.userData.sells = [at.u, at.v]; }
+  for (const { t, at } of items) if (t.look !== 'striplight') { const m = put(amenity(t, at, signs), t, 2, top - r.z, !!t.dims.bottom); if (t.place.where.startsWith('fare')) Object.assign(m.userData, { sells: [at.u, at.v], hides: behindOf([{ t, at }])[0] }); }
 }
 const mergeSolids = ms => { const m = ms[0]; m.geometry = mergeGeometries(ms.map(x => x.geometry)); return m; };
 

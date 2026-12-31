@@ -142,15 +142,16 @@ export function elevator(u, v, z0, z1, { w: s, cab_h, door_w, door_h }, color, d
   if (doors) for (const s of ['u0', 'u1', 'v0', 'v1']) {
     for (let z = z0 + SIGN.joint; z < top - 1; z += SIGN.joint) face(s, -h + 0.2, h - 0.2, 0.02, z, z + 0.12, '#8f969c');
     if (s !== doors.side) for (const z of new Set(doors.stops)) if (z + SIGN.at + SIGN.size < top) {
-      const k = SIGN.size / 9, a = -SIGN.size / 2; face(s, a, -a, 0.08, z + SIGN.at, z + SIGN.at + SIGN.size, '#1f4f9c');
+      const k = SIGN.size / (ACCESS.length + 4), a = -SIGN.size / 2; face(s, a, -a, 0.08, z + SIGN.at, z + SIGN.at + SIGN.size, '#1f4f9c');
       const flip = s === 'u0' || s === 'v1' ? 1 : -1; // read from outside
-      ACCESS.forEach((row, y) => { for (const m of row.matchAll(/#+/g)) { const e = [m.index + 1, m.index + 1 + m[0].length].map(x => flip * (x * k + a)).sort((x, y) => x - y); face(s, ...e, 0.12, z + SIGN.at + (7 - y) * k, z + SIGN.at + (8 - y) * k, '#ffffff'); } });
+      ACCESS.forEach((row, y) => { for (const m of row.matchAll(/#+/g)) { const e = [m.index + 1, m.index + 1 + m[0].length].map(x => flip * ((x + 1) * k + a)).sort((x, y) => x - y); face(s, ...e, 0.12, z + SIGN.at + (ACCESS.length + 1 - y) * k, z + SIGN.at + (ACCESS.length + 2 - y) * k, '#ffffff'); } });
     }
   }
   return solid(p);
 }
 const SIGN = { joint: 4.6, at: 4.4, size: 2.7 }; // ft: between a shaft's panel joints; the access sign's foot over the floor, its side
-const ACCESS = ['..##...', '..##...', '..#....', '.#####.', '#.#..#.', '#...#.#', '.###..#']; // a rider in a wheelchair, seven by seven
+const ACCESS = ['.....##.......', '....####......', '....####......', '.....##.......', '.....##.......', '.....######...', '...#.######...', '..##.##.......', '.##..#######..', '.#...########.',
+  '.#........###.', '.##...#...###.', '..##.##....###', '...####....##.']; // a rider in a wheelchair, fourteen by fourteen
 
 // a stone elevator house over the hall `rect` at street level: rough walls, arched openings between piers on its long
 // sides, a door on the short ones, and a hipped slate roof

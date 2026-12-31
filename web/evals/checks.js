@@ -104,6 +104,10 @@ export const checks = {
     }
     return out;
   },
+  'nothing hangs half hidden behind a booth or a machine': ({ cx }) => {
+    const art = [], hides = []; cx.root.traverse(o => { const { hung, hides: h, part } = o.userData; if (hung) for (const p of hung) art.push([part?.id, p]); if (h) hides.push([part?.id, h]); });
+    return hides.flatMap(([id, [a, b, c, d]]) => art.filter(([on, [u, v]]) => on === id && u > a && u < c && v > b && v < d).map(([, p]) => [id, `a poster at ${spot(p)}`]));
+  },
   'nothing stands in the way to the turnstiles': ({ spec, cx }) => {
     const out = [], ways = spec.rooms.flatMap(r => approach(r, spec.types.fare_control || {}).map(w => [r, w])), add = (what, u, v, z) => { for (const [r, [a, b, c, d]] of ways) if (Math.abs(r.z - z) < 1 && u > a && u < c && v > b && v < d) out.push([r.id, `${what} at ${spot([u, v])}`]); };
     for (const n of cx.npcs) { const s = n.userData.spot; if (s && !n.userData.staged && !s.aboard && !s.run) add('somebody', s.u, s.v, n.position.y); }

@@ -375,8 +375,9 @@ export function cars({ n, len, w, h, doors, doorW = 50 / 24, look = {}, gangway 
         const f = dw / 2, half = Math.min(0.6, f - 0.35);
         on(x - dw, x + dw, 0, 0.05, 3.76, SHELL.head, LIVERY.band); // the pocket's dark edge
         for (const e of [-1, 1]) { on(x + e * f - f + 0.08, x + e * f + f - 0.05, 0.05, 0.12, 3.8, SHELL.head - 0.1, LIVERY.door); ink(x + e * f - half - 0.12, x + e * f + half + 0.12, 0.15, 6.1, 9.4, LIVERY.band); ink(x + e * f - half, x + e * f + half, 0.18, 6.25, 9.25, LIVERY.lit); }
-        // the same door standing open: the lit car, its floor and a pole
-        for (const [s0, s1, d, z0, z1, col] of [[x - dw + 0.1, x + dw - 0.1, 0.22, 3.8, SHELL.head - 0.1, LIVERY.lit], [x - dw + 0.1, x + dw - 0.1, 0.24, 3.8, 5, LIVERY.inside], [x - 0.08, x + 0.08, 0.26, 4.4, SHELL.head - 0.1, LIVERY.pole]]) gape.push([rect(s0, s1, d, z0, z1), col]);
+        // the same door standing open: the lit car, its floor, a pole and the door's frame
+        for (const [s0, s1, d, z0, z1, col] of [[x - dw + 0.1, x + dw - 0.1, 0.22, 3.8, SHELL.head - 0.1, LIVERY.lit], [x - dw + 0.1, x + dw - 0.1, 0.24, 3.8, 5, LIVERY.inside], [x - 0.08, x + 0.08, 0.26, 4.4, SHELL.head - 0.1, LIVERY.pole],
+          ...[-1, 1].map(e => [x + e * dw - 0.1, x + e * dw + 0.1, 0.27, 3.8, SHELL.head, LIVERY.band]), [x - dw - 0.1, x + dw + 0.1, 0.27, SHELL.head - 0.2, SHELL.head, LIVERY.band]]) gape.push([rect(s0, s1, d, z0, z1), col]);
       }
       const m = solid(gape); m.userData.fine = m.userData.flat = true; open[side] = m;
     }
