@@ -26,7 +26,7 @@ const labelOf = b => ({ w: widthOf(b.name, TYPE.label, { n: true, w: 700 }) + 16
 export const captionOf = b => ({ label: labelOf(b).w, w: Math.max(CAPTION, labelOf(b).w), h: labelOf(b).h / 2 + 4 + wrap(b.note, CAPTION, TYPE.note).length * TYPE.note * 1.25 });
 // a name's box; `row`, its first line, where its leader starts: [left, right, middle] from the box's centre; `under`, the bottom of the words, and how far right they run
 export const tagOf = t => {
-  const dots = t.lines?.length ? across(t.lines.length, TYPE.bullet) + 4 : 0, notes = t.notes.map(n => widthOf(n, TYPE.note, { n: true })), first = t.name ? dots + widthOf(t.name, TYPE.name, { w: 700 }) : notes[0], w = Math.max(first, ...notes) + 6, h = (t.name ? TYPE.name * 1.3 : 0) + t.notes.length * TYPE.note * 1.25 + 4;
+  const dots = t.lines?.length ? across(t.lines.length, TYPE.bullet) + 4 : 0, notes = t.notes.map(n => widthOf(n, TYPE.note, { n: true })), first = t.name ? dots + widthOf(t.name, TYPE.name, { w: 700 }) : notes[0], more = t.more || [], w = Math.max(first, ...more.map(m => across(m.lines.length, TYPE.bullet) + 4 + widthOf(m.name, TYPE.name, { w: 700 })), ...notes) + 6, h = (t.name ? TYPE.name * 1.3 : 0) + more.length * TYPE.name * 1.5 + t.notes.length * TYPE.note * 1.25 + 4;
   return { w, h, row: [3 - w / 2, 3 - w / 2 + first, (t.name ? TYPE.name * 0.64 : TYPE.note * 0.85) - h / 2] };
 };
 export const tickOf = perUnit => [10, 25, 50, 100, 200].find(f => f / perUnit > 55) || 400;
@@ -51,7 +51,7 @@ export function sheetSvg({ layers, bubbles, tags, title, at, per, shape = 'wide'
   }
   for (const t of tags) {
     const s = tagOf(t), x = t.put.x - s.w / 2 + 3; let y = t.put.y - s.h / 2; if (t.put.line) out.push(leader(t.put));
-    if (t.name) { y += TYPE.name; const l = t.lines?.length ? across(t.lines.length, TYPE.bullet) + 4 : 0; if (l) out.push(bullets(x, y - TYPE.bullet * 0.6, t.lines, TYPE.bullet)); out.push(text(x + l, y, t.name, TYPE.name, { w: 700 })); y += 3; }
+    if (t.name) { y += TYPE.name; const l = t.lines?.length ? across(t.lines.length, TYPE.bullet) + 4 : 0; if (l) out.push(bullets(x, y - TYPE.bullet * 0.6, t.lines, TYPE.bullet)); out.push(text(x + l, y, t.name, TYPE.name, { w: 700 })); for (const m of t.more || []) { y += TYPE.name * 1.5; out.push(bullets(x, y - TYPE.bullet * 0.6, m.lines, TYPE.bullet), text(x + across(m.lines.length, TYPE.bullet) + 4, y, m.name, TYPE.name, { w: 700 })); } y += 3; }
     for (const n of t.notes) out.push(text(x, y += TYPE.note * 1.2, n, TYPE.note, { n: true, fill: PEN.quiet }));
   }
   const T = TITLES[shape], x = at.x - T.w / 2, y = at.y - T.h / 2, d = x + T.dx, e = y + T.dy, size = Math.min(TYPE.title, 270 / (Math.max(...title.rows.map(r => r.length)) * 0.7));

@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'fs';
 import { unbend } from '../src/core/bend.js';
-import { floorsOf, tierOf, guidesOf, footOf, headOf, arrange, place, crossings, dashes, faults, crowdOf, nextStop, lacks, SHEET } from '../src/poster/layout.js';
+import { floorsOf, tierOf, guidesOf, footOf, headOf, arrange, place, crossings, dashes, faults, crowdOf, nextStop, nextStops, framed, lacks, SHEET } from '../src/poster/layout.js';
 
 const dir = new URL('../public/data/complexes/', import.meta.url), read = f => JSON.parse(fs.readFileSync(new URL(f, dir)));
 const all = read('index.json').complexes.map(c => [c.id, read(c.file)]);
@@ -54,16 +54,21 @@ describe('a sheet is checked before anyone looks at it', () => {
     expect(wrong([], { tag: { x: 270, y: 350, box: [240, 340, 300, 360] } })).toContain('runs through tag');
     expect(wrong([], { one: null })).toContain('not on the sheet');
     const tag = { x: 500, y: 600, box: [440, 590, 560, 610], row: [443, 520, 600], line: [[525, 600], [600, 700]], knee: [536, 600] };
-    expect(wrong([], { tag: { ...tag, line: [[525, 600], [600, 805]], knee: undefined } })).toContain('too long');
+    expect(wrong([], { tag: { ...tag, line: [[525, 600], [600, 845]], knee: undefined } })).toContain('too long');
     expect(wrong([], { tag: { ...tag, line: [[560, 610], [600, 700]] } })).toContain('starts away from its words');
   });
 });
 it('names the next stop each way', () => {
   const st = JSON.parse(fs.readFileSync(new URL('../public/data/system.json', import.meta.url))).stations, here = st.find(s => s.id === '631');
   expect([[-0.3, -0.95], [0.3, 0.95]].map(h => nextStop(st, here, ['4', '5', '6'], h))).toEqual(['33 St', '51 St']);
+  expect(nextStops(st, here, ['4', '5', '6'], [-0.3, -0.95])).toEqual([{ on: ['6'], to: '33 St' }, { on: ['4', '5'], to: '14 St-Union Sq' }]); // the express skips the local's stop
   const s = st.find(s => s.id === '901'); expect([[-0.87, 0.48], [0.87, -0.48]].map(h => nextStop(st, s, ['S'], h))).toEqual(['Times Sq-42 St', undefined]); // not another shuttle's stop
 });
 it('takes only a station known well enough to be seen this close', () => {
   const by = Object.fromEntries(all.map(([id, s]) => [id, lacks(s, floorsOf(onOf(s)))]));
   expect(by['grand-central-42-st-456']).toEqual([]); expect(by['fulton']).toContain('halls not placed from a plan');
+});
+it('puts a point of one drawing where it lies in another', () => {
+  const a = { origin: [100, 50], bearing_deg: 90 }, b = { origin: [0, 0], bearing_deg: 0 }, [u, v] = framed([10, 20], a, b); // v runs east, u south
+  expect(u).toBeCloseTo(120); expect(v).toBeCloseTo(40); const back = framed([u, v], b, a); expect(back[0]).toBeCloseTo(10); expect(back[1]).toBeCloseTo(20);
 });
