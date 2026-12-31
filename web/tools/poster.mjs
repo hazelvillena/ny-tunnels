@@ -7,7 +7,7 @@
 import { createRequire } from 'module';
 import fs from 'fs';
 import { GL, sheet, closeUp } from './frame.mjs';
-import { SHEET, ANGLES, floorsOf, tierOf, footOf, headOf, guidesOf, arrange, layOut, dashes, faults, crowdOf, nextStop } from '../src/poster/layout.js';
+import { SHEET, ANGLES, floorsOf, tierOf, footOf, headOf, guidesOf, arrange, layOut, dashes, faults, crowdOf, nextStop, nextStops, shaftsOf, framed } from '../src/poster/layout.js';
 import { buildNav } from '../src/nav/navmesh.js';
 import { bent } from '../src/core/bend.js';
 import { runOf, turnedOut } from '../src/core/shape.js';
@@ -27,7 +27,7 @@ const real = ([u, v, ...z]) => [...bent(spec.frame.bend, u, v).slice(0, 2), ...z
 const linesOf = r => (r.line ? spec.lines[r.line].routes : r.name.split(' platform')[0].split(' ').filter(x => x.length === 1));
 const rooms = spec.rooms.map(r => (r.kind === 'platform' ? { ...r, on: linesOf(r).join('') } : r)), floors = floorsOf(rooms, hand.floors), angles = ANGLES.filter(a => arg('--angle', a.id).split(',').includes(a.id)).map(a => ({ ...a, az: a.az + (spec.tracks[0].axis === 'u' ? 90 : 0) }));
 for (const f of floors) f.routes = [...new Set(f.lines.join('').split(''))].map(bullet);
-const { cell } = SHEET, cols = SHEET.w / cell, rows = SHEET.h / cell, guides = guidesOf(rooms, floors, spec.frame.bend), LOOSE = 1.9; // the first look holds this many times the station's longest side
+const { cell } = SHEET, cols = SHEET.w / cell, rows = SHEET.h / cell, lifts = [...new Map(drawings.filter(c => c.id === id || (c.hub && c.hub.id === entry.hub?.id)).flatMap(c => { const d = c.id === id ? spec : read(`../public/data/complexes/${c.file}`); return (d.equipment || []).filter(e => e.kind === 'elevator').map(e => { const [u, v] = d === spec ? real([e.u, e.v]) : framed(bent(d.frame.bend, e.u, e.v), d.frame, spec.frame); return [e.code, { ...e, u, v }]; }); })).values()], guides = [...guidesOf(rooms, floors, spec.frame.bend), ...shaftsOf(lifts, floors)], LOOSE = 1.9; // the first look holds this many times the station's longest side
 fs.mkdirSync(OUT, { recursive: true });
 
 // ---------- what the close-ups show ----------
@@ -41,7 +41,7 @@ const VIEW = { hall: { ft: 36, low: 0.62, r: 118 }, platform: { ft: 40, low: 0.6
 // each says the one thing worth noticing there, from what is on record; a note may depend on the spot shown
 const called = f => (f.id === 'street' ? 'the street' : f.name === 'Platforms' ? `the ${f.routes.length > 4 ? 'upper' : f.routes.map(r => r.id).join(' ')} platform${rooms.filter(r => r.kind === 'platform' && tierOf(floors, r.z) === f).length > 1 ? 's' : ''}` : `the ${f.name.toLowerCase()}`);
 const layouts = Object.fromEntries(drawings.filter(c => c.id === id || (c.hub && c.hub.id === entry.hub?.id)).flatMap(c => Object.values(read(`../public/data/complexes/${c.file}`).lines).map(l => [l.routes.join(''), l.layout || '']))); // how each line's tracks and platforms lie
-const stopAfter = (stop, on, heading) => nextStop(stations, stations.find(s => s.id === drawings.find(c => c.id === stop).anchor_stop), on, heading);
+const hereOf = stop => stations.find(s => s.id === drawings.find(c => c.id === stop).anchor_stop), stopAfter = (stop, on, heading) => nextStop(stations, hereOf(stop), on, heading);
 const endsOf = on => { const c = drawings.filter(c => c.id === id || (c.hub && c.hub.id === entry.hub?.id)).find(c => Object.values(read(`../public/data/complexes/${c.file}`).lines).some(l => l.routes.join('') === on)); if (!c) return []; const b = read(`../public/data/complexes/${c.file}`).frame.bearing_deg * Math.PI / 180; return [1, -1].map(k => stopAfter(c.id, [...on], [k * Math.sin(b), k * Math.cos(b)])).filter(Boolean); }; // the next stop each way
 const sayOf = (p, f) => {
   const l = layouts[p.on] || '', deep = f === floors.at(-1) && floors.length > 3 ? `The deepest platform, ${depth(p.z)}` : `${depth(p.z)[0].toUpperCase()}${depth(p.z).slice(1)}`;
@@ -212,18 +212,18 @@ async function draw(a, small, big, shots) {
     }
     return (await onSheet(pts)).filter(p => shows(f, p) && [-1, 1].every(i => [-1, 1].every(j => shows(f, [p[0] + i * cell, p[1] + j * cell]))));
   };
-  const cornersOf = async (f, on) => { const own = rooms.filter(r => !r.ramp && r.kind !== 'street' && tierOf(floors, r.z) === f && (r.kind === 'platform') === (f.name === 'Platforms') && (!on || r.on === on)).sort((p, q) => size(q) - size(p)); if (f.name === 'Platforms') return openOf(own, f); for (const broad of [30, 20, 9]) { const at = await openOf(own.slice(0, 1), f, broad); if (at.length > 3 || broad === 9) return at; } };
-  const pips = l => { return l.length ? Array.from({ length: 16 }, (_, i) => [Math.cos(i * Math.PI / 8), Math.sin(i * Math.PI / 8)]).map(([a, b]) => l.reduce((m, p) => (p[0] * a + p[1] * b > m[0] * a + m[1] * b ? p : m))) : []; };
+  const cornersOf = async (f, on) => { const own = rooms.filter(r => !r.ramp && r.kind !== 'street' && tierOf(floors, r.z) === f && (r.kind === 'platform') === (f.name === 'Platforms') && (!on || r.on === on)).sort((p, q) => size(q) - size(p)); if (f.name === 'Platforms') return openOf(own, f); for (const broad of [20, 9]) { const at = await openOf(own.slice(0, 1), f, broad); if (at.length > 3 || broad === 9) return at; } };
+  const pips = l => (l.length ? [...Array.from({ length: 16 }, (_, i) => [Math.cos(i * Math.PI / 8), Math.sin(i * Math.PI / 8)]).map(([a, b]) => l.reduce((m, p) => (p[0] * a + p[1] * b > m[0] * a + m[1] * b ? p : m))), ...Array.from({ length: 10 }, (_, i) => l[Math.floor((i + 0.5) * l.length / 10)])] : []); // its edges all round, and some of its middle
   const tags = []; for (const f of floors.filter(f => f.size)) { const down = ramps.filter(r => tierOf(floors, footOf(r)) === f && tierOf(floors, headOf(r)) !== f).length, many = f.lines.length > 1;
     // lines that share a depth share a floor, and each still has its own name
     for (const on of many ? f.lines : [null]) { const at = pips(await cornersOf(f, on)); if (at.length) tags.push({ id: `f-${on ? `${f.id}-${on}` : f.id}`, name: f.name, lines: on ? [...on].map(bullet) : f.name === 'Platforms' ? f.routes : [], notes: [], at }); }
     if (f.name !== 'Platforms') for (const on of f.lines) { const own = rooms.filter(r => r.kind === 'platform' && r.on === on && tierOf(floors, r.z) === f), at = pips(await openOf(own, f)), many = own.length > 1 ? 'Platforms' : 'Platform', to = endsOf(on), notes = [depth(own[0].z), ...(to.length ? wrap(`Trains to ${to.join(' and ')}`, 118, TYPE.note) : [])];
       // one that lies off the sheet is named where the hall that leads to it leaves
-      if (!at.length) { const [q] = await onSheet([real([...mid(own[0]), own[0].z + set.lift[f.id]])]), floor = await openOf(rooms.filter(r => !r.ramp && !['platform', 'street'].includes(r.kind) && tierOf(floors, r.z) === f), f); at.push(...floor.sort((a, b) => Math.hypot(a[0] - q[0], a[1] - q[1]) - Math.hypot(b[0] - q[0], b[1] - q[1])).slice(0, 60)); }
-      if (at.length) tags.push({ id: `p-${f.id}-${on}`, name: at.length > 16 ? `${many} this way` : many, lines: [...on].map(bullet), notes, at: at.filter((_, i) => at.length <= 16 || i % 4 === 0) }); } }
+      if (!at.length) { const [q] = await onSheet([real([...mid(own[0]), own[0].z + set.lift[f.id]])]), floor = await openOf(rooms.filter(r => !r.ramp && !['platform', 'street'].includes(r.kind) && tierOf(floors, r.z) === f), f); at.push(...floor.sort((a, b) => Math.hypot(a[0] - q[0], a[1] - q[1]) - Math.hypot(b[0] - q[0], b[1] - q[1])).slice(0, 32)); }
+      if (at.length) tags.push({ id: `p-${f.id}-${on}`, name: at.length > 26 ? `${many} this way` : many, lines: [...on].map(bullet), notes, at: at.filter((_, i) => at.length <= 26 || i % 2 === 0) }); } }
   // where the trains go: a name at each end, by the farthest track that shows
   const open = Object.fromEntries(Object.entries(res.all).map(([k, l]) => [k, new Set(l)])), clear = (f, l) => l.map(S).find(([x, y]) => open[f.id].has(Math.floor(y / cell) * cols + Math.floor(x / cell)));
-  for (const f of floors) for (const key of new Set(res.ways.filter(w => w.floor === f.id).map(w => w.routes.join('')))) { const mine = res.ways.filter(w => w.floor === f.id && w.routes.join('') === key), done = []; for (const w of mine) { if (done.some(h => h[0] * w.heading[0] + h[1] * w.heading[1] > 0)) continue; done.push(w.heading); const to = stopAfter(w.stop, w.routes, w.heading), same = mine.filter(x => x.heading[0] * w.heading[0] + x.heading[1] * w.heading[1] > 0).map(x => clear(f, x.at)).filter(Boolean); if (to && same.length) tags.push({ id: `to-${f.id}-${key}-${done.length}`, lines: w.routes.map(bullet), name: `to ${to}`, notes: [], at: same }); } }
+  for (const f of floors) for (const key of new Set(res.ways.filter(w => w.floor === f.id).map(w => w.routes.join('')))) { const mine = res.ways.filter(w => w.floor === f.id && w.routes.join('') === key), done = []; for (const w of mine) { if (done.some(h => h[0] * w.heading[0] + h[1] * w.heading[1] > 0)) continue; done.push(w.heading); const [first, ...more] = nextStops(stations, hereOf(w.stop), w.routes, w.heading), to = first?.to, same = mine.filter(x => x.heading[0] * w.heading[0] + x.heading[1] * w.heading[1] > 0).map(x => clear(f, x.at)).filter(Boolean); if (to && same.length) tags.push({ id: `to-${f.id}-${key}-${done.length}`, lines: first.on.map(bullet), name: `to ${to}`, more: more.map(m => ({ lines: m.on.map(bullet), name: `to ${m.to}` })), notes: [], at: same }); } }
   // the smaller halls, by name
   for (const r of rooms) if (!r.ramp && r.kind !== 'platform' && r.kind !== 'street' && !floors.some(f => f.name === r.name || (f.size && f.z === r.z)) && size(r) > 2500) { const f = tierOf(floors, r.z), at = pips(await openOf([r], f)); if (at.length) tags.push({ id: `r-${r.id}`, name: r.name, notes: [depth(r.z), ...wrap(linksOf(r), 118, TYPE.note)], at }); }
   // a close-up taken at several spots is tied to one that shows on this sheet
