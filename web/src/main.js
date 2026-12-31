@@ -601,7 +601,7 @@ function compose(now) {
   const ftPx = (camera.right - camera.left) / camera.zoom / stage.clientWidth;
   city.sea.set(ftPx, renderer.getPixelRatio(), landK * (mode === 'ride' ? 0.6 : 1));
   // the streets stay behind a station, faintly, and leave the paper to it as you come close
-  city.ground.set(sp, ftPx, renderer.getPixelRatio(), blend(1, fx?.view === 'section' ? 0 : 0.6 * THREE.MathUtils.clamp((sp - 500) / 900, 0, 1)), close);
+  city.ground.set(sp, ftPx, renderer.getPixelRatio(), blend(1, fx?.overStreet ? 1 : fx?.view === 'section' ? 0 : 0.6 * THREE.MathUtils.clamp((sp - 500) / 900, 0, 1)), close);
   const fade = blend(1, THREE.MathUtils.clamp((sp - NEAR) / 900, 0, 1));
   for (const m of city.trackMats) m.opacity = fade;
   city.exag.visible = fade > 0.01;

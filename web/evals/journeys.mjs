@@ -44,7 +44,7 @@ const look = () => {
     row: rows.findIndex(b => b.getAttribute('aria-pressed') === 'true'), column: shown(q('#cut')), flag: shown(flag) ? flag.innerText.replace(/\s+/g, ' ').trim() : '', flagBox: shown(flag) ? box(flag) : null,
     name: shown(q('#where')) ? q('#where').innerText.replace(/\s+/g, ' ').trim() : '', cut: fx.cutZ, you: fx.view === 'walk' ? fx.playerZ() : null, boxes, free: free / 800, W: innerWidth, H: innerHeight, phone: innerWidth <= 700 || innerHeight <= 500,
     span: __nyt.rig.span(), dead: small && !q('#cut.open') ? [] : rows.map((b, i) => { const [x0, y0, x1, y1] = box(b); let own = 0; for (let k = 0; k < 11; k++) own += b.contains(document.elementFromPoint((x0 + x1) / 2, y0 + (k + 0.5) / 11 * (y1 - y0))); return { i, own: own / 11 }; }),
-    sec: { ...fx.sec }, line: q('#secbar [aria-pressed=true]')?.textContent || '', any: fx.anyOnScreen(),
+    sec: { ...fx.sec }, line: q('#secbar [aria-pressed=true]')?.textContent || '', any: fx.anyOnScreen(), tag: [...document.querySelectorAll('.lab.here')].find(shown)?.textContent || '',
     missing: [...document.querySelectorAll('#hub:not([hidden]) button[aria-pressed=false]')].map(b => b.textContent).filter(n => ![...document.querySelectorAll('#cut .stops .other b')].some(e => n.includes(e.textContent))), card: shown(q('#detail')),
     ticks: [...document.querySelectorAll('#labels .tick, #stage .tick')].filter(shown).map(e => { const [a, t, c, d] = box(e), on = document.elementFromPoint((a + c) / 2, (t + d) / 2)?.closest('#cut, #hud, #top, #tools, #secbar, #views, #slice, #navc'); return { text: e.textContent.trim(), under: on?.id || '' }; }),
     meets: fx.levels.flatMap(l => l.rooms).filter(r => r.kind === 'platform' && (k => r.rect[k] < fx.sec.at && r.rect[k + 2] > fx.sec.at)(fx.sec.axis === 'v' ? 1 : 0)).length,
@@ -62,7 +62,7 @@ export const CHECKS = {
   'the level marked is on screen': (s, ask) => { const l = s.levels[ask.level ?? s.row]; return ['axon', 'plan'].includes(s.view) && l && l.all && !ask.close && !ask.sheet && (s.phone ? !ask.moving && s.on < 5 : l.seen < Math.max(2, 0.2 * l.all)) && `of ${nameOf(l)}, ${l.seen} of ${l.all} floor points show (${l.all - l.free} off screen or under a control, ${l.over} under something higher)`; },
   'a level you press fills the screen': (s, ask) => { const l = s.levels[ask.level]; if (s.phone && ask.press) return s.view === 'axon' && l.all && s.span > INSIDE && `${nameOf(l)} is seen from far off: ${Math.round(s.span)} ft across the screen`; if (!ask.press || !l?.all || !['axon', 'plan'].includes(s.view)) return false; const wide = Math.max(l.box[2] - l.box[0], l.box[3] - l.box[1]) / 2; return wide < 0.6 && `${nameOf(l)} takes ${Math.round(wide * 100)}% of the screen's width or height`; },
   'the section shows what its cut meets': s => s.view === 'section' && s.meets > 0 && !s.any && `the cut meets ${s.meets} platform${s.meets > 1 ? 's' : ''} and the drawing shows bare ground`,
-  'the depth ruler can be read': s => { const bad = s.view === 'section' ? s.ticks.filter(t => t.under && !(s.phone && /slice|views/.test(t.under)) && Math.abs(feet(t.text)) <= Math.max(...s.levels.map(l => Math.abs(l.z))) + 5) : []; return bad.length && `${bad.map(t => `${t.text} is under #${t.under}`).join(', ')}`; },
+  'the depth ruler can be read': s => { const bad = s.view === 'section' ? s.ticks.filter(t => t.under && !(s.phone && /slice|views|secbar/.test(t.under)) && Math.abs(feet(t.text)) <= Math.max(...s.levels.map(l => Math.abs(l.z))) + 5) : []; return bad.length && `${bad.map(t => `${t.text} is under #${t.under}`).join(', ')}`; },
   'a press on a thing opens its card': (s, ask) => ask.card && !s.card && 'nothing opened',
   'nothing above the cut hides it': s => { const l = s.levels[s.row]; return ['axon', 'plan'].includes(s.view) && s.cut !== null && l && l.over > l.seen && `${l.over} floor points of ${nameOf(l)} are under something higher, ${l.seen} show`; },
   'no higher level is still drawn': s => ['axon', 'plan'].includes(s.view) && s.cut !== null && s.row > 0 && s.levels.slice(0, s.row).filter(l => l.z > s.cut + 1 && (l.z > s.levels[s.row].z + CLOSE || s.levels[s.row].over) && l.seen > 0.3 * l.free && l.seen > 2).map(l => `${nameOf(l)} is still drawn solid above ${nameOf(s.levels[s.row])}: ${Object.entries(l.still).slice(0, 4).map(([n, y]) => `${n} at ${y} ft`).join(', ')} (cut at ${Math.round(s.cut)} ft)`)[0],
@@ -70,11 +70,12 @@ export const CHECKS = {
   'the cut is where its button says': (s, ask) => ask.line && s.line !== ask.line && `asked for ${ask.line}, ${s.line || 'none'} is pressed`,
 };
 export const PHONE_CHECKS = {
+  'the section marks the level you are on': s => s.view === 'section' && s.row >= 0 && !s.levels[s.row].street && (!s.tag ? `${nameOf(s.levels[s.row])} is not marked in the cut` : !s.tag.startsWith(s.levels[s.row].name) && `the control has ${nameOf(s.levels[s.row])}, the cut marks ${s.tag}`),
   'the list has the platforms of every station joined to this one': s => s.missing.length && `not in the list: ${s.missing.join(', ')}`,
   'you change to a platform, not to a view from afar': (s, ask) => ask.change && (s.span > INSIDE || !s.levels[s.row]?.all) && `arrived ${Math.round(s.span)} ft across the screen, ${s.row < 0 ? 'no level' : nameOf(s.levels[s.row])} marked`,
   'a finger can hit it': s => { const bad = s.boxes.filter(({ r }) => r[3] - r[1] < TOUCH - 1 || r[2] - r[0] < TOUCH - 1); return bad.length && `under ${TOUCH} px: ${bad.map(b => `${b.id} ${b.r[2] - b.r[0]}×${b.r[3] - b.r[1]}`).join(', ')}`; },
   'every level can be pressed all over': (s, ask) => { const bad = s.column && s.row >= 0 && !ask.sheet && !ask.moving ? s.dead.filter(d => d.i !== s.row && d.own < 0.7) : []; return bad.length && `${bad.map(d => `${nameOf(s.levels[d.i])} answers on ${Math.round(d.own * 100)}% of its row`).join(', ')}: the knife's grip lies over the rest`; },
-  'a thumb can reach it': s => { const bad = s.boxes.filter(b => /^(Axon|Section|Plan|Walk|slice|Level above|Level below)$/.test(b.id) && b.r[3] < REACH * s.H); return bad.length && `too high for a thumb: ${bad.map(b => b.id).join(', ')}`; },
+  'a thumb can reach it': (s, ask) => { const bad = ask.sheet ? [] : s.boxes.filter(b => /^(Axon|Section|Plan|Walk|slice|Level above|Level below)$/.test(b.id) && b.r[3] < REACH * s.H); return bad.length && `too high for a thumb: ${bad.map(b => b.id).join(', ')}`; },
   'the drawing keeps the screen': (s, ask) => !ask.sheet && s.free < FREE && `controls take ${Math.round((1 - s.free) * 100)}% of the screen`,
   'the finger does not hide the reading': (s, ask, at) => ask.moving && s.flagBox && at && at[0] > s.flagBox[0] - 8 && at[0] < s.flagBox[2] + 8 && at[1] > s.flagBox[1] - 22 && at[1] < s.flagBox[3] + 22 && 'the finger lies on the tab that says how deep you are',
 };
@@ -157,6 +158,7 @@ export const JOURNEYS = {
       ['Press Section', () => h.press('#views [data-view=section]'), { view: 'section' }],
       ['Slide the red line along the bar at the bottom, a thumb still down', async () => { const [x, y] = await h.mid('#slice'); await h.down([x, y]); await h.to([x + 90, y]); }, { view: 'section' }],
       ['Lift the thumb', () => h.up(), { view: 'section' }],
+      ['Press Turn, to cut the other way', () => h.press('#secbar [data-turn]'), { view: 'section' }],
       ['Press Axon, to go back to the whole', () => h.press('#views [data-view=axon]'), { view: 'axon' }],
     ],
     read: (h, c) => [

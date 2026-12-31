@@ -112,9 +112,10 @@ every screen to it.
 | In a station | The four drawings, top centre | The same bar holds the four drawings; the way back is top left |
 | Find a station | Top left, Near me beside it | Across the top, More beside it |
 | Levels | A panel, left | One small control, right: the level you are on, one up, one down. Press it for the list, or slide: the row under your thumb opens. The platforms of the stations it joins are in the list: press one to change there |
+| Street | The whole complex, the street lifted off | The platforms you are at, always from the side you first saw; under a raised station, the city's streets |
 | A level | Framed whole | Come in on, close enough to see people, a long floor turned to run up the page |
 | Lines of a hub, turn, live sign | On screen | In the station's sheet; under More; one line, only with live times |
-| Section | The plans carry the cut | One tray: a bar to slide the cut along, which never stops on bare ground |
+| Section | The plans carry the cut | Close on the room of your level, marked in red; one bar to slide the cut, which never stops on bare ground and takes your level with it, and Turn |
 | Zoom | Wheel, + and − (framing to framing) | Pinch, or two taps (framing to framing) |
 | Turn | Buttons, right-drag | Two fingers, or one button |
 | Read a part | Hover names it, a click opens a card beside it | A tap opens a sheet at the bottom |

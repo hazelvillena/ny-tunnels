@@ -34,7 +34,7 @@ export function createStationUI({ colorFor, refLinks, onView, onPick, onPoint, o
   // list); the arrows slide the cut through the ground between them
   function bind(next) {
     fx = next; close();
-    $('secbar').innerHTML = '<button data-slide="-1" aria-label="Move the cut back" title="Move the cut back ([)">◂</button>' + fx.sections.map(c => `<button data-axis="${esc(c.axis)}" data-at="${Number(c.at)}">${esc(c.name)}</button>`).join('') + '<button data-slide="1" aria-label="Move the cut forward" title="Move the cut forward (])">▸</button>';
+    $('secbar').innerHTML = '<button data-slide="-1" aria-label="Move the cut back" title="Move the cut back ([)">◂</button>' + fx.sections.map(c => `<button data-axis="${esc(c.axis)}" data-at="${Number(c.at)}">${esc(c.name)}</button>`).join('') + '<button data-slide="1" aria-label="Move the cut forward" title="Move the cut forward (])">▸</button><button data-turn aria-label="Turn the cut the other way">Turn</button>';
     syncSection();
   }
   // a cut line lights up while the cut is on it
@@ -50,6 +50,7 @@ export function createStationUI({ colorFor, refLinks, onView, onPick, onPoint, o
   });
   for (const ev of ['pointerup', 'pointercancel', 'blur']) addEventListener(ev, () => { cancelAnimationFrame(sliding); sliding = 0; });
   $('secbar').addEventListener('click', e => {
+    if (e.target.closest('[data-turn]')) { fx.turnCut(); syncSection(); return; }
     const b = e.target.closest('button[data-axis]'); if (!b) return;
     fx.setView('section', { axis: b.dataset.axis, at: Number(b.dataset.at) }); syncSection();
   });
