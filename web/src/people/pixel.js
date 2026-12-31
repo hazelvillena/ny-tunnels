@@ -123,10 +123,14 @@ function body(c, facing, frame) {
   if (has('messenger')) { g.line([L + 1, sh], [R, hip - 2], 'bagF'); g.part().rect(R - 3, hip - 2, R + 4, hip + 5, 'bag').rect(R - 3, hip, R + 4, hip, 'bagF'); }
 
   head(g, c, wears, kid, back);
+  if (c.halo) halo(g, CX, top - 8);
   arm(g, c, wears, 0, S, has);
   props(g, c, wears, S, has);
   return g;
 }
+
+// a ring of gold over the head, seen a little from above
+function halo(g, x, y) { g.part(); for (let a = 0; a < 6.283; a += 0.05) for (const r of [0, 1]) g.px(x + (9 - r) * Math.cos(a), y + (3 - r * 0.7) * Math.sin(a), Math.sin(a) < 0 ? 'haloF' : 'halo'); }
 
 // `far` 1: the arm behind the body, away from the light
 function arm(g, c, { shoulder, hip, sh, k }, far, S, has) {
@@ -137,6 +141,7 @@ function arm(g, c, { shoulder, hip, sh, k }, far, S, has) {
   if (pose === 'film') { el = [x + 4, y + up - 5]; ha = [x + 9, y - 2]; }
   if (pose === 'push') { el = [x - 1, y + up]; ha = [x + 7, y + up + 3]; }
   if (pose === 'strap') { el = [x + 2, y + up - 1]; ha = [x - 2, y + 4]; }
+  if (pose === 'wave') { el = [x + 5, y + up - 6]; ha = [x + 8, y - 8]; }
   if (pose === 'still') { el = [x, y + up]; ha = [x + 1, y + up + Math.round(8 * k)]; }
   g.part().limb([x, y], el, w, w, s);
   if (c.sleeves === 'short') g.limb([el[0], el[1] - 3], ha, 2, 2, skin); else g.limb(el, ha, w, w - 1, s);
@@ -251,10 +256,11 @@ const FIXED = { eye: '#20202a', reflect: '#e9ece6', glass: '#4a4450', metal: '#b
 function palette(c) {
   const col = c.color, out = {};
   const base = { ...FIXED, skin: c.skin, hair: c.hairColor, top: col.top, sleeve: c.over === 'vest' && c.sleeves !== 'short' ? col.top : col.sleeve || col.top, pants: col.pants, shoe: col.shoe || '#2b2830', sole: col.sole || '#d8d2c6',
-    inner: col.inner || '#ece6d8', accent: col.accent || '#c44536', hat: col.hat || col.top, bag: col.bag || '#8a5a3a', pack: col.bag || '#3b4a6b' };
+    inner: col.inner || '#ece6d8', accent: col.accent || '#c44536', hat: col.hat || col.top, halo: col.halo || '#f5c32c', bag: col.bag || '#8a5a3a', pack: col.bag || '#3b4a6b' };
   for (const [k, v] of Object.entries(base)) { out[k] = hex(v); out[k + 'F'] = dark(out[k]); }
   // faces stay in good light: skin shades toward a warm brown, never navy
   out.skinF = mix(out.skin, hex('#6b2f2a'), 0.3); out.white = hex('#f4ede2');
+  out.haloF = mix(out.halo, hex('#b06a12'), 0.4); // gold shades to amber
   out.mouth = mix(out.skinF, hex('#8c2f2f'), 0.4); out.blush = mix(out.skin, hex('#c8553d'), 0.28);
   return out;
 }
@@ -278,7 +284,7 @@ export function drawFrame(c, facing, frame) {
     let rgb;
     if (k) {
       rgb = col[k];
-      if (PLAIN[k] ??= !/^(eye|mouth|glass|reflect|blush|white|screen|paper)|F$/.test(k)) {
+      if (PLAIN[k] ??= !/^(eye|mouth|glass|reflect|blush|halo|white|screen|paper)|F$/.test(k)) {
         let r = 1, l = 1; while (r < 9 && at(x + r, y) === p[i]) r++; while (l < 9 && at(x - l, y) === p[i]) l++;
         const w = r + l - 1;
         if (w > 3 && r <= Math.max(1, Math.round(w * 0.28))) rgb = k === 'skin' ? mix(rgb, col.skinF, 0.6) : dark(rgb);

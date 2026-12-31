@@ -5,6 +5,7 @@ import { normalizeSpec } from '../src/data/spec.js';
 import { buildNav } from '../src/nav/navmesh.js';
 import { buildComplex, stepTrain } from '../src/station/build.js';
 import { createRiders } from '../src/station/riders.js';
+import { standAt, randFrom } from '../src/people/guest.js';
 
 const seeded = (s = 7) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 function station(raw, rnd = seeded()) {
@@ -32,6 +33,8 @@ describe.each(complexes.filter(([id]) => !only || only.split(',').includes(id)))
     for (const [room, P] of riders.plats) if (P.spots.length > 6 && trains.some(t => t.berths.some(b => b.room === room))) expect(used.has(room), `${room}: nobody got on`).toBe(true);
     const lost = cx.rats.flatMap(g => g.userData.run.filter(p => !nav.contains(nav.byId.get(g.userData.spot.room), p.u, p.v)).map(p => [g.userData.spot.room, p.u, p.v].join()));
     expect(lost, 'a rat runs off its platform').toEqual([]);
+    const him = standAt(nav, cx.keeps, randFrom(id)); // the one guest (people/guest.js)
+    expect(him && nav.contains(nav.byId.get(him.room), him.u, him.v), 'nowhere for the guest to stand').toBe(true);
   });
 });
 it('no two trains are alike: some take a crowd, some nobody', () => {
