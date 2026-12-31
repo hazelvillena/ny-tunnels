@@ -33,7 +33,7 @@ From `web/`, with the app built and served (`npm run build && npx vite preview -
 | People | `crowdOf`, `peopled` | In the halls, thickest by stairs and gates; in twos and threes where a bubble looks; on the stairs. For scale, not a count. One of each kind dealt in turn, clear of the gates and platform edges, nobody on wheels on a stair. |
 | Tracks | `poster.mjs` apart | Past the station, their line's colour, naming the next stop. One that serves no platform here, or runs on past the last stop, is left out. |
 | Placing | `place`, `layOut` | Title, bubbles as big as fit, names. A bubble may cover a track running off, never the station. A name with no room near its place is left off. |
-| Names | `tagOf`, `ledger` | A name's line starts level with its first line, by its last letter, and is short. It lands on open floor, in the broad part of a hall, never on a wall or stair. Every floor and hall has a name; a platform off the sheet is named where its hall leaves. |
+| Names | `tagOf`, `ledger` | A name's line starts level with its first line, by its last letter, and is short. It lands on open floor, in the broad part of a hall, never on a wall, stair, elevator or train roof. Every floor and hall has a name; a platform off the sheet is named where its hall leaves. |
 | Words | `sayOf`, `climbOf`, `linksOf` | Each caption says one true thing worth noticing, from what is on record, printed nowhere else on the sheet. A hall says what it links. |
 | Pen | `sheet.js` PEN, TYPE | Every weight, size and colour, once. Type and lines are vector; letters are measured, and no cross of the paper runs through a word. |
 

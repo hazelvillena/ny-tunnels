@@ -128,7 +128,7 @@ async function apart(w, dpr) {
     for (const { nav, cx } of stations) {
       for (const [id, part] of cx.parts.rooms) if (nav.byId.get(id).kind !== 'street') put(part, tier(foot(nav.byId.get(id))).id);
       for (const [, part] of cx.parts.shells) put(part, tier(Math.min(...part.rooms.map(q => foot(nav.byId.get(q))))).id);
-      for (const part of cx.parts.trains) put(part, tier(part.train.t.rail + 4).id);
+      for (const part of cx.parts.trains) put(part, tier(part.train.t.rail + 4).id), all.at(-1).train = true;
       for (const part of cx.parts.tunnels) if (!part.id.startsWith('track-')) put(part, tier(part.z + 4).id); else if (floorOf.has(part)) put(part, floorOf.get(part), true); else hide(part.group);
     }
     for (const t of tracks) t.group.traverse(o => { if (o.userData.lodMax) o.userData.lodMax = 1e9; else if (o.userData.lod >= 1.2) o.userData.lod = 1e9; }); // beyond the station a track is its line's colour, as on the map
@@ -142,7 +142,7 @@ async function apart(w, dpr) {
         for (let k = 0; k < at.length; k += 3) if (!at.slice(k, k + 3).some(n => past[n])) keep.push(at[k], at[k + 1], at[k + 2]);
         g.setIndex(keep); g.clearGroups(); }); },
       // where each floor's tracks leave, each way: the farthest point of them still on the sheet
-      ways: lift => { const c = __nyt.camera, out = []; c.updateMatrixWorld(); for (const { t, q, h, floor, routes, stop } of outs) { const at = []; for (const x of pts.get(t)) { const far = (x.x - q.x) * h[0] + (x.z - q.z) * h[1]; if (far < 25) continue; const s = x.clone(); s.y += lift[floor]; s.project(c); const p = [(s.x + 1) / 2, (1 - s.y) / 2]; if (p[0] > 0.05 && p[0] < 0.95 && p[1] > 0.035 && p[1] < 0.965) at.push([far, p]); } out.push({ floor, routes, stop, heading: [h[0], -h[1]], at: at.sort((a, b) => b[0] - a[0]).map(x => x[1]) }); } return out; },
+      ways: lift => { const c = __nyt.camera, out = []; c.updateMatrixWorld(); for (const { t, q, h, floor, routes, stop } of outs) { const at = []; for (const x of pts.get(t)) { const far = (x.x - q.x) * h[0] + (x.z - q.z) * h[1]; if (far < 25) continue; const by = pts.get(t).filter(y => Math.hypot(y.x - x.x, y.z - x.z) < 17), s = x.clone(); s.x = by.reduce((n, y) => n + y.x, 0) / by.length; s.z = by.reduce((n, y) => n + y.z, 0) / by.length; s.y += lift[floor]; s.project(c); const p = [(s.x + 1) / 2, (1 - s.y) / 2]; if (p[0] > 0.05 && p[0] < 0.95 && p[1] > 0.035 && p[1] < 0.965) at.push([far, p]); } out.push({ floor, routes, stop, heading: [h[0], -h[1]], at: at.sort((a, b) => b[0] - a[0]).map(x => x[1]) }); } return out; },
       look: async (at, a, ft) => { const az = a.az * Math.PI / 180, el = a.el * Math.PI / 180, dir = v3.clone().set(Math.cos(az) * Math.cos(el), Math.sin(el), Math.sin(az) * Math.cos(el)).applyQuaternion(root.quaternion); __nyt.rig.view(root.localToWorld(v3.clone().set(...at)), dir, ft, false); const c = __nyt.camera; for (let was = '', still = 0; still < 4;) { await new Promise(requestAnimationFrame); const now = `${c.matrixWorld.elements}${c.zoom}`; still = now === was ? still + 1 : 0; was = now; } await rest(300); },
       shot: async on => { for (const x of all) x.on = on(x); await rest(250); for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame); const k = document.createElement('canvas'); k.width = src.width; k.height = src.height; const g = k.getContext('2d', { willReadFrequently: true }); g.drawImage(src, 0, 0); return g.getImageData(0, 0, k.width, k.height); },
       clear: (d, paper) => { const P = paper.data, D = d.data; for (let i = 0; i < D.length; i += 4) if (Math.abs(D[i] - P[i]) + Math.abs(D[i + 1] - P[i + 1]) + Math.abs(D[i + 2] - P[i + 2]) < 7) D[i + 3] = 0; return d; },
@@ -179,7 +179,7 @@ async function draw(a, small, big, shots) {
     const P = __p, gone = id => out.some(o => (o.id.endsWith('*') ? id.startsWith(o.id.slice(0, -1)) : o.id === id));
     for (const x of P.all) x.holder.position.y = set.lift[x.floor];
     if (set.at) await P.look([set.at[0], set.at[2], -set.at[1]], a, set.ft); else { await P.look(C, a, ft0); await P.look(P.moved(C, set.dx, set.dy), a, set.ft); }
-    const paper = await P.shot(() => false), layers = [], busy = Array(cols * rows).fill(0), seen = {}, whole = {}, sizes = [paper.width];
+    const paper = await P.shot(() => false), layers = [], roofs = {}, busy = Array(cols * rows).fill(0), seen = {}, whole = {}, sizes = [paper.width];
     for (const f of [...floors].reverse()) {
       let img = null, full = []; const cells = [];
       if (P.all.some(x => x.floor === f.id)) {
@@ -190,29 +190,30 @@ async function draw(a, small, big, shots) {
         if (P.all.some(x => x.floor === f.id && x.track)) { // a floor is named by its rooms, not by a track far down the line
           const r = P.clear(await P.shot(x => x.floor === f.id && !x.track), paper), own = cells.filter(i => r.data[(Math.floor((Math.floor(i / cols) + 0.5) * r.height / rows) * r.width + Math.floor((i % cols + 0.5) * r.width / cols)) * 4 + 3]); cells.length = 0; cells.push(...own);
         }
+        if (P.all.some(x => x.floor === f.id && x.train)) { const bare = P.clear(await P.shot(x => x.floor === f.id && !x.train && !gone(x.part.id)), paper), D = d.data, B = bare.data; roofs[f.id] = Array.from({ length: cols * rows }, (_, i) => i).filter(i => { let n = 0; for (let a = 0.2; a < 1; a += 0.3) for (let b = 0.2; b < 1; b += 0.3) { const k = (Math.floor((Math.floor(i / cols) + a) * d.height / rows) * d.width + Math.floor((i % cols + b) * d.width / cols)) * 4; if (Math.abs(D[k] - B[k]) + Math.abs(D[k + 1] - B[k + 1]) + Math.abs(D[k + 2] - B[k + 2]) > 60) n++; } return n > 1; }); }
         full = cells.slice(); for (const i of cells) busy[i] = 2;
       }
       seen[f.id] = new Set(cells);
       layers.push({ id: f.id, img, cells: full, guides: guides.filter(g => g.from === f.id).map(g => ({ id: g.id, from: g.from, to: g.to, a: P.where(g.u, g.v, g.z + set.lift[g.from]), b: P.where(g.u, g.v, g.z + set.lift[g.to]) })) });
     }
-    return { layers, busy, sizes, ways: P.ways(set.lift), all: Object.fromEntries(Object.entries(whole).map(([k, s]) => [k, [...s]])), seen: Object.fromEntries(Object.entries(seen).map(([k, s]) => [k, [...s]])) };
+    return { layers, busy, sizes, roofs, ways: P.ways(set.lift), all: Object.fromEntries(Object.entries(whole).map(([k, s]) => [k, [...s]])), seen: Object.fromEntries(Object.entries(seen).map(([k, s]) => [k, [...s]])) };
   }, { C, a, set, ft0, floors, guides, out: hand.out || [], cols, rows });
   if (new Set(res.sizes).size > 1) throw new Error(`${a.id}: the drawing changed size part way (${res.sizes})`);
   const full = res.busy.filter(Boolean).length / res.busy.length; if (full > 0.75) throw new Error(`${a.id}: the paper moved between two pictures (${Math.round(full * 100)}% drawn on)`);
   const S = ([x, y]) => [x * SHEET.w, y * SHEET.h], where = async ([u, v, z]) => S(await big.evaluate(q => __p.where(...q), [u, v, z + set.lift[tierOf(floors, z).id]]));
   for (const l of res.layers) l.guides = l.guides.map(g => ({ ...g, a: S(g.a), b: S(g.b) }));
   // names: each floor by a corner of its own floor that shows
-  const seen = Object.fromEntries(Object.entries(res.seen).map(([k, l]) => [k, new Set(l)])), shows = (f, [x, y]) => x > 60 && x < 940 && y > 60 && y < 1440 && seen[f.id].has(Math.floor(y / cell) * cols + Math.floor(x / cell));
+  const seen = Object.fromEntries(Object.entries(res.seen).map(([k, l]) => [k, new Set(l)])), roofed = Object.fromEntries(Object.entries(res.roofs).map(([k, l]) => [k, new Set(l)])), cellOf = ([x, y]) => Math.floor(y / cell) * cols + Math.floor(x / cell), shows = (f, [x, y]) => x > 60 && x < 940 && y > 60 && y < 1440 && seen[f.id].has(Math.floor(y / cell) * cols + Math.floor(x / cell));
   const onSheet = list => big.evaluate(l => l.map(q => __p.where(...q)), list).then(l => l.map(S));
   // where a name may point: open floor of what it names, clear of its walls, stairs, gates and holes, seen past all that is over it
-  const openOf = async (list, f, broad = 9) => {
+  const openOf = async (list, f, broad = 9, near = cell) => {
     const pts = []; for (const r of list) {
-      const n = nav.byId.get(r.id), [x0, y0, x1, y1] = r.rect, wide = r.kind === 'platform' ? 3 : broad, step = Math.max(6, Math.sqrt(size(r)) / 24), bars = [...ramps.filter(q => Math.abs(footOf(q) - r.z) < 2 || Math.abs(headOf(q) - r.z) < 2).map(q => q.rect), ...(r.fare || []).map(g => (g.line ? [Math.min(g.line[0], g.line[2]), Math.min(g.line[1], g.line[3]), Math.max(g.line[0], g.line[2]), Math.max(g.line[1], g.line[3])] : null)).filter(Boolean)];
+      const n = nav.byId.get(r.id), [x0, y0, x1, y1] = r.rect, wide = r.kind === 'platform' ? 3 : broad, step = Math.max(6, Math.sqrt(size(r)) / 24), bars = [...lifts.filter(e => r.z >= Math.min(e.z0, e.z1) - 2 && r.z <= Math.max(e.z0, e.z1) + 2).map(e => [e.u - 9, e.v - 9, e.u + 9, e.v + 9]), ...ramps.filter(q => Math.abs(footOf(q) - r.z) < 2 || Math.abs(headOf(q) - r.z) < 2).map(q => q.rect), ...(r.fare || []).map(g => (g.line ? [Math.min(g.line[0], g.line[2]), Math.min(g.line[1], g.line[3]), Math.max(g.line[0], g.line[2]), Math.max(g.line[1], g.line[3])] : null)).filter(Boolean)];
       for (let u = x0 + step / 2; u < x1; u += step) for (let v = y0 + step / 2; v < y1; v += step) if ([[0, 0], [wide, 0], [-wide, 0], [0, wide], [0, -wide]].every(([a, b]) => nav.contains(n, u + a, v + b)) && !bars.some(q => u > q[0] - 5 && u < q[2] + 5 && v > q[1] - 5 && v < q[3] + 5)) pts.push(real([u, v, r.z + set.lift[f.id]]));
     }
-    return (await onSheet(pts)).filter(p => shows(f, p) && [-1, 1].every(i => [-1, 1].every(j => shows(f, [p[0] + i * cell, p[1] + j * cell]))));
+    return (await onSheet(pts)).filter(p => shows(f, p) && !roofed[f.id]?.has(cellOf(p)) && [-1, 1].every(i => [-1, 1].every(j => shows(f, [p[0] + i * near, p[1] + j * near]))));
   };
-  const cornersOf = async (f, on) => { const own = rooms.filter(r => !r.ramp && r.kind !== 'street' && tierOf(floors, r.z) === f && (r.kind === 'platform') === (f.name === 'Platforms') && (!on || r.on === on)).sort((p, q) => size(q) - size(p)); if (f.name === 'Platforms') return openOf(own, f); for (const broad of [20, 9]) { const at = await openOf(own.slice(0, 1), f, broad); if (at.length > 3 || broad === 9) return at; } };
+  const cornersOf = async (f, on) => { const own = rooms.filter(r => !r.ramp && r.kind !== 'street' && tierOf(floors, r.z) === f && (r.kind === 'platform') === (f.name === 'Platforms') && (!on || r.on === on)).sort((p, q) => size(q) - size(p)); if (f.name === 'Platforms') return openOf(own, f); for (const broad of [36, 28, 20, 9]) { const at = await openOf(own.slice(0, 1), f, broad); if (at.length > 3 || broad === 9) return at; } };
   const pips = l => (l.length ? [...Array.from({ length: 16 }, (_, i) => [Math.cos(i * Math.PI / 8), Math.sin(i * Math.PI / 8)]).map(([a, b]) => l.reduce((m, p) => (p[0] * a + p[1] * b > m[0] * a + m[1] * b ? p : m))), ...Array.from({ length: 10 }, (_, i) => l[Math.floor((i + 0.5) * l.length / 10)])] : []); // its edges all round, and some of its middle
   const tags = []; for (const f of floors.filter(f => f.size)) { const down = ramps.filter(r => tierOf(floors, footOf(r)) === f && tierOf(floors, headOf(r)) !== f).length, many = f.lines.length > 1;
     // lines that share a depth share a floor, and each still has its own name
@@ -225,7 +226,8 @@ async function draw(a, small, big, shots) {
   const open = Object.fromEntries(Object.entries(res.all).map(([k, l]) => [k, new Set(l)])), clear = (f, l) => l.map(S).find(([x, y]) => open[f.id].has(Math.floor(y / cell) * cols + Math.floor(x / cell)));
   for (const f of floors) for (const key of new Set(res.ways.filter(w => w.floor === f.id).map(w => w.routes.join('')))) { const mine = res.ways.filter(w => w.floor === f.id && w.routes.join('') === key), done = []; for (const w of mine) { if (done.some(h => h[0] * w.heading[0] + h[1] * w.heading[1] > 0)) continue; done.push(w.heading); const [first, ...more] = nextStops(stations, hereOf(w.stop), w.routes, w.heading), to = first?.to, same = mine.filter(x => x.heading[0] * w.heading[0] + x.heading[1] * w.heading[1] > 0).map(x => clear(f, x.at)).filter(Boolean); if (to && same.length) tags.push({ id: `to-${f.id}-${key}-${done.length}`, lines: first.on.map(bullet), name: `to ${to}`, more: more.map(m => ({ lines: m.on.map(bullet), name: `to ${m.to}` })), notes: [], at: same }); } }
   // the smaller halls, by name
-  for (const r of rooms) if (!r.ramp && r.kind !== 'platform' && r.kind !== 'street' && !floors.some(f => f.name === r.name || (f.size && f.z === r.z)) && size(r) > 2500) { const f = tierOf(floors, r.z), at = pips(await openOf([r], f)); if (at.length) tags.push({ id: `r-${r.id}`, name: r.name, notes: [depth(r.z), ...wrap(linksOf(r), 118, TYPE.note)], at }); }
+  for (const r of rooms) if (!r.ramp && r.kind !== 'platform' && r.kind !== 'street' && !floors.some(f => f.name === r.name || (f.size && f.z === r.z)) && size(r) > 2500) { const f = tierOf(floors, r.z); let at = pips(await openOf([r], f)); if (!at.length) at = pips(await openOf([r], f, 4, 2)); // a hall mostly hidden still has a name
+    if (at.length) tags.push({ id: `r-${r.id}`, name: r.name, notes: [depth(r.z), ...wrap(linksOf(r), 118, TYPE.note)], at }); }
   // a close-up taken at several spots is tied to one that shows on this sheet
   const bubbles = [], [rx, rz] = await big.evaluate(() => __p.right()); for (const s of shots) { const alts = []; for (const x of s.alts) { const z = s.z ?? x.spot[2], f = tierOf(floors, z), [at] = (await onSheet([[x.spot[0], x.spot[1], x.spot[2] + set.lift[f.id]]])); const d = climbs(s.id, x.spot); alts.push({ at, img: x.img, spot: x.spot, seen: shows(f, at), same: !d || !x.right || (d[0] * x.right[0] - d[1] * x.right[1]) * (d[0] * rx - d[1] * rz) > 0 }); } const pick = (l, k) => (l.some(x => x[k]) ? l.filter(x => x[k]) : l); bubbles.push({ ...s, alts: pick(pick(alts, 'seen'), 'same') }); } // a stair leans in its lens as it does on the sheet
   { const b = spec.frame.bearing_deg * Math.PI / 180, [p, q] = await onSheet([[0, 0, 0], [-100 * Math.sin(b), 100 * Math.cos(b), 0]]), l = Math.hypot(q[0] - p[0], q[1] - p[1]); set.north = [(q[0] - p[0]) / l, (q[1] - p[1]) / l]; } // u is east of v by a right angle, v bears `bearing_deg`

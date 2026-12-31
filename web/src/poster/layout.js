@@ -72,7 +72,7 @@ export function arrange(floors, masks, { ft, el, area: into }) {
   return { lift, ft: per * SHEET.h * ft, dx: ((b[0] + b[2]) / 2 - w / 2 - ((X0 + X1) / 2 - SHEET.w / 2) * per) * ft, dy: ((b[1] + b[3]) / 2 - h / 2 - ((Y0 + Y1) / 2 - SHEET.h / 2) * per) * ft };
 }
 
-const ACROSS = 30, REACH = 165, LONG = 210, KNEE = 11, GAP = 5, SPREAD = 26, MOST = 64, LABEL = 12, BEHIND = 600; // what a leader pays for each cell it runs on over the station; how long a name's leader may be, past which the name is left off; how far a bubble, past which each unit costs four; a name's leader leaves level with its first line, this far, from this near its last letter, and lands this far from any other spot; the most of the station a bubble's lines may cross; how far up its lens a bubble's label reaches, and what a line running behind it costs
+const ACROSS = 30, REACH = 165, LONG = 150, KNEE = 11, GAP = 5, SPREAD = 26, MOST = 64, LABEL = 12, BEHIND = 600; // what a leader pays for each cell it runs on over the station; how long a name's leader may be, past which the name is left off; how far a bubble, past which each unit costs ten; a name's leader leaves level with its first line, this far, from this near its last letter, and lands this far from any other spot; the most of the station a bubble's lines may cross; how far up its lens a bubble's label reaches, and what a line running behind it costs
 const OVER = 12; // a bubble may lie over a track that only runs off the sheet, never over the station: what each covered cell costs
 const cross = (a, b, c, d) => { const s = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); return s(a, b, c) * s(a, b, d) < 0 && s(c, d, a) * s(c, d, b) < 0; };
 export const crossings = lines => lines.flatMap((a, i) => lines.slice(i + 1).filter(b => cross(...a, ...b)).map(b => [a, b]));
@@ -125,7 +125,7 @@ export function place(items, busy, { fixed = [], keep = 10, seen = new Map(), da
         const far = at ? Math.hypot(at[0] - x, at[1] - y) : i.right ? W - b[2] + H - b[3] : b[0] + H - b[3]; if ((best && far >= best.cost) || (at && (i.r ? far < i.r + 16 : far > REACH + i.w))) continue; // a thing tied to nothing, the title, goes low, and left or right
         ok ??= under0(i, x, y) >= 0 && !ties.some(t => through(...t.seg, b)); if (!ok) break;
         if (at && ties.some(t => Math.hypot(t.seg[1][0] - at[0], t.seg[1][1] - at[1]) < SPREAD)) continue; const segs = at ? tied(i, x, y, i.r, b, at) : []; if (!segs || (at && !i.r && segs.reduce((s, [p, q]) => s + Math.hypot(q[0] - p[0], q[1] - p[1]), 0) > REACH)) continue; if (at && !free(i, segs, x, y, i.r, at)) continue;
-        const n = Math.max(0, ...segs.map(s => over(...s))); if (i.r && n > MOST) continue; const cost = far + 8 * n + ACROSS * Math.max(0, n - 16) + (i.r ? OVER * under0(i, x, y) + (i.label && segs.some(s => through(...s, [x - i.label / 2, y + i.r - LABEL, x + i.label / 2, y + i.r + LABEL], 0)) ? BEHIND : 0) + 4 * Math.max(0, far - i.r - LONG) : ACROSS * 4 * dashed.filter(d => segs.some(s => cross(...s, ...d))).length);
+        const n = Math.max(0, ...segs.map(s => over(...s))); if (i.r && n > MOST) continue; const cost = far + 8 * n + ACROSS * Math.max(0, n - 16) + (i.r ? OVER * under0(i, x, y) + (i.label && segs.some(s => through(...s, [x - i.label / 2, y + i.r - LABEL, x + i.label / 2, y + i.r + LABEL], 0)) ? BEHIND : 0) + 10 * Math.max(0, far - i.r - LONG) : ACROSS * 4 * dashed.filter(d => segs.some(s => cross(...s, ...d))).length);
         if (!best || cost < best.cost) best = { cost, x, y, b, segs, at };
       }
     }
@@ -192,7 +192,7 @@ export function nextStop(stations, here, routes, heading) {
 
 // the bubbles as big as they all have room for: sizes and orders are tried, since the first to choose may shut the others in;
 // from the best of them each bubble in turn is made bigger while the whole gains by it. Names go in what is left. → { put, k, shape }, or null
-const BIG = 9000, UNNAMED = 8000, UNLED = 1500; // what a bubble gains by being as big again: worth this many units of leader, and more to a small one than to a big; what a floor with no name costs, and a track that does not say where it goes
+const BIG = 9000, UNNAMED = 8000, UNLED = 3000; // what a bubble gains by being as big again: worth this many units of leader, and more to a small one than to a big; what a floor with no name costs, and a track that does not say where it goes
 export function layOut(titles, bubbles, tags, busy, dashed = [], orders = 80) {
   let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, found = [], seen = new Map();
   const names = early => tags.filter(x => x.must || x.wanted).map(x => ({ ...x, turn: x.wanted ? 3.5 : (early ?? rnd() < 0.5) ? 0.5 : 3 })); // the floors' own names go down before the bubbles, or straight after them, or some of each: whichever leaves the better sheet
