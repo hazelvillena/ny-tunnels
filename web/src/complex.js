@@ -1,5 +1,4 @@
 // Walkable station complex: spec → drawing + nav, player, camera follow, cutaways, fog, HUD, mock presence.
-import { spareFaces } from './render/spare.js';
 import * as THREE from 'three';
 import { T, DARK_TEXT } from './theme.js';
 import { esc } from './core/html.js';
