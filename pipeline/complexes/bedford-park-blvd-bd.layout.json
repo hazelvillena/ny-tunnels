@@ -142,7 +142,7 @@
     -45.5,
     -306.5,
     27.5,
-    -270.5
+    -251.5
    ],
    "z": -22.7,
    "ceil": 9,
@@ -180,9 +180,9 @@
    "kind": "stair",
    "rect": [
     -27.0,
-    -270.5,
+    -251.5,
     -21.0,
-    -244.5
+    -225.5
    ],
    "ramp": {
     "axis": "v",
@@ -200,9 +200,9 @@
    "kind": "stair",
    "rect": [
     3.0,
-    -270.5,
+    -251.5,
     9.0,
-    -244.5
+    -225.5
    ],
    "ramp": {
     "axis": "v",
@@ -424,26 +424,26 @@
   {
    "code": "EL500",
    "at": [
-    -32.0,
+    -27.0,
     -303.0
    ],
    "z": [
     -22.7,
     0
    ],
-   "why": "moved 43 ft onto the floors it joins"
+   "why": "moved 44 ft onto the floors it joins"
   },
   {
    "code": "EL501",
    "at": [
     -26.5,
-    -278.0
+    -275.0
    ],
    "z": [
     -35.7,
     -22.7
    ],
-   "why": "moved 96 ft onto the floors it joins"
+   "why": "moved 99 ft onto the floors it joins"
   },
   {
    "code": "EL502",

@@ -67,8 +67,8 @@
     21.5,
     257.5
    ],
-   "floor": -30.4,
-   "ceil": -13.0,
+   "floor": -33.4,
+   "ceil": -16.0,
    "src": [
     "gtfs",
     "osm",
@@ -103,7 +103,7 @@
     -19.5,
     257.0
    ],
-   "z": -25.0,
+   "z": -28.0,
    "edge": [
     "u0",
     "u1"
@@ -125,7 +125,7 @@
     9.5,
     257.5
    ],
-   "z": -25.0,
+   "z": -28.0,
    "edge": [
     "u0",
     "u1"
@@ -137,17 +137,17 @@
    ]
   },
   {
-   "id": "4-fare0",
-   "name": "Fare control",
+   "id": "4-mz",
+   "name": "Mezzanine",
    "line": "4",
    "kind": "mezzanine",
    "rect": [
-    -37.5,
-    -289.5,
-    -19.5,
-    -253.5
+    -49.5,
+    -57.5,
+    21.5,
+    -2.5
    ],
-   "z": -25.0,
+   "z": -15.0,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -156,17 +156,17 @@
    "fare": [
     {
      "axis": "u",
-     "at": -271.5,
-     "from": -36.5,
+     "at": -39.5,
+     "from": -38.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
      ],
-     "why": "The MTA amenities record counts 11 turnstiles at this station; drawn 4 here (as many as the drawn room holds; split and position estimated)",
+     "why": "The MTA amenities record counts 11 turnstiles at this station; drawn 11 here (split and position estimated)",
      "devices": [
       [
        "turnstile",
-       4
+       11
       ],
       [
        "emergency_gate",
@@ -174,6 +174,46 @@
       ]
      ]
     }
+   ]
+  },
+  {
+   "id": "4-mz-st0",
+   "name": "Stair down to 4 platform 1",
+   "line": "4",
+   "kind": "stair",
+   "rect": [
+    -31.5,
+    -2.5,
+    -25.5,
+    23.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -15.0,
+    "z1": -28.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
+   "id": "4-mz-st1",
+   "name": "Stair down to 4 platform 2",
+   "line": "4",
+   "kind": "stair",
+   "rect": [
+    -2.0,
+    -2.5,
+    4.0,
+    23.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -15.0,
+    "z1": -28.0
+   },
+   "src": [
+    "est"
    ]
   },
   {
@@ -182,15 +222,15 @@
    "line": "4",
    "kind": "stair",
    "rect": [
-    -92.5,
-    -281.5,
-    -37.5,
-    -275.5
+    -79.5,
+    -57.5,
+    -49.5,
+    -51.5
    ],
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -25.0
+    "z1": -15.0
    },
    "src": [
     "ent",
@@ -199,81 +239,19 @@
    "entrance": 0
   },
   {
-   "id": "e2",
-   "name": "Street stair 3",
-   "line": "4",
-   "kind": "stair",
-   "rect": [
-    -92.5,
-    -288.5,
-    -37.5,
-    -282.5
-   ],
-   "ramp": {
-    "axis": "u",
-    "z0": 0,
-    "z1": -25.0
-   },
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 2
-  },
-  {
-   "id": "4-fare1",
-   "name": "Fare control",
-   "line": "4",
-   "kind": "mezzanine",
-   "rect": [
-    -7.5,
-    -289.0,
-    9.5,
-    -253.0
-   ],
-   "z": -25.0,
-   "ceil": 9,
-   "shell": true,
-   "src": [
-    "est"
-   ],
-   "fare": [
-    {
-     "axis": "u",
-     "at": -271.0,
-     "from": -6.5,
-     "cls": "derived",
-     "src": [
-      "mta-amenities"
-     ],
-     "why": "The MTA amenities record counts 11 turnstiles at this station; drawn 3 here (as many as the drawn room holds; split and position estimated)",
-     "devices": [
-      [
-       "turnstile",
-       3
-      ],
-      [
-       "emergency_gate",
-       1
-      ]
-     ]
-    }
-   ]
-  },
-  {
    "id": "e1",
    "name": "Street stair 2",
    "line": "4",
    "kind": "stair",
    "rect": [
-    9.5,
-    -281.0,
-    64.5,
-    -275.0
+    21.5,
+    -49.5,
+    51.5,
+    -43.5
    ],
    "ramp": {
     "axis": "u",
-    "z0": -25.0,
+    "z0": -15.0,
     "z1": 0
    },
    "src": [
@@ -283,62 +261,26 @@
    "entrance": 1
   },
   {
-   "id": "4-under",
-   "name": "Passage under the tracks",
+   "id": "e2",
+   "name": "Street stair 3",
    "line": "4",
-   "kind": "passage",
+   "kind": "stair",
    "rect": [
+    -79.5,
     -49.5,
-    10.5,
-    21.5,
-    24.5
-   ],
-   "z": -40.9,
-   "ceil": 8,
-   "shell": true,
-   "src": [
-    "est"
-   ]
-  },
-  {
-   "id": "4-under-st0",
-   "name": "Stair up to 4 platform 1",
-   "line": "4",
-   "kind": "stair",
-   "rect": [
-    -31.5,
-    24.5,
-    -25.5,
-    55.5
+    -49.5,
+    -43.5
    ],
    "ramp": {
-    "axis": "v",
-    "z0": -40.9,
-    "z1": -25.0
+    "axis": "u",
+    "z0": 0,
+    "z1": -15.0
    },
    "src": [
+    "ent",
     "est"
-   ]
-  },
-  {
-   "id": "4-under-st1",
-   "name": "Stair up to 4 platform 2",
-   "line": "4",
-   "kind": "stair",
-   "rect": [
-    -2.0,
-    24.5,
-    4.0,
-    55.5
    ],
-   "ramp": {
-    "axis": "v",
-    "z0": -40.9,
-    "z1": -25.0
-   },
-   "src": [
-    "est"
-   ]
+   "entrance": 2
   },
   {
    "id": "4-to-25",
@@ -347,11 +289,11 @@
    "kind": "passage",
    "rect": [
     21.5,
-    12.5,
+    -35.5,
     29.5,
-    22.5
+    -25.5
    ],
-   "z": -40.9,
+   "z": -15.0,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -370,7 +312,7 @@
     -253.5,
     257.0
    ],
-   "rail": -28.65,
+   "rail": -31.65,
    "dir": -1
   },
   {
@@ -382,7 +324,7 @@
     -253.5,
     257.0
    ],
-   "rail": -28.65,
+   "rail": -31.65,
    "dir": -1
   },
   {
@@ -394,7 +336,7 @@
     -253.0,
     257.5
    ],
-   "rail": -28.65,
+   "rail": -31.65,
    "dir": 1
   }
  ],
@@ -402,14 +344,38 @@
   {
    "code": "EL100",
    "at": [
-    -24.0,
-    -286.0
+    -31.0,
+    -54.0
    ],
    "z": [
-    -25.0,
+    -15.0,
     0
    ],
-   "why": "moved 49190 ft onto the floors it joins"
+   "why": "moved 49422 ft onto the floors it joins"
+  },
+  {
+   "code": "EL101",
+   "at": [
+    0.5,
+    -21.0
+   ],
+   "z": [
+    -28.0,
+    -15.0
+   ],
+   "why": "moved 20 ft onto the floors it joins"
+  },
+  {
+   "code": "EL102",
+   "at": [
+    -25.5,
+    -21.0
+   ],
+   "z": [
+    -28.0,
+    -15.0
+   ],
+   "why": "moved 69 ft onto the floors it joins"
   }
  ],
  "entrances": {
@@ -435,9 +401,5 @@
  },
  "view": {
   "short": "149 St-Hostos 4"
- },
- "lint": [
-  "elevator EL101 (Transfer mezzanine to Woodlawn-bound 4 platform and Bronx-bound 2/5 platform.): the drawing has no two floors it joins; not drawn",
-  "elevator EL102 (Transfer mezzanine to Manhattan-bound 4 platform and Manhattan-bound 2/5 platform.): the drawing has no two floors it joins; not drawn"
- ]
+ }
 }

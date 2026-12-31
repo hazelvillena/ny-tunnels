@@ -148,7 +148,7 @@
     -55.5,
     -302.5,
     54.5,
-    -266.5
+    -247.5
    ],
    "z": -18.0,
    "ceil": 9,
@@ -186,9 +186,9 @@
    "kind": "stair",
    "rect": [
     -33.5,
-    -266.5,
+    -247.5,
     -27.5,
-    -208.5
+    -189.5
    ],
    "ramp": {
     "axis": "v",
@@ -206,9 +206,9 @@
    "kind": "stair",
    "rect": [
     27.5,
-    -266.5,
+    -247.5,
     33.5,
-    -208.5
+    -189.5
    ],
    "ramp": {
     "axis": "v",
@@ -294,7 +294,7 @@
    "kind": "mezzanine",
    "rect": [
     -55.5,
-    178.5,
+    172.5,
     54.5,
     214.5
    ],
@@ -334,9 +334,9 @@
    "kind": "stair",
    "rect": [
     -33.5,
-    120.5,
+    114.5,
     -27.5,
-    178.5
+    172.5
    ],
    "ramp": {
     "axis": "v",
@@ -354,9 +354,9 @@
    "kind": "stair",
    "rect": [
     27.5,
-    120.5,
+    114.5,
     33.5,
-    178.5
+    172.5
    ],
    "ramp": {
     "axis": "v",
@@ -463,26 +463,26 @@
   {
    "code": "EL276X",
    "at": [
-    -42.0,
+    -37.0,
     -299.0
    ],
    "z": [
     -18.0,
     0
    ],
-   "why": "moved 34 ft onto the floors it joins"
+   "why": "moved 36 ft onto the floors it joins"
   },
   {
    "code": "EL277",
    "at": [
     -36.5,
-    -274.0
+    -271.0
    ],
    "z": [
     -45.0,
     -18.0
    ],
-   "why": "moved 49 ft onto the floors it joins"
+   "why": "moved 52 ft onto the floors it joins"
   },
   {
    "code": "EL278",
@@ -499,26 +499,26 @@
   {
    "code": "EL279",
    "at": [
-    -36.5,
-    186.0
+    25.5,
+    191.0
    ],
    "z": [
     -45.0,
     -18.0
    ],
-   "why": "moved 88 ft onto the floors it joins"
+   "why": "moved 141 ft onto the floors it joins"
   },
   {
    "code": "EL622",
    "at": [
-    35.5,
-    -279.2
+    -24.5,
+    -271.0
    ],
    "z": [
     -45.0,
     -18.0
    ],
-   "why": "moved 2056 ft onto the floors it joins"
+   "why": "moved 2110 ft onto the floors it joins"
   }
  ],
  "entrances": {

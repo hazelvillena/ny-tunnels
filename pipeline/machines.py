@@ -11,8 +11,10 @@ from template import ESC_FLAT, INCLINE, LANDING, RUNOFF, STAIR_W, overlap, q
 
 HALF, CLEAR = 3.5, 1.5  # ft: half a shaft (library/typology.json, elevator), and the floor kept free round it
 EDGE = 2.5              # ft of platform kept between a shaft and the trains
-GATES = 7.0             # ft of floor on both sides of the turnstiles where riders queue and come through: a shaft stands off it where it can
+GATES = 10.0            # ft of floor on both sides of the turnstiles where riders queue and come through: a shaft stands off it where it can
+DOORS = 8.0             # ft before an elevator's doors kept clear of the next shaft: two stand side by side in one line, or this far apart
 AWAY = 20.0             # ft an elevator will stand further from its record's point to leave a flight its full run-off
+QUEUE = 15.0            # ft of floor kept clear off both ends of a flight, for the riders waiting there (library/circulation.json, stair.queue)
 SIDE = 1.0              # ft between a stair and the escalator beside it
 
 
@@ -99,11 +101,31 @@ def escalators(rooms, recs, to_uv, clear, box, lint, named):
             lint.append(f"{said}: no room for it between its floors; not drawn")
 
 
+def tight(rooms, lifts, dims=None):
+    """Where a shaft stands in the floor off a flight's end, or by the turnstiles: [(room id of the hall it stands in, which end of the hall, ft of clear floor)]."""
+    out = []
+    for r in rooms:
+        k = 0 if r.get("ramp", {}).get("axis") == "u" else 1
+        for n, z in enumerate((r["ramp"]["z0"], r["ramp"]["z1"])) if r.get("ramp") else ():
+            for e in lifts if abs(z) >= 1 else ():
+                gap = (e["at"][k] - HALF - r["rect"][k + 2]) if n else (r["rect"][k] - e["at"][k] - HALF)
+                if any(abs(z - s) < 1 for s in e["z"]) and r["rect"][1 - k] < e["at"][1 - k] + HALF and e["at"][1 - k] - HALF < r["rect"][3 - k] and -HALF * 2 < gap < QUEUE - 0.05:
+                    out += [(f["id"], None if k == 0 else 1 - n, round(gap, 1)) for f in rooms if not f.get("ramp") and f["kind"] != "street" and abs(f["z"] - z) < 1 and f["rect"][0] <= e["at"][0] <= f["rect"][2] and f["rect"][1] <= e["at"][1] <= f["rect"][3]][:1]
+    for r in rooms if dims else ():
+        for f in r.get("fare", []):
+            (a, b), k = fare.stand(f, dims), 1 if f["axis"] == "u" else 0
+            for e in lifts:
+                gap = abs(e["at"][k] - f["at"]) - HALF
+                if any(abs(r["z"] - s) < 1 for s in e["z"]) and all(r["rect"][i] <= e["at"][i] <= r["rect"][i + 2] for i in (0, 1)) and a < e["at"][1 - k] + HALF and e["at"][1 - k] - HALF < b and gap < GATES - 0.05:
+                    out.append((r["id"], int(e["at"][k] > f["at"]) if k else None, round(gap, 1)))
+    return out
+
+
 def elevators(rooms, recs, to_uv, paid, lint, named, dims):
     flats = [r for r in rooms if not r.get("ramp") and r["kind"] != "street"]
     out, shafts, stairs = [], [], [r["rect"] for r in rooms if r.get("ramp")]
     # the floor off both ends of every flight, where riders step on and off: a shaft stands on the first of it only where nothing else is left
-    feet = [([x if i != k + 2 * n else x + ft * (2 * n - 1) for i, x in enumerate(r["rect"])], z, cost) for ft, cost in ((LANDING, 1000), (RUNOFF, AWAY)) for r in rooms if r.get("ramp")
+    feet = [([x if i != k + 2 * n else x + ft * (2 * n - 1) for i, x in enumerate(r["rect"])], z, cost) for ft, cost in ((LANDING, 1000), (RUNOFF, 3 * AWAY), (QUEUE, AWAY)) for r in rooms if r.get("ramp")
             for k in [0 if r["ramp"]["axis"] == "u" else 1] for n, z in enumerate((r["ramp"]["z0"], r["ramp"]["z1"])) if abs(z) >= 1]
     for r in flats:
         for f in r.get("fare", []) if dims else ():
@@ -137,9 +159,9 @@ def elevators(rooms, recs, to_uv, paid, lint, named, dims):
                     if abs(f["at"] - r["rect"][1 if f["axis"] == "u" else 0]) < 3 or abs(f["at"] - r["rect"][3 if f["axis"] == "u" else 2]) < 3:
                         continue  # the row is the doorway to the platform: the whole room lies before it
                     a, b, c, d = (a, max(b, lo), c, min(d, hi)) if f["axis"] == "u" else (max(a, lo), b, min(c, hi), d)
-            low, top = min(x["z"] for x in s), max([x["z"] for x in s] + [0] * ("street" in want))
+            low, top = min([x["z"] for x in s] + [0] * ("street" in want)), max([x["z"] for x in s] + [0] * ("street" in want))
             busy = stairs + [r["rect"] for r in flats if r not in s and r in mz and low < r["z"] < top]  # nor through a hall it does not stop at
-            off = [(f, cost) for f, z, cost in feet if any(abs(x["z"] - z) < 1 for x in s)]
+            off = [(f, cost) for f, z, cost in feet if any(abs(x["z"] - z) < 1 for x in s) or "street" in want and abs(z) < 1]
             crowd = 400 * sum(o["on"] == s[-1]["id"] for o in out)
             if set(want) == {"street", "platform"}:  # straight from the street: the first platform it comes to
                 crowd += 400 * (s[-1]["kind"] == "platform" and s[-1]["z"] < max(r["z"] for r in plats))
@@ -151,6 +173,7 @@ def elevators(rooms, recs, to_uv, paid, lint, named, dims):
                     cost = crowd + (math.dist(at, (u, v)) if at else abs(v))
                     if best is None or cost < best[0]:
                         cost += max((c for f, c in off if overlap([u - HALF, v - HALF, u + HALF, v + HALF], f)), default=0)
+                        cost += 2 * AWAY * any(0.6 < min(du, dv) < HALF + 2 and max(du, dv) < 2 * HALF + DOORS for t in shafts for du, dv in [(abs(u - (t[0] + t[2]) / 2), abs(v - (t[1] + t[3]) / 2))])
                     if (best is None or cost < best[0]) and not any(overlap(pad, t) for t in busy) and not any(overlap([u - HALF, v - HALF, u + HALF, v + HALF], t) for t in shafts):
                         best = (cost, u, v, s)
                     v += 0.25

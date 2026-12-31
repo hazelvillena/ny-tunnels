@@ -7,6 +7,10 @@ picture and this page, and never learns which is new, what was changed, or what 
 are looking at, and want more). Urban planner (does it tell the truth about how the place works: ways in, flow, crowding).
 Architect (structure, joints, cuts, scale, projection).
 
+**First, walk it.** Before any score, each judge walks every way through the picture, down from the street to the train and back
+up, on foot and then by elevator, and says what is in the way: at both ends of every stair and escalator, before every
+elevator's doors, at the gates and the wide gate. Anything standing there is a fault, and that seat's own question is then 1.
+
 **Scores.** 1 broken: something is wrong or misleading. 2 weak: plainly not good enough. 3 competent: nothing wrong, nothing
 memorable. 4 excellent: would sit in a published atlas. 5 worth framing: you would hang it.
 A picture passes with no seat under 4 on any question. Scores are not averaged.
@@ -20,7 +24,7 @@ A picture passes with no seat under 4 on any question. Scores are not averaged.
    fault, however short. Name the weakest.
    Signs drawn in the scene are not labels: skip this one when the picture has none.
 
-**Each judge says**, for every picture: the scores; its subject in five words; the weakest spot, by place in the picture; any
+**Each judge says**, for every picture: what stood in the way on the walk; the scores; its subject in five words; the weakest spot, by place in the picture; any
 fault that would repeat elsewhere (a rule, not a blemish).
 
 **Before a jury counts**, it is given pictures known to be weak and pictures with a fault planted in them, mixed in. A judge

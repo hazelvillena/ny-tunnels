@@ -74,7 +74,7 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
           for (const x of [q, ...q.children]) if (x.isMesh) { const was = [x.material].flat(), now = was.map(a => { const c = a.clone(); c.clippingPlanes = [[at - half, -1], [at + half, 1]].map(([d, s]) => { const pl = was[0].clippingPlanes[0].clone(); pl.normal.set(k ? 0 : s, 0, k ? -s : 0); pl.constant = -s * d; return pl.applyMatrix4(fx.root.matrixWorld); }); c.clipIntersection = true; return c; }); x.material = Array.isArray(x.material) ? now : now[0]; }
         });
       } });
-      const own = []; fx.root.traverse(o => { if (o.isMesh && o.userData.station) own.push(o); });
+      const toEye = dir.clone().normalize().applyQuaternion(fx.root.quaternion.clone().invert()), own = []; fx.root.traverse(o => { if (o.isMesh && o.userData.station) own.push(o); });
       for (const s of own[0]?.userData.station.spec.shells || []) {
         const spans = []; for (const { rect, z, c, to, past } of bare) for (const edge of [s.rect[c], s.rect[c + 2]]) {
           const q = rect.slice(), k = 1 - c + (past > 0 ? 2 : 0); q[k] = s.rect[k]; // from there on to the wall's end, on the side it hides: one low wall, no stub
@@ -91,7 +91,7 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
         // the cut has a face of its own, along its top and up the end of what still stands
         const top = x.z + 3.5, cut = [];
         for (const w of on) {
-          const [a, b] = run(w), lo = Math.max(a, from), hi = Math.min(b, to), H = w.userData.wall.H, y0 = w.position.y, thick = x.c ? w.geometry.parameters.depth : w.geometry.parameters.width; if (hi - lo < 0.1 || y0 + H < top) continue;
+          const [a, b] = run(w), lo = Math.max(a, from), hi = Math.min(b, to), H = w.userData.wall.H, y0 = w.position.y, thick = x.c ? w.geometry.parameters.depth : w.geometry.parameters.width; if (hi - lo < 0.1 || y0 + H < top || w.userData.wall.n[0] * toEye.x - w.userData.wall.n[1] * toEye.z > 0) continue; // one that stands towards the eye is lowered whole (complex.js walls)
           const face = (p0, p1, y1, y2) => { const m = w.material[2].clone(), l = p1 - p0; m.clippingPlanes = []; const f = new w.constructor(new w.geometry.constructor(x.c ? l : thick, y2 - y1, x.c ? thick : l), m), c = (p0 + p1) / 2; f.position.set(x.c ? c : w.position.x, (y1 + y2) / 2, x.c ? w.position.z : -c); cut.push([w.parent, f]); };
           face(lo, hi, top - 0.02, top + 0.03); if (hi < b - 0.1) face(hi - 0.02, hi, top, y0 + H); if (lo > a + 0.1) face(lo, lo + 0.02, top, y0 + H);
         }
@@ -102,7 +102,8 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
       }
     }
     for (const o of [...stubs.keys()]) if (o.userData.stub) { // a flight cut short is drawn as its first steps alone
-      o.parent.add(o.userData.stub(3.5)); for (const [x] of stubs) if (x.userData.part?.id === o.userData.part.id) { stubs.delete(x); x.removeFromParent(); }
+      const first = o.userData.stub(3.5); first.layers.enable(1); o.parent.add(first); // inked like the rest (layer 1)
+      for (const [x] of stubs) if (x.userData.part?.id === o.userData.part.id) { stubs.delete(x); x.removeFromParent(); }
     }
     for (const [o, z] of stubs) for (const m of [o.material].flat()) if (m.clippingPlanes?.length) { const p = m.clippingPlanes[0].clone(); p.normal.set(0, -1, 0); p.constant = z; m.clippingPlanes = [...m.clippingPlanes, p]; }
     // nobody is sliced by a piece of sidewalk that floats before them

@@ -64,8 +64,8 @@
     30.5,
     343.5
    ],
-   "floor": -30.4,
-   "ceil": -13.0,
+   "floor": -33.4,
+   "ceil": -16.0,
    "src": [
     "gtfs",
     "osm",
@@ -100,7 +100,7 @@
     18.5,
     343.5
    ],
-   "z": -25.0,
+   "z": -28.0,
    "edge": [
     "u0",
     "u1"
@@ -112,17 +112,17 @@
    ]
   },
   {
-   "id": "25-fare",
-   "name": "Fare control",
+   "id": "25-mz",
+   "name": "Mezzanine",
    "line": "25",
    "kind": "mezzanine",
    "rect": [
-    -25.0,
-    343.5,
-    18.5,
-    379.5
+    -37.0,
+    87.0,
+    30.5,
+    123.0
    ],
-   "z": -25.0,
+   "z": -15.0,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -131,8 +131,8 @@
    "fare": [
     {
      "axis": "u",
-     "at": 361.5,
-     "from": -14.0,
+     "at": 105.0,
+     "from": -26.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -152,20 +152,40 @@
    ]
   },
   {
+   "id": "25-mz-st0",
+   "name": "Stair down to 2 5 platform",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    -10.0,
+    61.0,
+    -4.0,
+    87.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -28.0,
+    "z1": -15.0
+   },
+   "src": [
+    "est"
+   ]
+  },
+  {
    "id": "e1",
    "name": "Street stair 2",
    "line": "25",
    "kind": "stair",
    "rect": [
-    -80.0,
-    365.5,
-    -25.0,
-    371.5
+    -67.0,
+    109.0,
+    -37.0,
+    115.0
    ],
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -25.0
+    "z1": -15.0
    },
    "src": [
     "ent",
@@ -179,14 +199,14 @@
    "line": "25",
    "kind": "stair",
    "rect": [
-    18.5,
-    365.5,
-    73.5,
-    371.5
+    30.5,
+    109.0,
+    60.5,
+    115.0
    ],
    "ramp": {
     "axis": "u",
-    "z0": -25.0,
+    "z0": -15.0,
     "z1": 0
    },
    "src": [
@@ -194,6 +214,27 @@
     "est"
    ],
    "entrance": 0
+  },
+  {
+   "line": "25",
+   "ramp": {
+    "axis": "v",
+    "z0": -28.0,
+    "z1": -15.0
+   },
+   "src": [
+    "est"
+   ],
+   "id": "25-mz-st0-es304",
+   "kind": "escalator",
+   "code": "ES304",
+   "name": "Escalator down to 2 5 platform",
+   "rect": [
+    -3.0,
+    58.0,
+    3.0,
+    87.0
+   ]
   }
  ],
  "tracks": [
@@ -206,7 +247,7 @@
     -170.0,
     343.5
    ],
-   "rail": -28.65,
+   "rail": -31.65,
    "dir": -1
   },
   {
@@ -218,7 +259,7 @@
     -170.0,
     343.5
    ],
-   "rail": -28.65,
+   "rail": -31.65,
    "dir": 1
   }
  ],
@@ -241,8 +282,5 @@
  },
  "view": {
   "short": "President St-Medgar Evers College"
- },
- "lint": [
-  "escalator ES304 (platform to mezzanine for President St & Nostrand Ave exit): no flight between those floors is drawn; not drawn"
- ]
+ }
 }

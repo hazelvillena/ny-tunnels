@@ -36,9 +36,11 @@ export function fareInBay(fc, grid) {
 
 // the floor in front of a room's turnstiles, both sides: what stands there would be in the way of everyone who pays
 const APPROACH = 6; export const FOOT = 9, LANDS = 4; // and round the foot of a stair, and on its very landing
-export const approach = (r, { turnstile, emergency_gate }) => (r.fare || []).filter(f => !f.line).map(f => {
+export const APART = 5; // ft between two who stand about in a hall
+export const RUN = 10; // and further, where riders come through: no column, and nobody stands about
+export const approach = (r, { turnstile, emergency_gate }, ft = APPROACH) => (r.fare || []).filter(f => !f.line).map(f => {
   const len = f.devices.reduce((n, [id, k]) => n + (id === 'turnstile' ? k * turnstile.dims.pitch : id === 'emergency_gate' ? k * emergency_gate.dims.w : 0), 0);
-  return Object.assign(f.axis === 'u' ? [f.from, f.at - APPROACH, f.from + len, f.at + APPROACH] : [f.at - APPROACH, f.from, f.at + APPROACH, f.from + len], { floor: true }); // bare floor, which an elevator may take
+  return Object.assign(f.axis === 'u' ? [f.from, f.at - ft, f.from + len, f.at + ft] : [f.at - ft, f.from, f.at + ft, f.from + len], { floor: true }); // bare floor, which an elevator may take
 });
 
 // estimated fittings at bay centres every `pitch` ft, starting `first` ft in, skipping openings and fare lines
@@ -49,6 +51,43 @@ export function inBays(grid, mid, pitch, first, keep) {
     if (!keep.some(k => overlap(rectAt(u, v, 0), k, 2))) out.push([u, v]);
   }
   return out;
+}
+
+// ---------- the floor riders need to step on and off: at both ends of every flight, and before an elevator's doors ----------
+export const OPEN = 12; // ft of clear floor that is enough before an elevator's doors to turn them to the reader
+export const STEP_OFF = 4, WAIT = 10, BEFORE = 5, STAND = 12, WIDE = 5; // ft off a flight's end nothing stands in, and no elevator does (pipeline/machines.py keeps it 15 where it can); ft before elevator doors, where a wheelchair turns (ada-elevators); and ft off both where nobody stands about
+const at = (e, z) => (e.stops || [e.z0, e.z1]).some(s => Math.abs(s - z) < 1);
+export const landsOf = (rooms, z, ft) => rooms.filter(r => r.ramp).flatMap(r => [r.ramp.z0, r.ramp.z1].flatMap((end, n) => {
+  if (Math.abs(end - z) >= 1) return [];
+  const k = r.ramp.axis === 'u' ? 0 : 1, f = [...r.rect]; f[k + 2 - 2 * n] = r.rect[k + 2 * n]; f[k + 2 * n] = r.rect[k + 2 * n] + (n ? ft : -ft);
+  return [Object.assign(f, { floor: true, of: r.id })];
+}));
+// `ft` of floor before the doors on an elevator's `side`, `half` its half width
+export const beforeDoors = ({ u, v }, side, half, ft = BEFORE, w = 2) => {
+  const o = side[1] === '1' ? 1 : -1, [a, b] = [o * half, o * (half + ft)].sort((x, y) => x - y);
+  return Object.assign(side[0] === 'u' ? [u + a, v - w, u + b, v + w] : [u - w, v + a, u + w, v + b], { floor: true });
+};
+// the side an elevator's doors face: the one with the longest clear run of floor before it on every floor it stops at,
+// short of stairs, turnstiles, other shafts and the platform's edge (estimated: no record says)
+export function doorRun(spec, e, side, half, far = 30) {
+  const o = side[1] === '1' ? 1 : -1, stops = (e.stops || [e.z0, e.z1]).filter(z => Math.abs(z) > 1);
+  return Math.min(far, ...stops.map(z => {
+    const flats = spec.rooms.filter(r => !r.ramp && r.kind !== 'street' && Math.abs(r.z - z) < 1), on = (u, v) => flats.some(r => clearOf(r, u, v, 0) && u > r.rect[0] + 2 * !!r.edge?.includes('u0') && u < r.rect[2] - 2 * !!r.edge?.includes('u1') && v > r.rect[1] && v < r.rect[3]);
+    const stands = [...spec.rooms.filter(r => r.ramp && Math.min(r.ramp.z0, r.ramp.z1) < z + 7 && Math.max(r.ramp.z0, r.ramp.z1) > z - 1).map(r => r.rect),
+      ...(spec.equipment || []).filter(q => q.code !== e.code && q.kind === 'elevator' && at(q, z)).map(q => [q.u - half, q.v - half, q.u + half, q.v + half]),
+      ...flats.flatMap(r => (r.fare || []).filter(f => !f.line).map(f => (f.axis === 'u' ? [r.rect[0], f.at - 2, r.rect[2], f.at + 2] : [f.at - 2, r.rect[1], f.at + 2, r.rect[3]])))];
+    let d = 0;
+    while (d < far && [-2, 2].every(w => (side[0] === 'u' ? on(e.u + o * (half + d + 0.5), e.v + w) : on(e.u + w, e.v + o * (half + d + 0.5)))) && !stands.some(k => overlap(beforeDoors(e, side, half, d + 1), k))) d++;
+    return d;
+  }));
+}
+export function doorSide(spec, e, half) {
+  const runs = ['u1', 'v0', 'u0', 'v1'].map(s => [doorRun(spec, e, s, half), s]), [run, side] = runs.reduce((a, b) => (b[0] > a[0] ? b : a)), seen = runs.slice(0, 2).filter(([d]) => d >= OPEN).sort((a, b) => b[0] - a[0])[0];
+  if (run) return (seen || [run, side])[1]; // where the floor is as good, the side the reader sees
+  // a shaft beside the floors it joins faces them
+  const out = ({ rect: [a, b, c, d] }) => [Math.max(a - e.u, 0) || Math.min(c - e.u, 0), Math.max(b - e.v, 0) || Math.min(d - e.v, 0)];
+  const [du, dv] = spec.rooms.filter(r => !r.ramp && r.kind !== 'street' && at(e, r.z)).map(out).filter(([x, y]) => x || y).sort((x, y) => Math.hypot(...x) - Math.hypot(...y))[0] || [0, -1];
+  return Math.abs(du) > Math.abs(dv) ? (du > 0 ? 'u1' : 'u0') : dv > 0 ? 'v1' : 'v0';
 }
 
 // the nearest offset along `axis` ('u' | 'v') that moves footprint `fp` clear of everything in `keep` (0 if clear),
@@ -90,7 +129,7 @@ export const queueOf = (t, at) => footOf(t, at, QUEUE[t.place.where] - 0.01);
 // ft a machine stands off the railing that shuts a fare line, and that railing's footprints
 export const RAIL_OFF = 2;
 export const railsOf = r => (r.fare || []).filter(f => f.axis).flatMap(f => (f.rail || []).map(([a, b]) => (f.axis === 'u' ? [a, f.at - 0.2, b, f.at + 0.2] : [f.at - 0.2, a, f.at + 0.2, b])));
-export function furnish(r, types, { grid = null, walls = [], keep = [], wells = r.holes || [], share = () => null, top = r.z + 10, doors = [], lanes = [] }) {
+export function furnish(r, types, { grid = null, walls = [], keep = [], wells = r.holes || [], share = () => null, top = r.z + 10, doors = [], lanes = [], steps = [] }) {
   const out = [], air = [], [u0, v0, u1, v1] = r.rect, along = grid ? grid.along : v1 - v0 > u1 - u0;
   const a0 = along ? v0 : u0, a1 = along ? v1 : u1, mid = along ? (u0 + u1) / 2 : (v0 + v1) / 2, breadth = along ? u1 - u0 : v1 - v0;
   const at = (s, c = mid, axis = along ? 'v' : 'u', n = 1) => ({ u: along ? c : s, v: along ? s : c, z: r.z, axis, n });
@@ -128,9 +167,9 @@ export function furnish(r, types, { grid = null, walls = [], keep = [], wells = 
     const set = (order, heed) => {
       const got = [], stands = [...keep]; let cost = 0;
       for (const [t, n] of order) for (let left = n, slots = slotsOf(t); left > 0; left--) {
-        const near = (p, m) => doors.some(([u, v]) => overlap(footOf(t, p), [u, v, u, v], m)), free = slots.filter(p => !near(p, LANDS) && !stands.some(k => overlap(footOf(t, p, 4), k, 0.4))), walks = p => +near(p, FOOT), queues = p => +lanes.some(k => overlap(queueOf(t, p), k)), turned = p => +((p.axis === 'u' ? -p.n : p.n) < 0), fenced = p => +rails.some(k => overlap(footOf(t, p), k, RAIL_OFF));
-        // as many as the room holds: never on a stair's landing, better not in front of the stair you come down by, nor with its queue across the gates, nor against the railing; and, all else being equal, with its face to the reader
-        const [price, p] = free.map(p => [64 * walks(p) + 32 * queues(p) + 2 * heed * fenced(p) + turned(p), p]).sort((a, b) => a[0] - b[0])[0] || []; if (!p) { cost += 256 * left; break; }
+        const near = (p, m) => doors.some(([u, v]) => overlap(footOf(t, p), [u, v, u, v], m)), free = slots.filter(p => !near(p, LANDS) && !stands.some(k => (k.floor ? overlap(footOf(t, p), k) : overlap(footOf(t, p, 4), k, 0.4)))), walks = p => +near(p, FOOT), shuts = p => +lanes.some(k => overlap(footOf(t, p), k, -1)), queues = p => +lanes.some(k => overlap(queueOf(t, p), k)), turned = p => +((p.axis === 'u' ? -p.n : p.n) < 0), fenced = p => +rails.some(k => overlap(footOf(t, p), k, RAIL_OFF));
+        // as many as the room holds: never on a stair's landing, better not in front of the stair you come down by, nor in the gates' own floor or with its queue across it, nor against the railing; and, all else being equal, with its face to the reader
+        const [price, p] = free.map(p => [128 * shuts(p) + 64 * walks(p) + 32 * queues(p) + 24 * +steps.some(k => overlap(footOf(t, p), k)) + 2 * heed * fenced(p) + turned(p), p]).sort((a, b) => a[0] - b[0])[0] || []; if (!p) { cost += 256 * left; break; }
         cost += price + 2 * !heed * fenced(p); got.push([t, p]); stands.push(footOf(t, p, 0.01));
       }
       return { got, cost };
