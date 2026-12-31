@@ -301,7 +301,9 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     cx.you.rotation.y = s.heading - turn(v);
     cx.you.userData.still = rides; here.visible = view === 'walk';
     if (s.moving && !r.ramp) cx.you.position.y += Math.abs(Math.sin(performance.now() / 90)) * 0.3;
-    if (guest) { camera.getWorldDirection(tmp).negate().applyQuaternion(invQ.copy(root.quaternion).invert()); guest.g.rotation.y = Math.atan2(tmp.x, tmp.z) + 0.5; guest.glow.material.opacity = still ? 0.9 : 0.8 + 0.2 * Math.sin(performance.now() / 500); }
+    if (guest) { camera.getWorldDirection(tmp).negate().applyQuaternion(invQ.copy(root.quaternion).invert()); guest.g.rotation.y = Math.atan2(tmp.x, tmp.z) + 0.5;
+      guest.glow.position.copy(tmp).multiplyScalar(6).applyAxisAngle(guest.g.up, -guest.g.rotation.y).y += 2.6; // nearer the eye, or the floor would cut the light off in a line
+      guest.glow.material.opacity = still ? 0.9 : 0.8 + 0.2 * Math.sin(performance.now() / 500); }
     waves.step(dt, innerHeight / sp, renderer.getPixelRatio());
     presence.peers.forEach((p, i) => { const g = ghosts[i]; g.position.copy(V(p.mover.state.u, p.mover.state.v, p.mover.state.z)); g.rotation.y = p.mover.state.heading - turn(p.mover.state.v); });
     for (const S of stations) for (const t of S.cx.parts.trains) stepTrain(t, dt, live, names);

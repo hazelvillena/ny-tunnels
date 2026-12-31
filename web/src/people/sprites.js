@@ -65,7 +65,7 @@ export function aura(color) {
   for (const [at, a] of [[0, 1], [0.35, 0.95], [0.65, 0.45], [1, 0]]) r.addColorStop(at, `${color}${Math.round(a * 255).toString(16).padStart(2, '0')}`);
   g.fillStyle = r; g.fillRect(0, 0, 128, 128);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetUnits: -45 })); // drawn a few ft nearer the eye, or the floor would cut it off in a line
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false }));
   s.scale.set(AURA, AURA, 1); s.position.y = 2.6; s.renderOrder = 1; Object.assign(s.userData, { cls: 'artistic', clipLift: TRUE_FT, aura: true }); return s;
 }
 
