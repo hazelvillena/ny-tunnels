@@ -1,5 +1,5 @@
 // device.html: the judge on whatever device opens it. ?go starts at once; ?fault=slow plants 60 ms of work in every refresh.
-import { watch, journey } from './probe.js';
+import { journey } from './probe.js';
 import { QUESTIONS, readings, score } from './score.js';
 const ask = new URLSearchParams(location.search), touch = matchMedia('(pointer:coarse)').matches, kind = touch && Math.min(screen.width, screen.height) < 600 ? 'phone' : 'desktop', page = document.getElementById('page');
 const wait = ms => new Promise(r => setTimeout(r, ms)), tick = () => new Promise(requestAnimationFrame);
@@ -10,11 +10,8 @@ async function run() {
   const mine = ['nyt-intro', 'nyt-welcome'].filter(k => !localStorage.getItem(k)); for (const k of mine) localStorage.setItem(k, '1'); // no first-visit cards over the drawing
   const f = document.createElement('iframe'), t0 = performance.now(); f.src = './#map'; document.body.prepend(f);
   try {
-    // its page is there before its code has come: start counting then
-    while (f.contentWindow.location.href === 'about:blank' || !f.contentDocument.documentElement) await wait(1);
-    const w = f.contentWindow; watch(w);
-    while (!f.contentDocument.body || f.contentDocument.getElementById('loading') || !f.contentDocument.querySelector('#stage canvas')) { if (performance.now() - t0 > 60000) throw Error('the city did not open in a minute'); await tick(); }
-    await tick(); const ready = performance.now() - t0; await wait(2500);
+    while (f.contentWindow.location.href === 'about:blank' || !f.contentDocument.body || f.contentDocument.getElementById('loading') || !f.contentDocument.querySelector('#stage canvas')) { if (performance.now() - t0 > 60000) throw Error('the city did not open in a minute'); await tick(); }
+    const w = f.contentWindow; await tick(); const ready = performance.now() - t0; await wait(2500);
     if (ask.get('fault') === 'slow') { const slow = () => { const t = performance.now(); while (performance.now() - t < 60); w.requestAnimationFrame(slow); }; slow(); }
     show({ ...await journey(w, { touch, refresh: Math.min(refresh, 16.7), say: s => { now.textContent = s; } }), ready, screenHz: Math.round(1000 / refresh) });
   } catch (e) { page.innerHTML = '<h1>The test stopped</h1><p></p>'; page.querySelector('p').textContent = e.message; }

@@ -1,7 +1,8 @@
 // Runs inside the page, on any browser: plays the same journey with synthetic fingers or a mouse, and times every screen
 // refresh. Each function stands alone, so it can also be handed to a page as text (run.mjs, or a site already open).
 
-// count what the page asks of the graphics chip; call before the app starts to see its memory too
+// count what the page asks of the graphics chip; call before the app starts to see its memory too. Counting slows the page,
+// so a run that is timed goes without it
 export function watch(w) {
   if (w.__gpu) return w.__gpu;
   const g = w.__gpu = { calls: 0, tris: 0, bytes: 0, peak: 0, stall: 0, breakIt: null }, P = w.WebGL2RenderingContext.prototype;
@@ -60,12 +61,13 @@ export async function journey(w, { touch = false, station = 'fulton', next = '77
     while (w.performance.now() - t0 < 30000) { const n = await tick(); gaps.push(n - l); l = n; if (!on && d.body.classList.contains('mode-station') && !(canvas.width < 3)) on = n - t0; if (on && n - t0 > on + 1500) break; }
     out[name] = { ms: Math.round(on), freeze: Math.round(Math.max(...gaps)) };
   }
-  // what one refresh costs, chip and all: wait for the chip to finish before reading the clock
+  // what one refresh costs: the script alone, then with the chip finished (read a pixel back, which waits for it)
   async function cost(name) {
-    say(name); const raf = w.requestAnimationFrame, ms = [], one = new Uint8Array(4), c0 = g?.calls, t0 = g?.tris; let n = 0;
-    w.requestAnimationFrame = f => raf.call(w, t => { const a = w.performance.now(), before = g?.calls; f(t); if (g ? g.calls !== before : f.name === 'frame') { const was = gl.getParameter(0x8CA6); gl.bindFramebuffer(0x8D40, null); gl.readPixels(0, 0, 1, 1, 0x1908, 0x1401, one); gl.bindFramebuffer(0x8D40, was); ms.push(w.performance.now() - a); n++; } });
-    for (const s = w.performance.now(); w.performance.now() - s < 1500 * secs;) await tick();
-    w.requestAnimationFrame = raf; out[name] = { p50: r1(mid(ms)), p95: r1(at(ms, 0.95)), n, ...(g && n && { calls: Math.round((g.calls - c0) / n), tris: Math.round((g.tris - t0) / n) }) };
+    say(name); const raf = w.requestAnimationFrame, clear = gl.clear, script = [], whole = [], one = new Uint8Array(4); let drew = false;
+    gl.clear = function (m) { drew = true; clear.call(gl, m); };
+    w.requestAnimationFrame = f => raf.call(w, t => { drew = false; const a = w.performance.now(); f(t); if (!drew) return; script.push(w.performance.now() - a); const was = gl.getParameter(0x8CA6); gl.bindFramebuffer(0x8D40, null); gl.readPixels(0, 0, 1, 1, 0x1908, 0x1401, one); gl.bindFramebuffer(0x8D40, was); whole.push(w.performance.now() - a); });
+    for (const s = w.performance.now(); w.performance.now() - s < 1500 * secs;) await new Promise(r => raf.call(w, r));
+    w.requestAnimationFrame = raf; delete gl.clear; out[name] = { script: r1(mid(script)), p50: r1(mid(whole)), p95: r1(at(whole, 0.95)), n: whole.length };
   }
 
   const view = v => d.querySelector(`[data-view=${v}]`).click();
