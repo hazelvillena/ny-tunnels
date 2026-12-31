@@ -57,46 +57,33 @@ export const drawable = c => GLYPHS.has(c);
 export const widthOf = text => [...text].reduce((w, c) => w + glyph(c).w + 1, -1);
 export function textDots(text) { let x = 0; return [...text].flatMap(c => { const g = glyph(c), at = x; x += g.w + 1; return g.dots.map(([i, y]) => [at + i, y]); }); }
 
-export const BULLET = 11; // dots across
-// a route's bullet, its letter left dark: a disc, a diamond for an express, longer for a longer name
-export function bulletDots(name, express = false) {
-  const r = (BULLET - 1) / 2, w = widthOf(name), W = name.length > 1 ? w + 6 : BULLET, out = [];
-  const off = new Set(textDots(name).map(([x, y]) => `${x + Math.floor((W - w) / 2)},${y + 2}`));
-  for (let y = 0; y < BULLET; y++) for (let x = 0; x < W; x++) {
-    const dx = x < r ? r - x : x > W - 1 - r ? x - (W - 1 - r) : 0, dy = Math.abs(y - r);
-    if ((express ? dx + dy <= r + 0.5 : Math.hypot(dx, dy) <= r + 0.4) && !off.has(`${x},${y}`)) out.push([x, y]);
-  }
-  return { w: W, dots: out };
-}
-// a colour as a lamp shows it: a dark one glows brighter, or it is lost on the board
-export function lamp(hex) {
-  const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), luma = 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2], k = Math.min(Math.max(1, 110 / Math.max(1, luma)), 255 / Math.max(1, ...c));
-  return `rgb(${c.map(v => Math.round(v * k)).join(' ')})`;
-}
-
 // the name as it fits `room` dots: whole, else its first part ("Coney Island-Stillwell Av" -> "Coney Island"), else whole, to slide
 export function fitted(name, room) {
   const first = name.split('-')[0];
   return [name, first].find(t => widthOf(t) <= room) || first;
 }
 
-export const ROW = 14, PAD = 2; // dots: from one line to the next; round the edge
+export const ROW = 14, PAD = 4, BULLET = 11; // dots: from one line to the next, round the edge, a route's bullet across
 export const linesTall = n => n * ROW + PAD * 2 - (ROW - BULLET);
-// the board for a sign `width` css px wide: about COLS dots across, each a whole number of screen pixels so none blurs
-const COLS = 122;
-export function fitBoard(width, dpr = 1) { const pitch = Math.max(Math.ceil(1.5 * dpr), Math.round(width / COLS * dpr)) / dpr; return { pitch, cols: Math.floor(width / pitch + 1e-6) }; }
-// paints `items` [{ x, y, dots, color, clip: [from, to] }] on a board `cols` by `rows` dots, `pitch` css px apart
-export function paint(canvas, items, { cols, rows, pitch, off, dpr = 1 }) {
-  const W = Math.round(cols * pitch * dpr), H = Math.round(rows * pitch * dpr), g = canvas.getContext('2d'), s = pitch * dpr;
+// the board for a sign `width` css px wide: its capitals stand 9 to 10.5 px, as tall as the type on the buttons round it
+export function fitBoard(width) { const pitch = Math.min(1.5, Math.max(1.25, width / 160)); return { pitch, cols: Math.floor(width / pitch + 1e-6) }; }
+// how wide a route's bullet is: a long name takes a longer one
+export const bulletWide = name => (name.length > 1 ? BULLET + 5 * (name.length - 1) : BULLET);
+// paints lit text [{ x, y, dots, color, clip: [from, to] }] and solid bullets [{ x, y, name, express, color, ink, font }] on a board `cols` by `rows` dots, `pitch` css px apart
+export function paint(canvas, text, bullets, { cols, rows, pitch, dpr = 1 }) {
+  const W = Math.round(cols * pitch * dpr), H = Math.round(rows * pitch * dpr), g = canvas.getContext('2d'), s = pitch * dpr, r = s * (s < 3 ? 0.55 : 0.48);
   if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
   g.clearRect(0, 0, W, H);
-  const lit = new Map(); // dot -> colour
-  for (const { x, y, dots, color, clip } of items) for (const [i, j] of dots) { const at = x + i; if (at >= (clip?.[0] ?? 0) && at < (clip?.[1] ?? cols)) lit.set((y + j) * cols + at, color); }
-  const layers = new Map([[off, []]]);
-  for (let k = 0; k < cols * rows; k++) { const c = lit.get(k) || off; if (!layers.has(c)) layers.set(c, []); layers.get(c).push(k); }
-  for (const [color, dots] of layers) {
-    const r = s * (color === off ? 0.28 : s < 3 ? 0.55 : 0.46); g.beginPath();
-    for (const k of dots) { const x = (k % cols + 0.5) * s, y = (Math.floor(k / cols) + 0.5) * s; g.moveTo(x + r, y); g.arc(x, y, r, 0, 7); }
+  for (const { x, y, dots, color, clip = [0, cols] } of text) {
+    g.beginPath();
+    for (const [i, j] of dots) if (x + i >= clip[0] && x + i < clip[1]) { const cx = (x + i + 0.5) * s, cy = (y + j + 0.5) * s; g.moveTo(cx + r, cy); g.arc(cx, cy, r, 0, 7); }
     g.fillStyle = color; g.fill();
+  }
+  for (const { x, y, name, express, color, ink, font } of bullets) {
+    const w = bulletWide(name) * s, h = BULLET * s, l = x * s, t = y * s, m = h / 2; g.beginPath();
+    if (express) { g.moveTo(l - s, t + m); g.lineTo(l + w / 2, t - s); g.lineTo(l + w + s, t + m); g.lineTo(l + w / 2, t + h + s); } else g.roundRect(l, t, w, h, m);
+    g.fillStyle = color; g.fill();
+    g.fillStyle = ink; g.font = `800 ${(express ? 7 : 8.2) * s}px ${font}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    const box = g.measureText(name); g.fillText(name, l + w / 2, t + m + (box.actualBoundingBoxAscent - box.actualBoundingBoxDescent) / 2);
   }
 }

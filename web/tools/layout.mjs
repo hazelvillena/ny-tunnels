@@ -61,9 +61,9 @@ const measure = sels => [...document.querySelectorAll(sels.join(','))].filter(el
 const HANGS = [['#find-list', '#find']];
 const ragged = pairs => pairs.flatMap(([a, b]) => { const [x, y] = [a, b].map(s => document.querySelector(s)); if (!x.checkVisibility()) return []; const p = x.getBoundingClientRect(), q = y.getBoundingClientRect(); return Math.abs(p.left - q.left) > 1 || Math.abs(p.right - q.right) > 1 ? [`${a} is not as wide as ${b}`] : []; });
 
-// controls too small for a finger (signs and names inside the drawing are not controls)
-const small = sels => [...document.querySelectorAll(sels.join(','))].flatMap(el => [...el.querySelectorAll('button'), ...(el.matches('button') ? [el] : [])])
-  .filter(b => b.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && b.offsetHeight && b.offsetHeight < 40).map(b => `${b.id || b.textContent.trim().slice(0, 20) || b.className} is ${b.offsetHeight} px tall`);
+// controls too small for a finger, with the room an ::after adds round them (signs and names inside the drawing are not controls)
+const small = sels => { const tall = b => { const a = getComputedStyle(b, '::after'); return b.offsetHeight + (a.position === 'absolute' ? Math.max(0, -parseFloat(a.top)) + Math.max(0, -parseFloat(a.bottom)) : 0); }; return [...document.querySelectorAll(sels.join(','))].flatMap(el => [...el.querySelectorAll('button'), ...(el.matches('button') ? [el] : [])])
+  .filter(b => b.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && b.offsetHeight && tall(b) < 40).map(b => `${b.id || b.textContent.trim().slice(0, 20) || b.className} is ${tall(b)} px tall`); };
 
 // every box inside the screen, and no two boxes sharing a pixel
 export function collisions(boxes, W, H) {
@@ -91,6 +91,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     await p.goto(BASE + hash);
     await p.waitForFunction(() => window.__nyt && document.getElementById('loading')?.hidden !== false, null, { timeout: 60000 }).catch(() => {});
     await p.waitForTimeout(5000); // the landing closes in for two seconds, a station takes as long to draw
+    await p.evaluate(() => { const fx = __nyt.fx; if (fx) fx.arrivals = () => [3, 9].map(m => ({ route: 'R', to: 'Forest Hills-71 Av', at: Date.now() / 1000 + m * 60, stops: '' })); }); // no feed here: light the sign, which hides without live times
     for (const step of [].concat(js || [])) {
       if (step === 'pick') { const [x, y] = await p.evaluate(PICK); await p.mouse.click(x, y); }
       else await p.evaluate(step);
