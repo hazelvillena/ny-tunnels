@@ -57,6 +57,7 @@ export const checks = {
     cx.root.traverse(o => { if (!o.userData.sells) return; const r = spec.rooms.find(r => inPart(o, r.id)); if (r?.fare?.length && unpaid(r, doorsOf(r, spec.rooms), ...o.userData.sells) === false) out.push([spot([...o.userData.sells, r.z]), `${o.userData.info?.t || 'machine'} stands past them`]); });
     return out;
   },
+  'nobody in a wheelchair is put on a stair': ({ spec, cx }) => cx.npcs.filter(g => g.children[0].userData.look.seated && spec.rooms.find(r => r.id === g.userData.spot.room)?.ramp).map(g => [g.userData.spot.room, 'a wheelchair on its steps']),
   // corners and joints
   'walls of different rooms that meet close the corner': ({ cx, wallsOf }) => {
     const W = wallsOf(cx).filter(w => w.ends.flat().every(Boolean)), out = new Set(), d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);

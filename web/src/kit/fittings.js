@@ -137,8 +137,20 @@ export function elevator(u, v, z0, z1, { w: s, cab_h, door_w, door_h }, color, d
     for (const [a, b] of [[-door_w / 2, -0.05], [0.05, door_w / 2]]) on(a, b, 0.1, 0.05, door_h, '#dfe3e6');
     if (z + door_h + 1.4 < top) on(-door_w / 2, door_w / 2, 0.15, door_h + 0.5, door_h + 1.2, '#1f4f9c');
   }
+  // each panel's joint, and by every landing the access sign on all four sides: which one you come from, no record says
+  const face = (s, a0, a1, d, h0, h1, c) => { const u1 = s[0] === 'u', o = s[1] === '1' ? 1 : -1, q = [o * (h - 0.05), o * (h + d)].sort((a, b) => a - b); p.push([u1 ? boxGeo(u + q[0], u + q[1], v + a0, v + a1, h0, h1) : boxGeo(u + a0, u + a1, v + q[0], v + q[1], h0, h1), c]); };
+  if (doors) for (const s of ['u0', 'u1', 'v0', 'v1']) {
+    for (let z = z0 + SIGN.joint; z < top - 1; z += SIGN.joint) face(s, -h + 0.2, h - 0.2, 0.02, z, z + 0.12, '#8f969c');
+    if (s !== doors.side) for (const z of new Set(doors.stops)) if (z + SIGN.at + SIGN.size < top) {
+      const k = SIGN.size / 9, a = -SIGN.size / 2; face(s, a, -a, 0.08, z + SIGN.at, z + SIGN.at + SIGN.size, '#1f4f9c');
+      const flip = s === 'u0' || s === 'v1' ? 1 : -1; // read from outside
+      ACCESS.forEach((row, y) => { for (const m of row.matchAll(/#+/g)) { const e = [m.index + 1, m.index + 1 + m[0].length].map(x => flip * (x * k + a)).sort((x, y) => x - y); face(s, ...e, 0.12, z + SIGN.at + (7 - y) * k, z + SIGN.at + (8 - y) * k, '#ffffff'); } });
+    }
+  }
   return solid(p);
 }
+const SIGN = { joint: 4.6, at: 4.4, size: 2.7 }; // ft: between a shaft's panel joints; the access sign's foot over the floor, its side
+const ACCESS = ['..##...', '..##...', '..#....', '.#####.', '#.#..#.', '#...#.#', '.###..#']; // a rider in a wheelchair, seven by seven
 
 // a stone elevator house over the hall `rect` at street level: rough walls, arched openings between piers on its long
 // sides, a door on the short ones, and a hipped slate roof

@@ -19,7 +19,7 @@ import { bent, unbend, along as measure } from '../core/bend.js';
 import { middleOf, turnedOut, runOf, ringOf, inside, inRing, cornersOf, sidesOf, area, areaOf, rowAt } from '../core/shape.js';
 import { typeOf, typeInfo, typed } from './types.js';
 import { columnGrid, fareInBay, inBays, overlap, clearShift, clearOf, furnish, hang, roomColumns, doorsOf } from './place.js';
-import { cutShort, stairPlan, railsOf } from './stairs.js';
+import { footZ, cutShort, stairPlan, railsOf } from './stairs.js';
 import { finishTexture, BAY } from './finishes.js';
 import { pixelPerson, redress, TRUE_FT } from '../people/sprites.js';
 import { lookFor, dress, YOU } from '../people/cast.js';
@@ -31,7 +31,7 @@ const ART = { 'marine-grill': MARINE_GRILL };
 import { columns, columnDepth, track, invert, cars, bulletTex, platformEdge, tunnelBox, bench, bin, ramp, stair as kitStair, escalator as kitEscalator, guard, threeSides } from '../kit/parts.js';
 
 // three-tone faces and the spec frame from the kit (kit/geom.js)
-import { SEAT, FLOOR_T, SHADE, V, boxGeo, solid, shaded, toned } from '../kit/geom.js';
+import { SEAT, FLOOR_T, SHADE, V, boxGeo, solid, fine, shaded, toned } from '../kit/geom.js';
 import { ditherFade } from '../render/dither.js';
 import { wash, layerAlpha, kindOf } from '../render/wash.js';
 import { ftIn, levelShort, levelLong, levelList } from '../data/level.js';
@@ -372,14 +372,29 @@ function guardRound(spec, part, st, sides, z) {
   const own = spec.types[st.type[0]][st.type[1]].rails, t = [own?.side, typeOf(spec, 'stair', 'internal_stair').rails.side].map(id => spec.types.handrail[id]).find(h => h?.dims.picket), H = t.dims.screen_h;
   Object.assign(whole(typed(part.mesh(guard(sides, z, H, t.color, t.dims.picket), null), t, 'Railing around the opening in the floor.'), H).userData, { lod: RAIL_PX, flight: true });
 }
-const PIECE = 3.5; // ft of sidewalk kept round a street stair's opening
+// for a picture with the street lifted off, where a flight must still arrive somewhere: a cut block of the ground round the
+// stairs that come up together, sidewalk on soil, and a dashed line from each corner down to the floor they climb from
+const PIECE = { round: 3.5, apart: 6, walk: 0.8, soil: 1.4, dash: [1.2, 1], line: 0.1 }; // ft: ground kept round an opening; how near two blocks join; thicknesses; the dashes
+function groundPieces(spec, rooms) {
+  const out = rooms.filter(r => r.around && r.ramp).map(r => { const hole = openingOf(runOf(r), r.ramp, typeOf(spec, 'entrance', r.around).dims), w = PIECE.round; return { first: r, holes: [hole], foot: Math.min(r.ramp.z0, r.ramp.z1), rect: [hole[0] - w, hole[1] - w, hole[2] + w, hole[3] + w] }; });
+  for (let i = 0; i < out.length; i++) for (let j = i + 1; j < out.length; j++) {
+    const [a, b] = [out[i], out[j]]; if (a.first.turn || b.first.turn || !overlap(a.rect, b.rect, PIECE.apart)) continue;
+    Object.assign(a, { holes: [...a.holes, ...b.holes], foot: Math.min(a.foot, b.foot), rect: [Math.min(a.rect[0], b.rect[0]), Math.min(a.rect[1], b.rect[1]), Math.max(a.rect[2], b.rect[2]), Math.max(a.rect[3], b.rect[3])] });
+    out.splice(j, 1); j = i;
+  }
+  return out;
+}
+function groundPiece(part, { first, holes, foot, rect }) {
+  const { walk, soil, dash: [on, gap], line: t } = PIECE, z = STREET_Z - walk, rods = [], put = m => { turnWith(first, m); Object.assign(m.userData, { off: true, piece: true, base: STREET_Z }); m.visible = false; return m; };
+  put(part.mesh(slab(cornersOf(rect), holes, STREET_Z, walk, P.sidewalk, P.concrete), 'ink', 30)); put(part.mesh(slab(cornersOf(rect), holes, z, soil, P.soil, P.soil), 'ink', 30));
+  for (const [u, v] of cornersOf([rect[0] + t, rect[1] + t, rect[2] - t, rect[3] - t])) for (let h = z - soil - gap; h - on > foot; h -= on + gap) rods.push([boxGeo(u - t / 2, u + t / 2, v - t / 2, v + t / 2, h - on, h), P.ink]);
+  if (rods.length) put(part.mesh(fine(rods), null));
+}
 // what stands on the sidewalk round a street stair, from its type, with the MTA's own point for it on its card
 function sidewalk(spec, part, r) {
   const t = typeOf(spec, 'entrance', r.around), line = spec.lines[r.line] || {}, e = spec.entrances.find(x => x.room === r.id), seed = seedOf(r.id);
   const ad = typeOf(spec, 'wall_art', 'wall_wrap'), k = entrance(t, openingOf(r.rect, r.ramp, t.dims), highEnd(r), {
     station: line.station || spec.name, routes: line.routes || [], color: line.color, globe: t.globe && typeOf(spec, 'entrance_globe', t.globe), print: picture(ad, seed % pictures(ad), 6, 2.4) });
-  // its own piece of the sidewalk: for a picture with the street lifted off, where a flight must still arrive somewhere
-  { const [a, b, c, d] = openingOf(r.rect, r.ramp, t.dims), w = PIECE, m = part.mesh(slab(cornersOf([a - w, b - w, c + w, d + w]), [[a, b, c, d]], STREET_Z, 0.8, P.sidewalk, P.concrete), 'ink', 30); turnWith(r, m); m.userData.off = true; m.visible = false; m.userData.piece = true; m.userData.base = STREET_Z; }
   const where = `${e ? `MTA entrance point at ${e.lat.toFixed(5)}, ${e.lon.toFixed(5)}. ` : ''}${t.globe ? 'Globe colour estimated: the MTA record has no booth hours.' : ''}`;
   for (const [m, lod] of [[k.solid, 0.8], [k.fine, RAIL_PX]]) {
     turnWith(r, m); for (const c of m.children) turnWith(r, c);
@@ -404,7 +419,8 @@ export function person(part, u, v, z, opt = {}) {
 }
 
 // whoever comes back is someone else
-export const someoneElse = g => redress(g.children[0], lookFor(Math.floor(Math.random() * CROWD.looks)));
+const onFoot = seed => { while (lookFor(seed).seated) seed++; return seed; }; // nobody in a wheelchair is put on a stair
+export const someoneElse = (g, walks) => { const seed = Math.floor(Math.random() * CROWD.looks); redress(g.children[0], lookFor(walks ? onFoot(seed) : seed)); };
 
 // the trains a track shows, one per route that stops there: class and car count from the library (trains.js, R-train). A
 // line the library does not have (PATH) gets a plain estimated train.
@@ -621,12 +637,16 @@ export function buildComplex(spec, nav, around = []) {
   }
 
   // ----- rooms -----
+  const pieces = groundPieces(spec, mine);
   for (const r of mine) {
     if (r.kind === 'street') continue;
     const line = spec.lines[r.line] || {};
     const laid = r.kind === 'platform' && line.paint_src?.floor; // how its floor is known, on the platform's own card
     const part = new Part(r.id, infoFrom(r.name, [r.note, recordText(r.record), r.kind === 'street' ? '' : r.ramp ? `From ${levelLong(Math.max(r.ramp.z0, r.ramp.z1))} to ${levelLong(Math.min(r.ramp.z0, r.ramp.z1))}` : `Floor ${levelLong(r.z)}`].filter(Boolean).join('. ') + `.${laid ? ` ${laid.note}` : ''}`, laid ? { ...r.src, refs: [...(r.src?.refs || []), ...laid.refs] } : r.src));
-    if (r.ramp) stairs(spec, part, r);
+    if (r.ramp) {
+      stairs(spec, part, r); const piece = pieces.find(p => p.first === r); if (piece) groundPiece(part, piece);
+      if (r.around) npcs.push(...climbers(part, r));
+    }
     else {
       // a platform is solid down to the trackbed and sits SEAT above it
       const depth = r.kind === 'platform' ? (r.z - ((shellOf(r)?.floor ?? r.z - 4.5)) - SEAT) : FLOOR_T;
@@ -648,6 +668,7 @@ export function buildComplex(spec, nav, around = []) {
         const facts = fc.devices.map(([id, n]) => [spec.types.fare_control[id].name, `${n}`]);
         m.userData.info = { t: 'Fare control', s: `${what}. ${fc.why}${fc.moved ? ' Set between two columns.' : ''}`, cls: fc.cls || 'estimated', refs, facts };
         keep.push(footprint(m));
+        npcs.push(...payers(part, r, fc, spec.types.fare_control, keep));
         }
         // railing shuts the rest of the line, to the walls and the stairs in its way (its end posts stand beside the gates, not in them)
         const railT = spec.types.fare_control.railing;
@@ -785,6 +806,25 @@ export function buildComplex(spec, nav, around = []) {
 
 // the side an elevator's doors face: the longest clear run of floor from it (estimated: no record says)
 const doorSide = ({ u, v }, [u0, v0, u1, v1]) => Object.entries({ u0: u - u0, u1: u1 - u, v0: v - v0, v1: v1 - v }).sort((a, b) => b[1] - a[1])[0][0];
+// people caught mid-trip, for a picture (artistic; the app's own riders move, and these would only stand in the way there):
+// on a street stair, and in the turnstiles with whoever comes behind. The MTA's count of turnstiles says how many.
+const TRIP = { stair: [0.3, 0.62], lanes: 3, behind: [4, 6.5] }; // how far up a stair; a rider to every so many turnstiles; ft behind one another
+const staged = (part, u, v, z, rot, seed) => { const g = person(part, u, v, z, { seed, rot }); g.visible = false; g.userData.staged = true; g.children[0].userData.base = z; return g; };
+function climbers(part, r) {
+  const rnd = randFrom(`${r.id}-trip`), [u0, v0, u1, v1] = runOf(r), u = r.ramp.axis === 'u';
+  return TRIP.stair.map((k, i) => { const s = (r.ramp.z1 > r.ramp.z0 ? k : 1 - k) + (rnd() - 0.5) * 0.1, a = i ? 0.3 : 0.7, at = turnedOut(r, ...(u ? [u0 + (u1 - u0) * s, v0 + (v1 - v0) * a] : [u0 + (u1 - u0) * a, v0 + (v1 - v0) * s])); return staged(part, ...at, footZ(r, ...at), FACE[`${r.ramp.axis}${rnd() < 0.5 ? 0 : 1}`], onFoot(Math.floor(rnd() * CROWD.looks))); });
+}
+function payers(part, r, fc, types, keep) {
+  const t = types.turnstile, n = fc.devices.find(([id]) => id === 'turnstile')?.[1] || 0, rnd = randFrom(`${r.id}-gates`), out = [], from = fc.line ? 0 : fc.from, across = fc.axis === 'u' || fc.line ? 'v' : 'u';
+  for (let i = 0; i < n - 1; i += TRIP.lanes) {
+    const a = from + (i + Math.floor(rnd() * Math.min(TRIP.lanes, n - 1 - i))) * t.dims.pitch + (t.dims.w + t.dims.pitch) / 2, way = rnd() < 0.6 ? 1 : -1;
+    for (const off of [way * (rnd() - 0.5), -way * (TRIP.behind[0] + rnd() * (TRIP.behind[1] - TRIP.behind[0]))]) {
+      const [u, v] = rowAt(fc, a, off), first = Math.abs(off) < 1; if (!first && (!clearOf(r, u, v, 1.5) || keep.slice(0, -1).some(k => overlap([u, v, u, v], k, 1.2)))) continue;
+      out.push(staged(part, u, v, r.z, FACE[`${across}${way > 0 ? 1 : 0}`], Math.floor(rnd() * CROWD.looks)));
+    }
+  }
+  return out;
+}
 // the way a person turns to look out over a platform's edge
 const seedOf = id => [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 2147483646, 7) + 1;
 const randFrom = id => { let s = seedOf(id); return () => (s = (s * 16807) % 2147483647) / 2147483647; };

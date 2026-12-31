@@ -41,7 +41,8 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
     if (best && !hall && at !== 'landing') { if (r.rect[2] - r.rect[0] > r.rect[3] - r.rect[1]) t.x = inside(best.position.x, r.rect[0], r.rect[2]); else t.z = inside(best.position.z, -r.rect[3], -r.rect[1]); }
     for (const x of fx.parts.trains) x.train.wear(x.train.routes[0]), Object.assign(x.train, { phase: 'dwell', low: x.train.stop, timer: 1e9 });
     fx.root.traverse(o => { if (o.isCSS2DObject || o === fx.parts.lid.group) o.visible = false; }); // a picture of the station: no labels, no street over it, and nobody's own figure
-    if (cut === 'street') { cut = 1; fx.root.traverse(o => { if (o.userData.piece) { o.userData.off = false; o.visible = true; } }); } // its street stairs go all the way up, each to its own piece of sidewalk
+    if (cut === 'street') { cut = 1; fx.root.traverse(o => { if (o.userData.piece) { o.userData.off = false; o.visible = true; } }); }
+    fx.root.traverse(o => { if (o.userData.staged) { o.visible = true; o.userData.stride = 1 + Math.round(Math.abs(o.position.x)) % 2 * 2; } }); // people caught mid-trip // its street stairs go all the way up, each to its own piece of sidewalk
     const rings = []; fx.root.traverse(o => { if (o.geometry?.type === 'RingGeometry') rings.push(o); }); // markers under whoever is walking
     for (const o of rings) (o.parent.children.every(x => x.isMesh && !x.isSprite) ? o.parent : o).removeFromParent();
     fx.root.children.find(o => o.children.some(c => c.userData.person === 'you' || c.children.some(x => x.userData.person === 'you')))?.removeFromParent();
