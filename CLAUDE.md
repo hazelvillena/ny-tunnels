@@ -32,6 +32,7 @@ python3 -m unittest discover -s pipeline && python3 pipeline/library.py
 python3 pipeline/track_coverage.py                 # OSM tracks against the station files (after a refresh)
 cd web && npm test                                 # NYT_COMPLEXES=/tmp/drafts to lint the scratch registry
 cd web && node evals/run.mjs                       # every drawing against every check, in a minute; --quick the 12 reference ones; then the jury (evals/jury.md)
+cd web && node evals/journeys.mjs --on phone       # a thumb's (or --on desk) way through the levels, every move checked; then the judges (evals/journeys.md)
 cd web && npm run build && npx vite preview --port 4173 & node tools/golden.mjs   # --complex <ids>; --approve to accept
 cd web && node tools/plates.mjs                    # a picture of each new station for the Library; --all to redraw
 cd web && node tools/peek.mjs                      # the look inside each station the map's lenses show; --all to redraw

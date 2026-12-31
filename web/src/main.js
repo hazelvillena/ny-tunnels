@@ -1,4 +1,5 @@
 // Below Ground: the city map, a walkable drawing of every station, ride mode, the Library, sources.
+import { PHONE } from './core/phone.js';
 import * as THREE from 'three';
 import { T, DARK_TEXT } from './theme.js';
 import { esc } from './core/html.js';
@@ -16,6 +17,7 @@ import { updatePeople } from './people/sprites.js';
 import { dress } from './people/cast.js';
 import { createHunt, near as nearGuest, randFrom } from './people/guest.js';
 import { createProvenance } from './ui/provenance.js';
+import { bullet } from './ui/facts.js';
 import { createStationUI } from './ui/station.js';
 import { createPeeks } from './ui/pins.js';
 import { steer, homeward } from './nav/steer.js';
@@ -109,6 +111,9 @@ function mount(c, next) {
   ui.bind(fx); lift.bind(fx); slice.bind(fx); place.bind(fx); monitor.bind(fx); hubBar(c);
   if (window.__nyt) window.__nyt.fx = fx;
 }
+// on a phone they are in the station's panel, off the drawing
+const seatHub = () => { const el = $('hub'); if (PHONE.matches) $('place').querySelector('.in').before(el); else $('monitor').before(el); };
+seatHub(); PHONE.addEventListener('change', seatHub);
 // the lines of a transfer complex, as one row of bullets: press one to change to it
 function hubBar(c) {
   const all = mates(c), el = $('hub'); el.hidden = all.length < 2; document.body.classList.toggle('hubbed', all.length > 1);
@@ -135,18 +140,18 @@ async function openComplex(id, { stop = null, quiet = false, there = false, whol
   const mine = ++trip, from = mode;
   if (c.id !== here.id || !fx) {
     const a = data.stations.find(s => s.id === (stop || c.anchor_stop)) || data.stations.find(s => c.stops.includes(s.id)), change = from === 'station' && mates(c).includes(here); // a transfer: the same drawing, seen from the other station
-    const slow = setTimeout(() => say(`${change ? 'Transfer to' : 'Opening'} ${c.short}`, 6000), there ? 1200 : 400);
+    const shown = there ? null : onItsWay(c, change), slow = there && setTimeout(() => onItsWay(c), 1200); await shown;
     // from another station: up over the city's tracks to this one, while its drawing is made
     if (from !== 'map' && !change) { go('map', null, { target: new THREE.Vector3(a.x, 0, -a.y), span: 3600 }); await flown(); }
-    const next = await make(c); clearTimeout(slow);
+    const next = await make(c).catch(e => { clearTimeout(slow); if (mine === trip) arrived(); throw e; }); clearTimeout(slow);
     if (mine !== trip) return;
     kept = null; mount(c, next); $('toast').hidden = true;
   }
   if (!quiet) history.pushState(null, '', `#${c.id}`);
-  if (there) { go('station', null, { stay: true }); return; }
+  if (there) { go('station', null, { stay: true }); arrived(); return; }
   if (from === 'map' && !whole) { warm = stale = true; await painted(); if (mine !== trip) return; go('station', null, { inside: stop, turnBy: Math.log(span() / 9000) / Math.log(span() / 90) }); }
   else { go('station'); if (stop) fx.arrive(stop); }
-  lift.sync();
+  lift.sync(); arrived();
 }
 // its first picture, which readies everything in it, is drawn before the flight and not during it
 const painted = () => new Promise(done => { const t0 = performance.now(), wait = () => (warm && performance.now() - t0 < 1500 ? setTimeout(wait, 16) : done()); wait(); });
@@ -155,9 +160,18 @@ const flown = () => new Promise(done => { const t0 = performance.now(), wait = (
 function visit(stopId) {
   const s = data.stations.find(x => x.id === stopId); if (!s) return;
   if (MAPPED[s.id]) { openComplex(MAPPED[s.id], { stop: s.id }); return; }
-  trip++; go('map', null, { target: new THREE.Vector3(s.x, 0, -s.y), span: 9000 }); cards.stationCard(s, lines.neighbours(s.id));
+  trip++; arrived(); go('map', null, { target: new THREE.Vector3(s.x, 0, -s.y), span: 9000 }); cards.stationCard(s, lines.neighbours(s.id));
 }
 addEventListener('popstate', () => { const id = location.hash.slice(1) || 'map'; if (registry.complexes.some(c => c.id === id)) openComplex(id, { quiet: true }); else go(landing(id, DRAWN)); });
+// pressed, a station answers at once: a card in the middle of the screen, there before the work of drawing it begins, that
+// clears as the way in opens
+const painting = () => new Promise(done => requestAnimationFrame(() => setTimeout(done, 0)));
+async function onItsWay(c, change = false) {
+  const el = $('opening'), p = drawnPlaces.find(x => x.id === c.id), [verb, name, bul] = el.children; clearTimeout(onItsWay.t); onItsWay.at = performance.now();
+  verb.textContent = change ? 'Changing to' : 'Opening'; name.textContent = p?.name || c.short; bul.innerHTML = (p?.routes || []).map(r => bullet(r, colorFor(r))).join('');
+  el.hidden = false; await painting(); el.classList.add('on'); await painting();
+}
+function arrived() { const el = $('opening'); if (el.hidden) return; clearTimeout(onItsWay.t); onItsWay.t = setTimeout(() => { el.classList.remove('on'); onItsWay.t = setTimeout(() => { el.hidden = true; }, 300); }, Math.max(0, 500 - (performance.now() - onItsWay.at))); }
 function say(text, ms = 4200) { const t = $('toast'); t.textContent = text; t.hidden = false; clearTimeout(say.t); say.t = setTimeout(() => { t.hidden = true; }, ms); }
 
 // ---------- the map up close ----------
@@ -527,7 +541,7 @@ const rotate = sgn => {
 function bubbleHint(t) { const h = $('hint'), old = h.dataset.base || h.textContent; h.dataset.base = old; h.textContent = t; h.classList.add('flash'); chrome.hint(); clearTimeout(bubbleHint.t); bubbleHint.t = setTimeout(() => { h.textContent = old; h.classList.remove('flash'); delete h.dataset.base; }, 3200); }
 $('n-in').onclick = () => zoomStep(1.4); $('n-out').onclick = () => zoomStep(1 / 1.4);
 $('lost').onclick = () => { $('lost').hidden = true; fit(); };
-$('n-rl').onclick = () => rotate(-1); $('n-rr').onclick = () => rotate(1); $('n-fit').onclick = fit;
+$('n-rl').onclick = () => rotate(-1); $('n-rr').onclick = () => rotate(1); $('n-fit').onclick = fit; $('m-turn').onclick = () => rotate(1);
 const syncNav = () => { for (const b of document.querySelectorAll('#navc .rot')) { b.dataset.t ??= b.title; b.setAttribute('aria-disabled', String(!canRotate())); b.title = canRotate() ? b.dataset.t : mode === 'station' ? 'Section can’t turn: it looks straight at the cut' : 'Turning works inside a station'; } };
 onKey('rotL', () => rotate(-1));
 onKey('rotR', () => rotate(1));
@@ -543,6 +557,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   const step = Math.min(0.1, (now - moved) / 1000); moved = now;
   if (mode === 'station' && fx.view !== 'walk') { const k = input.intent(); if (k.x || k.y) rig.cc.truck(k.x * span() * step * (k.run ? 1.2 : 0.6), -k.y * span() * step * (k.run ? 1.2 : 0.6), false); }
+  document.body.classList.toggle('moving', TOUCH && rig.down); // your hand is on the drawing: it has the screen
   const moving = rig.update(step) || sinking() || mode === 'ride' || input.active();
   const due = pace.due(now, moving);
   if (!everyFrame && covered()) return;

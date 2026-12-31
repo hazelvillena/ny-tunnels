@@ -111,14 +111,17 @@ every screen to it.
 | Where to go | Top right: City, Ride, Library, More | One bar at the bottom: City, Near me, Ride, Library |
 | In a station | The four drawings, top centre | The same bar holds the four drawings; the way back is top left |
 | Find a station | Top left, Near me beside it | Across the top, More beside it |
-| Levels | A panel, left | One button, right, above the bar |
+| Levels | A panel, left | One small control, right: the level you are on, one up, one down. Press it for the list, or slide: the row under your thumb opens |
+| A level | Framed whole | Come in on, close enough to see people, a long floor turned to run up the page |
+| Lines of a hub, turn, live sign | On screen | In the station's sheet; under More; one line, only with live times |
+| Section | The plans carry the cut | One tray: a bar to slide the cut along, which never stops on bare ground |
 | Zoom | Wheel, + and − (framing to framing) | Pinch, or two taps (framing to framing) |
 | Turn | Buttons, right-drag | Two fingers, or one button |
 | Read a part | Hover names it, a click opens a card beside it | A tap opens a sheet at the bottom |
 | Keys | A short list, under More | None, and none are mentioned |
 | Size | 36 px controls | 44 px or more, all within a thumb's reach but search and back |
 
-A window narrower than 1,130 px moves the four drawings to the bottom; under 700 px it is the phone's layout.
+A window narrower than 1,130 px moves the four drawings to the bottom; under 700 px, or a phone on its side, it is the phone's layout. A level stays open from one drawing to the next. Opening a station shows a card in the middle of the screen until it is drawn. `web/evals/journeys.mjs` makes these moves by touch and by mouse and checks each; [its judges](../web/evals/journeys.md) look at the rest.
 
 A station with more than six next-stop signs, seen whole, shows only its stations' names; pick a level or a platform, or
 zoom in, for its signs.

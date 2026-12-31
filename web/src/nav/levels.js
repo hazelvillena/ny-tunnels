@@ -1,6 +1,6 @@
 // The levels of a station, top to bottom: the street, each platform level, and the halls between. Rooms within a few
 // feet of a platform level belong to it; what is left makes levels of its own. No three.js.
-import { areaOf } from '../core/shape.js';
+import { areaOf, piecesOf } from '../core/shape.js';
 const TOL = 6, HALL = 900; // ft; sq ft: smaller leftover rooms are landings, not a level
 
 export function levelsOf(spec, rooms) {
@@ -10,7 +10,8 @@ export function levelsOf(spec, rooms) {
   for (const r of flat.filter(r => r.kind !== 'platform' && areaOf(r) >= HALL).sort((a, b) => areaOf(b) - areaOf(a))) { const l = join(r); if (l) l.rooms.push(r); else if (Math.abs(r.z) > TOL) out.push({ z: r.z, rooms: [r], platform: false }); }
   for (const l of out) {
     l.lines = [...new Set(l.rooms.filter(r => r.kind === 'platform').map(r => r.line))].flatMap(k => { const L = spec.lines[k]; return L.routes.length ? L.routes.map(n => ({ n, color: L.color })) : [{ n: L.name, color: L.color, pill: true }]; });
-    l.name = l.rooms.slice().sort((a, b) => (b.kind === 'platform') - (a.kind === 'platform') || areaOf(b) - areaOf(a))[0].name;
+    const own = l.rooms.filter(r => r.kind === 'platform').length;
+    l.name = own > 1 ? `${l.lines.map(x => x.n).join(' ')} platforms` : l.rooms.slice().sort((a, b) => (b.kind === 'platform') - (a.kind === 'platform') || areaOf(b) - areaOf(a))[0].name;
   }
   out.push({ z: 0, street: true, rooms: [], lines: [], name: 'Street' });
   return out.sort((a, b) => b.z - a.z);
@@ -19,6 +20,15 @@ export function levelsOf(spec, rooms) {
 // where the drawing is cut to look at a floor at `z`: over people's heads, and under any floor close over it (`over`: their
 // undersides). seat: how far a cut keeps from one
 export const openAt = (z, over, seat) => Math.min(z + 11, ...over.map(a => a - seat).filter(a => a > z + TOL));
+
+// a cut never slices a slab in plan: inside one (or several, stacked) it moves down to the next clear height, or what
+// you asked to lift off would stay drawn. Up only where less than `HEAD` ft would stay open over the floor below
+const HEAD = 2;
+export function clearOf(z, slabs, floors, seat) {
+  const slide = up => { let y = z; for (let moved = true; moved;) { moved = false; for (const [a, b] of slabs) if (y > a - seat && y < b + seat) { y = up ? b + seat : a - seat; moved = true; } } return y; };
+  const down = slide(false);
+  return down >= Math.max(-Infinity, ...floors.filter(f => f < z)) + HEAD ? down : slide(true);
+}
 
 // where each level's button sits along a ruler `size` px tall: at its true height, spread so none closer than `gap`
 export function spread(ys, gap, size) {
@@ -34,10 +44,12 @@ export function spread(ys, gap, size) {
 const OVER = 6;
 // the lowest level the knife opens. Under a viaduct there is only the street, and a cut there would leave nothing standing
 export const lowest = levels => levels.findLastIndex(l => !l.street);
+const PIECE = 40; // ft
 // the spot on a level's floors nearest to [u, v], a little in from the edge
 export function spotOn(rooms, u, v, edge = 15) {
   const near = (x, a, b) => (b - a < 2 * edge ? (a + b) / 2 : Math.min(b - edge, Math.max(a + edge, x)));
-  return rooms.map(r => [near(u, r.rect[0], r.rect[2]), near(v, r.rect[1], r.rect[3])]).sort((p, q) => Math.hypot(p[0] - u, p[1] - v) - Math.hypot(q[0] - u, q[1] - v))[0];
+  const floors = r => { const [a, b, c, d] = r.rect, some = r.poly && Math.max(c - a, d - b) > 2 * edge ? piecesOf(r, PIECE) : []; return some.length ? some : [r.rect]; }; // the box round a long bent hall is mostly paper
+  return rooms.flatMap(floors).map(q => [near(u, q[0], q[2]), near(v, q[1], q[3])]).sort((p, q) => Math.hypot(p[0] - u, p[1] - v) - Math.hypot(q[0] - u, q[1] - v))[0];
 }
 export function column(levels, top, gap) {
   const cuts = levels.map((l, i) => (i ? l.z + OVER : Math.max(top, l.z + OVER))), n = levels.length, last = Math.max(0, lowest(levels));

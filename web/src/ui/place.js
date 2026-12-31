@@ -32,7 +32,7 @@ export function createPlace(el, { data, colorFor, neighbours, onNext, onOpenPane
     exits = exitsOf(s);
     box.innerHTML = `<h2>${esc(s.name)}</h2>${s.blurb ? `<p>${esc(s.blurb)}</p>` : ''}
       <div class="tabs" role="tablist" aria-label="${esc(s.name)}">${TABS.filter(([k]) => k !== 'exits' || exits.length).map(([k, t]) => `<button role="tab" data-tab="${k}">${t}</button>`).join('')}</div><div class="tab" role="tabpanel"></div>${facts(station())}`;
-    show(tab === 'exits' && !exits.length ? 'trains' : tab);
+    show(tab === 'exits' && !exits.length || tab === 'trains' && fx.liveStatus() === 'sim' && next.length ? 'stops' : tab); // no live times: nothing to open on
     timer = setInterval(() => { if (tab === 'trains') show('trains'); }, 10000);
   }
   function drawCity() {

@@ -1,4 +1,5 @@
 // What keeps the screen calm: the More menu, and a hint that shows and goes (once for each drawing, on a touch screen).
+import { PHONE as phone } from '../core/phone.js';
 const $ = id => document.getElementById(id);
 const HINT_MS = 7000;
 
@@ -12,7 +13,7 @@ export function createChrome({ onTour }) {
   $('keys').addEventListener('click', () => { $('help').hidden = false; });
 
   // under your thumb on a phone, beside the search anywhere else
-  const phone = matchMedia('(max-width:700px)'), near = $('near'), ride = document.querySelector('#bar [data-mode=ride]');
+  const near = $('near'), ride = document.querySelector('#bar [data-mode=ride]');
   const dock = () => (phone.matches ? ride.before(near) : $('find-q').after(near));
   dock(); phone.addEventListener('change', dock);
 

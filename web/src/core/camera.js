@@ -133,7 +133,7 @@ export function createRig(camera, dom, H0) {
         const q = new THREE.Vector3(x, y, z).sub(c); w = Math.max(w, Math.abs(q.dot(right))); h = Math.max(h, Math.abs(q.dot(top)));
       }
       const aspect = camera.right !== undefined ? (camera.right - camera.left) / (camera.top - camera.bottom) : 1;
-      return this.view(c, d, Math.max(2 * h, 2 * w / aspect) * (1 + 2 * pad), smooth);
+      return this.view(c, d, (aspect < 1 ? Math.max(2 * w, 2 * h * aspect) : Math.max(2 * h, 2 * w / aspect)) * (1 + 2 * pad), smooth); // a span is ft across a tall screen, up a wide one
     },
     moveBy(v) { const t = cc.getTarget(T, false); cc.moveTo(t.x + v.x, t.y + v.y, t.z + v.z, false); },
     rotate90(sgn) { flight = null; return cc.rotate(sgn * Math.PI / 2, 0, true); },

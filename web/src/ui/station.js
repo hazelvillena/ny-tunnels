@@ -1,4 +1,5 @@
 // Station UI: drawing modes, section controls, detail panel, hover tooltip, onboarding.
+import { PHONE } from '../core/phone.js';
 import { esc } from '../core/html.js';
 import { sheet, known, direction } from './facts.js';
 const $ = id => document.getElementById(id);
@@ -12,15 +13,15 @@ const HINT = {
 // touch: the same hints in finger verbs
 const TOUCH = matchMedia('(pointer:coarse)').matches;
 const HINT_TOUCH = {
-  axon: 'Slide the red knife to cut through · two fingers to turn · tap anything to read it',
+  axon: 'Go down a level at the right · tap anything to read it',
   section: 'Slide the red line to move the cut · drag the drawing to look along it',
-  plan: 'One level from above · slide the red knife to change level',
+  plan: 'One level from above · change it at the right',
   walk: 'Tap a floor to walk there',
 };
 export function createStationUI({ colorFor, refLinks, onView, onPick, onPoint, onOpen }) {
   let fx = null;
   const views = $('views');
-  function showView(name) {
+  function showView(name) { syncSection();
     hover(null);
     views.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === name)));
     $('secbar').hidden = name !== 'section';
@@ -57,7 +58,6 @@ export function createStationUI({ colorFor, refLinks, onView, onPick, onPoint, o
   const panel = $('detail');
   // `at` () => {x, y} | null: the picked spot on screen. The card is a callout beside it, its pointer on it, following
   // it while open; on a phone it is a sheet at the bottom that moves to the top when it would cover the spot
-  const PHONE = matchMedia('(max-width:700px)');
   let anchor = null, picked = null;
   function open(d, at = null) {
     onOpen?.(); picked = d.cls; onPick?.(picked);
