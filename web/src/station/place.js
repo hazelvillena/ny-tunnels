@@ -84,7 +84,10 @@ export function unpaid(r, doors, u, v) {
 // the wall a booth or a machine stands before, and as far to each side as it is deep, which it hides from a corner: nothing hangs there
 export const BEHIND = 6;
 export const behindOf = items => items.filter(i => i.t.place.where.startsWith('fare')).map(({ t, at }) => { const [a, b, c, d] = footOf(t, at), out = 1 + t.dims.d; return at.axis === 'u' ? [a - out, b - BEHIND, c + out, d + BEHIND] : [a - BEHIND, b - out, c + BEHIND, d + out]; });
-export function furnish(r, types, { grid = null, walls = [], keep = [], wells = r.holes || [], share = () => null, top = r.z + 10, doors = [] }) {
+// the floor a buyer and the next in line stand on in front of a machine, and one rider asking at a booth
+export const QUEUE = { fare: 5, fare_one: 3 };
+export const queueOf = (t, at) => footOf(t, at, QUEUE[t.place.where] - 0.01);
+export function furnish(r, types, { grid = null, walls = [], keep = [], wells = r.holes || [], share = () => null, top = r.z + 10, doors = [], lanes = [] }) {
   const out = [], air = [], [u0, v0, u1, v1] = r.rect, along = grid ? grid.along : v1 - v0 > u1 - u0;
   const a0 = along ? v0 : u0, a1 = along ? v1 : u1, mid = along ? (u0 + u1) / 2 : (v0 + v1) / 2, breadth = along ? u1 - u0 : v1 - v0;
   const at = (s, c = mid, axis = along ? 'v' : 'u', n = 1) => ({ u: along ? c : s, v: along ? s : c, z: r.z, axis, n });
@@ -112,7 +115,9 @@ export function furnish(r, types, { grid = null, walls = [], keep = [], wells = 
       const f = r.fare[0], fl = f.from + 8, c = f.line ? [(f.line[0] + f.line[2]) / 2, (f.line[1] + f.line[3]) / 2] : f.axis === 'u' ? [fl, f.at] : [f.at, fl], far = p => Math.hypot(p.u - c[0], p.v - c[1]);
       const slots = walls.flatMap(w => { const q = []; for (let s = w.a + t.dims.w / 2 + 1; s <= w.b - t.dims.w / 2 - 1; s += 0.5) q.push({ ...(w.axis === 'u' ? { u: s, v: w.at } : { u: w.at, v: s }), z: r.z, axis: w.axis, n: w.n }); return q; }).filter(p => unpaid(r, doors, p.u, p.v) !== false).sort((a, b) => far(a) - far(b)); // you pay before the gates
       for (let left = where === 'fare_one' ? 1 : n; left > 0; left--) {
-        const free = slots.filter(p => !keep.some(k => overlap(footOf(t, p, 4), k, 0.4))), p = free.find(p => !doors.some(([u, v]) => overlap(footOf(t, p), [u, v, u, v], FOOT))) || free[0]; if (!p) break; // and never in front of the stair you come down by
+        const free = slots.filter(p => !keep.some(k => overlap(footOf(t, p, 4), k, 0.4))), walks = p => +doors.some(([u, v]) => overlap(footOf(t, p), [u, v, u, v], FOOT)), queues = p => +lanes.some(k => overlap(queueOf(t, p), k)), turned = p => +((p.axis === 'u' ? -p.n : p.n) < 0);
+        // not in front of the stair you come down by, nor with its queue across the gates; and, all else being equal, with its face to the reader
+        const p = free.map(p => [4 * walks(p) + 2 * queues(p) + turned(p), p]).sort((a, b) => a[0] - b[0])[0]?.[1]; if (!p) break;
         add(t, p, keep, footOf(t, p, 0.01));
       }
     }

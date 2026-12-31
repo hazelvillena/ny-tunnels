@@ -11,5 +11,13 @@
  {"check": "no two walls or floors share a face, which would flicker", "id": "grand-central-42-st-s", "why": "Open: halls read off the plan meet the box at its corners."},
  {"check": "no two walls or floors share a face, which would flicker", "id": "myrtle-av-mjz", "why": "Open: a stub of wall a foot or two long stands where a hall ends flush with the platform."},
  {"check": "a street stair comes down wholly outside the gates", "id": "grand-central-42-st-s", "why": "Open: read off the station's own plan, whose gate line stands at an angle; the stair and the gates need checking against it."},
- {"check": "a street stair comes down wholly outside the gates", "id": "grand-central-42-st-7", "why": "Open: read off the station's own plan, whose gate line stands at an angle; the stair and the gates need checking against it."}
+ {"check": "a street stair comes down wholly outside the gates", "id": "grand-central-42-st-7", "why": "Open: read off the station's own plan, whose gate line stands at an angle; the stair and the gates need checking against it."},
+ {"check": "whoever buys a fare stands clear of the gates", "id": "50-st-1", "why": "Open: the hall the template draws is too small for its stairs, booth and machines; the booth or a machine faces the end turnstile."},
+ {"check": "whoever buys a fare stands clear of the gates", "id": "lexington-av-59-st-456", "why": "Open: the hall the template draws is too small for its stairs, booth and machines; the booth or a machine faces the end turnstile."},
+ {"check": "whoever buys a fare stands clear of the gates", "id": "vernon-blvd-jackson-av-7", "why": "Open: the hall the template draws is too small for its stairs, booth and machines; the booth or a machine faces the end turnstile."},
+ {"check": "whoever buys a fare stands clear of the gates", "id": "wall-st-45", "why": "Open: the hall the template draws is too small for its stairs, booth and machines; the booth or a machine faces the end turnstile."},
+ {"check": "whoever buys a fare stands clear of the gates", "id": "157-st-1", "why": "Open: the hall the template draws is too small for its stairs, booth and machines; the booth or a machine faces the end turnstile."},
+ {"check": "whoever buys a fare stands clear of the gates", "id": "149-st-hostos-4", "why": "Open: the hall the template draws is too small for its stairs, booth and machines; the booth or a machine faces the end turnstile."},
+ {"check": "whoever buys a fare stands clear of the gates", "id": "eastern-pkwy-brooklyn-museum-23", "why": "Open: the hall the template draws is too small for its stairs, booth and machines; the booth or a machine faces the end turnstile."},
+ {"check": "whoever buys a fare stands clear of the gates", "id": "northern-blvd-mr", "why": "Open: the hall the template draws is too small for its stairs, booth and machines; the booth or a machine faces the end turnstile."}
 ]

@@ -210,9 +210,10 @@ export function rings(pts, section) {
     return section.map(([x, y]) => [p[0] + r[0] * x, y === GROUND ? 0 : p[2] + y, -(p[1] + r[1] * x)]);
   });
 }
-// that section swept along the run, closed at both ends
-export function sweep(pts, section, color) {
+// that section swept along the run, closed at both ends. `sunk` { foot, k }: at vertex i only k[i] of its height above `foot` is left
+export function sweep(pts, section, color, sunk) {
   const pos = [], R = rings(pts, section), last = R.at(-1);
+  if (sunk) R.forEach((ring, i) => ring.forEach(q => { const foot = pts[i][2] + sunk.foot; q[1] = foot + (q[1] - foot) * sunk.k[i]; }));
   for (let i = 1; i < R.length; i++) for (let k = 0; k < section.length; k++) {
     const k2 = (k + 1) % section.length, a = R[i - 1][k], b = R[i - 1][k2], c = R[i][k2], d = R[i][k];
     pos.push(...a, ...b, ...c, ...a, ...c, ...d);
@@ -223,8 +224,9 @@ export function sweep(pts, section, color) {
 }
 // a tunnel's two walls: [{ id, side, pts }], pts along the wall's middle. They stand where the track runs under the
 // street, and not in the bed of another at its level: two tracks that close up, or join, share one tunnel. Nor `within`
-// the station's box, which has walls of its own
-const CELL = 60, BITE = 3, LEVEL = 8, SCRAP = 50; // ft: how the beds are looked up, how finely a wall is cut, how near in height is the same level, what is too short between two tracks to be a wall
+// the station's box, which has walls of its own. A wall that another bed ends part way (`sinks`: at its start, at its end)
+// goes down into the bed over its last SINK ft: a blunt block between two tracks looks left over
+const CELL = 60, BITE = 3, LEVEL = 8, SCRAP = 50, SINK = 60; // ft: how the beds are looked up, how finely a wall is cut, how near in height is the same level, what is too short between two tracks to be a wall
 export function tunnelWalls(runs, { w, wall_t }, within = () => false) {
   const h = w / 2 + wall_t / 2, cells = new Map(), key = (u, v) => `${Math.floor(u / CELL)},${Math.floor(v / CELL)}`;
   for (const r of runs) for (let i = 1; i < r.pts.length; i++) {
@@ -232,28 +234,36 @@ export function tunnelWalls(runs, { w, wall_t }, within = () => false) {
     for (let k = 0; k <= n; k++) for (const du of [-w, 0, w]) for (const dv of [-w, 0, w]) at.add(key(a[0] + (b[0] - a[0]) * k / n + du, a[1] + (b[1] - a[1]) * k / n + dv));
     for (const c of at) { if (!cells.has(c)) cells.set(c, []); cells.get(c).push([r.id, a, b]); }
   }
-  const free = (id, [u, v, z]) => z < STREET && !within([u, v, z]) && !(cells.get(key(u, v)) || []).some(([other, a, b]) => {
+  const inBed = (id, [u, v, z]) => (cells.get(key(u, v)) || []).some(([other, a, b]) => {
     if (other === id) return false;
     const du = b[0] - a[0], dv = b[1] - a[1], l2 = du * du + dv * dv || 1, k = Math.min(1, Math.max(0, ((u - a[0]) * du + (v - a[1]) * dv) / l2));
     return Math.abs(a[2] + (b[2] - a[2]) * k - z) < LEVEL && Math.hypot(a[0] + du * k - u, a[1] + dv * k - v) < w / 2;
   });
-  const out = [];
+  const free = (id, p) => p[2] < STREET && !within(p) && !inBed(id, p), out = [];
   for (const r of runs) for (const side of [-1, 1]) {
     const mid = rings(r.pts, [[side * h, 0]]).map(([[x, y, z]]) => [x, -z, y]);
-    let on = [];
+    let on = [], by = false, from = false; // `by`: was it another bed that broke the wall off last
     const long = () => on.reduce((a, p, i) => a + (i ? Math.hypot(p[0] - on[i - 1][0], p[1] - on[i - 1][1]) : 0), 0);
-    const close = end => { if (on.length > 1 && (on[0] === mid[0] || end || long() > SCRAP)) out.push({ id: r.id, side, pts: on }); on = []; };
+    const close = end => { if (on.length > 1 && (on[0] === mid[0] || end || long() > SCRAP)) out.push({ id: r.id, side, pts: on, sinks: [from, !end && by] }); on = []; };
     for (let i = 1; i < mid.length; i++) {
       const a = mid[i - 1], b = mid[i], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / BITE)), at = k => a.map((x, j) => x + (b[j] - x) * k / n);
       for (let k = 0; k < n; k++) {
-        if (!free(r.id, at(k + 0.5))) { close(); continue; }
-        if (!on.length) on.push(k ? at(k) : a);
+        if (!free(r.id, at(k + 0.5))) { by = inBed(r.id, at(k + 0.5)); close(); continue; }
+        if (!on.length) { on.push(k ? at(k) : a); from = by; }
         if (k === n - 1) on.push(b); else if (!free(r.id, at(k + 1.5))) on.push(at(k + 1));
       }
     }
     close(true);
   }
   return out;
+}
+// a wall's vertices, with one more where each sinking end begins to go down, and how much of its height is left at each
+export function sinking({ pts, sinks }) {
+  const L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const all = L.at(-1), d = Math.min(SINK, all / 2), out = pts.map((p, i) => [L[i], p]);
+  for (const s of [sinks[0] && d, sinks[1] && all - d]) if (s) { const i = L.findIndex(l => l > s); if (i > 0 && s - L[i - 1] > 0.1 && L[i] - s > 0.1) out.push([s, pts[i - 1].slice(0, 3).map((x, j) => x + (pts[i][j] - x) * (s - L[i - 1]) / (L[i] - L[i - 1]))]); }
+  out.sort((a, b) => a[0] - b[0]);
+  return { pts: out.map(x => x[1]), k: out.map(([s]) => Math.min(1, sinks[0] ? s / d : 1, sinks[1] ? (all - s) / d : 1)) };
 }
 export const rect = (x0, x1, y0, y1) => [[x0, y0], [x0, y1], [x1, y1], [x1, y0]];
 const merged = geos => { const m = new THREE.Mesh(mergeGeometries(geos), solidMat()); m.userData.kit = true; return m; };
@@ -273,7 +283,7 @@ export function approachParts(runs, Part, { track: tk, box, el, inside }) {
     const z = rs.flatMap(r => r.pts.map(p => p[2])), mean = z.reduce((a, b) => a + b, 0) / z.length;
     const part = new Part(`track-${id}`, { t: 'Subway track', cls: 'derived', s: `Track ${id} on the MTA’s own alignment. Its depth between stations is estimated: no public record gives it.`, refs: [{ id: 'mta-track-lrs' }], facts: [['Track', id]] });
     const { w, wall_t, floor_t, wall_h } = box, h = w / 2, base = -0.9 - floor_t, G = tk.gauge / 2 + 0.11;
-    const bed = [], walls = sides.filter(x => x.id === id).flatMap(({ pts }) => [sweep(pts, rect(-wall_t / 2, wall_t / 2, base, wall_h), P.concreteDark), sweep(pts, rect(-wall_t / 2, wall_t / 2, wall_h, wall_h + SEAT), P.cut)]), rails = [], fineRails = [], ties = [], stripe = [], posts = [], fill = [];
+    const bed = [], walls = sides.filter(x => x.id === id).map(sinking).flatMap(({ pts, k }) => [[base, wall_h, P.concreteDark], [wall_h, wall_h + SEAT, P.cut]].map(([lo, hi, color]) => sweep(pts, rect(-wall_t / 2, wall_t / 2, lo, hi), color, { foot: base, k }))), rails = [], fineRails = [], ties = [], stripe = [], posts = [], fill = [];
     for (const { pts, color, third } of rs) {
       bed.push(sweep(pts, rect(-h, h, base, -0.9), P.trough));
       for (const x of [-G, G]) rails.push(sweep(pts, rect(x - 0.18, x + 0.18, -0.5, 0), K.railSteel));
