@@ -139,23 +139,23 @@ export function dashes(guides, floors, cells, { beside = 9, least = 16 } = {}) {
 // who is in the halls: one person to `per` sq ft, thickest by the stairs and gates, where people really are. Drawn for
 // scale and life, not counted. `inside(room, u, v)`: may someone stand there. → [{ room, u, v, z }]
 // Round each of `looks` [u, v, z], where a close-up is taken, they gather in twos and threes; and stairs carry people too
-export function crowdOf(rooms, inside, { per = 240, most = 420, near = 45, apart = 3.2, looks = [], round = 19, group = 14, step = 5.5 } = {}) {
+export function crowdOf(rooms, inside, { per = 240, most = 420, near = 45, apart = 3.2, looks = [], round = 19, group = 12, step = 5.5 } = {}) {
   let seed = 7; const rnd = () => { let t = (seed += 0x6d2b79f5); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, ramps = rooms.filter(r => r.ramp), out = [];
   for (const r of rooms) {
     if (r.ramp || r.kind === 'street') continue;
     const [a, b, c, d] = r.rect, gates = (r.fare || []).map(f => (f.line ? [(f.line[0] + f.line[2]) / 2, (f.line[1] + f.line[3]) / 2] : f.axis === 'u' ? [f.from, f.at] : [f.at, f.from]));
     const draws = [...gates, ...ramps.filter(q => Math.abs(q.ramp.z0 - r.z) < 1 || Math.abs(q.ramp.z1 - r.z) < 1).map(q => [(q.rect[0] + q.rect[2]) / 2, (q.rect[1] + q.rect[3]) / 2])];
-    const own = [], n = area(r) / (r.kind === 'platform' ? per / 2 : per), lines = (r.fare || []).map(f => f.line || (f.axis === 'u' ? [f.from, f.at, f.from + 3 * f.devices.reduce((s, d) => s + d[1], 0), f.at] : [f.at, f.from, f.at, f.from + 3 * f.devices.reduce((s, d) => s + d[1], 0)]));
+    const own = [], edge = r.kind === 'platform' ? 4.5 : 1.5, n = area(r) / (r.kind === 'platform' ? per / 2 : per), lines = (r.fare || []).map(f => f.line || (f.axis === 'u' ? [f.from, f.at, f.from + 3 * f.devices.reduce((s, d) => s + d[1], 0), f.at] : [f.at, f.from, f.at, f.from + 3 * f.devices.reduce((s, d) => s + d[1], 0)]));
     const off = ([x0, y0, x1, y1], u, v) => { const l = (x1 - x0) ** 2 + (y1 - y0) ** 2 || 1, t = Math.max(-0.3, Math.min(1.3, ((u - x0) * (x1 - x0) + (v - y0) * (y1 - y0)) / l)); return Math.hypot(u - x0 - t * (x1 - x0), v - y0 - t * (y1 - y0)); };
-    const blocked = (u, v) => lines.some(l => off(l, u, v) < 3.4) || ramps.some(q => u > q.rect[0] - 2 && u < q.rect[2] + 2 && v > q.rect[1] - 2 && v < q.rect[3] + 2);
+    const blocked = (u, v) => lines.some(l => off(l, u, v) < 6) || ramps.some(q => u > q.rect[0] - 2 && u < q.rect[2] + 2 && v > q.rect[1] - 2 && v < q.rect[3] + 2);
     for (let k = 0; k < n && own.length < most; k++) {
       const u = a + 3 + rnd() * (c - a - 6), v = b + 3 + rnd() * (d - b - 6), close = Math.min(1e3, ...draws.map(p => Math.hypot(p[0] - u, p[1] - v)));
-      if (rnd() > 0.35 + Math.exp(-close / near) || blocked(u, v) || ![[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2]].every(([x, y]) => inside(r, u + x, v + y)) || own.some(p => Math.hypot(p.u - u, p.v - v) < apart)) continue;
+      if (rnd() > 0.35 + Math.exp(-close / near) || blocked(u, v) || ![[0, 0], [edge, 0], [-edge, 0], [0, edge], [0, -edge]].every(([x, y]) => inside(r, u + x, v + y)) || own.some(p => Math.hypot(p.u - u, p.v - v) < apart)) continue;
       own.push({ room: r.id, u, v, z: r.z });
     }
     for (const [x, y] of looks.filter(l => Math.abs(l[2] - r.z) < 6 && l[0] > a && l[0] < c && l[1] > b && l[1] < d)) for (let k = 0; k < group * 6; k++) {
       const t = rnd() * 6.3, q = Math.sqrt(rnd()) * round, pair = rnd() * 6.3;
-      if (own.filter(p => Math.hypot(p.u - x, p.v - y) < round).length < group) for (const [u, v] of [[x + q * Math.cos(t), y + q * Math.sin(t)], [x + q * Math.cos(t) + 2.6 * Math.cos(pair), y + q * Math.sin(t) + 2.6 * Math.sin(pair)]]) if (!blocked(u, v) && [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]].every(([x, y]) => inside(r, u + x, v + y)) && !own.some(p => Math.hypot(p.u - u, p.v - v) < 2.5)) own.push({ room: r.id, u, v, z: r.z });
+      if (own.filter(p => Math.hypot(p.u - x, p.v - y) < round).length < group) for (const [u, v] of [[x + q * Math.cos(t), y + q * Math.sin(t)], [x + q * Math.cos(t) + 2.6 * Math.cos(pair), y + q * Math.sin(t) + 2.6 * Math.sin(pair)]]) if (!blocked(u, v) && [[0, 0], [edge, 0], [-edge, 0], [0, edge], [0, -edge]].every(([x, y]) => inside(r, u + x, v + y)) && !own.some(p => Math.hypot(p.u - u, p.v - v) < 2.5)) own.push({ room: r.id, u, v, z: r.z });
     }
     out.push(...own);
   }
