@@ -7,7 +7,7 @@
 import { createRequire } from 'module';
 import fs from 'fs';
 import { GL, sheet, closeUp } from './frame.mjs';
-import { SHEET, ANGLES, floorsOf, tierOf, footOf, headOf, guidesOf, arrange, layOut, crossings, dashes, crowdOf, nextStop } from '../src/poster/layout.js';
+import { SHEET, ANGLES, floorsOf, tierOf, footOf, headOf, guidesOf, arrange, layOut, dashes, faults, crowdOf, nextStop } from '../src/poster/layout.js';
 import { buildNav } from '../src/nav/navmesh.js';
 import { footZ } from '../src/station/stairs.js';
 import { W as WIDE, H as HIGH, PX_PER_FT, FACINGS, FRAMES } from '../src/people/pixel.js';
@@ -40,9 +40,9 @@ function closeUps() {
   for (const f of floors) { const p = main.find(r => tierOf(floors, r.z) === f); if (p) out.push({ id: `p-${f.id}`, name: 'On the platform', lines: f.routes, note: [spec.lines[p.line]?.layout, depth(p.z)].filter(Boolean).join(', '), along: alongOf(p), top: under(p.z, p.rect), ...VIEW.platform }); }
   const climbs = ramps.filter(r => headOf(r) !== 0).sort((a, b) => rise(b) - rise(a)), climb = climbs[0], like = climbs.filter((r, i) => rise(r) > 0.75 * rise(climb) && r.kind === climb.kind && !climbs.slice(0, i).some(q => Math.hypot(mid(q)[0] - mid(r)[0], mid(q)[1] - mid(r)[1]) < 25)).slice(0, 3);
   if (climb) out.push({ id: 'climb', name: 'The long climb', note: `${climb.kind === 'escalator' ? 'Escalators' : 'A stair'} rising ${Math.round(rise(climb))} ft`, along: like.map(r => [...mid(r), (footOf(r) + headOf(r)) / 2, headOf(r) - 0.5]), cut: null, z: footOf(climb), ...VIEW.climb, ft: Math.max(38, rise(climb) * VIEW.climb.ft) });
-  // the entrance in the middle and those farthest out: whichever each sheet shows best
-  const doors = spec.entrances.filter(e => e.type.startsWith('Stair') || e.type === 'Escalator'), far = (a, b) => (e, f) => f.u * a + f.v * b - e.u * a - e.v * b, some = doors.length ? [[...doors].sort((a, b) => Math.hypot(a.u, a.v) - Math.hypot(b.u, b.v))[0], ...[[1, 0], [-1, 0], [0, 1], [0, -1]].map(d => [...doors].sort(far(...d))[0])] : [];
-  if (doors.length) out.push({ id: 'street', name: 'From the street', note: `One of ${spec.entrances.length} ways in`, along: [...new Set(some)].map(e => { const r = rooms.find(q => q.id === e.room); return r ? [...mid(r), -2] : [e.u, e.v, 2]; }), cut: null, ...VIEW.street });
+  // the ways in from the sidewalk, from the middle out, none beside another: whichever each sheet shows best
+  const doors = spec.entrances.filter(e => !/passage/i.test(e.type)).map(e => rooms.find(r => r.id === e.room)).filter(r => r && headOf(r) === 0 && rise(r) < 30).sort((a, b) => Math.hypot(...mid(a)) - Math.hypot(...mid(b))), some = []; for (const r of doors) if (some.length < 7 && !some.some(q => Math.hypot(mid(q)[0] - mid(r)[0], mid(q)[1] - mid(r)[1]) < 60)) some.push(r);
+  if (some.length) out.push({ id: 'street', name: 'From the street', note: `One of ${spec.entrances.length} ways in`, along: some.map(r => [...mid(r), -3]), cut: 'street', ...VIEW.street });
   const mine = hand.bubbles || []; return [...out.filter(b => !mine.some(m => m.id === b.id && m.drop)).map(b => ({ ...b, ...mine.find(m => m.id === b.id) })), ...mine.filter(m => !m.drop && !out.some(b => b.id === m.id))];
 }
 
@@ -56,14 +56,14 @@ const peopled = (p, above = false) => p.evaluate(({ crowd, above, body }) => {
   window.__top = 1e9; if (above) for (const { nav, cx } of S) for (const [rid, part] of cx.parts.rooms) { const r = nav.byId.get(rid), z = r.ramp ? Math.min(r.ramp.z0, r.ramp.z1) : r.z; let on = part.group.visible; Object.defineProperty(part.group, 'visible', { get: () => on && z < __top, set: v => { on = v; } }); } // a close-up looks in under the floor above
   const twin = o => { const all = []; o.traverse(x => all.push([x, x.userData])); for (const [x] of all) x.userData = {}; const k = o.clone(); for (const [x, u] of all) x.userData = u; k.children[0].userData = { ...o.children[0].userData }; return k; }; // three copies userData as text, which a loop in it breaks
   const partOf = id => { for (const { cx } of S) if (cx.parts.rooms.has(id)) return cx.parts.rooms.get(id); };
-  window.__cut = 1e9; own.root.updateMatrixWorld(true);
+  window.__cut = 1e9; window.__street = false; own.root.updateMatrixWorld(true);
   // the app draws only the people it made, and by its own zoom: these stand for the picture, each facing a way of their own
   const worn = new Map(), dressed = (s, i) => {
     const col = [0, 2, 0, 2, 1, 3][i % 6] * body.frames + (i % 3 ? 0 : 1 + i % (body.frames - 1)), alone = m => { const n = m.clone(), was = m.onBeforeCompile; n.onBeforeCompile = (sh, r) => { was(sh, r); sh.uniforms.uFade = { value: 1 }; }; n.customProgramCacheKey = m.customProgramCacheKey; n.clippingPlanes = null; n.map = m.map.clone(); n.map.offset.set(col / body.cols, 0); return n; };
     if (!worn.has(i)) worn.set(i, [alone(s.material), alone(s.userData.occluder)]); [s.material, s.userData.occluder] = worn.get(i); s.visible = true;
     s.onBeforeRender = (r, scene, cam) => { const y = cam.matrixWorld.elements[9], k = Math.max(0.6, Math.sqrt(Math.max(0, 1 - y * y))); s.scale.set(k * body.w, k * body.h, 1); s.updateMatrixWorld(true); };
   };
-  crowd.forEach((c, i) => { let who; const part = partOf(c.room); if (!part) return; const g = twin(folk[(who = (i * i * 31 + i * 7) % Math.min(72, folk.length))]), s = g.children[0]; dressed(s, who); g.position.copy(part.group.worldToLocal(own.root.localToWorld(own.at(c.u, c.v, c.z)))); Object.defineProperty(g, 'visible', { get: () => c.z + 5 < window.__cut, set() {} }); part.group.add(g); }); // whoever stands above a view's cut is left out of it
+  crowd.forEach((c, i) => { let who; const part = partOf(c.room); if (!part) return; const g = twin(folk[(who = i * 29 % Math.min(72, folk.length))]), s = g.children[0]; dressed(s, who); g.position.copy(part.group.worldToLocal(own.root.localToWorld(own.at(c.u, c.v, c.z)))); Object.defineProperty(g, 'visible', { get: () => (c.walk ? window.__street : c.z + 5 < window.__cut) && !g.userData.near, set() {} }); g.userData.part = part; part.group.add(g); }); // whoever stands above a view's cut is left out of it
 }, { crowd, above, body: { w: WIDE / PX_PER_FT, h: HIGH / PX_PER_FT, frames: FRAMES.length, cols: FACINGS.length * FRAMES.length } });
 
 const chrome = await chromium.launch(GL);
@@ -182,7 +182,7 @@ async function lay(a) {
   const svg = sheetSvg({ layers, per, fonts, shape, at: put.title || { x: 270, y: 1300 }, bubbles: shown.filter(x => put[x.id]).map(x => ({ ...x, r: put[x.id].r, put: put[x.id], img: x.alts.find(y => y.at === put[x.id].line[1]).img })), tags: tags.filter(t => put[t.id]).map(t => ({ ...t, put: put[t.id] })),
     title: { rows: name, lines: mine, facts: [`${(entry.riders / 1e6).toFixed(1)} million riders a year`, `${spec.entrances.length} ways in, ${ramps.length} stairs and escalators`], depths: floors.filter(f => f.size || f.id === 'street').map(f => ({ name: f.routes.length ? f.routes.map(r => r.id).join(' ') : f.name, z: f.z, color: f.routes[0]?.color })),
       small: [`${a.name}. Every floor is lifted straight up from where it lies; a red dash joins a stair to the floor it reaches. Drawn from open data; depths and halls are partly estimated.`] } });
-  const lines = Object.values(put).map(x => x?.line).filter(Boolean); if (crossings(lines).length) console.log(a.id, 'leaders cross');
+  const wrong = faults({ dashes: kept, cells: Object.fromEntries(floors.map(f => [f.id, new Set(layers.find(l => l.id === f.id)?.cells)])), put, bubbles: shown.map(b => b.id), busy }); for (const w of wrong) console.log(`FAULT ${a.id}: ${w}`); if (wrong.length) process.exitCode = 1;
   fs.writeFileSync(`${OUT}/${a.id}.svg`, svg);
   const p = await (await b.newContext({ viewport: { width: W, height: W * 1.5 }, deviceScaleFactor: DPR })).newPage(); await p.setContent(`<style>@page{size:24in 36in;margin:0}html,body{margin:0;height:100%}svg{display:block}</style>${svg}`); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300);
   await p.screenshot({ path: `${OUT}/${a.id}.png` }); if (process.argv.includes('--pdf')) await p.pdf({ path: `${OUT}/${a.id}.pdf`, width: '24in', height: '36in', printBackground: true, pageRanges: '1' });
@@ -204,7 +204,7 @@ async function closeUpsDrawn() {
   const kept = `${OUT}/close-ups.json`, old = fs.existsSync(kept) && !process.argv.includes('--again') ? JSON.parse(fs.readFileSync(kept)) : {}, todo = closeUps(), out = [];
   const key = c => JSON.stringify(c), queue = todo.filter(c => old[c.id]?.key !== key(c) && (!ONLY || ONLY.includes(c.id)));
   const looking = async (w, dpr) => { const p = await sheet(b, BASE, w, dpr); await closeUp(p, id, { ft: 600, at: 'outside' }); await peopled(p, true); const c = queue[0]; await take(p, { ...c, look: c.look || c.along[0], turn: 35 }); await p.evaluate(async () => { for (let i = 0; i < 90; i++) await new Promise(requestAnimationFrame); }); return p; };
-  const take = async (p, w) => { const { r, name, note, lines, along, views, z, top, id: _, ...how } = w; await p.evaluate(([t, c]) => { window.__top = t; window.__cut = c; }, [how.look[3] ?? top ?? 1e9, how.cut === null ? 1e9 : how.look[2] + 9]); await closeUp(p, id, how); };
+  const take = async (p, w) => { const { r, name, note, lines, along, views, z, top, id: _, ...how } = w; await p.evaluate(([t, c, s]) => { window.__top = t; window.__cut = c; window.__street = s; }, [how.look[3] ?? top ?? 1e9, how.cut === null || how.cut === 'street' ? 1e9 : how.look[2] + 9, how.cut === 'street']); await p.evaluate(() => __nyt.fx.root.traverse(o => { const d = o.userData; if (d.near) { d.near = d.off = false; o.visible = true; } if (d.piece) { d.off = true; o.visible = false; } })); /* the last view's street goes */ await closeUp(p, id, how); };
   const score = p => p.evaluate(() => {
     const src = document.querySelector('#stage canvas'), k = Object.assign(document.createElement('canvas'), { width: 120, height: 120 }), g = k.getContext('2d', { willReadFrequently: true }); g.drawImage(src, 0, 0, 120, 120);
     const d = g.getImageData(0, 0, 120, 120).data; let blank = 0, busy = 0, n = 0;
@@ -227,9 +227,10 @@ async function closeUpsDrawn() {
   for (const c of todo) out.push({ ...c, alts: old[c.id].alts }); return out;
 }
 const t0 = Date.now(), log = s => console.log(s, ((Date.now() - t0) / 1000).toFixed(0) + 's');
-if (PROOF) { await closeUpsDrawn(); log('seen'); await b.close(); process.exit(); }
+if (PROOF || process.argv.includes('--close')) { await closeUpsDrawn(); log('seen'); await b.close(); process.exit(); }
 if (!process.argv.includes('--lay')) {
-  const [shots, small, big] = await Promise.all([closeUpsDrawn(), angles.every(a => hand.angles?.[a.id]) ? null : apart(400, 1), apart(W, DPR)]); log('ready');
+  const shots = await closeUpsDrawn(); log('close-ups'); // one at a time: two big pictures at once take longer than one after the other
+  const small = angles.every(a => hand.angles?.[a.id]) ? null : await apart(400, 1), big = await apart(W, DPR); log('ready');
   for (const a of angles) { await draw(a, small, big, shots); log(a.id); }
 }
 await Promise.all(angles.map(lay)); log('laid out'); await b.close();

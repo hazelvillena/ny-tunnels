@@ -2,7 +2,7 @@
 // leader crosses another.
 import { describe, it, expect } from 'vitest';
 import fs from 'fs';
-import { floorsOf, tierOf, guidesOf, footOf, headOf, arrange, place, crossings, crowdOf, nextStop, lacks, SHEET } from '../src/poster/layout.js';
+import { floorsOf, tierOf, guidesOf, footOf, headOf, arrange, place, crossings, dashes, faults, crowdOf, nextStop, lacks, SHEET } from '../src/poster/layout.js';
 
 const dir = new URL('../public/data/complexes/', import.meta.url), read = f => JSON.parse(fs.readFileSync(new URL(f, dir)));
 const all = read('index.json').complexes.map(c => [c.id, read(c.file)]);
@@ -32,7 +32,23 @@ it('places bubbles on clear paper, inside the sheet, no leader crossing another'
 });
 it('stands people only where someone could stand', async () => {
   const { buildNav } = await import('../src/nav/navmesh.js'), s = all.find(x => x[0] === 'grand-central-42-st-456')[1], nav = buildNav(s), folk = crowdOf(nav.rooms, (r, u, v) => nav.contains(r, u, v)), byId = nav.byId;
-  expect(folk.length).toBeGreaterThan(80); expect(folk.filter(p => !nav.contains(byId.get(p.room), p.u, p.v))).toEqual([]);
+  expect(folk.length).toBeGreaterThan(80); expect(folk.filter(p => !p.walk && !nav.contains(byId.get(p.room), p.u, p.v))).toEqual([]);
+});
+describe('a sheet is checked before anyone looks at it', () => {
+  const cols = SHEET.w / 5, block = (x0, y0, x1, y1) => { const s = new Set(); for (let y = y0 / 5; y < y1 / 5; y++) for (let x = x0 / 5; x < x1 / 5; x++) s.add(y * cols + x); return s; };
+  const cells = { top: block(300, 300, 700, 400), low: block(300, 800, 700, 900) }, busy = Array.from({ length: cols * 300 }, (_, i) => (cells.top.has(i) || cells.low.has(i) ? 2 : 0)), floors = [{ id: 'top' }, { id: 'low' }];
+  const good = { id: 's1', from: 'low', to: 'top', a: [500, 850], b: [500, 390] }, air = { id: 's2', from: 'low', to: 'top', a: [650, 850], b: [650, 200] }, twin = { ...good, id: 's3', a: [504, 850], b: [504, 390] };
+  const put = { one: { x: 150, y: 350, r: 80, box: [70, 270, 230, 470], line: [null, [320, 350]] }, two: { x: 850, y: 850, r: 80, box: [770, 770, 930, 970], line: [null, [680, 850]] } };
+  it('draws a dash only where both ends land, once', () => { expect(dashes([good, air, twin], floors, cells).map(g => g.id)).toEqual(['s1']); });
+  it('passes a good one', () => { expect(faults({ dashes: [good], cells, put, bubbles: ['one', 'two'], busy })).toEqual([]); });
+  it('sees each planted fault', () => {
+    const wrong = (d, p) => faults({ dashes: d, cells, put: { ...put, ...p }, bubbles: ['one', 'two'], busy }).join();
+    expect(wrong([air], {})).toContain('ends in the air');
+    expect(wrong([], { one: { ...put.one, line: [null, [280, 600]] } })).toContain('bare paper');
+    expect(wrong([], { one: { ...put.one, line: [null, [680, 850]] }, two: { ...put.two, y: 350, box: [770, 270, 930, 470], line: [null, [320, 850]] } })).toContain('cross');
+    expect(wrong([], { tag: { x: 270, y: 350, box: [240, 340, 300, 360] } })).toContain('runs through tag');
+    expect(wrong([], { one: null })).toContain('not on the sheet');
+  });
 });
 it('names the next stop each way', () => {
   const st = JSON.parse(fs.readFileSync(new URL('../public/data/system.json', import.meta.url))).stations, here = st.find(s => s.id === '631');
