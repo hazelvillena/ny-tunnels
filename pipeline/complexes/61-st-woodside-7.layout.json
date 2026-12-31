@@ -141,7 +141,7 @@
     -36.0,
     -59.0,
     31.0,
-    -23.0
+    0.0
    ],
    "z": 14.0,
    "ceil": 9,
@@ -179,9 +179,9 @@
    "kind": "stair",
    "rect": [
     -19.0,
-    -23.0,
+    0.0,
     -13.0,
-    8.0
+    31.0
    ],
    "ramp": {
     "axis": "v",
@@ -199,9 +199,9 @@
    "kind": "stair",
    "rect": [
     8.0,
-    -23.0,
+    0.0,
     14.0,
-    8.0
+    31.0
    ],
    "ramp": {
     "axis": "v",
@@ -300,38 +300,62 @@
   {
    "code": "EL415X",
    "at": [
-    -22.5,
-    -51.5
+    -17.5,
+    -54.5
    ],
    "z": [
     0,
     14.0
    ],
-   "why": "moved 26 ft onto the floors it joins"
+   "why": "moved 31 ft onto the floors it joins"
   },
   {
    "code": "EL416X",
    "at": [
     -15.0,
-    -30.5
+    -18.5
    ],
    "z": [
     14.0,
     30.0
    ],
-   "why": "moved 130 ft onto the floors it joins"
+   "why": "moved 118 ft onto the floors it joins"
   },
   {
    "code": "EL417X",
    "at": [
     13.0,
-    -30.5
+    -18.5
    ],
    "z": [
     14.0,
     30.0
    ],
-   "why": "moved 146 ft onto the floors it joins"
+   "why": "moved 134 ft onto the floors it joins"
+  },
+  {
+   "code": "EL418X",
+   "at": [
+    -15.0,
+    -26.0
+   ],
+   "z": [
+    14.0,
+    30.0
+   ],
+   "why": "moved 97 ft onto the floors it joins"
+  },
+  {
+   "code": "EL419X",
+   "at": [
+    13.0,
+    -26.0
+   ],
+   "z": [
+    14.0,
+    30.0
+   ],
+   "why": "moved 167 ft onto the floors it joins"
   }
  ],
  "entrances": {
@@ -352,9 +376,5 @@
  },
  "view": {
   "short": "61 St-Woodside"
- },
- "lint": [
-  "elevator EL418X: no clear place on the floors it joins; not drawn",
-  "elevator EL419X: no clear place on the floors it joins; not drawn"
- ]
+ }
 }

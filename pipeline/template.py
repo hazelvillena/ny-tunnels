@@ -29,6 +29,7 @@ Stair runs follow the builder's steps (library/circulation.json). Everything the
 and says so; pipeline/test_template.py checks each template against what Wikipedia says of a real station.
 A transfer complex is drafted one stop at a time, each at its own angle (pipeline/hub.py).
 """
+import copy
 import functools, glob, json, math, os, re, statistics, sys
 import bend, library, read, rules
 from build_complex import frame
@@ -45,6 +46,7 @@ MEZZ_OVER = 13.0      # subway: platform to mezzanine floor
 MEZZ_UNDER = 16.0     # elevated: station house floor to platform,
 MEZZ_SNUG = 14.0      # ... or as little as this where a lower deck would leave no clearance over the street
 MEZZ_MIN = 14.0       # cover a mezzanine needs (9 ft headroom, roof, 3 ft of ground), or the street clearance under it (elevated)
+MEZZ_LOW = 12.0       # ... or this much under an island on a low elevated line: a stair to it from beside would cross a track
 MEZZ_DEPTH = 36.0     # mezzanine length along the tracks
 GATE = 2.5  # ft a stair's foot keeps from the wall the turnstiles stand along
 STAIR_W = 6.0
@@ -593,7 +595,8 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
     lows = [r for r in rooms if r["kind"] == "platform" and r["line"] == key and r["z"] != top_z]
     mz_z = round(max(top_z - MEZZ_UNDER, min(MEZZ_MIN, top_z - MEZZ_SNUG)) if up else top_z + over, 2) if up or -top_z < DEEP else -SHALLOW
     level_fare = fact and fact.get("fare") == "platform level"  # its article's word beats what its depth has room for
-    has_mz = not level_fare and (mz_z >= MEZZ_MIN if up else mz_z <= -MEZZ_MIN or over < MEZZ_OVER)
+    island = all(len(p["edge"]) == 2 for p in tops)
+    has_mz = not level_fare and (mz_z >= (MEZZ_LOW if island and el != "embankment" else MEZZ_MIN) if up else mz_z <= -MEZZ_MIN or over < MEZZ_OVER)
     under = top_z - height - 1.75 - 1.5  # the underside of the deck: what a station house in an embankment has over its floor
     box = [min(s["rect"][0] for s in shells), min(s["rect"][1] for s in shells), max(s["rect"][2] for s in shells), max(s["rect"][3] for s in shells)]
     off = lambda u, v: math.hypot(max(box[0] - u, 0, u - box[2]), max(box[1] - v, 0, v - box[3]))
@@ -638,6 +641,7 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
     if not groups:
         groups = [[]]  # no way in of its own: one landing, where the transfer arrives
     fare = cx.get("fare", {}).get("by_station", {}).get(mrn, {})
+    edges = {}      # fare room -> the edges of the platform it stands past the end of
     landings = []   # (room, paid side: +1/-1 along v or along u, axis of the fare line)
 
     feet = [(g.buffer(-1), a, b) for g, a, b in others]
@@ -666,8 +670,12 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
         taken = [r["rect"] for r in (*rooms, *more) if r.get("ramp")] + \
             [[r["rect"][0] - 60, r["door"] - 6, r["rect"][2] + 60, r["door"] + 6] for r in rooms if "door" in r and not src]  # street stairs leave the transfer's doorways free
         tries = [across + k * (STAIR_W + 1) * sgn for k in range(12) for sgn in ((1, -1) if k else (1,))]
-        free = next((c for c in tries if room[0] + STAIR_W / 2 <= c <= room[1] - STAIR_W / 2 and not any(overlap(rect(c), t) for t in taken)
-                     and not blocked(rect(c), z_at, z_end, axis, d)), None)
+        clear = [c for c in tries if room[0] + STAIR_W / 2 <= c <= room[1] - STAIR_W / 2 and not any(overlap(rect(c), t) for t in taken)
+                 and not blocked(rect(c), z_at, z_end, axis, d)]
+        # each with floor of its own to step off onto: two do not land on one corner, where there is another place
+        off = lambda x, ax, at, d: [min(at, at - d * LANDING), x[1], max(at, at - d * LANDING), x[3]] if ax == "u" else [x[0], min(at, at - d * LANDING), x[2], max(at, at - d * LANDING)]
+        lands = [off(m["rect"], a, m["rect"][k + 2 * (dd < 0)], dd) for m in more for a in [m["ramp"]["axis"]] for k in [0 if a == "u" else 1] for dd in [1 if m["ramp"]["z1"] > m["ramp"]["z0"] else -1]]
+        free = next((c for c in clear if not any(overlap(off(rect(c), axis, at, d), t) for t in lands)), next(iter(clear), None))
         if free is None and not force:
             return None
         z0, z1 = (z_at, z_end) if d > 0 else (z_end, z_at)
@@ -687,6 +695,10 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
         def head(x):  # where it comes up
             (a, b, c, e), k = x["rect"], x["ramp"]["z1"] > x["ramp"]["z0"]
             return ((c if k else a), (b + e) / 2) if x["ramp"]["axis"] == "u" else ((a + c) / 2, e if k else b)
+        def hits(x):  # it would cross a track at train height, off the end of an island between two
+            zs = x["ramp"]["z0"], x["ramp"]["z1"]
+            at = lambda u: zs[0] + (zs[1] - zs[0]) * (u - x["rect"][0]) / (x["rect"][2] - x["rect"][0]) if x["ramp"]["axis"] == "u" else min(zs)
+            return any(x["rect"][0] < t["at"] < x["rect"][2] and -8 < at(t["at"]) - t["rail"] < height + 12 for t in tracks if len(edges.get(land["id"], ())) == 2)
         def place(grown):
             r = [first[0], q(first[1] - grown * (unpaid < 0)), first[2], q(first[3] + grown * (unpaid > 0))]
             half = (r[1], r[3]) if doorway else (r[1], line - LANDING) if unpaid < 0 else (line + LANDING, r[3])
@@ -698,7 +710,7 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
                 end = lambda way=unpaid: stair("", f"Street stair {i + 1}", "v", r[3] if way > 0 else r[1], way, min(max(u, across[0] + STAIR_W / 2), across[1] - STAIR_W / 2), land["z"], 0, [], across, False, got)
                 beside = u < r[0] or u > r[2]
                 tries = ([lambda: side(toward)] if beside else []) + [end, lambda: side(toward), lambda: side(-toward)]
-                fits = (x for x in (t() for t in tries + ([lambda: end(-unpaid)] if doorway else [])) if x and not overlap(x["rect"], box))
+                fits = (x for x in (t() for t in tries + ([lambda: end(-unpaid)] if doorway else [])) if x and not overlap(x["rect"], box) and not hits(x))
                 # beside a platform both ends of the room are unpaid: the way that comes up nearest the entrance's own place
                 new = min(fits, key=lambda x: math.dist(head(x), (u, v)), default=None) if doorway else next(fits, None)
                 if new:
@@ -859,6 +871,7 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
                 if len(groups) > 1 and any(overlap(rect, r["rect"]) and (r.get("ramp") or abs(r["z"] - p["z"]) < 9) for r in rooms if r["kind"] == "mezzanine" or "entrance" in r):
                     return again()
                 rooms.append(land)
+                edges[land["id"]] = p["edge"]
                 landings.append((land, fl[1], fl[0], mine))
                 street_stairs(land, mine, -fl[1] if fl[0] == "u" else 1 if v_mid >= v_c else -1, fl[1] if fl[0] == "v" else 0)
         # stacked: stairs from the top level to each level below, either side of the landing (and clear of its own stairs)
@@ -940,8 +953,55 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
                          "why": f"The MTA amenities record counts {fare.get('turnstile', 'no')} turnstiles at this station; drawn {turn} here "
                                 f"({'as many as the drawn room holds; ' if crowd else ''}split {'estimated, line' if land['id'] in gates else 'and position'} {'read off its plan' if land['id'] in gates else 'estimated'})", "devices": [["turnstile", turn], ["emergency_gate", 1]]}]
     # its elevators and escalators are the MTA's own (pipeline/machines.py)
-    lifts, missing = machines.draw(rooms, machine, to_uv, {l[0]["id"]: l[1] for l in landings},
-                                   lambda rect, ramp, stay: not blocked(rect, *((ramp["z0"], ramp["z1"]) if stay == 0 else (ramp["z1"], ramp["z0"])), ramp["axis"], 1 if stay == 0 else -1), box, named if any("hall" in r for r in rooms) else [set().union(*named)], {t: {"dims": d} for t, d in dims.items()})
+    paid_side = {l[0]["id"]: l[1] for l in landings}
+    def machinery(rooms):
+        return machines.draw(rooms, machine, to_uv, paid_side,
+                             lambda rect, ramp, stay: not blocked(rect, *((ramp["z0"], ramp["z1"]) if stay == 0 else (ramp["z1"], ramp["z0"])), ramp["axis"], 1 if stay == 0 else -1),
+                             box, named if any("hall" in r for r in rooms) else [set().union(*named)], {t: {"dims": d} for t, d in dims.items()})
+
+    def deeper(hall, end, ft):
+        """The rooms with one end (0 its low v, 1 its high) of a hall let out by ft, the flights that leave from it going
+        with it; None where that runs into another room, another line, or off the platforms."""
+        new = copy.deepcopy(rooms)
+        r = next(x for x in new if x["id"] == hall)
+        edge, d, was = r["rect"][1 + 2 * end], 1 if end else -1, list(r["rect"])
+        go = [x for x in new if x.get("ramp", {}).get("axis") == "v" and abs(x["rect"][3 - 2 * end] - edge) < 0.6 and overlap([r["rect"][0], -math.inf, r["rect"][2], math.inf], x["rect"])
+              and min(abs(x["ramp"][z] - r["z"]) for z in ("z0", "z1")) < 1]
+        if any(f is not r and abs(f["z"] - z) < 1 and f["kind"] == "mezzanine" and overlap(f["rect"], [x["rect"][0], x["rect"][1] - 1, x["rect"][2], x["rect"][3] + 1]) for x in go for z in (x["ramp"]["z0"], x["ramp"]["z1"]) for f in new if not f.get("ramp")):
+            return None  # a flight to another hall: that one's floor is where it lands
+        r["rect"][1 + 2 * end] = q(edge + d * ft)
+        def out(xs):
+            for x in xs:
+                x["rect"][1], x["rect"][3] = q(x["rect"][1] + d * ft), q(x["rect"][3] + d * ft)
+        out(go)
+        # a stair between two levels of platforms that stood in their way moves on too
+        push = [x for x in new if x["id"].startswith(f"{key}-lv") and any(overlap([x["rect"][0], x["rect"][1] - LANDING + 1, x["rect"][2], x["rect"][3] + LANDING - 1], g["rect"]) for g in go)]
+        out(push)
+        go += push
+        span = lambda x: sorted((x["ramp"]["z0"], x["ramp"]["z1"])) if x.get("ramp") else (x["z"], x["z"])
+        held = [x for x in new if x["kind"] not in ("platform", "street") and x is not r and x not in go]
+        for x in (r, *go):
+            if any(overlap(x["rect"], o["rect"]) and not (x is r and overlap(was, o["rect"])) and span(o)[0] < span(x)[1] + 9 and span(o)[1] > span(x)[0] - 9 for o in held):
+                return None
+            if x is not r and "entrance" not in x and not any(p["rect"][1] <= x["rect"][1] and x["rect"][3] <= p["rect"][3] for p in tops):
+                return None
+            if blocked(x["rect"], r["z"] - 1, r["z"] + 10, d=None) if x is r else blocked(x["rect"], x["ramp"]["z0"], x["ramp"]["z1"], "v", 1):
+                return None
+        return new
+
+    # a hall is as deep as its machines need: every flight keeps the floor off its ends clear of the elevators
+    def trial(rooms):
+        drawn = copy.deepcopy(rooms)
+        lifts, missing = machinery(drawn)
+        short = machines.tight(drawn, lifts, {t: {"dims": d} for t, d in dims.items()})
+        return (len(missing), sum(ft < RUNOFF - 0.05 for *_, ft in short), len(short)), drawn, lifts, missing, short
+    best, halls = trial(rooms), {r["id"] for r in rooms if r["kind"] == "mezzanine" and "ramp" not in r}
+    for hall, end in dict.fromkeys((h, x) for h, e, _ in best[4] if h in halls and not plan for x in ((0, 1) if e is None else (e,))):
+        grown = [(trial(new), ft, new) for ft in (RUNOFF - LANDING, machines.QUEUE - LANDING, machines.QUEUE - LANDING + 2 * machines.HALF + machines.SIDE, machines.QUEUE + 2 * machines.HALF + machines.SIDE) if (new := deeper(hall, end, ft))]
+        got = min(grown, key=lambda g: (g[0][0], g[1]), default=None)
+        if got and got[0][0] < best[0]:
+            best, rooms[:] = got[0], got[2]
+    rooms[:], lifts, missing = best[1:4]
     for r in rooms:
         r.pop("hall", None)
     lint += missing

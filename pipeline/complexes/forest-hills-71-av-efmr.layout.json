@@ -246,7 +246,7 @@
     -40.5,
     -12.0,
     40.0,
-    24.0
+    43.0
    ],
    "z": -27.0,
    "ceil": 9,
@@ -284,9 +284,9 @@
    "kind": "stair",
    "rect": [
     -23.5,
-    24.0,
+    43.0,
     -17.5,
-    50.0
+    69.0
    ],
    "ramp": {
     "axis": "v",
@@ -304,9 +304,9 @@
    "kind": "stair",
    "rect": [
     17.0,
-    24.0,
+    43.0,
     23.0,
-    50.0
+    69.0
    ],
    "ramp": {
     "axis": "v",
@@ -553,25 +553,25 @@
    "code": "EL438",
    "at": [
     -19.5,
-    16.5
+    24.5
    ],
    "z": [
     -40.0,
     -27.0
    ],
-   "why": "moved 37 ft onto the floors it joins"
+   "why": "moved 29 ft onto the floors it joins"
   },
   {
    "code": "EL439",
    "at": [
     18.5,
-    16.5
+    24.5
    ],
    "z": [
     -40.0,
     -27.0
    ],
-   "why": "moved 45 ft onto the floors it joins"
+   "why": "moved 42 ft onto the floors it joins"
   }
  ],
  "entrances": {

@@ -161,7 +161,7 @@
    "kind": "mezzanine",
    "rect": [
     -23.5,
-    44.5,
+    25.5,
     22.0,
     80.5
    ],
@@ -201,9 +201,9 @@
    "kind": "stair",
    "rect": [
     -3.0,
-    14.5,
+    -4.5,
     3.0,
-    44.5
+    25.5
    ],
    "ramp": {
     "axis": "v",
@@ -265,9 +265,9 @@
    "kind": "stair",
    "rect": [
     -3.5,
-    -28.5,
+    -47.5,
     2.5,
-    10.5
+    -8.5
    ],
    "ramp": {
     "axis": "v",
@@ -371,20 +371,20 @@
   {
    "code": "EL478",
    "at": [
-    -10.0,
-    73.0
+    -5.0,
+    76.0
    ],
    "z": [
     0,
     14.0
    ],
-   "why": "moved 96 ft onto the floors it joins"
+   "why": "moved 100 ft onto the floors it joins"
   },
   {
    "code": "EL479",
    "at": [
     -4.5,
-    52.0
+    49.0
    ],
    "z": [
     14.0,
@@ -395,14 +395,14 @@
   {
    "code": "EL791X",
    "at": [
-    -2.0,
-    73.0
+    3.0,
+    76.0
    ],
    "z": [
     0,
     14.0
    ],
-   "why": "moved 82 ft onto the floors it joins"
+   "why": "moved 88 ft onto the floors it joins"
   }
  ],
  "entrances": {

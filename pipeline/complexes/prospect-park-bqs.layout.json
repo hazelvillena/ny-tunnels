@@ -351,13 +351,13 @@
    "code": "EL383",
    "at": [
     -24.5,
-    -125.2
+    -122.0
    ],
    "z": [
     -20.0,
     0
    ],
-   "why": "moved 0 ft onto the floors it joins"
+   "why": "moved 3 ft onto the floors it joins"
   }
  ],
  "entrances": {

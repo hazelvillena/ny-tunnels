@@ -127,7 +127,7 @@
     -34.0,
     -217.5,
     18.5,
-    -181.5
+    -175.5
    ],
    "z": -18.0,
    "ceil": 9,
@@ -165,9 +165,9 @@
    "kind": "stair",
    "rect": [
     -14.0,
-    -181.5,
+    -175.5,
     -8.0,
-    -115.5
+    -109.5
    ],
    "ramp": {
     "axis": "v",
@@ -321,9 +321,9 @@
    "name": "Escalator down to 1 platform",
    "rect": [
     -7.0,
-    -181.5,
+    -175.5,
     -1.0,
-    -119.5
+    -113.5
    ]
   },
   {
@@ -420,14 +420,14 @@
   {
    "code": "EL730",
    "at": [
-    4.5,
+    -0.5,
     -214.0
    ],
    "z": [
     -18.0,
     0
    ],
-   "why": "moved 75 ft onto the floors it joins"
+   "why": "moved 80 ft onto the floors it joins"
   },
   {
    "code": "EL731",

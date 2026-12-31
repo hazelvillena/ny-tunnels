@@ -415,6 +415,30 @@ def settle(stations, complexes, share):
                 move(hi, min(-15.0, lo["z"] + UNDER), f"passes over {lo['line']}")
 
 
+def halls_over(stations, facts):
+    """An island platform between its tracks is reached from a hall over them, unless its article puts the turnstiles at
+    platform level: a stair straight down to it would cross a track at train height. So a subway island whose depth
+    nobody has published lies deep enough for that hall. facts: {GTFS stop: its entry in library/stations}. Returns the ids moved."""
+    moved = []
+    for s in stations:
+        if s["id"] not in facts:
+            continue
+        f = facts[s["id"]]
+        kind = str(f.get("platform", ""))
+        if s["depth_src"] == "default" and s["structure"] == "Subway" and -MEZZ < s["z"] < 0 and "island" in kind and "side" not in kind and f.get("fare") != "platform level":
+            s.update(z=-MEZZ, depth_src="estimated", depth_note=(s["depth_note"] + "; " if s["depth_note"] else "") + "deep enough for the hall over its tracks")
+            moved.append(s["id"])
+    return moved
+
+
+def station_facts(complexes, root=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "library")):
+    """{GTFS stop: what its station file says}, for every stop with stairs of its own to the street and no interior mapped (library/interiors)."""
+    files = [json.load(open(f)) for f in glob.glob(os.path.join(root, "stations", "*.json"))]
+    by = {str(d["complex"]): d["stations"] for d in files if "complex" in d}
+    return {s["gtfs_stop_id"]: got for cx in complexes if any(e["type"] != "Station House" for e in cx.get("entrances", [])) and not os.path.exists(os.path.join(root, "interiors", f"{cx['id']}.json"))
+            for s in cx["stops"] for d in [by.get(str(cx["id"]), {})] if (got := d.get(str(s["station_mrn"])) or d.get(s["gtfs_stop_id"]))}
+
+
 def lines_cross(a, b, reach=400.0):
     """Whether two stops' tracks cross within reach (ft, half a platform and its approach) of both stops."""
     (ax, ay), (bx, by) = ((math.sin(math.radians(s["bearing"])), math.cos(math.radians(s["bearing"]))) for s in (a, b))

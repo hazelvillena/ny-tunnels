@@ -315,14 +315,14 @@
   {
    "code": "EL108",
    "at": [
-    9.5,
+    8.5,
     -40.0
    ],
    "z": [
     -107.3,
     -18.0
    ],
-   "why": "moved 40 ft onto the floors it joins"
+   "why": "moved 41 ft onto the floors it joins"
   },
   {
    "code": "EL109",
@@ -339,7 +339,7 @@
   {
    "code": "EL110",
    "at": [
-    1.5,
+    0.5,
     -40.0
    ],
    "z": [
