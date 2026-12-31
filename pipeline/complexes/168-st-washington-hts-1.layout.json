@@ -62,9 +62,9 @@
    "id": "1-box",
    "line": "1",
    "rect": [
-    -47.5,
+    -39.0,
     -259.5,
-    10.5,
+    8.0,
     228.5
    ],
    "floor": -103.1,
@@ -82,9 +82,9 @@
    "name": "Street level",
    "kind": "street",
    "rect": [
-    -247.5,
+    -239.0,
     -459.5,
-    210.5,
+    208.0,
     428.5
    ],
    "z": 0,
@@ -98,7 +98,7 @@
    "line": "1",
    "kind": "platform",
    "rect": [
-    -47.5,
+    -39.0,
     -258.0,
     -28.0,
     228.5
@@ -121,7 +121,7 @@
    "rect": [
     -2.5,
     -259.5,
-    10.5,
+    8.0,
     228.5
    ],
    "z": -97.7,
@@ -140,9 +140,9 @@
    "line": "1",
    "kind": "mezzanine",
    "rect": [
-    -47.5,
+    -39.0,
     105.5,
-    10.5,
+    8.0,
     141.5
    ],
    "z": -18.0,
@@ -155,7 +155,7 @@
     {
      "axis": "u",
      "at": 123.5,
-     "from": -46.5,
+     "from": -38.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -176,13 +176,13 @@
   },
   {
    "id": "1-low",
-   "name": "Lower mezzanine",
+   "name": "Footbridge",
    "line": "1",
    "kind": "mezzanine",
    "rect": [
-    -47.5,
-    -75.5,
-    10.5,
+    -39.0,
+    105.5,
+    8.0,
     141.5
    ],
    "z": -84.7,
@@ -193,35 +193,15 @@
    ]
   },
   {
-   "id": "1-mz-low",
-   "name": "Emergency stair down to the lower mezzanine",
-   "line": "1",
-   "kind": "stair",
-   "rect": [
-    -21.5,
-    -39.5,
-    -15.5,
-    105.5
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": -84.7,
-    "z1": -18.0
-   },
-   "src": [
-    "est"
-   ]
-  },
-  {
    "id": "1-mz-st0",
    "name": "Stair down to 1 platform 1",
    "line": "1",
    "kind": "stair",
    "rect": [
-    -41.0,
-    -101.5,
-    -35.0,
-    -75.5
+    -36.5,
+    79.5,
+    -30.5,
+    105.5
    ],
    "ramp": {
     "axis": "v",
@@ -238,10 +218,10 @@
    "line": "1",
    "kind": "stair",
    "rect": [
-    1.0,
-    -101.5,
-    7.0,
-    -75.5
+    0.0,
+    79.5,
+    6.0,
+    105.5
    ],
    "ramp": {
     "axis": "v",
@@ -258,9 +238,9 @@
    "line": "1",
    "kind": "stair",
    "rect": [
-    -86.5,
+    -78.0,
     123.5,
-    -47.5,
+    -39.0,
     129.5
    ],
    "ramp": {
@@ -280,9 +260,9 @@
    "line": "1",
    "kind": "stair",
    "rect": [
-    -86.5,
+    -78.0,
     135.5,
-    -47.5,
+    -39.0,
     141.5
    ],
    "ramp": {
@@ -302,9 +282,9 @@
    "line": "1",
    "kind": "passage",
    "rect": [
-    10.5,
+    8.0,
     109.5,
-    18.5,
+    16.0,
     119.5
    ],
    "z": -18.0,
@@ -346,20 +326,8 @@
   {
    "code": "EL111",
    "at": [
-    -44.0,
+    -35.5,
     118.0
-   ],
-   "z": [
-    -84.7,
-    -18.0
-   ],
-   "why": "moved 28 ft onto the floors it joins"
-  },
-  {
-   "code": "EL112",
-   "at": [
-    -44.0,
-    110.5
    ],
    "z": [
     -84.7,
@@ -368,28 +336,40 @@
    "why": "moved 35 ft onto the floors it joins"
   },
   {
-   "code": "EL113",
+   "code": "EL112",
    "at": [
-    -36.0,
-    118.0
-   ],
-   "z": [
-    -84.7,
-    -18.0
-   ],
-   "why": "moved 38 ft onto the floors it joins"
-  },
-  {
-   "code": "EL114",
-   "at": [
-    -36.0,
+    -35.5,
     110.5
    ],
    "z": [
     -84.7,
     -18.0
    ],
-   "why": "moved 30 ft onto the floors it joins"
+   "why": "moved 42 ft onto the floors it joins"
+  },
+  {
+   "code": "EL113",
+   "at": [
+    -27.5,
+    118.0
+   ],
+   "z": [
+    -84.7,
+    -18.0
+   ],
+   "why": "moved 46 ft onto the floors it joins"
+  },
+  {
+   "code": "EL114",
+   "at": [
+    -27.5,
+    110.5
+   ],
+   "z": [
+    -84.7,
+    -18.0
+   ],
+   "why": "moved 37 ft onto the floors it joins"
   }
  ],
  "entrances": {

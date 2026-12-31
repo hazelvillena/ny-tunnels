@@ -227,7 +227,16 @@ def roof(line, tunnel):
         return None
     e = next((e for e in tunnel["entries"] if e["id"].startswith("roof.") and line.get("stop") in e.get("stops", [])), tunnel["by_id"]["roof.jack_arch"])
     note = " ".join(x for x in (e["applies"][0].upper() + e["applies"][1:] + ".", e.get("note")) if x)
-    return {**e["v"], "note": note, "refs": e.get("src", [])}
+    size = tunnel["by_id"]["vault.size"]["v"].get(line.get("stop"), {}) if e["v"]["kind"] == "vault" else {}
+    return {**e["v"], **({"size": size} if size else {}), "note": note, "refs": e.get("src", [])}
+
+
+def clear(line, room, rooms, tunnel):
+    """Why a platform has no columns (library/tunnel.json `columns.*` and `roof.vault`), or None where it has them."""
+    stop, mine = line.get("stop"), [r for r in rooms if r["kind"] == "platform" and r.get("line") == room.get("line")]
+    said = {"columns.none": True, "columns.none_north": room["rect"][0] == max(r["rect"][0] for r in mine),  # +v is north, and trains keep right
+            "columns.none_lower": room["z"] < max(r["z"] for r in mine) - 6, "roof.vault": True, "roof.vault_twin": True}
+    return next((k for k, here in said.items() if here and stop in tunnel["by_id"][k]["stops"]), None)
 
 
 def track_src(track, shape_uv, near=20.0):

@@ -1,6 +1,7 @@
 // Station spec checks shared by the loader and tests (ADR 0004).
-import { runOf, turnedOut } from '../core/shape.js';
+import { areaOf, inRect, inside, runOf, turnedOut } from '../core/shape.js';
 import { bent } from '../core/bend.js';
+const STEP = 6; // ft: from a stair's foot to where a walk starts
 const HALL = 10, LOW = 6, FLOOR = 1.5; // ft: a hall's headroom where the data gives none, the least one can have, a floor's thickness
 const CLASSES = new Set(['sourced', 'derived', 'estimated', 'artistic']);
 export function validateSpec(spec) {
@@ -41,12 +42,23 @@ export function normalizeSpec(spec) {
   if (!s.rooms.some(r => r.kind === 'street'))
     s.rooms = [{ id: 'street', name: 'Street level', kind: 'street', rect: [ext[0] - 60, ext[1] - 60, ext[2] + 60, ext[3] + 60], z: 0, src: { class: 'derived', refs: [] } }, ...s.rooms];
   const street = s.rooms.find(r => r.kind === 'street');
-  // start: on the pavement at the top of the first street stair, else the middle of the street room
+  // door: on the pavement at the top of the first street stair, else the middle of the street room
   const st = s.rooms.find(r => r.ramp && r.entrance !== undefined && Math.max(r.ramp.z0, r.ramp.z1) >= 0);
-  let start = { u: (street.rect[0] + street.rect[2]) / 2, v: (street.rect[1] + street.rect[3]) / 2, room: 'street' };
+  let door = { u: (street.rect[0] + street.rect[2]) / 2, v: (street.rect[1] + street.rect[3]) / 2, room: 'street' }, start = door;
   if (st) {
     const hi = st.ramp.z1 > st.ramp.z0, [u0, v0, u1, v1] = runOf(st), [u, v] = turnedOut(st, ...(st.ramp.axis === 'u' ? [hi ? u1 + 3 : u0 - 3, (v0 + v1) / 2] : [(u0 + u1) / 2, hi ? v1 + 3 : v0 - 3]));
-    start = { u, v, room: 'street' };
+    start = door = { u, v, room: 'street' };
+    // a walk starts past the turn of the first stair that lands in a room of the station: the pavement has nothing on it yet
+    for (const q of s.rooms.filter(r => r.ramp && r.entrance !== undefined)) {
+      const { axis, z0, z1 } = q.ramp, far = Math.abs(z1) > Math.abs(z0), [a, b, c, d] = runOf(q), z = far ? z1 : z0, at = turnedOut(q, ...(axis === 'u' ? [far ? c + STEP : a - STEP, (b + d) / 2] : [(a + c) / 2, far ? d + STEP : b - STEP]));
+      const hall = s.rooms.find(r => !r.ramp && !r.mate && r.kind !== 'street' && Math.abs(r.z - z) < 1 && inside(r, ...at));
+      if (hall) { start = { u: at[0], v: at[1], room: hall.id }; break; }
+    }
+  }
+  if (start.room === 'street') { // no such stair: in the widest hall it has, clear of what opens through its floor
+    const hall = s.rooms.filter(r => !r.ramp && !r.mate && !['street', 'platform'].includes(r.kind)).sort((a, b) => areaOf(b) - areaOf(a))[0], shut = (u, v) => s.rooms.some(r => r.ramp && inRect(r.rect, u, v, STEP / 2));
+    const [a, b, c, d] = hall?.rect || [], at = hall && [0.5, 0.3, 0.7, 0.15, 0.85].flatMap(i => [0.5, 0.25, 0.75].map(j => [a + (c - a) * i, b + (d - b) * j])).find(p => inside(hall, ...p) && !shut(...p));
+    if (at) start = { u: at[0], v: at[1], room: hall.id };
   }
   // section cuts: every street that crosses a station box, cut down its middle, longest first
   let sections = s.streets.filter(t => s.shells.some(sh => meets(t.rect, sh.rect))).map(t => {
@@ -79,7 +91,7 @@ export function normalizeSpec(spec) {
   }
   const span = Math.max(300, Math.max(ext[2] - ext[0], ext[3] - ext[1]) * 1.1);
   const derived = {
-    start, sections, section_focus, zRange,
+    start, door, sections, section_focus, zRange,
     overview: { u: (ext[0] + ext[2]) / 2, v: (ext[1] + ext[3]) / 2, z: (zRange[0] + zRange[1]) / 2, span }, // halfway from the street to the far level
     // section: the street-to-deepest range fills about two thirds of the screen height
     spans: { axon: span * 1.5, plan: span * 2, section: Math.round((zRange[1] - zRange[0]) * 1.5), walk: 130 },

@@ -73,7 +73,7 @@ export function profile(spec, nav, axis, at, [a0, a1], bottom) {
     for (const o of open) if (o[1] < crown - 0.5 && o[3] > top && over(o, b.r)) runs = runs.flatMap(([x0, x1]) => [[x0, Math.min(x1, o[0])], [Math.max(x0, o[2]), x1]].filter(([p, q]) => q - p > 0.1));
     for (const f of flights) { const [o0, o1] = f.span(ceil, top); if (o1 > o0) runs = runs.flatMap(([x0, x1]) => [[x0, Math.min(x1, o0)], [Math.max(x0, o1), x1]].filter(([p, q]) => q - p > 0.1)); }
     solid.push([b.r[0] - WALL, b.r[1], b.r[2] + WALL, top]);
-    roofs.push({ kind: roof.kind, rise, bay: roof.bay, spring: crown - rise, crown, ceil, top, steel: Math.min(top - 0.15, lid - 0.1), runs, box: b.r, along: !tr || tr.axis !== axis, phase: tr ? tr.range[0] + (roof.bay || 0) / 2 : 0, src: roof });
+    roofs.push({ kind: roof.kind, spans: roof.spans || 1, rise, bay: roof.bay, spring: crown - rise, crown, ceil, top, steel: Math.min(top - 0.15, lid - 0.1), runs, box: b.r, along: !tr || tr.axis !== axis, phase: tr ? tr.range[0] + (roof.bay || 0) / 2 : 0, src: roof });
   }
   // a line on an embankment: earth between two walls, from the street to its deck
   const fills = [];
@@ -206,14 +206,14 @@ function carve(cells, flights, flat, xs, zs, cut, edge) {
 
 // one roof: `fill` the structure over the opening (quads [x0,z0a,z0b,x1,z1] with a sloping underside), `soffit` the
 // underside beyond the cut, `steel` the beams, `line` the arch itself, `beyond` the next beam seen past the crown
-function arches({ kind, rise, bay, spring, crown, ceil, steel, runs, box, along, phase }, FLANGE) {
+function arches({ kind, rise, bay, spring, crown, ceil, steel, runs, box, along, phase, spans = 1 }, FLANGE) {
   const out = { ceil, fill: [], soffit: [], steel: [], line: [], beyond: [] };
   if (kind === 'flat' || rise <= 0) return out;
-  const w = kind === 'vault' ? box[2] - box[0] : bay, x00 = kind === 'vault' ? box[0] : phase;
+  const w = kind === 'vault' ? (box[2] - box[0]) / spans : bay, x00 = kind === 'vault' ? box[0] : phase;
   const steps = kind === 'vault' ? 6 * STEPS : STEPS, curved = kind === 'vault' ? !along : along;
   const z = x => { if (!curved) return crown; const f = 2 * ((((x - x00) / w) % 1 + 1) % 1) - 1; return spring + rise * (kind === 'vault' ? Math.sqrt(Math.max(0, 1 - f * f)) : 1 - f * f); };
   for (const [a, b] of runs) {
-    const xs = [a, b]; if (curved && kind === 'vault') { for (let k = 0; k <= steps; k++) { const x = x00 + w * (1 - Math.cos(Math.PI * k / steps)) / 2; if (x > a + 0.01 && x < b - 0.01) xs.push(x); } } // even steps round the curve
+    const xs = [a, b]; if (curved && kind === 'vault') { for (let k = 0; k <= steps * spans; k++) { const x = x00 + w * (Math.floor(k / steps) + (1 - Math.cos(Math.PI * (k % steps) / steps)) / 2); if (x > a + 0.01 && x < b - 0.01) xs.push(x); } } // even steps round the curve
     else if (curved) for (let k = Math.ceil((a - x00) / w * steps); x00 + k * w / steps < b; k++) { const x = x00 + k * w / steps; if (x > a + 0.01) xs.push(x); }
     xs.sort((p, q) => p - q);
     for (let i = 1; i < xs.length; i++) {

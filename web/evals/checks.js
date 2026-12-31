@@ -1,0 +1,75 @@
+// What every drawing is measured against, on geometry alone. Each check is a rule somebody broke once: it takes a
+// built station and returns the places where the rule is broken, `[where, what]`. New lesson, new check, with a planted
+// fault beside it (plants.js) that proves the check sees it.
+import * as THREE from 'three';
+import { areaOf } from '../src/core/shape.js';
+import { planCutOf, planShows } from '../src/nav/levels.js';
+
+const SEEN = 0.5, NEAR = 45, FEW = 6; // share of the largest floor a plan opens on; ft round where a walk starts; things there
+const kind = (spec, fam) => new Set(Object.values(spec.types[fam]).map(t => t.name));
+const spot = p => p.map(x => Math.round(x)).join(', ');
+const stopOf = (spec, line) => spec.lines[line]?.stop;
+const cols = ({ spec, cx }) => { const names = kind(spec, 'column'), out = []; cx.root.traverse(o => { if (o.isInstancedMesh && names.has(o.userData.info?.t)) out.push(o); }); return out; };
+const inPart = (o, id) => o.userData.part?.id === id;
+
+export const checks = {
+  // true to the place
+  'columns stand only where the station has them': ctx => {
+    const { spec, facts } = ctx, out = [], all = cols(ctx);
+    for (const r of spec.rooms) if (r.kind === 'platform' && facts.clear(spec, r) && all.some(o => inPart(o, r.id))) out.push([r.id, 'columns on a platform its article calls column-free']);
+    for (const s of spec.shells) if (facts.vault(stopOf(spec, s.line))?.spans === 1 && all.some(o => inPart(o, s.id))) out.push([s.id, 'a row of columns under a single vault']);
+    return out;
+  },
+  'a vault is drawn as one, at its published size': ({ spec, facts }) => spec.shells.flatMap(s => {
+    const v = facts.vault(stopOf(spec, s.line)); if (!v) return [];
+    const w = Math.min(s.rect[2] - s.rect[0], s.rect[3] - s.rect[1]), h = s.ceil + (s.roof?.rise || 0) - s.floor, out = [];
+    if (s.roof?.kind !== 'vault' || (s.roof.spans || 1) !== v.spans) out.push([s.id, `a ${s.roof?.kind} roof over a vaulted station`]);
+    if (v.w && Math.abs(w - v.w) > 0.1 * v.w) out.push([s.id, `${Math.round(w)} ft wide, not ${v.w}`]);
+    if (v.h && Math.abs(h - v.h) > 0.1 * v.h) out.push([s.id, `${Math.round(h)} ft high, not ${v.h}`]);
+    return out;
+  }),
+  'a vault stays open: no floor covers more than a third of it': ({ spec, facts }) => spec.shells.flatMap(s => {
+    if (!facts.vault(stopOf(spec, s.line))) return [];
+    const [a, b, c, d] = s.rect, over = spec.rooms.filter(r => !r.ramp && r.kind !== 'platform' && r.z > s.floor && r.z < s.ceil + 6).reduce((n, { rect: [p, q, x, y] }) => n + Math.max(0, Math.min(c, x) - Math.max(a, p)) * Math.max(0, Math.min(d, y) - Math.max(b, q)), 0) / ((c - a) * (d - b));
+    return over > 1 / 3 ? [[s.id, `${Math.round(over * 100)}% of it lies under a floor`]] : [];
+  }),
+  // never empty
+  'plan opens on the station, not on bare ground': ({ spec, nav }) => {
+    const cut = planCutOf(nav.rooms), flat = nav.rooms.filter(r => !r.ramp && !r.mate && r.kind !== 'street' && r.z !== undefined), by = new Map();
+    for (const r of flat) by.set(Math.round(r.z), (by.get(Math.round(r.z)) || 0) + areaOf(r));
+    const shown = planShows(flat, cut), most = Math.max(...by.values());
+    return shown < SEEN * most ? [['plan', `cut at ${Math.round(cut)} ft shows ${Math.round(shown)} sq ft of floor; its largest level has ${Math.round(most)}`]] : [];
+  },
+  'a walk starts among things, not on bare ground': ({ spec, cx }) => {
+    const { u, v, room } = spec.view.start, z = spec.rooms.find(r => r.id === room)?.z ?? 0, b = new THREE.Box3(), M = new THREE.Matrix4(), p = new THREE.Vector3(), at = cx.V(u, v, z); let n = 0;
+    cx.root.updateMatrixWorld(true);
+    cx.root.traverse(o => {
+      if (!o.isMesh || o.isLineSegments2 || /street|land|lid|ghost/.test(o.userData.part?.id || '')) return;
+      if (o.isInstancedMesh) { for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M); if (p.setFromMatrixPosition(M).applyMatrix4(o.matrixWorld).distanceTo(at) < NEAR) n++; } return; }
+      o.geometry.boundingBox || o.geometry.computeBoundingBox(); b.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); if (b.distanceToPoint(at) < NEAR && b.max.y > z - 4 && b.min.y < z + 14) n++;
+    });
+    return n < FEW ? [[spot([u, v, z]), `${n} things within ${NEAR} ft`]] : [];
+  },
+  // corners and joints
+  'walls of different rooms that meet close the corner': ({ cx, wallsOf }) => {
+    const W = wallsOf(cx).filter(w => w.ends.flat().every(Boolean)), out = new Set(), d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    const to = (p, a, b) => { const l = d(a, b) || 1, t = ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / l / l, k = Math.min(1, Math.max(0, t)); return Math.hypot(a[0] + (b[0] - a[0]) * k - p[0], a[1] + (b[1] - a[1]) * k - p[1]); };
+    const within = (p, q) => { const n = q.length, s = q.map((a, i) => { const b = q[(i + 1) % n]; return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]); }); return s.every(x => x >= 0) || s.every(x => x <= 0); };
+    const on = (p, { ends: [[i0, o0], [i1, o1]] }) => (within(p, [i0, i1, o1, o0]) ? 0 : Math.min(to(p, i0, i1), to(p, o0, o1))); // inside its thickness is closed
+    for (const w of W) for (const x of W) if (w.part !== x.part && Math.min(w.z[1], x.z[1]) - Math.max(w.z[0], x.z[0]) > 3) for (const [i, o] of w.ends) {
+      const g = Math.min(on(i, x), on(o, x)); if (g > 0.35 && g < 0.75 // wider is a doorway's jamb
+         && !W.some(y => y !== w && y !== x && Math.min(on(i, y), on(o, y)) < 0.35 && Math.min(w.z[1], y.z[1]) - Math.max(w.z[0], y.z[0]) > 3)) out.add(`${w.part}|${x.part}|${spot([...i, w.z[0]])}|${g.toFixed(1)}`);
+    }
+    return [...out].map(s => { const [a, b, at, g] = s.split('|'); return [at, `${a} stops ${g} ft short of ${b}`]; });
+  },
+  // solid and standing
+  'every column stands on a floor and reaches what it carries': ctx => {
+    const { spec } = ctx, out = [], b = new THREE.Box3(), M = new THREE.Matrix4();
+    for (const o of cols(ctx)) {
+      const r = spec.rooms.find(r => inPart(o, r.id)), s = spec.shells.find(s => inPart(o, s.id)), lo = r ? r.z : s?.floor; if (lo === undefined) continue;
+      o.geometry.boundingBox || o.geometry.computeBoundingBox(); o.getMatrixAt(0, M); b.copy(o.geometry.boundingBox).applyMatrix4(M);
+      if (Math.abs(b.min.y - lo) > 0.3) out.push([o.userData.part.id, `feet at ${b.min.y.toFixed(1)}, floor at ${lo}`]);
+    }
+    return out;
+  },
+};

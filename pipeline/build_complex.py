@@ -161,6 +161,8 @@ def build(cid, system_path, out_path):
     for sh in lay["shells"]:
         roof = rules.roof(lay["lines"][sh["line"]], lib["tunnel"])
         if roof:
+            if "h" in roof.get("size", {}):  # a published height sets the rise over the walls
+                roof["rise"] = round(roof["size"]["h"] - (sh["ceil"] - sh["floor"]), 2)
             roof["refs"] = [{"id": k, "class": "derived", "url": lib["sources"][k]["url"], "title": lib["sources"][k]["title"]} for k in roof["refs"]]
         spec["shells"].append({**sh, **({"roof": roof} if roof else {}), "src": resolve_src(sh["src"], table, lib)})
     eq_path = os.path.join(HERE, "complexes", f"{cid}.equipment.csv")
@@ -224,6 +226,8 @@ def build(cid, system_path, out_path):
                 kind = None
             room["floor"] = r.get("floor") or floors.get(r["kind"]) or kind or "concrete"
             use(lib, "floor", room["floor"])
+            if r["kind"] == "platform" and rules.clear(ln, r, lay["rooms"], lib["tunnel"]):
+                room["columns"] = False
             if room["floor"] == kind:
                 room["floor_color"] = shades[color]
                 room.update({"floor_panel": shades[panel]} if panel else {})

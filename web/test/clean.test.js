@@ -10,20 +10,13 @@ import { buildNav } from '../src/nav/navmesh.js';
 import { buildComplex } from '../src/station/build.js';
 import { approaches, rings, tunnelWalls } from '../src/station/approach.js';
 import { tunnelOf } from '../src/station/tunnels.js';
+import { wallOf } from '../evals/station.js';
 import { unbend } from '../src/core/bend.js';
 
 const { tracks } = JSON.parse(fs.readFileSync(new URL('../public/data/tracks.json', import.meta.url)));
 const CAR = 4.8, TALL = [1, 9]; // ft: half a car and its sway; from the rail up, what a train fills
 const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.05;
 
-// a wall mesh as built: its two ends, each [inner corner, outer corner] in plan, and the heights it stands between
-function wallOf(m) {
-  m.updateMatrix(); const p = m.geometry.attributes.position, v = new THREE.Vector3(), pts = [], { n, H } = m.userData.wall;
-  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); if (v.y > 0.01) continue; v.applyMatrix4(m.matrix); const q = [v.x, -v.z]; if (!pts.some(o => near(o, q))) pts.push(q); }
-  const out = q => q[0] * n[0] + q[1] * n[1], along = q => q[1] * n[0] - q[0] * n[1], mid = pts.reduce((a, q) => a + out(q), 0) / pts.length;
-  const [i0, i1] = pts.filter(q => out(q) < mid).sort((a, b) => along(a) - along(b)), [o0, o1] = pts.filter(q => out(q) > mid).sort((a, b) => along(a) - along(b));
-  return { ends: [[i0, o0], [i1, o1]], z: [m.position.y, m.position.y + H], part: m.userData.part.id };
-}
 const foot = (a, b, u, v) => { const l2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 || 1; return Math.min(1, Math.max(0, ((u - a[0]) * (b[0] - a[0]) + (v - a[1]) * (b[1] - a[1])) / l2)); };
 const cross = (a, b, u, v, k = foot(a, b, u, v)) => Math.hypot(a[0] + (b[0] - a[0]) * k - u, a[1] + (b[1] - a[1]) * k - v); // how far (u, v) lies from the segment a b
 

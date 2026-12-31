@@ -48,3 +48,13 @@ export function column(levels, top, gap) {
     at: z => (between(levels.map(l => l.z), z) + 0.5) * gap, // the middle of the level at z, or the way between two
   };
 }
+
+// the height Plan opens at: just over its main hall where several are drawn, else over the floor from which most of the
+// station shows, the highest of them where two show nearly as much. PLAN_DEEP: ft under the cut that Plan still draws solid
+export const PLAN_DEEP = 20;
+export const planShows = (floors, cut) => floors.filter(r => r.z < cut && r.z > cut - PLAN_DEEP).reduce((n, r) => n + areaOf(r), 0);
+export function planCutOf(rooms) {
+  const floors = rooms.filter(r => !r.ramp && !r.mate && r.kind !== 'street' && r.z !== undefined), main = floors.filter(r => r.shared && r.shell).sort((a, b) => areaOf(b) - areaOf(a))[0];
+  const cuts = [...new Set(floors.map(r => r.z))].sort((a, b) => b - a).map(z => z + OVER), most = Math.max(...cuts.map(c => planShows(floors, c)));
+  return main ? main.z + OVER : cuts.find(c => planShows(floors, c) >= 0.9 * most) ?? 0;
+}

@@ -233,6 +233,18 @@ function mitre(g, run, sign, lo, hi) {
   for (let i = 0; i < p.count; i++) if (p.array[i * 3 + c] * sign > 0) p.array[i * 3 + r] += p.array[i * 3 + r] < 0 ? -lo : hi;
 }
 
+// the stretches of [a, b] where a wall is `shut`, each ending exactly where the opening beside it starts
+function shutRuns(shut, a, b) {
+  const n = Math.max(1, Math.ceil(b - a)), at = i => a + (b - a) * (i + 0.5) / n, runs = []; let start = shut(at(0)) ? a : null;
+  for (let i = 1; i < n; i++) {
+    if (shut(at(i)) === (start !== null)) continue;
+    let [x, y] = [at(i - 1), at(i)]; while (y - x > 0.001) { const m = (x + y) / 2; if (shut(m) === (start !== null)) x = m; else y = m; }
+    const k = Math.round((x + y) * 50) / 100; if (start === null) start = k; else { runs.push([start, k]); start = null; }
+  }
+  if (start !== null) runs.push([start, b]);
+  return runs;
+}
+
 // walls around a rect, cut where a walkable room continues outside (doorways), finish {id, tile} on the inside
 // `ways` [{ pts: [[u, v, z]...], half }]: tracks; a wall opens where one runs through it. Walls that meet at a corner are mitred, so they close it
 // `bay` {axis, origin}: walls along that axis start their finish BAY on the column lines (origin + BAY·k), so
@@ -252,9 +264,7 @@ function buildWalls(part, rect, floor, top, finish, platH, rooms, self, cap = P.
   if (self?.poly) {
     const ring = area(self.poly) > 0 ? self.poly : self.poly.slice().reverse();
     const all = sidesOf(ring).map(side => {
-      const { a: p, d, n, len: L } = side, at = s => [p[0] + d[0] * s + n[0] * 0.6, p[1] + d[1] * s + n[1] * 0.6], runs = [], N = Math.max(1, Math.round(L)); let start = null;
-      for (let i = 0; i < N; i++) { const shut = !open(...at((i + 0.5) * L / N)); if (shut && start === null) start = i * L / N; if (!shut && start !== null) { runs.push([start, i * L / N]); start = null; } }
-      if (start !== null) runs.push([start, L]);
+      const { a: p, d, n, len: L } = side, at = s => [p[0] + d[0] * s + n[0] * 0.6, p[1] + d[1] * s + n[1] * 0.6], runs = shutRuns(s => !open(...at(s)), 0, L);
       return { ...side, runs: letThrough(ways, runs, at, L, floor, top) };
     });
     for (const [k, { a: p, d, n, len: L, runs }] of all.entries()) {
@@ -276,13 +286,7 @@ function buildWalls(part, rect, floor, top, finish, platH, rooms, self, cap = P.
     return out;
   }
   for (const sd of sides) {
-    // solid runs along the side
-    const runs = []; let start = null;
-    for (let s = sd.a; s <= sd.b + 0.01; s += 1) {
-      const solid = !open(...sd.at(Math.min(s, sd.b)));
-      if (solid && start === null) start = s;
-      if ((!solid || s + 1 > sd.b + 0.01) && start !== null) { runs.push([start, solid ? sd.b : s]); start = null; }
-    }
+    const runs = shutRuns(s => !open(...sd.at(s)), sd.a, sd.b);
     sd.runs = letThrough(ways, runs, sd.at, sd.b, floor, top);
   }
   const side = Object.fromEntries(sides.map(sd => [sd.key, sd]));
@@ -588,7 +592,7 @@ export function buildComplex(spec, nav, around = []) {
     else if (el) bents(tun, part, s, own.map(t => [t.range[0] - tunnelOf(spec, t)[0], t.range[1] + tunnelOf(spec, t)[1]]), el, rooms);
     tun.finish(); root.add(tun.group); tun.z = s.floor; parts.tunnels.push(tun);
     // side-platform stations: a row of steel columns between the two tracks, one per roof bent (there is no roof over an elevated one)
-    if (!el && /side platforms/.test(line.layout || '') && own.length === 2 && own[0].axis === own[1].axis && own[0].rail === own[1].rail) {
+    if (!el && !(s.roof?.kind === 'vault' && (s.roof.spans || 1) === 1) && /side platforms/.test(line.layout || '') && own.length === 2 && own[0].axis === own[1].axis && own[0].rail === own[1].rail) {
       const bent = typeOf(spec, 'column', 'steel_bent'), step = bent.dims.spacing;
       const mid = (own[0].at + own[1].at) / 2, [a, b] = own[0].range, pts = [];
       for (let x = a + step / 2; x < b; x += step) pts.push(own[0].axis === 'v' ? [mid, x] : [x, mid]);
@@ -617,6 +621,7 @@ export function buildComplex(spec, nav, around = []) {
       f.userData.room = r.id; f.userData.deck = true; floors.push(f); slabs.push([r.z - depth, r.z]);
       // structure first (the column grid), then the estimated fittings in its bays; `keep` collects what's placed
       const colT = typeOf(spec, 'column', line.column), shafts = lifts.filter(l => l.host === r || l.host && r.z > l.e.z0 - 1 && r.z < l.e.z1 + 1 && overlap(l.at, r.rect, 0)).map(l => l.at), keep = [...r.holes, ...shafts], wells = [...keep], grid = r.kind === 'platform' && columnGrid({ ...r, holes: keep }, colT.dims.spacing);
+      if (grid && r.columns === false) grid.pts = []; // the bays still space what stands there
       for (const fc0 of r.fare || []) {
         const fc = fareInBay(fc0, grid);
         // the array from its typed devices (library/typology.json), never a generic one

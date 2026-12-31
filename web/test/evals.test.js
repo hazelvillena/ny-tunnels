@@ -1,0 +1,29 @@
+// The checks of evals/checks.js: the reference stations pass them, and each one sees the fault it was written for.
+import { describe, it, expect } from 'vitest';
+import { checks } from '../evals/checks.js';
+import { station, specOf, facts } from '../evals/station.js';
+import reference from '../evals/reference.json';
+import exceptions from '../evals/exceptions.json';
+
+describe.each(reference)('evals: %s', id => {
+  const ctx = station(specOf(id));
+  it.each(Object.keys(checks))('%s', name => { if (!exceptions.some(e => e.check === name && e.id === id)) expect(checks[name](ctx)).toEqual([]); });
+});
+// a sound station, one thing in it broken, and the check that must say so
+const PLANTS = {
+  'columns stand only where the station has them': ['34-st-hudson-yards-7', s => { s.rooms.find(r => r.kind === 'platform').columns = true; }],
+  'a vault is drawn as one, at its published size': ['168-st-washington-hts-1', s => { s.shells[0].rect[2] += 11; }],
+  'a vault stays open: no floor covers more than a third of it': ['168-st-washington-hts-1', s => { s.rooms.find(r => r.id === '1-low').rect[1] -= 200; }],
+  'plan opens on the station, not on bare ground': ['smith-9-sts-fg', (s, ctx) => { ctx.nav = { rooms: ctx.nav.rooms.map(r => ({ ...r, shared: r.id === 'fg-mz' || undefined, shell: true })) }; }],
+  'a walk starts among things, not on bare ground': ['astor-pl-6', s => { s.view.start = { u: 900, v: 900, room: 'street' }; }],
+  'walls of different rooms that meet close the corner': ['kingston-av-3', (s, ctx) => { const w = ctx.cx.walls.find(m => m.userData.part.id === '3-fare' && m.userData.wall.n[1]); w.position.x -= 1.7; }],
+  'every column stands on a floor and reaches what it carries': ['astor-pl-6', (s, ctx) => { ctx.cx.root.traverse(o => { if (o.isInstancedMesh && /olumn/.test(o.userData.info?.t || '')) o.geometry.translate(0, 2, 0); }); }],
+};
+describe('each check sees its fault', () => {
+  it.each(Object.keys(checks))('%s', name => {
+    const [id, plant] = PLANTS[name], raw = structuredClone(specOf(id)); raw.view ||= {};
+    if (plant.length === 1) plant(raw);
+    const ctx = station(raw); if (plant.length === 2) plant(raw, ctx);
+    expect(checks[name](ctx).length).toBeGreaterThan(0);
+  });
+});

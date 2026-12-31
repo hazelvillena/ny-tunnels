@@ -514,6 +514,10 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
     line = {"name": " ".join(st["routes"]), "routes": routes, "stop": st["id"], "street": name, "station": name,
             "layout": f"{len(tracks)} tracks, {layout}{', elevated' if up else ''}", "color": color, "mrn": mrn,
             "structure": "elevated" if up else "subway", **({"el": el} if up and el != "steel_el" else {})}
+    vault = (r := rules.roof(line, lib["tunnel"])) and r["kind"] == "vault" and r
+    if vault and "w" in vault.get("size", {}) and len(plats) == 2:  # its walls stand where the published width puts them, about the tracks
+        mid, half = (tracks[0]["at"] + tracks[-1]["at"]) / 2, vault["size"]["w"] / 2
+        plats[0]["rect"][0], plats[1]["rect"][2] = q(mid - half), q(mid + half)
     on = ends(st, system, to_uv, min(p["rect"][1] for p in plats), max(p["rect"][3] for p in plats))
     if not all(on):
         line["tunnel"] = [300 if k else 0 for k in on]
@@ -770,7 +774,12 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
                         continue
                     rooms.append({"id": f"{key}-way{i}", "name": f"Passage to entrance {i + 1}", "line": key, "kind": "passage", "z": last["z"], "ceil": 8, "shell": True, "src": ["ent", "est"], "entrance": i,
                                   "rect": [b[2], q(c - UNDERPASS / 2), q(u), q(c + UNDERPASS / 2)] if u > b[2] else [q(u), q(c - UNDERPASS / 2), b[0], q(c + UNDERPASS / 2)]})
-            if len(named) > 1 and not house and z - top_z - MEZZ_OVER > HALLS:
+            if vault and len(named) > 1 and not house and machine and all(e["kind"] == "elevator" for e in machine):
+                # riders come down by elevator alone, to a bridge across the open vault; its emergency stair is not drawn
+                last = {"id": f"{key}-low{tag}", "name": " ".join(filter(None, (side, "footbridge"))).capitalize(), "line": key, "kind": "mezzanine",
+                        "rect": rect, "z": round(top_z + MEZZ_OVER, 2), "ceil": 9, "shell": True, "src": ["est"], "hall": 1}
+                rooms.append(last)
+            elif len(named) > 1 and not house and z - top_z - MEZZ_OVER > HALLS:
                 # a second hall, from under the first to beyond the foot of the flight between them, whichever way has room
                 low, run = round(top_z + MEZZ_OVER, 2), stair_run(z - top_z - MEZZ_OVER)
                 for dd in (d, -d):
