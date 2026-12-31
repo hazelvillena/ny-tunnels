@@ -2,6 +2,7 @@
 
     python3 pipeline/station_files.py <pages.json>            what it would write, and what it can't read
     python3 pipeline/station_files.py <pages.json> --write    library/stations/<id>.json and library/sources.json
+    python3 pipeline/station_files.py <pages.json> --fares    which stations pay at platform level, by their articles; --write to save
 
 pages.json is {article title: wikitext}, as the MediaWiki API gives them (action=query, prop=revisions, 25 titles a
 request). An infobox belongs to the station it is most like
@@ -120,6 +121,40 @@ def match(stops, name, arts):
     return got
 
 
+AT_PLATFORM = re.compile(r"fare control\b[^.;]*\bat platform level|same-level fare control|platform-level fare control", re.I)
+
+
+def pays_at_platform(text):
+    """The sentence of an article that puts the turnstiles on the platforms' own level, or None: none where the article
+    has a mezzanine too, or is unsure of itself (a page's words outrank a rule only where they are plain)."""
+    text = re.sub(r"<ref[^>]*?/>|<ref.*?</ref>|<!--.*?-->", "", text, flags=re.S)
+    text = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", re.sub(r"\{\{[^{}]*\}\}|'''?", "", text))
+    said = next((t.strip(" *|") for t in re.split(r"(?<=\.)\s+|\n", text) if AT_PLATFORM.search(t)), None)
+    return said if said and not re.search(r"mezzanine", text, re.I) else None
+
+
+def fares(path, write):
+    """Marks the station files of one stop whose article says its fare control is at platform level."""
+    pages, sources, n = json.load(open(path)), json.load(open(os.path.join(library.ROOT, "sources.json"))), 0
+    for f in sorted(os.listdir(os.path.join(library.ROOT, "stations"))):
+        p = os.path.join(library.ROOT, "stations", f)
+        d = json.load(open(p))
+        url = sources.get(d.get("src_default"), {}).get("url", "")
+        text = pages.get(urllib.parse.unquote(url.split("/wiki/")[-1]).replace("_", " "))
+        said = pays_at_platform(text) if text and len(d["stations"]) == 1 else None
+        if not said:
+            continue
+        n += 1
+        fact = next(iter(d["stations"].values()))
+        print(f"{f[:-5]}: {said[:160]}")
+        if write:
+            fact["fare"], fact["facts"] = "platform level", [t for t in fact.get("facts", []) if not t.startswith("Fare control")] + ["Fare control: at platform level"]
+            with open(p, "w") as out:
+                json.dump(d, out, ensure_ascii=False, indent=1)
+                out.write("\n")
+    print(n, "pay at platform level")
+
+
 def main(path, write):
     arts = list(articles(json.load(open(path))))
     system = {s["id"]: s for s in json.load(open(os.path.join(template.HERE, "..", "web", "public", "data", "system.json")))["stations"]}
@@ -162,4 +197,4 @@ def main(path, write):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], "--write" in sys.argv)
+    (fares if "--fares" in sys.argv else main)(sys.argv[1], "--write" in sys.argv)

@@ -17,7 +17,7 @@ export function columnGrid(r, pitch) {
   const a0 = along ? v0 : u0, a1 = along ? v1 : u1, pts = [];
   for (const e of r.edge || []) {
     const c = { u0: u0 + back, u1: u1 - back, v0: v0 + back, v1: v1 - back }[e];
-    for (let s = a0 + pitch / 2; s < a1; s += pitch) {
+    for (let s = a0 + pitch / 2; s < a1 - 2; s += pitch) { // the last stands on the floor, not at its very end
       const [cu, cv] = along ? [c, s] : [s, c];
       if (!r.holes.some(h => overlap(rectAt(cu, cv, 0), h, 1))) pts.push([cu, cv]);
     }
@@ -62,8 +62,10 @@ const footOf = (t, { u, v, axis, n, w: width }, proud = 0) => {
   return axis === 'u' ? [u - w, v + a, u + w, v + b] : [u + a, v - w, u + b, v + w];
 };
 // where the street comes into a room: the end, on its floor, of each stair, escalator or ramp whose other end is the street
-export const doorsOf = (r, rooms) => rooms.filter(q => q.ramp && Math.min(Math.abs(q.ramp.z0), Math.abs(q.ramp.z1)) < 1).flatMap(q => {
-  const [u0, v0, u1, v1] = runOf(q), { axis, z0, z1 } = q.ramp, first = Math.abs(z0) > Math.abs(z1); if (Math.abs((first ? z0 : z1) - r.z) > 1) return [];
+export const doorsOf = (r, rooms) => feetOf(r, rooms.filter(q => q.ramp && Math.min(Math.abs(q.ramp.z0), Math.abs(q.ramp.z1)) < 1), q => Math.abs(q.ramp.z0) > Math.abs(q.ramp.z1));
+// the end on a room's floor of every way up or down from it
+export const feetOf = (r, rooms, low = q => Math.abs(q.ramp.z0 - r.z) < Math.abs(q.ramp.z1 - r.z)) => rooms.filter(q => q.ramp).flatMap(q => {
+  const [u0, v0, u1, v1] = runOf(q), { axis, z0, z1 } = q.ramp, first = low(q); if (Math.abs((first ? z0 : z1) - r.z) > 1) return [];
   const at = turnedOut(q, ...(axis === 'u' ? [first ? u0 : u1, (v0 + v1) / 2] : [(u0 + u1) / 2, first ? v0 : v1]));
   return at[0] > r.rect[0] - 3 && at[0] < r.rect[2] + 3 && at[1] > r.rect[1] - 3 && at[1] < r.rect[3] + 3 ? [at] : [];
 });

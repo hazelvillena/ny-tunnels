@@ -1,5 +1,5 @@
 // One station built once, with all a check needs: its spec, its floors, its geometry, and what is on record for it.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import * as THREE from 'three';
 import '../test/canvas-stub.js';
 import { normalizeSpec } from '../src/data/spec.js';
@@ -10,7 +10,10 @@ import { approaches } from '../src/station/approach.js';
 const read = p => JSON.parse(readFileSync(new URL(p, import.meta.url)));
 const { tracks } = read('../public/data/tracks.json'), by = Object.fromEntries(read('../../library/tunnel.json').entries.map(e => [e.id, e]));
 const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.05, has = (id, stop) => by[id].stops.includes(stop);
+const filed = Object.assign({}, ...readdirSync(new URL('../../library/stations/', import.meta.url)).filter(f => f.endsWith('.json')).map(f => read(`../../library/stations/${f}`).stations)); // by MTA station id
 export const facts = {
+  // does its article put the turnstiles on the platforms' own level
+  levelFare: (spec, line) => filed[spec.lines[line]?.mrn]?.fare === 'platform level',
   // is this platform on record as without columns
   clear(spec, r) {
     const stop = spec.lines[r.line]?.stop, mine = spec.rooms.filter(q => q.kind === 'platform' && q.line === r.line), top = Math.max(...mine.map(q => q.z));

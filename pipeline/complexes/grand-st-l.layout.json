@@ -325,7 +325,32 @@
    "dir": -1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL785",
+   "at": [
+    36.0,
+    31.5
+   ],
+   "z": [
+    -20.6,
+    0
+   ],
+   "why": "moved 8 ft onto the floors it joins"
+  },
+  {
+   "code": "EL786",
+   "at": [
+    -26.5,
+    89.0
+   ],
+   "z": [
+    -20.6,
+    0
+   ],
+   "why": "moved 0 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -354,9 +379,5 @@
  },
  "view": {
   "short": "Grand St"
- },
- "lint": [
-  "elevator EL785: no clear place on the floors it joins; not drawn",
-  "elevator EL786: no clear place on the floors it joins; not drawn"
- ]
+ }
 }

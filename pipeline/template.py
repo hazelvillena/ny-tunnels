@@ -591,7 +591,8 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
     tops = [r for r in rooms if r["kind"] == "platform" and r["line"] == key and r["z"] == top_z]
     lows = [r for r in rooms if r["kind"] == "platform" and r["line"] == key and r["z"] != top_z]
     mz_z = round(max(top_z - MEZZ_UNDER, min(MEZZ_MIN, top_z - MEZZ_SNUG)) if up else top_z + over, 2) if up or -top_z < DEEP else -SHALLOW
-    has_mz = mz_z >= MEZZ_MIN if up else mz_z <= -MEZZ_MIN or over < MEZZ_OVER
+    level_fare = fact and fact.get("fare") == "platform level"  # its article's word beats what its depth has room for
+    has_mz = not level_fare and (mz_z >= MEZZ_MIN if up else mz_z <= -MEZZ_MIN or over < MEZZ_OVER)
     under = top_z - height - 1.75 - 1.5  # the underside of the deck: what a station house in an embankment has over its floor
     box = [min(s["rect"][0] for s in shells), min(s["rect"][1] for s in shells), max(s["rect"][2] for s in shells), max(s["rect"][3] for s in shells)]
     off = lambda u, v: math.hypot(max(box[0] - u, 0, u - box[2]), max(box[1] - v, 0, v - box[3]))

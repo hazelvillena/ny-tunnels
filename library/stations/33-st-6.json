@@ -10,8 +10,10 @@
    "platform": "2 side",
    "tracks": 4,
    "facts": [
-    "two side platforms, four tracks"
-   ]
+    "two side platforms, four tracks",
+    "Fare control: at platform level"
+   ],
+   "fare": "platform level"
   }
  }
 }

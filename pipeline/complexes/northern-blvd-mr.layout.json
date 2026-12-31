@@ -282,7 +282,32 @@
    "dir": -1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL485",
+   "at": [
+    -31.5,
+    -208.0
+   ],
+   "z": [
+    -16.8,
+    0
+   ],
+   "why": "moved 21 ft onto the floors it joins"
+  },
+  {
+   "code": "EL486",
+   "at": [
+    15.0,
+    230.5
+   ],
+   "z": [
+    -16.8,
+    0
+   ],
+   "why": "moved 40 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -301,9 +326,5 @@
  },
  "view": {
   "short": "Northern Blvd"
- },
- "lint": [
-  "elevator EL485: no clear place on the floors it joins; not drawn",
-  "elevator EL486: no clear place on the floors it joins; not drawn"
- ]
+ }
 }

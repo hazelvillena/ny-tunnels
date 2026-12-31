@@ -388,6 +388,18 @@
     0
    ],
    "why": "moved 147 ft onto the floors it joins"
+  },
+  {
+   "code": "EL739",
+   "at": [
+    34.0,
+    219.5
+   ],
+   "z": [
+    -12.4,
+    0
+   ],
+   "why": "moved 179 ft onto the floors it joins"
   }
  ],
  "entrances": {
@@ -408,8 +420,5 @@
  },
  "view": {
   "short": "New Utrecht Av N"
- },
- "lint": [
-  "elevator EL739: no clear place on the floors it joins; not drawn"
- ]
+ }
 }

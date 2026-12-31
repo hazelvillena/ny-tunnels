@@ -12,8 +12,10 @@
    "platform": "4 side, stacked",
    "tracks": 4,
    "facts": [
-    "Locals over expresses; the lower level is about 48 ft below ground"
-   ]
+    "Locals over expresses; the lower level is about 48 ft below ground",
+    "Fare control: at platform level"
+   ],
+   "fare": "platform level"
   }
  }
 }

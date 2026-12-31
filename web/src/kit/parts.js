@@ -174,7 +174,7 @@ export function underside(plan, rise, len, T) {
 // escalators: as many units side by side as the opening holds (`unit_w` each), on one truss. In each, the steps (their
 // depth, angle and flat count from the type) fill the space between two skirts; over each skirt a solid balustrade in
 // the type's `color` with a rounded end and a black handrail round its edge; decks close the rest, so nothing gapes
-export function escalator(r, { step_depth: D, step_w, unit_w, angle, flat_steps, balustrade_h: rail, balustrade_t: bt }, color) {
+export function escalator(r, { step_depth: D, step_w, unit_w, angle, flat_steps, balustrade_h: rail, balustrade_t: bt, step_line: L }, color, lines) {
   const { axis, z0, z1 } = r.ramp, [u0, v0, u1, v1] = r.rect;
   const len = axis === 'u' ? u1 - u0 : v1 - v0, wid = axis === 'u' ? v1 - v0 : u1 - u0, up = z1 > z0;
   const zl = Math.min(z0, z1), zh = Math.max(z0, z1), flat = Math.min(flat_steps * D, len * 0.2);
@@ -199,7 +199,11 @@ export function escalator(r, { step_depth: D, step_w, unit_w, angle, flat_steps,
   const pieces = [ext(band(-h - 0.1, -3), 0, wid, K.escalator)];                       // truss
   for (let k = 0; k < units; k++) {
     const a = k * W, B = Math.max(bt, (W - step_w) / 2);
-    pieces.push(ext([...steps, ...line(-h - 0.1).reverse()], a + B, a + W - B, '#3b3f45')); // steps
+    pieces.push(ext([...steps, ...line(-h - 0.1).reverse()], a + B, a + W - B, '#4a4f56')); // steps
+    // the lines the code asks for: along both sides of the steps, and across the back of each
+    if (L) { const over = [...steps.map(([s, z]) => [s, z + 0.02]), ...line(-h - 0.05).reverse()];
+      for (const c of [a + B, a + W - B - L]) pieces.push(ext(over, c, c + L, lines));
+      for (let i = 1; i <= n; i++) { const s = flat + i * d, z = zl + (i - 1) * h + 0.02; pieces.push(ext([[s - L, z], [s, z], [s, z + 0.03], [s - L, z + 0.03]], a + B + L, a + W - B - L, lines)); } }
     for (const [c0, c1, d0, d1] of [[a + B - bt, a + B, a, a + B], [a + W - B, a + W - B + bt, a + W - B, a + W]]) {
       pieces.push(ext(band(skirt, -h - 0.1), d0, d1, color));                             // skirt and deck, to the unit's edge
       pieces.push(ext(rounded(rail - HR, skirt - 0.05, HR + 0.3), c0, c1, color));       // balustrade

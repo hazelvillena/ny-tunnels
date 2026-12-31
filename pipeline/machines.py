@@ -107,6 +107,8 @@ def elevators(rooms, recs, to_uv, paid, lint, named):
         plats, mz = [r for r in flats if r["kind"] == "platform"], [r for r in flats if r["id"] in paid or "hall" in r]
         if all(abs(r["z"]) < 1 for r in mz) and "platform" not in want:  # one hall drawn, at the street: its elevators go on down
             want = [0, "platform"]
+        if {"street", "platform"} <= set(want) and mz and {r["z"] for r in mz} <= {r["z"] for r in plats}:  # its halls lie level with the platforms: no stop between
+            want = ["street", "platform"]
         sets = [[]]
         for l in want:
             if l != "street":

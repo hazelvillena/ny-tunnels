@@ -21,6 +21,7 @@ export const checks = {
     for (const s of spec.shells) if (facts.vault(stopOf(spec, s.line))?.spans === 1 && all.some(o => inPart(o, s.id))) out.push([s.id, 'a row of columns under a single vault']);
     return out;
   },
+  'no mezzanine where the article puts the turnstiles at platform level': ({ spec, facts }) => spec.rooms.filter(r => r.kind === 'mezzanine' && facts.levelFare(spec, r.line) && spec.rooms.every(p => p.kind !== 'platform' || p.line !== r.line || Math.abs(p.z - r.z) > 3)).map(r => [r.id, 'a hall between the street and the platforms']),
   'a vault is drawn as one, at its published size': ({ spec, facts }) => spec.shells.flatMap(s => {
     const v = facts.vault(stopOf(spec, s.line)); if (!v) return [];
     const w = Math.min(s.rect[2] - s.rect[0], s.rect[3] - s.rect[1]), h = s.ceil + (s.roof?.rise || 0) - s.floor, out = [];
@@ -69,6 +70,22 @@ export const checks = {
     return [...sets].filter(([, n]) => Math.max(...n) - Math.min(...n) > 1).map(([set]) => [p.id, `${set} repeats early`]);
   }),
   'an elevator to the street arrives at a landing on it': ({ spec, cx }) => { const n = (spec.equipment || []).filter(e => e.kind === 'elevator' && Math.abs(e.z1) < 2 && e.z1 - e.z0 >= 3).length; let up = 0, drawn = 0; cx.root.traverse(o => { if (o.userData.info?.t === 'Street landing') up++; if (o.userData.lift?.top > 0 && o.userData.lift.top < 2.5) drawn++; }); return n && up < drawn ? [['street', `${drawn - up} of ${drawn} stop short`]] : []; },
+  'station tile stops where the platform does': ({ spec, cx }) => cx.walls.flatMap(m => {
+    const s = spec.shells.find(b => b.id === m.userData.part.id), w = m.userData.wall; if (!s || w.bare || Math.abs(w.n[0]) < 0.99 || spec.lines[s.line]?.structure !== 'subway') return [];
+    const on = spec.rooms.filter(r => r.kind === 'platform' && r.line === s.line && r.z > s.floor && r.z < s.ceil && r.rect[3] - r.rect[1] > r.rect[2] - r.rect[0]), by = on.filter(r => Math.abs(w.n[0] < 0 ? r.rect[0] - s.rect[0] : r.rect[2] - s.rect[2]) < 3), use = by.length ? by : on; if (!use.length || spec.frame?.bend) return [];
+    const mid = -m.position.z, half = m.geometry.parameters.depth / 2, past = Math.max(Math.min(...use.map(r => r.rect[1])) - (mid - half), mid + half - Math.max(...use.map(r => r.rect[3]))); return past > 3 ? [[s.id, `runs ${Math.round(past)} ft past it`]] : [];
+  }),
+  'nobody stands in a wall': ({ spec, cx }) => cx.npcs.flatMap(n => { const { u, v, room } = n.userData.spot || {}, r = spec.rooms.find(q => q.id === room); return !r || r.ramp || n.userData.staged || u > r.rect[0] + 0.5 && u < r.rect[2] - 0.5 && v > r.rect[1] + 0.5 && v < r.rect[3] - 0.5 ? [] : [[room, `someone at ${spot([u, v])}`]]; }),
+  'sidewalk pieces lie apart, and what stands on one stays on it': ({ cx }) => {
+    const all = []; cx.root.traverse(o => { if (o.userData.ground) { const a = o.geometry.attributes.position; all.push({ id: o.userData.part.id, kind: o.userData.ground, pts: Array.from({ length: a.count }, (_, i) => [a.getX(i), a.getZ(i)]) }); } });
+    const span = (pts, n) => { let lo = Infinity, hi = -Infinity; for (const p of pts) { const d = p[0] * n[0] + p[1] * n[1]; lo = Math.min(lo, d); hi = Math.max(hi, d); } return [lo, hi]; };
+    // a piece is a rectangle: its two ways are those of its longest edge and the one across it
+    const ways = p => { let best = null, c = p.pts[0]; for (const q of p.pts) { const d = Math.hypot(q[0] - c[0], q[1] - c[1]); if (d > (best?.d || 0)) best = { d, q }; } c = best.q; const near = p.pts.map(q => [q[0] - c[0], q[1] - c[1]]).filter(q => Math.hypot(...q) > 0.1), l = (x => [x[0] / Math.hypot(...x), x[1] / Math.hypot(...x)]), rim = near.map(l).filter(n => { const [lo, hi] = span(p.pts, [-n[1], n[0]]), at = -n[1] * c[0] + n[0] * c[1]; return at - lo < 0.05 || hi - at < 0.05; }); return rim.length ? [rim[0], [-rim[0][1], rim[0][0]]] : [[1, 0], [0, 1]]; };
+    const walks = all.filter(p => p.kind === 'walk').map(p => ({ ...p, n: ways(p) })), out = [];
+    for (let i = 0; i < walks.length; i++) for (let j = i + 1; j < walks.length; j++) { const [a, b] = [walks[i], walks[j]]; if ([...a.n, ...b.n].every(n => { const [p, q] = [span(a.pts, n), span(b.pts, n)]; return Math.min(p[1], q[1]) - Math.max(p[0], q[0]) > 0.1; })) out.push([a.id, `lies through ${b.id}'s`]); }
+    for (const w of all) if (w.kind === 'wall' && !walks.some(p => p.id === w.id && p.n.every(n => { const [a, b] = [span(p.pts, n), span(w.pts, n)]; return b[0] > a[0] - 0.1 && b[1] < a[1] + 0.1; }))) out.push([w.id, 'its walls stand off the sidewalk']);
+    return out;
+  },
   // gates that stand along a room's side are the way out of it there: what they open onto is a floor, not a wall
   'gates open onto a floor': ({ spec }) => spec.rooms.flatMap(r => (r.fare || []).filter(f => f.axis && f.through != null).flatMap(f => {
     const i = f.axis === 'v' ? 0 : 1, side = [r.rect[i], r.rect[i + 2]].find(e => Math.abs(e - f.at) < 1.6); if (side === undefined) return [];

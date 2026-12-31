@@ -132,17 +132,17 @@
    ]
   },
   {
-   "id": "cb-mz",
-   "name": "Mezzanine",
+   "id": "cb-fare0",
+   "name": "Fare control",
    "line": "cb",
    "kind": "mezzanine",
    "rect": [
-    -41.0,
+    -57.0,
     -297.0,
-    43.0,
+    -41.0,
     -261.0
    ],
-   "z": -27.0,
+   "z": -40.0,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -150,18 +150,18 @@
    ],
    "fare": [
     {
-     "axis": "u",
-     "at": -279.0,
-     "from": -40.0,
+     "axis": "v",
+     "at": -42.0,
+     "from": -296.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
      ],
-     "why": "The MTA amenities record counts 6 turnstiles at this station; drawn 6 here (split and position estimated)",
+     "why": "The MTA amenities record counts 6 turnstiles at this station; drawn 3 here (split and position estimated)",
      "devices": [
       [
        "turnstile",
-       6
+       3
       ],
       [
        "emergency_gate",
@@ -172,60 +172,20 @@
    ]
   },
   {
-   "id": "cb-mz-st0",
-   "name": "Stair down to C B platform 1",
-   "line": "cb",
-   "kind": "stair",
-   "rect": [
-    -36.0,
-    -261.0,
-    -30.0,
-    -235.0
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": -27.0,
-    "z1": -40.0
-   },
-   "src": [
-    "est"
-   ]
-  },
-  {
-   "id": "cb-mz-st1",
-   "name": "Stair down to C B platform 2",
-   "line": "cb",
-   "kind": "stair",
-   "rect": [
-    32.0,
-    -261.0,
-    38.0,
-    -235.0
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": -27.0,
-    "z1": -40.0
-   },
-   "src": [
-    "est"
-   ]
-  },
-  {
    "id": "e1",
    "name": "Street stair 2",
    "line": "cb",
    "kind": "stair",
    "rect": [
-    -99.0,
-    -297.0,
-    -41.0,
-    -291.0
+    -52.0,
+    -261.0,
+    -46.0,
+    -177.0
    ],
    "ramp": {
-    "axis": "u",
-    "z0": 0,
-    "z1": -27.0
+    "axis": "v",
+    "z0": -40.0,
+    "z1": 0
    },
    "src": [
     "ent",
@@ -234,19 +194,81 @@
    "entrance": 1
   },
   {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "cb",
+   "kind": "stair",
+   "rect": [
+    -141.0,
+    -267.0,
+    -57.0,
+    -261.0
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -40.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "cb-fare1",
+   "name": "Fare control",
+   "line": "cb",
+   "kind": "mezzanine",
+   "rect": [
+    43.0,
+    -297.0,
+    59.0,
+    -261.0
+   ],
+   "z": -40.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": 44.0,
+     "from": -296.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 6 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       3
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "id": "e0",
    "name": "Street stair 1",
    "line": "cb",
    "kind": "stair",
    "rect": [
-    43.0,
+    59.0,
     -297.0,
-    101.0,
+    143.0,
     -291.0
    ],
    "ramp": {
     "axis": "u",
-    "z0": -27.0,
+    "z0": -40.0,
     "z1": 0
    },
    "src": [
@@ -256,41 +278,19 @@
    "entrance": 0
   },
   {
-   "id": "e3",
-   "name": "Street stair 4",
-   "line": "cb",
-   "kind": "stair",
-   "rect": [
-    -99.0,
-    -285.0,
-    -41.0,
-    -279.0
-   ],
-   "ramp": {
-    "axis": "u",
-    "z0": 0,
-    "z1": -27.0
-   },
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 3
-  },
-  {
    "id": "e2",
    "name": "Street stair 3",
    "line": "cb",
    "kind": "stair",
    "rect": [
-    43.0,
-    -285.0,
-    101.0,
-    -279.0
+    59.0,
+    -267.0,
+    143.0,
+    -261.0
    ],
    "ramp": {
     "axis": "u",
-    "z0": -27.0,
+    "z0": -40.0,
     "z1": 0
    },
    "src": [

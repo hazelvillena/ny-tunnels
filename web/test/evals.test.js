@@ -11,6 +11,9 @@ describe.each(reference)('evals: %s', id => {
 });
 // a sound station, one thing in it broken, and the check that must say so
 const PLANTS = {
+  'station tile stops where the platform does': ['astor-pl-6', (s, { cx }) => cx.walls.forEach(m => { delete m.userData.wall.bare; })],
+  'nobody stands in a wall': ['astor-pl-6', (s, { cx }) => { cx.npcs.find(n => !n.userData.staged).userData.spot.u -= 400; }],
+  'no mezzanine where the article puts the turnstiles at platform level': ['astor-pl-6', s => { s.rooms.find(r => r.kind === 'mezzanine').z += 10; }],
   'columns stand only where the station has them': ['34-st-hudson-yards-7', s => { s.rooms.find(r => r.kind === 'platform').columns = true; }],
   'a vault is drawn as one, at its published size': ['168-st-washington-hts-1', s => { s.shells[0].rect[2] += 11; }],
   'a vault stays open: no floor covers more than a third of it': ['168-st-washington-hts-1', s => { s.rooms.find(r => r.id === '1-low').rect[1] -= 200; }],
@@ -22,6 +25,7 @@ const PLANTS = {
   'every route on a sign has its own colour': ['astor-pl-6', s => { delete Object.values(s.lines)[0].colors; }],
   'no picture hangs again in a room until all of its kind have': ['astor-pl-6', (s, { cx }) => { const p = [...cx.parts.rooms.values()][1]; p.group.children[0].userData.hung = { of: 16, hung: [['ad', 1, 'u', 1], ['ad', 1, 'u', 1]] }; }],
   'an elevator to the street arrives at a landing on it': ['whitehall-st-south-ferry-1', (s, { cx }) => cx.root.traverse(o => { if (o.userData.info?.t === 'Street landing') o.userData.info = null; })],
+  'sidewalk pieces lie apart, and what stands on one stays on it': ['grand-central-42-st-456', (s, { cx }) => cx.root.traverse(o => { if (o.userData.ground === 'wall') o.geometry.rotateY(0.8); })],
   'gates open onto a floor': ['astor-pl-6', s => { s.rooms.find(q => q.fare?.length && q.shell).fare[0].through += 900; }],
   'an elevator ends at the top of its shaft': ['168-st-washington-hts-1', (s, { cx }) => cx.root.traverse(o => { if (o.userData.lift) o.userData.lift.top -= 5; })],
   'nobody in a wheelchair is put on a stair': ['astor-pl-6', (s, { cx }) => { const g = cx.npcs.find(g => g.userData.staged && s.rooms.find(r => r.id === g.userData.spot.room)?.ramp); g.children[0].userData.look = { ...g.children[0].userData.look, seated: true }; }],

@@ -50,7 +50,7 @@ export const SPECIMEN = {
   stair: (t, spec) => stairOf(t, railsOf(spec, t), t.id === 'wide_stair' ? SAMPLE.wide : SAMPLE.opening_w),
   // a rail on the stair that carries it: the first type that names it
   handrail: (t, spec) => { const st = Object.values(spec.types.stair).find(s => Object.values(s.rails).includes(t.id)); return st && stairOf(st, { ...railsOf(spec, st), [st.rails.centre === t.id ? 'centre' : 'side']: t }, st.rails.centre === t.id ? SAMPLE.wide : SAMPLE.opening_w, 6); },
-  escalator: t => escalator(opening(flight() * 1.4), t.dims, t.color).mesh,
+  escalator: t => escalator(opening(flight() * 1.4), t.dims, t.color, t.line_color).mesh,
   // round an opening in a piece of sidewalk, over the top of its stair
   entrance: (t, spec) => {
     const l = lines(spec)[0], g = new THREE.Group(), [w, d] = [SAMPLE.opening_w, SAMPLE.opening_l], st = spec.types.stair.street_stair;

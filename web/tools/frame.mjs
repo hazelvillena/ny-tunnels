@@ -44,7 +44,9 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
     fx.root.traverse(o => { if (/onductor/.test(o.userData.info?.t || '') && o.userData.part?.id !== 'you') o.userData.off = true, o.visible = false; }); // the conductor's board hangs from a ceiling no picture shows
     const stubs = new Map(), bare = []; if (cut === 'street') { // a flight that climbs towards the eye would stand in front of what it leads to: only its first steps are drawn, cut at the sill like the walls on that side
       const eye = fx.overview.dir.clone().applyAxisAngle(fx.overview.dir.clone().set(0, 1, 0), turn * Math.PI / 180).applyQuaternion(fx.root.quaternion.clone().invert()); // in the station's own frame
-      for (const r of fx.nav.rooms) if (r.ramp && Math.max(r.ramp.z0, r.ramp.z1) === 0) { const s = r.ramp.z1 > r.ramp.z0 ? 1 : -1; if ((r.ramp.axis === 'u' ? eye.x * s : -eye.z * s) <= 0) bare.push([r, r.ramp.axis === 'u' ? Math.sign(-eye.z) : Math.sign(eye.x)]); else fx.root.traverse(o => { if (o.userData.part?.id === r.id) { o.userData.near = true; if (!o.userData.piece) for (const x of [o, ...o.children]) if (x.isMesh) stubs.set(x, Math.min(r.ramp.z0, r.ramp.z1) + 3.5); } }); }
+      for (const r of fx.nav.rooms) if (r.ramp && Math.max(r.ramp.z0, r.ramp.z1) === 0) { const s = r.ramp.z1 > r.ramp.z0 ? 1 : -1, way = eye.clone().set(r.ramp.axis === 'u' ? s : 0, 0, r.ramp.axis === 'u' ? 0 : -s).applyAxisAngle(eye.clone().set(0, 1, 0), (r.turn || 0) * Math.PI / 180); if (eye.dot(way) <= 0) { if (!r.turn) bare.push({ rect: r.rect, z: Math.min(r.ramp.z0, r.ramp.z1), c: r.ramp.axis === 'u' ? 1 : 0 }); } else fx.root.traverse(o => { if (o.userData.part?.id === r.id) { o.userData.near = true; if (!o.userData.piece) for (const x of [o, ...o.children]) if (x.isMesh) stubs.set(x, Math.min(r.ramp.z0, r.ramp.z1) + 3.5); } }); }
+      for (const r of fx.nav.rooms) if (r.fare?.length && !r.poly) for (const c of [0, 1]) bare.push({ rect: r.rect, z: r.z, c });
+      const to = [eye.x, -eye.z]; for (const b of bare) Object.assign(b, { to: Math.sign(to[b.c]), past: to[1 - b.c] / eye.y }); // `past`: which way along itself a wall hides what is behind it
       fx.root.traverse(o => { if (o.userData.near && o.userData.staged) { o.userData.staged = false; o.visible = false; } });
       cut = 1; fx.root.traverse(o => { if (o.userData.piece && !o.userData.near) { o.userData.off = false; o.visible = true; } }); // the others go all the way up, each to its own piece of sidewalk
     }
@@ -55,13 +57,19 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
     if (at === 'outside') { fx.setLevel(null); t.y = r.z / 2; } else if (at === 'landing') fx.setLevel(null); else fx.setCut(!hall && fx.openFor(r) < r.z + 11 ? fx.openFor(r) : r.z + (r.z > 0 ? 9 : 13)); // under a floor close above; else under the canopy of an elevated platform, or over the walls
     const dir = fx.overview.dir.clone().applyAxisAngle(fx.overview.dir.clone().set(0, 1, 0), turn * Math.PI / 180); dir.y *= low;
     if (look) { t.set(look[0], look[2], -look[1]); if (cut === null) fx.setLevel(null); else fx.setCut(cut ?? look[2] + 9); }
-    // a station's wall that stands before a flight to the street is cut at the sill along it, so the way down is seen: out of what lies in that box, nothing is drawn
-    for (const [r, to] of bare) {
-      const c = r.ramp.axis === 'u' ? 1 : 0, own = []; fx.root.traverse(o => { if (o.isMesh && o.userData.station) own.push(o); });
-      for (const s of own[0]?.userData.station.spec.shells || []) for (const edge of [s.rect[c], s.rect[c + 2]]) {
-        const gap = (edge - r.rect[to > 0 ? c + 2 : c]) * to, a = 1 - c; if (gap < -0.5 || gap > 10 || r.rect[a + 2] < s.rect[a] || r.rect[a] > s.rect[a + 2]) continue;
-        const P = own[0].material.clippingPlanes?.[0] || [].concat(own.find(o => [].concat(o.material)[0].clippingPlanes?.length).material)[0].clippingPlanes[0], side = (i, x, n) => { const p = P.clone(); p.normal.set(i === 0 ? n : 0, i === 2 ? n : 0, i === 1 ? -n : 0); p.constant = -n * x; return p.applyMatrix4(fx.root.matrixWorld); };
-        const box = [side(2, Math.min(r.ramp.z0, r.ramp.z1) + 3.5, -1), side(c, edge - 2, -1), side(c, edge + 2, 1), side(a, r.rect[a] - 2, -1), side(a, r.rect[a + 2] + 2, 1)];
+    // a station's wall that stands before a way down or the turnstiles is cut at the sill along them: out of what lies in that box, nothing is drawn
+    if (bare.length) {
+      const own = []; fx.root.traverse(o => { if (o.isMesh && o.userData.station) own.push(o); });
+      for (const s of own[0]?.userData.station.spec.shells || []) {
+        const spans = []; for (const { rect, z, c, to, past } of bare) for (const edge of [s.rect[c], s.rect[c + 2]]) {
+          const q = rect.slice(), k = 1 - c + (past > 0 ? 2 : 0); q[k] = s.rect[k]; // from there on to the wall's end, on the side it hides: one low wall, no stub
+          const gap = (edge - q[to > 0 ? c + 2 : c]) * to, a = 1 - c; if (gap < -0.5 || gap > 10 || q[a + 2] < s.rect[a] || q[a] > s.rect[a + 2]) continue;
+          const by = spans.find(x => x.c === c && x.edge === edge && x.z === z && q[a] < x.b + 12 && q[a + 2] > x.a - 12);
+          if (by) Object.assign(by, { a: Math.min(by.a, q[a]), b: Math.max(by.b, q[a + 2]) }); else spans.push({ c, edge, z, a: q[a], b: q[a + 2] });
+        }
+        const off = x => { const w = look ? look[1 - x.c] : 0; return Math.max(x.a - w, w - x.b, 0); }, x = spans.sort((p, q) => off(p) - off(q))[0]; if (!x) continue; // one box to a wall: the one in the picture
+        const P = own[0].material.clippingPlanes?.[0] || [].concat(own.find(o => [].concat(o.material)[0].clippingPlanes?.length).material)[0].clippingPlanes[0], side = (i, at, n) => { const p = P.clone(); p.normal.set(i === 0 ? n : 0, i === 2 ? n : 0, i === 1 ? -n : 0); p.constant = -n * at; return p.applyMatrix4(fx.root.matrixWorld); };
+        const box = [side(2, x.z + 3.5, -1), side(x.c, x.edge - 2, -1), side(x.c, x.edge + 2, 1), side(1 - x.c, x.a - 2, -1), side(1 - x.c, x.b + 2, 1)];
         for (const o of own) if (o.userData.part?.id === s.id) for (const x of [o, ...o.children]) if (x.isMesh) for (const m of [x.material].flat()) { m.clippingPlanes = box; m.clipIntersection = true; m.needsUpdate = true; }
       }
     }

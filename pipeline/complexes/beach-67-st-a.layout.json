@@ -409,7 +409,20 @@
    "dir": -1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL480",
+   "at": [
+    23.5,
+    -88.5
+   ],
+   "z": [
+    0,
+    21.5
+   ],
+   "why": "moved 33 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -450,7 +463,6 @@
   "short": "Beach 67 St"
  },
  "lint": [
-  "elevator EL480: no clear place on the floors it joins; not drawn",
   "elevator EL481 (Mezzanine to platform for Far Rockaway-bound service.): the drawing has no two floors it joins; not drawn"
  ]
 }

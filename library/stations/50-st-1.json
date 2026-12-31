@@ -10,8 +10,10 @@
    "platform": "2 side",
    "tracks": 4,
    "facts": [
-    "same-level fare control at the center of each platform"
-   ]
+    "same-level fare control at the center of each platform",
+    "Fare control: at platform level"
+   ],
+   "fare": "platform level"
   }
  }
 }

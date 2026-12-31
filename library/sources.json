@@ -55,6 +55,7 @@
   "zr-37-41": {"title": "NYC Zoning Resolution 37-41 (subway stair relocation)", "url": "https://zr.planning.nyc.gov/node/18187", "kind": "code"},
   "ada-ramps": {"title": "ADA Standards guide, ch. 4 ramps (405)", "url": "https://www.access-board.gov/ada/guides/chapter-4-ramps-and-curb-ramps/", "kind": "code"},
   "ada-stairs": {"title": "ADA Standards guide, ch. 5 stairways (504, 505)", "url": "https://www.access-board.gov/ada/guides/chapter-5-stairways/", "kind": "code"},
+  "ada-escalators": {"title": "ADA Standards guide, escalators (810.9, ASME A17.1 step lines)", "url": "https://www.corada.com/documents/guide-to-the-ada-standards/escalators", "kind": "code"},
   "ada-elevators": {"title": "ADA Standards guide, ch. 4 elevators (407)", "url": "https://www.access-board.gov/ada/guides/chapter-4-elevators-and-platform-lifts/", "kind": "code"},
   "ada-810": {"title": "2010 ADA Standards 810 transportation facilities", "url": "https://www.corada.com/documents/2010ADAStandards/810", "kind": "code"},
   "ada-705": {"title": "ADA/ABA 705 detectable warnings", "url": "https://dosobo-access.wbdg.org/aba-chapters/figure/705-1-detectable-warnings/", "kind": "code"},

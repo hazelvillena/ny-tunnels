@@ -111,7 +111,7 @@ def people(lib, stops):
     d = json.load(open(ix))
     area = library._entry(lib, "circulation.walk.area_per_person")
     return {"riders_12mo": sum(c.get("riders_12mo") or 0 for c in d["complexes"] if set(c["stops"]) & stops),
-            "area_per_person": area["v"],
+            "area_per_person": area["v"], "routes": list(dict.fromkeys(r for c in d["complexes"] if set(c["stops"]) & stops for r in c.get("routes", []))),
             "refs": [{"id": k, **{f: lib["sources"][k][f] for f in ("title", "url")}} for k in ("mta-ridership", *area["src"])]}
 
 
@@ -184,7 +184,7 @@ def build(cid, system_path, out_path):
              for f, fam in lib["typology"]["families"].items()}
     use = library.typ  # validates an id against the typology
     # its routes' own colours, for the signs its platforms share (library.route_colors)
-    of = library.route_colors(system)
+    of = route_of = library.route_colors(system)
     for ln in lay["lines"].values():
         ln["colors"] = {r: of[r] for r in ln.get("routes", []) if r in of}
     # a line's finish, column and sign types: its own, else the family's default (library/typology.json)
@@ -294,6 +294,8 @@ def build(cid, system_path, out_path):
     st = os.path.join(library.ROOT, "stations", f"{lay['hub']['id'] if 'hub' in lay else cid}.json")
     spec["amenities"] = amenities({k: ln.get("stop") for k, ln in lay["lines"].items()})
     spec["people"] = people(lib, {s["stop"] for s in spec["stops"].values()})
+    # an entrance's sign names every train its station is a way to, whichever drawing it stands in
+    spec["served"] = {r: route_of[r] for r in (spec["people"] or {}).pop("routes", []) if r in route_of} if spec["people"] else {}
     spec["lint"] = lay.get("lint", []) + (library.lint(lib, lay, json.load(open(st))) if os.path.exists(st) else []) + \
         rules.length_lint(lay["rooms"], lay["lines"], rules.osm_platforms([ln["stop"] for ln in lay["lines"].values() if ln.get("stop")]), to_uv)
     for w in spec["lint"]:
