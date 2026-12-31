@@ -101,11 +101,12 @@ const label = c => { $('again').hidden = false; $('again').textContent = c.short
 // put a drawn complex on the board: every control acts on it from here on
 function mount(c, next) {
   const old = fx; here = c; fx = next; pace.fresh();
-  old?.dispose(); outline.join(fx.root);
+  old?.dispose();
   label(c);
   fx.near = near.spot && [near.spot.x, near.spot.y];
   ui.bind(fx); lift.bind(fx); slice.bind(fx); place.bind(fx); monitor.bind(fx); hubBar(c);
   if (window.__nyt) window.__nyt.fx = fx;
+  outline.join(fx.root);
 }
 // the lines of a transfer complex, as one row of bullets: press one to change to it
 function hubBar(c) {
