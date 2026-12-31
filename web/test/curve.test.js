@@ -37,7 +37,7 @@ describe('a station on a curve', () => {
     }
   });
   it('stands its fittings on it, none left where the straight station had them', () => {
-    const lost = []; S.cx.npcs.forEach(n => { const [u, v] = S.uv(n.position), r = S.nav.byId.get(n.children[0].userData.room); if (u < r.rect[0] || u > r.rect[2] || v < r.rect[1] || v > r.rect[3]) lost.push(n.children[0].userData.room); });
+    const lost = []; S.cx.npcs.forEach(n => { const [u, v] = S.uv(n.position), r = S.nav.byId.get(n.children[0].userData.room), out = n.userData.staged ? 6 : 0; /* just through the gates, already on the platform */ if (u < r.rect[0] - out || u > r.rect[2] + out || v < r.rect[1] - out || v > r.rect[3] + out) lost.push(n.children[0].userData.room); });
     expect(lost).toEqual([]);
   });
   it('is cut square across: the section meets each platform where it lies', () => { expect(() => ['u', 'v'].map(a => buildSection(S.spec, S.nav, a, 5))).not.toThrow(); });

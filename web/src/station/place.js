@@ -2,7 +2,7 @@
 // is structure with a sourced spacing, so it goes first; everything estimated (fare arrays, bins, people) is placed
 // in the bays between columns and clear of stair openings, never through something else.
 
-import { inside } from '../core/shape.js';
+import { inside, runOf, turnedOut } from '../core/shape.js';
 // whether a point stands on a room's floor, `m` ft clear of its walls
 export const clearOf = (r, u, v, m) => !r.poly || [[0, 0], [m, 0], [-m, 0], [0, m], [0, -m]].every(([a, b]) => inside(r, u + a, v + b));
 
@@ -17,7 +17,7 @@ export function columnGrid(r, pitch) {
   const a0 = along ? v0 : u0, a1 = along ? v1 : u1, pts = [];
   for (const e of r.edge || []) {
     const c = { u0: u0 + back, u1: u1 - back, v0: v0 + back, v1: v1 - back }[e];
-    for (let s = a0 + pitch / 2; s < a1; s += pitch) {
+    for (let s = a0 + pitch / 2; s < a1 - 2; s += pitch) { // the last stands on the floor, not at its very end
       const [cu, cv] = along ? [c, s] : [s, c];
       if (!r.holes.some(h => overlap(rectAt(cu, cv, 0), h, 1))) pts.push([cu, cv]);
     }
@@ -33,6 +33,13 @@ export function fareInBay(fc, grid) {
   const crosses = grid && !fc.line && (fc.axis === 'u') === grid.along;
   return crosses ? { ...fc, at: grid.bay(fc.at), moved: grid.bay(fc.at) !== fc.at } : fc;
 }
+
+// the floor in front of a room's turnstiles, both sides: what stands there would be in the way of everyone who pays
+const APPROACH = 6; export const FOOT = 9; // and round the foot of a stair
+export const approach = (r, { turnstile, emergency_gate }) => (r.fare || []).filter(f => !f.line).map(f => {
+  const len = f.devices.reduce((n, [id, k]) => n + (id === 'turnstile' ? k * turnstile.dims.pitch : id === 'emergency_gate' ? k * emergency_gate.dims.w : 0), 0);
+  return Object.assign(f.axis === 'u' ? [f.from, f.at - APPROACH, f.from + len, f.at + APPROACH] : [f.at - APPROACH, f.from, f.at + APPROACH, f.from + len], { floor: true }); // bare floor, which an elevator may take
+});
 
 // estimated fittings at bay centres every `pitch` ft, starting `first` ft in, skipping openings and fare lines
 export function inBays(grid, mid, pitch, first, keep) {
@@ -61,7 +68,26 @@ const footOf = (t, { u, v, axis, n, w: width }, proud = 0) => {
   const w = (width ?? t.dims.w ?? t.dims.len) / 2, d = t.dims.d ?? 0.5, [s0, s1] = proud ? [0, d + proud] : [-d / 2, d / 2], a = Math.min(n * s0, n * s1), b = Math.max(n * s0, n * s1);
   return axis === 'u' ? [u - w, v + a, u + w, v + b] : [u + a, v - w, u + b, v + w];
 };
-export function furnish(r, types, { grid = null, walls = [], keep = [], wells = r.holes || [], share = () => null, top = r.z + 10 }) {
+// where the street comes into a room: the end, on its floor, of each stair, escalator or ramp whose other end is the street
+export const doorsOf = (r, rooms) => feetOf(r, rooms.filter(q => q.ramp && Math.min(Math.abs(q.ramp.z0), Math.abs(q.ramp.z1)) < 1), q => Math.abs(q.ramp.z0) > Math.abs(q.ramp.z1));
+// the end on a room's floor of every way up or down from it
+export const feetOf = (r, rooms, low = q => Math.abs(q.ramp.z0 - r.z) < Math.abs(q.ramp.z1 - r.z)) => rooms.filter(q => q.ramp).flatMap(q => {
+  const [u0, v0, u1, v1] = runOf(q), { axis, z0, z1 } = q.ramp, first = low(q); if (Math.abs((first ? z0 : z1) - r.z) > 1) return [];
+  const at = turnedOut(q, ...(axis === 'u' ? [first ? u0 : u1, (v0 + v1) / 2] : [(u0 + u1) / 2, first ? v0 : v1]));
+  return at[0] > r.rect[0] - 3 && at[0] < r.rect[2] + 3 && at[1] > r.rect[1] - 3 && at[1] < r.rect[3] + 3 ? [at] : [];
+});
+// is (u, v) on the street's side of every line of gates in the room: null where no stair says which side that is
+export function unpaid(r, doors, u, v) {
+  const side = (f, [a, b]) => Math.sign(f.line ? (f.line[2] - f.line[0]) * (b - f.line[1]) - (f.line[3] - f.line[1]) * (a - f.line[0]) : (f.axis === 'u' ? b : a) - f.at);
+  return doors.length ? doors.some(d => r.fare.every(f => side(f, d) === side(f, [u, v]))) : null;
+}
+// the wall a booth or a machine stands before, and as far to each side as it is deep, which it hides from a corner: nothing hangs there
+export const BEHIND = 6;
+export const behindOf = items => items.filter(i => i.t.place.where.startsWith('fare')).map(({ t, at }) => { const [a, b, c, d] = footOf(t, at), out = 1 + t.dims.d; return at.axis === 'u' ? [a - out, b - BEHIND, c + out, d + BEHIND] : [a - BEHIND, b - out, c + BEHIND, d + out]; });
+// the floor a buyer and the next in line stand on in front of a machine, and one rider asking at a booth
+export const QUEUE = { fare: 5, fare_one: 3 };
+export const queueOf = (t, at) => footOf(t, at, QUEUE[t.place.where] - 0.01);
+export function furnish(r, types, { grid = null, walls = [], keep = [], wells = r.holes || [], share = () => null, top = r.z + 10, doors = [], lanes = [] }) {
   const out = [], air = [], [u0, v0, u1, v1] = r.rect, along = grid ? grid.along : v1 - v0 > u1 - u0;
   const a0 = along ? v0 : u0, a1 = along ? v1 : u1, mid = along ? (u0 + u1) / 2 : (v0 + v1) / 2, breadth = along ? u1 - u0 : v1 - v0;
   const at = (s, c = mid, axis = along ? 'v' : 'u', n = 1) => ({ u: along ? c : s, v: along ? s : c, z: r.z, axis, n });
@@ -87,9 +113,11 @@ export function furnish(r, types, { grid = null, walls = [], keep = [], wells = 
       if (!keep.some(k => overlap(footOf(t, p, 1), k))) add(t, p, keep, footOf(t, p, 0.01));
     } else if (where.startsWith('fare') && r.fare?.length && breadth > t.dims.d + 8) {
       const f = r.fare[0], fl = f.from + 8, c = f.line ? [(f.line[0] + f.line[2]) / 2, (f.line[1] + f.line[3]) / 2] : f.axis === 'u' ? [fl, f.at] : [f.at, fl], far = p => Math.hypot(p.u - c[0], p.v - c[1]);
-      const slots = walls.flatMap(w => { const q = []; for (let s = w.a + t.dims.w / 2 + 1; s <= w.b - t.dims.w / 2 - 1; s += 0.5) q.push({ ...(w.axis === 'u' ? { u: s, v: w.at } : { u: w.at, v: s }), z: r.z, axis: w.axis, n: w.n }); return q; }).sort((a, b) => far(a) - far(b));
+      const slots = walls.flatMap(w => { const q = []; for (let s = w.a + t.dims.w / 2 + 1; s <= w.b - t.dims.w / 2 - 1; s += 0.5) q.push({ ...(w.axis === 'u' ? { u: s, v: w.at } : { u: w.at, v: s }), z: r.z, axis: w.axis, n: w.n }); return q; }).filter(p => unpaid(r, doors, p.u, p.v) !== false).sort((a, b) => far(a) - far(b)); // you pay before the gates
       for (let left = where === 'fare_one' ? 1 : n; left > 0; left--) {
-        const p = slots.find(p => !keep.some(k => overlap(footOf(t, p, 4), k, 0.4))); if (!p) break;
+        const free = slots.filter(p => !keep.some(k => overlap(footOf(t, p, 4), k, 0.4))), walks = p => +doors.some(([u, v]) => overlap(footOf(t, p), [u, v, u, v], FOOT)), queues = p => +lanes.some(k => overlap(queueOf(t, p), k)), turned = p => +((p.axis === 'u' ? -p.n : p.n) < 0);
+        // not in front of the stair you come down by, nor with its queue across the gates; and, all else being equal, with its face to the reader
+        const p = free.map(p => [4 * walks(p) + 2 * queues(p) + turned(p), p]).sort((a, b) => a[0] - b[0])[0]?.[1]; if (!p) break;
         add(t, p, keep, footOf(t, p, 0.01));
       }
     }
@@ -101,14 +129,14 @@ export function furnish(r, types, { grid = null, walls = [], keep = [], wells = 
 // the least length worth hanging) takes the middle of a wall that has room for it, cut to the wall; the framed ones
 // fill what is left, mostly one kind to a wall, as they are sold and hung.
 const ART = { ends: 5, gap: 3.4, long_wall: 30, long_each: 2, one_kind: 0.8 }; // ft from a wall's ends and between frames; the least wall for a long piece; one such wall in `long_each` has one
-export function hang(r, types, { walls = [], keep = [], seed = 1 }) {
-  const out = [], mine = types.filter(t => t.place.on.includes(r.kind)); let q = seed, pick = seed % 24;
-  const rnd = () => (q = (q * 16807) % 2147483647) / 2147483647; // `pick` moves on 1 to 3 each time, so no picture hangs beside itself
+export function hang(r, types, { walls = [], keep = [], behind = [], seed = 1 }) {
+  const out = [], mine = types.filter(t => t.place.on.includes(r.kind)); const picks = {}; let q = seed;
+  const rnd = () => (q = (q * 16807) % 2147483647) / 2147483647; // `picks` deals each set's pictures in turn: none comes back until its set has run out
   const pickOf = ts => { let x = rnd() * ts.reduce((n, t) => n + t.place.share, 0); return ts.find(t => (x -= t.place.share) < 0) || ts.at(-1); };
   const framed = mine.filter(t => !t.place.long); if (!framed.length) return out;
   for (const wall of walls) {
-    const at = (s, w) => ({ ...(wall.axis === 'u' ? { u: s, v: wall.at } : { u: wall.at, v: s }), z: r.z, axis: wall.axis, n: wall.n, w, pick });
-    const put = (t, s, w) => { const p = at(s, w); if (keep.some(k => overlap(footOf(t, p, 1), k))) return false; keep.push(footOf(t, p, 0.01)); out.push({ t, at: p }); pick += 1 + Math.floor(rnd() * 3); return true; };
+    const at = (s, w) => ({ ...(wall.axis === 'u' ? { u: s, v: wall.at } : { u: wall.at, v: s }), z: r.z, axis: wall.axis, n: wall.n, w });
+    const put = (t, s, w) => { const p = { ...at(s, w), pick: picks[t.set] ??= seed % 24 }; if (keep.some(k => overlap(footOf(t, p, 1), k)) || behind.some(k => overlap(footOf(t, p), k))) return false; keep.push(footOf(t, p, 0.01)); out.push({ t, at: p }); picks[t.set] += t.in_row || 1; return true; };
     const L = wall.b - wall.a, long = mine.filter(t => t.place.long && L - 2 * ART.ends >= t.place.long);
     if (L >= ART.long_wall && long.length && rnd() * ART.long_each < 1) { const t = pickOf(long), w = Math.min(t.dims.w, L - 2 * ART.ends), c = (wall.a + wall.b) / 2; [0, 1, -1, 2, -2, 3, -3].some(k => Math.abs(k * 4) <= (L - w) / 2 - 1 && put(t, c + k * 4, w)); }
     const usual = pickOf(framed);
@@ -121,14 +149,17 @@ export function hang(r, types, { walls = [], keep = [], seed = 1 }) {
   return out;
 }
 // ceiling columns of a wide room under the street: two rows a quarter in from the walls, on the line's column spacing.
-// Estimated, and only for spans a flat roof needs help with; halls wider than HALL are drawn clear
+// None in front of the gates, nor within FOOT of the foot of a flight. Estimated, and only for spans a flat roof needs help with; halls wider than HALL are drawn clear
 const SPAN = 24, HALL = 60;
-export function roomColumns(r, pitch, keep) {
+export function roomColumns(r, pitch, keep, feet = []) {
   const [u0, v0, u1, v1] = r.rect, along = v1 - v0 > u1 - u0, b = along ? u1 - u0 : v1 - v0, a0 = along ? v0 : u0, a1 = along ? v1 : u1, pts = [];
   if (b < SPAN || b > HALL) return pts;
   for (const k of [0.25, 0.75]) for (let s = a0 + pitch / 2; s < a1; s += pitch) {
     const c = (along ? u0 : v0) + b * k, [u, v] = along ? [c, s] : [s, c];
-    if (clearOf(r, u, v, 2) && !keep.some(q => overlap(rectAt(u, v, 0.6), q, 1.5))) pts.push([u, v]);
+    if (clearOf(r, u, v, 2) && !feet.some(([a, b]) => overlap([u, v, u, v], [a, b, a, b], FOOT)) && !keep.some(q => overlap(rectAt(u, v, 0.6), q, 1.5))) pts.push([u, v]);
   }
   return pts;
 }
+
+// whether an elevator, a ramp or the street itself reaches a room without steps
+export const stepFree = (spec, r) => Math.abs(r.z) < 1 || spec.rooms.some(q => q.kind === 'ramp') || (spec.equipment || []).some(e => e.kind === 'elevator' && (e.stops || [e.z0, e.z1]).some(z => Math.abs(z - r.z) < 1) && e.u > r.rect[0] - 15 && e.u < r.rect[2] + 15 && e.v > r.rect[1] - 15 && e.v < r.rect[3] + 15);

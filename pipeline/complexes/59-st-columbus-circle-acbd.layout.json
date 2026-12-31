@@ -160,7 +160,7 @@
     {
      "axis": "u",
      "at": -284.5,
-     "from": -54.5,
+     "from": -44.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -271,9 +271,9 @@
    "kind": "escalator",
    "rect": [
     -93.5,
-    -290.5,
+    -294.5,
     -55.5,
-    -284.5
+    -288.5
    ],
    "ramp": {
     "axis": "u",
@@ -374,9 +374,9 @@
    "kind": "stair",
    "rect": [
     54.5,
-    196.5,
+    200.5,
     93.5,
-    202.5
+    206.5
    ],
    "ramp": {
     "axis": "u",
@@ -463,7 +463,7 @@
   {
    "code": "EL276X",
    "at": [
-    -50.0,
+    -42.0,
     -299.0
    ],
    "z": [
@@ -476,13 +476,13 @@
    "code": "EL277",
    "at": [
     -36.5,
-    -279.2
+    -274.0
    ],
    "z": [
     -45.0,
     -18.0
    ],
-   "why": "moved 45 ft onto the floors it joins"
+   "why": "moved 49 ft onto the floors it joins"
   },
   {
    "code": "EL278",
@@ -492,8 +492,7 @@
    ],
    "z": [
     -45.0,
-    -18.0,
-    0
+    -18.0
    ],
    "why": "moved 100 ft onto the floors it joins"
   },
@@ -501,14 +500,13 @@
    "code": "EL279",
    "at": [
     -36.5,
-    183.5
+    186.0
    ],
    "z": [
     -45.0,
-    -18.0,
-    0
+    -18.0
    ],
-   "why": "moved 86 ft onto the floors it joins"
+   "why": "moved 88 ft onto the floors it joins"
   },
   {
    "code": "EL622",

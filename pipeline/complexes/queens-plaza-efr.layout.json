@@ -155,7 +155,7 @@
     {
      "axis": "u",
      "at": -193.5,
-     "from": -77.0,
+     "from": -67.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -279,7 +279,7 @@
     {
      "axis": "u",
      "at": -65.5,
-     "from": -77.0,
+     "from": -67.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -389,9 +389,9 @@
    "kind": "stair",
    "rect": [
     20.5,
-    -71.5,
+    -75.5,
     78.5,
-    -65.5
+    -69.5
    ],
    "ramp": {
     "axis": "u",
@@ -425,7 +425,7 @@
     {
      "axis": "u",
      "at": 397.5,
-     "from": -77.0,
+     "from": -67.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -584,7 +584,7 @@
    "code": "EL428",
    "at": [
     -27.5,
-    -199.0
+    -198.8
    ],
    "z": [
     -27.0,
@@ -608,13 +608,13 @@
    "code": "EL430",
    "at": [
     -47.0,
-    -180.8
+    -183.0
    ],
    "z": [
     -40.0,
     -27.0
    ],
-   "why": "moved 19 ft onto the floors it joins"
+   "why": "moved 20 ft onto the floors it joins"
   }
  ],
  "entrances": {

@@ -42,6 +42,11 @@ class Elevators(unittest.TestCase):
         self.assertEqual((z, lint), ([-28, -15], []))
         self.assertTrue(20 < u - 3.5 and u + 3.5 < 40 and 18 < v - 3.5 and v + 3.5 < 36)
 
+    def test_it_leaves_the_floor_at_the_turnstiles_to_the_riders(self):
+        rooms = [{**mz, "rect": [0, 0, 60, 60], "fare": [{**mz["fare"][0], "devices": [["turnstile", 10]]}]}, {**pl, "rect": [0, -200, 60, 300]}]
+        at = lambda dims: machines.draw(rooms, [{**lift("EL1", "mezzanine_1", "platform"), "xy": [15, 20]}], here, {"mz": 1}, dims=dims)[0][0]["at"]
+        self.assertGreaterEqual(at({"turnstile": {"dims": {"w": 0.9, "pitch": 2.9}}})[1] - machines.HALF - 18, machines.GATES)
+
     def test_from_the_street_it_lands_before_the_turnstiles(self):
         _, lifts, _ = drawn([lift("EL1", "street", "mezzanine_1")])
         self.assertLess(lifts[0]["at"][1] + 3.5, 18)

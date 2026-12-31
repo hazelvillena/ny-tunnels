@@ -154,7 +154,7 @@
     {
      "axis": "u",
      "at": -233.5,
-     "from": -36.5,
+     "from": -26.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -242,9 +242,9 @@
    "kind": "stair",
    "rect": [
     -95.5,
-    -239.5,
+    -243.5,
     -37.5,
-    -233.5
+    -237.5
    ],
    "ramp": {
     "axis": "u",
@@ -461,13 +461,13 @@
    "code": "EL346",
    "at": [
     -13.5,
-    -228.2
+    -223.0
    ],
    "z": [
     -40.0,
     -27.0
    ],
-   "why": "moved 75 ft onto the floors it joins"
+   "why": "moved 76 ft onto the floors it joins"
   }
  ],
  "entrances": {

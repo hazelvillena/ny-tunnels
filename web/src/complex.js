@@ -19,7 +19,7 @@ import { peopled } from './people/sprites.js';
 import { placeStations, passages } from './station/hub.js';
 import { tunnelOf } from './station/tunnels.js';
 import { forget } from './people/sprites.js';
-import { levelsOf, openAt, spotOn } from './nav/levels.js';
+import { levelsOf, openAt, planCutOf, PLAN_DEEP, spotOn } from './nav/levels.js';
 import { createLive } from './live/feed.js';
 import { minutes, soonest } from './live/next.js';
 import { buildSection, carsAt, ACCENT } from './station/section.js';
@@ -111,7 +111,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   const riders = (still ? [] : stations).flatMap(({ nav, cx, at, turn }) => { const put = (g, u, v, z, look) => { g.position.copy(at(u, v, z)); if (look !== null) g.rotation.y = look - turn(v); }; return [createRats({ rats: cx.rats.map(g => ({ g, run: g.userData.run })), put }), createRiders({ nav, keeps: cx.keeps, trains: cx.parts.trains.map(p => p.train), people: cx.npcs.map(g => ({ g, ...g.userData.spot })), max: innerWidth < 700 ? 6 : 12,
     put, redress: someoneElse })]; });
   const toWorld = (u, v, z) => root.localToWorld(V(u, v, z));
-  const VIEW = spec.view, START = VIEW.start;
+  const VIEW = spec.view, START = VIEW.start, DOOR = VIEW.door;
   // the top of the drawing: the street for a subway, the canopy of an elevated line; an uncut view starts here
   const slabs = stations.flatMap(S => S.cx.slabs);
   // over everything there is to open: a hall on the street too, or its cut would run through its floor
@@ -119,7 +119,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   const me = createMover(nav, START);
   const prev = { u: me.state.u, v: me.state.v, z: me.state.z };
   const fog = createFog(nav, window.localStorage, `nyt-fog:${spec.id}`);
-  fog.visit('street');
+  fog.visit('street'); fog.visit(START.room);
   let path = null, pace = WALK, goal = null, follow = false, started = false;
   const here = footRing(); cx.you.add(here); // which of the crowd is you
   const waves = createWaves(root, { still });
@@ -330,7 +330,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     // opaque or ghost, never in between (detail rule 6): a ghost is its outline only, dashed
     const fogStyle = st => st === 'unknown' && !far ? 0 : 1;
     // plan reads one level at a time: what lies well below the cut is a dashed ghost
-    const deep = lvl => view === 'plan' && cutZ !== null && lvl < cutZ - 20;
+    const deep = lvl => view === 'plan' && cutZ !== null && lvl < cutZ - PLAN_DEEP;
     const lifted = view === 'axon' && cutZ === null; // the whole station: the street is off, and what stands on it
     for (const [id, part] of cx.parts.rooms) {
       if (lifted && nav.byId.get(id).house) { part.setStyle({ fill: 0, line: 0, truth }); continue; }
@@ -676,9 +676,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     const c = center(), px = (x[0] + x[1]) / 2 - (l - r) / 2 * ft, py = (y[0] + y[1]) / 2 - (b - t) / 2 * ft;
     return { target: c.addScaledVector(right, px - c.dot(right)).addScaledVector(up, py - c.dot(up)), span: ft * H * (W < H ? W / H : 1) * (phone ? 0.78 : 1) }; // a phone opens closer in: the ends run off the page
   }
-  const main = nav.rooms.filter(r => r.shared && !r.ramp && r.shell).sort((a, b) => areaOf(b) - areaOf(a))[0]; // where several halls are drawn, Plan opens on the main one
-  const under = nav.rooms.filter(r => !r.mate && r.z !== undefined && r.z < -1 && r.kind !== 'street').map(r => r.z);
-  const planZ = (main ? main.z : under.length ? Math.max(...under) : -6) + 6;
+  const planZ = planCutOf(nav.rooms);
   let planCut = false; // Plan's own cut, cleared when you leave Plan
   const ACT = rig.cc.constructor.ACTION;
   function setView(name, opt = {}) {
@@ -730,7 +728,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   // go to a level: the drawing opens there and frames it; walking, you take the stairs in one step; in Section you look at
   // that depth
   function goLevel(l) {
-    if (view === 'walk') { const r = l.street ? nav.byId.get(START.room) : l.rooms[0], [u, v] = l.street ? [START.u, START.v] : midOf(r); teleportTo({ u, v, room: r.id }); return; }
+    if (view === 'walk') { const r = l.street ? nav.byId.get(DOOR.room) : l.rooms[0], [u, v] = l.street ? [DOOR.u, DOOR.v] : midOf(r); teleportTo({ u, v, room: r.id }); return; }
     if (view === 'section') { const t = root.worldToLocal(rig.target()); t.y = l.z + 6; rig.view(root.localToWorld(t), worldDir(section.viewDir), Math.min(rig.span(), 220)); return; }
     setLevel(l.street ? null : l.z);
     if (l.street) { const all = frameAll(rig.dir()); rig.view(all.target, rig.dir(), all.span); return; }

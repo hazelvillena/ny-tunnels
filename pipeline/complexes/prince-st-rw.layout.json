@@ -132,17 +132,17 @@
    ]
   },
   {
-   "id": "rw-mz",
-   "name": "Mezzanine",
+   "id": "rw-fare0",
+   "name": "Fare control",
    "line": "rw",
    "kind": "mezzanine",
    "rect": [
+    -56.0,
+    -54.5,
     -40.0,
-    -56.5,
-    32.0,
-    -20.5
+    -18.5
    ],
-   "z": -17.0,
+   "z": -30.0,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -150,18 +150,18 @@
    ],
    "fare": [
     {
-     "axis": "u",
-     "at": -38.5,
-     "from": -39.0,
+     "axis": "v",
+     "at": -41.0,
+     "from": -53.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
      ],
-     "why": "The MTA amenities record counts 10 turnstiles at this station; drawn 10 here (split and position estimated)",
+     "why": "The MTA amenities record counts 10 turnstiles at this station; drawn 5 here (split and position estimated)",
      "devices": [
       [
        "turnstile",
-       10
+       5
       ],
       [
        "emergency_gate",
@@ -172,82 +172,20 @@
    ]
   },
   {
-   "id": "rw-mz-st0",
-   "name": "Stair down to R W platform 1",
-   "line": "rw",
-   "kind": "stair",
-   "rect": [
-    -37.5,
-    -20.5,
-    -31.5,
-    5.5
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": -17.0,
-    "z1": -30.0
-   },
-   "src": [
-    "est"
-   ]
-  },
-  {
-   "id": "rw-mz-st1",
-   "name": "Stair down to R W platform 2",
-   "line": "rw",
-   "kind": "stair",
-   "rect": [
-    24.0,
-    -20.5,
-    30.0,
-    5.5
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": -17.0,
-    "z1": -30.0
-   },
-   "src": [
-    "est"
-   ]
-  },
-  {
-   "id": "e0",
-   "name": "Street stair 1",
-   "line": "rw",
-   "kind": "stair",
-   "rect": [
-    32.0,
-    -56.5,
-    70.0,
-    -50.5
-   ],
-   "ramp": {
-    "axis": "u",
-    "z0": -17.0,
-    "z1": 0
-   },
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 0
-  },
-  {
    "id": "e2",
    "name": "Street stair 3",
    "line": "rw",
    "kind": "stair",
    "rect": [
-    -78.0,
-    -56.5,
-    -40.0,
-    -50.5
+    -48.5,
+    -117.5,
+    -42.5,
+    -54.5
    ],
    "ramp": {
-    "axis": "u",
+    "axis": "v",
     "z0": 0,
-    "z1": -17.0
+    "z1": -30.0
    },
    "src": [
     "ent",
@@ -256,19 +194,103 @@
    "entrance": 2
   },
   {
+   "id": "e3",
+   "name": "Street stair 4",
+   "line": "rw",
+   "kind": "stair",
+   "rect": [
+    -48.5,
+    -18.5,
+    -42.5,
+    44.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -30.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "rw-fare1",
+   "name": "Fare control",
+   "line": "rw",
+   "kind": "mezzanine",
+   "rect": [
+    32.0,
+    -58.5,
+    48.0,
+    -22.5
+   ],
+   "z": -30.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": 33.0,
+     "from": -57.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 10 turnstiles at this station; drawn 5 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       5
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "rw",
+   "kind": "stair",
+   "rect": [
+    41.5,
+    -121.5,
+    47.5,
+    -58.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 0,
+    "z1": -30.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
    "id": "e1",
    "name": "Street stair 2",
    "line": "rw",
    "kind": "stair",
    "rect": [
-    32.0,
-    -44.5,
-    70.0,
-    -38.5
+    34.5,
+    -22.5,
+    40.5,
+    40.5
    ],
    "ramp": {
-    "axis": "u",
-    "z0": -17.0,
+    "axis": "v",
+    "z0": -30.0,
     "z1": 0
    },
    "src": [
@@ -276,28 +298,6 @@
     "est"
    ],
    "entrance": 1
-  },
-  {
-   "id": "e3",
-   "name": "Street stair 4",
-   "line": "rw",
-   "kind": "stair",
-   "rect": [
-    -78.0,
-    -44.5,
-    -40.0,
-    -38.5
-   ],
-   "ramp": {
-    "axis": "u",
-    "z0": 0,
-    "z1": -17.0
-   },
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 3
   }
  ],
  "tracks": [

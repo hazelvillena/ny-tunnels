@@ -171,7 +171,7 @@
     {
      "axis": "u",
      "at": -240.5,
-     "from": -12.0,
+     "from": -2.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -339,7 +339,7 @@
     {
      "axis": "u",
      "at": 239.0,
-     "from": -12.0,
+     "from": -2.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -497,26 +497,26 @@
   {
    "code": "EL322",
    "at": [
-    23.5,
+    15.5,
     -255.0
    ],
    "z": [
     -26.2,
     0
    ],
-   "why": "moved 51 ft onto the floors it joins"
+   "why": "moved 54 ft onto the floors it joins"
   },
   {
    "code": "EL323",
    "at": [
     5.0,
-    -227.8
+    -230.0
    ],
    "z": [
     -39.2,
     -26.2
    ],
-   "why": "moved 141 ft onto the floors it joins"
+   "why": "moved 143 ft onto the floors it joins"
   }
  ],
  "entrances": {

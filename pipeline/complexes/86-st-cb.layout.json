@@ -259,9 +259,9 @@
    "kind": "stair",
    "rect": [
     -5.0,
-    -263.5,
+    -267.5,
     53.0,
-    -257.5
+    -261.5
    ],
    "ramp": {
     "axis": "u",
@@ -315,7 +315,7 @@
     {
      "axis": "u",
      "at": 71.0,
-     "from": -41.5,
+     "from": -31.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -361,9 +361,9 @@
    "kind": "stair",
    "rect": [
     -100.5,
-    71.0,
+    75.0,
     -42.5,
-    77.0
+    81.0
    ],
    "ramp": {
     "axis": "u",
@@ -437,7 +437,7 @@
     {
      "axis": "u",
      "at": 322.0,
-     "from": -41.5,
+     "from": -31.5,
      "cls": "derived",
      "src": [
       "mta-amenities"

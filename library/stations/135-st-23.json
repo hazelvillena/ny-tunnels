@@ -12,8 +12,10 @@
    "tracks": 3,
    "in_use": 2,
    "facts": [
-    "Infobox: 2 side platforms; tracks 3 (2 in regular service)"
-   ]
+    "Infobox: 2 side platforms; tracks 3 (2 in regular service)",
+    "Fare control: at platform level"
+   ],
+   "fare": "platform level"
   }
  }
 }

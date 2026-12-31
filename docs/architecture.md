@@ -36,7 +36,7 @@ is sourced; the depth between stations is estimated from the stations on either 
 
 | Key | Holds |
 |---|---|
-| `lines` | Routes, layout, structure (`subway`, `elevated`), finish, column, sign and el types, car consist |
+| `lines` | Routes, layout, structure (`subway`, `elevated`, `open`), finish, column, sign and el types, car consist |
 | `shells` | Station boxes (or decks): rect, floor, ceiling |
 | `rooms` | Walkable rects with `z`, or `ramp` for stairs and escalators; `fare` arrays, `shell` for rooms with their own walls |
 | `tracks` | Axis, offset, range, rail height, `through` for express tracks, `src` (GTFS-derived or placed) |

@@ -273,26 +273,26 @@
   {
    "code": "EL121",
    "at": [
-    -14.0,
-    309.2
+    -7.0,
+    309.5
    ],
    "z": [
     0,
     14.0
    ],
-   "why": "moved 21 ft onto the floors it joins"
+   "why": "moved 22 ft onto the floors it joins"
   },
   {
    "code": "EL122",
    "at": [
     0.5,
-    282.0
+    284.5
    ],
    "z": [
     14.0,
     29.5
    ],
-   "why": "moved 76 ft onto the floors it joins"
+   "why": "moved 78 ft onto the floors it joins"
   }
  ],
  "entrances": {

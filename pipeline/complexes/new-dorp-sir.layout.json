@@ -141,9 +141,9 @@
    "kind": "mezzanine",
    "rect": [
     -40.0,
-    -190.0,
+    -142.5,
     -24.0,
-    -154.0
+    -106.5
    ],
    "z": -17.1,
    "ceil": 9,
@@ -155,7 +155,7 @@
     {
      "axis": "v",
      "at": -25.0,
-     "from": -189.0,
+     "from": -141.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -180,13 +180,13 @@
    "line": "sir",
    "kind": "stair",
    "rect": [
-    -34.0,
-    -228.0,
-    -28.0,
-    -190.0
+    -78.0,
+    -127.5,
+    -40.0,
+    -121.5
    ],
    "ramp": {
-    "axis": "v",
+    "axis": "u",
     "z0": 0,
     "z1": -17.1
    },
@@ -195,68 +195,6 @@
     "est"
    ],
    "entrance": 1
-  },
-  {
-   "id": "sir-fares1",
-   "name": "South fare control",
-   "line": "sir",
-   "kind": "mezzanine",
-   "rect": [
-    20.0,
-    -190.0,
-    36.0,
-    -154.0
-   ],
-   "z": -17.1,
-   "ceil": 9,
-   "shell": true,
-   "src": [
-    "est"
-   ],
-   "fare": [
-    {
-     "axis": "v",
-     "at": 21.0,
-     "from": -189.0,
-     "cls": "derived",
-     "src": [
-      "mta-amenities"
-     ],
-     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
-     "devices": [
-      [
-       "turnstile",
-       2
-      ],
-      [
-       "emergency_gate",
-       1
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "e0",
-   "name": "Street stair 1",
-   "line": "sir",
-   "kind": "stair",
-   "rect": [
-    20.0,
-    -228.0,
-    26.0,
-    -190.0
-   ],
-   "ramp": {
-    "axis": "v",
-    "z0": 0,
-    "z1": -17.1
-   },
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 0
   },
   {
    "id": "sir-faren0",
@@ -304,13 +242,75 @@
    "line": "sir",
    "kind": "stair",
    "rect": [
-    -78.0,
-    187.5,
     -40.0,
-    193.5
+    193.5,
+    -34.0,
+    231.5
    ],
    "ramp": {
-    "axis": "u",
+    "axis": "v",
+    "z0": -17.1,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 3
+  },
+  {
+   "id": "sir-fares1",
+   "name": "South fare control",
+   "line": "sir",
+   "kind": "mezzanine",
+   "rect": [
+    20.0,
+    -190.0,
+    36.0,
+    -154.0
+   ],
+   "z": -17.1,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": 21.0,
+     "from": -189.0,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "sir",
+   "kind": "stair",
+   "rect": [
+    22.5,
+    -228.0,
+    28.5,
+    -190.0
+   ],
+   "ramp": {
+    "axis": "v",
     "z0": 0,
     "z1": -17.1
    },
@@ -318,7 +318,7 @@
     "ent",
     "est"
    ],
-   "entrance": 3
+   "entrance": 0
   },
   {
    "id": "sir-faren1",
@@ -366,9 +366,9 @@
    "line": "sir",
    "kind": "stair",
    "rect": [
-    20.0,
+    22.5,
     193.5,
-    26.0,
+    28.5,
     231.5
    ],
    "ramp": {

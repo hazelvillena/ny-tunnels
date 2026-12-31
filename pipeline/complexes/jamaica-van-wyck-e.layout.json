@@ -225,7 +225,7 @@
    "code": "EL408",
    "at": [
     11.5,
-    -94.2
+    -94.0
    ],
    "z": [
     -41.0,
@@ -237,13 +237,13 @@
    "code": "EL409",
    "at": [
     3.5,
-    -94.2
+    -94.0
    ],
    "z": [
     -41.0,
     0
    ],
-   "why": "moved 524 ft onto the floors it joins"
+   "why": "moved 523 ft onto the floors it joins"
   }
  ],
  "entrances": {

@@ -10,8 +10,10 @@
    "platform": "2 side",
    "tracks": 4,
    "facts": [
-    "express tracks bypass the station, slightly lower than the local tracks"
-   ]
+    "express tracks bypass the station, slightly lower than the local tracks",
+    "Fare control: at platform level"
+   ],
+   "fare": "platform level"
   }
  }
 }

@@ -10,8 +10,10 @@
    "platform": "2 side",
    "tracks": 3,
    "facts": [
-    "Infobox: 2 side platforms; tracks 3"
-   ]
+    "Infobox: 2 side platforms; tracks 3",
+    "Fare control: at platform level"
+   ],
+   "fare": "platform level"
   }
  }
 }

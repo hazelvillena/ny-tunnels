@@ -597,7 +597,7 @@ function overlay() {
   if (mode === 'station') ui.follow();
   for (const b of bubbles) b.o.element.style.zIndex = BUBBLE_Z; // the label renderer depth-sorts; speech always on top
 }
-if (import.meta.env.DEV || location.search.includes('debug')) window.__nyt = { rig, scene, camera, halftone, setSpan: sp => rig.cc.zoomTo(H0 / sp, false), open: openComplex };
+if (import.meta.env.DEV || location.search.includes('debug')) window.__nyt = { rig, ray, scene, camera, halftone, setSpan: sp => rig.cc.zoomTo(H0 / sp, false), open: openComplex };
 if (landing(location.hash, DRAWN) === 'station') mount(here, await draw(here));
 $('loading').remove();
 sharpen(0); resize();

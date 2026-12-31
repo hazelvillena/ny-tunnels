@@ -10,7 +10,7 @@ const seeded = (s = 7) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 function station(raw, rnd = seeded()) {
   const spec = normalizeSpec(structuredClone(raw)), nav = buildNav(spec), cx = buildComplex(spec, nav), at = new Map();
   const trains = cx.parts.trains.map(p => { p.train.phase = 'gone'; stepTrain(p, 0); p.train.phase = 'gone'; return p.train; });
-  const riders = createRiders({ nav, keeps: cx.keeps, trains, rnd, people: cx.npcs.map(g => ({ g, ...g.userData.spot })), put: (g, u, v, z) => at.set(g, [u, v, z]), redress: () => {} });
+  const riders = createRiders({ nav, keeps: cx.keeps, trains, rnd, people: cx.npcs.map(g => ({ g, ...g.userData.spot })), put: (g, u, v, z) => at.set(g, [u, v, z]), redress: (g, walks) => { g.children[0].userData.look = { seated: !walks && rnd() < 0.3 }; } });
   const folk = () => [...riders.plats.values()].flatMap(P => P.folk);
   const call = (tr, secs, each = () => {}) => { tr.low = tr.stop; tr.phase = 'dwell'; for (let t = 0; t < secs; t += 0.1) { riders.step(0.1); each(); } tr.phase = 'out'; riders.step(0.1); };
   return { nav, cx, trains, riders, folk, call, at };
@@ -23,6 +23,7 @@ describe.each(complexes.filter(([id]) => !only || only.split(',').includes(id)))
       for (const w of folk()) if (w.state === 'walk' && w.g.visible && !w.wait) {
         if (w.train === tr) used.add(w.P.r.id);
         const off = !nav.contains(w.P.r, w.u, w.v) && !(w.ramp && w.path[0]?.z) && !trains.some(t => Math.abs((w.P.along ? w.u : w.v) - t.t.at) < 12);
+        if (w.ramp && w.ramp.kind !== 'ramp' && w.path[0]?.z && w.g.children[0].userData.look.seated) bad.push(`a wheelchair on ${w.ramp.id}`);
         if (off) bad.push([w.P.r.id, w.u, w.v].join());
       }
     });

@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { canvasTex, P } from '../ink.js';
 import { solid, fine, boxGeo, bar, ISO } from './geom.js';
+import { dot } from './parts.js';
 import { stairPlan } from '../station/stairs.js';
 
 const BLACK = '#17181b', WHITE = '#f7f5ef', LID = 2; // LID: the drawn street slab
@@ -19,9 +20,9 @@ export function openingOf(run, ramp, { headroom }) {
 const cache = new Map();
 function face(key, w, h, draw) { const k = `${key}|${w.toFixed(1)}|${h.toFixed(1)}`; if (!cache.has(k)) cache.set(k, canvasTex(Math.round(w * 48), Math.round(h * 48), draw)); return cache.get(k); }
 const font = (g, px, weight = 700) => { g.font = `${weight} ${px}px Helvetica, Arial, sans-serif`; };
-const dots = (g, { routes, color }, x, y, r) => { g.textAlign = 'center'; g.textBaseline = 'middle'; for (const q of routes) { g.fillStyle = color; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = '#fff'; font(g, r * 1.4); g.fillText(q, x, y + r * 0.08); x += r * 2.3; } };
+const dots = (g, c, x, y, r) => { for (const q of c.routes) { dot(g, q, c, x, y, r); x += r * 2.3; } };
 // black enamel, a white rule along the top, the name, then the routes
-const nameFace = (w, h, c) => face(`name|${c.station}|${c.routes}`, w, h, (g, W, H) => {
+export const nameFace = (w, h, c) => face(`name|${c.station}|${c.routes}`, w, h, (g, W, H) => {
   g.fillStyle = BLACK; g.fillRect(0, 0, W, H); g.fillStyle = WHITE; g.fillRect(0, H * 0.07, W, Math.max(1, H * 0.025));
   const px = Math.min(H * 0.26, W / Math.max(8, `${c.station} Station`.length) * 1.75), r = Math.min(H * 0.18, W * 0.9 / Math.max(1, c.routes.length) / 2.3);
   g.textAlign = 'left'; g.textBaseline = 'middle'; font(g, px); g.fillText(`${c.station} Station`, W * 0.05, H * 0.32, W * 0.9);

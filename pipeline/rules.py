@@ -10,6 +10,8 @@ import functools, glob, json, math, os, re, statistics
 HERE = os.path.dirname(os.path.abspath(__file__))
 OPEN = os.path.join(HERE, "..", "web", "public", "data", "open")
 UP = ("Elevated", "Viaduct", "Embankment")
+WINDSCREEN = 7.0  # ft: how high a windscreen stands over its platform (library/typology.json elevated)
+DECK = 1.5  # ft: a floor laid across an open cut, over the canopies under it; estimated
 RAISED = 9.0  # ft: a platform this far over the street has its rails 5 ft up, past what a sloping street can account for (library/heights.json)  # platforms above the street; everything else goes down
 SPREAD = 3.0   # ft: landings reached two ways that disagree by more are reported, not hidden
 DEPTH = (3.0, 200.0)  # ft: a summed level outside this is a misread record, not a station
@@ -36,7 +38,7 @@ def landings(e):
     """Where an elevator or escalator stops, first to last: an elevator's own record says; an escalator's is read from the
     MTA's words for what it serves ("mezzanine to 7 platform for ..."). [] where the words name no single place."""
     links = e.get("links") or []
-    if len(links) > 1 or not links and e.get("kind") != "escalator":
+    if not links and e.get("kind") != "escalator":
         return links
     def place(text):
         m = re.search(r"(?:(upper|lower|intermediate|central|western|eastern|transfer)\s+)?(mezzanine|platform|overpass)", text, re.I)
@@ -47,6 +49,8 @@ def landings(e):
         return "platform" if m[2].lower() == "platform" else f"{m[1].lower()} mezzanine" if m[1] else "mezzanine_1"
     ends = re.split(r"\s+to\s+", re.split(r"\s(?:for|and access)\s", e.get("serving") or "")[0], maxsplit=1)
     got = [place(t) for t in ends]
+    if len(links) > 1:  # some records list the street for an elevator whose words run from mezzanine to platform: the words win
+        return [l for l in links if l != "street"] if len(got) == 2 and None not in got and "street" not in got and len(links) > 2 else links
     if links:  # an elevator whose record leaves out where it starts
         return [got[0], *links] if len(got) == 2 and got[0] and got[0] not in links else links
     return got if len(got) == 2 and None not in got and got[0] != got[1] else []
@@ -175,6 +179,15 @@ def banked(st):
     return raised(st) and label(st) not in ("Elevated", "Viaduct")
 
 
+def open_air(st, tunnel):
+    """How a stop on or below the street stands in the open (library/typology.json elevated): in a cut, or on the ground
+    where a windscreen on its platform reaches over the street. None for a tunnel, a raised stop, and one filed in a cut
+    whose article puts it under a roof (library/tunnel.json `cover.underground`)."""
+    if raised(st) or label(st) not in ("Open Cut", "At Grade") or st["id"] in tunnel["by_id"]["cover.underground"]["stops"]:
+        return None
+    return "open_cut" if st["z"] <= -WINDSCREEN else "at_grade"
+
+
 def rises_by_stop():
     """depth_from_rises for every fetched complex, keyed by GTFS stop id."""
     out = {}
@@ -227,7 +240,16 @@ def roof(line, tunnel):
         return None
     e = next((e for e in tunnel["entries"] if e["id"].startswith("roof.") and line.get("stop") in e.get("stops", [])), tunnel["by_id"]["roof.jack_arch"])
     note = " ".join(x for x in (e["applies"][0].upper() + e["applies"][1:] + ".", e.get("note")) if x)
-    return {**e["v"], "note": note, "refs": e.get("src", [])}
+    size = tunnel["by_id"]["vault.size"]["v"].get(line.get("stop"), {}) if e["v"]["kind"] == "vault" else {}
+    return {**e["v"], **({"size": size} if size else {}), "note": note, "refs": e.get("src", [])}
+
+
+def clear(line, room, rooms, tunnel):
+    """Why a platform has no columns (library/tunnel.json `columns.*` and `roof.vault`), or None where it has them."""
+    stop, mine = line.get("stop"), [r for r in rooms if r["kind"] == "platform" and r.get("line") == room.get("line")]
+    said = {"columns.none": True, "columns.none_north": room["rect"][0] == max(r["rect"][0] for r in mine),  # +v is north, and trains keep right
+            "columns.none_lower": room["z"] < max(r["z"] for r in mine) - 6, "roof.vault": True, "roof.vault_twin": True}
+    return next((k for k, here in said.items() if here and stop in tunnel["by_id"][k]["stops"]), None)
 
 
 def track_src(track, shape_uv, near=20.0):
@@ -291,6 +313,19 @@ MEZZ = 28.0    # ft: a platform with a mezzanine over it lies at least this deep
 SEEN = {"columns": "columns", "trim": "tile band", "tablet": "name tablet", "field": "wall"}  # what a photo adds to a station's paint
 
 
+LEGIBLE = 3.0  # contrast, lighter to darker, that large letters need (WCAG 2.2, 1.4.3)
+
+
+def legible(a, b):
+    """The contrast between two colours, words or hex: 1 (the same) to 21."""
+    import library
+    def light(c):
+        c = c if c.startswith("#") else library.shade(c)
+        return sum(k * (x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4) for k, x in zip((0.2126, 0.7152, 0.0722), (int(c[i:i + 2], 16) / 255 for i in (1, 3, 5))))
+    lo, hi = sorted((light(a), light(b)))
+    return (hi + 0.05) / (lo + 0.05)
+
+
 def paint(said, color, elevated, usual, seen={}):
     """The colours a station is drawn in, {part: (colour words or hex, why)}: what its article says (library/colors.json),
     else what its photo shows (library/seen.json; an article that gives the tile band speaks for the wall), else `usual`,
@@ -309,8 +344,10 @@ def paint(said, color, elevated, usual, seen={}):
     band = out.get("trim", (None,))[0]
     out.setdefault("trim", (color, "No record of the tile band: drawn in the line's colour."))
     out.setdefault("border", (color if not band else "white" if band == "white" else "black", ""))  # a white band is no band
-    out.setdefault("tablet", ("black", ""))
-    out.setdefault("letters", ("white", ""))
+    # nobody hangs a name that cannot be read: of the tablet and its letters, the one no source gives is the one that gives way
+    for part, other, usual_, else_ in (("tablet", "letters", "black", "white"), ("letters", "tablet", "white", "black")):
+        reads = other not in out or legible(usual_, out[other][0]) >= LEGIBLE
+        out.setdefault(part, (usual_ if reads else else_, ""))
     out.setdefault("columns", (out["trim"][0], "No record of the column paint: it follows the tile band."))
     return out
 

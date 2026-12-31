@@ -11,8 +11,10 @@
    "platform": "2 side",
    "tracks": 4,
    "facts": [
-    "the two center tracks are used by the N and Q"
-   ]
+    "the two center tracks are used by the N and Q",
+    "Fare control: at platform level"
+   ],
+   "fare": "platform level"
   }
  }
 }

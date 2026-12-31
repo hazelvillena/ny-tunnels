@@ -9,6 +9,7 @@ import { PEOPLE_LAYER } from '../render/outline.js';
 
 export const TRUE_FT = H / PX_PER_FT; // the sprite's height in feet; a texel is a tenth of a foot
 const FADE_PX = [2.6, 4.2];    // device px per ft: gone below the first, fully drawn from the second
+const FORE = 1;                // ft a person is drawn nearer the eye than they stand: a step never swallows a foot, and square to the page nothing moves
 const STRIDE = 1.2;            // ft walked per walk frame
 const people = [], cache = new Map();
 
@@ -64,7 +65,7 @@ export function redress(s, look) {
 // are people drawn at this zoom at all?
 export const peopled = (pxPerFt, dpr) => pxPerFt * dpr > FADE_PX[0];
 
-const fwd = new THREE.Vector3(), cam = new THREE.Vector3(), right = new THREE.Vector3(), wp = new THREE.Vector3(), q = new THREE.Quaternion();
+const fore = new THREE.Vector3(), back = new THREE.Quaternion(), fwd = new THREE.Vector3(), cam = new THREE.Vector3(), right = new THREE.Vector3(), wp = new THREE.Vector3(), q = new THREE.Quaternion();
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 // a person faces the camera, but everything upright around them is seen from above and foreshortened: at full height they
 // stand taller than the columns say. So they shrink with the view: as columns do in the axon (true isometric, 35.26°), and on to
@@ -76,7 +77,7 @@ export const upright = dirY => Math.max(PLAN, Math.sqrt(Math.max(0, 1 - dirY * d
 export const overCut = (feet, planes, lift) => (planes || []).some(p => p.normal.y < -0.9 && feet > p.constant - lift + 0.1);
 export function updatePeople(camera, pxPerFt, dpr) {
   const zoomFade = smooth(...FADE_PX, pxPerFt * dpr);
-  camera.getWorldDirection(cam); const k = upright(cam.y); cam.y = 0; cam.normalize(); right.set(-cam.z, 0, cam.x);
+  camera.getWorldDirection(cam); fore.copy(cam).multiplyScalar(-FORE); const k = upright(cam.y); cam.y = 0; cam.normalize(); right.set(-cam.z, 0, cam.x);
   for (const s of people) {
     const g = s.parent, part = s.userData.part;
     const fade = g?.visible ? zoomFade * (part ? smooth(0.3, 0.7, part.style.fill) : 1) : 0;
@@ -84,14 +85,14 @@ export function updatePeople(camera, pxPerFt, dpr) {
     if (!s.visible) continue;
     if (overCut(g.getWorldPosition(wp).y, s.material.clippingPlanes, s.userData.clipLift || 0)) { s.visible = false; continue; }
     s.scale.set(k * W / PX_PER_FT, k * TRUE_FT, 1);
-    g.getWorldQuaternion(q); fwd.set(0, 0, 1).applyQuaternion(q); fwd.y = 0;
+    g.getWorldQuaternion(q); s.position.copy(fore).applyQuaternion(back.copy(q).invert()); fwd.set(0, 0, 1).applyQuaternion(q); fwd.y = 0;
     const toViewer = fwd.dot(cam) < 0, toRight = fwd.dot(right) > 0;
     const facing = toViewer ? (toRight ? 'se' : 'sw') : (toRight ? 'ne' : 'nw');
     // stride: frames swap every STRIDE ft walked; idle when still
     const P = s.userData.pixel;
     const d = P.last ? Math.hypot(wp.x - P.last.x, wp.z - P.last.z) : 0; P.last = (P.last || new THREE.Vector3()).copy(wp);
     if (d > 0.005 && !g.userData.still) { P.walked += Math.min(d, STRIDE / 3); P.idle = 0; } else P.idle = (P.idle || 0) + 1;
-    const fr = P.idle > 6 ? 0 : 1 + Math.floor(P.walked / STRIDE) % (FRAMES.length - 1);
+    const fr = P.idle > 6 ? g.userData.stride || 0 : 1 + Math.floor(P.walked / STRIDE) % (FRAMES.length - 1);
     s.material.map.offset.set((FACINGS.indexOf(facing) * FRAMES.length + fr) / (FACINGS.length * FRAMES.length), 0);
     s.userData.occluder.map.offset.copy(s.material.map.offset); s.userData.occluder.rotation = g.rotation.z;
     s.material.rotation = g.rotation.z; // bump wobble

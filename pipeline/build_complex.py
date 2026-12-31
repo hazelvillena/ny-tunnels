@@ -111,7 +111,7 @@ def people(lib, stops):
     d = json.load(open(ix))
     area = library._entry(lib, "circulation.walk.area_per_person")
     return {"riders_12mo": sum(c.get("riders_12mo") or 0 for c in d["complexes"] if set(c["stops"]) & stops),
-            "area_per_person": area["v"],
+            "area_per_person": area["v"], "routes": list(dict.fromkeys(r for c in d["complexes"] if set(c["stops"]) & stops for r in c.get("routes", []))),
             "refs": [{"id": k, **{f: lib["sources"][k][f] for f in ("title", "url")}} for k in ("mta-ridership", *area["src"])]}
 
 
@@ -150,6 +150,15 @@ def build(cid, system_path, out_path):
             s = stops[ln["stop"]]
             u, v = to_uv(s["x"], s["y"])
             spec["stops"][k] = {"stop": ln["stop"], "u": round(u), "v": round(v), "z_est": s["z"]}
+    # a line in the open has no box over it: it stands under a canopy, below any room built across it
+    for k, ln in lay["lines"].items():
+        el = ln.get("structure", "subway") == "subway" and ln.get("stop") in stops and rules.open_air(stops[ln["stop"]], lib["tunnel"])
+        if el:
+            ln.update({"structure": "open", "el": el})
+            for sh in (s for s in lay["shells"] if s["line"] == k):
+                z = max(r["z"] for r in lay["rooms"] if r["kind"] == "platform" and r.get("line") == k)
+                over = [r["z"] - rules.DECK for r in lay["rooms"] if not r.get("ramp") and r["kind"] != "street" and r["z"] > z + 6]
+                sh["ceil"] = round(min([z + library.typ(lib, "elevated", el)["dims"]["canopy_h"], *over]), 2)
     # trains per route from the library (R-train): class, car count, body
     for k, ln in lay["lines"].items():
         ln["consist"] = [{"route": rt, **library.consist(lib, k)} for rt in ln.get("routes", []) for k in [library.car_key(rt, ln.get("stop"))] if k in lib["cars"]["routes"]]
@@ -161,6 +170,8 @@ def build(cid, system_path, out_path):
     for sh in lay["shells"]:
         roof = rules.roof(lay["lines"][sh["line"]], lib["tunnel"])
         if roof:
+            if "h" in roof.get("size", {}):  # a published height sets the rise over the walls
+                roof["rise"] = round(roof["size"]["h"] - (sh["ceil"] - sh["floor"]), 2)
             roof["refs"] = [{"id": k, "class": "derived", "url": lib["sources"][k]["url"], "title": lib["sources"][k]["title"]} for k in roof["refs"]]
         spec["shells"].append({**sh, **({"roof": roof} if roof else {}), "src": resolve_src(sh["src"], table, lib)})
     eq_path = os.path.join(HERE, "complexes", f"{cid}.equipment.csv")
@@ -181,19 +192,23 @@ def build(cid, system_path, out_path):
     types = {f: {t["id"]: {**t, "src": [ref(s) for s in library.type_src(lib, f, t)]} for t in fam["types"]}
              for f, fam in lib["typology"]["families"].items()}
     use = library.typ  # validates an id against the typology
+    # its routes' own colours, for the signs its platforms share (library.route_colors)
+    of = route_of = library.route_colors(system)
+    for ln in lay["lines"].values():
+        ln["colors"] = {r: of[r] for r in ln.get("routes", []) if r in of}
     # a line's finish, column and sign types: its own, else the family's default (library/typology.json)
     laid = {}  # line -> its platforms' floor
     for lid, ln in lay["lines"].items():
         for key, fam in (("finish", "wall"), ("column", "column"), ("sign", "sign")):
             ln[key] = ln.get(key) or lib["typology"]["families"][fam]["default"]
             use(lib, fam, ln[key])
-        if ln.get("structure") == "elevated":  # the steel el it stands on
-            ln["finish"] = "windscreen"
+        if ln.get("structure", "subway") != "subway":  # in the open: what it stands on or in
+            ln["finish"] = "retaining" if ln.get("el") == "open_cut" else "windscreen"
             ln["el"] = ln.get("el") or lib["typology"]["families"]["elevated"]["default"]
             use(lib, "elevated", ln["el"])
         # its colours: the station's own where its article or photo gives them, else by rule (pipeline/rules.py paint)
         said = lib["colors"].get(ln.get("stop"), {})
-        got = rules.paint(said, ln.get("color") or "#808183", ln.get("structure") == "elevated", lib["usual"], lib["seen"].get(ln.get("stop"), {}))
+        got = rules.paint(said, ln.get("color") or "#808183", ln.get("structure", "subway") != "subway", lib["usual"], lib["seen"].get(ln.get("stop"), {}))
         hand = types["wall"][ln["finish"]].get("column")
         if hand and "columns" not in said:
             got["columns"] = (hand, "")
@@ -224,6 +239,8 @@ def build(cid, system_path, out_path):
                 kind = None
             room["floor"] = r.get("floor") or floors.get(r["kind"]) or kind or "concrete"
             use(lib, "floor", room["floor"])
+            if r["kind"] == "platform" and rules.clear(ln, r, lay["rooms"], lib["tunnel"]):
+                room["columns"] = False
             if room["floor"] == kind:
                 room["floor_color"] = shades[color]
                 room.update({"floor_panel": shades[panel]} if panel else {})
@@ -233,7 +250,8 @@ def build(cid, system_path, out_path):
             room["type"] = [fam, r.get("type") or ({"escalator": "escalator", "ramp": "passage_ramp"}[fam] if fam != "stair" else rules.flight_type(
                             r["ramp"]["z0"], r["ramp"]["z1"], run[2 + i] - run[i], library.typ(lib, "stair", "wide_stair")["dims"]["centre_rail_over"]))]
             use(lib, *room["type"])
-            if room["type"][1] == "street_stair":  # what stands round it on the sidewalk
+            way_in = ent["rows"][r["entrance"]][0] if r.get("entrance") is not None else ""  # an easement is inside a building: no railing round it
+            if room["type"][1] == "street_stair" or fam == "escalator" and max(r["ramp"]["z0"], r["ramp"]["z1"]) == 0 and way_in and "Easement" not in way_in:  # what stands round it on the sidewalk
                 room["around"] = r.get("around") or rules.entrance_type(lib, lay["lines"].get(r.get("line"), {}).get("stop"))
                 use(lib, "entrance", room["around"])
         if r.get("house"):
@@ -285,6 +303,8 @@ def build(cid, system_path, out_path):
     st = os.path.join(library.ROOT, "stations", f"{lay['hub']['id'] if 'hub' in lay else cid}.json")
     spec["amenities"] = amenities({k: ln.get("stop") for k, ln in lay["lines"].items()})
     spec["people"] = people(lib, {s["stop"] for s in spec["stops"].values()})
+    # an entrance's sign names every train its station is a way to, whichever drawing it stands in
+    spec["served"] = {r: route_of[r] for r in (spec["people"] or {}).pop("routes", []) if r in route_of} if spec["people"] else {}
     spec["lint"] = lay.get("lint", []) + (library.lint(lib, lay, json.load(open(st))) if os.path.exists(st) else []) + \
         rules.length_lint(lay["rooms"], lay["lines"], rules.osm_platforms([ln["stop"] for ln in lay["lines"].values() if ln.get("stop")]), to_uv)
     for w in spec["lint"]:

@@ -20,7 +20,7 @@ const words = stop => {
   return t[0].toUpperCase() + t.slice(1);
 };
 // a name drops the lines at its end: they hang beside it as bullets
-fs.writeFileSync('public/data/illustrations.json', `[\n${pictures.map(({ id }) => { const { stops: [stop], short } = reg.get(id), s = stops.get(stop), name = short.split(' ').filter((w, i, all) => !all.slice(i).every(x => s.routes.includes(x))).join(' '); return ` ${JSON.stringify({ id, name, line: s.line, routes: s.routes, shows: words(stop) })}`; }).join(',\n')}\n]\n`);
+fs.writeFileSync('public/data/illustrations.json', `[\n${pictures.map(({ id, without }) => { const { stops: [stop], short } = reg.get(id), s = stops.get(stop), name = short.split(' ').filter((w, i, all) => !all.slice(i).every(x => s.routes.includes(x))).join(' '); return ` ${JSON.stringify({ id, name, line: s.line, routes: s.routes, shows: words(stop) + (without ? `. ${without}` : '') })}`; }).join(',\n')}\n]\n`);
 
 const todo = pictures.filter(({ id }) => (only ? only.includes(id) : process.argv.includes('--all') || !fs.existsSync(`${OUT}${id}.webp`)));
 fs.mkdirSync(`${OUT}small`, { recursive: true });

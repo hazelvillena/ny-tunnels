@@ -12,8 +12,10 @@
    "platform": "2 side",
    "tracks": 4,
    "facts": [
-    "the two center express tracks are used by the Q"
-   ]
+    "the two center express tracks are used by the Q",
+    "Fare control: at platform level"
+   ],
+   "fare": "platform level"
   }
  }
 }

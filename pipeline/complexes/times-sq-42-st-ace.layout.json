@@ -159,7 +159,7 @@
     {
      "axis": "u",
      "at": -536.0,
-     "from": -54.5,
+     "from": -44.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -269,9 +269,9 @@
    "kind": "stair",
    "rect": [
     -94.5,
-    -542.0,
+    -546.0,
     -55.5,
-    -536.0
+    -540.0
    ],
    "ramp": {
     "axis": "u",
@@ -291,9 +291,9 @@
    "kind": "stair",
    "rect": [
     62.5,
-    -542.0,
+    -546.0,
     101.5,
-    -536.0
+    -540.0
    ],
    "ramp": {
     "axis": "u",
@@ -327,7 +327,7 @@
     {
      "axis": "u",
      "at": -178.0,
-     "from": -54.5,
+     "from": -44.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -393,9 +393,9 @@
    "kind": "stair",
    "rect": [
     -94.5,
-    -184.0,
+    -188.0,
     -55.5,
-    -178.0
+    -182.0
    ],
    "ramp": {
     "axis": "u",
@@ -429,7 +429,7 @@
     {
      "axis": "u",
      "at": 106.0,
-     "from": -54.5,
+     "from": -44.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -495,9 +495,9 @@
    "kind": "stair",
    "rect": [
     -94.5,
-    106.0,
+    110.0,
     -55.5,
-    112.0
+    116.0
    ],
    "ramp": {
     "axis": "u",
@@ -517,9 +517,9 @@
    "kind": "stair",
    "rect": [
     62.5,
-    106.0,
+    110.0,
     101.5,
-    112.0
+    116.0
    ],
    "ramp": {
     "axis": "u",
@@ -575,7 +575,7 @@
     {
      "axis": "u",
      "at": -8.5,
-     "from": -54.5,
+     "from": -44.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -797,32 +797,32 @@
   {
    "code": "EL288X",
    "at": [
-    -52.0,
-    -189.0
+    -50.0,
+    -191.5
    ],
    "z": [
     -18.0,
     0
    ],
-   "why": "moved 113 ft onto the floors it joins"
+   "why": "moved 116 ft onto the floors it joins"
   },
   {
    "code": "EL289X",
    "at": [
-    -50.0,
-    -3.2
+    -42.0,
+    2.0
    ],
    "z": [
     -18.0,
     0
    ],
-   "why": "moved 265 ft onto the floors it joins"
+   "why": "moved 274 ft onto the floors it joins"
   },
   {
    "code": "EL291X",
    "at": [
-    -50.0,
-    120.2
+    -42.0,
+    120.5
    ],
    "z": [
     -18.0,

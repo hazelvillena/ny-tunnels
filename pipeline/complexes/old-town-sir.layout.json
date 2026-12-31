@@ -142,9 +142,9 @@
    "kind": "mezzanine",
    "rect": [
     -45.0,
-    -188.5,
+    -191.0,
     -29.0,
-    -152.5
+    -155.0
    ],
    "z": 12.0,
    "ceil": 9,
@@ -156,7 +156,7 @@
     {
      "axis": "v",
      "at": -30.0,
-     "from": -187.5,
+     "from": -190.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -181,13 +181,13 @@
    "line": "sir",
    "kind": "stair",
    "rect": [
-    -70.0,
-    -188.5,
     -45.0,
-    -182.5
+    -216.0,
+    -39.0,
+    -191.0
    ],
    "ramp": {
-    "axis": "u",
+    "axis": "v",
     "z0": 0,
     "z1": 12.0
    },
@@ -198,8 +198,8 @@
    "entrance": 1
   },
   {
-   "id": "sir-fare1",
-   "name": "Fare control",
+   "id": "sir-fares1",
+   "name": "South fare control",
    "line": "sir",
    "kind": "mezzanine",
    "rect": [
@@ -218,7 +218,7 @@
     {
      "axis": "v",
      "at": 33.0,
-     "from": -178.5,
+     "from": -160.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -243,15 +243,15 @@
    "line": "sir",
    "kind": "stair",
    "rect": [
-    32.0,
-    -143.5,
-    38.0,
-    -118.5
+    34.5,
+    -204.5,
+    40.5,
+    -179.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": 12.0,
-    "z1": 0
+    "z0": 0,
+    "z1": 12.0
    },
    "src": [
     "ent",
@@ -260,20 +260,60 @@
    "entrance": 0
   },
   {
+   "id": "sir-faren1",
+   "name": "North fare control",
+   "line": "sir",
+   "kind": "mezzanine",
+   "rect": [
+    32.0,
+    -116.5,
+    48.0,
+    -80.5
+   ],
+   "z": 12.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": 33.0,
+     "from": -115.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts no turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "id": "e2",
    "name": "Street stair 3",
    "line": "sir",
    "kind": "stair",
    "rect": [
-    39.0,
-    -143.5,
-    45.0,
-    -118.5
+    34.5,
+    -141.5,
+    40.5,
+    -116.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": 12.0,
-    "z1": 0
+    "z0": 0,
+    "z1": 12.0
    },
    "src": [
     "ent",

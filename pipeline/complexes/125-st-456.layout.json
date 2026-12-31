@@ -218,9 +218,9 @@
    "kind": "stair",
    "rect": [
     -51.0,
-    106.5,
+    110.5,
     -21.0,
-    112.5
+    116.5
    ],
    "ramp": {
     "axis": "u",
@@ -240,9 +240,9 @@
    "kind": "stair",
    "rect": [
     20.0,
-    106.5,
+    110.5,
     50.0,
-    112.5
+    116.5
    ],
    "ramp": {
     "axis": "u",
@@ -394,26 +394,26 @@
   {
    "code": "EL125",
    "at": [
-    14.5,
-    118.8
+    6.5,
+    118.5
    ],
    "z": [
     -15.0,
     0
    ],
-   "why": "moved 77 ft onto the floors it joins"
+   "why": "moved 85 ft onto the floors it joins"
   },
   {
    "code": "EL126",
    "at": [
     -3.0,
-    101.0
+    96.0
    ],
    "z": [
     -28.0,
     -15.0
    ],
-   "why": "moved 11 ft onto the floors it joins"
+   "why": "moved 12 ft onto the floors it joins"
   }
  ],
  "entrances": {

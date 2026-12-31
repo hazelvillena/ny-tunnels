@@ -142,6 +142,12 @@ export function stair(r, t, rails) {
   // its shape without the treads: what a ghost of it draws, so a flight above you is a few fine lines, not a hatch
   const plain = [[0, zLow], ...nodes, [len, zLow + H], ...under].filter(([s, z], i, a) => !i || Math.hypot(s - a[i - 1][0], z - a[i - 1][1]) > 0.01);
   const body = prism(new THREE.Shape(plain.map(([s, z]) => new THREE.Vector2(S(s), z))));
+  // the walls a stair runs down between, cut low and stepped, so a flight shows its steps from behind too
+  if (t.cheek) {
+    const { cheek_w: w, cheek_over: o } = t.dims, line = [...top, [len, top.at(-1)[1]]].map(([s, z]) => [s, z + o]);
+    const side = new THREE.Shape([...line, ...under].map(([s, z]) => new THREE.Vector2(S(s), z)));
+    pieces.push([prism(side, -0.02, w), t.cheek], [prism(side, wid - w, wid + 0.02), t.cheek]);
+  }
   // the painted steps: a skin over the riser and the front of the tread
   if (t.strip) for (const st of [first, last]) {
     const z = zLow + st.k * rise, e = 0.03, d = Math.min(t.dims.strip_in / 12, st.b - st.a);
@@ -168,7 +174,7 @@ export function underside(plan, rise, len, T) {
 // escalators: as many units side by side as the opening holds (`unit_w` each), on one truss. In each, the steps (their
 // depth, angle and flat count from the type) fill the space between two skirts; over each skirt a solid balustrade in
 // the type's `color` with a rounded end and a black handrail round its edge; decks close the rest, so nothing gapes
-export function escalator(r, { step_depth: D, step_w, unit_w, angle, flat_steps, balustrade_h: rail, balustrade_t: bt }, color) {
+export function escalator(r, { step_depth: D, step_w, unit_w, angle, flat_steps, balustrade_h: rail, balustrade_t: bt, step_line: L }, color, lines) {
   const { axis, z0, z1 } = r.ramp, [u0, v0, u1, v1] = r.rect;
   const len = axis === 'u' ? u1 - u0 : v1 - v0, wid = axis === 'u' ? v1 - v0 : u1 - u0, up = z1 > z0;
   const zl = Math.min(z0, z1), zh = Math.max(z0, z1), flat = Math.min(flat_steps * D, len * 0.2);
@@ -193,7 +199,11 @@ export function escalator(r, { step_depth: D, step_w, unit_w, angle, flat_steps,
   const pieces = [ext(band(-h - 0.1, -3), 0, wid, K.escalator)];                       // truss
   for (let k = 0; k < units; k++) {
     const a = k * W, B = Math.max(bt, (W - step_w) / 2);
-    pieces.push(ext([...steps, ...line(-h - 0.1).reverse()], a + B, a + W - B, '#3b3f45')); // steps
+    pieces.push(ext([...steps, ...line(-h - 0.1).reverse()], a + B, a + W - B, '#4a4f56')); // steps
+    // the lines the code asks for: along both sides of the steps, and across the back of each
+    if (L) { const over = [...steps.map(([s, z]) => [s, z + 0.02]), ...line(-h - 0.05).reverse()];
+      for (const c of [a + B, a + W - B - L]) pieces.push(ext(over, c, c + L, lines));
+      for (let i = 1; i <= n; i++) { const s = flat + i * d, z = zl + (i - 1) * h + 0.02; pieces.push(ext([[s - L, z], [s, z], [s, z + 0.03], [s - L, z + 0.03]], a + B + L, a + W - B - L, lines)); } }
     for (const [c0, c1, d0, d1] of [[a + B - bt, a + B, a, a + B], [a + W - B, a + W - B + bt, a + W - B, a + W]]) {
       pieces.push(ext(band(skirt, -h - 0.1), d0, d1, color));                             // skirt and deck, to the unit's edge
       pieces.push(ext(rounded(rail - HR, skirt - 0.05, HR + 0.3), c0, c1, color));       // balustrade
@@ -258,6 +268,11 @@ const LETTERS = { roll: LIVERY.print, colour: LIVERY.print, led: LIVERY.amber, l
 // is roll or colour (docs/detail-system.md, Trains).
 const BULLET = { side: 0.8, front: 0.72, top: 0.55, roof: 3.6 }; // roof: on the map symbol a train is from far off
 const bullets = new Map();
+// a route's bullet painted on a sign: its own colour (`colors`, the MTA's, by route), else the line's
+export function dot(g, q, { colors = {}, color }, x, y, r) {
+  g.fillStyle = colors[q] || color; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  g.fillStyle = DARK_TEXT.has(q) ? '#141414' : '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${r * 1.45}px Helvetica, Arial, sans-serif`; g.fillText(q, x, y + r * 0.08);
+}
 export function bulletTex(label, color, rim = false) {
   const key = `${label}|${color}|${rim}`;
   if (!bullets.has(key)) bullets.set(key, canvasTex(128, 128, (g, w) => {
@@ -360,8 +375,9 @@ export function cars({ n, len, w, h, doors, doorW = 50 / 24, look = {}, gangway 
         const f = dw / 2, half = Math.min(0.6, f - 0.35);
         on(x - dw, x + dw, 0, 0.05, 3.76, SHELL.head, LIVERY.band); // the pocket's dark edge
         for (const e of [-1, 1]) { on(x + e * f - f + 0.08, x + e * f + f - 0.05, 0.05, 0.12, 3.8, SHELL.head - 0.1, LIVERY.door); ink(x + e * f - half - 0.12, x + e * f + half + 0.12, 0.15, 6.1, 9.4, LIVERY.band); ink(x + e * f - half, x + e * f + half, 0.18, 6.25, 9.25, LIVERY.lit); }
-        // the same door standing open: the lit car, its floor and a pole
-        for (const [s0, s1, d, z0, z1, col] of [[x - dw + 0.1, x + dw - 0.1, 0.22, 3.8, SHELL.head - 0.1, LIVERY.lit], [x - dw + 0.1, x + dw - 0.1, 0.24, 3.8, 5, LIVERY.inside], [x - 0.08, x + 0.08, 0.26, 4.4, SHELL.head - 0.1, LIVERY.pole]]) gape.push([rect(s0, s1, d, z0, z1), col]);
+        // the same door standing open: the lit car, its floor, a pole and the door's frame
+        for (const [s0, s1, d, z0, z1, col] of [[x - dw + 0.1, x + dw - 0.1, 0.22, 3.8, SHELL.head - 0.1, LIVERY.lit], [x - dw + 0.1, x + dw - 0.1, 0.24, 3.8, 5, LIVERY.inside], [x - 0.08, x + 0.08, 0.26, 4.4, SHELL.head - 0.1, LIVERY.pole],
+          ...[-1, 1].map(e => [x + e * dw - 0.1, x + e * dw + 0.1, 0.27, 3.8, SHELL.head, LIVERY.band]), [x - dw - 0.1, x + dw + 0.1, 0.27, SHELL.head - 0.2, SHELL.head, LIVERY.band]]) gape.push([rect(s0, s1, d, z0, z1), col]);
       }
       const m = solid(gape); m.userData.fine = m.userData.flat = true; open[side] = m;
     }

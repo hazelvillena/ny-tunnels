@@ -154,7 +154,7 @@
     {
      "axis": "u",
      "at": -106.5,
-     "from": -37.0,
+     "from": -27.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -220,9 +220,9 @@
    "kind": "stair",
    "rect": [
     -103.0,
-    -115.5,
+    -116.5,
     -38.0,
-    -109.5
+    -110.5
    ],
    "ramp": {
     "axis": "u",
@@ -237,15 +237,50 @@
   },
   {
    "id": "e0",
-   "name": "Street escalator 1",
+   "name": "Street stair 1",
    "line": "25",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     32.5,
-    -112.5,
-    92.5,
-    -106.5
+    -116.5,
+    97.5,
+    -110.5
    ],
+   "ramp": {
+    "axis": "u",
+    "z0": 31.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0
+  },
+  {
+   "id": "e2",
+   "name": "Street stair 3",
+   "line": "25",
+   "kind": "stair",
+   "rect": [
+    -103.0,
+    -123.5,
+    -38.0,
+    -117.5
+   ],
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": 31.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 2
+  },
+  {
+   "line": "25",
    "ramp": {
     "axis": "u",
     "z0": 31.0,
@@ -256,29 +291,16 @@
     "est"
    ],
    "entrance": 0,
-   "code": "ES105"
-  },
-  {
-   "id": "e2",
-   "name": "Street stair 3",
-   "line": "25",
-   "kind": "stair",
+   "id": "e0-es105",
+   "kind": "escalator",
+   "code": "ES105",
+   "name": "Street escalator 1",
    "rect": [
     32.5,
-    -119.5,
-    97.5,
-    -113.5
-   ],
-   "ramp": {
-    "axis": "u",
-    "z0": 31.0,
-    "z1": 0
-   },
-   "src": [
-    "ent",
-    "est"
-   ],
-   "entrance": 2
+    -123.5,
+    92.5,
+    -117.5
+   ]
   }
  ],
  "tracks": [

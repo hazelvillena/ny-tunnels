@@ -2,6 +2,7 @@
 // lights. One frame for all of them: a runs along the thing's width, s comes out of its face, h up from the floor.
 import * as THREE from 'three';
 import { canvasTex } from '../ink.js';
+import { dot } from './parts.js';
 import { V, solid, boxGeo, bar } from './geom.js';
 
 const STEEL = '#c2c7cb', DARK = '#24262e', BLACK = '#141414', WHITE = '#f7f5ef', AMBER = '#f2b233', BLUE = '#2f62b5', RED = '#c8322b', GLASS = '#a9c0cc';
@@ -25,10 +26,10 @@ const kit = ({ u, v, z, axis, n = 1 }) => {
 
 const DRAW = {
   // twin-faced arrivals screen on two hangers
-  clock(at, { w, h, d, bottom }, { routes = [], color, top }) {
+  clock(at, { w, h, d, bottom }, { routes = [], color, colors, top }) {
     const k = kit(at), t = tex(`clock|${routes}|${w}|${h}`, w, h, (g, W, H) => {
       g.fillStyle = '#10131c'; g.fillRect(0, 0, W, H);
-      [0, 1].forEach(i => { const y = H * (0.28 + i * 0.44), r = routes[i % (routes.length || 1)]; if (r) { g.fillStyle = color; g.beginPath(); g.arc(H * 0.32, y, H * 0.17, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = `700 ${H * 0.25}px Helvetica, Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(r, H * 0.32, y + 1); }
+      [0, 1].forEach(i => { const y = H * (0.28 + i * 0.44), r = routes[i % (routes.length || 1)]; if (r) dot(g, r, { colors, color }, H * 0.32, y, H * 0.17);
         g.fillStyle = AMBER; g.fillRect(H * 0.64, y - H * 0.06, W * 0.42, H * 0.12); g.fillRect(W * 0.78, y - H * 0.06, W * 0.13, H * 0.12); });
     });
     k.box(-w / 2, w / 2, -d / 2, d / 2, bottom, bottom + h, DARK);
@@ -36,12 +37,12 @@ const DRAW = {
     return k.done([[k.plane(-w / 2 + 0.1, w / 2 - 0.1, d / 2 + 0.02, bottom + 0.08, bottom + h - 0.08), t], [k.plane(-w / 2 + 0.1, w / 2 - 0.1, -d / 2 - 0.02, bottom + 0.08, bottom + h - 0.08, -1), t]]);
   },
   // black enamel sign with route bullets and the direction, a white rule along the top (Graphics Standards Manual)
-  hangsign(at, { w, h, d, bottom }, { routes = [], color, text = '', top }) {
+  hangsign(at, { w, h, d, bottom }, { routes = [], color, colors, text = '', top }) {
     const k = kit(at), t = tex(`sign|${routes}|${text}|${w}|${h}`, w, h, (g, W, H) => {
       g.fillStyle = BLACK; g.fillRect(0, 0, W, H); g.fillStyle = WHITE; g.fillRect(0, H * 0.1, W, Math.max(1, H * 0.04));
       const r = H * 0.27; let x = H * 0.45;
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      for (const q of routes) { g.fillStyle = color; g.beginPath(); g.arc(x, H * 0.58, r, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = `700 ${r * 1.45}px Helvetica, Arial, sans-serif`; g.fillText(q, x, H * 0.6); x += r * 2.3; }
+      for (const q of routes) { dot(g, q, { colors, color }, x, H * 0.58, r); x += r * 2.3; }
       g.fillStyle = '#fff'; g.textAlign = 'left'; g.font = `600 ${H * 0.42}px Helvetica, Arial, sans-serif`; g.fillText(text, x - r * 0.4, H * 0.6, W - x);
     });
     k.box(-w / 2, w / 2, -d / 2, d / 2, bottom, bottom + h, BLACK);

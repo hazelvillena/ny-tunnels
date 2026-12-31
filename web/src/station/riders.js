@@ -29,10 +29,12 @@ function wayOn(ramp, r) {
   const at = (end, k, out = 0) => turnedOut(ramp, ...(u ? [end ? u1 + out : u0 - out, v0 + (v1 - v0) * k] : [u0 + (u1 - u0) * k, end ? v1 + out : v0 - out]));
   return { ramp, line: k => { const [fu, fv] = at(!low, k, 0.4); return { foot: [into(fu, r.rect[0], r.rect[2]), into(fv, r.rect[1], r.rect[3])], step: at(!low, k), top: at(low, k) }; } };
 }
+const rolls = w => !!w.g.children?.[0]?.userData.look?.seated;
 const mid2 = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 
 // `people`: [{ g, u, v, room, aboard }], `keeps`: room id -> rects nobody walks through; `trains`: each
-// train's state (build.js), its `berths` the platforms it stops at; `put(g, u, v, z, heading|null)` places one, `redress(g)` makes someone else of them
+// train's state (build.js), its `berths` the platforms it stops at; `put(g, u, v, z, heading|null)` places one, `redress(g, onFoot)` makes someone else of them,
+// who walks if `onFoot`: a rider in a wheelchair takes no stair or escalator
 export function createRiders({ nav, people, keeps, trains, put, redress, max = 12, rnd = Math.random }) {
   const pick = l => l[Math.floor(rnd() * l.length)], between = ([a, b]) => a + (b - a) * rnd(), some = n => (rnd() < QUIET ? 0 : Math.round(n * rnd() ** 1.4));
   const plats = new Map();
@@ -66,7 +68,7 @@ export function createRiders({ nav, people, keeps, trains, put, redress, max = 1
   // up (or down) a stair and out of sight
   function leave(w, from, wait) {
     const far = ({ foot }) => Math.hypot(foot[0] - from[0], foot[1] - from[1]), k = 0.25 + 0.5 * rnd();
-    for (const { ramp, foot, step, top } of w.P.ways.map(x => ({ ramp: x.ramp, ...x.line(k) })).sort((a, b) => far(a) - far(b)).slice(0, 3)) {
+    for (const { ramp, foot, step, top } of w.P.ways.filter(x => !rolls(w) || x.ramp.kind === 'ramp').map(x => ({ ramp: x.ramp, ...x.line(k) })).sort((a, b) => far(a) - far(b)).slice(0, 3)) {
       const path = walk(w.P, from, foot); if (!path) continue;
       send(w, [...path, [...step, true], [...top, true]], vanish, wait); w.ramp = ramp; return true;
     }
@@ -123,7 +125,7 @@ export function createRiders({ nav, people, keeps, trains, put, redress, max = 1
         P.next = between(NEXT);
         // someone comes down the stairs, while there is room to stand
         const w = P.folk.find(x => x.state === 'aboard'), way = pick(P.ways); if (!w || !way) continue;
-        const { foot, step, top } = way.line(0.25 + 0.5 * rnd()); redress(w.g); [w.u, w.v] = top; w.ramp = way.ramp; w.train = null;
+        const { foot, step, top } = way.line(0.25 + 0.5 * rnd()); redress(w.g, way.ramp.kind !== 'ramp'); [w.u, w.v] = top; w.ramp = way.ramp; w.train = null;
         if (toSpot(w, foot, 0)) { w.path.unshift(...[step, foot].map(([u, v]) => ({ u, v, z: true }))); w.hid = true; }
       }
     },

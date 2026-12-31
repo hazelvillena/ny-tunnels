@@ -23,11 +23,30 @@ const ADS = [
   (g, W, H) => { R(g, GOLD, 0, 0, W, H); S(g, NAVY, [[W * 0.12, H * 0.62], [W * 0.3, H * 0.42], [W * 0.46, H * 0.44], [W * 0.62, H * 0.56], [W * 0.88, H * 0.6], [W * 0.9, H * 0.68], [W * 0.12, H * 0.68]]); R(g, WHITE, W * 0.1, H * 0.68, W * 0.82, H * 0.045); g.strokeStyle = WHITE; g.lineWidth = W * 0.018; for (const i of seq(4)) { g.beginPath(); g.moveTo(W * (0.44 + i * 0.055), H * (0.46 + i * 0.024)); g.lineTo(W * (0.5 + i * 0.055), H * (0.44 + i * 0.026)); g.stroke(); } T(g, NAVY, 'WALK MORE', W * 0.08, H * 0.2, H * 0.12, W * 0.84); R(g, NAVY, W * 0.08, H * 0.88, W * 0.4, H * 0.02); },
   (g, W, H) => { R(g, SKY, 0, 0, W, H); R(g, WHITE, W * 0.16, H * 0.5, W * 0.68, H * 0.2); R(g, NAVY, W * 0.1, H * 0.4, W * 0.05, H * 0.42); R(g, NAVY, W * 0.85, H * 0.56, W * 0.05, H * 0.26); R(g, BLUE, W * 0.42, H * 0.5, W * 0.43, H * 0.2); O(g, CREAM, W * 0.27, H * 0.49, W * 0.1, H * 0.045); T(g, NAVY, 'SLEEP IN', W * 0.1, H * 0.24, H * 0.15, W * 0.8); R(g, NAVY, 0, H * 0.82, W, H * 0.03); },
   (g, W, H) => { R(g, INK, 0, 0, W, H); for (const i of seq(3)) S(g, [RED, GOLD, WHITE][i], [[W * (0.1 + i * 0.27), H * 0.74], [W * (0.36 + i * 0.27), H * 0.74], [W * (0.23 + i * 0.27), H * (0.5 - i * 0.07)]]); O(g, PINK, W * 0.74, H * 0.28, W * 0.12); T(g, WHITE, 'A PLAY', W * 0.1, H * 0.24, H * 0.13, W * 0.5); R(g, WHITE, W * 0.1, H * 0.84, W * 0.8, H * 0.018); R(g, WHITE, W * 0.1, H * 0.89, W * 0.55, H * 0.018); },
+  // an umbrella
+  (g, W, H) => { R(g, BLUE, 0, 0, W, H); for (const i of seq(16)) R(g, SKY, W * ((i * 0.37) % 0.96 + 0.02), H * ((i * 0.23) % 0.8 + 0.04), W * 0.012, H * 0.06); g.fillStyle = GOLD; g.beginPath(); g.arc(W / 2, H * 0.52, W * 0.36, Math.PI, 0); g.fill(); for (const i of seq(3)) O(g, BLUE, W * (0.26 + i * 0.24), H * 0.52, W * 0.12, H * 0.03); R(g, WHITE, W * 0.49, H * 0.5, W * 0.025, H * 0.25); T(g, WHITE, 'IT WILL RAIN', W / 2, H * 0.9, H * 0.1, W * 0.84, 'center'); },
+  // a house plant
+  (g, W, H) => { R(g, CREAM, 0, 0, W, H); for (const [a, l] of [[-0.9, 0.3], [-0.45, 0.4], [0, 0.44], [0.45, 0.4], [0.9, 0.3]]) O(g, GREEN, W / 2 + Math.sin(a) * W * l * 0.8, H * 0.6 - Math.cos(a) * H * l * 0.62, W * 0.075, H * 0.17, a); S(g, RED, [[W * 0.3, H * 0.6], [W * 0.7, H * 0.6], [W * 0.63, H * 0.82], [W * 0.37, H * 0.82]]); T(g, NAVY, 'water me', W / 2, H * 0.94, H * 0.1, W * 0.8, 'center'); },
+  // piano keys
+  (g, W, H) => { R(g, RED, 0, 0, W, H); T(g, WHITE, 'PLAY', W * 0.08, H * 0.2, H * 0.17, W * 0.84); T(g, NAVY, 'LOUDER', W * 0.08, H * 0.36, H * 0.15, W * 0.84); for (const i of seq(6)) R(g, WHITE, W * (0.03 + i * 0.16), H * 0.44, W * 0.145, H * 0.52); for (const i of [0, 1, 3, 4]) R(g, INK, W * (0.135 + i * 0.16), H * 0.44, W * 0.085, H * 0.3); },
+  // a pigeon with a view to let
+  (g, W, H) => { R(g, SKY, 0, 0, W, H); R(g, NAVY, 0, H * 0.72, W, H * 0.28); O(g, INK, W * 0.48, H * 0.56, W * 0.24, H * 0.12, -0.3); O(g, INK, W * 0.67, H * 0.4, W * 0.09, H * 0.065); O(g, GOLD, W * 0.695, H * 0.39, W * 0.022); S(g, GOLD, [[W * 0.75, H * 0.39], [W * 0.84, H * 0.42], [W * 0.74, H * 0.43]]); S(g, INK, [[W * 0.32, H * 0.55], [W * 0.1, H * 0.68], [W * 0.34, H * 0.66]]); for (const x of [0.46, 0.54]) R(g, RED, W * x, H * 0.66, W * 0.018, H * 0.07); T(g, WHITE, 'ROOM', W * 0.08, H * 0.84, H * 0.1, W * 0.84); T(g, GOLD, 'with a view', W * 0.08, H * 0.94, H * 0.08, W * 0.84); },
+  // a late film
+  (g, W, H) => { R(g, INK, 0, 0, W, H); S(g, GOLD, [[W * 0.5, H * 0.12], [W * 0.95, H * 0.62], [W * 0.05, H * 0.62]]); R(g, WHITE, W * 0.05, H * 0.62, W * 0.9, H * 0.04); for (const j of seq(2)) for (const i of seq(5)) O(g, RED, W * (0.14 + i * 0.18 + j * 0.06), H * (0.76 + j * 0.1), W * 0.07, H * 0.045); T(g, INK, 'LATE', W / 2, H * 0.47, H * 0.1, W * 0.5, 'center'); T(g, INK, 'SHOW', W / 2, H * 0.58, H * 0.1, W * 0.6, 'center'); },
+  // a fish on ice
+  (g, W, H) => { R(g, WHITE, 0, 0, W, H); R(g, SKY, 0, H * 0.52, W, H * 0.48); O(g, GREEN, W * 0.45, H * 0.5, W * 0.32, H * 0.12); S(g, GREEN, [[W * 0.7, H * 0.5], [W * 0.92, H * 0.38], [W * 0.92, H * 0.62]]); O(g, WHITE, W * 0.27, H * 0.47, W * 0.04); O(g, INK, W * 0.27, H * 0.47, W * 0.02); for (const i of seq(3)) O(g, NAVY, W * (0.42 + i * 0.09), H * 0.5, W * 0.012, H * 0.05); T(g, NAVY, 'FRESH', W * 0.08, H * 0.24, H * 0.17, W * 0.84); T(g, NAVY, 'since 4 am', W * 0.08, H * 0.86, H * 0.1, W * 0.84); },
+  // two wheels
+  (g, W, H) => { R(g, PINK, 0, 0, W, H); g.strokeStyle = NAVY; g.lineWidth = W * 0.03; for (const x of [0.27, 0.73]) { g.beginPath(); g.arc(W * x, H * 0.6, W * 0.17, 0, 7); g.stroke(); } g.strokeStyle = RED; g.beginPath(); [[0.27, 0.6], [0.4, 0.44], [0.65, 0.44], [0.5, 0.6], [0.27, 0.6]].forEach(([x, y], i) => (i ? g.lineTo(x * W, y * H) : g.moveTo(x * W, y * H))); g.moveTo(W * 0.5, H * 0.6); g.lineTo(W * 0.38, H * 0.39); g.moveTo(W * 0.73, H * 0.6); g.lineTo(W * 0.63, H * 0.37); g.stroke(); T(g, NAVY, 'or cycle', W * 0.08, H * 0.22, H * 0.16, W * 0.84); T(g, RED, 'no transfers', W * 0.08, H * 0.92, H * 0.09, W * 0.84); },
+  // a slice
+  (g, W, H) => { R(g, GREEN, 0, 0, W, H); S(g, GOLD, [[W * 0.14, H * 0.34], [W * 0.86, H * 0.34], [W * 0.5, H * 0.84]]); O(g, '#b9793f', W / 2, H * 0.34, W * 0.38, H * 0.045); for (const [x, y] of [[0.36, 0.44], [0.6, 0.46], [0.48, 0.58], [0.52, 0.71]]) O(g, RED, W * x, H * y, W * 0.055); T(g, WHITE, 'FOLD IT', W / 2, H * 0.22, H * 0.15, W * 0.84, 'center'); },
 ];
 const LONG_ADS = [
   (g, W, H) => { R(g, GOLD, 0, 0, W, H); T(g, NAVY, 'LUNCH IS THAT WAY', W * 0.03, H * 0.66, H * 0.5, W * 0.66); S(g, RED, [[W * 0.74, H * 0.38], [W * 0.86, H * 0.38], [W * 0.86, H * 0.16], [W * 0.97, H * 0.5], [W * 0.86, H * 0.84], [W * 0.86, H * 0.62], [W * 0.74, H * 0.62]]); },
   (g, W, H) => { R(g, NAVY, 0, 0, W, H); const r = rand(11); for (const i of seq(70)) O(g, WHITE, r() * W, r() * H * 0.7, H * 0.008); O(g, CREAM, W * 0.86, H * 0.34, H * 0.2); for (const i of seq(34)) { const h = (0.14 + r() * 0.3) * H; R(g, i % 3 ? BLUE : '#2a4478', i * W / 34, H - h, W / 34 + 1, h); R(g, GOLD, (i + 0.3) * W / 34, H - h * 0.7, W * 0.004, H * 0.05); } T(g, WHITE, 'the night is long', W * 0.05, H * 0.46, H * 0.3, W * 0.6); },
   (g, W, H) => { R(g, PINK, 0, 0, W, H); for (const i of seq(9)) { const x = W * (0.42 + i * 0.065); R(g, [RED, GREEN, NAVY][i % 3], x, H * 0.26, W * 0.045, H * 0.56); O(g, WHITE, x + W * 0.0225, H * 0.44, W * 0.014); } R(g, NAVY, W * 0.38, H * 0.82, W * 0.62, H * 0.05); T(g, NAVY, 'Good books', W * 0.03, H * 0.48, H * 0.28, W * 0.32); T(g, RED, 'bad weather', W * 0.03, H * 0.78, H * 0.28, W * 0.32); },
+  (g, W, H) => { R(g, SKY, 0, 0, W, H); R(g, INK, W * 0.36, H * 0.2, W * 0.64, H * 0.02); for (const i of seq(9)) { const x = W * (0.38 + i * 0.068), c = [RED, WHITE, GOLD, NAVY, GREEN][i % 5]; if (i % 2) R(g, c, x, H * 0.21, W * 0.045, H * 0.5); else S(g, c, [[x, H * 0.21], [x + W * 0.05, H * 0.21], [x + W * 0.05, H * 0.4], [x + W * 0.04, H * 0.4], [x + W * 0.04, H * 0.66], [x + W * 0.01, H * 0.66], [x + W * 0.01, H * 0.4], [x, H * 0.4]]); } T(g, NAVY, 'WASH DAY', W * 0.03, H * 0.64, H * 0.44, W * 0.3); },
+  (g, W, H) => { R(g, GREEN, 0, 0, W, H); for (const i of seq(7)) { const x = W * (0.44 + i * 0.08); O(g, [GOLD, RED, CREAM][i % 3], x, H * 0.56, Math.min(H * 0.24, W * 0.055)); R(g, NAVY, x - W * 0.001, H * 0.24, W * 0.003, H * 0.12); } T(g, WHITE, 'ONE A DAY', W * 0.03, H * 0.66, H * 0.48, W * 0.34); },
+  (g, W, H) => { R(g, INK, 0, 0, W, H); for (const i of seq(24)) { const h = H * (0.12 + 0.6 * Math.abs(Math.sin(i * 0.9) * Math.cos(i * 0.37))); R(g, [GOLD, RED, PINK][i % 3], W * (0.4 + i * 0.024), H / 2 - h / 2, W * 0.012, h); } T(g, WHITE, 'turn it up', W * 0.03, H * 0.64, H * 0.46, W * 0.32); },
 ];
 
 // ---------- art: scenes of the city above, made as the tile setters would have them ----------
@@ -70,7 +89,7 @@ export function picture(t, i, w, h) {
 // hung pieces of one type on walls that face one way, as one mesh: `ats` [{ u, v, z, axis, n, w, pick }], the width along
 // `axis`, the face toward n on the other. A type `in_row` puts that many pictures in one frame
 export function wallArt(t, ats) {
-  const { h, d, bottom, frame: f } = t.dims, row = t.in_row || 1, solids = [], pics = new Map();
+  const { h, d, bottom, frame: f } = t.dims, row = t.in_row || 1, solids = [], pics = new Map(), hung = [];
   for (const { u, v, z, axis, n, w = t.dims.w, pick = 0 } of ats) {
     const lo = Math.min(n * 0.02, n * d), hi = Math.max(n * 0.02, n * d), z0 = z + bottom;
     solids.push([axis === 'u' ? boxGeo(u - w / 2, u + w / 2, v + lo, v + hi, z0, z0 + h) : boxGeo(u + lo, u + hi, v - w / 2, v + w / 2, z0, z0 + h), t.color]);
@@ -79,10 +98,10 @@ export function wallArt(t, ats) {
       const a = -w / 2 + f + one / 2 + k * (one + f), s = n * (d + 0.02), g = new THREE.PlaneGeometry(one, h - 2 * f);
       g.rotateY(axis === 'u' ? (n > 0 ? Math.PI : 0) : (n > 0 ? Math.PI / 2 : -Math.PI / 2));
       g.translate(axis === 'u' ? u + a : u + s, z0 + h / 2, -(axis === 'u' ? v + s : v + a));
-      const tex = picture(t, pick + k * 3, one, h - 2 * f); pics.set(tex, [...(pics.get(tex) || []), g]);
+      const tex = picture(t, pick + k, one, h - 2 * f); hung.push([t.set, (pick + k) % pictures(t)]); pics.set(tex, [...(pics.get(tex) || []), g]);
     }
   }
-  const m = solid(solids);
+  const m = solid(solids); m.userData.hung = { of: pictures(t), hung };
   for (const [tex, gs] of pics) m.add(new THREE.Mesh(gs.length > 1 ? mergeGeometries(gs) : gs[0], new THREE.MeshBasicMaterial({ map: tex, transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })));
   return m;
 }

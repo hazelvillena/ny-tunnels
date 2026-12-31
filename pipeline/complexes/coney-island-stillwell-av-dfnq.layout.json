@@ -200,7 +200,7 @@
     {
      "axis": "u",
      "at": 276.0,
-     "from": -99.5,
+     "from": -89.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -306,9 +306,9 @@
    "kind": "stair",
    "rect": [
     -162.5,
-    276.0,
+    280.0,
     -100.5,
-    282.0
+    286.0
    ],
    "ramp": {
     "axis": "u",
@@ -459,13 +459,13 @@
    "code": "EL702",
    "at": [
     82.0,
-    263.0
+    265.5
    ],
    "z": [
     29.0,
     45.0
    ],
-   "why": "moved 361 ft onto the floors it joins"
+   "why": "moved 364 ft onto the floors it joins"
   }
  ],
  "entrances": {

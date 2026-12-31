@@ -221,9 +221,9 @@
    "kind": "stair",
    "rect": [
     41.0,
-    -186.0,
+    -190.0,
     99.0,
-    -180.0
+    -184.0
    ],
    "ramp": {
     "axis": "u",
@@ -323,9 +323,9 @@
    "kind": "stair",
    "rect": [
     41.0,
-    301.5,
+    305.5,
     99.0,
-    307.5
+    311.5
    ],
    "ramp": {
     "axis": "u",
@@ -394,13 +394,13 @@
    "code": "EL747X",
    "at": [
     0.5,
-    -185.5
+    -185.2
    ],
    "z": [
     -27.0,
     0
    ],
-   "why": "moved 186 ft onto the floors it joins"
+   "why": "moved 185 ft onto the floors it joins"
   }
  ],
  "entrances": {

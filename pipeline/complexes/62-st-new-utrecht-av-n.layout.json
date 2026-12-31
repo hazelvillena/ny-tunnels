@@ -180,15 +180,15 @@
    "line": "n",
    "kind": "stair",
    "rect": [
-    -37.5,
-    -223.5,
-    -31.5,
-    -198.5
+    -40.0,
+    -284.5,
+    -34.0,
+    -259.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": -12.4,
-    "z1": 0
+    "z0": 0,
+    "z1": -12.4
    },
    "src": [
     "ent",
@@ -242,9 +242,9 @@
    "line": "n",
    "kind": "stair",
    "rect": [
-    42.5,
+    45.0,
     248.5,
-    48.5,
+    51.0,
     273.5
    ],
    "ramp": {
@@ -388,6 +388,18 @@
     0
    ],
    "why": "moved 147 ft onto the floors it joins"
+  },
+  {
+   "code": "EL739",
+   "at": [
+    34.0,
+    165.0
+   ],
+   "z": [
+    -12.4,
+    0
+   ],
+   "why": "moved 231 ft onto the floors it joins"
   }
  ],
  "entrances": {
@@ -408,8 +420,5 @@
  },
  "view": {
   "short": "New Utrecht Av N"
- },
- "lint": [
-  "elevator EL739: no clear place on the floors it joins; not drawn"
- ]
+ }
 }

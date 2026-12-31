@@ -79,7 +79,7 @@ them. Every stop in the city is now drawn; the odd-shaped ones took a rule or a 
 
 ## Not yet true to life
 
-Embankments and open cuts (drawn as subways for now); express tracks on their own level beneath a local station (77 St and 68 St on the 6: the
+How wide the slopes beside an open cut are (its walls are drawn upright, at the edge of the tracks); express tracks on their own level beneath a local station (77 St and 68 St on the 6: the
 station file keeps the count right, the lower level is not drawn).
 
 ## The track network

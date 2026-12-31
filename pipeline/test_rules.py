@@ -59,6 +59,12 @@ class Rules(unittest.TestCase):
         bank = lambda structure, z: rules.banked({"structure": structure, "z": z})
         self.assertEqual([bank("Elevated", 30), bank("Viaduct", 26), bank("Embankment", 12), bank("Open Cut", 14.6), bank("Open Cut", -12)], [False, False, True, True, False])
 
+    def test_a_station_in_the_open_is_in_a_cut_or_on_the_ground(self):
+        lib = library.load()
+        at = lambda structure, z, sid="X": rules.open_air({"id": sid, "structure": structure, "z": z}, lib["tunnel"])
+        self.assertEqual([at("Open Cut", -20), at("At Grade", 0), at("Open Cut", 14.6), at("Subway", -20), at("Open Cut", -20, "504")], ["open_cut", "at_grade", None, None, None])
+        self.assertEqual({rules.WINDSCREEN}, {t["dims"]["windscreen_h"] for t in lib["typology"]["families"]["elevated"]["types"]})
+
     def test_the_map_holds_every_clear_height(self):
         at = self.stations()
         for sid, (z, _, _) in rules.surveyed(self.divisions()).items():
@@ -74,6 +80,12 @@ class Rules(unittest.TestCase):
         z, note = rules.depth_from_rises(cx("Subway", eq))["X01"]
         self.assertEqual(z, -21.0)
         self.assertIn("disagree by 10 ft", note)
+
+    def test_an_elevator_whose_words_run_from_mezzanine_to_platform_stays_off_the_street(self):
+        said = lambda t: rules.landings({"kind": "elevator", "links": ["street", "mezzanine_1", "platform"], "serving": t})
+        self.assertEqual(said("mezzanine to uptown A/B/C/D platform"), ["mezzanine_1", "platform"])
+        self.assertIn("street", said("footbridge to Manhattan-bound C platform"))
+        self.assertIn("street", said("Bedford Av and N 7 St (NE corner) to mezzanine"))
 
     def test_an_escalators_landings_are_read_from_what_it_serves(self):
         said = lambda t: rules.landings({"kind": "escalator", "serving": t})

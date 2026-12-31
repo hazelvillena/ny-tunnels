@@ -183,9 +183,9 @@
    "kind": "stair",
    "rect": [
     -92.5,
-    -277.5,
+    -281.5,
     -37.5,
-    -271.5
+    -275.5
    ],
    "ramp": {
     "axis": "u",
@@ -205,9 +205,9 @@
    "kind": "stair",
    "rect": [
     -92.5,
-    -284.5,
+    -288.5,
     -37.5,
-    -278.5
+    -282.5
    ],
    "ramp": {
     "axis": "u",
@@ -267,9 +267,9 @@
    "kind": "stair",
    "rect": [
     9.5,
-    -277.0,
+    -281.0,
     64.5,
-    -271.0
+    -275.0
    ],
    "ramp": {
     "axis": "u",
@@ -402,7 +402,7 @@
   {
    "code": "EL100",
    "at": [
-    -32.0,
+    -24.0,
     -286.0
    ],
    "z": [
@@ -437,7 +437,7 @@
   "short": "149 St-Hostos 4"
  },
  "lint": [
-  "elevator EL101: no clear place on the floors it joins; not drawn",
-  "elevator EL102: no clear place on the floors it joins; not drawn"
+  "elevator EL101 (Transfer mezzanine to Woodlawn-bound 4 platform and Bronx-bound 2/5 platform.): the drawing has no two floors it joins; not drawn",
+  "elevator EL102 (Transfer mezzanine to Manhattan-bound 4 platform and Manhattan-bound 2/5 platform.): the drawing has no two floors it joins; not drawn"
  ]
 }

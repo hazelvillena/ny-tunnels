@@ -155,7 +155,7 @@
     {
      "axis": "u",
      "at": -231.0,
-     "from": -25.5,
+     "from": -15.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -320,14 +320,14 @@
   {
    "code": "EL446",
    "at": [
-    23.0,
+    14.0,
     -245.5
    ],
    "z": [
     0,
     14.0
    ],
-   "why": "moved 129 ft onto the floors it joins"
+   "why": "moved 133 ft onto the floors it joins"
   },
   {
    "code": "EL447",

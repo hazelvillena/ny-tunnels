@@ -50,11 +50,11 @@ export const SPECIMEN = {
   stair: (t, spec) => stairOf(t, railsOf(spec, t), t.id === 'wide_stair' ? SAMPLE.wide : SAMPLE.opening_w),
   // a rail on the stair that carries it: the first type that names it
   handrail: (t, spec) => { const st = Object.values(spec.types.stair).find(s => Object.values(s.rails).includes(t.id)); return st && stairOf(st, { ...railsOf(spec, st), [st.rails.centre === t.id ? 'centre' : 'side']: t }, st.rails.centre === t.id ? SAMPLE.wide : SAMPLE.opening_w, 6); },
-  escalator: t => escalator(opening(flight() * 1.4), t.dims, t.color).mesh,
+  escalator: t => escalator(opening(flight() * 1.4), t.dims, t.color, t.line_color).mesh,
   // round an opening in a piece of sidewalk, over the top of its stair
   entrance: (t, spec) => {
     const l = lines(spec)[0], g = new THREE.Group(), [w, d] = [SAMPLE.opening_w, SAMPLE.opening_l], st = spec.types.stair.street_stair;
-    const k = entrance(t, [0, 0, w, d], 'v0', { station: l.station, routes: l.routes || [], color: l.color, globe: t.globe && spec.types.entrance_globe[t.globe], print: picture(spec.types.wall_art.wall_wrap, 1, 6, 2.4) });
+    const k = entrance(t, [0, 0, w, d], 'v0', { station: l.station, routes: l.routes || [], color: l.color, colors: l.colors, globe: t.globe && spec.types.entrance_globe[t.globe], print: picture(spec.types.wall_art.wall_wrap, 1, 6, 2.4) });
     const pave = [[-4, w + 4, -4, 0], [-4, w + 4, d, d + 4], [-4, 0, 0, d], [w, w + 4, 0, d]].map(([a, b, c, e]) => [boxGeo(a, b, c, e, -0.5, 0), P.sidewalk]);
     const s = stair({ rect: [0, 0, w, flight()], ramp: { axis: 'v', z0: 0, z1: -SAMPLE.climb } }, st, railsOf(spec, st));
     g.add(solid(pave), k.solid, k.fine, s.mesh, ...Object.values(s.rails)); return g;
@@ -89,7 +89,7 @@ export const SPECIMEN = {
   ramp: t => ramp({ rect: [0, 0, 60, 12], ramp: { axis: 'u', z0: 0, z1: 5 } }, t.dims, t.color).mesh,
   amenity: (t, spec) => {
     const l = lines(spec)[0], at = { u: 0, v: 0, z: 0, axis: 'u', n: -1 };
-    return amenity(t, at, { routes: l.routes, color: l.color, text: l.station, top: SAMPLE.wall_h - 2 });
+    return amenity(t, at, { routes: l.routes, color: l.color, colors: l.colors, text: l.station, top: SAMPLE.wall_h - 2 });
   },
   wall_art: t => wallArt(t, [{ u: 0, v: 0, z: 0, axis: 'u', n: -1, pick: t.id.length }]),
   kiosk: () => null,

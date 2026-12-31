@@ -119,18 +119,39 @@ export const MARINE_GRILL = canvasTex(Math.round(11.6 * 32), Math.round(8.2 * 32
 
 // elevator: a shaft of panels in the type's `color` on a steel frame from its lowest to its highest landing, the cab
 // parked at the bottom (MTA asset inventory gives which levels it links; size typical, 7 × 7 ft)
-const shaftTop = z1 => (Math.abs(z1) > 2 ? z1 + 9 : z1 + 0.5); // a street landing's kiosk is not drawn while the street is
+export const shaftTop = z1 => (Math.abs(z1) > 2 ? z1 + 9 : z1 + 0.5); // a street landing's kiosk is not drawn while the street is
 // what fills a shaft seen from above, so one cut by a level reads as cut, not as an empty tube
 export const shaftCore = (u, v, z0, z1, { w }) => { const h = w / 2 - 0.25; return solid([[boxGeo(u - h, u + h, v - h, v + h, z0, shaftTop(z1)), '#4d5560']]); };
-export function elevator(u, v, z0, z1, { w: s, cab_h }, color) {
-  const h = s / 2, p = [], top = shaftTop(z1);
+export function elevator(u, v, z0, z1, { w: s, cab_h, door_w, door_h }, color, doors = null, top = shaftTop(z1)) {
+  const h = s / 2, p = [];
   p.push([boxGeo(u - h, u + h, v - h, v + h, z0 - 0.4, z0), '#5b6168']); // pit cap
   for (const [a, b] of [[-h, -h], [h, -h], [h, h], [-h, h]]) p.push([boxGeo(u + a - 0.2, u + a + 0.2, v + b - 0.2, v + b + 0.2, z0, top), '#4d5560']);
   for (const [a0, a1, b0, b1] of [[-h, h, -h, -h + 0.1], [-h, h, h - 0.1, h], [-h, -h + 0.1, -h, h], [h - 0.1, h, -h, h]]) p.push([boxGeo(u + a0, u + a1, v + b0, v + b1, z0, top), color]);
   p.push([boxGeo(u - h - 0.1, u + h + 0.1, v - h - 0.1, v + h + 0.1, top, top + 0.6), '#4d5560']); // machine cap
   p.push([boxGeo(u - h + 0.4, u + h - 0.4, v - h + 0.4, v + h - 0.4, z0, z0 + cab_h), '#8f969c']); // cab
+  // at each landing a pair of doors in a dark frame, a lit sign over them
+  if (doors) for (const z of new Set(doors.stops)) if (z + door_h < top) {
+    const along = doors.side[0] === 'u', out = doors.side[1] === '1' ? 1 : -1;
+    const on = (a0, a1, d, h0, h1, c) => { const q = [out * (h - 0.05), out * (h + d)].sort((a, b) => a - b); p.push([along ? boxGeo(u + q[0], u + q[1], v + a0, v + a1, z + h0, z + h1) : boxGeo(u + a0, u + a1, v + q[0], v + q[1], z + h0, z + h1), c]); };
+    on(-door_w / 2 - 0.3, door_w / 2 + 0.3, 0.05, 0, door_h + 0.3, '#4d5560');
+    for (const [a, b] of [[-door_w / 2, -0.05], [0.05, door_w / 2]]) on(a, b, 0.1, 0.05, door_h, '#dfe3e6');
+    if (z + door_h + 1.4 < top) on(-door_w / 2, door_w / 2, 0.15, door_h + 0.5, door_h + 1.2, '#1f4f9c');
+  }
+  // each panel's joint, and by every landing the access sign on all four sides: which one you come from, no record says
+  const face = (s, a0, a1, d, h0, h1, c) => { const u1 = s[0] === 'u', o = s[1] === '1' ? 1 : -1, q = [o * (h - 0.05), o * (h + d)].sort((a, b) => a - b); p.push([u1 ? boxGeo(u + q[0], u + q[1], v + a0, v + a1, h0, h1) : boxGeo(u + a0, u + a1, v + q[0], v + q[1], h0, h1), c]); };
+  if (doors) for (const s of ['u0', 'u1', 'v0', 'v1']) {
+    for (let z = z0 + SIGN.joint; z < top - 1; z += SIGN.joint) face(s, -h + 0.2, h - 0.2, 0.02, z, z + 0.12, '#8f969c');
+    if (s !== doors.side) for (const z of new Set(doors.stops)) if (z + SIGN.at + SIGN.size < top) {
+      const k = SIGN.size / (ACCESS.length + 4), a = -SIGN.size / 2; face(s, a, -a, 0.08, z + SIGN.at, z + SIGN.at + SIGN.size, '#1f4f9c');
+      const flip = s === 'u0' || s === 'v1' ? 1 : -1; // read from outside
+      ACCESS.forEach((row, y) => { for (const m of row.matchAll(/#+/g)) { const e = [m.index + 1, m.index + 1 + m[0].length].map(x => flip * ((x + 1) * k + a)).sort((x, y) => x - y); face(s, ...e, 0.12, z + SIGN.at + (ACCESS.length + 1 - y) * k, z + SIGN.at + (ACCESS.length + 2 - y) * k, '#ffffff'); } });
+    }
+  }
   return solid(p);
 }
+const SIGN = { joint: 4.6, at: 4.4, size: 2.7 }; // ft: between a shaft's panel joints; the access sign's foot over the floor, its side
+const ACCESS = ['.....##.......', '....####......', '....####......', '.....##.......', '.....##.......', '.....######...', '...#.######...', '..##.##.......', '.##..#######..', '.#...########.',
+  '.#........###.', '.##...#...###.', '..##.##....###', '...####....##.']; // a rider in a wheelchair, fourteen by fourteen
 
 // a stone elevator house over the hall `rect` at street level: rough walls, arched openings between piers on its long
 // sides, a door on the short ones, and a hipped slate roof

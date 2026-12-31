@@ -172,7 +172,7 @@
     {
      "axis": "u",
      "at": 82.5,
-     "from": -18.5,
+     "from": -8.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -219,9 +219,9 @@
    "kind": "escalator",
    "rect": [
     31.5,
-    82.5,
+    86.5,
     84.5,
-    88.5
+    92.5
    ],
    "ramp": {
     "axis": "u",
@@ -242,9 +242,9 @@
    "kind": "stair",
    "rect": [
     -77.5,
-    82.5,
+    86.5,
     -19.5,
-    88.5
+    92.5
    ],
    "ramp": {
     "axis": "u",
@@ -419,40 +419,16 @@
    "code": "EL411",
    "at": [
     11.5,
-    69.5
+    72.0
    ],
    "z": [
     -40.0,
     -27.0
    ],
-   "why": "moved 177 ft onto the floors it joins"
+   "why": "moved 180 ft onto the floors it joins"
   },
   {
    "code": "EL448X",
-   "at": [
-    26.0,
-    87.8
-   ],
-   "z": [
-    -27.0,
-    0
-   ],
-   "why": "moved 116 ft onto the floors it joins"
-  },
-  {
-   "code": "EL449X",
-   "at": [
-    26.0,
-    95.2
-   ],
-   "z": [
-    -27.0,
-    0
-   ],
-   "why": "moved 101 ft onto the floors it joins"
-  },
-  {
-   "code": "EL450X",
    "at": [
     18.0,
     87.8
@@ -461,7 +437,31 @@
     -27.0,
     0
    ],
-   "why": "moved 85 ft onto the floors it joins"
+   "why": "moved 123 ft onto the floors it joins"
+  },
+  {
+   "code": "EL449X",
+   "at": [
+    18.0,
+    95.2
+   ],
+   "z": [
+    -27.0,
+    0
+   ],
+   "why": "moved 107 ft onto the floors it joins"
+  },
+  {
+   "code": "EL450X",
+   "at": [
+    10.0,
+    93.0
+   ],
+   "z": [
+    -27.0,
+    0
+   ],
+   "why": "moved 94 ft onto the floors it joins"
   }
  ],
  "entrances": {

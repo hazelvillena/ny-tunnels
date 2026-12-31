@@ -153,7 +153,7 @@
     {
      "axis": "u",
      "at": -237.5,
-     "from": -45.0,
+     "from": -35.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -263,9 +263,9 @@
    "kind": "stair",
    "rect": [
     -77.0,
-    -243.5,
+    -247.5,
     -46.0,
-    -237.5
+    -241.5
    ],
    "ramp": {
     "axis": "u",
@@ -285,9 +285,9 @@
    "kind": "stair",
    "rect": [
     37.5,
-    -243.5,
+    -247.5,
     68.5,
-    -237.5
+    -241.5
    ],
    "ramp": {
     "axis": "u",
@@ -307,9 +307,9 @@
    "kind": "stair",
    "rect": [
     -77.0,
-    -250.5,
+    -254.5,
     -46.0,
-    -244.5
+    -248.5
    ],
    "ramp": {
     "axis": "u",
@@ -329,9 +329,9 @@
    "kind": "stair",
    "rect": [
     37.5,
-    -250.5,
+    -254.5,
     68.5,
-    -244.5
+    -248.5
    ],
    "ramp": {
     "axis": "u",
@@ -365,7 +365,7 @@
     {
      "axis": "u",
      "at": 267.0,
-     "from": -45.0,
+     "from": -35.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -431,9 +431,9 @@
    "kind": "stair",
    "rect": [
     37.5,
-    267.0,
+    271.0,
     68.5,
-    273.0
+    277.0
    ],
    "ramp": {
     "axis": "u",
@@ -453,9 +453,9 @@
    "kind": "stair",
    "rect": [
     37.5,
-    274.0,
+    278.0,
     68.5,
-    280.0
+    284.0
    ],
    "ramp": {
     "axis": "u",
@@ -475,9 +475,9 @@
    "kind": "stair",
    "rect": [
     -77.0,
-    267.0,
+    271.0,
     -46.0,
-    273.0
+    277.0
    ],
    "ramp": {
     "axis": "u",
@@ -497,9 +497,9 @@
    "kind": "stair",
    "rect": [
     -77.0,
-    274.0,
+    278.0,
     -46.0,
-    280.0
+    284.0
    ],
    "ramp": {
     "axis": "u",
@@ -519,9 +519,9 @@
    "kind": "stair",
    "rect": [
     37.5,
-    281.0,
+    285.0,
     68.5,
-    287.0
+    291.0
    ],
    "ramp": {
     "axis": "u",
@@ -677,38 +677,38 @@
   {
    "code": "EL431",
    "at": [
-    32.5,
+    23.5,
     272.2
    ],
    "z": [
     -15.55,
     0
    ],
-   "why": "moved 158 ft onto the floors it joins"
+   "why": "moved 159 ft onto the floors it joins"
   },
   {
    "code": "EL432",
    "at": [
     -25.0,
-    254.0
+    256.5
    ],
    "z": [
     -25.7,
     -15.55
    ],
-   "why": "moved 121 ft onto the floors it joins"
+   "why": "moved 123 ft onto the floors it joins"
   },
   {
    "code": "EL433",
    "at": [
     14.5,
-    254.0
+    256.5
    ],
    "z": [
     -25.7,
     -15.55
    ],
-   "why": "moved 113 ft onto the floors it joins"
+   "why": "moved 116 ft onto the floors it joins"
   }
  ],
  "entrances": {

@@ -151,7 +151,7 @@
     {
      "axis": "u",
      "at": -43.0,
-     "from": -28.5,
+     "from": -18.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -239,9 +239,9 @@
    "kind": "stair",
    "rect": [
     31.5,
-    -49.0,
+    -53.0,
     61.5,
-    -43.0
+    -47.0
    ],
    "ramp": {
     "axis": "u",

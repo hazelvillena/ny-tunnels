@@ -1,0 +1,54 @@
+// The checks of evals/checks.js: the reference stations pass them, and each one sees the fault it was written for.
+import { describe, it, expect } from 'vitest';
+import { checks } from '../evals/checks.js';
+import { station, specOf, facts } from '../evals/station.js';
+import reference from '../evals/reference.json';
+import exceptions from '../evals/exceptions.json';
+
+describe.each(reference)('evals: %s', id => {
+  const ctx = station(specOf(id));
+  it.each(Object.keys(checks))('%s', name => { if (!exceptions.some(e => e.check === name && e.id === id)) expect(checks[name](ctx)).toEqual([]); });
+});
+// a sound station, one thing in it broken, and the check that must say so
+const PLANTS = {
+  'a wheelchair only where there is a step-free way': ['astor-pl-6', (s, { cx }) => { const n = cx.npcs.find(q => /p0$/.test(q.userData.spot?.room)); n.children[0].userData.look = { ...n.children[0].userData.look, seated: true }; }],
+  'room to step off a stair before the first turnstile': ['59-st-columbus-circle-acbd', s => { const r = s.rooms.find(q => q.id === 'acbd-mzs'); r.fare[0].from = r.rect[0] + 1; }],
+  'a name can be read on its tablet': ['wall-st-23', s => { const l = Object.values(s.lines)[0]; l.paint.letters = l.paint.tablet; }],
+  'an elevator leaves the floor at the turnstiles clear': ['myrtle-wyckoff-avs-l', s => { const r = s.rooms.find(q => q.fare?.length), f = r.fare[0], e = s.equipment.find(q => q.code === 'EL397'); e.u = f.from + 6; e.v = f.at + 5.5; }],
+  'an elevator leaves the foot of a stair or an escalator clear': ['59-st-columbus-circle-acbd', s => { const r = s.rooms.find(q => q.id === 'e6'), e = s.equipment.find(q => q.code === 'EL276X'); e.u = r.rect[2] + 5; e.v = (r.rect[1] + r.rect[3]) / 2; }],
+  'no column of a hall stands before its gates or at the foot of a flight': ['59-st-columbus-circle-acbd', (s, { cx }) => { const r = s.rooms.find(q => q.fare?.length), f = r.fare[0], names = new Set(Object.values(s.types.column).map(t => t.name)); cx.root.traverse(o => { if (o.isInstancedMesh && names.has(o.userData.info?.t) && o.userData.part?.id === r.id) { const m = o.matrixWorld.clone(); o.getMatrixAt(0, m); m.elements[12] = f.from + 5; m.elements[14] = -(f.at + 3); o.setMatrixAt(0, m); } }); }],
+  'whoever buys a fare stands clear of the gates': ['delancey-st-essex-st-mjz', (s, { cx }) => { const r = s.rooms.find(q => q.fare?.length), f = r.fare[0], [u, v] = f.axis === 'u' ? [f.from + 2, f.at] : [f.at, f.from + 2]; cx.root.traverse(o => { if (o.userData.queue && o.userData.part.id === r.id) o.userData.queue = [u - 1, v - 1, u + 1, v + 1]; }); }],
+  'nothing hangs half hidden behind a booth or a machine': ['delancey-st-essex-st-mjz', (s, { cx }) => { let at, id; cx.root.traverse(o => { if (o.userData.sells) { at = o.userData.sells; id = o.userData.part.id; } }); cx.root.traverse(o => { if (o.userData.hung && o.userData.part.id === id) o.userData.hung.push([...at]); }); }],
+  'nothing stands in the way to the turnstiles': ['astor-pl-6', (s, { cx }) => { const r = s.rooms.find(q => q.fare?.length), f = r.fare[0], n = cx.npcs.find(q => q.userData.spot && !q.userData.staged && !q.userData.spot.aboard); Object.assign(n.userData.spot, f.axis === 'v' ? { u: f.at + 3, v: f.from + 3 } : { u: f.from + 3, v: f.at + 3 }); n.position.y = r.z; }],
+  'a hall beside a platform gathers only the entrances near it': ['houston-st-1', s => { s.entrances.find(e => e.id === 'e1').v -= 200; }],
+  'a station in the open has no tunnel round it': ['newkirk-plaza-bq', s => { s.shells[0].roof = { kind: 'jack' }; }],
+  'station tile stops where the platform does': ['astor-pl-6', (s, { cx }) => cx.walls.forEach(m => { delete m.userData.wall.bare; })],
+  'nobody stands in a wall': ['astor-pl-6', (s, { cx }) => { cx.npcs.find(n => !n.userData.staged).userData.spot.u -= 400; }],
+  'no mezzanine where the article puts the turnstiles at platform level': ['astor-pl-6', s => { s.rooms.find(r => r.kind === 'mezzanine').z += 10; }],
+  'columns stand only where the station has them': ['34-st-hudson-yards-7', s => { s.rooms.find(r => r.kind === 'platform').columns = true; }],
+  'a vault is drawn as one, at its published size': ['168-st-washington-hts-1', s => { s.shells[0].rect[2] += 11; }],
+  'a vault stays open: no floor covers more than a third of it': ['168-st-washington-hts-1', s => { s.rooms.find(r => r.id === '1-low').rect[1] -= 200; }],
+  'plan opens on the station, not on bare ground': ['smith-9-sts-fg', (s, ctx) => { ctx.nav = { rooms: ctx.nav.rooms.map(r => ({ ...r, shared: r.id === 'fg-mz' || undefined, shell: true })) }; }],
+  'a walk starts among things, not on bare ground': ['astor-pl-6', s => { s.view.start = { u: 900, v: 900, room: 'street' }; }],
+  'walls of different rooms that meet close the corner': ['kingston-av-3', (s, ctx) => { const w = ctx.cx.walls.find(m => m.userData.part.id === '3-fare' && m.userData.wall.n[1]); w.position.x -= 0.5; }],
+  'you buy your fare before the gates': ['astor-pl-6', (s, { cx }) => { const r = s.rooms.find(q => q.fare?.length && q.shell), f = r.fare[0]; cx.root.traverse(o => { if (o.userData.sells) { const a = f.axis === 'u' ? 1 : 0; o.userData.sells[a] = 2 * f.at - o.userData.sells[a]; } }); }],
+  'a street stair comes down wholly outside the gates': ['houston-st-1', s => { const r = s.rooms.find(q => q.fare?.length && q.shell), f = r.fare[0], i = f.axis === 'v' ? 0 : 1, q = s.rooms.find(x => x.around && x.ramp?.axis === f.axis); const mid = (q.rect[i] + q.rect[i + 2]) / 2; q.rect[i] += f.at - mid; q.rect[i + 2] += f.at - mid; }],
+  'every route on a sign has its own colour': ['astor-pl-6', s => { delete Object.values(s.lines)[0].colors; }],
+  'no picture hangs again in a room until all of its kind have': ['astor-pl-6', (s, { cx }) => { const p = [...cx.parts.rooms.values()][1]; p.group.children[0].userData.hung = { of: 16, hung: [['ad', 1, 'u', 1], ['ad', 1, 'u', 1]] }; }],
+  'an elevator to the street arrives at a landing on it': ['whitehall-st-south-ferry-1', (s, { cx }) => cx.root.traverse(o => { if (o.userData.info?.t === 'Street landing') o.userData.info = null; })],
+  'sidewalk pieces lie apart, and what stands on one stays on it': ['grand-central-42-st-456', (s, { cx }) => cx.root.traverse(o => { if (o.userData.ground === 'wall') o.geometry.rotateY(0.8); })],
+  'gates open onto a floor': ['astor-pl-6', s => { s.rooms.find(q => q.fare?.length && q.shell).fare[0].through += 900; }],
+  'nothing on a platform comes up through its canopy': ['avenue-u-n', (s, { cx }) => cx.root.traverse(o => { for (const c of o.userData.canopies || []) c.z -= 2.9, c.top -= 2.9; })],
+  'an elevator ends at the top of its shaft': ['168-st-washington-hts-1', (s, { cx }) => cx.root.traverse(o => { if (o.userData.lift) o.userData.lift.top -= 5; })],
+  'nobody in a wheelchair is put on a stair': ['astor-pl-6', (s, { cx }) => { const g = cx.npcs.find(g => g.userData.staged && s.rooms.find(r => r.id === g.userData.spot.room)?.ramp); g.children[0].userData.look = { ...g.children[0].userData.look, seated: true }; }],
+  'no two walls or floors share a face, which would flicker': ['astor-pl-6', (s, ctx) => { const [w] = ctx.cx.walls; ctx.cx.walls.push(Object.create(w, { userData: { value: { ...w.userData, part: { id: 'twin' } } } })); }],
+  'every column stands on a floor and reaches what it carries': ['astor-pl-6', (s, ctx) => { ctx.cx.root.traverse(o => { if (o.isInstancedMesh && /olumn/.test(o.userData.info?.t || '')) o.geometry.translate(0, 2, 0); }); }],
+};
+describe('each check sees its fault', () => {
+  it.each(Object.keys(checks))('%s', name => {
+    const [id, plant] = PLANTS[name], raw = structuredClone(specOf(id)); raw.view ||= {};
+    if (plant.length === 1) plant(raw);
+    const ctx = station(raw); if (plant.length === 2) plant(raw, ctx);
+    expect(checks[name](ctx).length).toBeGreaterThan(0);
+  });
+});

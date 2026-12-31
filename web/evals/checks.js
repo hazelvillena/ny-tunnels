@@ -1,0 +1,205 @@
+// What every drawing is measured against, on geometry alone. Each check is a rule somebody broke once: it takes a
+// built station and returns the places where the rule is broken, `[where, what]`. New lesson, new check, with a planted
+// fault beside it (plants.js) that proves the check sees it.
+import { approach, stepFree, doorsOf, feetOf, unpaid, FOOT } from '../src/station/place.js';
+import * as THREE from 'three';
+import { areaOf } from '../src/core/shape.js';
+import { planCutOf, planShows } from '../src/nav/levels.js';
+import { contrast } from '../src/core/contrast.js';
+
+const SEEN = 0.5, NEAR = 45, FEW = 6; // share of the largest floor a plan opens on; ft round where a walk starts; things there
+const kind = (spec, fam) => new Set(Object.values(spec.types[fam]).map(t => t.name));
+const spot = p => p.map(x => Math.round(x)).join(', ');
+const stopOf = (spec, line) => spec.lines[line]?.stop;
+const cols = ({ spec, cx }) => { const names = kind(spec, 'column'), out = []; cx.root.traverse(o => { if (o.isInstancedMesh && names.has(o.userData.info?.t)) out.push(o); }); return out; };
+const inPart = (o, id) => o.userData.part?.id === id;
+
+export const checks = {
+  // true to the place
+  'columns stand only where the station has them': ctx => {
+    const { spec, facts } = ctx, out = [], all = cols(ctx);
+    for (const r of spec.rooms) if (r.kind === 'platform' && facts.clear(spec, r) && all.some(o => inPart(o, r.id))) out.push([r.id, 'columns on a platform its article calls column-free']);
+    for (const s of spec.shells) if (facts.vault(stopOf(spec, s.line))?.spans === 1 && all.some(o => inPart(o, s.id))) out.push([s.id, 'a row of columns under a single vault']);
+    return out;
+  },
+  'no mezzanine where the article puts the turnstiles at platform level': ({ spec, facts }) => spec.rooms.filter(r => r.kind === 'mezzanine' && facts.levelFare(spec, r.line) && spec.rooms.every(p => p.kind !== 'platform' || p.line !== r.line || Math.abs(p.z - r.z) > 3)).map(r => [r.id, 'a hall between the street and the platforms']),
+  'a hall beside a platform gathers only the entrances near it': ({ spec, facts }) => spec.rooms.flatMap(h => {
+    if (h.kind !== 'mezzanine' || !h.fare?.length || !facts.levelFare(spec, h.line) || spec.rooms.filter(p => p.kind === 'platform' && p.line === h.line && Math.abs(p.z - h.z) < 1).length < 2) return [];
+    const [a, b, c, d] = h.rect, up = spec.rooms.filter(r => r.entrance !== undefined && r.ramp && [r.ramp.z0, r.ramp.z1].includes(h.z) && r.rect[0] < c + 0.1 && r.rect[2] > a - 0.1 && r.rect[1] < d + 0.1 && r.rect[3] > b - 0.1);
+    const at = up.flatMap(r => spec.entrances.filter(e => e.room === r.id).map(e => e.v)), reach = d - b + 2 * Math.max(0, ...up.map(r => Math.max(r.rect[2] - r.rect[0], r.rect[3] - r.rect[1]))), far = Math.max(...at) - Math.min(...at);
+    return at.length && far > reach + 20 ? [[h.id, `entrances ${Math.round(far)} ft apart on the map come down to one hall that reaches ${Math.round(reach)}`]] : []; // 20: as near as the map's points are
+  }),
+  'a vault is drawn as one, at its published size': ({ spec, facts }) => spec.shells.flatMap(s => {
+    const v = facts.vault(stopOf(spec, s.line)); if (!v) return [];
+    const w = Math.min(s.rect[2] - s.rect[0], s.rect[3] - s.rect[1]), h = s.ceil + (s.roof?.rise || 0) - s.floor, out = [];
+    if (s.roof?.kind !== 'vault' || (s.roof.spans || 1) !== v.spans) out.push([s.id, `a ${s.roof?.kind} roof over a vaulted station`]);
+    if (v.w && Math.abs(w - v.w) > 0.1 * v.w) out.push([s.id, `${Math.round(w)} ft wide, not ${v.w}`]);
+    if (v.h && Math.abs(h - v.h) > 0.1 * v.h) out.push([s.id, `${Math.round(h)} ft high, not ${v.h}`]);
+    return out;
+  }),
+  'a vault stays open: no floor covers more than a third of it': ({ spec, facts }) => spec.shells.flatMap(s => {
+    if (!facts.vault(stopOf(spec, s.line))) return [];
+    const [a, b, c, d] = s.rect, over = spec.rooms.filter(r => !r.ramp && r.kind !== 'platform' && r.z > s.floor && r.z < s.ceil + 6).reduce((n, { rect: [p, q, x, y] }) => n + Math.max(0, Math.min(c, x) - Math.max(a, p)) * Math.max(0, Math.min(d, y) - Math.max(b, q)), 0) / ((c - a) * (d - b));
+    return over > 1 / 3 ? [[s.id, `${Math.round(over * 100)}% of it lies under a floor`]] : [];
+  }),
+  // never empty
+  'plan opens on the station, not on bare ground': ({ spec, nav }) => {
+    const cut = planCutOf(nav.rooms), flat = nav.rooms.filter(r => !r.ramp && !r.mate && r.kind !== 'street' && r.z !== undefined), by = new Map();
+    for (const r of flat) by.set(Math.round(r.z), (by.get(Math.round(r.z)) || 0) + areaOf(r));
+    const shown = planShows(flat, cut), most = Math.max(...by.values());
+    return shown < SEEN * most ? [['plan', `cut at ${Math.round(cut)} ft shows ${Math.round(shown)} sq ft of floor; its largest level has ${Math.round(most)}`]] : [];
+  },
+  'a walk starts among things, not on bare ground': ({ spec, cx }) => {
+    const { u, v, room } = spec.view.start, z = spec.rooms.find(r => r.id === room)?.z ?? 0, b = new THREE.Box3(), M = new THREE.Matrix4(), p = new THREE.Vector3(), at = cx.V(u, v, z); let n = 0;
+    cx.root.updateMatrixWorld(true);
+    cx.root.traverse(o => {
+      if (!o.isMesh || o.isLineSegments2 || /street|land|lid|ghost/.test(o.userData.part?.id || '')) return;
+      if (o.isInstancedMesh) { for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M); if (p.setFromMatrixPosition(M).applyMatrix4(o.matrixWorld).distanceTo(at) < NEAR) n++; } return; }
+      o.geometry.boundingBox || o.geometry.computeBoundingBox(); b.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); if (b.distanceToPoint(at) < NEAR && b.max.y > z - 4 && b.min.y < z + 14) n++;
+    });
+    return n < FEW ? [[spot([u, v, z]), `${n} things within ${NEAR} ft`]] : [];
+  },
+  // it works as a station
+  'you buy your fare before the gates': ({ spec, cx }) => {
+    const out = [];
+    cx.root.traverse(o => { if (!o.userData.sells) return; const r = spec.rooms.find(r => inPart(o, r.id)); if (r?.fare?.length && unpaid(r, doorsOf(r, spec.rooms), ...o.userData.sells) === false) out.push([spot([...o.userData.sells, r.z]), `${o.userData.info?.t || 'machine'} stands past them`]); });
+    return out;
+  },
+  'nobody in a wheelchair is put on a stair': ({ spec, cx }) => cx.npcs.filter(g => g.children[0].userData.look.seated && spec.rooms.find(r => r.id === g.userData.spot.room)?.ramp).map(g => [g.userData.spot.room, 'a wheelchair on its steps']),
+  'a street stair comes down wholly outside the gates': ({ spec }) => spec.rooms.filter(r => r.fare?.length).flatMap(r => spec.rooms.filter(q => q.ramp && !q.turn).flatMap(q => {
+    const [m] = doorsOf(r, [q]); if (!m) return [];
+    const [u0, v0, u1, v1] = q.rect, ends = (q.ramp.axis === 'u' ? [v0, v1] : [u0, u1]).map(e => [e, e > (q.ramp.axis === 'u' ? m[1] : m[0]) ? -0.5 : 0.5]).map(([e, i]) => (q.ramp.axis === 'u' ? [m[0], e + i] : [e + i, m[1]]));
+    return unpaid(r, [ends[0]], ...ends[1]) ? [] : [[q.id, `the gates of ${r.id} run into its foot`]];
+  })),
+  'every route on a sign has its own colour': ({ spec }) => Object.entries(spec.lines).flatMap(([id, l]) => (l.routes || []).filter(r => !l.colors?.[r]).map(r => [id, `${r} would take its line's colour`])),
+  'no picture hangs again in a room until all of its kind have': ({ cx }) => [...cx.parts.rooms.values()].flatMap(p => {
+    const sets = new Map(); p.group.traverse(o => { for (const [set, i] of o.userData.hung?.hung || []) { if (!sets.has(set)) sets.set(set, Array(o.userData.hung.of).fill(0)); sets.get(set)[i]++; } });
+    return [...sets].filter(([, n]) => Math.max(...n) - Math.min(...n) > 1).map(([set]) => [p.id, `${set} repeats early`]);
+  }),
+  'an elevator to the street arrives at a landing on it': ({ spec, cx }) => { const n = (spec.equipment || []).filter(e => e.kind === 'elevator' && Math.abs(e.z1) < 2 && e.z1 - e.z0 >= 3).length; let up = 0, drawn = 0; cx.root.traverse(o => { if (o.userData.info?.t === 'Street landing') up++; if (o.userData.lift?.top > 0 && o.userData.lift.top < 2.5) drawn++; }); return n && up < drawn ? [['street', `${drawn - up} of ${drawn} stop short`]] : []; },
+  'a station in the open has no tunnel round it': ({ spec, cx, facts }) => Object.keys(spec.lines).filter(l => facts.open(spec, l)).flatMap(l => {
+    const own = spec.shells.filter(s => s.line === l), tile = cx.walls.some(m => own.some(s => s.id === m.userData.part.id) && !/^(retaining|windscreen)$/.test(m.userData.wall.finish));
+    return [...own.filter(s => s.roof).map(s => [s.id, `a ${s.roof.kind} roof over it`]), ...(tile ? [[l, 'subway tile on its walls']] : [])];
+  }),
+  'station tile stops where the platform does': ({ spec, cx }) => cx.walls.flatMap(m => {
+    const s = spec.shells.find(b => b.id === m.userData.part.id), w = m.userData.wall; if (!s || w.bare || Math.abs(w.n[0]) < 0.99 || spec.lines[s.line]?.structure !== 'subway') return [];
+    const on = spec.rooms.filter(r => r.kind === 'platform' && r.line === s.line && r.z > s.floor && r.z < s.ceil && r.rect[3] - r.rect[1] > r.rect[2] - r.rect[0]), by = on.filter(r => Math.abs(w.n[0] < 0 ? r.rect[0] - s.rect[0] : r.rect[2] - s.rect[2]) < 3), use = by.length ? by : on; if (!use.length || spec.frame?.bend) return [];
+    const mid = -m.position.z, half = m.geometry.parameters.depth / 2, past = Math.max(Math.min(...use.map(r => r.rect[1])) - (mid - half), mid + half - Math.max(...use.map(r => r.rect[3]))); return past > 3 ? [[s.id, `runs ${Math.round(past)} ft past it`]] : [];
+  }),
+  'room to step off a stair before the first turnstile': ({ spec }) => spec.rooms.flatMap(r => approach(r, spec.types.fare_control || {}).flatMap(([a, b, c, d], i) => {
+    const f = r.fare[i]; if (f.axis !== 'u' || c - a > r.rect[2] - r.rect[0] - 22) return []; // a row nearly as wide as the hall has nowhere else to be
+    return spec.rooms.filter(q => q.entrance !== undefined && q.ramp?.axis === 'u' && !q.turn && [q.ramp.z0, q.ramp.z1].includes(r.z) && q.rect[1] < d && q.rect[3] > b && Math.min(Math.abs(q.rect[2] - r.rect[0]), Math.abs(q.rect[0] - r.rect[2])) < 1)
+      .filter(q => (q.rect[0] < r.rect[0] ? a - q.rect[2] : q.rect[0] - c) < 8).map(q => [q.id, `lands ${Math.round(q.rect[0] < r.rect[0] ? a - q.rect[2] : q.rect[0] - c)} ft from the gates of ${r.id}`]);
+  })),
+  // the 4 ft off a flight's end is where riders step on and off (pipeline/template.py, LANDING)
+  'an elevator leaves the foot of a stair or an escalator clear': ({ spec }) => {
+    const h = (spec.types.elevator?.elevator.dims.w || 7) / 2, lifts = (spec.equipment || []).filter(e => e.kind === 'elevator');
+    return spec.rooms.filter(r => r.ramp).flatMap(r => [r.ramp.z0, r.ramp.z1].flatMap((z, n) => {
+      const k = r.ramp.axis === 'u' ? 0 : 1, f = [...r.rect]; if (Math.abs(z) < 1) return [];
+      f[k + 2 - 2 * n] = r.rect[k + 2 * n]; f[k + 2 * n] = r.rect[k + 2 * n] + (n ? 4 : -4);
+      return lifts.filter(e => (e.stops || [e.z0, e.z1]).some(s => Math.abs(s - z) < 1) && e.u + h > f[0] && e.u - h < f[2] && e.v + h > f[1] && e.v - h < f[3]).map(e => [r.id, `${e.code} stands where riders step off`]);
+    }));
+  },
+  'a name can be read on its tablet': ({ spec }) => Object.entries(spec.lines).filter(([, l]) => l.paint?.tablet && contrast(l.paint.letters, l.paint.tablet) < 1.5).map(([k, l]) => [k, `${l.paint.letters} letters on ${l.paint.tablet}`]),
+  // riders queue there and come through (pipeline/machines.py, GATES)
+  'an elevator leaves the floor at the turnstiles clear': ({ spec }) => {
+    const h = (spec.types.elevator?.elevator.dims.w || 7) / 2;
+    return spec.rooms.flatMap(r => approach(r, spec.types.fare_control || {}).flatMap(([a, b, c, d], i) => {
+      const f = r.fare[i], [u, v] = f.axis === 'u' ? [0, 1] : [1, 0], q = [u ? f.at - 5 : a, v ? f.at - 5 : b, u ? f.at + 5 : c, v ? f.at + 5 : d];
+      return (spec.equipment || []).filter(e => e.kind === 'elevator' && (e.stops || [e.z0, e.z1]).some(z => Math.abs(z - r.z) < 1) && e.u > r.rect[0] && e.u < r.rect[2] && e.v > r.rect[1] && e.v < r.rect[3] && e.u + h > q[0] && e.u - h < q[2] && e.v + h > q[1] && e.v - h < q[3])
+        .map(e => [r.id, `${e.code} stands ${(Math.abs(e[v ? 'v' : 'u'] - f.at) - h).toFixed(1)} ft from the turnstiles`]);
+    }));
+  },
+  'no column of a hall stands before its gates or at the foot of a flight': ctx => {
+    const { spec } = ctx, M = new THREE.Matrix4(), p = new THREE.Vector3(), rooms = spec.rooms, out = [];
+    for (const o of cols(ctx)) {
+      const r = rooms.find(q => inPart(o, q.id) && q.kind !== 'platform'); if (!r) continue;
+      const feet = feetOf(r, rooms), ways = approach(r, spec.types.fare_control || {});
+      for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M); p.setFromMatrixPosition(M); const [u, v] = [p.x, -p.z]; if (feet.some(([a, b]) => Math.max(Math.abs(u - a), Math.abs(v - b)) < FOOT - 0.1) || ways.some(([a, b, c, d]) => u > a && u < c && v > b && v < d)) out.push([r.id, `a column at ${spot([u, v])}`]); }
+    }
+    return out;
+  },
+  'nothing hangs half hidden behind a booth or a machine': ({ cx }) => {
+    const art = [], hides = []; cx.root.traverse(o => { const { hung, hides: h, part } = o.userData; if (hung) for (const p of hung) art.push([part?.id, p]); if (h) hides.push([part?.id, h]); });
+    return hides.flatMap(([id, [a, b, c, d]]) => art.filter(([on, [u, v]]) => on === id && u > a && u < c && v > b && v < d).map(([, p]) => [id, `a poster at ${spot(p)}`]));
+  },
+  'whoever buys a fare stands clear of the gates': ({ spec, cx }) => {
+    const out = [], ways = new Map(spec.rooms.map(r => [r.id, approach(r, spec.types.fare_control || {})]));
+    cx.root.traverse(o => { const q = o.userData.queue; if (q && ways.get(o.userData.part?.id)?.some(([a, b, c, d]) => q[0] < c && q[2] > a && q[1] < d && q[3] > b)) out.push([o.userData.part.id, `${o.userData.info?.t} at ${spot(o.userData.sells)}`]); });
+    return out;
+  },
+  'nothing stands in the way to the turnstiles': ({ spec, cx }) => {
+    const out = [], ways = spec.rooms.flatMap(r => approach(r, spec.types.fare_control || {}).map(w => [r, w])), add = (what, u, v, z) => { for (const [r, [a, b, c, d]] of ways) if (Math.abs(r.z - z) < 1 && u > a && u < c && v > b && v < d) out.push([r.id, `${what} at ${spot([u, v])}`]); };
+    for (const n of cx.npcs) { const s = n.userData.spot; if (s && !n.userData.staged && !s.aboard && !s.run) add('somebody', s.u, s.v, n.position.y); }
+    for (const n of cx.npcs) if (n.userData.staged && n.children[0].userData.look?.stays) out.push([n.children[0].userData.look.id, 'at work, and going through the gates or up a stair']);
+    return out;
+  },
+  'a wheelchair only where there is a step-free way': ({ spec, cx }) => cx.npcs.filter(n => n.children[0].userData.look?.seated).flatMap(n => { const r = spec.rooms.find(q => q.id === n.userData.spot?.room); return r && !r.ramp && !stepFree(spec, r) ? [[r.id, 'a rider in a wheelchair, and stairs the only way in']] : []; }),
+  'nobody stands in a wall': ({ spec, cx }) => cx.npcs.flatMap(n => { const { u, v, room } = n.userData.spot || {}, r = spec.rooms.find(q => q.id === room); return !r || r.ramp || n.userData.staged || u > r.rect[0] + 0.5 && u < r.rect[2] - 0.5 && v > r.rect[1] + 0.5 && v < r.rect[3] - 0.5 ? [] : [[room, `someone at ${spot([u, v])}`]]; }),
+  'sidewalk pieces lie apart, and what stands on one stays on it': ({ cx }) => {
+    const all = []; cx.root.traverse(o => { if (o.userData.ground) { const a = o.geometry.attributes.position; all.push({ id: o.userData.part.id, kind: o.userData.ground, pts: Array.from({ length: a.count }, (_, i) => [a.getX(i), a.getZ(i)]) }); } });
+    const span = (pts, n) => { let lo = Infinity, hi = -Infinity; for (const p of pts) { const d = p[0] * n[0] + p[1] * n[1]; lo = Math.min(lo, d); hi = Math.max(hi, d); } return [lo, hi]; };
+    // a piece is a rectangle: its two ways are those of its longest edge and the one across it
+    const ways = p => { let best = null, c = p.pts[0]; for (const q of p.pts) { const d = Math.hypot(q[0] - c[0], q[1] - c[1]); if (d > (best?.d || 0)) best = { d, q }; } c = best.q; const near = p.pts.map(q => [q[0] - c[0], q[1] - c[1]]).filter(q => Math.hypot(...q) > 0.1), l = (x => [x[0] / Math.hypot(...x), x[1] / Math.hypot(...x)]), rim = near.map(l).filter(n => { const [lo, hi] = span(p.pts, [-n[1], n[0]]), at = -n[1] * c[0] + n[0] * c[1]; return at - lo < 0.05 || hi - at < 0.05; }); return rim.length ? [rim[0], [-rim[0][1], rim[0][0]]] : [[1, 0], [0, 1]]; };
+    const walks = all.filter(p => p.kind === 'walk').map(p => ({ ...p, n: ways(p) })), out = [];
+    for (let i = 0; i < walks.length; i++) for (let j = i + 1; j < walks.length; j++) { const [a, b] = [walks[i], walks[j]]; if ([...a.n, ...b.n].every(n => { const [p, q] = [span(a.pts, n), span(b.pts, n)]; return Math.min(p[1], q[1]) - Math.max(p[0], q[0]) > 0.1; })) out.push([a.id, `lies through ${b.id}'s`]); }
+    for (const w of all) if (w.kind === 'wall' && !walks.some(p => p.id === w.id && p.n.every(n => { const [a, b] = [span(p.pts, n), span(w.pts, n)]; return b[0] > a[0] - 0.1 && b[1] < a[1] + 0.1; }))) out.push([w.id, 'its walls stand off the sidewalk']);
+    return out;
+  },
+  // gates that stand along a room's side are the way out of it there: what they open onto is a floor, not a wall
+  'gates open onto a floor': ({ spec }) => spec.rooms.flatMap(r => (r.fare || []).filter(f => f.axis && f.through != null).flatMap(f => {
+    const i = f.axis === 'v' ? 0 : 1, side = [r.rect[i], r.rect[i + 2]].find(e => Math.abs(e - f.at) < 1.6); if (side === undefined) return [];
+    const onto = spec.rooms.some(q => q !== r && !q.ramp && q.kind !== 'street' && Math.abs(q.z - r.z) < 4 && q.rect[1 - i] <= f.through && q.rect[3 - i] >= f.through && q.rect[i] - 1 <= side && q.rect[i + 2] + 1 >= side);
+    return onto ? [] : [[r.id, 'its gates open onto a wall']];
+  })),
+  'nothing on a platform comes up through its canopy': ({ spec, cx }) => {
+    const roofs = [], out = new Set(), names = new Set([...kind(spec, 'sign'), ...Object.values(spec.types.amenity || {}).filter(t => t.place.where === 'hang').map(t => t.name)]), p = new THREE.Vector3(); cx.root.updateMatrixWorld(true);
+    cx.root.traverse(o => roofs.push(...(o.userData.canopies || [])));
+    if (roofs.length) cx.root.traverse(o => { const t = o.userData.info?.t, P = names.has(t) && o.isMesh && o.geometry.attributes.position; if (!P) return;
+      for (let i = 0; i < P.count; i++) { cx.root.worldToLocal(p.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld)); if (roofs.some(({ rect: r, z, top }) => p.y > top + 0.05 && p.y < z + 4 && p.x > r[0] && p.x < r[2] && -p.z > r[1] && -p.z < r[3])) { out.add(`${t} at ${spot([p.x, -p.z])}`); break; } } });
+    return [...out].map(x => ['canopy', x]);
+  },
+  'an elevator ends at the top of its shaft': ({ cx }) => {
+    const out = []; cx.root.traverse(o => { const t = o.userData.info?.t; if (!o.isMesh || !o.userData.lift) return; const { top } = o.userData.lift; o.geometry.computeBoundingBox(); if (o.geometry.boundingBox.max.y > top + 0.7) out.push([t, `rises ${(o.geometry.boundingBox.max.y - top).toFixed(1)} ft past it`]); }); return out;
+  },
+  // corners and joints
+  'walls of different rooms that meet close the corner': ({ cx, wallsOf }) => {
+    const W = wallsOf(cx).filter(w => w.ends.flat().every(Boolean)), out = new Set(), d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    const to = (p, a, b) => { const l = d(a, b) || 1, t = ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / l / l, k = Math.min(1, Math.max(0, t)); return Math.hypot(a[0] + (b[0] - a[0]) * k - p[0], a[1] + (b[1] - a[1]) * k - p[1]); };
+    const within = (p, q) => { const n = q.length, s = q.map((a, i) => { const b = q[(i + 1) % n]; return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]); }); return s.every(x => x >= 0) || s.every(x => x <= 0); };
+    const on = (p, { ends: [[i0, o0], [i1, o1]] }) => (within(p, [i0, i1, o1, o0]) ? 0 : Math.min(to(p, i0, i1), to(p, o0, o1))); // inside its thickness is closed
+    for (const w of W) for (const x of W) if (w.part !== x.part && Math.min(w.z[1], x.z[1]) - Math.max(w.z[0], x.z[0]) > 3) for (const [i, o] of w.ends) {
+      const g = Math.min(on(i, x), on(o, x)); if (g > 0.35 && g < 0.75 // wider is a doorway's jamb
+         && !W.some(y => y !== w && y !== x && Math.min(on(i, y), on(o, y)) < 0.35 && Math.min(w.z[1], y.z[1]) - Math.max(w.z[0], y.z[0]) > 3)) out.add(`${w.part}|${x.part}|${spot([...i, w.z[0]])}|${g.toFixed(1)}`);
+    }
+    return [...out].map(s => { const [a, b, at, g] = s.split('|'); return [at, `${a} stops ${g} ft short of ${b}`]; });
+  },
+  'no two walls or floors share a face, which would flicker': ({ cx }) => {
+    const F = new Map(), v = new THREE.Vector3(), out = new Map(), solid = [...cx.walls]; cx.root.traverse(o => { if (o.userData.deck) solid.push(o); });
+    for (const m of solid) {
+      m.updateMatrix(); const p = m.geometry.attributes.position, ix = m.geometry.index, n = ix ? ix.count : p.count, mine = new Map();
+      for (let i = 0; i < n; i += 3) {
+        const t = [0, 1, 2].map(k => v.fromBufferAttribute(p, ix ? ix.getX(i + k) : i + k).applyMatrix4(m.matrix).toArray()), a = [0, 1, 2].find(k => Math.abs(t[0][k] - t[1][k]) < 1e-3 && Math.abs(t[0][k] - t[2][k]) < 1e-3); if (a === undefined) continue;
+        const [b, c] = [0, 1, 2].filter(k => k !== a), turn = (t[1][b] - t[0][b]) * (t[2][c] - t[0][c]) - (t[1][c] - t[0][c]) * (t[2][b] - t[0][b]); if (Math.abs(turn) < 1e-3) continue;
+        const key = `${a}|${turn > 0}|${t[0][a].toFixed(2)}`, q = mine.get(key) || [Infinity, Infinity, -Infinity, -Infinity]; mine.set(key, q);
+        for (const x of t) { q[0] = Math.min(q[0], x[b]); q[1] = Math.min(q[1], x[c]); q[2] = Math.max(q[2], x[b]); q[3] = Math.max(q[3], x[c]); }
+      }
+      for (const [k, q] of mine) if (!m.userData.deck || !k.startsWith('1')) F.set(k, [...(F.get(k) || []), { q, id: m.userData.part.id }]); // a floor's top is cut round its openings: its bounds say nothing
+    }
+    for (const [k, list] of F) for (const [i, x] of list.entries()) for (const y of list.slice(i + 1)) if (x.id !== y.id) {
+      const w = Math.min(x.q[2], y.q[2]) - Math.max(x.q[0], y.q[0]), h = Math.min(x.q[3], y.q[3]) - Math.max(x.q[1], y.q[1]);
+      if (w > 0.1 && h > 0.1 && w * h > 0.5) out.set(`${[x.id, y.id].sort()}`, [`${'xyz'[k[0]]} ${k.split('|')[2]}`, `${x.id} and ${y.id} share ${Math.round(w * h)} sq ft`]);
+    }
+    return [...out.values()];
+  },
+  // solid and standing
+  'every column stands on a floor and reaches what it carries': ctx => {
+    const { spec } = ctx, out = [], b = new THREE.Box3(), M = new THREE.Matrix4();
+    for (const o of cols(ctx)) {
+      const r = spec.rooms.find(r => inPart(o, r.id)), s = spec.shells.find(s => inPart(o, s.id)), lo = r ? r.z : s?.floor; if (lo === undefined) continue;
+      o.geometry.boundingBox || o.geometry.computeBoundingBox(); o.getMatrixAt(0, M); b.copy(o.geometry.boundingBox).applyMatrix4(M);
+      if (Math.abs(b.min.y - lo) > 0.3) out.push([o.userData.part.id, `feet at ${b.min.y.toFixed(1)}, floor at ${lo}`]);
+    }
+    return out;
+  },
+};

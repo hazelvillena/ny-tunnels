@@ -10,6 +10,16 @@ TOPICS = ("track", "tunnel", "platform", "cars", "circulation", "fittings", "ent
 PAINTS = json.load(open(os.path.join(ROOT, "paints.json")))
 
 
+def route_colors(system):
+    """The MTA's colour of every route: the map's own; one it does not draw (W, Z) takes the colour found at every stop it makes."""
+    drawn, out = {r["name"]: r["color"] for r in system["routes"]}, {}
+    for s in system["stations"]:
+        for r in s["routes"]:
+            here = [drawn[x] for x in s["routes"] if x in drawn]
+            out[r] = [drawn[r]] if r in drawn else [c for c in out.get(r, here) if c in here]
+    return {r: c[0] for r, c in out.items() if c}
+
+
 def shade(words):
     """The hex a colour name is drawn in: its named paints mixed, then lightened or deepened by its tone words."""
     names = re.findall(r"[a-z]+", words.lower())

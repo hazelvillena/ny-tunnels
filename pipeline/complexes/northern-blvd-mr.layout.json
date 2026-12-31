@@ -138,9 +138,9 @@
    "kind": "mezzanine",
    "rect": [
     -51.0,
-    -327.5,
+    -330.0,
     -35.0,
-    -291.5
+    -294.0
    ],
    "z": -16.8,
    "ceil": 9,
@@ -152,7 +152,7 @@
     {
      "axis": "v",
      "at": -36.0,
-     "from": -326.5,
+     "from": -329.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -200,9 +200,9 @@
    "kind": "mezzanine",
    "rect": [
     27.0,
-    -327.5,
+    -324.5,
     43.0,
-    -291.5
+    -288.5
    ],
    "z": -16.8,
    "ceil": 9,
@@ -214,7 +214,7 @@
     {
      "axis": "v",
      "at": 28.0,
-     "from": -326.5,
+     "from": -323.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -282,7 +282,32 @@
    "dir": -1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL485",
+   "at": [
+    -31.5,
+    -207.8
+   ],
+   "z": [
+    -16.8,
+    0
+   ],
+   "why": "moved 21 ft onto the floors it joins"
+  },
+  {
+   "code": "EL486",
+   "at": [
+    15.0,
+    230.5
+   ],
+   "z": [
+    -16.8,
+    0
+   ],
+   "why": "moved 40 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",
@@ -301,9 +326,5 @@
  },
  "view": {
   "short": "Northern Blvd"
- },
- "lint": [
-  "elevator EL485: no clear place on the floors it joins; not drawn",
-  "elevator EL486: no clear place on the floors it joins; not drawn"
- ]
+ }
 }

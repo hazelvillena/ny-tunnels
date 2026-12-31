@@ -11,8 +11,10 @@
    "tracks": 4,
    "in_use": 2,
    "facts": [
-    "Infobox: 2 side platforms; tracks 4 (2 in passenger service)"
-   ]
+    "Infobox: 2 side platforms; tracks 4 (2 in passenger service)",
+    "Fare control: at platform level"
+   ],
+   "fare": "platform level"
   }
  }
 }

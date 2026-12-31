@@ -137,9 +137,9 @@
    "kind": "mezzanine",
    "rect": [
     -70.0,
-    -56.0,
+    -69.5,
     -54.0,
-    -20.0
+    -33.5
    ],
    "z": -25.0,
    "ceil": 9,
@@ -151,16 +151,16 @@
     {
      "axis": "v",
      "at": -55.0,
-     "from": -55.0,
+     "from": -68.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
      ],
-     "why": "The MTA amenities record counts 6 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "why": "The MTA amenities record counts 6 turnstiles at this station; drawn 2 here (split and position estimated)",
      "devices": [
       [
        "turnstile",
-       3
+       2
       ],
       [
        "emergency_gate",
@@ -177,14 +177,14 @@
    "kind": "stair",
    "rect": [
     -66.5,
-    -20.0,
+    -124.5,
     -60.5,
-    35.0
+    -69.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": -25.0,
-    "z1": 0
+    "z0": 0,
+    "z1": -25.0
    },
    "src": [
     "ent",
@@ -198,15 +198,15 @@
    "line": "1",
    "kind": "stair",
    "rect": [
-    -125.0,
-    -28.5,
-    -70.0,
-    -22.5
+    -63.0,
+    -33.5,
+    -57.0,
+    21.5
    ],
    "ramp": {
-    "axis": "u",
-    "z0": 0,
-    "z1": -25.0
+    "axis": "v",
+    "z0": -25.0,
+    "z1": 0
    },
    "src": [
     "ent",
@@ -215,15 +215,15 @@
    "entrance": 3
   },
   {
-   "id": "1-fare1",
-   "name": "Fare control",
+   "id": "1-fares1",
+   "name": "South fare control",
    "line": "1",
    "kind": "mezzanine",
    "rect": [
     49.0,
-    -56.0,
+    -99.5,
     65.0,
-    -20.0
+    -63.5
    ],
    "z": -25.0,
    "ceil": 9,
@@ -235,16 +235,16 @@
     {
      "axis": "v",
      "at": 50.0,
-     "from": -55.0,
+     "from": -98.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
      ],
-     "why": "The MTA amenities record counts 6 turnstiles at this station; drawn 3 here (split and position estimated)",
+     "why": "The MTA amenities record counts 6 turnstiles at this station; drawn 2 here (split and position estimated)",
      "devices": [
       [
        "turnstile",
-       3
+       2
       ],
       [
        "emergency_gate",
@@ -260,15 +260,15 @@
    "line": "1",
    "kind": "stair",
    "rect": [
-    49.0,
-    -20.0,
-    55.0,
-    35.0
+    51.5,
+    -154.5,
+    57.5,
+    -99.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": -25.0,
-    "z1": 0
+    "z0": 0,
+    "z1": -25.0
    },
    "src": [
     "ent",
@@ -282,10 +282,10 @@
    "line": "1",
    "kind": "stair",
    "rect": [
-    56.0,
-    -20.0,
-    62.0,
-    35.0
+    51.5,
+    -63.5,
+    57.5,
+    -8.5
    ],
    "ramp": {
     "axis": "v",
@@ -299,15 +299,55 @@
    "entrance": 1
   },
   {
+   "id": "1-faren1",
+   "name": "North fare control",
+   "line": "1",
+   "kind": "mezzanine",
+   "rect": [
+    49.0,
+    58.5,
+    65.0,
+    94.5
+   ],
+   "z": -25.0,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "est"
+   ],
+   "fare": [
+    {
+     "axis": "v",
+     "at": 50.0,
+     "from": 59.5,
+     "cls": "derived",
+     "src": [
+      "mta-amenities"
+     ],
+     "why": "The MTA amenities record counts 6 turnstiles at this station; drawn 2 here (split and position estimated)",
+     "devices": [
+      [
+       "turnstile",
+       2
+      ],
+      [
+       "emergency_gate",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "id": "e4",
    "name": "Street stair 5",
    "line": "1",
    "kind": "stair",
    "rect": [
     65.0,
-    -26.0,
+    73.5,
     120.0,
-    -20.0
+    79.5
    ],
    "ramp": {
     "axis": "u",

@@ -1,4 +1,5 @@
 // Wall finishes as repeating canvas textures, one bay wide. `plat` is the platform height above the wall foot.
+import { contrast } from '../core/contrast.js';
 import { canvasTex, P } from '../ink.js';
 
 const PX = 32; // pixels per foot (crisp tablets at close zoom)
@@ -14,8 +15,10 @@ const tile = (g, W, H, color = '#f1eee6', line = '#d9d3c4', h = grid.h * PX, w =
   }
 };
 const band = (g, W, y, h, color) => { g.fillStyle = color; g.fillRect(0, y, W, h); };
-const text = (g, t, x, y, size, color, weight = 800, font = 'Archivo', max = undefined) => {
-  g.fillStyle = color; g.font = `${weight} ${size}px ${font}, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y, max);
+const text = (g, t, x, y, size, color, weight = 800, font = 'Archivo', max = undefined, edge = null) => {
+  g.font = `${weight} ${size}px ${font}, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (edge) { g.strokeStyle = edge; g.lineWidth = size * 0.16; g.lineJoin = 'round'; g.strokeText(t, x, y, max); }
+  g.fillStyle = color; g.fillText(t, x, y, max);
 };
 // Greek key (meander) running along a band
 function greekKey(g, x0, x1, y, h, fg) {
@@ -64,13 +67,18 @@ const FINISH = {
     const w = 7 * PX, x = (W - w) / 2, t = y + h + 0.75 * PX;
     g.fillStyle = paint.trim; g.fillRect(x - 5, t - 5, w + 10, 1.3 * PX + 10);
     g.fillStyle = paint.tablet; g.fillRect(x, t, w, 1.3 * PX);
-    text(g, name, W / 2, t + 0.65 * PX + 1, 0.68 * PX, paint.letters, 700, 'Archivo', w - 12);
+    text(g, name, W / 2, t + 0.65 * PX + 1, 0.68 * PX, paint.letters, 700, 'Archivo', w - 12, contrast(paint.letters, paint.tablet) < 2.5 ? '#22242c' : null); // letters near their tablet's own shade have a dark edge
   },
   // an elevated platform's metal windscreen: panels between painted posts, a rail top and bottom
   'windscreen': (g, W, H, p, name, paint) => {
     g.fillStyle = paint.windscreen; g.fillRect(0, 0, W, H);
     g.fillStyle = paint.frame; for (let x = 0; x < W; x += 5 * PX) g.fillRect(x, 0, 0.3 * PX, H);
     for (const y of [0, H - p - 3.4 * PX, H - p - 0.5 * PX]) band(g, W, y, 0.25 * PX, paint.frame);
+  },
+  // the wall of an open cut: plain concrete, a joint every bay, a coping along its top
+  retaining: (g, W, H) => {
+    g.fillStyle = P.concrete; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#00000026'; g.fillRect(0, 0, 0.12 * PX, H); g.fillRect(0, 1.1 * PX, W, 0.12 * PX);
   },
   // 4 5 (1905): pink marble wainscot with bronze vents, white glass tile, pink marble pilasters every 15 ft,
   // "F" plaques, Clermont faience under blue swags, white-on-blue "Fulton Street" tablets, faience cornice (Wikipedia).
