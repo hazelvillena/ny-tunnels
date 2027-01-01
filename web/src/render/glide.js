@@ -37,6 +37,7 @@ export function createGlide(renderer, { paper }) {
   return {
     get drawing() { return !!job; },
     drop() { job = null; any = false; }, // the canvas changed: start over
+    stretch: camera => (any ? camera.zoom / shown.zoom : 1), // how much larger than it was drawn it would show now
     // how to lay the last picture under `camera`; null: it can't be, only a new one will do
     fits: camera => (any ? between(shown, camera) : null),
     // begin a picture of what `camera` sees; `passes(camera, target)` draws it, yielding between passes

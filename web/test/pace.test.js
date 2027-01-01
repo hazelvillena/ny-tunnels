@@ -18,4 +18,10 @@ describe('pace', () => {
   const later = (at, seconds) => { const seen = []; let level = 0, now = 0; const pace = createPace({ steps: 4, apply: l => { level = l; seen.push([now / 1000, l]); } }); while (now < seconds * 1000) { const d = pace.due(now, now % 6000 < 3000); now += d ? Math.max(1000 / 60, Math.ceil(at(now / 1000, level) / (1000 / 60)) * 1000 / 60) : 1000 / 60; } return { level, seen }; };
   it('a slow moment does not leave the drawing soft', () => { const r = later(t => (t < 3 ? 33 : 8), 40); expect(Math.max(...r.seen.map(s => s[1]))).toBeGreaterThan(0); expect(r.level).toBe(0); });
   it('a device that cannot carry it is tried again ever more rarely', () => { const r = later((t, l) => [60, 32, 14, 8][l], 600), climbs = r.seen.filter(([, l], i) => i && l < r.seen[i - 1][1]); expect(climbs.length).toBeGreaterThan(1); expect(climbs.length).toBeLessThan(12); });
+  it('a flight into a station, however slow, costs no sharpness', () => {
+    const levels = [], pace = createPace({ steps: 4, apply: l => levels.push(l) }); let now = 0;
+    for (; now < 5000; now += 50) pace.due(now, true, false);
+    for (let i = 0; i < 39; i++) pace.due(now += 50, true); // and what it took is not held against what comes next
+    expect(levels).toEqual([]);
+  });
 });

@@ -124,6 +124,7 @@ export function createRig(camera, dom, H0) {
       about = null; this.zoomed = 0; touch.stop(); return new Promise(res => { flight.done = res; });
     },
     get flying() { return !!flight; },
+    get closing() { return flight?.in_ > 0 ? flight.path.at(1)[2] : null; }, // ft of view height a flight inwards ends at
     // frame a box from the current direction (camera-controls' fitToBox snaps the view to 90° steps, which spun it)
     fit(box, smooth = true, pad = 0.15) {
       const c = box.getCenter(new THREE.Vector3()), d = this.dir(), up = new THREE.Vector3(0, 1, 0);

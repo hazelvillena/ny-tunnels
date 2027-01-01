@@ -20,9 +20,10 @@ export function createPace({ steps, apply }) {
   }
   return {
     get level() { return level; },
-    // true when this screen refresh should be drawn; `now` in ms
-    due(now, moving) {
-      if (before && !settled) { took.push(now - last); if (took.length === SAMPLE) judge(now); }
+    // true when this screen refresh should be drawn; `now` in ms. `judged`: does this one say anything about the device?
+    due(now, moving, judged = true) {
+      if (!judged) took.length = 0;
+      else if (before && !settled) { took.push(now - last); if (took.length === SAMPLE) judge(now); }
       last = now;
       if (level && !moving && now - lateAt > wait) { apply(--level); lateAt = now; climbed = true; start = null; took.length = 0; }
       const gap = 1000 / (moving ? RATE.moving : RATE.rest);
