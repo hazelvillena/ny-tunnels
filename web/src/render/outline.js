@@ -7,11 +7,18 @@
 import * as THREE from 'three';
 import { createLight, biasFt, CHINK } from './light.js';
 import { NOISE, handOf } from './noise.js';
+import { joinStill, still, show, part } from './still.js';
 
 const ID_VERT = `#include <common>
   #include <clipping_planes_pars_vertex>
   varying vec3 vN;
+  #ifdef JOINED
+    attribute float aId; flat varying float vId; // still.js: many pieces, an id each
+  #endif
   void main() {
+    #ifdef JOINED
+      vId = aId;
+    #endif
     #include <beginnormal_vertex>
     #include <defaultnormal_vertex>
     #include <begin_vertex>
@@ -19,7 +26,12 @@ const ID_VERT = `#include <common>
     #include <clipping_planes_vertex>
     vN = normalize(transformedNormal);
   }`;
-const ID_FRAG = `uniform float uId;
+const ID_FRAG = `#ifdef JOINED
+    flat varying float vId;
+    #define uId vId
+  #else
+    uniform float uId;
+  #endif
   varying vec3 vN;
   #include <clipping_planes_pars_fragment>
   void main() {
@@ -154,20 +166,23 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
   const smoothMat = new THREE.ShaderMaterial({ uniforms: { tInk: { value: inkRT.texture }, texel: edgeMat.uniforms.texel }, vertexShader: edgeMat.vertexShader, fragmentShader: SMOOTH_FRAG, blending: THREE.NoBlending, depthTest: false, depthWrite: false });
   const layMat = new THREE.ShaderMaterial({ uniforms: { tInk: { value: softRT.texture }, show: { value: 1 } }, vertexShader: edgeMat.vertexShader, fragmentShader: LAY_FRAG, transparent: true, depthTest: false, depthWrite: false });
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), edgeMat), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const size = new THREE.Vector2(), hidden = [], hooks = [], lightless = [], swapped = [], people = [];
+  const size = new THREE.Vector2(), hidden = [], hooks = [], stills = [], stage = new THREE.Scene(), lightless = [], swapped = [], people = [];
   // each mesh draws its id through an id material with its own clip planes and depth offset, so the id pass sees
   // exactly what the colour pass shows: no ids from cut-away parts, no z-fighting where one surface sits on another.
   // (one override material would not do: three caches clip planes per material between draws)
-  const idMats = new Map();
-  const idMatFor = m => {
+  const idMats = new WeakMap(); // goes with the station whose planes they are
+  const idMatFor = (m, joined = false) => {
     const key = m.clippingPlanes || idMat, off = !!m.polygonOffset;
     if (!idMats.has(key)) idMats.set(key, new Map());
     const byOff = idMats.get(key);
-    if (!byOff.has(off)) { const x = idMat.clone(); x.uniforms = idMat.uniforms; x.clippingPlanes = m.clippingPlanes || null; Object.assign(x, { clipIntersection: m.clipIntersection, polygonOffset: off, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }); byOff.set(off, x); }
-    return byOff.get(off);
+    const as = joined ? `joined ${off}` : off;
+    if (!byOff.has(as)) { const x = idMat.clone(); x.uniforms = idMat.uniforms; x.clippingPlanes = m.clippingPlanes || null; Object.assign(x, { clipIntersection: m.clipIntersection, polygonOffset: off, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }); if (joined) x.defines = { JOINED: '' }; byOff.set(as, x); }
+    return byOff.get(as);
   };
-  const setId = function () { idMat.uniforms.uId.value = codeOf(this); for (const x of idMats.values()) for (const y of x.values()) y.uniformsNeedUpdate = true; };
+  const setId = function (_r, _s, _c, _g, m) { idMat.uniforms.uId.value = codeOf(this); m.uniformsNeedUpdate = true; };
   let next = 1, odd = false;
+  const sidOf = o => (o.userData.sid ??= next++ % 65535 + 1);
+  stage.matrixWorldAutoUpdate = false;
 
   // the selected item alone, as a white mask (one instance of an instanced row), clipped like it is on screen
   const proxy = new THREE.Mesh(undefined, selMat), IM = new THREE.Matrix4();
@@ -199,9 +214,18 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
       if (o.isSprite && o.userData.occluder) { people.push(o); return; }
       if (o.isLineSegments2 || o.isLine2 || o.isPoints || o.isSprite || o.isLine) { if (o.layers.test(camera.layers)) { o.visible = false; hidden.push(o); } return; }
       if (o.userData.lightless) lightless.push(o);
-      if (o.isMesh) { o.userData.sid ??= next++ % 65535 + 1; hooks.push([o, o.onBeforeRender]); o.onBeforeRender = setId; swapped.push([o, o.material]); o.material = idMatFor([].concat(o.material)[0]); }
+      const s = o.isMesh && !masking && !unjoined(scene) && still(o);
+      if (s) { if (o.layers.test(camera.layers)) { stills.push([o, s, o.layers.mask]); o.layers.mask = 0; } return; } // drawn with the rest of its set
+      if (o.isMesh) { sidOf(o); hooks.push([o, o.onBeforeRender]); o.onBeforeRender = setId; swapped.push([o, o.material]); o.material = idMatFor([].concat(o.material)[0]); }
     });
     bg = scene.background; scene.background = null;
+  }
+  const unjoined = scene => scene.userData.join === false; // (evals/device/same.mjs compares)
+  // the pieces that never move, over what does; for the light, the same again without `but` and what hangs from them
+  function joined(camera, but = null) {
+    const off = new Set(but), out = o => { for (let q = o; q; q = q.parent) if (off.has(q)) return true; return false; };
+    stage.children = but ? part(stills.filter(([o]) => !out(o)).map(([, s]) => s)) : show(stills.map(([, s]) => s), camera); if (!stage.children.length) return;
+    const auto = renderer.autoClear; renderer.autoClear = false; renderer.render(stage, camera); renderer.autoClear = auto;
   }
   // people: their white silhouettes in their own ids, depth-tested against the scene, so lines behind a
   // person stop at their edge instead of crossing them
@@ -219,11 +243,14 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
   function undress(scene, camera) {
     scene.background = bg; camera.layers.set(0);
     for (const o of hidden) o.visible = true; hidden.length = 0; lightless.length = 0;
+    for (const [o, , mask] of stills) o.layers.mask = mask; stills.length = 0;
     for (const [o, f] of hooks) o.onBeforeRender = f; hooks.length = 0;
   }
 
   return {
     edgeMat,
+    // a station just drawn: join its still pieces, before its first picture
+    join(root) { joinStill(root, { idOf: sidOf, matFor: o => idMatFor([].concat(o.material)[0], true) }); },
     fine: FINE, // core/pace.js lowers it on a device that can't keep up
     // ring every thing `of(mesh)` is true for; null: none
     kind(of) { kin = of; },
@@ -244,7 +271,7 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
       dress(scene, camera, layer);
       if ((sel || kin) && (W !== selRT.width || H !== selRT.height)) selRT.setSize(W, H);
       u.ring.value = kin ? BLACK : RED; if (!kin) renderSel(camera, dpr);
-      renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera);
+      renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera); joined(camera);
       crowd(() => { camera.layers.set(PEOPLE_LAYER); renderer.setRenderTarget(rt); renderer.render(scene, camera); });
       undress(scene, camera);
       if (kin) {
@@ -258,7 +285,7 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
         // the same meshes, clipped the same way, seen from the light: a cut lets the light in
         dress(scene, camera, layer); light.aim(camera, target); light.cam.layers.mask = camera.layers.mask;
         for (const o of lightless) o.visible = false;
-        renderer.setRenderTarget(light.rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, light.cam);
+        renderer.setRenderTarget(light.rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, light.cam); joined(light.cam, lightless);
         for (const o of lightless) o.visible = true;
         // and the shadow people cast (their stand-in normal faces away from the light, so none falls on themselves)
         crowd(() => { light.cam.layers.set(PEOPLE_LAYER); renderer.setRenderTarget(light.rt); renderer.render(scene, light.cam); });

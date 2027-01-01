@@ -221,7 +221,7 @@
    "kind": "mezzanine",
    "rect": [
     -20.0,
-    193.5,
+    174.5,
     21.5,
     236.5
    ],
@@ -261,9 +261,9 @@
    "kind": "stair",
    "rect": [
     -2.0,
-    167.5,
+    148.5,
     4.0,
-    193.5
+    174.5
    ],
    "ramp": {
     "axis": "v",
@@ -428,13 +428,13 @@
    "code": "EL124",
    "at": [
     2.0,
-    201.0
+    193.0
    ],
    "z": [
     -32.7,
     -19.7
    ],
-   "why": "moved 55 ft onto the floors it joins"
+   "why": "moved 47 ft onto the floors it joins"
   }
  ],
  "entrances": {

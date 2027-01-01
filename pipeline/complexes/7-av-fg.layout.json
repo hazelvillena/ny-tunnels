@@ -308,7 +308,7 @@
    "kind": "mezzanine",
    "rect": [
     -46.0,
-    176.0,
+    157.0,
     45.5,
     212.0
    ],
@@ -348,9 +348,9 @@
    "kind": "stair",
    "rect": [
     -26.0,
-    154.0,
+    135.0,
     -20.0,
-    176.0
+    157.0
    ],
    "ramp": {
     "axis": "v",
@@ -368,9 +368,9 @@
    "kind": "stair",
    "rect": [
     19.5,
-    154.0,
+    135.0,
     25.5,
-    176.0
+    157.0
    ],
    "ramp": {
     "axis": "v",
@@ -505,13 +505,13 @@
    "code": "EL784",
    "at": [
     -19.0,
-    183.5
+    180.5
    ],
    "z": [
     -23.3,
     -12.87
    ],
-   "why": "moved 6255 ft onto the floors it joins"
+   "why": "moved 6256 ft onto the floors it joins"
   }
  ],
  "entrances": {

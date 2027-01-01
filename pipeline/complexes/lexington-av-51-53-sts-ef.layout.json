@@ -227,7 +227,7 @@
    "kind": "mezzanine",
    "rect": [
     -23.5,
-    -98.5,
+    -117.5,
     20.0,
     -55.5
    ],
@@ -267,9 +267,9 @@
    "kind": "escalator",
    "rect": [
     -5.0,
-    -195.5,
+    -214.5,
     1.0,
-    -98.5
+    -117.5
    ],
    "ramp": {
     "axis": "v",
@@ -464,26 +464,26 @@
   {
    "code": "EL203X",
    "at": [
-    -10.0,
+    -5.0,
     -431.0
    ],
    "z": [
     -18.0,
     0
    ],
-   "why": "moved 290 ft onto the floors it joins"
+   "why": "moved 292 ft onto the floors it joins"
   },
   {
    "code": "EL245",
    "at": [
     0.5,
-    -91.0
+    -94.0
    ],
    "z": [
     -70.0,
     -18.0
    ],
-   "why": "moved 147 ft onto the floors it joins"
+   "why": "moved 148 ft onto the floors it joins"
   }
  ],
  "entrances": {

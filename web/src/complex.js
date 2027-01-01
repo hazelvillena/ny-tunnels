@@ -8,6 +8,7 @@ import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { middleOf, inside, plain, areaOf, piecesOf, slice, ringOf } from './core/shape.js';
 import { createMover, WALK, RUN, STAIR } from './nav/move.js';
 import { findPath, lengthOf, byStair, onFloor } from './nav/path.js';
+import { spareFaces } from './render/spare.js';
 import { footZ } from './station/stairs.js';
 import { consistOn } from './trains.js';
 import { createWaves, footRing } from './render/wave.js';
@@ -90,6 +91,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     for (const m of [o.material, o.userData.occluder].flat()) if (m) m.clippingPlanes = sets.get(key);
   };
   root.traverse(cutWith);
+  const unspare = spareFaces(scene, root);
   const decks = []; root.traverse(o => { if (o.userData.deck) decks.push(o); });
   // poché: wherever a cut opens a solid, you look at its inside faces; each solid carries a twin that draws only those,
   // flat white, clipped like it and offset like its faces, so everything cut reads as one even white fill edged in ink
@@ -855,7 +857,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   }
   let near = null; // where you really are, [u, v] (ui/near.js)
   function dispose() {
-    live.stop(); dropSec(); waves.dispose(); highlight?.(null); scene.remove(root);
+    live.stop(); unspare(); dropSec(); waves.dispose(); highlight?.(null); scene.remove(root);
     const mine = new Set(); root.traverse(o => mine.add(o));
     root.traverse(o => { o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.isCSS2DObject) o.element.remove(); });
     for (let i = PARTS.length - 1; i >= 0; i--) if (mine.has(PARTS[i].group)) PARTS.splice(i, 1);

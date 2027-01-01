@@ -110,6 +110,7 @@ function mount(c, next) {
   fx.near = near.spot && [near.spot.x, near.spot.y];
   ui.bind(fx); lift.bind(fx); slice.bind(fx); place.bind(fx); monitor.bind(fx); hubBar(c);
   if (window.__nyt) window.__nyt.fx = fx;
+  outline.join(fx.root);
 }
 // on a phone they are in the station's panel, off the drawing
 const seatHub = () => { const el = $('hub'); if (PHONE.matches) $('place').querySelector('.in').before(el); else $('monitor').before(el); };
@@ -550,6 +551,9 @@ $('help-x').addEventListener('click', () => { $('help').hidden = true; });
 onKey('back', () => { place.close(); chrome.closeMenu(); ui.close(); cards.hide(); $('help').hidden = true; }); // open modals close themselves on Esc
 
 // ---------- frame loop ----------
+// flying in from the map, a phone's ink comes with the station, not before: far off, parts are thinner than its lines and break into dashes
+let bound = null, had = 1;
+const inked = () => (glide && bound ? Math.max(had, 1 - THREE.MathUtils.smoothstep(Math.log(span() / bound), Math.log(3), Math.log(8))) : 1);
 const SINK = 0.7; // s for the ground to open
 let sunk = 0, aim = 0; const sinking = () => sunk !== aim || aim !== (mode === 'station' ? 1 : 0);
 let last = performance.now(), moved = last, acc = 0, lostAt = 0;
@@ -559,7 +563,8 @@ function frame(now) {
   if (mode === 'station' && fx.view !== 'walk') { const k = input.intent(); if (k.x || k.y) rig.cc.truck(k.x * span() * step * (k.run ? 1.2 : 0.6), -k.y * span() * step * (k.run ? 1.2 : 0.6), false); }
   document.body.classList.toggle('moving', TOUCH && rig.down); // your hand is on the drawing: it has the screen
   const moving = rig.update(step) || sinking() || mode === 'ride' || input.active();
-  const due = pace.due(now, moving);
+  // a flight is no measure of a device, nor, where the last picture slides, is rest: only late frames under your fingers cost sharpness
+  const due = pace.due(now, moving, !rig.flying && (!glide || moving));
   if (!everyFrame && covered()) return;
   if (glide && !everyFrame && mode !== 'ride' && !(mode === 'station' && fx.view === 'walk') && slides(now, moving)) return;
   if (!everyFrame && !stale && !due) return;
@@ -574,10 +579,11 @@ let nextAt = 0, begun = 0;
 addEventListener('click', () => { stale = true; }, true); // a press may change the drawing
 function slides(now, moving) {
   if (warm || !glide.fits(camera)) return false;
-  let fresh = false;
-  if (item.held && !glide.drawing) { preview(now); return true; } // under your finger: the drawing waits
-  if (!glide.drawing && (stale || now >= nextAt || bare(glide.fits(camera)) && now > begun + 50)) { stale = false; begun = now; compose(now); glide.begin(camera, passes); }
-  if (glide.drawing && glide.step(moving ? 1 : 2)) { const end = performance.now(); fresh = true; nextAt = moving ? end + Math.max(50, end - begun) : mode === 'map' ? end + 400 : 0; }
+  // flying in, a picture is soon too small for the screen: the next is hurried, and never shown at much over its size
+  const grown = rig.closing ? glide.stretch(camera) : 1; let fresh = false;
+    if (item.held && !glide.drawing) { preview(now); return true; } // under your finger: the drawing waits
+  if (!glide.drawing && (stale || grown > 1.1 || now >= nextAt || bare(glide.fits(camera)) && now > begun + 50)) { stale = false; begun = now; compose(now); glide.begin(camera, passes); }
+  if (glide.drawing && glide.step(grown > 1.5 ? Infinity : moving && !rig.closing ? 1 : 2)) { const end = performance.now(); fresh = true; nextAt = moving ? end + Math.max(50, end - begun) : mode === 'map' ? end + 400 : 0; }
   if (moving || fresh) { glide.show(camera, scaled()); overlay(); peekStep(now); }
   return true;
 }
@@ -591,6 +597,7 @@ function compose(now) {
   // what's visible at this scale
   // the ground opens over a station and closes again: `sunk` runs from the map to the drawing under it
   const chunk = fx?.root || NONE; aim = mode === 'station' || rig.flying && !!fx && sp < 2600 && over(fx.root.position, sp) ? 1 : 0;
+  if (bound !== rig.closing) { bound = rig.closing; had = sunk; }
   sunk = THREE.MathUtils.clamp(sunk + Math.sign(aim - sunk) * (reduce || PLATE ? 1 : dt / SINK), 0, 1); if (Math.abs(aim - sunk) < 1e-3) sunk = aim;
   const NEAR = 9000, in_ = sunk * sunk * (3 - 2 * sunk), blend = (map, station) => map + (station - map) * in_; // ft: a station's drawing stays up until you're this far out
   const close = warm && !!fx || !!fx && sp < NEAR && in_ > 0.02; chunk.visible = close;
@@ -632,7 +639,7 @@ function* passes(cam, to = null) {
   const inside = !!fx?.root.visible, { origin, pxPerFt } = scaled();
   halftone.scene(scene, cam, { masked: mode === 'station' && inside, marks: inside, origin, pxPerFt, to });
   if (inside) { yield; yield* outline.passes(scene, cam, { pxPerFt, target: rig.target(), origin, to, ...(to && { cast: true }) }); }
-  yield; halftone.sheet(to); if (inside) outline.lay(to, warm ? 1 : sunk);
+  yield; halftone.sheet(to); if (inside) outline.lay(to, warm ? 1 : sunk * inked());
 }
 // names, signs and cards over it
 function overlay() {

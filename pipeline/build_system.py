@@ -283,6 +283,7 @@ out_routes = trace()
 for s in stations:
     s["bearing"] = bearing(s, out_routes)
 rules.settle(stations, rules.open_complexes(), share)  # which platforms cross is known once each has its bearing
+rules.halls_over(stations, rules.station_facts(rules.open_complexes()))
 out_routes = trace()
 old = json.load(open(OUT)) if os.path.exists(OUT) else {}
 

@@ -277,7 +277,7 @@
    "kind": "mezzanine",
    "rect": [
     -13.5,
-    -215.5,
+    -234.5,
     38.0,
     -33.5
    ],
@@ -337,9 +337,9 @@
    "kind": "escalator",
    "rect": [
     6.0,
-    -244.5,
+    -263.5,
     12.0,
-    -215.5
+    -234.5
    ],
    "ramp": {
     "axis": "v",
@@ -411,9 +411,9 @@
    "name": "Escalator down to Q platform",
    "rect": [
     13.0,
-    -244.5,
+    -263.5,
     19.0,
-    -215.5
+    -234.5
    ]
   },
   {
@@ -557,13 +557,13 @@
    "code": "EL259",
    "at": [
     18.5,
-    -208.0
+    -211.0
    ],
    "z": [
     -81.2,
     -68.2
    ],
-   "why": "moved 91 ft onto the floors it joins"
+   "why": "moved 94 ft onto the floors it joins"
   },
   {
    "code": "EL262",
