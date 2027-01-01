@@ -483,6 +483,19 @@ function oneWalk(pieces, hallOf) {
   }
   return pieces.filter(p => !p.gone);
 }
+// and in a picture every other way in from the street has its own stretch of it: the sidewalk runs on behind the flights, as
+// seen from `eye` ([u, v], toward it), to a curb, as long as they are. Which side its curb lies is the picture's choice
+function ownStreet(pieces, eye) {
+  for (const p of pieces) {
+    if (!p.first.ramp || p.strip) continue; const t = -(p.first.turn || 0) * Math.PI / 180, own = [eye[0] * Math.cos(t) - eye[1] * Math.sin(t), eye[0] * Math.sin(t) + eye[1] * Math.cos(t)], k = p.first.ramp.axis === 'u' ? 0 : 1, c = 1 - k, r = p.rect, s = own[c] > 0 ? -1 : 1, up = s > 0, high = p.first.ramp.z0 > p.first.ramp.z1 ? 0 : 1; // the end it comes up at
+    const side = up ? r[c + 2] : r[c], out = side + s * PIECE.walk_w, road = out + s * PIECE.road, back = up ? r[c] : r[c + 2], way = high ? -1 : 1, flights = p.ways.filter(w => w.ramp).map(w => w.rect);
+    const inner = (up ? Math.max(...flights.map(f => f[c + 2])) : Math.min(...flights.map(f => f[c]))) + s * 0.45, door = high ? r[k + 2] : r[k], lob = high ? r[k] : r[k + 2], foot = high ? Math.min(...flights.map(f => f[k])) : Math.max(...flights.map(f => f[k + 2])), far = way * (foot - lob) > 0 ? foot : lob;
+    const at = (a, b) => (k ? [b, a] : [a, b]), box = boundsOf([at(door, road), at(far, side)]); if (pieces.some(o => o !== p && overlap(box, o.ring ? boundsOf(o.ring) : o.rect, 1))) continue; // not across another way in
+    p.ring = [at(door, out), at(far, out), at(far, inner), at(lob, inner), at(lob, back), at(door, back)]; if (p.ring.reduce((n, [x, y], i, l) => n + x * l[(i + 1) % 6][1] - y * l[(i + 1) % 6][0], 0) < 0) p.ring.reverse();
+    const [a0, a1] = [door, far].sort((x, y) => x - y); p.curb = boundsOf([at(a0, out), at(a1, road)]); p.strip = { k, from: a0, to: a1, at: (side + out) / 2, curb: out, s };
+  }
+  return pieces;
+}
 // an easement comes up inside a building (the MTA's word for it): a floor of its own, its walls cut, open where you walk out, a globe each side of the door
 function lobby(spec, part, { first, ways, holes, rect: [u0, v0, u1, v1] }) {
   const { wall: T, sill: H, door } = PIECE, out = highEnd(first), [mu, mv] = [(u0 + u1) / 2, (v0 + v1) / 2], z = STREET_Z, t = typeOf(spec, 'entrance_globe', 'door_globe');
@@ -510,12 +523,12 @@ function trees(part, { first, strip: { k, from, to, curb, s } }) {
     p.push([new THREE.BoxGeometry(2 * h, 0.1, 2 * h).translate(q.x, 0.05, q.z), P.soil], [new THREE.CylinderGeometry(TREE.trunk * 0.7, TREE.trunk, TREE.h, 7).translate(q.x, TREE.h / 2, q.z), P.trunk]);
     ball(0, TREE.h + 3.4, 0, TREE.r, P.tree); ball(-2.6, TREE.h + 1.4, 1.4, TREE.r * 0.72, P.tree); ball(2.8, TREE.h + 1.8, 0.6, TREE.r * 0.66, P.tree);
   }
-  onlyInPicture(part, part.mesh(solid(p), 'ink', 50));
+  onlyInPicture(part, part.mesh(turnWith(first, solid(p)), 'ink', 50));
 }
 // passers-by on that sidewalk, for the picture (artistic)
-function passersBy(spec, part, { strip: { k, from, to, at } }) {
-  const n = Math.floor((to - from) / 14); let seed = seedOf(spec.id) + 501;
-  for (let i = 0; i < n; i++) { seed = onFoot(seed + 7); const a = from + (i + 0.5) * (to - from) / n + (i % 2 ? 2 : -2), b = at + (i % 2 ? 2.2 : -2.2), dir = i % 3 ? 1 : -1, g = person(part, k ? b : a, k ? a : b, STREET_Z, { seed, rot: k ? (dir > 0 ? Math.PI : 0) : dir * Math.PI / 2 }); onlyInPicture(part, g); Object.assign(g.userData, { outside: true, stride: 1 + i % 2 * 2 }); }
+function passersBy(spec, part, { first, strip: { k, from, to, at } }) {
+  const n = Math.floor((to - from) / 14); let seed = seedOf(spec.id) + 501 + n * 37 + Math.round(Math.abs(from + at));
+  for (let i = 0; i < n; i++) { seed = onFoot(seed + 7); const a = from + (i + 0.5) * (to - from) / n + (i % 2 ? 2 : -2), b = at + (i % 2 ? 2.2 : -2.2), dir = i % 3 ? 1 : -1, g = person(part, ...turnedOut(first, ...(k ? [b, a] : [a, b])), STREET_Z, { seed, rot: (k ? (dir > 0 ? Math.PI : 0) : dir * Math.PI / 2) + (first.turn || 0) * Math.PI / 180 }); onlyInPicture(part, g); Object.assign(g.userData, { outside: true, stride: 1 + i % 2 * 2 }); }
 }
 // what an entrance's sign says: the station, and every train it is a way to, its own line's first
 const signOf = (spec, line) => ({ station: line.station || spec.name, routes: [...new Set([...(line.routes || []), ...Object.keys(spec.served || {})])], color: line.color, colors: { ...spec.served, ...line.colors } });
@@ -910,7 +923,7 @@ export function buildComplex(spec, nav, around = []) {
     const core = shaftCore(e.u, e.v, e.z0, e.z1, elT.dims); core.position.copy(m.position); Object.assign(core.userData, { lod: 0.8, info: m.userData.info, mounted: true, skip: 'section' });
     for (const x of [m, core]) { part.group.add(x); part.lod.push(x); x.userData.part = part; }
     if (Math.abs(e.z1 - STREET_Z) > 2 || e.z1 - e.z0 < 3) continue;
-    const box = elevator(e.u, e.v, STREET_Z, STREET_Z, { ...elT.dims, w: elT.dims.w + 0.6 }, elT.color, { side, stops: [STREET_Z] }, STREET_Z + elT.dims.door_h + 2); box.position.copy(m.position); box.userData.info = { t: 'Street landing', cls: 'estimated', refs: [], s: 'The house round the elevator on the sidewalk.' }; part.group.add(box); onlyInPicture(part, box);
+    const box = elevator(e.u, e.v, STREET_Z, STREET_Z, { ...elT.dims, w: elT.dims.w + 0.6 }, elT.color, { side, stops: [STREET_Z] }, STREET_Z + elT.dims.door_h + 2); box.position.copy(m.position); box.userData.info = { t: 'Street landing', cls: 'estimated', refs: [], s: 'The house round the elevator on the sidewalk.' }; box.userData.at = [(at[0] + at[2]) / 2, (at[1] + at[3]) / 2]; part.group.add(box); onlyInPicture(part, box);
     const [du, dv] = [along === 'u' ? d : 0, along === 'v' ? d : 0]; landings.push({ first: host, side, hole: [at[0] + du - 0.1, at[1] + dv - 0.1, at[2] + du + 0.1, at[3] + dv + 0.1] });
   }
   // a composed picture (tools/frame.mjs) shows some of the ways in: the sidewalk is laid for those, and the elevators inside its cut
@@ -919,7 +932,7 @@ export function buildComplex(spec, nav, around = []) {
   const easement = r => r.ramp && (!r.around || r.around === INDOORS) && spec.entrances.some(e => e.room === r.id && /Easement/.test(e.type)), ground = groundPieces(spec, onShow, rise);
   for (const p of ground) if (p.indoors = easement(p.first) && !p.ways.some(r => r.around && r.around !== INDOORS)) // a street stair beside it keeps them both outdoors
     p.rect = p.rect.map((x, i) => x + (`${'uv'[i % 2]}${i > 1 ? 1 : 0}` === highEnd(p.first) ? (i > 1 ? 1 : -1) * PIECE.lobby : 0));
-  for (const p of oneWalk(ground, hallOf)) {
+  for (const p of pic?.eye ? ownStreet(oneWalk(ground, hallOf), pic.eye) : oneWalk(ground, hallOf)) {
     const part = parts.rooms.get(p.first.id); if (!part) continue;
     groundPiece(spec, part, p); wells(spec, part, p, onShow); if (p.indoors) lobby(spec, part, p); if (p.strip) { trees(part, p); passersBy(spec, part, p); }
   }

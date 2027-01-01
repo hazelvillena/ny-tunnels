@@ -1,6 +1,6 @@
 // What a composed illustration (tools/frame.mjs `piece`) is measured against, once everybody is in place. Each check is a
 // rule a picture broke once; test/picture.test.js plants each fault. Runs inside the page, so it stands on its own.
-export function pictureFaults({ rooms, people, piece, cars = [], lifts = [], flights = [], reach = null, ink }) {
+export function pictureFaults({ rooms, people, piece, cars = [], lifts = [], flights = [], reach = null, ink, shapes = [] }) {
   const out = [], in4 = ([a, b, c, d], u, v, m = 0) => u > a + m && u < c - m && v > b + m && v < d - m, met = new Map();
   for (const { id, u, v, z, seated, stays, moving, flight } of people) {
     const at = `${id} at ${Math.round(u)}, ${Math.round(v)}`, r = rooms.find(r => !r.ramp && Math.abs(r.z - z) < 0.5 && in4(r.rect, u, v));
@@ -16,7 +16,7 @@ export function pictureFaults({ rooms, people, piece, cars = [], lifts = [], fli
   // `cars` [{ id, a, b, edge }]: the cut on the eye's side of each, which shows a car whole or not at all (give or take a joint)
   for (const { id, a, b, edge } of cars) if (edge - a >= 14 && b - edge >= 14) out.push([id, 'a train cut open']);
   // nor a slice of one, at that cut or at the back (`back`: the one on the far side)
-  for (const { id, a, b, back, edge } of cars) for (const shown of edge > back ? [b - back, edge - a] : [back - a, b - edge]) if (shown > 0 && shown < 14) out.push([id, 'a slice of a car']);
+  for (const { id, a, b, back, edge } of cars) for (const shown of edge > back ? [b - back, edge - a] : [back - a, b - edge]) if (shown > 0 && shown < 14) out.push([id, 'a slice of a car', `${a.toFixed(1)} to ${b.toFixed(1)}, cut ${back} to ${edge}`]);
   // nor one shaved along its side by the cut (`side` [lo, hi] ft across the track, `cut` [lo, hi])
   for (const { id, side, cut } of cars) if (side && cut.some(c => c > side[0] - 0.2 && c < side[1] + 0.2)) out.push([id, 'a train shaved along its side']);
   // `lifts` [{ id, ground }]: an elevator that comes up to the street stands on a sidewalk
@@ -30,5 +30,7 @@ export function pictureFaults({ rooms, people, piece, cars = [], lifts = [], fli
   for (const { id, rect, ramp } of rooms) if (ramp && floors.some(f => Math.abs(Math.max(ramp.z0, ramp.z1) - f.z) < 1)) for (const k of [0, 1]) if ([piece[k], piece[k + 2]].some(at => at > rect[k] + 1 && at < rect[k + 2] - 1) && rect[1 - k] < piece[3 - k] && rect[3 - k] > piece[1 - k]) out.push([id, 'a stair cut in half']);
   // `ink` [x0, y0, x1, y1], shares of the frame: the drawing fills it, in the middle of it; a stray line far off shows here too
   if (ink) { const [a, b, c, d] = ink, full = Math.max(c - a, d - b); if (full < 0.88 || full > 0.97) out.push(['the frame', `filled ${Math.round(full * 100)}%`]); if (Math.max(Math.abs(a + c - 1), Math.abs(b + d - 1)) > 0.06) out.push(['the frame', 'off its middle']); }
+  // `shapes` [[dots, x, y]]: a picture is one drawing, with nothing left floating beside it
+  for (const [n, x, y] of [...shapes].sort((a, b) => b[0] - a[0]).slice(1)) out.push([`${n} dots at ${x.toFixed(2)},${y.toFixed(2)}`, 'apart from the rest']);
   return out;
 }
