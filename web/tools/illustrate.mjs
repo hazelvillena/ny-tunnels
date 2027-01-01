@@ -24,9 +24,10 @@ const words = stop => {
 fs.writeFileSync('public/data/illustrations.json', `[\n${pictures.map(({ id, without }) => { const { stops: [stop], short } = reg.get(id), s = stops.get(stop), name = short.split(' ').filter((w, i, all) => !all.slice(i).every(x => s.routes.includes(x))).join(' '); return ` ${JSON.stringify({ id, name, line: s.line, routes: s.routes, shows: words(stop) + (without ? `. ${without}` : '') })}`; }).join(',\n')}\n]\n`);
 
 // a composed picture is measured before it is kept: nothing is written of one that breaks a rule of evals/picture.js
-const sound = async (p, { id, piece }) => {
-  const seen = await p.evaluate(() => { const { fx } = __nyt, people = []; fx.root.traverse(o => { const s = o.userData.spot, l = o.children[0]?.userData.look; if (s && l && o.visible && !o.userData.off && !s.aboard && fx.nav.byId.has(s.room)) people.push({ id: l.id, u: o.position.x, v: -o.position.z, z: o.position.y, seated: !!l.seated, stays: !!l.stays, moving: !!o.userData.staged }); });
-    return { people, rooms: fx.nav.rooms.map(({ id, kind, z, rect, edge, fare, ramp }) => ({ id, kind, z, rect, edge, fare, ramp: !!ramp })) }; });
+const sound = async (p, { id, piece, turn = 0 }) => {
+  const seen = await p.evaluate(([piece, turn]) => { const { fx } = __nyt, people = [], up = fx.overview.dir.clone().set(0, 1, 0), eye = fx.overview.dir.clone().applyAxisAngle(up, turn * Math.PI / 180).applyQuaternion(fx.root.quaternion.clone().invert());
+    const cars = fx.parts.trains.flatMap(({ train: t }) => { const k = t.t.axis === 'v' ? 1 : 0, far = [eye.x, -eye.z][k] > 0, edge = piece[far ? k + 2 : k]; return t.phase === 'gone' ? [] : t.cars.filter(c => !c.mesh.userData.off).map(c => ({ id: t.t.id, a: t.low + c.a, b: t.low + c.b, edge })); }); fx.root.traverse(o => { const s = o.userData.spot, l = o.children[0]?.userData.look; if (s && l && o.visible && !o.userData.off && !s.aboard && fx.nav.byId.has(s.room)) people.push({ id: l.id, u: o.position.x, v: -o.position.z, z: o.position.y, seated: !!l.seated, stays: !!l.stays, moving: !!o.userData.staged }); });
+    return { people, cars, rooms: fx.nav.rooms.map(({ id, kind, z, rect, edge, fare, ramp }) => ({ id, kind, z, rect, edge, fare, ramp: !!ramp })) }; }, [piece, turn]);
   const faults = pictureFaults({ ...seen, piece }); if (faults.length) throw new Error(`${id}: ${faults.map(f => f.join(': ')).join('; ')}`); console.log(`${id}: ${seen.people.length} people, all sound`);
 };
 const todo = pictures.filter(({ id }) => (only ? only.includes(id) : process.argv.includes('--all') || !fs.existsSync(`${OUT}${id}.webp`)));

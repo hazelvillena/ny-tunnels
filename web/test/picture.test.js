@@ -14,5 +14,6 @@ describe('a composed picture', () => {
     ['in the way to the wide gate', { ...bo, u: 25 }],
     ['sliced by the cut', { ...ann, v: 149.5 }],
   ])('sees somebody %s', (say, ...people) => expect(see(...people)).toEqual([say]));
+  it('sees a train cut open, and lets one end at its joint', () => { const open = b => pictureFaults({ rooms, people: [], piece, cars: [{ id: 't1', a: 90, b, edge: 150 }] }).map(f => f[1]); expect(open(165)).toEqual(['a train cut open']); expect(open(146)).toEqual([]); });
   it('lets a rider in a wheelchair go to the wide gate, and a rider of one floor show on another', () => expect(see({ ...bo, u: 25, seated: true }, { ...ann, id: 'bo' })).toEqual([]));
 });
