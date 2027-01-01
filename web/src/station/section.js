@@ -21,7 +21,7 @@ export const ROCK_Z = -65; // placeholder until the USGS bedrock surface is inge
 export const WEIGHT = { edge: 2.5, cut: 1.9, part: 0.7, fine: 0.4 };
 const FT = { edge: 0.6, cut: 0.42, part: 0.05, fine: 0.03 }, LEAST = { edge: 1.3, cut: 0.9, part: 0.25, fine: 0.2 };
 export const weightAt = pxPerFt => Object.fromEntries(Object.entries(WEIGHT).map(([k, w]) => [k, Math.min(w, Math.max(LEAST[k], FT[k] * pxPerFt))]));
-const bold = lineMat(WEIGHT.edge), ink = lineMat(WEIGHT.cut), seen = lineMat(WEIGHT.part), thin = lineMat(WEIGHT.fine);
+const bold = lineMat(WEIGHT.edge), ink = lineMat(WEIGHT.cut), seen = lineMat(WEIGHT.part), thin = lineMat(WEIGHT.fine), here = lineMat(3, { color: T.accent });
 export function weigh(pxPerFt) { const w = weightAt(pxPerFt); bold.linewidth = w.edge; ink.linewidth = w.cut; seen.linewidth = w.part; thin.linewidth = w.fine; }
 const HOLLOW_FILL = '#a5a3b3', SOFFIT = '#e3dfd3', BEAM = '#cdc8ba'; // under a platform, in its own shade; the underside of a roof; the next beam, facing you
 
@@ -167,6 +167,23 @@ export function buildSection(spec, nav, axis, at) {
     if (at > c0 && at < c1) continue; // the street we stand in
     if (x1 - x0 < 120) lab(esc(st.name), (x0 + x1) / 2, 3, 'lab street', [0.5, 1]);
   }
+  // the level you are on: a red line along its floors, and its name on the longest of them
+  let marked = null;
+  const tagAt = (tag, [a, b, z], x = (a + b) / 2) => tag.position.copy(place(x, z - 1.6, -0.1));
+  const mark = l => {
+    if (marked) { g.remove(marked.line, marked.tag); marked.line.geometry.dispose(); labels.splice(labels.indexOf(marked.tag), 1); marked.tag.element.remove(); marked = null; }
+    const runs = l ? l.rooms.flatMap(r => through(r).map(([a, b]) => [a, b, r.z])).sort((a, b) => b[1] - b[0] - a[1] + a[0]) : []; if (!runs.length) return;
+    const arr = []; for (const [a, b, z] of runs) L2(arr, a, z - 0.4, b, z - 0.4, 0.2);
+    const line = new LineSegments2(new LineSegmentsGeometry().setPositions(arr), here); line.renderOrder = 7; g.add(line);
+    lab(`${esc(l.name)} ${levelTick(l.z)} ft`, 0, 0, 'lab here', [0.5, 0]); tagAt(labels.at(-1), runs[0]); marked = { line, tag: labels.at(-1), runs };
+  };
+  // how to look at it on a phone: its room by `x`, across the screen, clear of the tray at the bottom
+  const ROOM = [40, 80], RISE = 0.08; // ft across, the least and the most; how far up the screen, of its width
+  const on = (x, wide = 0) => { // wide: the ft across to keep
+    if (!marked) return null;
+    const off = ([a, b]) => Math.max(a - x, x - b, 0), run = marked.runs.reduce((p, q) => (off(q) < off(p) ? q : p)), [a, b, z] = run, span = wide || Math.min(ROOM[1], Math.max(ROOM[0], (b - a) * 1.15)), half = span / 2, mid = b - a < span ? (a + b) / 2 : Math.max(a + half, Math.min(b - half, x)); tagAt(marked.tag, run, mid);
+    return { x: mid, z: z + 5 - RISE * span, span };
+  };
   // plane that clips away everything in front of the cut (local coords; caller moves it to world)
   const plane = axis === 'v' ? new THREE.Plane(new THREE.Vector3(0, 0, -1), -at) : new THREE.Plane(new THREE.Vector3(-1, 0, 0), at);
   // what to look at first: the station box the cut runs through nearest `x`, with the halls over and under it, and the street when it is near
@@ -181,5 +198,5 @@ export function buildSection(spec, nav, axis, at) {
     const seen = boxes.filter(b => b[1] < near[1] && b[3] > near[0] && b[0] < main[2] && b[2] > main[0]), l = Math.min(...seen.map(b => b[0])), r = Math.max(...seen.map(b => b[2])), [p, q] = r - l < 1.6 * (main[2] - main[0]) ? [l, r] : [main[0], main[2]];
     return { x: (p + q) / 2, w: q - p, z: (top + bottom) / 2, h: top - bottom };
   };
-  return { group: g, plane, ground: cut.ground, kindAt, frame, labels, setRuler, along: [a0, a1], viewDir: axis === 'v' ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(1, 0, 0) };
+  return { group: g, plane, mark, on, ground: cut.ground, kindAt, frame, labels, setRuler, along: [a0, a1], viewDir: axis === 'v' ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(1, 0, 0) };
 }

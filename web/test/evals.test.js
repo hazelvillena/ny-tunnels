@@ -53,6 +53,7 @@ const PLANTS = {
   'no picture hangs again in a room until all of its kind have': ['astor-pl-6', (s, { cx }) => { const p = [...cx.parts.rooms.values()][1]; p.group.children[0].userData.hung = { of: 16, hung: [['ad', 1, 'u', 1], ['ad', 1, 'u', 1]] }; }],
   'an elevator to the street arrives at a landing on it': ['whitehall-st-south-ferry-1', (s, { cx }) => cx.root.traverse(o => { if (o.userData.info?.t === 'Street landing') o.userData.info = null; })],
   'a stair the MTA files as inside a building has no street railing': ['59-st-columbus-circle-acbd', s => { s.rooms.find(r => r.around === 'in_building').around = 'green_railing'; }],
+  'no street stair stands inside a building': ['59-st-columbus-circle-acbd', (s, { cx }) => cx.root.traverse(o => { if (o.userData.ground === 'wall') o.userData.ways = [{ id: 'e9', around: 'green_railing' }]; })],
   'sidewalk pieces lie apart, and what stands on one stays on it': ['grand-central-42-st-456', (s, { cx }) => cx.root.traverse(o => { if (o.userData.ground === 'wall') o.geometry.rotateY(0.8); })],
   'gates open onto a floor': ['astor-pl-6', s => { s.rooms.find(q => q.fare?.length && q.shell).fare[0].through += 900; }],
   'nothing on a platform comes up through its canopy': ['avenue-u-n', (s, { cx }) => cx.root.traverse(o => { for (const c of o.userData.canopies || []) c.z -= 2.9, c.top -= 2.9; })],

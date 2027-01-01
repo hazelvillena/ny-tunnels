@@ -8,6 +8,9 @@ import { profile, AIR, EARTH, SOLID, OPEN } from '../src/station/profile.js';
 import { shown } from '../src/station/build.js';
 import { WEIGHT, weightAt, buildSection, carsAt, tickEvery } from '../src/station/section.js';
 import { P } from '../src/ink.js';
+import { cutFor, mainLevel } from '../src/nav/cut.js';
+import { levelsOf } from '../src/nav/levels.js';
+import { areaOf, laid, ringOf, slice } from '../src/core/shape.js';
 import { stairPlan } from '../src/station/stairs.js';
 
 const FAR = 2000, BOTTOM = -260;
@@ -24,6 +27,22 @@ it('a line is thin beside what it draws: small parts never take the weight of th
     expect(w.part).toBeLessThan(w.cut / 2);
     if (px >= 3) expect(w.cut).toBeLessThan(wall * px / 2);
     expect(w.fine <= w.part && w.cut < w.edge).toBe(true);
+  }
+});
+
+it('Section cuts every level through its main room and looks at it, along the platforms, wherever you came from', () => {
+  for (const [id, c] of complexes) {
+    const s = normalizeSpec(c), nav = buildNav(s), sp = s.frame.bend, base = s.view.sections[0], long = ([a, b, c, d]) => (c - a > d - b ? 'v' : 'u');
+    const plats = s.rooms.filter(r => r.kind === 'platform' && !r.mate), most = plats.sort((a, b) => areaOf(b) - areaOf(a))[0];
+    if (most && !s.streets.length) expect(base.axis, id).toBe(long(plats.sort((a, b) => Math.max(b.rect[2] - b.rect[0], b.rect[3] - b.rect[1]) - Math.max(a.rect[2] - a.rect[0], a.rect[3] - a.rect[1]))[0].rect));
+    const levels = levelsOf(s, nav.rooms.filter(r => !r.mate)), main = mainLevel(levels, base, sp);
+    if (most) expect(main?.rooms.some(r => r.kind === 'platform'), id).toBe(true);
+    if (most && !s.streets.length) expect(cutFor(main, base, sp).axis, id).toBe(base.axis);
+    for (const l of levels.filter(l => !l.street)) for (const turned of [false, true]) {
+      const from = turned ? { axis: base.axis === 'v' ? 'u' : 'v', at: 0 } : base, cut = cutFor(l, from, sp, turned), r = l.rooms.find(q => q.id === cut.room);
+      expect(slice(laid(ringOf(r), sp), cut.axis, cut.at).some(([p, q]) => cut.focus >= p && cut.focus <= q), `${id} ${l.name}`).toBe(true);
+      if (turned) expect(cut.axis).toBe(from.axis); else expect(cut.axis, `${id} ${l.name}`).toBe(r.kind === 'platform' ? long(r.rect) : base.axis);
+    }
   }
 });
 

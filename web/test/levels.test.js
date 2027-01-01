@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { complexes } from './complexes.js';
 import { buildNav } from '../src/nav/navmesh.js';
-import { column, levelsOf, spread, openAt, spotOn } from '../src/nav/levels.js';
+import { column, levelsOf, spread, openAt, clearOf, spotOn } from '../src/nav/levels.js';
 
 describe.each(complexes)('levels: %s', (id, spec) => {
   const nav = { rooms: buildNav(spec).rooms.filter(r => !r.mate) }, L = levelsOf(spec, nav.rooms);
@@ -42,4 +42,11 @@ it('the knife stops at the lowest floor: under a viaduct it never cuts down to t
 it('finds the nearest floor of a level, in from its edge', () => {
   const rooms = [{ rect: [0, 0, 600, 20] }, { rect: [0, 100, 60, 160] }];
   expect(spotOn(rooms, 900, 5)).toEqual([585, 10]); expect(spotOn(rooms, 20, 400)).toEqual([20, 145]); expect(spotOn(rooms, 300, 12)).toEqual([300, 10]);
+});
+
+it('a cut inside a slab moves down to the next clear height, and up only where there is no room to stand under it', () => {
+  const beds = [[-23.8, -21.5], [-21.6, -18]]; // a track bed, and the hall's floor on it (Grand Central)
+  expect(clearOf(-23.5, beds, [-18, -29.5], 0.25)).toBeCloseTo(-24.05); // down: the 4 5 6 are asked for, not the hall
+  expect(clearOf(-23.5, beds, [-18, -25.5], 0.25)).toBeCloseTo(-17.75); // less than HEAD over the floor below: up
+  expect(clearOf(-30, beds, [-18], 0.25)).toBe(-30);
 });

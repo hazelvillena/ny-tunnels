@@ -54,7 +54,7 @@ Zoom into the paper between stations and a button offers the way back to the sta
 
 Click anything (a person too) to outline it in red and open its card: that thing itself, alone and live, whole or, when it is longer than a train car, a clean square piece of it, to turn by dragging (`render/item.js`), what it is, where, the next trains and a fact or two, then the actions (walk here, section, plan). Everything else, and how it is known, is under Details and sources. The card is a callout beside what you clicked, its pointer on it, and follows it as the view or the person moves; on a phone it is a sheet at the bottom that moves to the top when it would cover it. The quick tour, in More, has four steps; each step sits beside the control it explains.
 
-Section offers the streets that cross the station; a station with none (most drafts) gets a cut along its longest platform and one across the line.
+Section is one flat cut looked at square on, by one rule (`src/nav/cut.js`): along the platforms, through the main room of the level you are on, never from wherever you were looking. You turn it or slide it; nothing else does. It offers the streets that cross the station; a station with none (most drafts) gets Along the line and Across the line.
 
 Click a person (in any view, walking too) for their card: the station's riders over 12 months (MTA), how many people the room holds at 9 sq ft each (1920 standard), and the lines they wait for. Who they are and where they stand is artistic. People are drawn at true size whatever the zoom, so they scale smoothly; their pixels stay crisp, and when they get too small to read they dissolve in an ordered dither rather than pop.
 
@@ -111,14 +111,18 @@ every screen to it.
 | Where to go | Top right: City, Ride, Library, More | One bar at the bottom: City, Near me, Ride, Library |
 | In a station | The four drawings, top centre | The same bar holds the four drawings; the way back is top left |
 | Find a station | Top left, Near me beside it | Across the top, More beside it |
-| Levels | A panel, left | One button, right, above the bar |
+| Levels | A panel, left | One small control, right: the level you are on, one up, one down. Press it for the list, or slide: the row under your thumb opens. The platforms of the stations it joins are in the list: press one to change there |
+| Street | The whole complex, the street lifted off | The platforms you are at, always from the side you first saw; under a raised station, the city's streets |
+| A level | Framed whole | Come in on, close enough to see people, a long floor turned to run up the page |
+| Lines of a hub, turn, live sign | On screen | In the station's sheet; under More; one line, only with live times |
+| Section | The plans carry the cut | Close on the room of your level, marked in red; one bar to slide the cut, which never stops on bare ground and takes your level with it, and Turn |
 | Zoom | Wheel, + and − (framing to framing) | Pinch, or two taps (framing to framing) |
 | Turn | Buttons, right-drag | Two fingers, or one button |
 | Read a part | Hover names it, a click opens a card beside it | A tap opens a sheet at the bottom |
 | Keys | A short list, under More | None, and none are mentioned |
 | Size | 36 px controls | 44 px or more, all within a thumb's reach but search and back |
 
-A window narrower than 1,130 px moves the four drawings to the bottom; under 700 px it is the phone's layout.
+A window narrower than 1,130 px moves the four drawings to the bottom; under 700 px, or a phone on its side, it is the phone's layout. A level stays open from one drawing to the next. Opening a station shows a card in the middle of the screen until it is drawn. `web/evals/journeys.mjs` makes these moves by touch and by mouse and checks each; [its judges](../web/evals/journeys.md) look at the rest.
 
 A station with more than six next-stop signs, seen whole, shows only its stations' names; pick a level or a platform, or
 zoom in, for its signs.

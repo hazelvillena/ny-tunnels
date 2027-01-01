@@ -77,7 +77,7 @@ export function normalizeSpec(spec) {
     let at = Math.round(along ? (r[1] + r[3]) / 2 : (r[0] + r[2]) / 2);
     const ahead = s.tracks.some(t => t.line === p?.line && t.axis !== axis && (along ? t.at > at : t.at < at));
     if (p && !ahead) at = along ? r[1] - EDGE : r[2] + EDGE;
-    sections = [{ name: p?.name || 'Centre', axis, at },
+    sections = [{ name: 'Along the line', axis, at },
       { name: 'Across the line', axis: along ? 'u' : 'v', at: Math.round(along ? (r[0] + r[2]) / 2 : (r[1] + r[3]) / 2) }];
   }
   for (const h of s.hills || []) sections.push({ name: 'Through the hill', axis: 'v', at: Math.round(h.from[1]) });

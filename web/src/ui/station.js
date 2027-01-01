@@ -1,4 +1,5 @@
 // Station UI: drawing modes, section controls, detail panel, hover tooltip, onboarding.
+import { PHONE } from '../core/phone.js';
 import { esc } from '../core/html.js';
 import { sheet, known, direction } from './facts.js';
 const $ = id => document.getElementById(id);
@@ -12,15 +13,15 @@ const HINT = {
 // touch: the same hints in finger verbs
 const TOUCH = matchMedia('(pointer:coarse)').matches;
 const HINT_TOUCH = {
-  axon: 'Slide the red knife to cut through · two fingers to turn · tap anything to read it',
+  axon: 'Go down a level at the right · tap anything to read it',
   section: 'Slide the red line to move the cut · drag the drawing to look along it',
-  plan: 'One level from above · slide the red knife to change level',
+  plan: 'One level from above · change it at the right',
   walk: 'Tap a floor to walk there',
 };
 export function createStationUI({ colorFor, refLinks, onView, onPick, onPoint, onOpen }) {
   let fx = null;
   const views = $('views');
-  function showView(name) {
+  function showView(name) { syncSection();
     hover(null);
     views.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === name)));
     $('secbar').hidden = name !== 'section';
@@ -33,11 +34,11 @@ export function createStationUI({ colorFor, refLinks, onView, onPick, onPoint, o
   // list); the arrows slide the cut through the ground between them
   function bind(next) {
     fx = next; close();
-    $('secbar').innerHTML = '<button data-slide="-1" aria-label="Move the cut back" title="Move the cut back ([)">◂</button>' + fx.sections.map(c => `<button data-axis="${esc(c.axis)}" data-at="${Number(c.at)}">${esc(c.name)}</button>`).join('') + '<button data-slide="1" aria-label="Move the cut forward" title="Move the cut forward (])">▸</button>';
+    $('secbar').innerHTML = '<button data-slide="-1" aria-label="Move the cut back" title="Move the cut back ([)">◂</button>' + fx.sections.map(c => `<button data-axis="${esc(c.axis)}" data-at="${Number(c.at)}">${esc(c.name)}</button>`).join('') + '<button data-slide="1" aria-label="Move the cut forward" title="Move the cut forward (])">▸</button><button data-turn aria-label="Turn the cut the other way">Turn</button>';
     syncSection();
   }
-  // a cut line lights up while the cut is on it
-  function syncSection() { $('secbar').querySelectorAll('button[data-axis]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.axis === fx.sec.axis && Math.abs(Number(b.dataset.at) - fx.sec.at) < 1))); }
+  // a cut line lights up while the cut is on it, or runs the same way where no other line does
+  function syncSection() { const all = [...$('secbar').querySelectorAll('button[data-axis]')], same = all.filter(b => b.dataset.axis === fx.sec.axis); for (const b of all) b.setAttribute('aria-pressed', String(same.includes(b) && (same.length === 1 || Math.abs(Number(b.dataset.at) - fx.sec.at) < 1))); }
   let sliding = 0;
   function slide(d) { if (fx.view !== 'section') return; fx.moveSection(fx.sec.at + d); syncSection(); }
   // held down, an arrow keeps the cut moving
@@ -49,6 +50,7 @@ export function createStationUI({ colorFor, refLinks, onView, onPick, onPoint, o
   });
   for (const ev of ['pointerup', 'pointercancel', 'blur']) addEventListener(ev, () => { cancelAnimationFrame(sliding); sliding = 0; });
   $('secbar').addEventListener('click', e => {
+    if (e.target.closest('[data-turn]')) { fx.turnCut(); syncSection(); return; }
     const b = e.target.closest('button[data-axis]'); if (!b) return;
     fx.setView('section', { axis: b.dataset.axis, at: Number(b.dataset.at) }); syncSection();
   });
@@ -57,7 +59,6 @@ export function createStationUI({ colorFor, refLinks, onView, onPick, onPoint, o
   const panel = $('detail');
   // `at` () => {x, y} | null: the picked spot on screen. The card is a callout beside it, its pointer on it, following
   // it while open; on a phone it is a sheet at the bottom that moves to the top when it would cover the spot
-  const PHONE = matchMedia('(max-width:700px)');
   let anchor = null, picked = null;
   function open(d, at = null) {
     onOpen?.(); picked = d.cls; onPick?.(picked);
@@ -77,10 +78,7 @@ export function createStationUI({ colorFor, refLinks, onView, onPick, onPoint, o
       if (a === 'go') { close(); d.go(); return; }
       if (a === 'walk') { if (d.spot) fx.teleportTo(d.spot); else fx.walkHere(land); showView('walk'); close(); }
       if (a === 'sec') {
-        // across the room: perpendicular to its long side
-        const r = d.room.rect, longU = r[2] - r[0] > r[3] - r[1];
-        const axis = longU ? 'u' : 'v';
-        fx.sectionAt(d.room, axis); showView('section');
+        fx.sectionAt(d.room); showView('section');
         syncSection();
       }
       if (a === 'plan') { fx.setView('plan'); fx.setLevel(d.room.z); showView('plan'); }

@@ -391,13 +391,13 @@ const INDOORS = 'in_building'; // the type of what stands round a stair the MTA 
 function groundPieces(spec, rooms, lifts) {
   // an escalator has no railing on record: its opening ends at the headroom the station's street stairs keep
   const room = r => (r.around ? typeOf(spec, 'entrance', r.around) : r.kind === 'escalator' && Math.max(r.ramp.z0, r.ramp.z1) === STREET_Z && Object.values(spec.types.entrance || {}).find(t => t.dims?.headroom))?.dims;
-  const out = [...lifts.map(l => ({ ...l, door: l.side })), ...rooms.filter(r => r.ramp && room(r)).map(r => ({ first: r, hole: openingOf(runOf(r), r.ramp, room(r)) }))].map(({ first, hole, door }) => ({ first, w: first.around === INDOORS ? PIECE.lobby : PIECE.round, hole, door })).map(({ first, w, hole, door }) => ({ first, w, holes: [hole], rect: ['u0', 'v0', 'u1', 'v1'].map((k, i) => hole[i] + (i < 2 ? -1 : 1) * (k === door ? PIECE.turn : w)) }));
+  const out = [...lifts.map(l => ({ ...l, door: l.side })), ...rooms.filter(r => r.ramp && room(r)).map(r => ({ first: r, hole: openingOf(runOf(r), r.ramp, room(r)) }))].map(({ first, hole, door }) => ({ first, w: first.around === INDOORS ? PIECE.lobby : PIECE.round, hole, door })).map(({ first, w, hole, door }) => ({ first, w, ways: [first], holes: [hole], rect: ['u0', 'v0', 'u1', 'v1'].map((k, i) => hole[i] + (i < 2 ? -1 : 1) * (k === door ? PIECE.turn : w)) }));
   for (let i = 0; i < out.length; i++) for (let j = i + 1; j < out.length; j++) {
     // two that lie the same way, give or take, are one: the second laid in the first one's own run
     const [a, b] = [out[i], out[j]], lie = Math.abs((a.first.turn || 0) - (b.first.turn || 0)) % 90, laid = h => { if (!a.first.turn && !b.first.turn && !h.ring) return h; const ring = (h.ring || cornersOf(h)).map(q => own(a.first, ...turnedOut(b.first, ...q))); return Object.assign(boundsOf(ring), { ring }); };
     if (Math.min(lie, 90 - lie) > PIECE.lie || !overlap(a.rect, boundsOf(laid(b.rect).ring || cornersOf(b.rect)), PIECE.apart)) continue;
     const holes = [...a.holes, ...b.holes.map(laid)], w = Math.max(a.w, b.w);
-    Object.assign(a, { holes, w, rect: [Math.min(...holes.map(h => h[0])) - w, Math.min(...holes.map(h => h[1])) - w, Math.max(...holes.map(h => h[2])) + w, Math.max(...holes.map(h => h[3])) + w] });
+    Object.assign(a, { holes, w, ways: [...a.ways, ...b.ways], rect: [Math.min(...holes.map(h => h[0])) - w, Math.min(...holes.map(h => h[1])) - w, Math.max(...holes.map(h => h[2])) + w, Math.max(...holes.map(h => h[3])) + w] });
     out.splice(j, 1); j = i;
   }
   return out;
@@ -482,14 +482,14 @@ function oneWalk(pieces, hallOf) {
   return pieces.filter(p => !p.gone);
 }
 // an easement comes up inside a building (the MTA's word for it): a floor of its own, its walls cut, open where you walk out, a globe each side of the door
-function lobby(spec, part, { first, holes, rect: [u0, v0, u1, v1] }) {
+function lobby(spec, part, { first, ways, holes, rect: [u0, v0, u1, v1] }) {
   const { wall: T, sill: H, door } = PIECE, out = highEnd(first), [mu, mv] = [(u0 + u1) / 2, (v0 + v1) / 2], z = STREET_Z, t = typeOf(spec, 'entrance_globe', 'door_globe');
   const floor = part.mesh(turnWith(first, slab(cornersOf([u0, v0, u1, v1]), joined(holes.filter(h => overlap(h, [u0, v0, u1, v1]))), z + 0.05, 0.05, P.lobby, P.lobby)), null); onlyInPicture(part, floor); floor.userData.lightless = true;
   for (const [k, n, a0, a1, b0, b1] of [['u0', [-1, 0], u0, u0 + T, v0, v1], ['u1', [1, 0], u1 - T, u1, v0, v1], ['v0', [0, -1], u0 + T, u1 - T, v0, v0 + T], ['v1', [0, 1], u0 + T, u1 - T, v1 - T, v1]]) {
     const cut = k !== out ? [[a0, a1, b0, b1]] : k[0] === 'u' ? [[a0, a1, b0, mv - door / 2], [a0, a1, mv + door / 2, b1]] : [[a0, mu - door / 2, b0, b1], [mu + door / 2, a1, b0, b1]];
     const w = part.mesh(turnWith(first, solid(cut.flatMap(c => [[boxGeo(...c, z, z + H - 0.15), P.concrete], [boxGeo(...c, z + H - 0.15, z + H), P.cap]]))), 'ink', 30), a = (first.turn || 0) * Math.PI / 180, side = { n: [n[0] * Math.cos(a) - n[1] * Math.sin(a), n[0] * Math.sin(a) + n[1] * Math.cos(a)] };
     const near = part.mesh(turnWith(first, solid(cut.flatMap(c => [[boxGeo(...c, z, z + PIECE.low - 0.1), P.concrete], [boxGeo(...c, z + PIECE.low - 0.1, z + PIECE.low), P.cap]]))), 'ink', 30);
-    for (const m of [w, near]) { onlyInPicture(part, m); Object.assign(m.userData, { ground: 'wall', lobby: { ...side, near: m === near } }); } // whole behind, cut low toward the eye
+    for (const m of [w, near]) { onlyInPicture(part, m); Object.assign(m.userData, { ground: 'wall', ways, lobby: { ...side, near: m === near } }); } // whole behind, cut low toward the eye
     if (k === out) continue; // the station's name, indoors, on each wall but the one with the door
     const len = k[0] === 'u' ? v1 - v0 : u1 - u0, wd = Math.min(len * 0.7, 16), h = 2.9, g = new THREE.PlaneGeometry(wd, h); g.rotateY({ u0: 1, u1: -1, v0: 2, v1: 0 }[k] * Math.PI / 2);
     g.translate(k[0] === 'u' ? (n[0] < 0 ? a1 + 0.05 : a0 - 0.05) : mu, z + H - 0.7 - h / 2, -(k[0] === 'v' ? (n[1] < 0 ? b1 + 0.05 : b0 - 0.05) : mv));
@@ -913,7 +913,8 @@ export function buildComplex(spec, nav, around = []) {
   }
   const hallOf = f => { const z = Math.min(f.ramp.z0, f.ramp.z1), k = f.ramp.axis === 'u' ? 0 : 1, m = [(f.rect[0] + f.rect[2]) / 2, (f.rect[1] + f.rect[3]) / 2]; m[k] = f.ramp.z0 === z ? f.rect[k] - 1 : f.rect[k + 2] + 1; return mine.find(r => !r.ramp && Math.abs(r.z - z) < 1 && inside(r, ...m))?.id; };
   const easement = r => r.ramp && (!r.around || r.around === INDOORS) && spec.entrances.some(e => e.room === r.id && /Easement/.test(e.type)), ground = groundPieces(spec, mine, landings);
-  for (const p of ground) if (p.indoors = easement(p.first)) p.rect = p.rect.map((x, i) => x + (`${'uv'[i % 2]}${i > 1 ? 1 : 0}` === highEnd(p.first) ? (i > 1 ? 1 : -1) * PIECE.lobby : 0));
+  for (const p of ground) if (p.indoors = easement(p.first) && !p.ways.some(r => r.around && r.around !== INDOORS)) // a street stair beside it keeps them both outdoors
+    p.rect = p.rect.map((x, i) => x + (`${'uv'[i % 2]}${i > 1 ? 1 : 0}` === highEnd(p.first) ? (i > 1 ? 1 : -1) * PIECE.lobby : 0));
   for (const p of oneWalk(ground, hallOf)) {
     const part = parts.rooms.get(p.first.id); if (!part) continue;
     groundPiece(spec, part, p); wells(spec, part, p, mine); if (p.indoors) lobby(spec, part, p); if (p.strip) { trees(part, p); passersBy(spec, part, p); }

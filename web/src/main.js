@@ -1,4 +1,5 @@
 // Below Ground: the city map, a walkable drawing of every station, ride mode, the Library, sources.
+import { PHONE } from './core/phone.js';
 import * as THREE from 'three';
 import { T, DARK_TEXT } from './theme.js';
 import { esc } from './core/html.js';
@@ -16,6 +17,7 @@ import { updatePeople } from './people/sprites.js';
 import { dress } from './people/cast.js';
 import { createHunt, near as nearGuest, randFrom } from './people/guest.js';
 import { createProvenance } from './ui/provenance.js';
+import { bullet } from './ui/facts.js';
 import { createStationUI } from './ui/station.js';
 import { createPeeks } from './ui/pins.js';
 import { steer, homeward } from './nav/steer.js';
@@ -108,7 +110,11 @@ function mount(c, next) {
   fx.near = near.spot && [near.spot.x, near.spot.y];
   ui.bind(fx); lift.bind(fx); slice.bind(fx); place.bind(fx); monitor.bind(fx); hubBar(c);
   if (window.__nyt) window.__nyt.fx = fx;
+  outline.join(fx.root);
 }
+// on a phone they are in the station's panel, off the drawing
+const seatHub = () => { const el = $('hub'); if (PHONE.matches) $('place').querySelector('.in').before(el); else $('monitor').before(el); };
+seatHub(); PHONE.addEventListener('change', seatHub);
 // the lines of a transfer complex, as one row of bullets: press one to change to it
 function hubBar(c) {
   const all = mates(c), el = $('hub'); el.hidden = all.length < 2; document.body.classList.toggle('hubbed', all.length > 1);
@@ -135,18 +141,18 @@ async function openComplex(id, { stop = null, quiet = false, there = false, whol
   const mine = ++trip, from = mode;
   if (c.id !== here.id || !fx) {
     const a = data.stations.find(s => s.id === (stop || c.anchor_stop)) || data.stations.find(s => c.stops.includes(s.id)), change = from === 'station' && mates(c).includes(here); // a transfer: the same drawing, seen from the other station
-    const slow = setTimeout(() => say(`${change ? 'Transfer to' : 'Opening'} ${c.short}`, 6000), there ? 1200 : 400);
+    const shown = there ? null : onItsWay(c, change), slow = there && setTimeout(() => onItsWay(c), 1200); await shown;
     // from another station: up over the city's tracks to this one, while its drawing is made
     if (from !== 'map' && !change) { go('map', null, { target: new THREE.Vector3(a.x, 0, -a.y), span: 3600 }); await flown(); }
-    const next = await make(c); clearTimeout(slow);
+    const next = await make(c).catch(e => { clearTimeout(slow); if (mine === trip) arrived(); throw e; }); clearTimeout(slow);
     if (mine !== trip) return;
     kept = null; mount(c, next); $('toast').hidden = true;
   }
   if (!quiet) history.pushState(null, '', `#${c.id}`);
-  if (there) { go('station', null, { stay: true }); return; }
+  if (there) { go('station', null, { stay: true }); arrived(); return; }
   if (from === 'map' && !whole) { warm = stale = true; await painted(); if (mine !== trip) return; go('station', null, { inside: stop, turnBy: Math.log(span() / 9000) / Math.log(span() / 90) }); }
   else { go('station'); if (stop) fx.arrive(stop); }
-  lift.sync();
+  lift.sync(); arrived();
 }
 // its first picture, which readies everything in it, is drawn before the flight and not during it
 const painted = () => new Promise(done => { const t0 = performance.now(), wait = () => (warm && performance.now() - t0 < 1500 ? setTimeout(wait, 16) : done()); wait(); });
@@ -155,9 +161,18 @@ const flown = () => new Promise(done => { const t0 = performance.now(), wait = (
 function visit(stopId) {
   const s = data.stations.find(x => x.id === stopId); if (!s) return;
   if (MAPPED[s.id]) { openComplex(MAPPED[s.id], { stop: s.id }); return; }
-  trip++; go('map', null, { target: new THREE.Vector3(s.x, 0, -s.y), span: 9000 }); cards.stationCard(s, lines.neighbours(s.id));
+  trip++; arrived(); go('map', null, { target: new THREE.Vector3(s.x, 0, -s.y), span: 9000 }); cards.stationCard(s, lines.neighbours(s.id));
 }
 addEventListener('popstate', () => { const id = location.hash.slice(1) || 'map'; if (registry.complexes.some(c => c.id === id)) openComplex(id, { quiet: true }); else go(landing(id, DRAWN)); });
+// pressed, a station answers at once: a card in the middle of the screen, there before the work of drawing it begins, that
+// clears as the way in opens
+const painting = () => new Promise(done => requestAnimationFrame(() => setTimeout(done, 0)));
+async function onItsWay(c, change = false) {
+  const el = $('opening'), p = drawnPlaces.find(x => x.id === c.id), [verb, name, bul] = el.children; clearTimeout(onItsWay.t); onItsWay.at = performance.now();
+  verb.textContent = change ? 'Changing to' : 'Opening'; name.textContent = p?.name || c.short; bul.innerHTML = (p?.routes || []).map(r => bullet(r, colorFor(r))).join('');
+  el.hidden = false; await painting(); el.classList.add('on'); await painting();
+}
+function arrived() { const el = $('opening'); if (el.hidden) return; clearTimeout(onItsWay.t); onItsWay.t = setTimeout(() => { el.classList.remove('on'); onItsWay.t = setTimeout(() => { el.hidden = true; }, 300); }, Math.max(0, 500 - (performance.now() - onItsWay.at))); }
 function say(text, ms = 4200) { const t = $('toast'); t.textContent = text; t.hidden = false; clearTimeout(say.t); say.t = setTimeout(() => { t.hidden = true; }, ms); }
 
 // ---------- the map up close ----------
@@ -414,8 +429,8 @@ function press(e) {
     if (mode === 'station') {
       const spot = fx.floorAt(ray);
       if (spot) fx.wave(spot);
-      if (h?.object === fx.guest?.sprite) win();
-      if (h || spot) { const d = h ? fx.describe(h.object) : fx.describe({ userData: { room: spot.room } }); d.spot = spot; d.pic = PIC; if (hunt && h?.object === fx.guest?.sprite) d.text += ` You have found him ${hunt.wins === 1 ? 'once' : `${hunt.wins} times`}.`; fx.select(d.part, h && { object: h.object, instance: h.instanceId }); ui.open(d, anchorOf(h, spot)); look(h || spot.hit); } else { ui.close(); layer.clear(); }
+      const him = hunt && h?.object === fx.guest?.sprite; if (him) win(true);
+      if (h || spot) { const d = h ? fx.describe(h.object) : fx.describe({ userData: { room: spot.room } }); d.spot = spot; d.pic = PIC; if (him) { d.cheer = FOUND; d.text += ` You have found him ${hunt.wins === 1 ? 'once' : `${hunt.wins} times`}. ${nextUp()}`; } fx.select(d.part, h && { object: h.object, instance: h.instanceId }); ui.open(d, anchorOf(h, spot)); look(h || spot.hit); } else { ui.close(); layer.clear(); }
       return;
     }
     if (h) { cards.infoCard(h.object.userData.info); return; }
@@ -439,10 +454,11 @@ function seek(now, sp) {
   if (fx.view !== 'walk') { ray.setFromCamera(new THREE.Vector2(p.x, p.y), camera); if (pick(ray)?.object !== him.sprite) return; } // behind a wall he is not found
   win();
 }
-function win() {
+const FOUND = 'You’ve found Zohran!', nextUp = () => `Next he’s in ${hunt.place.boro === 'Bronx' ? 'the Bronx' : hunt.place.boro}.`;
+function win(pressed = false) { // pressed: his card says it
   if (met || !hunt) return; met = true;
   bubble(fx.guest.g, '+1', 2600);
-  const next = hunt.found(); say(`You found Zohran! ${hunt.wins} win${hunt.wins === 1 ? '' : 's'}. Next he’s in ${next.boro === 'Bronx' ? 'the Bronx' : next.boro}.`, 6000);
+  hunt.found(); if (!pressed) say(`${FOUND} ${hunt.wins} win${hunt.wins === 1 ? '' : 's'}. ${nextUp()}`, 6000);
 }
 
 // ---------- speech bubbles + emotes ----------
@@ -527,7 +543,7 @@ const rotate = sgn => {
 function bubbleHint(t) { const h = $('hint'), old = h.dataset.base || h.textContent; h.dataset.base = old; h.textContent = t; h.classList.add('flash'); chrome.hint(); clearTimeout(bubbleHint.t); bubbleHint.t = setTimeout(() => { h.textContent = old; h.classList.remove('flash'); delete h.dataset.base; }, 3200); }
 $('n-in').onclick = () => zoomStep(1.4); $('n-out').onclick = () => zoomStep(1 / 1.4);
 $('lost').onclick = () => { $('lost').hidden = true; fit(); };
-$('n-rl').onclick = () => rotate(-1); $('n-rr').onclick = () => rotate(1); $('n-fit').onclick = fit;
+$('n-rl').onclick = () => rotate(-1); $('n-rr').onclick = () => rotate(1); $('n-fit').onclick = fit; $('m-turn').onclick = () => rotate(1);
 const syncNav = () => { for (const b of document.querySelectorAll('#navc .rot')) { b.dataset.t ??= b.title; b.setAttribute('aria-disabled', String(!canRotate())); b.title = canRotate() ? b.dataset.t : mode === 'station' ? 'Section can’t turn: it looks straight at the cut' : 'Turning works inside a station'; } };
 onKey('rotL', () => rotate(-1));
 onKey('rotR', () => rotate(1));
@@ -536,6 +552,9 @@ $('help-x').addEventListener('click', () => { $('help').hidden = true; });
 onKey('back', () => { place.close(); chrome.closeMenu(); ui.close(); cards.hide(); $('help').hidden = true; }); // open modals close themselves on Esc
 
 // ---------- frame loop ----------
+// flying in from the map, a phone's ink comes with the station, not before: far off, parts are thinner than its lines and break into dashes
+let bound = null, had = 1;
+const inked = () => (glide && bound ? Math.max(had, 1 - THREE.MathUtils.smoothstep(Math.log(span() / bound), Math.log(3), Math.log(8))) : 1);
 const SINK = 0.7; // s for the ground to open
 let sunk = 0, aim = 0; const sinking = () => sunk !== aim || aim !== (mode === 'station' ? 1 : 0);
 let last = performance.now(), moved = last, acc = 0, lostAt = 0;
@@ -543,8 +562,10 @@ function frame(now) {
   requestAnimationFrame(frame);
   const step = Math.min(0.1, (now - moved) / 1000); moved = now;
   if (mode === 'station' && fx.view !== 'walk') { const k = input.intent(); if (k.x || k.y) rig.cc.truck(k.x * span() * step * (k.run ? 1.2 : 0.6), -k.y * span() * step * (k.run ? 1.2 : 0.6), false); }
+  document.body.classList.toggle('moving', TOUCH && rig.down); // your hand is on the drawing: it has the screen
   const moving = rig.update(step) || sinking() || mode === 'ride' || input.active();
-  const due = pace.due(now, moving);
+  // a flight is no measure of a device, nor, where the last picture slides, is rest: only late frames under your fingers cost sharpness
+  const due = pace.due(now, moving, !rig.flying && (!glide || moving));
   if (!everyFrame && covered()) return;
   if (glide && !everyFrame && mode !== 'ride' && !(mode === 'station' && fx.view === 'walk') && slides(now, moving)) return;
   if (!everyFrame && !stale && !due) return;
@@ -559,10 +580,11 @@ let nextAt = 0, begun = 0;
 addEventListener('click', () => { stale = true; }, true); // a press may change the drawing
 function slides(now, moving) {
   if (warm || !glide.fits(camera)) return false;
-  let fresh = false;
-  if (item.held && !glide.drawing) { preview(now); return true; } // under your finger: the drawing waits
-  if (!glide.drawing && (stale || now >= nextAt || bare(glide.fits(camera)) && now > begun + 50)) { stale = false; begun = now; compose(now); glide.begin(camera, passes); }
-  if (glide.drawing && glide.step(moving ? 1 : 2)) { const end = performance.now(); fresh = true; nextAt = moving ? end + Math.max(50, end - begun) : mode === 'map' ? end + 400 : 0; }
+  // flying in, a picture is soon too small for the screen: the next is hurried, and never shown at much over its size
+  const grown = rig.closing ? glide.stretch(camera) : 1; let fresh = false;
+    if (item.held && !glide.drawing) { preview(now); return true; } // under your finger: the drawing waits
+  if (!glide.drawing && (stale || grown > 1.1 || now >= nextAt || bare(glide.fits(camera)) && now > begun + 50)) { stale = false; begun = now; compose(now); glide.begin(camera, passes); }
+  if (glide.drawing && glide.step(grown > 1.5 ? Infinity : moving && !rig.closing ? 1 : 2)) { const end = performance.now(); fresh = true; nextAt = moving ? end + Math.max(50, end - begun) : mode === 'map' ? end + 400 : 0; }
   if (moving || fresh) { glide.show(camera, scaled()); overlay(); peekStep(now); }
   return true;
 }
@@ -576,6 +598,7 @@ function compose(now) {
   // what's visible at this scale
   // the ground opens over a station and closes again: `sunk` runs from the map to the drawing under it
   const chunk = fx?.root || NONE; aim = mode === 'station' || rig.flying && !!fx && sp < 2600 && over(fx.root.position, sp) ? 1 : 0;
+  if (bound !== rig.closing) { bound = rig.closing; had = sunk; }
   sunk = THREE.MathUtils.clamp(sunk + Math.sign(aim - sunk) * (reduce || PLATE ? 1 : dt / SINK), 0, 1); if (Math.abs(aim - sunk) < 1e-3) sunk = aim;
   const NEAR = 9000, in_ = sunk * sunk * (3 - 2 * sunk), blend = (map, station) => map + (station - map) * in_; // ft: a station's drawing stays up until you're this far out
   const close = warm && !!fx || !!fx && sp < NEAR && in_ > 0.02; chunk.visible = close;
@@ -586,7 +609,7 @@ function compose(now) {
   const ftPx = (camera.right - camera.left) / camera.zoom / stage.clientWidth;
   city.sea.set(ftPx, renderer.getPixelRatio(), landK * (mode === 'ride' ? 0.6 : 1));
   // the streets stay behind a station, faintly, and leave the paper to it as you come close
-  city.ground.set(sp, ftPx, renderer.getPixelRatio(), blend(1, fx?.view === 'section' ? 0 : 0.6 * THREE.MathUtils.clamp((sp - 500) / 900, 0, 1)), close);
+  city.ground.set(sp, ftPx, renderer.getPixelRatio(), blend(1, fx?.overStreet ? 1 : fx?.view === 'section' ? 0 : 0.6 * THREE.MathUtils.clamp((sp - 500) / 900, 0, 1)), close);
   const fade = blend(1, THREE.MathUtils.clamp((sp - NEAR) / 900, 0, 1));
   for (const m of city.trackMats) m.opacity = fade;
   city.exag.visible = fade > 0.01;
@@ -617,7 +640,7 @@ function* passes(cam, to = null) {
   const inside = !!fx?.root.visible, { origin, pxPerFt } = scaled();
   halftone.scene(scene, cam, { masked: mode === 'station' && inside, marks: inside, origin, pxPerFt, to });
   if (inside) { yield; yield* outline.passes(scene, cam, { pxPerFt, target: rig.target(), origin, to, ...(to && { cast: true }) }); }
-  yield; halftone.sheet(to); if (inside) outline.lay(to, warm ? 1 : sunk);
+  yield; halftone.sheet(to); if (inside) outline.lay(to, warm ? 1 : sunk * inked());
 }
 // names, signs and cards over it
 function overlay() {

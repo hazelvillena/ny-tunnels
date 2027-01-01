@@ -1,0 +1,23 @@
+{
+  "note": "Limits for a 5, 4, 3 and 2; past the last is a 1. better: high means more is better. real: only a real device can say, so a run on emulated graphics leaves it blank. Limits are our own judgement unless a source is given.",
+  "opens": {
+    "ready_s": { "what": "the city is on screen", "real": true, "phone": [2.5, 4, 7, 12], "desktop": [1.5, 3, 5, 9], "source": "4 s: docs/definition-of-done.md" },
+    "city_mb": { "what": "downloaded to see the city", "phone": [1, 2.5, 5, 9], "desktop": [2, 5, 9, 15] },
+    "station_s": { "what": "from a press to standing in the station", "real": true, "phone": [1.5, 3, 5, 9], "desktop": [1, 2.5, 4, 8] },
+    "freeze_ms": { "what": "longest the page stops answering while a station opens", "real": true, "phone": [100, 200, 500, 1200], "desktop": [100, 200, 500, 1200], "source": "200 ms: web.dev, a good Interaction to Next Paint" }
+  },
+  "smooth": {
+    "late_pct": { "what": "share of the time spent on late refreshes, in the worst gesture", "real": true, "phone": [2, 6, 15, 35], "desktop": [2, 6, 15, 35] },
+    "p95_ms": { "what": "one refresh in twenty is slower than this, in the worst gesture", "real": true, "phone": [18, 26, 40, 80], "desktop": [18, 26, 40, 80] }
+  },
+  "quality": {
+    "sharp_pct": { "what": "pixels drawn against pixels the screen has, across, at the softest moment", "real": true, "better": "high", "phone": [90, 75, 60, 45], "desktop": [95, 85, 70, 55] }
+  },
+  "light": {
+    "drawing_ms": { "what": "to draw one refresh, chip included", "real": true, "phone": [8, 14, 25, 50], "desktop": [6, 11, 16, 33] },
+    "calls": { "what": "separate orders to the graphics chip for one whole drawing of the heaviest station", "phone": [500, 1200, 2500, 5000], "desktop": [1200, 2500, 5000, 9000] },
+    "tris_k": { "what": "thousand triangles in that drawing, all passes", "phone": [400, 900, 1800, 3500], "desktop": [1000, 2500, 5000, 9000] },
+    "memory_mb": { "what": "graphics memory with that station open", "phone": [150, 250, 400, 650], "desktop": [400, 700, 1100, 1800] },
+    "leak_mb": { "what": "graphics memory each visit leaves behind", "phone": [1, 4, 12, 30], "desktop": [1, 4, 12, 30] }
+  }
+}

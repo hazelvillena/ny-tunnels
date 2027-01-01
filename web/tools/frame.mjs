@@ -26,6 +26,7 @@ export async function sheet(b, base, size, dpr = 1, h = size, bold = 1) {
 export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low = 1, cut, clear = [], whole = false, piece = null, out = [], street = null }, again = 2) {
   await p.evaluate(id => __nyt.open(id, { quiet: true, there: true }), id);
   const there = await p.evaluate(async ({ ft, at, look, turn, low, cut, clear, whole, piece, out, street }) => {
+    { let top = __nyt.fx.root; while (top.parent) top = top.parent; top.userData.join = false; } // a picture cuts and lowers pieces one by one: none drawn as joined (render/still.js)
     const { fx, rig } = __nyt, on = fx.nav.rooms.filter(r => r.kind === 'platform' && !r.mate), people = [];
     fx.root.traverse(o => { if (o.userData.spot && !o.userData.spot.aboard && fx.nav.byId.has(o.userData.spot.room)) people.push(o); });
     const near = q => people.filter(o => o.position.distanceTo(q.position) < 40).length;

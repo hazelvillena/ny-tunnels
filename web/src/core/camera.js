@@ -88,6 +88,7 @@ export function createRig(camera, dom, H0) {
     cc,
     closest: 30, // ft of view height the hand can zoom in to
     steer: null, // (factor, x, y, camera) => the screen point to zoom about, so a zoom never ends on blank paper (nav/steer.js)
+    square: null, // a direction to look from and no other (Section, square to its cut): a hand or a new move that stops a flight half way can't leave the picture on the slant
     ground: 0, // ft: the height of the floor under your fingers, which two fingers turn about
     zoomed: 0, // which way the hand last zoomed, until something takes it up (main.js): 1 in, -1 out
     pace: null, // (dir, x, y) => true: a step of the zoom that goes to a framing of its own (core/stops.js)
@@ -124,6 +125,7 @@ export function createRig(camera, dom, H0) {
       about = null; this.zoomed = 0; touch.stop(); return new Promise(res => { flight.done = res; });
     },
     get flying() { return !!flight; },
+    get closing() { return flight?.in_ > 0 ? flight.path.at(1)[2] : null; }, // ft of view height a flight inwards ends at
     // frame a box from the current direction (camera-controls' fitToBox snaps the view to 90° steps, which spun it)
     fit(box, smooth = true, pad = 0.15) {
       const c = box.getCenter(new THREE.Vector3()), d = this.dir(), up = new THREE.Vector3(0, 1, 0);
@@ -133,7 +135,7 @@ export function createRig(camera, dom, H0) {
         const q = new THREE.Vector3(x, y, z).sub(c); w = Math.max(w, Math.abs(q.dot(right))); h = Math.max(h, Math.abs(q.dot(top)));
       }
       const aspect = camera.right !== undefined ? (camera.right - camera.left) / (camera.top - camera.bottom) : 1;
-      return this.view(c, d, Math.max(2 * h, 2 * w / aspect) * (1 + 2 * pad), smooth);
+      return this.view(c, d, (aspect < 1 ? Math.max(2 * w, 2 * h * aspect) : Math.max(2 * h, 2 * w / aspect)) * (1 + 2 * pad), smooth); // a span is ft across a tall screen, up a wide one
     },
     moveBy(v) { const t = cc.getTarget(T, false); cc.moveTo(t.x + v.x, t.y + v.y, t.z + v.z, false); },
     rotate90(sgn) { flight = null; return cc.rotate(sgn * Math.PI / 2, 0, true); },
@@ -151,6 +153,7 @@ export function createRig(camera, dom, H0) {
         cc.setLookAt(x + d.x, y + d.y, z + d.z, x, y, z, false); cc.zoomTo(H0 / w, false);
         if (f.t >= 1) { flight = null; f.done(); }
       }
+      if (rigRef.square && !flight) { const { th, ph } = sph(rigRef.square), e = cc._sphericalEnd, a = wrap(th - e.theta); if (Math.abs(a) > 1e-4 || Math.abs(ph - e.phi) > 1e-4) cc.rotateTo(e.theta + a, ph, true); }
       const z0 = camera.zoom, changed = cc.update(dt) || touch.busy; slide(z0);
       // Zooming and panning slide the target in the picture's plane, so far across the city it ends miles under the ground
       // and the ground falls outside near and far: a white screen. Bring it back along the line of sight, which an
