@@ -7,7 +7,7 @@
 import { createRequire } from 'module';
 import fs from 'fs'; import { execFile } from 'child_process';
 import { GL, sheet, closeUp } from './frame.mjs';
-import { SHEET, ANGLES, VERSIONS, versions, settle, floorsOf, tierOf, footOf, headOf, guidesOf, arrange, layOut, dashes, faults, crowdOf, nextStop, nextStops, leaveBy, shaftsOf, framed } from '../src/poster/layout.js';
+import { LEVEL, SHEET, ANGLES, VERSIONS, versions, settle, floorsOf, tierOf, footOf, headOf, guidesOf, arrange, layOut, dashes, faults, crowdOf, nextStop, nextStops, leaveBy, shaftsOf, framed } from '../src/poster/layout.js';
 import { buildNav } from '../src/nav/navmesh.js';
 import { bent } from '../src/core/bend.js';
 import { runOf, turnedOut } from '../src/core/shape.js';
@@ -246,8 +246,9 @@ async function draw(a, small, big, shots, given) {
   fs.writeFileSync(`${OUT}/${a.id}.json`, JSON.stringify({ layers: res.layers, busy: res.busy, tags, bubbles, per, set })); return { set, busy: res.busy, bubbles, per };
 }
 // a floor's name, how deep it is, and the way out of it
+const isOf = (f, z) => tierOf(floors, z) === f && Math.abs(z - f.z) < LEVEL; // a smaller hall lifted with it, at a depth of its own, keeps its own stairs
 const floorSaid = (f, on) => {
-  const own = rooms.filter(r => r.kind === 'platform' && tierOf(floors, r.z) === f && (!on || r.on === on)), to = new Map(); if (!on) for (const r of ramps) if (tierOf(floors, footOf(r)) === f && tierOf(floors, headOf(r)) !== f) { const h = tierOf(floors, headOf(r)); to.set(h, [...(to.get(h) || []), r.kind]); }
+  const own = rooms.filter(r => r.kind === 'platform' && tierOf(floors, r.z) === f && (!on || r.on === on)), to = new Map(); if (!on) for (const r of ramps) if (isOf(f, footOf(r)) && tierOf(floors, headOf(r)) !== f) { const h = tierOf(floors, headOf(r)); to.set(h, [...(to.get(h) || []), r.kind]); }
   const [best] = [...to].sort((a, b) => b[1].length - a[1].length), many = (k, l) => { const n = l.filter(x => (x === 'escalator') === (k === 'escalator')).length; return n && `${n} ${k}${n > 1 ? 's' : ''}`; }, below = [...new Set(ramps.filter(r => tierOf(floors, headOf(r)) === f && tierOf(floors, footOf(r)) !== f).map(r => tierOf(floors, footOf(r))))].sort((p, q) => q.z - p.z).map(called);
   const way = !best ? null : best[0].id === 'street' ? below.length && `Stairs down to ${below.join(' and ')}` : `${[many('stair', best[1]), many('escalator', best[1])].filter(Boolean).join(' and ')} up to ${called(best[0])}`;
   return { name: f.name === 'Platforms' && own.length === 1 ? 'Platform' : f.name, notes: [depth(f.z), ...(way ? wrap(way, 118, TYPE.note) : [])] };

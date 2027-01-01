@@ -13,7 +13,7 @@ export async function versions(angles, want, draw, lay) {
   while (good.length < want && left.length) { const now = left.splice(0, want - good.length); for (const a of now) await draw(a); const ok = await Promise.all(now.map(lay)); good.push(...now.filter((_, i) => ok[i]).map(a => a.id)); }
   return good;
 }
-const LEVEL = 8, NEAR = 12, SMALL = 0.15; // ft, ft, share: platforms this close are one floor; a scrap of a floor this near a far bigger one joins it
+export const LEVEL = 8; const NEAR = 12, SMALL = 0.15; // ft, ft, share: platforms this close are one floor; a scrap of a floor this near a far bigger one joins it
 const HIDES = 0.3, LEAST = 45; // how much of a floor the ones above may hide; ft: the least two floors part
 
 // a stair, escalator or elevator rides with the floor at its foot
