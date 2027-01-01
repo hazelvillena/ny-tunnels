@@ -110,6 +110,13 @@ class Rules(unittest.TestCase):
         self.assertEqual(rules.platform_length(602, 604)[:2], (604, "derived"))
         self.assertEqual(rules.platform_length(602)[:2], (612, "estimated"))
 
+    def test_an_island_nobody_has_measured_lies_deep_enough_for_the_hall_over_its_tracks(self):
+        stop = lambda i, z, src: {"id": i, "z": z, "depth_src": src, "depth_note": "", "structure": "Subway"}
+        stops = [stop("230", -25, "default"), stop("a", -25, "survey"), stop("b", -25, "default"), stop("c", -25, "default")]
+        facts = {"230": {"platform": "1 island"}, "a": {"platform": "1 island"}, "b": {"platform": "2 side"}, "c": {"platform": "1 island", "fare": "platform level"}}
+        self.assertEqual(rules.halls_over(stops, facts), ["230"])
+        self.assertEqual((stops[0]["z"], stops[0]["depth_src"]), (-rules.MEZZ, "estimated"))
+
 
 if __name__ == "__main__":
     unittest.main()

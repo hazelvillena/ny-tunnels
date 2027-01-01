@@ -159,7 +159,7 @@
     -10.5,
     -153.0,
     69.5,
-    -15.0
+    4.0
    ],
    "z": -50.0,
    "ceil": 9,
@@ -217,9 +217,9 @@
    "kind": "escalator",
    "rect": [
     10.0,
-    -15.0,
+    4.0,
     16.0,
-    14.0
+    33.0
    ],
    "ramp": {
     "axis": "v",
@@ -238,9 +238,9 @@
    "kind": "escalator",
    "rect": [
     50.0,
-    -15.0,
+    4.0,
     56.0,
-    14.0
+    33.0
    ],
    "ramp": {
     "axis": "v",
@@ -420,9 +420,9 @@
    "name": "Escalator down to 4 5 platform 2",
    "rect": [
     57.0,
-    -15.0,
+    4.0,
     63.0,
-    14.0
+    33.0
    ]
   },
   {
@@ -441,9 +441,9 @@
    "name": "Escalator down to 4 5 platform 1",
    "rect": [
     17.0,
-    -15.0,
+    4.0,
     23.0,
-    14.0
+    33.0
    ]
   }
  ],
@@ -478,26 +478,26 @@
    "code": "EL710",
    "at": [
     7.5,
-    -22.5
+    -19.5
    ],
    "z": [
     -63.0,
     -50.0,
     0
    ],
-   "why": "moved 21 ft onto the floors it joins"
+   "why": "moved 24 ft onto the floors it joins"
   },
   {
    "code": "EL711",
    "at": [
     49.0,
-    -22.5
+    -19.5
    ],
    "z": [
     -63.0,
     -50.0
    ],
-   "why": "moved 178 ft onto the floors it joins"
+   "why": "moved 181 ft onto the floors it joins"
   }
  ],
  "entrances": {

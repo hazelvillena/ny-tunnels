@@ -137,7 +137,7 @@
     -13.0,
     -647.5,
     38.0,
-    -465.5
+    -446.5
    ],
    "z": -68.2,
    "ceil": 9,
@@ -195,9 +195,9 @@
    "kind": "escalator",
    "rect": [
     6.0,
-    -465.5,
+    -446.5,
     12.0,
-    -436.5
+    -417.5
    ],
    "ramp": {
     "axis": "v",
@@ -247,9 +247,9 @@
    "name": "Escalator down to Q platform",
    "rect": [
     13.0,
-    -465.5,
+    -446.5,
     19.0,
-    -436.5
+    -417.5
    ]
   },
   {
@@ -439,25 +439,25 @@
    "code": "EL249",
    "at": [
     19.0,
-    -473.0
+    -465.0
    ],
    "z": [
     -81.2,
     -68.2
    ],
-   "why": "moved 291 ft onto the floors it joins"
+   "why": "moved 283 ft onto the floors it joins"
   },
   {
    "code": "EL250",
    "at": [
     34.5,
-    -494.0
+    -497.0
    ],
    "z": [
     -68.2,
     0
    ],
-   "why": "moved 454 ft onto the floors it joins"
+   "why": "moved 457 ft onto the floors it joins"
   }
  ],
  "entrances": {

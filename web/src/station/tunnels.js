@@ -18,3 +18,13 @@ export function tunnelOf(spec, t) {
 
 // is a point [u, v, z] of a track, laid straight, inside one of the station's boxes? There the box has the walls
 export const inBox = (spec, [u, v, z]) => spec.shells.some(s => z > s.floor - 1 && z < s.ceil && u > s.rect[0] + 1 && u < s.rect[2] - 1 && v > s.rect[1] + 1 && v < s.rect[3] - 1);
+
+// the ground left between two tunnels that run side by side past a station's end, as wide as a platform or less: cut with them, not left as a hole in
+// the paper. [track, the one beside it, from, to across, from, to along]
+const BETWEEN = 45;
+export const between = (spec, own, half) => [...own].sort((a, b) => a.at - b.at).flatMap((t, i, all) => {
+  const o = all[i + 1]; if (!o || o.axis !== t.axis || Math.abs(o.rail - t.rail) > 1) return [];
+  const c0 = t.at + half, c1 = o.at - half, [T, S] = [tunnelOf(spec, t), tunnelOf(spec, o)]; if (c1 - c0 < 0.5 || c1 - c0 > BETWEEN) return [];
+  return [[Math.max(t.range[0] - T[0], o.range[0] - S[0]), Math.min(t.range[0], o.range[0])], [Math.max(t.range[1], o.range[1]), Math.min(t.range[1] + T[1], o.range[1] + S[1])]]
+    .filter(([x0, x1]) => x1 - x0 > 1).map(([x0, x1]) => [t, o, c0, c1, x0, x1]);
+});

@@ -381,25 +381,25 @@
    "code": "EL159",
    "at": [
     13.0,
-    11.0
+    -23.5
    ],
    "z": [
     0,
     30.0
    ],
-   "why": "moved 9 ft onto the floors it joins"
+   "why": "moved 36 ft onto the floors it joins"
   },
   {
    "code": "EL160",
    "at": [
     -15.5,
-    4.8
+    -23.5
    ],
    "z": [
     0,
     30.0
    ],
-   "why": "moved 55 ft onto the floors it joins"
+   "why": "moved 62 ft onto the floors it joins"
   }
  ],
  "entrances": {

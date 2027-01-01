@@ -121,7 +121,7 @@
    "kind": "mezzanine",
    "rect": [
     -21.0,
-    -171.0,
+    -190.0,
     26.5,
     -135.0
    ],
@@ -161,9 +161,9 @@
    "kind": "stair",
    "rect": [
     0.0,
-    -197.0,
+    -216.0,
     6.0,
-    -171.0
+    -190.0
    ],
    "ramp": {
     "axis": "v",
@@ -291,13 +291,13 @@
    "code": "EL397",
    "at": [
     -2.0,
-    -163.5
+    -166.5
    ],
    "z": [
     -30.0,
     -17.0
    ],
-   "why": "moved 231 ft onto the floors it joins"
+   "why": "moved 233 ft onto the floors it joins"
   }
  ],
  "entrances": {

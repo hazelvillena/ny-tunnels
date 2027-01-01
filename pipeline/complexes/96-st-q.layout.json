@@ -152,14 +152,14 @@
   },
   {
    "id": "q-mzs-st0",
-   "name": "Escalator down to Q platform",
+   "name": "Stair down to Q platform",
    "line": "q",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     15.0,
     -617.0,
     21.0,
-    -588.0
+    -591.0
    ],
    "ramp": {
     "axis": "v",
@@ -168,8 +168,7 @@
    },
    "src": [
     "est"
-   ],
-   "code": "ES220"
+   ]
   },
   {
    "id": "e0",
@@ -201,7 +200,7 @@
    "kind": "mezzanine",
    "rect": [
     -4.0,
-    -94.0,
+    -113.0,
     47.5,
     -58.0
    ],
@@ -236,14 +235,14 @@
   },
   {
    "id": "q-mzn-st0",
-   "name": "Stair down to Q platform",
+   "name": "Escalator down to Q platform",
    "line": "q",
-   "kind": "stair",
+   "kind": "escalator",
    "rect": [
     15.0,
-    -120.0,
+    -142.0,
     21.0,
-    -94.0
+    -113.0
    ],
    "ramp": {
     "axis": "v",
@@ -252,7 +251,8 @@
    },
    "src": [
     "est"
-   ]
+   ],
+   "code": "ES220"
   },
   {
    "id": "e1",
@@ -314,9 +314,9 @@
    "name": "Escalator down to Q platform",
    "rect": [
     22.0,
-    -123.0,
+    -142.0,
     28.0,
-    -94.0
+    -113.0
    ]
   },
   {
@@ -397,25 +397,25 @@
    "code": "EL247",
    "at": [
     15.0,
-    -86.5
+    -94.5
    ],
    "z": [
     -38.7,
     -25.7
    ],
-   "why": "moved 104 ft onto the floors it joins"
+   "why": "moved 96 ft onto the floors it joins"
   },
   {
    "code": "EL248",
    "at": [
-    9.5,
-    -65.5
+    14.5,
+    -62.5
    ],
    "z": [
     -25.7,
     0
    ],
-   "why": "moved 42 ft onto the floors it joins"
+   "why": "moved 48 ft onto the floors it joins"
   }
  ],
  "entrances": {

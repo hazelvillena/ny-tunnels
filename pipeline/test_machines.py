@@ -67,6 +67,12 @@ class Records(unittest.TestCase):
         self.assertEqual(rules.stop_of({"serving": "upper mezzanine to 7 platform for 4/5"}, stops, "A"), "B")
         self.assertEqual(rules.stop_of({"serving": "mezzanine to street"}, stops, "A"), "A")
 
+    def test_a_shaft_in_the_floor_off_a_flight_s_end_is_told_whichever_end_it_is(self):
+        rooms = [{"id": "hall", "kind": "mezzanine", "rect": [0, 0, 30, 40], "z": -10}, {"id": "s", "kind": "escalator", "rect": [12, -26, 18, 0], "ramp": {"axis": "v", "z0": -23, "z1": -10}}]
+        lift = lambda v: [{"at": [15, v], "z": [-23, -10]}]
+        self.assertEqual(machines.tight(rooms, lift(7.5)), [("hall", 0, 4.0)])  # 21 St-Queensbridge, at the head of its escalator
+        self.assertEqual(machines.tight(rooms, lift(7.5 + 11)), [])
+
     def test_an_elevator_s_words_give_the_landing_its_record_leaves_out(self):
         self.assertEqual(rules.landings({"kind": "elevator", "links": ["platform"], "serving": "28 St & Park Ave (SW corner) to downtown platform"}), ["street", "platform"])
         self.assertEqual(rules.landings({"kind": "elevator", "links": ["platform"], "serving": "overpass to Manhattan-bound platform"}), ["mezzanine_1", "platform"])
