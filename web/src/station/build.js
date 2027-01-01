@@ -911,13 +911,15 @@ export function buildComplex(spec, nav, around = []) {
     const box = elevator(e.u, e.v, STREET_Z, STREET_Z, { ...elT.dims, w: elT.dims.w + 0.6 }, elT.color, { side, stops: [STREET_Z] }, STREET_Z + elT.dims.door_h + 2); box.position.copy(m.position); box.userData.info = { t: 'Street landing', cls: 'estimated', refs: [], s: 'The house round the elevator on the sidewalk.' }; part.group.add(box); onlyInPicture(part, box);
     const [du, dv] = [along === 'u' ? d : 0, along === 'v' ? d : 0]; landings.push({ first: host, side, hole: [at[0] + du - 0.1, at[1] + dv - 0.1, at[2] + du + 0.1, at[3] + dv + 0.1] });
   }
+  // a composed picture (tools/frame.mjs) shows some of the ways in: the sidewalk is laid for those, and the elevators inside its cut
+  const pic = spec.picture, onShow = pic ? mine.filter(r => !r.ramp || Math.max(r.ramp.z0, r.ramp.z1) !== STREET_Z || pic.ways.includes(r.id)) : mine, rise = pic ? landings.filter(({ hole: h }) => overlap(h, pic.piece, -3)) : landings;
   const hallOf = f => { const z = Math.min(f.ramp.z0, f.ramp.z1), k = f.ramp.axis === 'u' ? 0 : 1, m = [(f.rect[0] + f.rect[2]) / 2, (f.rect[1] + f.rect[3]) / 2]; m[k] = f.ramp.z0 === z ? f.rect[k] - 1 : f.rect[k + 2] + 1; return mine.find(r => !r.ramp && Math.abs(r.z - z) < 1 && inside(r, ...m))?.id; };
-  const easement = r => r.ramp && (!r.around || r.around === INDOORS) && spec.entrances.some(e => e.room === r.id && /Easement/.test(e.type)), ground = groundPieces(spec, mine, landings);
+  const easement = r => r.ramp && (!r.around || r.around === INDOORS) && spec.entrances.some(e => e.room === r.id && /Easement/.test(e.type)), ground = groundPieces(spec, onShow, rise);
   for (const p of ground) if (p.indoors = easement(p.first) && !p.ways.some(r => r.around && r.around !== INDOORS)) // a street stair beside it keeps them both outdoors
     p.rect = p.rect.map((x, i) => x + (`${'uv'[i % 2]}${i > 1 ? 1 : 0}` === highEnd(p.first) ? (i > 1 ? 1 : -1) * PIECE.lobby : 0));
   for (const p of oneWalk(ground, hallOf)) {
     const part = parts.rooms.get(p.first.id); if (!part) continue;
-    groundPiece(spec, part, p); wells(spec, part, p, mine); if (p.indoors) lobby(spec, part, p); if (p.strip) { trees(part, p); passersBy(spec, part, p); }
+    groundPiece(spec, part, p); wells(spec, part, p, onShow); if (p.indoors) lobby(spec, part, p); if (p.strip) { trees(part, p); passersBy(spec, part, p); }
   }
 
   // ----- street lid with entrance openings -----

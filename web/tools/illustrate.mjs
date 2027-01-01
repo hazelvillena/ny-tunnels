@@ -1,6 +1,7 @@
 // The Library's illustrations: the stations of library/illustrations.json, each composed and drawn large.
 // Usage: npm run build && npx vite preview --port 4173 &
 //   node tools/illustrate.mjs            the ones that have no picture yet
+//   node tools/illustrate.mjs --check    measure them all, small and quick, and keep nothing
 //   node tools/illustrate.mjs --all      every one;  --complex 49-st-nrw,1-av-l  these
 // Also writes public/data/illustrations.json: each picture's name, routes and what it shows, in the record's own words.
 import { createRequire } from 'module';
@@ -11,7 +12,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 const OUT = 'public/img/illustrations/', BASE = process.env.URL || 'http://localhost:4173/?debug&plate', only = arg('--complex')?.split(',');
-const SIZE = 1600, BOLD = 2, SMALL = 640; // px of a picture; drawn at twice that with the pen twice as wide, then reduced, so its lines stay solid; SMALL hangs on the shelf
+const CHECK = process.argv.includes('--check'), SIZE = CHECK ? 400 : 1600, BOLD = CHECK ? 1 : 2, SMALL = 640; // px of a picture; drawn at twice that with the pen twice as wide, then reduced, so its lines stay solid; SMALL hangs on the shelf
 const read = f => JSON.parse(fs.readFileSync(f)), { pictures } = read('../library/illustrations.json'), seen = read('../library/seen.json'), colors = read('../library/colors.json');
 const reg = new Map(read('public/data/complexes/index.json').complexes.map(c => [c.id, c])), stops = new Map(read('public/data/system.json').stations.map(s => [s.id, s]));
 
@@ -20,21 +21,29 @@ const words = stop => {
   const t = [floor, s.field && `${s.field} walls`, c && `${c.replace(/[ -]colou?red/, '')} columns`].filter(Boolean).join(', ');
   return t[0].toUpperCase() + t.slice(1);
 };
+// how many of its ways in from the street the cut holds: a stair and the escalator beside it are one
+const waysIn = (id, piece, ways) => { const all = read(`public/data/complexes/${id}.json`).rooms.filter(r => r.ramp && Math.max(r.ramp.z0, r.ramp.z1) === 0), on = all.filter(r => (ways ? ways.includes(r.id) : r.rect.every((x, i) => (i < 2 ? x > piece[i] : x < piece[i])))), n = l => new Set(l.map(r => r.id.split('-es')[0])).size; const [x, y] = [n(on), n(all)]; return `Shows ${x < y ? `${x} of its ${y}` : y === 2 ? 'both of its' : `all ${y} of its`} ways in from the street`; };
 // a name drops the lines at its end: they hang beside it as bullets
-fs.writeFileSync('public/data/illustrations.json', `[\n${pictures.map(({ id, without }) => { const { stops: [stop], short } = reg.get(id), s = stops.get(stop), name = short.split(' ').filter((w, i, all) => !all.slice(i).every(x => s.routes.includes(x))).join(' '); return ` ${JSON.stringify({ id, name, line: s.line, routes: s.routes, shows: words(stop) + (without ? `. ${without}` : '') })}`; }).join(',\n')}\n]\n`);
+fs.writeFileSync('public/data/illustrations.json', `[\n${pictures.map(({ id, piece, ways }) => { const { stops: [stop], short } = reg.get(id), s = stops.get(stop), name = short.split(' ').filter((w, i, all) => !all.slice(i).every(x => s.routes.includes(x))).join(' '); return ` ${JSON.stringify({ id, name, line: s.line, routes: s.routes, shows: `${words(stop)}. ${waysIn(id, piece, ways)}` })}`; }).join(',\n')}\n]\n`);
 
 // a composed picture is measured before it is kept: nothing is written of one that breaks a rule of evals/picture.js
-const sound = async (p, { id, piece, turn = 0 }) => {
-  const seen = await p.evaluate(([piece, turn]) => { const { fx } = __nyt, people = [], up = fx.overview.dir.clone().set(0, 1, 0), eye = fx.overview.dir.clone().applyAxisAngle(up, turn * Math.PI / 180).applyQuaternion(fx.root.quaternion.clone().invert());
-    const cars = fx.parts.trains.flatMap(({ train: t }) => { const k = t.t.axis === 'v' ? 1 : 0, far = [eye.x, -eye.z][k] > 0, edge = piece[far ? k + 2 : k]; return t.phase === 'gone' ? [] : t.cars.filter(c => !c.mesh.userData.off).map(c => ({ id: t.t.id, a: t.low + c.a, b: t.low + c.b, edge })); }); fx.root.traverse(o => { const s = o.userData.spot, l = o.children[0]?.userData.look; if (s && l && o.visible && !o.userData.off && !s.aboard && fx.nav.byId.has(s.room)) people.push({ id: l.id, u: o.position.x, v: -o.position.z, z: o.position.y, seated: !!l.seated, stays: !!l.stays, moving: !!o.userData.staged }); });
-    return { people, cars, rooms: fx.nav.rooms.map(({ id, kind, z, rect, edge, fare, ramp }) => ({ id, kind, z, rect, edge, fare, ramp: !!ramp })) }; }, [piece, turn]);
-  const faults = pictureFaults({ ...seen, piece }); if (faults.length) throw new Error(`${id}: ${faults.map(f => f.join(': ')).join('; ')}`); console.log(`${id}: ${seen.people.length} people, all sound`);
+const sound = async (p, { id, piece, turn = 0, clear = [] }) => {
+  const seen = await p.evaluate(async ([piece, turn, clear]) => { const { fx } = __nyt, people = [], up = fx.overview.dir.clone().set(0, 1, 0), eye = fx.overview.dir.clone().applyAxisAngle(up, turn * Math.PI / 180).applyQuaternion(fx.root.quaternion.clone().invert());
+    const cars = fx.parts.trains.flatMap(({ train: t }) => { const k = t.t.axis === 'v' ? 1 : 0, far = [eye.x, -eye.z][k] > 0, edge = piece[far ? k + 2 : k], back = piece[far ? k : k + 2]; return t.phase === 'gone' || t.t.at < piece[1 - k] || t.t.at > piece[3 - k] ? [] : t.cars.filter(c => !c.mesh.userData.off).map(c => ({ id: t.t.id, a: t.low + c.a, b: t.low + c.b, edge, back })); }); fx.root.traverse(o => { const s = o.userData.spot, l = o.children[0]?.userData.look; if (s && l && o.visible && !o.userData.off && !s.aboard && fx.nav.byId.has(s.room)) people.push({ id: l.id, u: o.position.x, v: -o.position.z, z: o.position.y, seated: !!l.seated, stays: !!l.stays, moving: !!o.userData.staged, flight: !!fx.nav.byId.get(s.room).ramp }); });
+    const ground = [], lifts = []; fx.root.updateMatrixWorld(true); fx.root.traverse(o => { if (o.userData.piece && o.isMesh && o.visible && o.geometry) { o.geometry.computeBoundingBox(); ground.push(o.geometry.boundingBox.clone().applyMatrix4(fx.root.matrixWorld.clone().invert().multiply(o.matrixWorld))); } });
+    fx.root.traverse(o => { const e = o.userData.lift?.e, at = [o.position.x + e?.u, e?.v - o.position.z]; if (!e || !o.visible || !(e.stops || []).some(z => Math.abs(z) < 1) || [0, 1].some(k => at[k] < piece[k] || at[k] > piece[k + 2])) return; lifts.push({ id: `elevator at ${at.map(Math.round)}`, ground: ground.some(b => b.min.x < at[0] && b.max.x > at[0] && b.min.z < -at[1] && b.max.z > -at[1]), b: ground.length }); });
+    const c = document.querySelector('#stage canvas'), n = 400, k = document.createElement('canvas'); k.width = k.height = n; const g = k.getContext('2d', { willReadFrequently: true }); let d; for (let i = 0; i < 20; i++) { await new Promise(requestAnimationFrame); g.drawImage(c, 0, 0, n, n); d = g.getImageData(0, 0, n, n).data; if (d.some((x, j) => j % 4 < 3 && x < 100 && d[j - j % 4 + 3] > 128)) break; await new Promise(done => setTimeout(done, 500)); } // it can be a moment before the station is drawn
+    const row = Array(n).fill(0), col = Array(n).fill(0); // paper's own dots are paler than ink
+    for (let i = 0; i < n * n; i++) if (d[i * 4 + 3] > 128 && Math.min(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]) < 192) { row[Math.floor(i / n)]++; col[i % n]++; }
+    const span = a => [a.findIndex(x => x > 1) / n, (a.findLastIndex(x => x > 1) + 1) / n], [x0, x1] = span(col), [y0, y1] = span(row);
+    return { people, cars, lifts, ink: [x0, y0, x1, y1], rooms: fx.nav.rooms.filter(r => !clear.includes(r.id)).map(({ id, kind, z, rect, edge, fare, ramp }) => ({ id, kind, z, rect, edge, fare, ramp })) }; }, [piece, turn, clear]);
+  const faults = pictureFaults({ ...seen, piece }); if (faults.length) throw new Error(`${id}: ${faults.map(f => f.join(': ')).join('; ')} (drawn over ${seen.ink.map(x => x.toFixed(2))} of the frame)`); console.log(`${id}: ${seen.people.length} people, all sound; fills ${seen.ink.map(x => x.toFixed(2))}, ${seen.lifts.length} elevators to the street`);
 };
-const todo = pictures.filter(({ id }) => (only ? only.includes(id) : process.argv.includes('--all') || !fs.existsSync(`${OUT}${id}.webp`)));
+const todo = pictures.filter(({ id }) => (only ? only.includes(id) : CHECK || process.argv.includes('--all') || !fs.existsSync(`${OUT}${id}.webp`)));
 fs.mkdirSync(`${OUT}small`, { recursive: true });
 const b = await chromium.launch(GL);
 {
-  const p = await sheet(b, BASE, SIZE, 2, SIZE, BOLD);
-  for (let x; (x = todo.shift());) { await closeUp(p, x.id, x); if (x.piece) await sound(p, x); fs.writeFileSync(`${OUT}${x.id}.webp`, await webp(p, 0.9, SIZE)); fs.writeFileSync(`${OUT}small/${x.id}.webp`, await webp(p, 0.85, SMALL)); console.log(x.id); }
+  for (let x; (x = todo.shift());) { const p = await sheet(b, BASE, SIZE, BOLD, SIZE, BOLD); try { // a fresh page each: a picture leaves its station changed
+    await closeUp(p, x.id, x); if (x.piece) await sound(p, x); if (CHECK) continue; fs.writeFileSync(`${OUT}${x.id}.webp`, await webp(p, 0.9, SIZE)); fs.writeFileSync(`${OUT}small/${x.id}.webp`, await webp(p, 0.85, SMALL)); console.log(x.id); } catch (e) { console.error(e.message); process.exitCode = 1; } finally { await p.context().close(); } }
 }
 await b.close();

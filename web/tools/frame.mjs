@@ -23,8 +23,10 @@ export async function sheet(b, base, size, dpr = 1, h = size, bold = 1) {
 // a platform, floors and all (`at` landing). A composed picture says where itself: `look` [u, v, z] ft in the station's own frame,
 // from which side (`turn`, degrees round from the usual one), `cut` ft (null: nothing), how low the eye is (`low`, 1 the usual), which tracks are between trains and which rooms are left out (`clear`),
 // and whether stairs that climb towards the eye go all the way up too (`whole`)
-export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low = 1, cut, clear = [], whole = false, piece = null, out = [], street = null }, again = 2) {
-  await p.evaluate(id => __nyt.open(id, { quiet: true, there: true }), id);
+export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low = 1, cut, clear = [], whole = false, piece = null, out = [], street = null, ways = null }, again = 2) {
+  // the builder is told which ways in a composed picture shows (station/build.js `picture`)
+  const tell = async r => { const q = await r.fetch(); await r.fulfill({ response: q, json: { ...await q.json(), picture: { ways, piece } } }); }, at4 = new RegExp(`/complexes/${id}\\.json`); if (ways) await p.route(at4, tell);
+  await p.evaluate(id => __nyt.open(id, { quiet: true, there: true }), id); if (ways) await p.unroute(at4, tell);
   const there = await p.evaluate(async ({ ft, at, look, turn, low, cut, clear, whole, piece, out, street }) => {
     { let top = __nyt.fx.root; while (top.parent) top = top.parent; top.userData.join = false; } // a picture cuts and lowers pieces one by one: none drawn as joined (render/still.js)
     const { fx, rig } = __nyt, on = fx.nav.rooms.filter(r => r.kind === 'platform' && !r.mate), people = [];
@@ -153,6 +155,7 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
     if (piece) {
       // everyone waiting is on the platform yet: the train has only now come in
       for (const r of fx.riders) r.step = () => {};
+      for (const { train: tr } of fx.parts.trains) { tr.phase = 'held'; tr.low = tr.stop; } // every train stands at its stop: one left to run would pull out while the picture is drawn
       // and those of the whole platform gather where the picture is, one to every 4 ft while there is room, each behind the yellow edge, clear of what stands there and 5.5 ft from the next
       const hit2 = (q, o) => o.position.x > q[0] && o.position.x < q[2] && -o.position.z > q[1] && -o.position.z < q[3];
       const [pu0, pv0, pu1, pv1] = piece, hit = ([a, b, c, d], u, v, m) => u > a - m && u < c + m && v > b - m && v < d + m;
@@ -165,13 +168,16 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
       for (const o of people.filter(inHall)) if (hit2(piece, o) && !o.children[0].userData.look.seated && wideway(fx.nav.byId.get(o.userData.spot.room), o.position.x, -o.position.z)) o.userData.off = true, o.visible = false;
       for (const o of people.filter(inHall).sort((a, b) => !!b.userData.paying - !!a.userData.paying)) { const l = o.children[0].userData.look; if (o.userData.staged && !o.userData.paying || seen.on(o.userData.spot.room, l.id)) o.userData.off = true, o.visible = false; else if (hit2(piece, o)) { seen.add(o.userData.spot.room, l.id); if (!l.stays && !l.seated) o.userData.stride = 1 + Math.round(Math.abs(o.position.x)) % 2 * 2; } }
       // a train `out`: [track, where its near end is], pulling out of the picture; none of it past the end wall
-      for (const [id, end] of out) for (const x of fx.parts.trains.filter(x => x.train.t.id === id)) { const tr = x.train, k = tr.t.axis === 'v' ? 1 : 0, sh = fx.spec.shells.find(s => s.line === tr.t.line); tr.low = end - tr.L; tr.phase = 'held'; for (const c of tr.cars) if (tr.low + c.a < sh.rect[k] - 1) c.mesh.userData.off = c.far.userData.off = true; }
+      for (const [id, end] of out) for (const x of fx.parts.trains.filter(x => x.train.t.id === id)) { const tr = x.train, k = tr.t.axis === 'v' ? 1 : 0, sh = fx.spec.shells.find(s => s.line === tr.t.line), to = [eye.x, -eye.z][k] > 0; tr.phase = 'held'; if (end === 'in') { const s = to ? 1 : -1, l = Math.min(...tr.cars.map(c => c.b - c.a)), at = piece[to ? k + 2 : k] - s * (4 + l); tr.low = to ? at : at - tr.L; continue; } // coming in from the front: one car of it, its nose clear of the hall behind
+        tr.low = to ? end - tr.L : end; { const wall = to ? sh.rect[k] + 2 : sh.rect[k + 2] - 2, last = to ? tr.cars.reduce((a, c) => (c.a > a.a ? c : a)) : tr.cars.reduce((a, c) => (c.b < a.b ? c : a)), in4 = to ? piece[k] < wall : piece[k + 2] > wall, d = to ? wall - tr.low - last.a : wall - tr.low - last.b; if (in4 && (to ? d > 0 : d < 0)) tr.low += d; } // at least a whole car of it shows
+        for (const c of tr.cars) if (to ? tr.low + c.a < sh.rect[k] - 1 : tr.low + c.b > sh.rect[k + 2] + 1) c.mesh.userData.off = c.far.userData.off = true; }
       const elsewhere = () => people.filter(o => { const q = fx.nav.byId.get(o.userData.spot.room); return !q.ramp && !o.userData.outside && !o.userData.placed && !o.userData.staged && !hit2(piece, o); }); // riders of the parts left out
       // nor of a train's next car, where the cut is at the joint
       // and none is cut open toward the eye: one the cut would slice draws up until a car ends 4 ft inside it
       for (const x of fx.parts.trains) { const tr = x.train, k = tr.t.axis === 'v' ? 1 : 0, far = [eye.x, -eye.z][k] > 0, edge = far ? piece[k + 2] : piece[k], s = far ? 1 : -1; if (tr.phase === 'gone') continue;
         const c = tr.cars.find(c => tr.low + c.a < edge && tr.low + c.b > edge); if (c && (edge - tr.low - (far ? c.a : c.b)) * s > 5) { const ends = tr.cars.map(c => tr.low + (far ? c.b : c.a)), at = edge - 4 * s; tr.low += at - ends.reduce((a, b) => (Math.abs(b - at) < Math.abs(a - at) ? b : a)); tr.phase = 'held'; }
-        for (const c of tr.cars) if (far ? tr.low + c.a > edge - 5 : tr.low + c.b < edge + 5) c.mesh.userData.off = c.far.userData.off = true; }
+        for (const c of tr.cars) if (far ? tr.low + c.a > edge - 14 : tr.low + c.b < edge + 14) c.mesh.userData.off = c.far.userData.off = true;
+        for (const c of tr.cars) if (far ? tr.low + c.b < piece[k] + 14 : tr.low + c.a > piece[k + 2] - 14) c.mesh.userData.off = c.far.userData.off = true; } // nor a slice of one at the back
       // two who stand apart on the floor may still cover each other in the picture
       const covers = (r, u, v, at) => { const q = (x, y) => { const d = eye.clone().set(x, r.z, -y); return [d.dot(across), d.dot(rise)]; }, [a, b] = q(u, v); return at.some(([x, y]) => { const [c, d] = q(x, y); return Math.abs(a - c) < 3 && Math.abs(b - d) < 6.5; }); };
       const doors = r => { const got = []; fx.root.traverse(o => { const l = o.userData.lift; if (!l?.e || !(l.e.stops || []).some(z => Math.abs(z - r.z) < 1)) return; const u = o.position.x + l.e.u, v = l.e.v - o.position.z, w = l.side[1] === '1' ? 1 : -1, [a, c] = [0, w * 17].sort((x, y) => x - y); got.push(l.side[0] === 'u' ? [u + a, v - 5, u + c, v + 5] : [u - 5, v + a, u + 5, v + c]); }); return got; };
@@ -179,6 +185,7 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
       let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
       for (const r of fx.nav.rooms.filter(r => r.kind === 'platform' && hit(r.rect, (Math.max(pu0, r.rect[0]) + Math.min(pu1, r.rect[2])) / 2, (Math.max(pv0, r.rect[1]) + Math.min(pv1, r.rect[3])) / 2, 0))) {
         const b = [Math.max(pu0, r.rect[0]), Math.max(pv0, r.rect[1]), Math.min(pu1, r.rect[2]), Math.min(pv1, r.rect[3])], at = [], in4 = b.map((x, i) => x + (i < 2 ? 1 : -1) * (r.edge?.includes('uv'[i % 2] + (i > 1 ? 1 : 0)) ? 4 : 2)), n = Math.max(b[2] - b[0], b[3] - b[1]) / 4, keep = [...fx.keeps.get(r.id) || [], ...r.holes || [], ...fx.nav.rooms.filter(q => q.ramp).flatMap(q => [q.ramp.z0, q.ramp.z1].flatMap((z, i) => { if (Math.abs(z - r.z) > 1) return []; const k = q.ramp.axis === 'u' ? 0 : 1, f = [...q.rect]; f[k] = i ? q.rect[k + 2] : q.rect[k] - 12; f[k + 2] = i ? q.rect[k + 2] + 12 : q.rect[k]; f[1 - k] -= 7; f[3 - k] += 7; if (i) f[k] -= 5; else f[k + 2] += 5; return [f]; }))].filter(k => k[2] - k[0] > 0.01);
+        if (in4[2] - in4[0] < 1 || in4[3] - in4[1] < 1) continue; // a strip of the next platform holds nobody
         keep.push(...doors(r)); // nor before an elevator
         for (const o of [...people.filter(o => o.userData.spot.room === r.id), ...elsewhere().filter(o => o.userData.spot.room !== r.id)].filter(o => !o.userData.staged && !o.userData.spot.run && !o.children[0].userData.look.stays && !(hallway && o.children[0].userData.look.seated))) { o.userData.spot.aboard = false; o.visible = false; const who = o.children[0].userData.look.id; if (seen.on(r.id, who)) { if (!o.userData.placed) o.userData.off = true; continue; } const spot = () => { let u = in4[0] + rnd() * (in4[2] - in4[0]), v = in4[1] + rnd() * (in4[3] - in4[1]), two = at.length && rnd() < 0.45; // two by two, now and then
             if (two) { const [x, y] = at[Math.floor(rnd() * at.length)], s = rnd() < 0.5 ? -3.4 : 3.4; u = x + across.x * s; v = y - across.z * s; if (!hit(in4, u, v, 0) || at.filter(([c, d]) => Math.hypot(c - u, d - v) < 8).length > 1) return null; }
@@ -205,6 +212,16 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
           const back = rnd() < 0.4 ? -1 : 1; seen.add(r.id, o.children[0].userData.look.id); n++; at.push([u, v]); o.position.set(u, r.z, -v); o.rotation.y = Math.atan2(back * (b[0] - a[0]), -back * (b[1] - a[1])); Object.assign(o.userData, { placed: true, off: false, stride: 1 + n % 2 * 2 }); o.visible = true;
         }
       }
+      // a great hall, or one with no gates of its own: its riders stand about, one to every 220 sq ft the picture shows
+      for (const r of fx.nav.rooms.filter(r => r.kind === 'mezzanine' && (r.poly || !r.fare?.length) && !clear.includes(r.id))) {
+        const b = [Math.max(pu0, r.rect[0]), Math.max(pv0, r.rect[1]), Math.min(pu1, r.rect[2]), Math.min(pv1, r.rect[3])], on = (u, v) => !r.poly || r.poly.reduce((n, [x, y], i, l) => { const [c, d] = l[(i + 1) % l.length]; return (y > v) !== (d > v) && u < (c - x) * (v - y) / (d - y) + x ? !n : n; }, false); if (b[2] < b[0] || b[3] < b[1]) continue;
+        const walls = [...fx.keeps.get(r.id) || [], ...r.holes || [], ...doors(r), ...fx.nav.rooms.filter(q => q.ramp && Math.max(q.ramp.z0, q.ramp.z1) > r.z - 1 && Math.min(q.ramp.z0, q.ramp.z1) < r.z + 7).map(q => q.rect)], ok = bare(r, 3, walls), at = people.filter(o => o.visible && o.userData.spot.room === r.id && hit2(piece, o)).map(o => [o.position.x, -o.position.z]), lines = (r.fare || []).filter(f => f.line).map(f => f.line);
+        if (!r.fare) for (const o of people) if (o.visible && o.userData.spot.room === r.id && hit2(piece, o) && !o.userData.placed) { const l = o.children[0].userData.look.id; if (seen.on(r.id, l)) o.userData.off = true, o.visible = false; else seen.add(r.id, l); }
+        const nearGate = (u, v) => lines.some(([x, y, c, d]) => { const l = Math.hypot(c - x, d - y), t = Math.max(0, Math.min(1, ((u - x) * (c - x) + (v - y) * (d - y)) / (l * l))); return Math.hypot(u - x - t * (c - x), v - y - t * (d - y)) < 6; });
+        for (let k = 0, n = at.length; k < 3000 && n < (b[2] - b[0]) * (b[3] - b[1]) / 220; k++) { const u = b[0] + rnd() * (b[2] - b[0]), v = b[1] + rnd() * (b[3] - b[1]); if (!on(u, v) || [[3, 0], [-3, 0], [0, 3], [0, -3]].some(([x, y]) => !on(u + x, v + y)) || !ok(u, v) || nearGate(u, v) || at.some(([x, y]) => Math.hypot(x - u, y - v) < 6) || covers(r, u, v, at)) continue;
+          const o = elsewhere().find(o => !o.children[0].userData.look.stays && !seen.any(o.children[0].userData.look.id)) || elsewhere().find(o => !o.children[0].userData.look.stays && !seen.on(r.id, o.children[0].userData.look.id)); if (!o) break;
+          seen.add(r.id, o.children[0].userData.look.id); at.push([u, v]); o.position.set(u, r.z, -v); o.rotation.y = rnd() * 6.28; Object.assign(o.userData, { placed: true, off: false, stride: 1 + n % 2 * 2 }); o.visible = true; n++; }
+      }
       // the tops of things keep quiet: an elevator's roof is pale, and a column cut short shows its cut
       let tint; fx.root.traverse(o => { tint ||= [o.material].flat()[0]?.color; });
       const tops = (o, color) => { const { normal: n, color: c, position: p } = o.geometry.attributes; o.geometry.computeBoundingBox(); const high = o.geometry.boundingBox.max.y - 0.7, to = tint.clone().set(color); if (c) { for (let i = 0; i < c.count; i++) if (n.getY(i) > 0.9 && p.getY(i) > high) c.setXYZ(i, to.r, to.g, to.b); c.needsUpdate = true; } };
@@ -227,11 +244,14 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
       fx.root.traverse(o => { if (/^Hanging|overhead/i.test(o.userData.info?.t || '')) o.userData.off = true, o.visible = false; });
       // a floor the cut goes through shows it: a platform solid to the floor of the box, a hall's slab
       const wallGeo = []; fx.root.traverse(o => { if (o.userData.wall && o.isMesh) wallGeo.push(o); });
-      if (wallGeo[0]) for (const r of [...fx.nav.rooms.filter(r => !r.ramp && r.kind !== 'street'), ...fx.spec.shells.map(s => ({ rect: s.rect, z: s.floor }))]) { const s = r.kind === 'platform' ? fx.spec.shells.find(s => s.line === r.line && r.z > s.floor && r.z < s.ceil) : { floor: r.z - 1.5 }; if (!s) continue;
+      if (wallGeo[0]) for (const r of [...fx.nav.rooms.filter(r => !r.ramp && r.kind !== 'street' && !clear.includes(r.id)), ...fx.spec.shells.map(s => ({ rect: s.rect, z: s.floor }))]) { const s = r.kind === 'platform' ? fx.spec.shells.find(s => s.line === r.line && r.z > s.floor && r.z < s.ceil) : { floor: r.z - 1.5 }; if (!s) continue;
         for (const [k, at] of [[0, pu0], [1, pv0], [0, pu1], [1, pv1]]) if (at > r.rect[k] + 0.5 && at < r.rect[k + 2] - 0.5) {
-          const past = r.fare?.length ? 1.22 : 0, a = Math.max(r.rect[1 - k] - past, piece[1 - k]), c = Math.min(r.rect[3 - k] + past, piece[3 - k]), way = at === piece[k] ? 1 : -1; if (c - a < 0.5) continue;
+          const past = r.fare?.length ? 1.22 : 0, a0 = Math.max(r.rect[1 - k] - past, piece[1 - k]), c0 = Math.min(r.rect[3 - k] + past, piece[3 - k]), way = at === piece[k] ? 1 : -1; if (c0 - a0 < 0.5) continue;
+          // a floor of another shape shows only where the cut crosses it
+          const runs = []; if (!r.poly) runs.push([a0, c0]); else for (let q = a0; q < c0; q++) { const [u, v] = k ? [q + 0.5, at] : [at, q + 0.5], on = r.poly.reduce((n, [x, y], i, l) => { const [c, d] = l[(i + 1) % l.length]; return (y > v) !== (d > v) && u < (c - x) * (v - y) / (d - y) + x ? !n : n; }, false); if (on) { if (runs.at(-1)?.[1] === q) runs.at(-1)[1] = q + 1; else runs.push([q, q + 1]); } }
+          for (const [a, c] of runs) {
           const h = r.z - s.floor, G = wallGeo[0].geometry.constructor, twin = wallGeo[0].children.find(x => x.userData.poche), m = twin.material.clone(); m.side = 0; m.clippingPlanes = []; const x = new wallGeo[0].constructor(k ? new G(c - a, h, 0.2) : new G(0.2, h, c - a), m);
-          x.position.set(k ? (a + c) / 2 : at + way * 0.15, s.floor + h / 2 - 0.02, k ? -(at + way * 0.15) : -(a + c) / 2); x.layers.enable(1); fx.root.add(x);
+          x.position.set(k ? (a + c) / 2 : at + way * 0.15, s.floor + h / 2 - 0.02, k ? -(at + way * 0.15) : -(a + c) / 2); x.layers.enable(1); fx.root.add(x); }
         } }
       // and a hall's floor shows that slab along its edges toward the eye, where its low walls stand
       if (wallGeo[0]) for (const r of fx.nav.rooms.filter(r => !r.ramp && !r.poly && r.fare?.length)) for (const k of [0, 1]) { const to = [eye.x, -eye.z][k] > 0, at = r.rect[to ? k + 2 : k] + (to ? 1.22 : -1.22); if (at < piece[k] || at > piece[k + 2]) continue;
@@ -241,6 +261,11 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
       fx.root.traverse(o => { if (!o.isMesh || o.userData.poche || o.isLineSegments2 || !/third rail/.test(o.userData.info?.t)) return; if (o.isInstancedMesh) { const v = fx.spec.tracks[0].axis === 'v', [lo, hi] = fx.spec.tracks[0].range; if (lo > piece[v ? 1 : 0]) o.position[v ? 'z' : 'x'] += v ? -2 : 2; else if (hi < piece[v ? 3 : 2]) o.position[v ? 'z' : 'x'] += v ? 2 : -2; return; } o.geometry.computeBoundingBox(); const { min, max } = o.geometry.boundingBox, a = max.z - min.z > max.x - min.x ? 'z' : 'x', lo = min[a], hi = max[a], [n, f] = a === 'z' ? [hi < -piece[1], lo > -piece[3]] : [hi < piece[2], lo > piece[0]], k = (hi - lo - 2 * (n + f)) / (hi - lo); if ((n || f) && hi - lo > 100 && !o.isInstancedMesh) { o.scale[a] = k; o.position[a] += (n ? hi - 2 : hi) - hi * k; } });
       let P; fx.root.traverse(o => { P ||= [o.material].flat()[0]?.clippingPlanes?.[0]; });
       __nyt.renderer.clippingPlanes = piece.map((x, i) => { const p = P.clone(), s = i < 2 ? 1 : -1; p.normal.set(i % 2 ? 0 : s, 0, i % 2 ? -s : 0); p.constant = -s * x; return p.applyMatrix4(fx.root.matrixWorld); });
+      // at the back, rails stop 3.5 ft short of the cut: a rail's end stands higher than its bed, and would show past it
+      { const k = fx.spec.tracks[0].axis === 'v' ? 2 : 0, far = [eye.x, 0, eye.z][k] > 0, at = k ? (far ? -piece[3] + 3.5 : -piece[1] - 3.5) : far ? piece[0] + 3.5 : piece[2] - 3.5, root = fx.root.matrixWorld.clone().invert(), M = root.clone();
+        fx.root.updateMatrixWorld(true); fx.root.traverse(o => { if (!/third rail/.test(o.userData.info?.t) || !o.geometry) return; for (const x of [o, ...o.children]) { const A = x.geometry?.attributes; if (!A) continue; M.multiplyMatrices(root, x.matrixWorld); const e = (at - M.elements[12 + k]) / M.elements[k * 5], past = z => (far ? z < e : z > e);
+          if (x.isInstancedMesh) { const m = x.instanceMatrix; for (let i = 0; i < m.count; i++) if (past(m.array[i * 16 + 12 + k])) for (let j = 0; j < 12; j++) m.array[i * 16 + j] = 0; m.needsUpdate = true; continue; }
+          for (const q of A.instanceStart ? [A.instanceStart, A.instanceEnd] : [A.position]) for (let i = 0; i < q.count; i++) { const g = ['getX', , 'getZ'][k], s = ['setX', , 'setZ'][k]; if (past(q[g](i))) { q[s](i, e); (q.data || q).needsUpdate = true; } } } }); }
       for (const o of people) { const [u, v] = [o.position.x, -o.position.z]; if (u < piece[0] + 1.5 || u > piece[2] - 1.5 || v < piece[1] + 1.5 || v > piece[3] - 1.5) o.userData.off = true, o.visible = false; }
     }
     let spec; fx.root.traverse(o => { spec ||= o.userData.station?.spec; }); fx.root.updateMatrixWorld(true);
@@ -259,7 +284,7 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
     await new Promise(done => setTimeout(done, 900));
     if (piece) { const walls = []; fx.root.traverse(o => { if (o.userData.wall && o.isMesh && o.visible && o.scale.y < 1) walls.push(o); });
       for (const o of walls) { o.updateMatrix(); const b = o.geometry.boundingBox || (o.geometry.computeBoundingBox(), o.geometry.boundingBox), q = b.clone().applyMatrix4(o.matrix), G = o.geometry.constructor, twin = o.children.find(x => x.userData.poche); if (!twin) continue;
-        const e = [q.min.x, -q.max.z, q.max.x, -q.min.z]; for (const [k, at, w] of [[0, piece[0], 1], [1, piece[1], 1], [0, piece[2], -1], [1, piece[3], -1]]) if (at > e[k] + 0.1 && at < e[k + 2] - 0.1) {
+        const e = [q.min.x, -q.max.z, q.max.x, -q.min.z]; if (Math.min(e[2] - e[0], e[3] - e[1]) > 3) continue; /* a slanted wall's box says nothing of where it is cut */ for (const [k, at, w] of [[0, piece[0], 1], [1, piece[1], 1], [0, piece[2], -1], [1, piece[3], -1]]) if (at > e[k] + 0.1 && at < e[k + 2] - 0.1) {
           const h = q.max.y - q.min.y, m = twin.material.clone(); m.side = 0; m.clippingPlanes = []; const c = (e[1 - k] + e[3 - k]) / 2, l = e[3 - k] - e[1 - k], x = new o.constructor(k ? new G(l, h, 0.1) : new G(0.1, h, l), m); x.position.set(k ? c : at + w * 0.08, q.min.y + h / 2, k ? -(at + w * 0.08) : -c); x.layers.enable(1); fx.root.add(x);
         } } } for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
     // nobody is shown as a sliver: not in the very lane of a turnstile, or with most of the body behind something solid
@@ -274,7 +299,7 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
     return fx.root.visible;
   }, { ft, at, look, turn, low, cut, clear, whole, piece, out, street });
   // while a page is still opening, its map can take the screen back: ask again, and never take the map for the station. A composed piece is asked for on a fresh page: composed twice, it would hold two sets of people
-  if (!there) { if (!again) throw new Error('never came on screen'); if (piece) { await p.reload(); await ready(p, bolds.get(p) || 1); } await closeUp(p, id, { ft, at, look, turn, low, cut, clear, whole, piece, out, street }, again - 1); }
+  if (!there) { if (!again) throw new Error('never came on screen'); if (piece) { await p.reload(); await ready(p, bolds.get(p) || 1); } await closeUp(p, id, { ft, at, look, turn, low, cut, clear, whole, piece, out, street, ways }, again - 1); }
 }
 
 // read off the canvas itself: a browser's screenshot waits for a drawing that never stops moving
