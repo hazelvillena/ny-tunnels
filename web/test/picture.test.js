@@ -11,13 +11,16 @@ describe('a composed picture', () => {
   it.each([
     ['on one floor twice', ann, { ...ann, v: 60 }],
     ['over the yellow edge', { ...ann, u: 2 }],
-    ['in the way to the wide gate', { ...bo, u: 25 }],
-    ['off every floor', { ...ann, u: 34 }],
+    ['in the way to the wide gate', { ...bo, u: 25 }, ann],
+    ['off every floor', { ...ann, u: 34 }, { ...ann, id: 'cat' }],
     ['sliced by the cut', { ...ann, v: 149.5 }],
   ])('sees somebody %s', (say, ...people) => expect(see(...people)).toEqual([say]));
+  it('sees a platform with nobody on it', () => expect(see(bo)).toEqual(['with nobody on it']));
   it('sees a train cut open, and lets one end at its joint', () => { const open = b => pictureFaults({ rooms, people: [], piece, cars: [{ id: 't1', a: 90, b, edge: 150 }] }).map(f => f[1]); expect(open(165)).toEqual(['a train cut open']); expect(open(146)).toEqual([]); });
   it.each([
     ['a slice of a car', { cars: [{ id: 't1', a: 144, b: 195, edge: 150, back: 5 }] }], ['a slice of a car', { cars: [{ id: 't1', a: -30, b: 12, edge: 150, back: 5 }] }], ['an elevator with no sidewalk', { lifts: [{ id: 'e1', ground: false }] }],
+    ['a train shaved along its side', { cars: [{ id: 't1', a: 20, b: 71, edge: 150, back: 5, side: [61, 70], cut: [-5, 70] }] }],
+    ['in a wheelchair where no elevator goes', { people: [{ ...ann, seated: true }], reach: [-15] }], ['a street stair with no handrail', { flights: [{ id: 'e1', rail: false }] }],
     ['a stair cut in half', { rooms: [...rooms, { id: 's', rect: [10, 130, 16, 170], ramp: { z0: -45, z1: -30 } }] }], ['filled 70%', { ink: [0.15, 0.2, 0.85, 0.8] }], ['off its middle', { ink: [0.01, 0.1, 0.91, 0.9] }],
   ])('sees %s', (say, fault) => expect(pictureFaults({ rooms, people: [], piece, ...fault }).map(f => f[1])).toEqual([say]));
   it('passes a car whole at the back, an elevator on its sidewalk, a stair whole, a frame well filled', () => expect(pictureFaults({ rooms: [...rooms, { id: 's', rect: [10, 90, 16, 130], ramp: { z0: -45, z1: -30 } }], people: [], piece, cars: [{ id: 't1', a: 8, b: 59, edge: 150, back: 5 }], lifts: [{ id: 'e1', ground: true }], ink: [0.04, 0.05, 0.96, 0.95] })).toEqual([]));

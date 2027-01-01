@@ -1,6 +1,6 @@
 // What a composed illustration (tools/frame.mjs `piece`) is measured against, once everybody is in place. Each check is a
 // rule a picture broke once; test/picture.test.js plants each fault. Runs inside the page, so it stands on its own.
-export function pictureFaults({ rooms, people, piece, cars = [], lifts = [], ink }) {
+export function pictureFaults({ rooms, people, piece, cars = [], lifts = [], flights = [], reach = null, ink }) {
   const out = [], in4 = ([a, b, c, d], u, v, m = 0) => u > a + m && u < c - m && v > b + m && v < d - m, met = new Map();
   for (const { id, u, v, z, seated, stays, moving, flight } of people) {
     const at = `${id} at ${Math.round(u)}, ${Math.round(v)}`, r = rooms.find(r => !r.ramp && Math.abs(r.z - z) < 0.5 && in4(r.rect, u, v));
@@ -11,12 +11,20 @@ export function pictureFaults({ rooms, people, piece, cars = [], lifts = [], ink
     if (!seated && !stays) for (const f of r.fare || []) { if (f.line) continue; let a = f.from; const [x, y] = f.axis === 'u' ? [u, v] : [v, u];
       for (const [kind, n] of f.devices) { if (!/turnstile/.test(kind) && Math.abs(y - f.at) < 14 && x > a - 6 && x < a + n * 3 + 6) out.push([at, 'in the way to the wide gate']); a += n * 3; } }
   }
+  // somebody waits for the train: on the platform, not only in the hall over it
+  if (people.length && !people.some(({ u, v, z }) => rooms.some(r => r.kind === 'platform' && Math.abs(r.z - z) < 0.5 && in4(r.rect, u, v)))) out.push(['the platform', 'with nobody on it']);
   // `cars` [{ id, a, b, edge }]: the cut on the eye's side of each, which shows a car whole or not at all (give or take a joint)
   for (const { id, a, b, edge } of cars) if (edge - a >= 14 && b - edge >= 14) out.push([id, 'a train cut open']);
   // nor a slice of one, at that cut or at the back (`back`: the one on the far side)
   for (const { id, a, b, back, edge } of cars) for (const shown of edge > back ? [b - back, edge - a] : [back - a, b - edge]) if (shown > 0 && shown < 14) out.push([id, 'a slice of a car']);
+  // nor one shaved along its side by the cut (`side` [lo, hi] ft across the track, `cut` [lo, hi])
+  for (const { id, side, cut } of cars) if (side && cut.some(c => c > side[0] - 0.2 && c < side[1] + 0.2)) out.push([id, 'a train shaved along its side']);
   // `lifts` [{ id, ground }]: an elevator that comes up to the street stands on a sidewalk
   for (const { id, ground } of lifts) if (!ground) out.push([id, 'an elevator with no sidewalk']);
+  // `reach` [z]: the floors an elevator in the picture stops at; a rider in a wheelchair is on no other
+  if (reach) for (const { id, z, seated } of people) if (seated && !reach.some(x => Math.abs(x - z) < 1)) out.push([id, 'in a wheelchair where no elevator goes']);
+  // `flights` [{ id, rail }]: a stair to the street has its handrails
+  for (const { id, rail } of flights) if (!rail) out.push([id, 'a street stair with no handrail']);
   // a stair down from the platform is shown whole or not at all
   const floors = rooms.filter(r => r.kind === 'platform' && [0, 1].every(k => r.rect[k] < piece[k + 2] && r.rect[k + 2] > piece[k]));
   for (const { id, rect, ramp } of rooms) if (ramp && floors.some(f => Math.abs(Math.max(ramp.z0, ramp.z1) - f.z) < 1)) for (const k of [0, 1]) if ([piece[k], piece[k + 2]].some(at => at > rect[k] + 1 && at < rect[k + 2] - 1) && rect[1 - k] < piece[3 - k] && rect[3 - k] > piece[1 - k]) out.push([id, 'a stair cut in half']);

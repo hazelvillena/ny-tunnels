@@ -436,14 +436,14 @@ function wells(spec, part, { first, holes, ring, wall }, rooms) {
   }
   const H = PIECE.walk + PIECE.soil, down = first.turn ? [] : rooms.filter(r => r.ramp && !r.turn && Math.max(r.ramp.z0, r.ramp.z1) === STREET_Z && r.ramp.axis === first.ramp?.axis && holes.some(h => overlap(h, r.rect)));
   for (const c of down.length ? [0, 1] : []) { // behind the flights, whichever side that is
-    const k = first.ramp.axis === 'u' ? 0 : 1, at = wall?.side === c ? wall.at : c ? Math.max(...down.map(r => r.rect[3 - k])) + 0.05 : Math.min(...down.map(r => r.rect[1 - k])) - 0.45, far = down.reduce((a, r) => ((c ? r.rect[3 - k] > a.rect[3 - k] : r.rect[1 - k] < a.rect[1 - k]) ? r : a)), { z0, z1 } = far.ramp, [a, b] = [far.rect[k], far.rect[k + 2]], foot = Math.min(z0, z1) - 9, to = wall?.side === c ? wall.to : z0 < z1 ? a : b;
+    const k = first.ramp.axis === 'u' ? 0 : 1, at = wall?.side === c ? wall.at : c ? Math.max(...down.map(r => r.rect[3 - k])) + 0.05 : Math.min(...down.map(r => r.rect[1 - k])) - 0.45, far = down.reduce((a, r) => ((c ? r.rect[3 - k] > a.rect[3 - k] : r.rect[1 - k] < a.rect[1 - k]) ? r : a)), { z0, z1 } = far.ramp, [a, b] = [far.rect[k], far.rect[k + 2]], foot = Math.min(z0, z1) - 9, to = wall?.side === c ? wall.to : z0 < z1 ? a + 0.05 : b - 0.05; // a hair short of the hall's wall, or the two faces fight in one plane
     const run = b - a, sink = 6 / Math.abs(z1 - z0) * run, up = z0 > z1 ? a : b, s1 = z0 > z1 ? 1 : -1, low = (z0 > z1 ? b : a) - s1 * sink; // it goes 6 ft under the flight, and on past its foot to the elevator
     const sh = new THREE.Shape([[up, -H], [to, -H], [to, foot], [low, foot], [up, -6]].map(p => new THREE.Vector2(...p))), g = new THREE.ExtrudeGeometry(sh, { depth: 0.4, bevelEnabled: false }), n = [0, 0]; n[1 - k] = c ? 1 : -1;
     if (k) { g.rotateY(Math.PI / 2); g.translate(at, 0, 0); } else g.translate(0, 0, -at - 0.4);
     const m = part.mesh(new THREE.Mesh(g, [texMat(TEX.wallTile.tex, 1 / TEX.wallTile.cell, 1 / TEX.wallTile.cell), flat(P.cap)]), 'ink', 30); onlyInPicture(part, m); Object.assign(m.userData, { lobby: { n } });
     // a row of posters under that wall's band, where it stands clear of the flight, as along a station's escalators (artistic)
     const t = spec.types.wall_art?.one_sheet, ats = [], z = t && -H - PIECE.band[1] - 0.8 - t.dims.h - t.dims.bottom;
-    if (t) for (let x = run * 0.6; x < run; x += 6) if (Math.max(z0, z1) - x / run * Math.abs(z1 - z0) < z + t.dims.bottom + 1) ats.push({ [k ? 'v' : 'u']: up + s1 * x, [k ? 'u' : 'v']: c ? at : at + 0.4, z, axis: k ? 'v' : 'u', n: c ? -1 : 1, pick: 12 + ats.length });
+    if (t) for (let x = run * 0.6; x < run - t.dims.w / 2 - 1; x += 6) if (Math.max(z0, z1) - x / run * Math.abs(z1 - z0) < z + t.dims.bottom + 1) ats.push({ [k ? 'v' : 'u']: up + s1 * x, [k ? 'u' : 'v']: c ? at : at + 0.4, z, axis: k ? 'v' : 'u', n: c ? -1 : 1, pick: 12 + ats.length });
     if (ats.length) { const m = typed(part.mesh(wallArt(t, ats), 'ink', 30), t); onlyInPicture(part, m); delete m.userData.hung; Object.assign(m.userData, { lobby: { n }, mounted: true }); }
     const trim = spec.lines[first.line]?.paint?.trim; if (!trim) continue; // the line's band runs along its top, as on the hall's walls
     const [p, q] = [Math.min(up, to), Math.max(up, to)], e = c ? [at - 0.06, at] : [at + 0.4, at + 0.46], [z0_, z1_] = [-H - PIECE.band[1], -H - PIECE.band[0]];
@@ -457,11 +457,13 @@ function wells(spec, part, { first, holes, ring, wall }, rooms) {
     if (k) { g.rotateY(Math.PI / 2); g.translate(at, 0, 0); } else g.translate(0, 0, -at - 0.2);
     const w = part.mesh(new THREE.Mesh(g, flat(P.concrete, 1)), null); onlyInPicture(part, w); Object.assign(w.userData, { lobby: { n }, lightless: true });
   }
-  for (const r of down) if (r.kind === 'stair' && D) {
-    const k = r.ramp.axis === 'u' ? 0 : 1, p = [], at = (q, e, z) => (k ? [e, q, z] : [q, e, z]), top = z => z + D.h < -H;
-    for (const e of [r.rect[1 - k] + 0.25, r.rect[3 - k] - 0.25]) { const z = q => footZ(r, ...at(q, e)), n = Math.round((r.rect[k + 2] - r.rect[k]) / D.picket), q = i => Math.min(r.rect[k + 2] - 0.05, Math.max(r.rect[k] + 0.05, r.rect[k] + i * D.picket));
-      for (let i = 0; i <= n; i++) { const a = z(q(i)); if (!top(a)) continue; p.push([bar(at(q(i), e, a), at(q(i), e, a + D.h), i % 12 ? 0.03 : 0.1, 4), rail.colors.steel]); if (i < n && top(z(q(i + 1)))) p.push([bar(at(q(i), e, a + D.h), at(q(i + 1), e, z(q(i + 1)) + D.h), 0.08, 5), rail.colors.steel]); } }
-    if (p.length) { const m = typed(part.mesh(fine(p), null), rail); onlyInPicture(part, m); Object.assign(m.userData, { base: Math.min(r.ramp.z0, r.ramp.z1), mounted: true }); }
+  // its handrails: the plain steel of a stair indoors, or where the station has none the pickets of its own platform stairs
+  const own = spec.types.handrail?.picket_black, hand = rail ? { t: rail, h: D.h, picket: D.picket, color: rail.colors.steel } : own && { t: own, h: own.dims.screen_h, picket: own.dims.picket, color: own.color_grip };
+  for (const r of down) if (r.kind === 'stair' && hand) {
+    const k = r.ramp.axis === 'u' ? 0 : 1, p = [], at = (q, e, z) => (k ? [e, q, z] : [q, e, z]), top = z => z + hand.h < -H;
+    for (const e of [r.rect[1 - k] + 0.25, r.rect[3 - k] - 0.25]) { const z = q => footZ(r, ...at(q, e)), n = Math.round((r.rect[k + 2] - r.rect[k]) / hand.picket), q = i => Math.min(r.rect[k + 2] - 0.05, Math.max(r.rect[k] + 0.05, r.rect[k] + i * hand.picket));
+      for (let i = 0; i <= n; i++) { const a = z(q(i)); if (!top(a)) continue; p.push([bar(at(q(i), e, a), at(q(i), e, a + hand.h), i % 12 ? 0.03 : 0.1, 4), hand.color]); if (i < n && top(z(q(i + 1)))) p.push([bar(at(q(i), e, a + hand.h), at(q(i + 1), e, z(q(i + 1)) + hand.h), 0.08, 5), hand.color]); } }
+    if (p.length) { const m = typed(part.mesh(fine(p), null), hand.t); onlyInPicture(part, m); Object.assign(m.userData, { base: Math.min(r.ramp.z0, r.ramp.z1), mounted: true }); }
   }
 }
 // an elevator and a way in from the street to the same hall, near each other, come up on one sidewalk: it runs past the flights
