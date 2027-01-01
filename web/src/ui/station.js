@@ -37,8 +37,8 @@ export function createStationUI({ colorFor, refLinks, onView, onPick, onPoint, o
     $('secbar').innerHTML = '<button data-slide="-1" aria-label="Move the cut back" title="Move the cut back ([)">◂</button>' + fx.sections.map(c => `<button data-axis="${esc(c.axis)}" data-at="${Number(c.at)}">${esc(c.name)}</button>`).join('') + '<button data-slide="1" aria-label="Move the cut forward" title="Move the cut forward (])">▸</button><button data-turn aria-label="Turn the cut the other way">Turn</button>';
     syncSection();
   }
-  // a cut line lights up while the cut is on it
-  function syncSection() { $('secbar').querySelectorAll('button[data-axis]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.axis === fx.sec.axis && Math.abs(Number(b.dataset.at) - fx.sec.at) < 1))); }
+  // a cut line lights up while the cut is on it, or runs the same way where no other line does
+  function syncSection() { const all = [...$('secbar').querySelectorAll('button[data-axis]')], same = all.filter(b => b.dataset.axis === fx.sec.axis); for (const b of all) b.setAttribute('aria-pressed', String(same.includes(b) && (same.length === 1 || Math.abs(Number(b.dataset.at) - fx.sec.at) < 1))); }
   let sliding = 0;
   function slide(d) { if (fx.view !== 'section') return; fx.moveSection(fx.sec.at + d); syncSection(); }
   // held down, an arrow keeps the cut moving
@@ -78,10 +78,7 @@ export function createStationUI({ colorFor, refLinks, onView, onPick, onPoint, o
       if (a === 'go') { close(); d.go(); return; }
       if (a === 'walk') { if (d.spot) fx.teleportTo(d.spot); else fx.walkHere(land); showView('walk'); close(); }
       if (a === 'sec') {
-        // across the room: perpendicular to its long side
-        const r = d.room.rect, longU = r[2] - r[0] > r[3] - r[1];
-        const axis = longU ? 'u' : 'v';
-        fx.sectionAt(d.room, axis); showView('section');
+        fx.sectionAt(d.room); showView('section');
         syncSection();
       }
       if (a === 'plan') { fx.setView('plan'); fx.setLevel(d.room.z); showView('plan'); }

@@ -20,6 +20,7 @@ import { peopled } from './people/sprites.js';
 import { placeStations, passages } from './station/hub.js';
 import { tunnelOf } from './station/tunnels.js';
 import { forget, aura } from './people/sprites.js';
+import { cutFor } from './nav/cut.js';
 import { levelsOf, openAt, clearOf, planCutOf, PLAN_DEEP, spotOn } from './nav/levels.js';
 import { createLive } from './live/feed.js';
 import { minutes, soonest } from './live/next.js';
@@ -644,11 +645,11 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     const now = secLevel(), cuts = l => l.rooms.some(r => meets(r));
     if (now) {
       const to = cuts(now) ? now : levels.filter(cuts).sort((x, y) => Math.abs(x.z - now.z) - Math.abs(y.z - now.z))[0]; if (to && to !== now) { focusId = null; autoCut = false; manualCut = true; cutZ = to.z + 6; markSec(); }
-      const own = section.on(a, rig.heading()); if (own) { rig.view(root.localToWorld(cx.V(...(k ? [own.x, sec.at] : [sec.at, own.x]), own.z)), rig.dir(), own.span); return; }
+      const own = section.on(a, rig.heading()); if (own) { rig.view(root.localToWorld(cx.V(...(k ? [own.x, sec.at] : [sec.at, own.x]), own.z)), rig.square, own.span); return; }
     }
     const near = levels.flatMap(l => l.rooms).flatMap(r => slice(ringOf(r), sec.axis, sec.at)).map(([lo, hi]) => { const pad = Math.min(IN, (hi - lo) / 2); return Math.max(lo + pad, Math.min(hi - pad, a)); }).sort((x, y) => Math.abs(x - a) - Math.abs(y - a))[0];
     if (near === undefined || Math.abs(near - a) < rig.span() * 0.4) return;
-    rig.view(root.localToWorld(cx.V(...(k ? [near, sec.at] : [sec.at, near]), t.y)), rig.dir(), rig.span());
+    rig.view(root.localToWorld(cx.V(...(k ? [near, sec.at] : [sec.at, near]), t.y)), rig.square, rig.span());
   }
   function buildSec() {
     dropSec();
@@ -727,6 +728,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   function side() { const d = rig.dir(); if (laid && view === 'axon' && !rig.flying && d.angleTo(laid) > 0.1) home = d.clone(); laid = null; return home ??= tallDir().clone(); }
   let seenFrom = null; // where Axon was last looked at from: you come back to that side of it
   function setView(name, opt = {}) {
+    rig.square = null;
     const from = view; if (from === 'axon') seenFrom = rig.dir().clone();
     view = name;
     // keep your place between Axon, Plan and Walk when zoomed in; Fit (opt.reset) frames the whole complex
@@ -737,6 +739,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     rig.cc.touches.three = name === 'section' ? ACT.NONE : ACT.TOUCH_ROTATE;
     if (name !== 'walk') { follow = false; stop(); }
     if (name !== 'plan' && planCut) { planCut = false; if (!manualCut) cutZ = null; }
+    if (from === 'axon' && name !== 'axon' && autoCut) { cutZ = cutGoal; if (cutGoal === null) { autoCut = false; focusId = null; } } // a cut still on its way down is where it was going
     // a level is kept from one drawing to the next: Walk starts on the one you opened, and what you see after a walk is where you got to
     const open = cutZ !== null && !planCut && levels.find(l => l.z <= cutZ - 2), up = l => l && !l.street && l.rooms.length;
     if (name === 'walk' && from !== 'walk' && up(open) && Math.abs(me.state.z - open.z) > 6) { const [u, v] = spotOn(open.rooms, ...lookingAt()), r = open.rooms.find(q => u >= q.rect[0] && u <= q.rect[2] && v >= q.rect[1] && v <= q.rect[3]) || open.rooms[0]; land(onFloor(nav, { u, v, room: r.id })); }
@@ -749,10 +752,9 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     if (name === 'section') {
       if (opt.axis) sec.axis = opt.axis;
       if (opt.at !== undefined) sec.at = opt.at;
-      if (!opt.axis && opt.at === undefined && up(open)) { // the cut runs through the level you had open
-        const k = sec.axis === 'v' ? 1 : 0, spot = spotOn(open.rooms, ...(from === 'section' ? midOf(open.rooms[0]) : lookingAt())), r = open.rooms.find(q => meets(q)) || open.rooms.find(q => spot[0] >= q.rect[0] && spot[0] <= q.rect[2] && spot[1] >= q.rect[1] && spot[1] <= q.rect[3]) || open.rooms[0];
-        if (!meets(r)) sec.at = midOf(r)[k];
-        opt.focus ??= Math.max(r.rect[1 - k], Math.min(r.rect[3 - k], spot[1 - k])); // and looks at it
+      if (opt.at === undefined) { // pressed: the station's own cut; a level chosen in Section keeps the way you turned it
+        const held = from === 'section' && !opt.reset, cut = cutFor(up(open) ? open : null, held ? sec : VIEW.sections[0], spec.frame.bend, held);
+        sec.axis = cut.axis; sec.at = cut.at; opt.focus ??= cut.focus;
       }
       buildSec();
       const F = VIEW.section_focus || {}, mid = opt.focus ?? F[sec.axis] ?? (sec.axis === 'v' ? (bu0 + bu1) / 2 : (bv0 + bv1) / 2), f = section.frame(mid), wide = innerWidth / innerHeight;
@@ -761,7 +763,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
       const x = box ? f.x - (side / 2 || (f.all ? 22 : 0) * Math.max(1, innerHeight / innerWidth)) * span / innerHeight : mid, fz = f ? f.z : F.z ?? VIEW.overview.z; // clear of the panel of levels on the left
       const own = PHONE.matches && !opt.span && section.on(opt.focus ?? mid); // on a phone, close on the room of the level you are on
       const p = root.localToWorld(cx.V(...(sec.axis === 'v' ? [own?.x ?? x, sec.at] : [sec.at, own?.x ?? x]), own?.z ?? fz)); // a cut is a flat plane, whatever the track does
-      rig.view(p, worldDir(section.viewDir), opt.span || own?.span || span);
+      rig.view(p, rig.square = worldDir(section.viewDir), opt.span || own?.span || span); // whatever interrupts it, the camera ends square to the cut
     } else {
       dropSec();
       if (name === 'plan') {
@@ -972,7 +974,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     walkHere(room) { const r = nav.byId.get(room.id), [u, v] = midOf(r); teleportTo({ u, v, room: r.id }); },
     // a wave where you clicked, in any drawing
     wave(spot) { waves.send(spot.at, { on: floorOf(spot.room) }); },
-    sectionAt(room, axis) { const p = V(...middleOf(room), 0); setView('section', { axis, at: axis === 'v' ? -p.z : p.x, focus: axis === 'v' ? p.x : -p.z }); },
+    sectionAt(room, axis = cutFor({ rooms: [room] }, VIEW.sections[0], spec.frame.bend).axis) { const p = V(...middleOf(room), 0); setView('section', { axis, at: axis === 'v' ? -p.z : p.x, focus: axis === 'v' ? p.x : -p.z }); },
     overview: { target: toWorld(VIEW.overview.u, VIEW.overview.v, VIEW.overview.z), dir: ISO.clone().applyQuaternion(root.quaternion).normalize(), span: VIEW.overview.span },
     whole: () => frameAll(rig.dir()), // the whole station, from the side you are looking from
     sections: VIEW.sections,

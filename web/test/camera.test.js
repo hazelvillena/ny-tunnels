@@ -24,6 +24,14 @@ it('a zoom while the camera turns and travels stays where it was going', () => {
   for (let i = 0; i < 100; i++) rig.update(0.05);
   expect(rig.over(20).distanceTo(goal)).toBeLessThan(20);
 });
+it('a look square at a cut ends square, whatever stops it on the way', () => {
+  const to = new THREE.Vector3(1, 0, 0);
+  for (const stop of [rig => rig.cc.dispatchEvent({ type: 'controlstart' }), rig => rig.view(new THREE.Vector3(13700, 0, 600), rig.dir(), 80), rig => rig.zoomBy(1.5)]) {
+    const { rig } = rigOf(); rig.cc.maxPolarAngle = Math.PI / 2; rig.square = to; rig.view(new THREE.Vector3(13900, 0, 600), to, 60); for (let i = 0; i < 10; i++) rig.update(0.03);
+    stop(rig); for (let i = 0; i < 300; i++) rig.update(0.03);
+    expect(rig.dir().angleTo(to)).toBeLessThan(0.002);
+  }
+});
 it('a wheel over a name or a lens reaches the drawing', () => {
   class Wheel { constructor(type, init) { this.type = type; this.deltaY = init.deltaY; this.clientX = init.clientX; } preventDefault() { this.stopped = true; } }
   const sent = [], heard = {}, cam = new THREE.OrthographicCamera(-1, 1, 1, -1);

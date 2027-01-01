@@ -44,7 +44,7 @@ const look = () => {
     row: rows.findIndex(b => b.getAttribute('aria-pressed') === 'true'), column: shown(q('#cut')), flag: shown(flag) ? flag.innerText.replace(/\s+/g, ' ').trim() : '', flagBox: shown(flag) ? box(flag) : null,
     name: shown(q('#where')) ? q('#where').innerText.replace(/\s+/g, ' ').trim() : '', cut: fx.cutZ, you: fx.view === 'walk' ? fx.playerZ() : null, boxes, free: free / 800, W: innerWidth, H: innerHeight, phone: innerWidth <= 700 || innerHeight <= 500,
     span: __nyt.rig.span(), dead: small && !q('#cut.open') ? [] : rows.map((b, i) => { const [x0, y0, x1, y1] = box(b); let own = 0; for (let k = 0; k < 11; k++) own += b.contains(document.elementFromPoint((x0 + x1) / 2, y0 + (k + 0.5) / 11 * (y1 - y0))); return { i, own: own / 11 }; }),
-    sec: { ...fx.sec }, line: q('#secbar [aria-pressed=true]')?.textContent || '', any: fx.anyOnScreen(), tag: [...document.querySelectorAll('.lab.here')].find(shown)?.textContent || '',
+    sec: { ...fx.sec }, slant: (() => { const d = __nyt.rig.dir().applyQuaternion(fx.root.quaternion.clone().invert()); return Math.acos(Math.min(1, fx.sec.axis === 'v' ? d.z : d.x)) * 180 / Math.PI; })(), line: q('#secbar [aria-pressed=true]')?.textContent || '', any: fx.anyOnScreen(), tag: [...document.querySelectorAll('.lab.here')].find(shown)?.textContent || '',
     missing: [...document.querySelectorAll('#hub:not([hidden]) button[aria-pressed=false]')].map(b => b.textContent).filter(n => ![...document.querySelectorAll('#cut .stops .other b')].some(e => n.includes(e.textContent))), card: shown(q('#detail')),
     ticks: [...document.querySelectorAll('#labels .tick, #stage .tick')].filter(shown).map(e => { const [a, t, c, d] = box(e), on = document.elementFromPoint((a + c) / 2, (t + d) / 2)?.closest('#cut, #hud, #top, #tools, #secbar, #views, #slice, #navc'); return { text: e.textContent.trim(), under: on?.id || '' }; }),
     meets: fx.levels.flatMap(l => l.rooms).filter(r => r.kind === 'platform' && (k => r.rect[k] < fx.sec.at && r.rect[k + 2] > fx.sec.at)(fx.sec.axis === 'v' ? 1 : 0)).length,
@@ -55,6 +55,7 @@ const look = () => {
 const feet = s => { const m = s.match(/(\d+) ft\s*(below|above|down|up)?/); return m ? Number(m[1]) * (/below|down/.test(m[2]) ? -1 : 1) : 0; };
 const nameOf = l => (l.street ? 'the street' : `${l.name} (${Math.round(l.z)} ft)`);
 export const CHECKS = {
+  'the section is looked at square on': s => s.view === 'section' && s.slant > 0.5 && `the camera is ${Math.round(s.slant)}° off square to the cut`,
   'the level asked for is the one marked': (s, ask) => ask.level !== undefined && s.column && s.row !== ask.level && `asked for ${nameOf(s.levels[ask.level])}, the column marks ${s.row < 0 ? 'none' : nameOf(s.levels[s.row])}`,
   'the drawing asked for is the one shown': (s, ask) => ask.view && (s.view !== ask.view || s.button !== ask.view) && `asked for ${ask.view}, shows ${s.view} with ${s.button} pressed`,
   'the tab reads the level marked': s => s.column && s.row >= 0 && s.flagBox && Math.abs(Math.abs(feet(s.flag)) - Math.abs(s.you ?? s.levels[s.row].z)) > 1 && `the tab says "${s.flag}" at ${s.you === null ? nameOf(s.levels[s.row]) : `${Math.round(s.you)} ft`}`,
@@ -129,6 +130,13 @@ const four = (h, c) => [ // one level, in each of the four drawings
   ['Press a level part way down', () => h.level(deep(c)), { level: deep(c), view: 'axon', press: true }],
   ...VIEWS.map(v => [`Change the drawing to ${v[0].toUpperCase()}${v.slice(1)}, to see the same level`, () => h.press(`#views [data-view=${v}]`), { view: v, level: deep(c) }]),
 ];
+// at the camera's own speed (`rest` hurries it) and with the cut still sinking, as on arrival: a hand on the drawing while it is on its way
+const halfway = h => ['Press Section, and move the drawing before it gets there', async () => {
+  await h.p.evaluate(() => { const { rig, fx } = __nyt; if (rig.hurried) { rig.update = rig.hurried; rig.hurried = null; } fx.resetCut(); });
+  const { width, height } = h.p.viewportSize(), [x, y] = [width * 0.5, height * 0.45];
+  const was = await h.p.evaluate(() => __nyt.rig.dir().toArray());
+  await h.press('#views [data-view=section]'); await h.p.waitForFunction(was => __nyt.rig.dir().toArray().reduce((n, v, i) => n + v * was[i], 0) < 0.998, was); await h.down([x, y]); await h.to([x + 30, y + 10]); await h.up();
+}, { view: 'section' }];
 export const JOURNEYS = {
   phone: {
     knife: (h, c) => [ // the thumb stays down: what does it read as it goes?
@@ -155,6 +163,8 @@ export const JOURNEYS = {
       ['Pinch back out', () => h.two([160, 400], 0.45), { level: floors(c).at(-1), close: true }],
     ],
     section: h => [
+      halfway(h),
+      ['Press Axon', () => h.press('#views [data-view=axon]'), { view: 'axon' }],
       ['Press Section', () => h.press('#views [data-view=section]'), { view: 'section' }],
       ['Slide the red line along the bar at the bottom, a thumb still down', async () => { const [x, y] = await h.mid('#slice'); await h.down([x, y]); await h.to([x + 90, y]); }, { view: 'section' }],
       ['Lift the thumb', () => h.up(), { view: 'section' }],
@@ -190,8 +200,10 @@ export const JOURNEYS = {
       ['Page Up', () => h.key('PageUp'), { level: Math.min(c.n - 1, few(floors(c), 3).length) - 1 }],
     ],
     section: (h, c) => [
+      halfway(h),
+      ['Press Axon', () => h.press('#views [data-view=axon]'), { view: 'axon' }],
       ['Press Section', () => h.press('#views [data-view=section]'), { view: 'section' }],
-      ...c.lines.slice(-1).map(l => [`Press the cut line "${l}"`, () => h.press(`#secbar button[data-axis]:nth-last-child(2)`), { view: 'section', line: l }]),
+      ...c.lines.slice(-1).map(l => [`Press the cut line "${l}"`, () => h.press(`#secbar button:nth-last-child(1 of [data-axis])`), { view: 'section', line: l }]),
       ['Press a level in the column', () => h.level(deep(c)), { view: 'section', level: deep(c) }],
       ['Press Axon, to see that level from above', () => h.press('#views [data-view=axon]'), { view: 'axon' }],
     ],

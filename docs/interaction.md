@@ -54,7 +54,7 @@ Zoom into the paper between stations and a button offers the way back to the sta
 
 Click anything (a person too) to outline it in red and open its card: that thing itself, alone and live, whole or, when it is longer than a train car, a clean square piece of it, to turn by dragging (`render/item.js`), what it is, where, the next trains and a fact or two, then the actions (walk here, section, plan). Everything else, and how it is known, is under Details and sources. The card is a callout beside what you clicked, its pointer on it, and follows it as the view or the person moves; on a phone it is a sheet at the bottom that moves to the top when it would cover it. The quick tour, in More, has four steps; each step sits beside the control it explains.
 
-Section offers the streets that cross the station; a station with none (most drafts) gets a cut along its longest platform and one across the line.
+Section is one flat cut looked at square on, by one rule (`src/nav/cut.js`): along the platforms, through the main room of the level you are on, never from wherever you were looking. You turn it or slide it; nothing else does. It offers the streets that cross the station; a station with none (most drafts) gets Along the line and Across the line.
 
 Click a person (in any view, walking too) for their card: the station's riders over 12 months (MTA), how many people the room holds at 9 sq ft each (1920 standard), and the lines they wait for. Who they are and where they stand is artistic. People are drawn at true size whatever the zoom, so they scale smoothly; their pixels stay crisp, and when they get too small to read they dissolve in an ordered dither rather than pop.
 
