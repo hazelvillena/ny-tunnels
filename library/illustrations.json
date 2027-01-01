@@ -1,4 +1,4 @@
-{"about": "The stations drawn as illustrations for the Library, in the order they hang. An artistic choice: `at` is where the picture looks (hall: the fare control, platform: its busiest spot), `ft` how much of the station it holds; a composed one says where itself (`look` [u, v, z], `cut`, `turn`: web/tools/compose.mjs finds them; `clear`: trains and rooms left out; `without`: what the caption says of them). Drawn by web/tools/illustrate.mjs.",
+{"about": "The stations drawn as illustrations for the Library, in the order they hang. An artistic choice: `at` is where the picture looks (hall: the fare control, platform: its busiest spot), `ft` how much of the station it holds; a composed one says where itself (`look` [u, v, z], `cut`, `turn`: web/tools/compose.mjs finds them; `clear`: trains and rooms left out; `without`: what the caption says of them; `piece` [u0, v0, u1, v1]: lifted out whole, cut clean on those four sides; `out`: a train pulling away, and where its near end is; `street`: the name lettered on its roadway, from the MTA's own note on the elevator there, and the lane line it replaces). Drawn by web/tools/illustrate.mjs.",
  "pictures": [
   {"id": "delancey-st-essex-st-mjz", "ft": 78, "look": [0, 31, -5], "cut": "street", "turn": 0, "clear": ["mjz-t1"]},
   {"id": "canal-st-ace", "ft": 108, "look": [-48.9, 361.9, -14.2], "cut": "street", "turn": 0},
@@ -15,7 +15,7 @@
   {"id": "23-st-rw", "ft": 103, "look": [-76.4, -194.8, -15], "cut": "street", "turn": 0},
   {"id": "34-st-hudson-yards-7", "ft": 165, "look": [4.7, 1.1, -31.2], "cut": "street", "turn": 270},
   {"id": "astor-pl-6", "ft": 87, "look": [-90, -68, -10], "cut": "street", "turn": 90},
-  {"id": "59-st-columbus-circle-acbd", "ft": 114, "look": [-35, -277, -11], "cut": "street", "turn": 90, "clear": ["acbd-t0", "acbd-box-tunnel"]},
+  {"id": "59-st-columbus-circle-acbd", "ft": 166, "look": [-36, -245, -9.5], "cut": "street", "turn": 90, "clear": ["acbd-box-tunnel"], "piece": [-112, -350, -5.4, -171.9], "out": [["acbd-t1", -235]], "street": ["58 ST", 3.5]},
   {"id": "21-st-queensbridge-m", "ft": 84, "look": [-24, 186, -13], "cut": "street", "turn": 0},
   {"id": "myrtle-wyckoff-avs-l", "ft": 100, "look": [-11, -150, -7], "cut": "street", "turn": 90, "clear": ["e0", "e1"], "without": "Two more street stairs are left out"},
   {"id": "wall-st-23", "ft": 104, "look": [2, -120, -7], "cut": "street", "turn": 90, "clear": ["e0", "e2", "e4"], "without": "Three more street stairs are left out"},

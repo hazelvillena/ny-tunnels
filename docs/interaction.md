@@ -62,7 +62,7 @@ Click a person (in any view, walking too) for their card: the station's riders o
 
 The Library and Sources open as a large modal over the drawing (a native dialog: Esc, a click outside or × closes it), so you never lose your place.
 
-The Library is a sheet per kind of thing: Illustrations, Trains, Stations, New Yorkers, Parts. An illustration opens large, saves as a print with its name and lines, or takes you inside. What hangs there is `library/illustrations.json`; `tools/illustrate.mjs` draws it.
+The Library is a sheet per kind of thing: Illustrations, Trains, Stations, New Yorkers, Parts. An illustration opens large, saves as a print with its name and lines, or takes you inside. What hangs there is `library/illustrations.json`; `tools/illustrate.mjs` draws it. One with a `piece` is lifted out whole and cut clean on four sides; nothing is saved of it that breaks a rule of `evals/picture.js`.
 
 The levels are in every drawing. Labels never sit under a panel. Zooming in leans towards what is drawn, so it never ends on blank paper (`nav/steer.js`, `core/camera.js`; `tools/zoom.mjs` checks it).
 

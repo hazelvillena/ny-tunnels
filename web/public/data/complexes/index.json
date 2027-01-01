@@ -182,7 +182,7 @@
    "short": "50 St",
    "file": "50-st-1.json",
    "anchor_stop": "126",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "side",
    "riders": 6157630,
    "stops": [
@@ -208,7 +208,7 @@
    "short": "23 St-Baruch College",
    "file": "23-st-baruch-college-6.json",
    "anchor_stop": "634",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "side",
    "riders": 5797889,
    "stops": [
@@ -299,7 +299,7 @@
    "short": "66 St-Lincoln Center",
    "file": "66-st-lincoln-center-1.json",
    "anchor_stop": "124",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "side",
    "riders": 4925860,
    "stops": [
@@ -325,7 +325,7 @@
    "short": "28 St",
    "file": "28-st-6.json",
    "anchor_stop": "633",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "side",
    "riders": 4593011,
    "stops": [
@@ -406,7 +406,7 @@
    "short": "Times Sq-42 St 7",
    "file": "times-sq-42-st-7.json",
    "anchor_stop": "725",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "island",
    "hub": {
     "id": "times-sq-42-st",
@@ -423,7 +423,7 @@
    "short": "Grand Central-42 St S",
    "file": "grand-central-42-st-s.json",
    "anchor_stop": "901",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "island",
    "hub": {
     "id": "grand-central-42-st",
@@ -457,7 +457,7 @@
    "short": "Grand Central-42 St 7",
    "file": "grand-central-42-st-7.json",
    "anchor_stop": "723",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "island",
    "hub": {
     "id": "grand-central-42-st",
@@ -508,7 +508,7 @@
    "short": "14 St-Union Sq 4 5 6",
    "file": "14-st-union-sq-456.json",
    "anchor_stop": "635",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "express",
    "hub": {
     "id": "14-st-union-sq",
@@ -525,7 +525,7 @@
    "short": "14 St-Union Sq N Q R W",
    "file": "14-st-union-sq-nqrw.json",
    "anchor_stop": "R20",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "express",
    "hub": {
     "id": "14-st-union-sq",
@@ -542,7 +542,7 @@
    "short": "14 St-Union Sq L",
    "file": "14-st-union-sq-l.json",
    "anchor_stop": "L03",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "island",
    "hub": {
     "id": "14-st-union-sq",
@@ -559,7 +559,7 @@
    "short": "34 St-Penn Station",
    "file": "34-st-penn-station-ace.json",
    "anchor_stop": "A28",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "local-express",
    "riders": 19891577,
    "stops": [
@@ -636,7 +636,7 @@
    "short": "Jackson Hts-Roosevelt Av E F M R",
    "file": "jackson-hts-roosevelt-av-74-st-efmr.json",
    "anchor_stop": "G14",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "express",
    "hub": {
     "id": "jackson-hts-roosevelt-av-74-st",
@@ -666,7 +666,7 @@
    "short": "51 St 6",
    "file": "lexington-av-51-53-sts-6.json",
    "anchor_stop": "630",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "side",
    "hub": {
     "id": "lexington-av-51-53-sts",
@@ -815,7 +815,7 @@
    "short": "Canal St R W",
    "file": "canal-st-rw.json",
    "anchor_stop": "R23",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "side",
    "hub": {
     "id": "canal-st",
@@ -849,7 +849,7 @@
    "short": "Canal St J Z",
    "file": "canal-st-jz.json",
    "anchor_stop": "M20",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "island",
    "hub": {
     "id": "canal-st",
@@ -934,7 +934,7 @@
    "short": "59 St 4 5 6",
    "file": "lexington-av-59-st-456.json",
    "anchor_stop": "629",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "stacked-side",
    "hub": {
     "id": "lexington-av-59-st",
@@ -951,7 +951,7 @@
    "short": "Lexington Av/59 St N R W",
    "file": "lexington-av-59-st-nrw.json",
    "anchor_stop": "R11",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "island",
    "hub": {
     "id": "lexington-av-59-st",
@@ -968,7 +968,7 @@
    "short": "Atlantic Av-Barclays Ctr 2 3 4 5",
    "file": "atlantic-av-barclays-ctr-2345.json",
    "anchor_stop": "235",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "local-express",
    "hub": {
     "id": "atlantic-av-barclays-ctr",
@@ -1002,7 +1002,7 @@
    "short": "Atlantic Av-Barclays Ctr B Q",
    "file": "atlantic-av-barclays-ctr-bq.json",
    "anchor_stop": "D24",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "island",
    "hub": {
     "id": "atlantic-av-barclays-ctr",
@@ -1019,7 +1019,7 @@
    "short": "Bleecker St 6",
    "file": "broadway-lafayette-st-bleecker-st-6.json",
    "anchor_stop": "637",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "side",
    "hub": {
     "id": "broadway-lafayette-st-bleecker-st",
@@ -1036,7 +1036,7 @@
    "short": "Broadway-Lafayette St B D F M",
    "file": "broadway-lafayette-st-bleecker-st-bdfm.json",
    "anchor_stop": "D21",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "express",
    "hub": {
     "id": "broadway-lafayette-st-bleecker-st",
@@ -1053,7 +1053,7 @@
    "short": "86 St",
    "file": "86-st-456.json",
    "anchor_stop": "626",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "stacked-side",
    "riders": 10022766,
    "stops": [
@@ -1066,7 +1066,7 @@
    "short": "Jay St-MetroTech R",
    "file": "jay-st-metrotech-r.json",
    "anchor_stop": "R29",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "island",
    "hub": {
     "id": "jay-st-metrotech",
@@ -1117,7 +1117,7 @@
    "short": "Delancey St-Essex St F",
    "file": "delancey-st-essex-st-f.json",
    "anchor_stop": "F15",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "side",
    "hub": {
     "id": "delancey-st-essex-st",
@@ -1394,7 +1394,7 @@
    "short": "86 St",
    "file": "86-st-1.json",
    "anchor_stop": "121",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "side",
    "riders": 4081572,
    "stops": [
@@ -1420,7 +1420,7 @@
    "short": "5 Av/53 St",
    "file": "5-av-53-st-ef.json",
    "anchor_stop": "F12",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "stacked",
    "riders": 4028180,
    "stops": [
@@ -1485,7 +1485,7 @@
    "short": "Spring St",
    "file": "spring-st-ce.json",
    "anchor_stop": "A33",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "side",
    "riders": 3851254,
    "stops": [
@@ -1524,7 +1524,7 @@
    "short": "Lexington Av/63 St",
    "file": "lexington-av-63-st-mq.json",
    "anchor_stop": "B08",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "stacked",
    "riders": 3795651,
    "stops": [
@@ -1615,7 +1615,7 @@
    "short": "5 Av/59 St",
    "file": "5-av-59-st-nrw.json",
    "anchor_stop": "R13",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "side",
    "riders": 3631268,
    "stops": [
@@ -1628,7 +1628,7 @@
    "short": "Wall St",
    "file": "wall-st-45.json",
    "anchor_stop": "419",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "side",
    "riders": 3616474,
    "stops": [
@@ -1693,7 +1693,7 @@
    "short": "Astoria-Ditmars Blvd",
    "file": "astoria-ditmars-blvd-nw.json",
    "anchor_stop": "R01",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "island, elevated",
    "riders": 3358528,
    "stops": [
@@ -1719,7 +1719,7 @@
    "short": "Spring St",
    "file": "spring-st-6.json",
    "anchor_stop": "638",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "side",
    "riders": 3301551,
    "stops": [
@@ -1745,7 +1745,7 @@
    "short": "81 St-Museum of Natural History",
    "file": "81-st-museum-of-natural-history-cb.json",
    "anchor_stop": "A21",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "stacked",
    "riders": 3205539,
    "stops": [
@@ -1862,7 +1862,7 @@
    "short": "Elmhurst Av",
    "file": "elmhurst-av-mr.json",
    "anchor_stop": "G13",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "side",
    "riders": 3034699,
    "stops": [
@@ -1875,7 +1875,7 @@
    "short": "63 Dr-Rego Park",
    "file": "63-dr-rego-park-mr.json",
    "anchor_stop": "G10",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "side",
    "riders": 3030016,
    "stops": [
@@ -1914,7 +1914,7 @@
    "short": "Hoyt-Schermerhorn Sts",
    "file": "hoyt-schermerhorn-sts-acg.json",
    "anchor_stop": "A42",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "express",
    "riders": 2974357,
    "stops": [
@@ -1927,7 +1927,7 @@
    "short": "Carroll St",
    "file": "carroll-st-fg.json",
    "anchor_stop": "F21",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "side",
    "riders": 2966235,
    "stops": [
@@ -2304,7 +2304,7 @@
    "short": "175 St",
    "file": "175-st-a.json",
    "anchor_stop": "A07",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "island",
    "riders": 2295591,
    "stops": [
@@ -2434,7 +2434,7 @@
    "short": "181 St",
    "file": "181-st-1.json",
    "anchor_stop": "111",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "side",
    "riders": 2055730,
    "stops": [
@@ -2850,7 +2850,7 @@
    "short": "169 St",
    "file": "169-st-f.json",
    "anchor_stop": "F02",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "side",
    "riders": 1678035,
    "stops": [
@@ -2902,7 +2902,7 @@
    "short": "Hoyt St",
    "file": "hoyt-st-23.json",
    "anchor_stop": "233",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "side",
    "riders": 1637203,
    "stops": [
@@ -3071,7 +3071,7 @@
    "short": "Dyckman St",
    "file": "dyckman-st-a.json",
    "anchor_stop": "A03",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "side",
    "riders": 1458960,
    "stops": [
@@ -3513,7 +3513,7 @@
    "short": "Bay Ridge-95 St",
    "file": "bay-ridge-95-st-r.json",
    "anchor_stop": "R45",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "island",
    "riders": 1231807,
    "stops": [
@@ -4826,7 +4826,7 @@
    "short": "155 St",
    "file": "155-st-bd.json",
    "anchor_stop": "D12",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "side",
    "riders": 578849,
    "stops": [
@@ -5852,7 +5852,7 @@
    "short": "Court Sq G",
    "file": "court-sq-23-st-g.json",
    "anchor_stop": "G22",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "island",
    "hub": {
     "id": "court-sq-23-st",
@@ -6458,7 +6458,7 @@
    "short": "163 St-Amsterdam Av",
    "file": "163-st-amsterdam-av-c.json",
    "anchor_stop": "A10",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "side",
    "riders": 890931,
    "stops": [
@@ -6536,7 +6536,7 @@
    "short": "50 St",
    "file": "50-st-ce.json",
    "anchor_stop": "A25",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "stacked-side",
    "riders": 5730921,
    "stops": [
@@ -6549,7 +6549,7 @@
    "short": "145 St A C",
    "file": "145-st-ac.json",
    "anchor_stop": "A12",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "express",
    "hub": {
     "id": "145-st",
@@ -6636,7 +6636,7 @@
    "short": "St George",
    "file": "st-george-sir.json",
    "anchor_stop": "S31",
-   "built": "Dec 31, 2026",
+   "built": "Jan 1, 2027",
    "template": "islands",
    "riders": 0,
    "stops": [

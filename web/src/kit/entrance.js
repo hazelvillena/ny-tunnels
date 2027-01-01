@@ -51,6 +51,14 @@ export function entrance(t, open, end, c) {
   for (const [a, b] of sides) box(a, b, 0, L + cw, 0, ch, C.curb);
   box(0, wid, L, L + cw, 0, ch, C.curb);
   const DRAW = {
+    // in a building: posts, two rails and pickets round the opening, nothing of the sidewalk's
+    inside() {
+      const n = D.post_w / 2, H = D.h, back = L + cw / 2, bays = Math.max(1, Math.round(back / D.bay)), post = (a, s) => box(a - n, a + n, s - n, s + n, ch, H, C.steel);
+      for (const a of mids) { for (let k = 0; k <= bays; k++) post(a, n + (back - n) * k / bays); }
+      const [a0, a1] = mids; for (const z of [ch + 0.25, H]) for (const [p0, p1] of [[[a0, 0], [a0, back]], [[a1, 0], [a1, back]], [[a0, back], [a1, back]]]) rods.push([bar(at(...p0, z), at(...p1, z), z === H ? 0.1 : 0.06, 6), C.steel]);
+      for (const [p0, p1] of [[[a0, 0], [a0, back]], [[a1, 0], [a1, back]], [[a0, back], [a1, back]]]) { const l = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), m = Math.round(l / D.picket); for (let k = 1; k < m; k++) { const q = [0, 1].map(i => p0[i] + (p1[i] - p0[i]) * k / m); rods.push([bar(at(...q, ch), at(...q, H), 0.04, 4), C.steel]); } }
+      return H;
+    },
     // painted steel: newels, a top channel, a bottom rail and pickets; at the closed end the name in a frame and an
     // advertising frame over it; a globe on each newel along one side
     railing() {

@@ -30,6 +30,7 @@ class Rules(unittest.TestCase):
     def test_a_street_stair_has_the_entrance_its_photo_shows(self):
         lib = library.load()
         self.assertEqual([rules.entrance_type(lib, s) for s in ("A17", "115", "R43", None)], ["dark_canopy", "steel_pylon", "green_railing", "green_railing"])
+        self.assertEqual(rules.entrance_type(lib, "A17", "Easement - Street"), "in_building")  # no sidewalk railing indoors
 
     def test_named_routes(self):
         self.assertEqual(rules.named_routes("Park Pl & Church St (SE corner to E Line access to downtown R/W"), ["E", "R", "W"])

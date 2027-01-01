@@ -239,7 +239,7 @@ function resize() {
   const s = a < 1 ? H0 / a : H0;
   camera.left = -s * a / 2; camera.right = s * a / 2; camera.top = s / 2; camera.bottom = -s / 2;
   camera.updateProjectionMatrix();
-  for (const m of lineMats) m.resolution.set(w, h);
+  for (const m of lineMats) m.resolution.set(w, h).divideScalar(outline.bold);
   if (TOUCH) rig.cc.minZoom = H0 / wholeCity().span / 1.3; // no farther out than the city with some sea round it
   ride.drawProfile();
 }
@@ -626,7 +626,7 @@ function overlay() {
   preview(performance.now());
   for (const b of bubbles) b.o.element.style.zIndex = BUBBLE_Z; // the label renderer depth-sorts; speech always on top
 }
-if (import.meta.env.DEV || location.search.includes('debug')) window.__nyt = { rig, ray, scene, camera, halftone, pick, item, setSpan: sp => rig.cc.zoomTo(H0 / sp, false), open: openComplex };
+if (import.meta.env.DEV || location.search.includes('debug')) window.__nyt = { renderer, bold: k => { outline.bold = k; resize(); }, rig, ray, scene, camera, halftone, pick, item, setSpan: sp => rig.cc.zoomTo(H0 / sp, false), open: openComplex };
 if (landing(location.hash, DRAWN) === 'station') mount(here, await draw(here));
 $('loading').remove();
 sharpen(0); resize();

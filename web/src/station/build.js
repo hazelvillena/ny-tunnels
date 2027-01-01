@@ -8,7 +8,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
-import { P, lineMat, floorTex } from '../ink.js';
+import { P, TEX, lineMat, floorTex } from '../ink.js';
 import { consistOn } from '../trains.js';
 import { feedOf, runTrain } from './run.js';
 import { banks } from './bank.js';
@@ -31,7 +31,7 @@ const ART = { 'marine-grill': MARINE_GRILL };
 import { columns, columnDepth, track, invert, cars, bulletTex, platformEdge, tunnelBox, bench, bin, ramp, stair as kitStair, escalator as kitEscalator, guard, threeSides } from '../kit/parts.js';
 
 // three-tone faces and the spec frame from the kit (kit/geom.js)
-import { SEAT, FLOOR_T, SHADE, V, boxGeo, solid, shaded, toned } from '../kit/geom.js';
+import { SEAT, FLOOR_T, SHADE, V, bar, boxGeo, fine, solid, shaded, toned } from '../kit/geom.js';
 import { ditherFade } from '../render/dither.js';
 import { wash, layerAlpha, kindOf } from '../render/wash.js';
 import { ftIn, levelShort, levelLong, levelList } from '../data/level.js';
@@ -386,41 +386,134 @@ function guardRound(spec, part, st, sides, z) {
 }
 // for a picture with the street lifted off, where a flight must still arrive somewhere: a cut block of the ground round the
 // stairs and elevators that come up together, sidewalk on soil
-const PIECE = { round: 3.5, apart: 6, lie: 10, walk: 0.8, soil: 1.4, lobby: 5, door: 8, sill: 3.5, wall: 0.8 }; // ft: ground kept round an opening; how near two blocks join, and how many degrees apart they may lie; thicknesses; in a building, the floor before its door, the door, its walls, cut low
+const PIECE = { round: 3.5, apart: 6, lie: 10, walk: 0.8, soil: 1.4, lobby: 5, door: 10, sill: 6.5, low: 1.5, wall: 0.8, turn: 7, near: 45, walk_w: 11, out: 12, curb: 0.5, road: 7, band: [1, 2], lap: 2.5 }; // ft: ground kept round an opening; how near two blocks join, and how many degrees apart they may lie; thicknesses; in a building, the floor before its door, the door, its walls, and where they are cut toward the viewer; ground before an elevator's doors, for a wheelchair to turn; how near an elevator and a way in to one hall share a sidewalk, its width, how far it runs out past the door, its curb and the roadway beyond; the tile band on a shaft's wall, below the ground; how far that sidewalk laps the corner of the hall under it
+const INDOORS = 'in_building'; // the type of what stands round a stair the MTA files as an easement
 function groundPieces(spec, rooms, lifts) {
   // an escalator has no railing on record: its opening ends at the headroom the station's street stairs keep
   const room = r => (r.around ? typeOf(spec, 'entrance', r.around) : r.kind === 'escalator' && Math.max(r.ramp.z0, r.ramp.z1) === STREET_Z && Object.values(spec.types.entrance || {}).find(t => t.dims?.headroom))?.dims;
-  const w = PIECE.round, out = [...lifts, ...rooms.filter(r => r.ramp && room(r)).map(r => ({ first: r, hole: openingOf(runOf(r), r.ramp, room(r)) }))].map(({ first, hole }) => ({ first, holes: [hole], rect: [hole[0] - w, hole[1] - w, hole[2] + w, hole[3] + w] }));
+  const out = [...lifts.map(l => ({ ...l, door: l.side })), ...rooms.filter(r => r.ramp && room(r)).map(r => ({ first: r, hole: openingOf(runOf(r), r.ramp, room(r)) }))].map(({ first, hole, door }) => ({ first, w: first.around === INDOORS ? PIECE.lobby : PIECE.round, hole, door })).map(({ first, w, hole, door }) => ({ first, w, holes: [hole], rect: ['u0', 'v0', 'u1', 'v1'].map((k, i) => hole[i] + (i < 2 ? -1 : 1) * (k === door ? PIECE.turn : w)) }));
   for (let i = 0; i < out.length; i++) for (let j = i + 1; j < out.length; j++) {
     // two that lie the same way, give or take, are one: the second laid in the first one's own run
-    const [a, b] = [out[i], out[j]], lie = Math.abs((a.first.turn || 0) - (b.first.turn || 0)) % 90, laid = h => { const ring = (h.ring || cornersOf(h)).map(q => own(a.first, ...turnedOut(b.first, ...q))); return Object.assign(boundsOf(ring), { ring }); };
-    if (Math.min(lie, 90 - lie) > PIECE.lie || !overlap(a.rect, boundsOf(laid(b.rect).ring), PIECE.apart)) continue;
-    const holes = [...a.holes, ...b.holes.map(laid)];
-    Object.assign(a, { holes, rect: [Math.min(...holes.map(h => h[0])) - w, Math.min(...holes.map(h => h[1])) - w, Math.max(...holes.map(h => h[2])) + w, Math.max(...holes.map(h => h[3])) + w] });
+    const [a, b] = [out[i], out[j]], lie = Math.abs((a.first.turn || 0) - (b.first.turn || 0)) % 90, laid = h => { if (!a.first.turn && !b.first.turn && !h.ring) return h; const ring = (h.ring || cornersOf(h)).map(q => own(a.first, ...turnedOut(b.first, ...q))); return Object.assign(boundsOf(ring), { ring }); };
+    if (Math.min(lie, 90 - lie) > PIECE.lie || !overlap(a.rect, boundsOf(laid(b.rect).ring || cornersOf(b.rect)), PIECE.apart)) continue;
+    const holes = [...a.holes, ...b.holes.map(laid)], w = Math.max(a.w, b.w);
+    Object.assign(a, { holes, w, rect: [Math.min(...holes.map(h => h[0])) - w, Math.min(...holes.map(h => h[1])) - w, Math.max(...holes.map(h => h[2])) + w, Math.max(...holes.map(h => h[3])) + w] });
     out.splice(j, 1); j = i;
   }
   return out;
 }
 const onlyInPicture = (part, m) => { m.traverse(o => { o.userData.part = part; }); Object.assign(m.userData, { off: true, piece: true, base: STREET_Z }); m.visible = false; };
-function groundPiece(part, { first, holes, rect }) {
+// openings that share an edge are one: no sliver of ground between two escalators side by side
+const joined = holes => holes.reduce((got, h) => {
+  const on = !h.ring && got.find(g => !g.ring && [0, 1].some(k => Math.abs(g[k] - h[k]) < 0.1 && Math.abs(g[k + 2] - h[k + 2]) < 0.1 && g[1 - k] <= h[3 - k] + 0.1 && h[1 - k] <= g[3 - k] + 0.1));
+  return on ? got.map(g => (g === on ? [0, 1, 2, 3].map(i => Math[i < 2 ? 'min' : 'max'](g[i], h[i])) : g)) : [...got, h];
+}, []);
+function groundPiece(spec, part, { first, holes, rect, ring, curb }) {
   const { walk, soil } = PIECE, z = STREET_Z - walk, put = m => { turnWith(first, m); onlyInPicture(part, m); m.userData.lightless = true; }; // lifted off with the street, it throws no shade on the walls below
-  const top = part.mesh(slab(cornersOf(rect), holes, STREET_Z, walk, P.sidewalk, P.concrete), 'ink', 30); top.userData.ground = 'walk'; put(top); put(part.mesh(slab(cornersOf(rect), holes, z, soil, P.soil, P.soil), 'ink', 30));
+  const edge = ring || cornersOf(rect), open = joined(holes);
+  const top = part.mesh(slab(edge, open, STREET_Z, walk, TEX.sidewalk, P.concrete), 'ink', 30); top.userData.ground = 'walk'; put(top); put(part.mesh(slab(edge, open, z, soil, P.soil, P.soil), 'ink', 30));
+  // an opening is lined in concrete down through the ground
+  const lip = open.filter(h => !h.ring).flatMap(h => [[h[0], h[0] + 0.15, h[1], h[3]], [h[2] - 0.15, h[2], h[1], h[3]], [h[0], h[2], h[1], h[1] + 0.15], [h[0], h[2], h[3] - 0.15, h[3]]].map(b => [boxGeo(...b, z - soil, STREET_Z - 0.02), P.concrete]));
+  if (lip.length) put(part.mesh(solid(lip), null));
+  if (curb) {
+    const k = curb[2] - curb[0] > curb[3] - curb[1] ? 0 : 1, m = (curb[1 - k] + curb[3 - k]) / 2, dash = []; // a lane line, so the roadway reads as one
+    for (let a = curb[k] + 3; a + 6 < curb[k + 2]; a += 12) dash.push([boxGeo(...(k ? [m - 0.25, m + 0.25, a, a + 6] : [a, a + 6, m - 0.25, m + 0.25]), STREET_Z - PIECE.curb, STREET_Z - PIECE.curb + 0.04), P.stripe]);
+    const line = part.mesh(turnWith(first, solid(dash)), null); onlyInPicture(part, line); line.userData.lightless = true; line.userData.road = { k, m, from: curb[k], out: curb[1 - k] > rect[1 - k] ? 1 : -1, z: STREET_Z - PIECE.curb + 0.05, color: P.road }; // a composed picture letters its name here (tools/frame.mjs `street`)
+    put(part.mesh(slab(cornersOf(curb), [], STREET_Z - PIECE.curb, walk - PIECE.curb, P.road, P.concrete), 'ink', 30)); put(part.mesh(slab(cornersOf(curb), [], z, soil, P.soil, P.soil), 'ink', 30));
+  }
 }
-// an easement comes up inside a building (the MTA's word for it): its walls cut at the sill, open where you walk out, a globe each side of the door
-function lobby(spec, part, { first, rect: [u0, v0, u1, v1] }) {
-  const { wall: T, sill: H, door } = PIECE, out = highEnd(first), [mu, mv] = [(u0 + u1) / 2, (v0 + v1) / 2], z = STREET_Z, p = [], t = typeOf(spec, 'entrance_globe', 'door_globe');
-  for (const [k, a0, a1, b0, b1] of [['u0', u0, u0 + T, v0, v1], ['u1', u1 - T, u1, v0, v1], ['v0', u0 + T, u1 - T, v0, v0 + T], ['v1', u0 + T, u1 - T, v1 - T, v1]]) {
+// the well the flights go down: its railing, the shaft wall behind them from the ground to the hall, which carries the one on the other and leaves no paper to show through, and a stair's own handrails below the ground
+function wells(spec, part, { first, holes, ring, wall }, rooms) {
+  // an escalator's well is railed on its open sides, but not where a stair's own railing stands beside it
+  const rail = spec.types.entrance?.in_building, D = rail?.dims, open = joined(holes);
+  if (D && first.ramp && !first.turn) for (const h of open) {
+    const on = rooms.filter(r => r.kind === 'escalator' && !r.turn && Math.max(r.ramp.z0, r.ramp.z1) === STREET_Z && !h.ring && inside({ rect: h }, (Math.max(r.rect[0], h[0]) + Math.min(r.rect[2], h[2])) / 2, (r.rect[1] + r.rect[3]) / 2 > h[1] && r.ramp.axis === 'u' ? (r.rect[1] + r.rect[3]) / 2 : (Math.max(r.rect[1], h[1]) + Math.min(r.rect[3], h[3])) / 2)); if (!on.length) continue;
+    const g = [h[0] - 0.3, h[1] - 0.3, h[2] + 0.3, h[3] + 0.3], beside = e => { const m = [(e[0][0] + e[1][0]) / 2, (e[0][1] + e[1][1]) / 2]; return open.some(q => q !== h && !q.ring && m[0] > q[0] - 2.5 && m[0] < q[2] + 2.5 && m[1] > q[1] - 2.5 && m[1] < q[3] + 2.5); };
+    const sides = threeSides(g, highEnd(on[0])).filter(e => !beside(e)), n = D.post_w / 2, posts = sides.flatMap(([a, b]) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.max(1, Math.round(l / D.bay)); return Array.from({ length: m + 1 }, (_, i) => [0, 1].map(k => a[k] + (b[k] - a[k]) * i / m)); });
+    const posted = m => { onlyInPicture(part, typed(m, rail)); m.userData.mounted = true; };
+    posted(part.mesh(guard(sides, STREET_Z, D.h, rail.colors.steel, D.picket), null));
+    posted(part.mesh(solid(posts.map(([u, v]) => [boxGeo(u - n, u + n, v - n, v + n, STREET_Z, STREET_Z + D.h), rail.colors.steel])), 'ink', 30));
+  }
+  const H = PIECE.walk + PIECE.soil, down = first.turn ? [] : rooms.filter(r => r.ramp && !r.turn && Math.max(r.ramp.z0, r.ramp.z1) === STREET_Z && r.ramp.axis === first.ramp?.axis && holes.some(h => overlap(h, r.rect)));
+  for (const c of down.length ? [0, 1] : []) { // behind the flights, whichever side that is
+    const k = first.ramp.axis === 'u' ? 0 : 1, at = wall?.side === c ? wall.at : c ? Math.max(...down.map(r => r.rect[3 - k])) + 0.05 : Math.min(...down.map(r => r.rect[1 - k])) - 0.45, far = down.reduce((a, r) => ((c ? r.rect[3 - k] > a.rect[3 - k] : r.rect[1 - k] < a.rect[1 - k]) ? r : a)), { z0, z1 } = far.ramp, [a, b] = [far.rect[k], far.rect[k + 2]], foot = Math.min(z0, z1) - 9, to = wall?.side === c ? wall.to : z0 < z1 ? a : b;
+    const run = b - a, sink = 6 / Math.abs(z1 - z0) * run, up = z0 > z1 ? a : b, s1 = z0 > z1 ? 1 : -1, low = (z0 > z1 ? b : a) - s1 * sink; // it goes 6 ft under the flight, and on past its foot to the elevator
+    const sh = new THREE.Shape([[up, -H], [to, -H], [to, foot], [low, foot], [up, -6]].map(p => new THREE.Vector2(...p))), g = new THREE.ExtrudeGeometry(sh, { depth: 0.4, bevelEnabled: false }), n = [0, 0]; n[1 - k] = c ? 1 : -1;
+    if (k) { g.rotateY(Math.PI / 2); g.translate(at, 0, 0); } else g.translate(0, 0, -at - 0.4);
+    const m = part.mesh(new THREE.Mesh(g, [texMat(TEX.wallTile.tex, 1 / TEX.wallTile.cell, 1 / TEX.wallTile.cell), flat(P.cap)]), 'ink', 30); onlyInPicture(part, m); Object.assign(m.userData, { lobby: { n } });
+    // a row of posters under that wall's band, where it stands clear of the flight, as along a station's escalators (artistic)
+    const t = spec.types.wall_art?.one_sheet, ats = [], z = t && -H - PIECE.band[1] - 0.8 - t.dims.h - t.dims.bottom;
+    if (t) for (let x = run * 0.6; x < run; x += 6) if (Math.max(z0, z1) - x / run * Math.abs(z1 - z0) < z + t.dims.bottom + 1) ats.push({ [k ? 'v' : 'u']: up + s1 * x, [k ? 'u' : 'v']: c ? at : at + 0.4, z, axis: k ? 'v' : 'u', n: c ? -1 : 1, pick: 12 + ats.length });
+    if (ats.length) { const m = typed(part.mesh(wallArt(t, ats), 'ink', 30), t); onlyInPicture(part, m); delete m.userData.hung; Object.assign(m.userData, { lobby: { n }, mounted: true }); }
+    const trim = spec.lines[first.line]?.paint?.trim; if (!trim) continue; // the line's band runs along its top, as on the hall's walls
+    const [p, q] = [Math.min(up, to), Math.max(up, to)], e = c ? [at - 0.06, at] : [at + 0.4, at + 0.46], [z0_, z1_] = [-H - PIECE.band[1], -H - PIECE.band[0]];
+    const line = part.mesh(new THREE.Mesh(boxGeo(...(k ? [...e, p, q] : [p, q, ...e]), z0_, z1_), flat(trim)), null); onlyInPicture(part, line); line.userData.lobby = { n };
+  }
+  // a flight with another behind it has a side of its own, as deep as its opening shows and no lower than the ground at its end
+  for (const r of down) for (const c of [0, 1]) {
+    const k = r.ramp.axis === 'u' ? 0 : 1, e = r.rect[1 - k + 2 * c], h = holes.find(h => !h.ring && overlap(h, r.rect)); if (!h || r.kind === 'escalator' || !down.some(q => q !== r && (c ? q.rect[1 - k] >= e - 0.1 : q.rect[3 - k] <= e + 0.1))) continue;
+    const up = r.ramp.z0 === STREET_Z, a = up ? h[k] : h[k + 2], b = up ? h[k + 2] : h[k], m = a + (b - a) * 0.7, n = [0, 0]; n[1 - k] = c ? 1 : -1;
+    const sh = new THREE.Shape([[a, -H], [b, -H], [m, -Math.abs(m - a) / (r.rect[k + 2] - r.rect[k]) * Math.abs(r.ramp.z1 - r.ramp.z0) - 1.5]].map(p => new THREE.Vector2(...p))), g = new THREE.ExtrudeGeometry(sh, { depth: 0.2, bevelEnabled: false }), at = e + (c ? 0.1 : -0.3);
+    if (k) { g.rotateY(Math.PI / 2); g.translate(at, 0, 0); } else g.translate(0, 0, -at - 0.2);
+    const w = part.mesh(new THREE.Mesh(g, flat(P.concrete, 1)), null); onlyInPicture(part, w); Object.assign(w.userData, { lobby: { n }, lightless: true });
+  }
+  for (const r of down) if (r.kind === 'stair' && D) {
+    const k = r.ramp.axis === 'u' ? 0 : 1, p = [], at = (q, e, z) => (k ? [e, q, z] : [q, e, z]), top = z => z + D.h < -H;
+    for (const e of [r.rect[1 - k] + 0.25, r.rect[3 - k] - 0.25]) { const z = q => footZ(r, ...at(q, e)), n = Math.round((r.rect[k + 2] - r.rect[k]) / D.picket), q = i => Math.min(r.rect[k + 2] - 0.05, Math.max(r.rect[k] + 0.05, r.rect[k] + i * D.picket));
+      for (let i = 0; i <= n; i++) { const a = z(q(i)); if (!top(a)) continue; p.push([bar(at(q(i), e, a), at(q(i), e, a + D.h), i % 12 ? 0.03 : 0.1, 4), rail.colors.steel]); if (i < n && top(z(q(i + 1)))) p.push([bar(at(q(i), e, a + D.h), at(q(i + 1), e, z(q(i + 1)) + D.h), 0.08, 5), rail.colors.steel]); } }
+    if (p.length) { const m = typed(part.mesh(fine(p), null), rail); onlyInPicture(part, m); Object.assign(m.userData, { base: Math.min(r.ramp.z0, r.ramp.z1), mounted: true }); }
+  }
+}
+// an elevator and a way in from the street to the same hall, near each other, come up on one sidewalk: it runs past the flights
+// on the elevator's side, out to the curb, and on past the door. Where the curb lies is estimated
+function oneWalk(pieces, hallOf) {
+  for (const p of pieces) {
+    if (!p.first.ramp || p.first.turn) continue; const k = p.first.ramp.axis === 'u' ? 0 : 1, c = 1 - k, r = p.rect;
+    const q = pieces.find(q => !q.first.ramp && hallOf(p.first) === q.first.id && Math.max(q.rect[k] - r[k + 2], r[k] - q.rect[k + 2]) < PIECE.near && q.rect[c] < r[c + 2] && q.rect[c + 2] > r[c]); if (!q) continue;
+    const e = q.rect, up = e[c] + e[c + 2] < r[c] + r[c + 2] ? 0 : 1, s = up ? 1 : -1, side = up ? Math.max(r[c + 2], e[c + 2]) : Math.min(r[c], e[c]), out = side + s * PIECE.walk_w, inner = side;
+    const east = e[k] > r[k], far = east ? e[k + 2] : e[k], near = east ? e[k] - PIECE.lap : e[k + 2] + PIECE.lap, lob = east ? r[k + 2] : r[k], door = (east ? r[k] : r[k + 2]) - (east ? 1 : -1) * PIECE.out, back = r[up ? c : c + 2], ebk = e[up ? c : c + 2], at = (a, b) => (k ? [b, a] : [a, b]);
+    { const [a, b] = [at(door, out + s * PIECE.road), at(far, up ? Math.min(back, ebk) : Math.max(back, ebk))], box = [0, 1].map(i => Math.min(a[i], b[i])).concat([0, 1].map(i => Math.max(a[i], b[i]))), round = o => (o.first.turn ? boundsOf(cornersOf(o.rect).map(c => turnedOut(o.first, ...c))) : o.rect);
+      if (pieces.some(o => o !== p && o !== q && !o.gone && overlap(box, o.ring && !o.first.turn ? boundsOf(o.ring) : round(o), 1))) continue; } // not across another way in
+    p.ring = [at(door, out), at(far, out), at(far, ebk), at(near, ebk), at(near, inner), at(lob, inner), at(lob, back), at(door, back)];
+    if (p.ring.reduce((n, [x, y], i, l) => n + x * l[(i + 1) % 8][1] - y * l[(i + 1) % 8][0], 0) < 0) p.ring.reverse();
+    const [a0, a1] = [door, far].sort((x, y) => x - y), [b0, b1] = [out, out + s * PIECE.road].sort((x, y) => x - y); p.curb = k ? [b0, a0, b1, a1] : [a0, b0, a1, b1];
+    p.wall = { side: up ? 1 : 0, to: near, at: up ? side : side - 0.4 }; p.holes = [...p.holes, ...q.holes]; p.strip = { k, from: a0, to: a1, at: (side + out) / 2, curb: out, s }; q.gone = true;
+  }
+  return pieces.filter(p => !p.gone);
+}
+// an easement comes up inside a building (the MTA's word for it): a floor of its own, its walls cut, open where you walk out, a globe each side of the door
+function lobby(spec, part, { first, holes, rect: [u0, v0, u1, v1] }) {
+  const { wall: T, sill: H, door } = PIECE, out = highEnd(first), [mu, mv] = [(u0 + u1) / 2, (v0 + v1) / 2], z = STREET_Z, t = typeOf(spec, 'entrance_globe', 'door_globe');
+  const floor = part.mesh(turnWith(first, slab(cornersOf([u0, v0, u1, v1]), joined(holes.filter(h => overlap(h, [u0, v0, u1, v1]))), z + 0.05, 0.05, P.lobby, P.lobby)), null); onlyInPicture(part, floor); floor.userData.lightless = true;
+  for (const [k, n, a0, a1, b0, b1] of [['u0', [-1, 0], u0, u0 + T, v0, v1], ['u1', [1, 0], u1 - T, u1, v0, v1], ['v0', [0, -1], u0 + T, u1 - T, v0, v0 + T], ['v1', [0, 1], u0 + T, u1 - T, v1 - T, v1]]) {
     const cut = k !== out ? [[a0, a1, b0, b1]] : k[0] === 'u' ? [[a0, a1, b0, mv - door / 2], [a0, a1, mv + door / 2, b1]] : [[a0, mu - door / 2, b0, b1], [mu + door / 2, a1, b0, b1]];
-    for (const c of cut) p.push([boxGeo(...c, z, z + H), P.concrete], [boxGeo(...c, z + H, z + H + 0.15), P.cap]);
+    const w = part.mesh(turnWith(first, solid(cut.flatMap(c => [[boxGeo(...c, z, z + H - 0.15), P.concrete], [boxGeo(...c, z + H - 0.15, z + H), P.cap]]))), 'ink', 30), a = (first.turn || 0) * Math.PI / 180, side = { n: [n[0] * Math.cos(a) - n[1] * Math.sin(a), n[0] * Math.sin(a) + n[1] * Math.cos(a)] };
+    const near = part.mesh(turnWith(first, solid(cut.flatMap(c => [[boxGeo(...c, z, z + PIECE.low - 0.1), P.concrete], [boxGeo(...c, z + PIECE.low - 0.1, z + PIECE.low), P.cap]]))), 'ink', 30);
+    for (const m of [w, near]) { onlyInPicture(part, m); Object.assign(m.userData, { ground: 'wall', lobby: { ...side, near: m === near } }); } // whole behind, cut low toward the eye
+    if (k === out) continue; // the station's name, indoors, on each wall but the one with the door
+    const len = k[0] === 'u' ? v1 - v0 : u1 - u0, wd = Math.min(len * 0.7, 16), h = 2.9, g = new THREE.PlaneGeometry(wd, h); g.rotateY({ u0: 1, u1: -1, v0: 2, v1: 0 }[k] * Math.PI / 2);
+    g.translate(k[0] === 'u' ? (n[0] < 0 ? a1 + 0.05 : a0 - 0.05) : mu, z + H - 0.7 - h / 2, -(k[0] === 'v' ? (n[1] < 0 ? b1 + 0.05 : b0 - 0.05) : mv));
+    const b = part.mesh(turnWith(first, new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: nameFace(wd, h, signOf(spec, spec.lines[first.line] || {})) }))), null); onlyInPicture(part, b); b.userData.lobby = side;
   }
-  const walls = turnWith(first, solid(p)); walls.userData.ground = 'wall'; onlyInPicture(part, part.mesh(walls, 'ink', 30));
-  // the station's name on each wall but the one with the door
-  for (const [k, u, v, len, turn] of [['u0', u0 - 0.05, mv, v1 - v0, -Math.PI / 2], ['u1', u1 + 0.05, mv, v1 - v0, Math.PI / 2], ['v0', mu, v0 - 0.05, u1 - u0, 0], ['v1', mu, v1 + 0.05, u1 - u0, Math.PI]]) if (k !== out) {
-    const w = Math.min(len * 0.7, 13), h = H - 0.7, g = new THREE.PlaneGeometry(w, h); g.rotateY(turn); g.translate(u, z + 0.35 + h / 2, -v);
-    const b = part.mesh(turnWith(first, new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: nameFace(w, h, signOf(spec, spec.lines[first.line] || {})) }))), null); onlyInPicture(part, b);
+  // a globe at each side of the doorway, against the wall's end
+  const o = -T / 2, d = door / 2 - t.dims.r; for (const s of [-1, 1]) { const m = entranceMarker(t), at = { u0: [u0 - o, mv + s * d], u1: [u1 + o, mv + s * d], v0: [mu + s * d, v0 - o], v1: [mu + s * d, v1 + o] }[out];
+    m.position.copy(V(...turnedOut(first, ...at), z)); part.mesh(m, null); onlyInPicture(part, m); }
+}
+// street trees along that curb, each in its pit (artistic: the city's count of them is not read here)
+const TREE = { apart: 30, pit: 4, trunk: 0.4, h: 9, r: 4.2 };
+function trees(part, { first, strip: { k, from, to, curb, s } }) {
+  const n = Math.max(1, Math.round((to - from) / TREE.apart)), at = (a, b, z) => (k ? V(b, a, z) : V(a, b, z)), p = [];
+  for (let i = 0; i < n; i++) {
+    const a = from + (i + 0.5) * (to - from) / n, b = curb - s * (TREE.pit / 2 + 0.6), h = TREE.pit / 2, q = at(a, b, 0), g = [1, 0.82, 1.12][i % 3], turn = i * 2.1, ball = (x, y, z, r, c) => p.push([new THREE.SphereGeometry(r * g, 20, 14).translate(q.x + (x * Math.cos(turn) - z * Math.sin(turn)) * g, TREE.h * (0.4 + 0.6 * g) + (y - TREE.h) * g, q.z + (x * Math.sin(turn) + z * Math.cos(turn)) * g), c]);
+    p.push([new THREE.BoxGeometry(2 * h, 0.1, 2 * h).translate(q.x, 0.05, q.z), P.soil], [new THREE.CylinderGeometry(TREE.trunk * 0.7, TREE.trunk, TREE.h, 7).translate(q.x, TREE.h / 2, q.z), P.trunk]);
+    ball(0, TREE.h + 3.4, 0, TREE.r, P.tree); ball(-2.6, TREE.h + 1.4, 1.4, TREE.r * 0.72, P.tree); ball(2.8, TREE.h + 1.8, 0.6, TREE.r * 0.66, P.tree);
   }
-  for (const s of [-1, 1]) { const m = entranceMarker(t), at = { u0: [u0 + T / 2, mv + s * (door / 2 + 1)], u1: [u1 - T / 2, mv + s * (door / 2 + 1)], v0: [mu + s * (door / 2 + 1), v0 + T / 2], v1: [mu + s * (door / 2 + 1), v1 - T / 2] }[out];
-  m.position.copy(V(...turnedOut(first, ...at), z)); part.mesh(m, null); onlyInPicture(part, m); }
+  onlyInPicture(part, part.mesh(solid(p), 'ink', 50));
+}
+// passers-by on that sidewalk, for the picture (artistic)
+function passersBy(spec, part, { strip: { k, from, to, at } }) {
+  const n = Math.floor((to - from) / 14); let seed = seedOf(spec.id) + 501;
+  for (let i = 0; i < n; i++) { seed = onFoot(seed + 7); const a = from + (i + 0.5) * (to - from) / n + (i % 2 ? 2 : -2), b = at + (i % 2 ? 2.2 : -2.2), dir = i % 3 ? 1 : -1, g = person(part, k ? b : a, k ? a : b, STREET_Z, { seed, rot: k ? (dir > 0 ? Math.PI : 0) : dir * Math.PI / 2 }); onlyInPicture(part, g); Object.assign(g.userData, { outside: true, stride: 1 + i % 2 * 2 }); }
 }
 // what an entrance's sign says: the station, and every train it is a way to, its own line's first
 const signOf = (spec, line) => ({ station: line.station || spec.name, routes: [...new Set([...(line.routes || []), ...Object.keys(spec.served || {})])], color: line.color, colors: { ...spec.served, ...line.colors } });
@@ -712,7 +805,7 @@ export function buildComplex(spec, nav, around = []) {
     const part = new Part(r.id, infoFrom(r.name, [r.note, recordText(r.record), r.kind === 'street' ? '' : r.ramp ? `From ${levelLong(Math.max(r.ramp.z0, r.ramp.z1))} to ${levelLong(Math.min(r.ramp.z0, r.ramp.z1))}` : `Floor ${levelLong(r.z)}`].filter(Boolean).join('. ') + `.${laid ? ` ${laid.note}` : ''}`, laid ? { ...r.src, refs: [...(r.src?.refs || []), ...laid.refs] } : r.src));
     if (r.ramp) {
       stairs(spec, part, r);
-      if (r.around || r.kind === 'escalator' && Math.max(r.ramp.z0, r.ramp.z1) === STREET_Z) npcs.push(...climbers(spec, part, r));
+      if (r.around || r.kind === 'escalator' || r.kind === 'stair' && !r.turn) npcs.push(...climbers(spec, part, r));
     }
     else {
       // a platform is solid down to the trackbed and sits SEAT above it
@@ -816,13 +909,14 @@ export function buildComplex(spec, nav, around = []) {
     for (const x of [m, core]) { part.group.add(x); part.lod.push(x); x.userData.part = part; }
     if (Math.abs(e.z1 - STREET_Z) > 2 || e.z1 - e.z0 < 3) continue;
     const box = elevator(e.u, e.v, STREET_Z, STREET_Z, { ...elT.dims, w: elT.dims.w + 0.6 }, elT.color, { side, stops: [STREET_Z] }, STREET_Z + elT.dims.door_h + 2); box.position.copy(m.position); box.userData.info = { t: 'Street landing', cls: 'estimated', refs: [], s: 'The house round the elevator on the sidewalk.' }; part.group.add(box); onlyInPicture(part, box);
-    const [du, dv] = [along === 'u' ? d : 0, along === 'v' ? d : 0]; landings.push({ first: host, hole: [at[0] + du - 0.1, at[1] + dv - 0.1, at[2] + du + 0.1, at[3] + dv + 0.1] });
+    const [du, dv] = [along === 'u' ? d : 0, along === 'v' ? d : 0]; landings.push({ first: host, side, hole: [at[0] + du - 0.1, at[1] + dv - 0.1, at[2] + du + 0.1, at[3] + dv + 0.1] });
   }
-  for (const p of groundPieces(spec, mine, landings)) {
+  const hallOf = f => { const z = Math.min(f.ramp.z0, f.ramp.z1), k = f.ramp.axis === 'u' ? 0 : 1, m = [(f.rect[0] + f.rect[2]) / 2, (f.rect[1] + f.rect[3]) / 2]; m[k] = f.ramp.z0 === z ? f.rect[k] - 1 : f.rect[k + 2] + 1; return mine.find(r => !r.ramp && Math.abs(r.z - z) < 1 && inside(r, ...m))?.id; };
+  const easement = r => r.ramp && (!r.around || r.around === INDOORS) && spec.entrances.some(e => e.room === r.id && /Easement/.test(e.type)), ground = groundPieces(spec, mine, landings);
+  for (const p of ground) if (p.indoors = easement(p.first)) p.rect = p.rect.map((x, i) => x + (`${'uv'[i % 2]}${i > 1 ? 1 : 0}` === highEnd(p.first) ? (i > 1 ? 1 : -1) * PIECE.lobby : 0));
+  for (const p of oneWalk(ground, hallOf)) {
     const part = parts.rooms.get(p.first.id); if (!part) continue;
-    const inside = p.first.ramp && !p.first.around && spec.entrances.some(e => e.room === p.first.id && /Easement/.test(e.type));
-    if (inside) p.rect = p.rect.map((x, i) => x + (`${'uv'[i % 2]}${i > 1 ? 1 : 0}` === highEnd(p.first) ? (i > 1 ? 1 : -1) * PIECE.lobby : 0));
-    groundPiece(part, p); if (inside) lobby(spec, part, p);
+    groundPiece(spec, part, p); wells(spec, part, p, mine); if (p.indoors) lobby(spec, part, p); if (p.strip) { trees(part, p); passersBy(spec, part, p); }
   }
 
   // ----- street lid with entrance openings -----
@@ -872,7 +966,7 @@ export function buildComplex(spec, nav, around = []) {
   {
     const ent = new Part('entrances', null);
     for (const e of spec.entrances) {
-      if (rooms.some(r => r.id === e.room && r.around)) continue; // it stands at its stair (sidewalk)
+      if (rooms.some(r => r.id === e.room && r.around && r.around !== INDOORS)) continue; // it stands at its stair (sidewalk); a building's door has its own
       const where = `MTA entrance point (${e.type}) at ${e.lat.toFixed(5)}, ${e.lon.toFixed(5)}.${e.room ? ' Walkable in this drawing.' : ' Not yet connected in this drawing.'}`;
       // the record has no booth hours, so the globe colour is estimated: green, the common case
       const t = typeOf(spec, ...(e.type === 'Stair' ? ['entrance_globe', 'green'] : e.type === 'Station House' ? ['station_house', 'glass_pavilion'] : ['entrance_globe', 'door_globe']));

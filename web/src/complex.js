@@ -839,7 +839,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
   }
 
   return {
-    spec, nav, root, riders, parts: cx.parts, you: cx.you, fog, bounds,
+    spec, nav, root, riders, keeps: cx.keeps, parts: cx.parts, you: cx.you, fog, bounds,
     host, get guest() { return guest; },
     setView, goInside, setLevel, describe, alongAt, select, boxOf, applyClip,
     // how many things in the drawing are known each way: every part, and every fitting with its own card

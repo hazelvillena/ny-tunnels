@@ -254,10 +254,12 @@ def build(cid, system_path, out_path):
             room["type"] = [fam, r.get("type") or ({"escalator": "escalator", "ramp": "passage_ramp"}[fam] if fam != "stair" else rules.flight_type(
                             r["ramp"]["z0"], r["ramp"]["z1"], run[2 + i] - run[i], library.typ(lib, "stair", "wide_stair")["dims"]["centre_rail_over"]))]
             use(lib, *room["type"])
-            way_in = ent["rows"][r["entrance"]][0] if r.get("entrance") is not None else ""  # an easement is inside a building: no railing round it
+            way_in = ent["rows"][r["entrance"]][0] if r.get("entrance") is not None else ""  # an easement is inside a building
             if room["type"][1] == "street_stair" or fam == "escalator" and max(r["ramp"]["z0"], r["ramp"]["z1"]) == 0 and way_in and "Easement" not in way_in:  # what stands round it on the sidewalk
-                room["around"] = r.get("around") or rules.entrance_type(lib, lay["lines"].get(r.get("line"), {}).get("stop"))
+                room["around"] = r.get("around") or rules.entrance_type(lib, lay["lines"].get(r.get("line"), {}).get("stop"), way_in)
                 use(lib, "entrance", room["around"])
+            elif fam == "escalator" and "Easement" in way_in:
+                use(lib, "entrance", "in_building")  # the railing round its well
         if r.get("house"):
             use(lib, "station_house", r["house"])
         for fc in r.get("fare", []):

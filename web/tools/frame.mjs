@@ -1,13 +1,20 @@
 // What the picture tools share: the app with nothing round the drawing, a view of one station, and the picture itself.
 export const GL = { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] };
 
-// one page serves every station: only the first load costs
-export async function sheet(b, base, size, dpr = 1, h = size) {
+// the app open on `p`, with nothing round the drawing and its pen `bold` times as wide
+async function ready(p, bold) {
+  await p.waitForFunction(() => window.__nyt && !document.getElementById('loading'), null, { timeout: 60000 });
+  await p.addStyleTag({ content: 'body > *:not(#stage), #stage > *:not(canvas) { visibility: hidden !important }' });
+  if (bold !== 1) await p.evaluate(k => __nyt.bold(k), bold);
+}
+const bolds = new WeakMap();
+
+// one page serves every station: only the first load costs. `bold`: how many times larger the page is than the picture shown
+export async function sheet(b, base, size, dpr = 1, h = size, bold = 1) {
   const p = await (await b.newContext({ viewport: { width: size, height: h }, deviceScaleFactor: dpr })).newPage();
   await p.route('**', r => (r.request().url().startsWith(new URL(base).origin) ? r.continue() : r.abort()));
   await p.addInitScript(() => { for (const k of ['nyt-intro', 'nyt-welcome']) localStorage.setItem(k, '1'); });
-  await p.goto(base); await p.waitForFunction(() => window.__nyt && !document.getElementById('loading'), null, { timeout: 60000 });
-  await p.addStyleTag({ content: 'body > *:not(#stage), #stage > *:not(canvas) { visibility: hidden !important }' });
+  bolds.set(p, bold); await p.goto(base); await ready(p, bold);
   return p;
 }
 
@@ -16,9 +23,9 @@ export async function sheet(b, base, size, dpr = 1, h = size) {
 // a platform, floors and all (`at` landing). A composed picture says where itself: `look` [u, v, z] ft in the station's own frame,
 // from which side (`turn`, degrees round from the usual one), `cut` ft (null: nothing), how low the eye is (`low`, 1 the usual), which tracks are between trains and which rooms are left out (`clear`),
 // and whether stairs that climb towards the eye go all the way up too (`whole`)
-export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low = 1, cut, clear = [], whole = false }, again = 2) {
+export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low = 1, cut, clear = [], whole = false, piece = null, out = [], street = null }, again = 2) {
   await p.evaluate(id => __nyt.open(id, { quiet: true, there: true }), id);
-  const there = await p.evaluate(async ({ ft, at, look, turn, low, cut, clear, whole }) => {
+  const there = await p.evaluate(async ({ ft, at, look, turn, low, cut, clear, whole, piece, out, street }) => {
     const { fx, rig } = __nyt, on = fx.nav.rooms.filter(r => r.kind === 'platform' && !r.mate), people = [];
     fx.root.traverse(o => { if (o.userData.spot && !o.userData.spot.aboard && fx.nav.byId.has(o.userData.spot.room)) people.push(o); });
     const near = q => people.filter(o => o.position.distanceTo(q.position) < 40).length;
@@ -50,6 +57,8 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
       const to = [eye.x, -eye.z]; for (const b of bare) Object.assign(b, { to: Math.sign(to[b.c]), past: to[1 - b.c] / eye.y }); // `past`: which way along itself a wall hides what is behind it
       fx.root.traverse(o => { if (o.userData.near && o.userData.staged) { o.userData.staged = false; o.visible = false; } });
       cut = 1; fx.root.traverse(o => { if (o.userData.piece && !o.userData.near) { o.userData.off = false; o.visible = true; } }); // the others go all the way up, each to its own piece of sidewalk
+      // a building's walls toward the eye are cut low; the ones behind stand, like a hall's
+      fx.root.traverse(o => { const w = o.userData.lobby; if (w && w.n[0] * eye.x - w.n[1] * eye.z > 0 !== !!w.near) o.userData.off = true, o.visible = false; });
     }
     fx.root.traverse(o => { if (o.userData.staged) { o.visible = true; o.userData.stride = 1 + Math.round(Math.abs(o.position.x)) % 2 * 2; } }); // people caught mid-trip
     const others = []; fx.root.traverse(o => { if (o.userData.spot === undefined && o.parent === fx.root && o.children.some(c => c.userData.part?.id === 'ghosts')) others.push(o); }); for (const o of others) o.removeFromParent(); // the app's other explorers are not the station's riders: they walk anywhere, through a doorway too
@@ -67,7 +76,7 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
       // (nor the piece beside a way in that hides its foot from the eye)
       const e = dir.clone().applyQuaternion(fx.root.quaternion.clone().invert()), hides = (o, w) => fx.nav.rooms.some(r => { if (!r.ramp || r.turn || Math.max(r.ramp.z0, r.ramp.z1) !== 0) return false; const k = r.ramp.axis === 'u' ? 0 : 1, uv = [o.position.x, -o.position.z], to = [e.x, -e.z][1 - k];
         return w.n[k] && [k, k + 2].some(i => Math.abs(r.rect[i] - uv[k]) < 1) && (uv[1 - k] - (r.rect[1 - k] + r.rect[3 - k]) / 2) * to > 0; });
-      fx.root.traverse(o => { const w = o.userData.wall; if (w && bare.some(b => b.id === o.userData.part?.id) && Math.max(o.geometry.parameters.width, o.geometry.parameters.depth) < (hides(o, w) ? 12 : 6)) {
+      fx.root.traverse(o => { const w = o.userData.wall; if (w && bare.some(b => b.id === o.userData.part?.id) && Math.max(o.geometry.parameters.width, o.geometry.parameters.depth) < (hides(o, w) ? 12 : 6.5)) {
         const n = [e.x, -e.z]; o.userData.wall = { ...w, n }; const { width, depth } = o.geometry.parameters; // and what hangs on it goes with it
         const k = w.n[0] ? 1 : 0, at = k ? -o.position.z : o.position.x, half = (k ? depth : width) / 2, on = p => Math.abs(p[k] - at) < half && Math.abs(p[1 - k] - (k ? o.position.x : -o.position.z)) < 2;
         fx.root.traverse(q => {
@@ -110,8 +119,8 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
     }
     for (const [o, z] of stubs) for (const m of [o.material].flat()) if (m.clippingPlanes?.length) { const p = m.clippingPlanes[0].clone(); p.normal.set(0, -1, 0); p.constant = z; m.clippingPlanes = [...m.clippingPlanes, p]; }
     // nobody is sliced by a piece of sidewalk that floats before them
-    const eye = dir.clone().normalize().applyQuaternion(fx.root.quaternion.clone().invert()), slabs = []; fx.root.traverse(o => { if (o.userData.piece && o.isMesh && o.visible && o.geometry && !o.isLineSegments2) { o.updateMatrix(); o.geometry.computeBoundingBox(); slabs.push(o.geometry.boundingBox.clone().applyMatrix4(o.matrix)); } });
-    const behind = p => slabs.some(b => { let a = 0.5, z = 1e9; for (const k of ['x', 'y', 'z']) { const [m, n] = [(b.min[k] - p[k]) / eye[k], (b.max[k] - p[k]) / eye[k]]; a = Math.max(a, Math.min(m, n)); z = Math.min(z, Math.max(m, n)); } return a < z; });
+    const eye = dir.clone().normalize().applyQuaternion(fx.root.quaternion.clone().invert()), slabs = []; fx.root.traverse(o => { if (o.userData.piece && o.isMesh && !o.isSprite && o.visible && o.geometry && !o.isLineSegments2) slabs.push(o); });
+    fx.root.updateMatrixWorld(true); const sight = __nyt.ray, toEye3 = eye.clone().transformDirection(fx.root.matrixWorld), behind = p => { sight.set(fx.root.localToWorld(p.clone()).addScaledVector(toEye3, 0.5), toEye3); return sight.intersectObjects(slabs, false).length > 0; };
     fx.root.traverse(o => { if (clear.includes(o.userData.part?.id) || clear.includes(o.userData.spot?.room)) o.userData.off = true, o.visible = false; }); // `clear`: a room the frame would slice is left out whole
     // and the wall it came through is closed: the piece beside the way in runs on across it
     for (const r of fx.nav.rooms) if (r.ramp && clear.includes(r.id)) {
@@ -138,6 +147,98 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
     // nor by the edge of the picture: whoever stands across it is left out, and so is any sign, poster, bin or bench
     const half = ft / 2;
     for (const o of people) { const d = o.position.clone().sub(t), x = d.dot(across), y = d.dot(rise), h = 6 * rise.y; if (Math.abs(Math.abs(x) - half) < 1.6 || y < -half && y + h > -half || y < half && y + h > half) o.userData.off = true, o.visible = false; }
+    // `piece`: [u0, v0, u1, v1] ft of the station, lifted out whole: cut clean through on every side, its solids white inside
+    __nyt.renderer.clippingPlanes = [];
+    if (piece) {
+      // everyone waiting is on the platform yet: the train has only now come in
+      for (const r of fx.riders) r.step = () => {};
+      // and those of the whole platform gather where the picture is, one to every 4 ft while there is room, each behind the yellow edge, clear of what stands there and 5.5 ft from the next
+      const hit2 = (q, o) => o.position.x > q[0] && o.position.x < q[2] && -o.position.z > q[1] && -o.position.z < q[3];
+      const [pu0, pv0, pu1, pv1] = piece, hit = ([a, b, c, d], u, v, m) => u > a - m && u < c + m && v > b - m && v < d + m;
+      // on one floor nobody is there twice, nobody is stopped in the mouth of a turnstile, and whoever is on the way walks
+      const met = {}, seen = { on: (id, l) => (met[id] ||= new Set()).has(l), add: (id, l) => (met[id] ||= new Set()).add(l), any: l => Object.values(met).some(s => s.has(l)) }, inHall = o => fx.nav.byId.get(o.userData.spot.room)?.fare;
+      // whoever is on a flight counts on both floors it joins
+      for (const o of people) { const q = fx.nav.byId.get(o.userData.spot.room); if (q?.ramp && o.visible && hit2(piece, o)) for (const r of fx.nav.rooms) if (!r.ramp && [q.ramp.z0, q.ramp.z1].some(z => Math.abs(z - r.z) < 1)) seen.add(r.id, o.children[0].userData.look.id); }
+      // and the wide gate's own way, 14 ft before and behind it, is left to whoever needs it
+      const wideway = (r, u, v) => r.fare.some(f => { if (f.line) return false; let at = f.from; const [x, y] = f.axis === 'u' ? [u, v] : [v, u]; return f.devices.some(([id, n]) => { const a = at; at += n * 3; return !/turnstile/.test(id) && Math.abs(y - f.at) < 14 && x > a - 6 && x < at + 6; }); });
+      for (const o of people.filter(inHall)) if (hit2(piece, o) && !o.children[0].userData.look.seated && wideway(fx.nav.byId.get(o.userData.spot.room), o.position.x, -o.position.z)) o.userData.off = true, o.visible = false;
+      for (const o of people.filter(inHall).sort((a, b) => !!b.userData.paying - !!a.userData.paying)) { const l = o.children[0].userData.look; if (o.userData.staged && !o.userData.paying || seen.on(o.userData.spot.room, l.id)) o.userData.off = true, o.visible = false; else if (hit2(piece, o)) { seen.add(o.userData.spot.room, l.id); if (!l.stays && !l.seated) o.userData.stride = 1 + Math.round(Math.abs(o.position.x)) % 2 * 2; } }
+      // a train `out`: [track, where its near end is], pulling out of the picture; none of it past the end wall
+      for (const [id, end] of out) for (const x of fx.parts.trains.filter(x => x.train.t.id === id)) { const tr = x.train, k = tr.t.axis === 'v' ? 1 : 0, sh = fx.spec.shells.find(s => s.line === tr.t.line); tr.low = end - tr.L; tr.phase = 'held'; for (const c of tr.cars) if (tr.low + c.a < sh.rect[k] - 1) c.mesh.userData.off = c.far.userData.off = true; }
+      const elsewhere = () => people.filter(o => { const q = fx.nav.byId.get(o.userData.spot.room); return !q.ramp && !o.userData.outside && !o.userData.placed && !o.userData.staged && !hit2(piece, o); }); // riders of the parts left out
+      // nor of a train's next car, where the cut is at the joint
+      for (const x of fx.parts.trains) { const tr = x.train, k = tr.t.axis === 'v' ? 1 : 0; for (const c of tr.cars) if (tr.low + c.a > piece[k + 2] - 5) c.mesh.userData.off = c.far.userData.off = true; }
+      // two who stand apart on the floor may still cover each other in the picture
+      const covers = (r, u, v, at) => { const q = (x, y) => { const d = eye.clone().set(x, r.z, -y); return [d.dot(across), d.dot(rise)]; }, [a, b] = q(u, v); return at.some(([x, y]) => { const [c, d] = q(x, y); return Math.abs(a - c) < 3 && Math.abs(b - d) < 6.5; }); };
+      const doors = r => { const got = []; fx.root.traverse(o => { const l = o.userData.lift; if (!l?.e || !(l.e.stops || []).some(z => Math.abs(z - r.z) < 1)) return; const u = o.position.x + l.e.u, v = l.e.v - o.position.z, w = l.side[1] === '1' ? 1 : -1, [a, c] = [0, w * 17].sort((x, y) => x - y); got.push(l.side[0] === 'u' ? [u + a, v - 5, u + c, v + 5] : [u - 5, v + a, u + 5, v + c]); }); return got; };
+      const hallway = fx.nav.rooms.some(r => r.fare?.length && !r.poly && hit(piece, (r.rect[0] + r.rect[2]) / 2, (r.rect[1] + r.rect[3]) / 2, 20)); // with a wide gate in the picture, a wheelchair goes by it
+      let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+      for (const r of fx.nav.rooms.filter(r => r.kind === 'platform' && hit(r.rect, (Math.max(pu0, r.rect[0]) + Math.min(pu1, r.rect[2])) / 2, (Math.max(pv0, r.rect[1]) + Math.min(pv1, r.rect[3])) / 2, 0))) {
+        const b = [Math.max(pu0, r.rect[0]), Math.max(pv0, r.rect[1]), Math.min(pu1, r.rect[2]), Math.min(pv1, r.rect[3])], at = [], in4 = b.map((x, i) => x + (i < 2 ? 1 : -1) * (r.edge?.includes('uv'[i % 2] + (i > 1 ? 1 : 0)) ? 4 : 2)), n = Math.max(b[2] - b[0], b[3] - b[1]) / 4, keep = [...fx.keeps.get(r.id) || [], ...r.holes || [], ...fx.nav.rooms.filter(q => q.ramp).flatMap(q => [q.ramp.z0, q.ramp.z1].flatMap((z, i) => { if (Math.abs(z - r.z) > 1) return []; const k = q.ramp.axis === 'u' ? 0 : 1, f = [...q.rect]; f[k] = i ? q.rect[k + 2] : q.rect[k] - 12; f[k + 2] = i ? q.rect[k + 2] + 12 : q.rect[k]; f[1 - k] -= 7; f[3 - k] += 7; if (i) f[k] -= 5; else f[k + 2] += 5; return [f]; }))].filter(k => k[2] - k[0] > 0.01);
+        keep.push(...doors(r)); // nor before an elevator
+        for (const o of [...people.filter(o => o.userData.spot.room === r.id), ...elsewhere().filter(o => o.userData.spot.room !== r.id)].filter(o => !o.userData.staged && !o.userData.spot.run && !o.children[0].userData.look.stays && !(hallway && o.children[0].userData.look.seated))) { o.userData.spot.aboard = false; o.visible = false; const who = o.children[0].userData.look.id; if (seen.on(r.id, who)) { if (!o.userData.placed) o.userData.off = true; continue; } const spot = () => { let u = in4[0] + rnd() * (in4[2] - in4[0]), v = in4[1] + rnd() * (in4[3] - in4[1]), two = at.length && rnd() < 0.45; // two by two, now and then
+            if (two) { const [x, y] = at[Math.floor(rnd() * at.length)], s = rnd() < 0.5 ? -3.4 : 3.4; u = x + across.x * s; v = y - across.z * s; if (!hit(in4, u, v, 0) || at.filter(([c, d]) => Math.hypot(c - u, d - v) < 8).length > 1) return null; }
+            return (fx.nav.rooms.some(q => !q.ramp && q.kind !== 'street' && q.z > r.z + 4 && hit(q.rect, u, v, 2)) || keep.some(q => hit(q, u, v, 1.5)) || at.some(([x, y]) => Math.hypot(x - u, y - v) < (two ? 3.3 : 5.5)) || covers(r, u, v, at)) ? null : [u, v]; };
+          o.userData.again = () => { const q = spot(); if (q) { at.splice(at.findIndex(([x, y]) => x === o.position.x && y === -o.position.z), 1, q); o.position.set(q[0], r.z, -q[1]); } return q; }; // somewhere else, when it turns out something hides them there
+          for (let k = 0; k < 200 && at.length < n && !o.visible; k++) { const q = spot(); if (!q) continue; const [u, v] = q; at.push(q); o.position.set(u, r.z, -v); o.visible = true; o.userData.off = false; o.userData.placed = true; seen.add(r.id, who); } if (!o.visible) o.userData.off = true; }
+      }
+      // and in the hall people are on their way: from the street to the gates, from the gates to a platform, or back
+      const bare = (r, m, walls) => (u, v) => u > Math.max(pu0, r.rect[0]) + 2 && u < Math.min(pu1, r.rect[2]) - 2 && v > Math.max(pv0, r.rect[1]) + 2 && v < Math.min(pv1, r.rect[3]) - 2 && !walls.some(q => hit(q, u, v, m));
+      for (const r of fx.nav.rooms.filter(r => r.fare?.length && !r.poly && hit(r.rect, (Math.max(pu0, r.rect[0]) + Math.min(pu1, r.rect[2])) / 2, (Math.max(pv0, r.rect[1]) + Math.min(pv1, r.rect[3])) / 2, 0))) {
+        const walls = [...(fx.keeps.get(r.id) || []).filter(k => !k.floor && k[2] - k[0] > 0.01), ...doors(r)], ok = bare(r, 1.5, walls), f = r.fare.find(f => !f.line); if (!f) continue;
+        const gate = k => (f.axis === 'u' ? [f.from + k, f.at] : [f.at, f.from + k]), wide = f.devices.reduce((n, [id, k]) => n + (id === 'turnstile' ? k * 3 : 0), 0), c = f.axis === 'u' ? 1 : 0;
+        const foot = q => { const k = q.ramp.axis === 'u' ? 0 : 1, e = Math.abs(q.ramp.z0 - r.z) < 1 ? q.rect[k] : q.rect[k + 2], m = (q.rect[1 - k] + q.rect[3 - k]) / 2; return k ? [m, e] : [e, m]; };
+        const ends = fx.nav.rooms.filter(q => q.ramp && !clear.includes(q.id) && [q.ramp.z0, q.ramp.z1].some(z => Math.abs(z - r.z) < 1) && hit([r.rect[0], r.rect[1], r.rect[2], r.rect[3]], ...foot(q), 1) && hit(piece, ...foot(q), 0)).map(foot);
+        const spare = [...people.filter(o => inHall(o) && !o.userData.staged), ...elsewhere()].filter(o => !o.children[0].userData.look.stays), at = people.filter(o => o.visible && o.userData.spot.room === r.id && hit2(piece, o)).map(o => [o.position.x, -o.position.z]);
+        // whoever uses a wheelchair goes by the wide gate
+        { let g = f.from; for (const [id, k] of f.devices) { if (!/turnstile/.test(id)) { g += k * 1.5; break; } g += k * 3; }
+          const o = spare.find(o => o.children[0].userData.look.seated && !seen.on(r.id, o.children[0].userData.look.id)), q = [9, -9].map(d => (c ? [g, f.at + d] : [f.at + d, g])).find(([u, v]) => ok(u, v) && !covers(r, u, v, at));
+          if (o && q) { const d = c ? [0, f.at - q[1]] : [f.at - q[0], 0]; seen.add(r.id, o.children[0].userData.look.id); at.push(q); o.position.set(q[0], r.z, -q[1]); o.rotation.y = Math.atan2(d[0], -d[1]); Object.assign(o.userData, { placed: true, off: false }); o.visible = true; } }
+        for (let k = 0, n = 0; k < 1200 && n < (Math.min(pu1, r.rect[2]) - Math.max(pu0, r.rect[0])) * (Math.min(pv1, r.rect[3]) - Math.max(pv0, r.rect[1])) / 100 && ends.length; k++) {
+          const a = ends[Math.floor(rnd() * ends.length)], b = gate(1.5 + Math.floor(rnd() * wide / 3) * 3), s = 0.12 + rnd() * 0.7, u = a[0] + (b[0] - a[0]) * s + (rnd() - 0.5) * 20, v = a[1] + (b[1] - a[1]) * s + (rnd() - 0.5) * 20; // round what stands between
+          if (!ok(u, v) || wideway(r, u, v) || Math.abs([u, v][c] - f.at) < 7 || ends.some(e => Math.hypot(u - e[0], v - e[1]) < 11) || at.some(([x, y]) => Math.hypot(x - u, y - v) < 6) || covers(r, u, v, at)) continue;
+          const free = o => !seen.on(r.id, o.children[0].userData.look.id) && !o.userData.placed, o = spare.find(o => free(o) && !seen.any(o.children[0].userData.look.id)) || spare.find(free); if (!o) break; // someone new to the whole picture first
+          const back = rnd() < 0.4 ? -1 : 1; seen.add(r.id, o.children[0].userData.look.id); n++; at.push([u, v]); o.position.set(u, r.z, -v); o.rotation.y = Math.atan2(back * (b[0] - a[0]), -back * (b[1] - a[1])); Object.assign(o.userData, { placed: true, off: false, stride: 1 + n % 2 * 2 }); o.visible = true;
+        }
+      }
+      // the tops of things keep quiet: an elevator's roof is pale, and a column cut short shows its cut
+      let tint; fx.root.traverse(o => { tint ||= [o.material].flat()[0]?.color; });
+      const tops = (o, color) => { const { normal: n, color: c, position: p } = o.geometry.attributes; o.geometry.computeBoundingBox(); const high = o.geometry.boundingBox.max.y - 0.7, to = tint.clone().set(color); if (c) { for (let i = 0; i < c.count; i++) if (n.getY(i) > 0.9 && p.getY(i) > high) c.setXYZ(i, to.r, to.g, to.b); c.needsUpdate = true; } };
+      fx.root.traverse(o => { if (!o.isMesh || !o.geometry.attributes.normal) return; if (o.userData.lift || o.parent.userData.lift || /^Street landing/.test(o.userData.info?.t || '')) tops(o, '#c9cfd6'); else if (o.isInstancedMesh && /column/i.test(o.userData.info?.t || '')) tops(o, '#fbfaf7'); });
+      // the street's name, lettered on its own roadway: [name, which lane line it takes the place of]
+      if (street) fx.root.traverse(o => { const q = o.userData.road; if (!q || !o.visible || street.done) return; street.done = true;
+        let map, plane; fx.root.traverse(x => { if (x.isMesh && x.geometry.type === 'PlaneGeometry' && x.material.map) { map ||= x.material; plane ||= x.geometry.constructor; } });
+        const k = document.createElement('canvas'), g = k.getContext('2d'); k.width = 18 * 48; k.height = 4.6 * 48; g.fillStyle = q.color; g.fillRect(0, 0, k.width, k.height); g.fillStyle = '#f6f3ec'; g.font = `800 ${4.6 * 48}px Archivo, Helvetica, Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(street[0], k.width / 2, k.height * 0.54);
+        const m = map.clone(); m.map = map.map.clone(); m.map.image = k; m.map.needsUpdate = true; const s = new o.constructor(new plane(18, 4.6), m), at = q.from + 6 + 12 * street[1];
+        { const P = o.geometry.attributes.position; for (let i = 0; i < P.count; i++) if (Math.abs((q.k ? -P.getZ(i) : P.getX(i)) - at) < 9.1) P.setY(i, q.z - 1); P.needsUpdate = true; } // the lines it replaces
+        // flat on the road, its letters' tops away from the sidewalk
+        s.rotation.set(-Math.PI / 2, 0, q.k ? (q.out > 0 ? -Math.PI / 2 : Math.PI / 2) : (q.out > 0 ? 0 : Math.PI)); s.position.set(q.k ? q.m : at, q.z, -(q.k ? at : q.m)); s.layers.set(0); // paint, not a thing: no outline
+        fx.root.add(s); });
+      // the light falls from the street: each floor under another sits a little deeper in it
+      { const floors = [...new Set(fx.nav.rooms.filter(r => !r.ramp && !r.poly && r.kind !== 'street').map(r => r.z))].sort((a, b) => b - a), made = new Map();
+        fx.root.updateMatrixWorld(true); fx.root.traverse(o => { if (!o.isMesh || o.isLineSegments2 || o.userData.poche || !o.geometry.attributes.position || people.some(p => p === o.parent)) return; o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox, top = fx.root.worldToLocal(o.localToWorld(b.max.clone())).y, n = floors.findIndex((z, i) => i && top < floors[i - 1] - 0.5 && top > z - 20); if (n < 1) return;
+          const dim = m => { if (!m?.color) return m; const key = m.uuid + n; if (!made.has(key)) { const c = m.clone(); c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; c.clippingPlanes = m.clippingPlanes; c.color.r *= 0.88; c.color.g *= 0.9; c.color.b *= 0.95; made.set(key, c); } return made.get(key); };
+          o.material = Array.isArray(o.material) ? o.material.map(dim) : dim(o.material); }); }
+      // what hangs from a ceiling the picture leaves out hangs from nothing
+      fx.root.traverse(o => { if (/^Hanging|overhead/i.test(o.userData.info?.t || '')) o.userData.off = true, o.visible = false; });
+      // a floor the cut goes through shows it: a platform solid to the floor of the box, a hall's slab
+      const wallGeo = []; fx.root.traverse(o => { if (o.userData.wall && o.isMesh) wallGeo.push(o); });
+      if (wallGeo[0]) for (const r of [...fx.nav.rooms.filter(r => !r.ramp && r.kind !== 'street'), ...fx.spec.shells.map(s => ({ rect: s.rect, z: s.floor }))]) { const s = r.kind === 'platform' ? fx.spec.shells.find(s => s.line === r.line && r.z > s.floor && r.z < s.ceil) : { floor: r.z - 1.5 }; if (!s) continue;
+        for (const [k, at] of [[0, pu0], [1, pv0], [0, pu1], [1, pv1]]) if (at > r.rect[k] + 0.5 && at < r.rect[k + 2] - 0.5) {
+          const past = r.fare?.length ? 1.22 : 0, a = Math.max(r.rect[1 - k] - past, piece[1 - k]), c = Math.min(r.rect[3 - k] + past, piece[3 - k]), way = at === piece[k] ? 1 : -1; if (c - a < 0.5) continue;
+          const h = r.z - s.floor, G = wallGeo[0].geometry.constructor, twin = wallGeo[0].children.find(x => x.userData.poche), m = twin.material.clone(); m.side = 0; m.clippingPlanes = []; const x = new wallGeo[0].constructor(k ? new G(c - a, h, 0.2) : new G(0.2, h, c - a), m);
+          x.position.set(k ? (a + c) / 2 : at + way * 0.15, s.floor + h / 2 - 0.02, k ? -(at + way * 0.15) : -(a + c) / 2); x.layers.enable(1); fx.root.add(x);
+        } }
+      // and a hall's floor shows that slab along its edges toward the eye, where its low walls stand
+      if (wallGeo[0]) for (const r of fx.nav.rooms.filter(r => !r.ramp && !r.poly && r.fare?.length)) for (const k of [0, 1]) { const to = [eye.x, -eye.z][k] > 0, at = r.rect[to ? k + 2 : k] + (to ? 1.22 : -1.22); if (at < piece[k] || at > piece[k + 2]) continue;
+        const a = Math.max(r.rect[1 - k] - 1.2, piece[1 - k]), c = Math.min(r.rect[3 - k] + 1.2, piece[3 - k]), G = wallGeo[0].geometry.constructor, m = wallGeo[0].children.find(x => x.userData.poche).material.clone(); m.side = 0; m.clippingPlanes = [];
+        const x = new wallGeo[0].constructor(k ? new G(c - a, 1.5, 0.1) : new G(0.1, 1.5, c - a), m); x.position.set(k ? (a + c) / 2 : at, r.z - 0.75, k ? -at : -(a + c) / 2); x.layers.enable(1); fx.root.add(x); }
+      // its tracks end 2 ft inside the station's box: no scraps of rail past the end wall
+      fx.root.traverse(o => { if (!o.isMesh || o.userData.poche || o.isLineSegments2 || !/third rail/.test(o.userData.info?.t)) return; if (o.isInstancedMesh) { const v = fx.spec.tracks[0].axis === 'v', [lo, hi] = fx.spec.tracks[0].range; if (lo > piece[v ? 1 : 0]) o.position[v ? 'z' : 'x'] += v ? -2 : 2; else if (hi < piece[v ? 3 : 2]) o.position[v ? 'z' : 'x'] += v ? 2 : -2; return; } o.geometry.computeBoundingBox(); const { min, max } = o.geometry.boundingBox, a = max.z - min.z > max.x - min.x ? 'z' : 'x', lo = min[a], hi = max[a], [n, f] = a === 'z' ? [hi < -piece[1], lo > -piece[3]] : [hi < piece[2], lo > piece[0]], k = (hi - lo - 2 * (n + f)) / (hi - lo); if ((n || f) && hi - lo > 100 && !o.isInstancedMesh) { o.scale[a] = k; o.position[a] += (n ? hi - 2 : hi) - hi * k; } });
+      let P; fx.root.traverse(o => { P ||= [o.material].flat()[0]?.clippingPlanes?.[0]; });
+      __nyt.renderer.clippingPlanes = piece.map((x, i) => { const p = P.clone(), s = i < 2 ? 1 : -1; p.normal.set(i % 2 ? 0 : s, 0, i % 2 ? -s : 0); p.constant = -s * x; return p.applyMatrix4(fx.root.matrixWorld); });
+      for (const o of people) { const [u, v] = [o.position.x, -o.position.z]; if (u < piece[0] + 1.5 || u > piece[2] - 1.5 || v < piece[1] + 1.5 || v > piece[3] - 1.5) o.userData.off = true, o.visible = false; }
+    }
     let spec; fx.root.traverse(o => { spec ||= o.userData.station?.spec; }); fx.root.updateMatrixWorld(true);
     const small = new Set(['sign', 'amenity', 'wall_art', 'kiosk', 'bench', 'bin'].flatMap(f => Object.values(spec?.types[f] || {}).map(x => x.name))), sliced = [];
     const maps = [], hung = []; fx.root.traverse(o => { // what hangs in a frame goes with it, never alone
@@ -151,17 +252,25 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
     fx.root.traverse(o => { if (o.visible && o.userData.wallN && o.children.some(c => !c.visible)) throw new Error(`${o.userData.info?.t}: a frame with nothing in it`); });
     rig.view(fx.root.localToWorld(t.clone()), dir.normalize(), ft, false);
     for (let i = 0; i < 80 && !fx.root.visible; i++) await new Promise(done => setTimeout(done, 100));
-    await new Promise(done => setTimeout(done, 900)); for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+    await new Promise(done => setTimeout(done, 900));
+    if (piece) { const walls = []; fx.root.traverse(o => { if (o.userData.wall && o.isMesh && o.visible && o.scale.y < 1) walls.push(o); });
+      for (const o of walls) { o.updateMatrix(); const b = o.geometry.boundingBox || (o.geometry.computeBoundingBox(), o.geometry.boundingBox), q = b.clone().applyMatrix4(o.matrix), G = o.geometry.constructor, twin = o.children.find(x => x.userData.poche); if (!twin) continue;
+        const e = [q.min.x, -q.max.z, q.max.x, -q.min.z]; for (const [k, at, w] of [[0, piece[0], 1], [1, piece[1], 1], [0, piece[2], -1], [1, piece[3], -1]]) if (at > e[k] + 0.1 && at < e[k + 2] - 0.1) {
+          const h = q.max.y - q.min.y, m = twin.material.clone(); m.side = 0; m.clippingPlanes = []; const c = (e[1 - k] + e[3 - k]) / 2, l = e[3 - k] - e[1 - k], x = new o.constructor(k ? new G(l, h, 0.1) : new G(0.1, h, l), m); x.position.set(k ? c : at + w * 0.08, q.min.y + h / 2, k ? -(at + w * 0.08) : -c); x.layers.enable(1); fx.root.add(x);
+        } } } for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
     // nobody is shown as a sliver: not in the very lane of a turnstile, or with most of the body behind something solid
     const gates = fx.nav.rooms.flatMap(r => (r.fare || []).filter(f => !f.line).map(f => ({ z: r.z, k: f.axis === 'u' ? 1 : 0, at: f.at })));
     const solid = [], walk = o => { if (!o.visible || people.includes(o) || o.userData.wall) return; if (o.isMesh && !o.isLineSegments2 && (o.material?.opacity ?? 1) > 0.5) solid.push(o); o.children.forEach(walk); }; fx.root.updateMatrixWorld(true); fx.root.children.forEach(walk); // once the trains stand at their stops
-    const { ray } = __nyt, look3 = eye.clone().transformDirection(fx.root.matrixWorld), toward = look3.clone().negate(), mostly = o => [1.2, 2.8, 4.6].filter(h => { ray.set(fx.root.localToWorld(o.position.clone().setY(o.position.y + h)).addScaledVector(look3, 300), toward); return ray.intersectObjects(solid, false).some(x => x.distance < 299.5); }).length > 1;
+    const hit2 = (u, v) => u > piece[0] && v > piece[1] && u < piece[2] && v < piece[3]; // what the cut takes away hides nobody
+    const { ray } = __nyt, look3 = eye.clone().transformDirection(fx.root.matrixWorld), toward = look3.clone().negate(), seen3 = (o, off) => [1.2, 2.8, 4.6].filter(h => { ray.set(fx.root.localToWorld(o.position.clone().setY(o.position.y + h).addScaledVector(across, off)).addScaledVector(look3, 300), toward); return ray.intersectObjects(solid, false).some(x => { if (x.distance > 299.5) return false; const q = piece && fx.root.worldToLocal(x.point.clone()); return !piece || hit2(q.x, -q.z); }); }).length, mostly = o => Math.max(...(piece && !o.userData.paying ? [-1, 0, 1] : [0]).map(d => seen3(o, d))) > (piece && o.userData.paying ? 2 : piece && !fx.nav.byId.get(o.userData.spot.room)?.ramp ? 0 : 1);
+    // whoever waits on the platform stands where all of them shows, or not at all
+    const whole3 = o => [-1, 0, 1].every(d => !seen3(o, d)); for (const o of people) if (piece && o.visible && o.userData.again && !whole3(o)) { let k = 0; while (k++ < 60 && !(o.userData.again() && whole3(o))); if (k > 60) o.userData.off = true, o.visible = false; }
     for (const o of people) { const u = o.position.x, v = -o.position.z, y = o.position.y; if (gates.some(g => Math.abs(g.z - y) < 1 && Math.abs([u, v][g.k] - g.at) < 2.5) || Math.max(...[across, rise].map(k => Math.abs(o.position.clone().sub(t).dot(k)))) < ft / 2 + 6 && mostly(o)) o.userData.off = true, o.visible = false; }
     for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
     return fx.root.visible;
-  }, { ft, at, look, turn, low, cut, clear, whole });
-  // while a page is still opening, its map can take the screen back: ask again, and never take the map for the station
-  if (!there) { if (!again) throw new Error('never came on screen'); await closeUp(p, id, { ft, at, look, turn, low, cut, clear, whole }, again - 1); }
+  }, { ft, at, look, turn, low, cut, clear, whole, piece, out, street });
+  // while a page is still opening, its map can take the screen back: ask again, and never take the map for the station. A composed piece is asked for on a fresh page: composed twice, it would hold two sets of people
+  if (!there) { if (!again) throw new Error('never came on screen'); if (piece) { await p.reload(); await ready(p, bolds.get(p) || 1); } await closeUp(p, id, { ft, at, look, turn, low, cut, clear, whole, piece, out, street }, again - 1); }
 }
 
 // read off the canvas itself: a browser's screenshot waits for a drawing that never stops moving

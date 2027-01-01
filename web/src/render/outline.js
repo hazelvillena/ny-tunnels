@@ -224,6 +224,7 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
 
   return {
     edgeMat,
+    bold: 1, // a picture drawn larger than it is shown: its pen, as many times as wide
     fine: FINE, // core/pace.js lowers it on a device that can't keep up
     // ring every thing `of(mesh)` is true for; null: none
     kind(of) { kin = of; },
@@ -238,7 +239,7 @@ export function createOutline(renderer, { ink = '#18181a', accent = '#e0362c', s
       if (rt.width !== size.x || rt.height !== size.y) { rt.setSize(size.x, size.y); inkRT.setSize(size.x, size.y); softRT.setSize(size.x, size.y); }
       const u = edgeMat.uniforms;
       u.texel.value.set(1 / size.x, 1 / size.y);
-      u.pen.value.set(...PEN.width).multiplyScalar(dpr);
+      u.pen.value.set(...PEN.width).multiplyScalar(dpr * this.bold);
       u.range.value = camera.far - camera.near; u.ftPx.value = 1 / (pxPerFt * dpr);
       const { x: W, y: H } = size;
       dress(scene, camera, layer);

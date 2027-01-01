@@ -287,8 +287,11 @@ def flight_type(z0, z1, width, wide):
     return "el_stair" if lo > -GRADE else "street_stair" if abs(hi) < GRADE else "wide_stair" if width > wide else "internal_stair"
 
 
-def entrance_type(lib, stop):
-    """What stands round a stop's sidewalk stairs: the kind its photo shows (library/entrances.json), else the usual one."""
+def entrance_type(lib, stop, way_in=""):
+    """What stands round a stop's street stairs: a plain railing where the MTA's type says it is in a building, else the
+    kind its photo shows (library/entrances.json), else the usual one."""
+    if "Easement" in way_in:
+        return "in_building"
     shown = lib["entrances"]["by_id"]["shown"]["v"]
     return next((t for t, stops in shown.items() if stop in stops), lib["typology"]["families"]["entrance"]["default"])
 
