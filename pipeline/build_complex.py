@@ -14,6 +14,10 @@ FT_PER_DEG_LON = FT_PER_DEG_LAT * math.cos(math.radians(LAT0))
 CLASS_RANK = {"sourced": 0, "derived": 1, "estimated": 2, "artistic": 3}
 
 
+# degrees round from the usual side each illustration is seen from: its elevators turn their doors that way where the floor allows
+PICTURED = {p["id"]: {"pictured": p["turn"]} for p in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "library", "illustrations.json")))["pictures"] if p.get("turn")}
+
+
 def to_xy(lat, lon):
     return ((lon - LON0) * FT_PER_DEG_LON, (lat - LAT0) * FT_PER_DEG_LAT)
 
@@ -138,7 +142,7 @@ def build(cid, system_path, out_path):
     table = dict(lay["src"])
     table["ent"] = {**table["ent"], "url": ent["url"], "note": f"MTA Subway Entrances and Exits, retrieved {ent['retrieved']}"}
     spec = {
-        "id": lay["id"], "name": lay["name"], "blurb": lay.get("blurb", ""), "view": lay.get("view", {}),
+        "id": lay["id"], "name": lay["name"], "blurb": lay.get("blurb", ""), "view": {**lay.get("view", {}), **PICTURED.get(lay["id"], {})},
         "built": datetime.date.today().strftime("%b %-d, %Y"),
         "frame": {"origin": [round(anchor["x"], 1), round(anchor["y"], 1)], "bearing_deg": lay["bearing_deg"],
                   "note": lay["frame_note"], **({"bend": sp} if sp else {})},

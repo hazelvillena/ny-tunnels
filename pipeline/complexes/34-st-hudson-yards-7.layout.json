@@ -119,7 +119,7 @@
     -32.0,
     -4.5,
     27.0,
-    31.5
+    54.5
    ],
    "z": -18.0,
    "ceil": 9,
@@ -230,7 +230,7 @@
     "est"
    ],
    "entrance": 0,
-   "code": "ES626"
+   "code": "ES630"
   },
   {
    "id": "e1",
@@ -253,7 +253,7 @@
     "est"
    ],
    "entrance": 1,
-   "code": "ES627"
+   "code": "ES629"
   },
   {
    "line": "7",
@@ -363,6 +363,75 @@
   {
    "line": "7",
    "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0,
+   "id": "e0-es626",
+   "kind": "escalator",
+   "code": "ES626",
+   "name": "Street escalator 1",
+   "rect": [
+    27.0,
+    31.5,
+    65.0,
+    37.5
+   ]
+  },
+  {
+   "line": "7",
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1,
+   "id": "e1-es627",
+   "kind": "escalator",
+   "code": "ES627",
+   "name": "Street escalator 2",
+   "rect": [
+    27.0,
+    39.5,
+    65.0,
+    45.5
+   ]
+  },
+  {
+   "line": "7",
+   "ramp": {
+    "axis": "u",
+    "z0": -18.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 0,
+   "id": "e0-es628",
+   "kind": "escalator",
+   "code": "ES628",
+   "name": "Street escalator 1",
+   "rect": [
+    27.0,
+    45.5,
+    65.0,
+    51.5
+   ]
+  },
+  {
+   "line": "7",
+   "ramp": {
     "axis": "v",
     "z0": -112.0,
     "z1": -18.0
@@ -437,13 +506,13 @@
    "code": "EL603",
    "at": [
     8.5,
-    27.0
+    32.0
    ],
    "z": [
     -18.0,
     0
    ],
-   "why": "moved 436 ft onto the floors it joins"
+   "why": "moved 438 ft onto the floors it joins"
   }
  ],
  "entrances": {
@@ -466,9 +535,6 @@
   "short": "34 St-Hudson Yards"
  },
  "lint": [
-  "escalator ES628 (upper mezzanine to Hudson Blvd E (between 33 St & 34 St)): no room for it between its floors; not drawn",
-  "escalator ES629 (upper mezzanine to Hudson Blvd E (between 33 St & 34 St)): no room for it between its floors; not drawn",
-  "escalator ES630 (upper mezzanine to Hudson Blvd E & 35 St (SW corner)): no room for it between its floors; not drawn",
   "escalator ES631 (Hudson Blvd E & 35 St (SW corner) to upper mezzanine): no room for it between its floors; not drawn",
   "escalator ES632 (upper mezzanine to Hudson Blvd E & 35 St (SW corner)): no room for it between its floors; not drawn",
   "escalator ES635 (lower mezzanine to upper mezzanine for Hudson Blvd E & 35 St exit): no room for it between its floors; not drawn",

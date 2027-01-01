@@ -54,7 +54,7 @@ export function inBays(grid, mid, pitch, first, keep) {
 }
 
 // ---------- the floor riders need to step on and off: at both ends of every flight, and before an elevator's doors ----------
-export const OPEN = 12; // ft of clear floor that is enough before an elevator's doors to turn them to the reader
+export const OPEN = 8; // ft of clear floor that is enough before an elevator's doors to turn them to the reader
 export const STEP_OFF = 4, WAIT = 10, BEFORE = 5, STAND = 12, WIDE = 5; // ft off a flight's end nothing stands in, and no elevator does (pipeline/machines.py keeps it 15 where it can); ft before elevator doors, where a wheelchair turns (ada-elevators); and ft off both where nobody stands about
 const at = (e, z) => (e.stops || [e.z0, e.z1]).some(s => Math.abs(s - z) < 1);
 export const landsOf = (rooms, z, ft) => rooms.filter(r => r.ramp).flatMap(r => [r.ramp.z0, r.ramp.z1].flatMap((end, n) => {
@@ -81,8 +81,9 @@ export function doorRun(spec, e, side, half, far = 30) {
     return d;
   }));
 }
+export const facing = spec => ({ 90: ['u1', 'v1'], 180: ['u0', 'v1'], 270: ['u0', 'v0'] })[spec.view?.pictured] || ['u1', 'v0']; // the sides the reader sees, in its illustration if it has one
 export function doorSide(spec, e, half) {
-  const runs = ['u1', 'v0', 'u0', 'v1'].map(s => [doorRun(spec, e, s, half), s]), [run, side] = runs.reduce((a, b) => (b[0] > a[0] ? b : a)), seen = runs.slice(0, 2).filter(([d]) => d >= OPEN).sort((a, b) => b[0] - a[0])[0];
+  const runs = ['u1', 'v0', 'u0', 'v1'].map(s => [doorRun(spec, e, s, half), s]), [run, side] = runs.reduce((a, b) => (b[0] > a[0] ? b : a)), seen = runs.filter(([d, s]) => d >= OPEN && facing(spec).includes(s)).sort((a, b) => b[0] - a[0])[0];
   if (run) return (seen || [run, side])[1]; // where the floor is as good, the side the reader sees
   // a shaft beside the floors it joins faces them
   const out = ({ rect: [a, b, c, d] }) => [Math.max(a - e.u, 0) || Math.min(c - e.u, 0), Math.max(b - e.v, 0) || Math.min(d - e.v, 0)];
@@ -169,7 +170,7 @@ export function furnish(r, types, { grid = null, walls = [], keep = [], wells = 
       for (const [t, n] of order) for (let left = n, slots = slotsOf(t); left > 0; left--) {
         const near = (p, m) => doors.some(([u, v]) => overlap(footOf(t, p), [u, v, u, v], m)), free = slots.filter(p => !near(p, LANDS) && !stands.some(k => (k.floor ? overlap(footOf(t, p), k) : overlap(footOf(t, p, 4), k, 0.4)))), walks = p => +near(p, FOOT), shuts = p => +lanes.some(k => overlap(footOf(t, p), k, -1)), queues = p => +lanes.some(k => overlap(queueOf(t, p), k)), turned = p => +((p.axis === 'u' ? -p.n : p.n) < 0), fenced = p => +rails.some(k => overlap(footOf(t, p), k, RAIL_OFF));
         // as many as the room holds: never on a stair's landing, better not in front of the stair you come down by, nor in the gates' own floor or with its queue across it, nor against the railing; and, all else being equal, with its face to the reader
-        const [price, p] = free.map(p => [128 * shuts(p) + 64 * walks(p) + 32 * queues(p) + 24 * +steps.some(k => overlap(footOf(t, p), k)) + 2 * heed * fenced(p) + turned(p), p]).sort((a, b) => a[0] - b[0])[0] || []; if (!p) { cost += 256 * left; break; }
+        const [price, p] = free.map(p => [128 * shuts(p) + 64 * walks(p) + 32 * queues(p) + 8 * +lanes.some(k => overlap(footOf(t, p), k, RUN - APPROACH)) + 24 * +steps.some(k => overlap(footOf(t, p), k)) + 2 * heed * fenced(p) + turned(p), p]).sort((a, b) => a[0] - b[0])[0] || []; if (!p) { cost += 256 * left; break; }
         cost += price + 2 * !heed * fenced(p); got.push([t, p]); stands.push(footOf(t, p, 0.01));
       }
       return { got, cost };
@@ -204,7 +205,7 @@ export function hang(r, types, { walls = [], keep = [], behind = [], seed = 1 })
 }
 // ceiling columns of a wide room under the street: two rows a quarter in from the walls, on the line's column spacing.
 // None in front of the gates, nor within FOOT of the foot of a flight. Estimated, and only for spans a flat roof needs help with; halls wider than HALL are drawn clear
-const SPAN = 24, HALL = 60;
+const SPAN = 24, HALL = 72;
 export function roomColumns(r, pitch, keep, feet = []) {
   const [u0, v0, u1, v1] = r.rect, along = v1 - v0 > u1 - u0, b = along ? u1 - u0 : v1 - v0, a0 = along ? v0 : u0, a1 = along ? v1 : u1, pts = [];
   if (b < SPAN || b > HALL) return pts;

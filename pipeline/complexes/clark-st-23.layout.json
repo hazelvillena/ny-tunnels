@@ -258,8 +258,8 @@
   {
    "code": "EL311",
    "at": [
-    0.5,
-    71.0
+    6.5,
+    79.0
    ],
    "z": [
     -18.0,
@@ -270,14 +270,14 @@
   {
    "code": "EL312",
    "at": [
-    6.5,
-    79.0
+    -1.5,
+    78.5
    ],
    "z": [
     -18.0,
     0
    ],
-   "why": "moved 80 ft onto the floors it joins"
+   "why": "moved 85 ft onto the floors it joins"
   }
  ],
  "entrances": {

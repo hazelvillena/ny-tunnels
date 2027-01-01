@@ -146,7 +146,7 @@
    "kind": "mezzanine",
    "rect": [
     -55.5,
-    -302.5,
+    -308.5,
     54.5,
     -247.5
    ],
@@ -226,9 +226,9 @@
    "kind": "stair",
    "rect": [
     48.5,
-    -341.5,
+    -347.5,
     54.5,
-    -302.5
+    -308.5
    ],
    "ramp": {
     "axis": "v",
@@ -266,11 +266,11 @@
   },
   {
    "id": "e7",
-   "name": "Street escalator 8",
+   "name": "Street stair 8",
    "line": "acbd",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
-    -93.5,
+    -94.5,
     -294.5,
     -55.5,
     -288.5
@@ -284,8 +284,7 @@
     "ent",
     "est"
    ],
-   "entrance": 7,
-   "code": "ES251X"
+   "entrance": 7
   },
   {
    "id": "acbd-mzn",
@@ -390,6 +389,29 @@
    "entrance": 8
   },
   {
+   "line": "acbd",
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -18.0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 7,
+   "id": "e7-es251x",
+   "kind": "escalator",
+   "code": "ES251X",
+   "name": "Street escalator 8",
+   "rect": [
+    -93.5,
+    -308.5,
+    -55.5,
+    -302.5
+   ]
+  },
+  {
    "id": "acbd-to-1",
    "name": "Transfer to the 1",
    "line": "acbd",
@@ -464,25 +486,25 @@
    "code": "EL276X",
    "at": [
     -37.0,
-    -299.0
+    -305.0
    ],
    "z": [
     -18.0,
     0
    ],
-   "why": "moved 36 ft onto the floors it joins"
+   "why": "moved 30 ft onto the floors it joins"
   },
   {
    "code": "EL277",
    "at": [
     -36.5,
-    -271.0
+    -266.0
    ],
    "z": [
     -45.0,
     -18.0
    ],
-   "why": "moved 52 ft onto the floors it joins"
+   "why": "moved 56 ft onto the floors it joins"
   },
   {
    "code": "EL278",
@@ -512,13 +534,13 @@
    "code": "EL622",
    "at": [
     -24.5,
-    -271.0
+    -266.0
    ],
    "z": [
     -45.0,
     -18.0
    ],
-   "why": "moved 2110 ft onto the floors it joins"
+   "why": "moved 2113 ft onto the floors it joins"
   }
  ],
  "entrances": {

@@ -374,37 +374,37 @@
    "code": "EL284",
    "at": [
     -18.0,
-    -92.5
+    -87.5
    ],
    "z": [
     -28.0,
     -15.0
    ],
-   "why": "moved 30 ft onto the floors it joins"
+   "why": "moved 34 ft onto the floors it joins"
   },
   {
    "code": "EL285",
    "at": [
     19.5,
-    -92.5
+    -87.5
    ],
    "z": [
     -28.0,
     -15.0
    ],
-   "why": "moved 40 ft onto the floors it joins"
+   "why": "moved 44 ft onto the floors it joins"
   },
   {
    "code": "EL286",
    "at": [
     6.0,
-    -119.5
+    -124.5
    ],
    "z": [
     -15.0,
     0
    ],
-   "why": "moved 76 ft onto the floors it joins"
+   "why": "moved 78 ft onto the floors it joins"
   }
  ],
  "entrances": {

@@ -127,7 +127,7 @@
     -14.0,
     -52.5,
     30.0,
-    2.5
+    8.5
    ],
    "z": -17.0,
    "ceil": 9,
@@ -317,25 +317,25 @@
    "code": "EL221",
    "at": [
     11.5,
-    -1.0
+    5.0
    ],
    "z": [
     -17.0,
     0
    ],
-   "why": "moved 53 ft onto the floors it joins"
+   "why": "moved 48 ft onto the floors it joins"
   },
   {
    "code": "EL224",
    "at": [
     11.0,
-    -29.0
+    -34.0
    ],
    "z": [
     -30.0,
     -17.0
    ],
-   "why": "moved 71 ft onto the floors it joins"
+   "why": "moved 76 ft onto the floors it joins"
   }
  ],
  "entrances": {

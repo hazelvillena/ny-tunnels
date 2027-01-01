@@ -202,7 +202,7 @@
     -4.0,
     -113.0,
     47.5,
-    -58.0
+    -39.0
    ],
    "z": -25.7,
    "ceil": 9,
@@ -275,7 +275,7 @@
     "est"
    ],
    "entrance": 1,
-   "code": "ES260"
+   "code": "ES272"
   },
   {
    "line": "q",
@@ -364,6 +364,52 @@
     -4.0,
     -59.0
    ]
+  },
+  {
+   "line": "q",
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -25.7
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1,
+   "id": "e1-es260",
+   "kind": "escalator",
+   "code": "ES260",
+   "name": "Street escalator 2",
+   "rect": [
+    -55.0,
+    -58.0,
+    -4.0,
+    -52.0
+   ]
+  },
+  {
+   "line": "q",
+   "ramp": {
+    "axis": "u",
+    "z0": 0,
+    "z1": -25.7
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 1,
+   "id": "e1-es271",
+   "kind": "escalator",
+   "code": "ES271",
+   "name": "Street escalator 2",
+   "rect": [
+    -55.0,
+    -51.0,
+    -4.0,
+    -45.0
+   ]
   }
  ],
  "tracks": [
@@ -409,13 +455,13 @@
    "code": "EL248",
    "at": [
     14.5,
-    -62.5
+    -57.5
    ],
    "z": [
     -25.7,
     0
    ],
-   "why": "moved 48 ft onto the floors it joins"
+   "why": "moved 51 ft onto the floors it joins"
   }
  ],
  "entrances": {
@@ -436,9 +482,5 @@
  },
  "view": {
   "short": "96 St"
- },
- "lint": [
-  "escalator ES271 (94 St & 2nd Ave (NE corner) to mezzanine): no room for it between its floors; not drawn",
-  "escalator ES272 (mezzanine to 94 St & 2nd Ave (NE corner)): no room for it between its floors; not drawn"
- ]
+ }
 }

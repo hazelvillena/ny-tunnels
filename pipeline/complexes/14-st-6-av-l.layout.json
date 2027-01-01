@@ -398,25 +398,25 @@
    "code": "EL609",
    "at": [
     4.0,
-    8.5
+    3.5
    ],
    "z": [
     -30.0,
     -17.0
    ],
-   "why": "moved 141 ft onto the floors it joins"
+   "why": "moved 146 ft onto the floors it joins"
   },
   {
    "code": "EL610",
    "at": [
     4.0,
-    1.0
+    -4.0
    ],
    "z": [
     -30.0,
     -17.0
    ],
-   "why": "moved 179 ft onto the floors it joins"
+   "why": "moved 184 ft onto the floors it joins"
   }
  ],
  "entrances": {

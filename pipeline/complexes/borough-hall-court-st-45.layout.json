@@ -144,7 +144,7 @@
     -17.5,
     41.0,
     35.5,
-    83.0
+    89.0
    ],
    "z": -18.3,
    "ceil": 9,
@@ -456,13 +456,13 @@
    "code": "EL773",
    "at": [
     17.0,
-    78.5
+    83.5
    ],
    "z": [
     -18.3,
     0
    ],
-   "why": "moved 30 ft onto the floors it joins"
+   "why": "moved 35 ft onto the floors it joins"
   },
   {
    "code": "EL774",

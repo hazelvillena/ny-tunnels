@@ -260,50 +260,50 @@
   {
    "code": "EL103",
    "at": [
-    -27.0,
+    -8.0,
     16.0
    ],
    "z": [
     -167.0,
     0
    ],
-   "why": "moved 61 ft onto the floors it joins"
+   "why": "moved 80 ft onto the floors it joins"
   },
   {
    "code": "EL104",
    "at": [
-    -19.0,
-    16.5
+    -8.0,
+    23.5
    ],
    "z": [
     -167.0,
     0
    ],
-   "why": "moved 65 ft onto the floors it joins"
+   "why": "moved 76 ft onto the floors it joins"
   },
   {
    "code": "EL105",
    "at": [
-    -11.0,
+    -27.0,
     17.0
    ],
    "z": [
     -167.0,
     0
    ],
-   "why": "moved 38 ft onto the floors it joins"
+   "why": "moved 23 ft onto the floors it joins"
   },
   {
    "code": "EL106",
    "at": [
-    -5.0,
-    25.2
+    0.0,
+    24.0
    ],
    "z": [
     -167.0,
     0
    ],
-   "why": "moved 72 ft onto the floors it joins"
+   "why": "moved 77 ft onto the floors it joins"
   }
  ],
  "entrances": {

@@ -267,7 +267,7 @@
     -21.5,
     226.5,
     25.5,
-    281.5
+    287.5
    ],
    "z": -17.0,
    "ceil": 9,
@@ -438,25 +438,25 @@
    "code": "EL358",
    "at": [
     -2.5,
-    250.0
+    245.0
    ],
    "z": [
     -30.0,
     -17.0
    ],
-   "why": "moved 38 ft onto the floors it joins"
+   "why": "moved 42 ft onto the floors it joins"
   },
   {
    "code": "EL359",
    "at": [
     7.0,
-    278.0
+    284.0
    ],
    "z": [
     -17.0,
     0
    ],
-   "why": "moved 24 ft onto the floors it joins"
+   "why": "moved 18 ft onto the floors it joins"
   }
  ],
  "entrances": {

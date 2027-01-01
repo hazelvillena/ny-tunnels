@@ -424,26 +424,26 @@
   {
    "code": "EL500",
    "at": [
-    -27.0,
-    -303.0
+    -40.0,
+    -297.0
    ],
    "z": [
     -22.7,
     0
    ],
-   "why": "moved 44 ft onto the floors it joins"
+   "why": "moved 47 ft onto the floors it joins"
   },
   {
    "code": "EL501",
    "at": [
     -26.5,
-    -275.0
+    -270.0
    ],
    "z": [
     -35.7,
     -22.7
    ],
-   "why": "moved 99 ft onto the floors it joins"
+   "why": "moved 103 ft onto the floors it joins"
   },
   {
    "code": "EL502",

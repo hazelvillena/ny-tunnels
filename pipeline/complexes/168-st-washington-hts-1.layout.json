@@ -326,44 +326,44 @@
   {
    "code": "EL111",
    "at": [
-    -25.5,
-    110.0
-   ],
-   "z": [
-    -84.7,
-    -18.0
-   ],
-   "why": "moved 48 ft onto the floors it joins"
-  },
-  {
-   "code": "EL112",
-   "at": [
-    -17.5,
-    110.0
-   ],
-   "z": [
-    -84.7,
-    -18.0
-   ],
-   "why": "moved 58 ft onto the floors it joins"
-  },
-  {
-   "code": "EL113",
-   "at": [
-    -11.5,
+    -12.5,
     118.2
    ],
    "z": [
     -84.7,
     -18.0
    ],
-   "why": "moved 61 ft onto the floors it joins"
+   "why": "moved 57 ft onto the floors it joins"
+  },
+  {
+   "code": "EL112",
+   "at": [
+    -12.5,
+    110.8
+   ],
+   "z": [
+    -84.7,
+    -18.0
+   ],
+   "why": "moved 62 ft onto the floors it joins"
+  },
+  {
+   "code": "EL113",
+   "at": [
+    -4.5,
+    118.2
+   ],
+   "z": [
+    -84.7,
+    -18.0
+   ],
+   "why": "moved 68 ft onto the floors it joins"
   },
   {
    "code": "EL114",
    "at": [
-    -5.5,
-    110.5
+    -4.5,
+    110.8
    ],
    "z": [
     -84.7,

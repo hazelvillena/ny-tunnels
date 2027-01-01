@@ -141,7 +141,7 @@
     -36.0,
     -6.5,
     30.5,
-    48.5
+    54.5
    ],
    "z": 14.0,
    "ceil": 9,
@@ -344,7 +344,7 @@
    "code": "EL425",
    "at": [
     -17.5,
-    45.0
+    49.0
    ],
    "z": [
     0,
@@ -355,18 +355,6 @@
   {
    "code": "EL426",
    "at": [
-    -15.0,
-    17.0
-   ],
-   "z": [
-    14.0,
-    29.6
-   ],
-   "why": "moved 25 ft onto the floors it joins"
-  },
-  {
-   "code": "EL427",
-   "at": [
     10.5,
     25.2
    ],
@@ -374,7 +362,19 @@
     14.0,
     29.6
    ],
-   "why": "moved 30 ft onto the floors it joins"
+   "why": "moved 26 ft onto the floors it joins"
+  },
+  {
+   "code": "EL427",
+   "at": [
+    -15.0,
+    12.0
+   ],
+   "z": [
+    14.0,
+    29.6
+   ],
+   "why": "moved 40 ft onto the floors it joins"
   }
  ],
  "entrances": {

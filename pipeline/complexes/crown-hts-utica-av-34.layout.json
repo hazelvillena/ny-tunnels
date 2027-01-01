@@ -157,7 +157,7 @@
    "kind": "mezzanine",
    "rect": [
     -13.0,
-    -258.5,
+    -264.5,
     29.0,
     -203.5
    ],
@@ -498,13 +498,13 @@
    "code": "EL322",
    "at": [
     10.5,
-    -255.0
+    -261.0
    ],
    "z": [
     -26.2,
     0
    ],
-   "why": "moved 56 ft onto the floors it joins"
+   "why": "moved 50 ft onto the floors it joins"
   },
   {
    "code": "EL323",

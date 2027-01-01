@@ -163,7 +163,7 @@
     -23.5,
     25.5,
     22.0,
-    80.5
+    86.5
    ],
    "z": 14.0,
    "ceil": 9,
@@ -372,19 +372,19 @@
    "code": "EL478",
    "at": [
     -5.0,
-    76.0
+    81.0
    ],
    "z": [
     0,
     14.0
    ],
-   "why": "moved 100 ft onto the floors it joins"
+   "why": "moved 105 ft onto the floors it joins"
   },
   {
    "code": "EL479",
    "at": [
     -4.5,
-    49.0
+    44.0
    ],
    "z": [
     14.0,
@@ -396,13 +396,13 @@
    "code": "EL791X",
    "at": [
     3.0,
-    76.0
+    81.0
    ],
    "z": [
     0,
     14.0
    ],
-   "why": "moved 88 ft onto the floors it joins"
+   "why": "moved 89 ft onto the floors it joins"
   }
  ],
  "entrances": {

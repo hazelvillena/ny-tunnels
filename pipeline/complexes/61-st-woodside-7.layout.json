@@ -300,14 +300,14 @@
   {
    "code": "EL415X",
    "at": [
-    -17.5,
-    -54.5
+    7.5,
+    -46.2
    ],
    "z": [
     0,
     14.0
    ],
-   "why": "moved 31 ft onto the floors it joins"
+   "why": "moved 48 ft onto the floors it joins"
   },
   {
    "code": "EL416X",
@@ -336,18 +336,6 @@
   {
    "code": "EL418X",
    "at": [
-    -15.0,
-    -26.0
-   ],
-   "z": [
-    14.0,
-    30.0
-   ],
-   "why": "moved 97 ft onto the floors it joins"
-  },
-  {
-   "code": "EL419X",
-   "at": [
     13.0,
     -26.0
    ],
@@ -355,7 +343,19 @@
     14.0,
     30.0
    ],
-   "why": "moved 167 ft onto the floors it joins"
+   "why": "moved 109 ft onto the floors it joins"
+  },
+  {
+   "code": "EL419X",
+   "at": [
+    -15.0,
+    -26.0
+   ],
+   "z": [
+    14.0,
+    30.0
+   ],
+   "why": "moved 157 ft onto the floors it joins"
   }
  ],
  "entrances": {

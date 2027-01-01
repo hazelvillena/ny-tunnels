@@ -59,6 +59,8 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
     const dir = fx.overview.dir.clone().applyAxisAngle(fx.overview.dir.clone().set(0, 1, 0), turn * Math.PI / 180); dir.y *= low;
     if (look) { t.set(look[0], look[2], -look[1]); if (cut === null) fx.setLevel(null); else fx.setCut(cut ?? look[2] + 9); }
     // a station's wall that stands before a way down or the turnstiles is cut at the sill along them: out of what lies in that box, nothing is drawn
+    // so is a platform's end wall where a hall hides all but a few feet of it: a post that holds up nothing
+    { const e = dir.clone().applyQuaternion(fx.root.quaternion.clone().invert()), shells = new Set(fx.nav.rooms.map(r => r.id)); fx.root.traverse(o => { const w = o.userData.wall; if (w && !shells.has(o.userData.part?.id) && Math.max(o.geometry.parameters.width, o.geometry.parameters.depth) < 9) o.userData.wall = { ...w, n: [e.x, -e.z] }; }); }
     if (bare.length) {
       // so is a stub of a hall's own wall, too short to be more than a post before the foot of the stair
       // (nor the piece beside a way in that hides its foot from the eye)

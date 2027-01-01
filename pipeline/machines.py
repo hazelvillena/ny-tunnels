@@ -130,7 +130,7 @@ def elevators(rooms, recs, to_uv, paid, lint, named, dims):
     for r in flats:
         for f in r.get("fare", []) if dims else ():
             (a, b), at = fare.stand(f, dims), f["at"]
-            feet.append(([a, at - GATES, b, at + GATES] if f["axis"] == "u" else [at - GATES, a, at + GATES, b], r["z"], 3 * AWAY))
+            feet += [([a, at - ft, b, at + ft] if f["axis"] == "u" else [at - ft, a, at + ft, b], r["z"], cost) for ft, cost in ((GATES, 3 * AWAY), (QUEUE, AWAY))]  # closer, it hides the row
     for e in recs:
         want = list(dict.fromkeys(level(l, named) for l in rules.landings(e)))
         if len(named) > 1 and any(r.get("hall") == "street" for r in flats):  # the upper hall is the house at the street

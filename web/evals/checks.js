@@ -1,7 +1,7 @@
 // What every drawing is measured against, on geometry alone. Each check is a rule somebody broke once: it takes a
 // built station and returns the places where the rule is broken, `[where, what]`. New lesson, new check, with a planted
 // fault beside it (plants.js) that proves the check sees it.
-import { railsOf, overlap, approach, stepFree, doorsOf, feetOf, unpaid, landsOf, beforeDoors, FOOT, LANDS, WAIT, BEFORE, STAND, WIDE, RUN, OPEN, APART, doorRun } from '../src/station/place.js';
+import { railsOf, overlap, approach, stepFree, doorsOf, feetOf, unpaid, landsOf, beforeDoors, FOOT, LANDS, WAIT, BEFORE, STAND, WIDE, RUN, OPEN, APART, facing, doorRun } from '../src/station/place.js';
 import * as THREE from 'three';
 import { areaOf } from '../src/core/shape.js';
 import { planCutOf, planShows } from '../src/nav/levels.js';
@@ -118,7 +118,10 @@ export const checks = {
     const all = cx.npcs.filter(n => !n.userData.staged && n.userData.spot?.room === r.id && !n.userData.spot.run).map(n => n.userData.spot);
     return all.flatMap((a, i) => (all.slice(i + 1).filter(b => Math.hypot(a.u - b.u, a.v - b.v) < APART - 0.1).length > 1 ? [[r.id, `three within ${APART} ft at ${spot([a.u, a.v])}`]] : []));
   }),
-  'an elevator shows its doors where the floor allows': ({ spec, cx }) => drawnLifts(cx, spec).filter(({ e, at, side, half }) => !['u1', 'v0'].includes(side) && ['u1', 'v0'].some(s => doorRun(spec, { ...e, ...at }, s, half) >= OPEN)).map(({ e }) => [e.code, 'its doors face away from the reader']),
+  'a passage on to another station is not walled shut': ({ spec, cx }) => spec.rooms.filter(r => r.transfer && !r.ramp).flatMap(r => {
+    const on = ['u0', 'v0', 'u1', 'v1'].filter(k => cx.walls.some(m => inPart(m, r.id) && m.userData.wall.n[k[0] === 'u' ? 0 : 1] === (k[1] === '1' ? 1 : -1))); return on.length > 2 ? [[r.id, 'walls on ' + on.join(', ')]] : [];
+  }),
+  'an elevator shows its doors where the floor allows': ({ spec, cx }) => drawnLifts(cx, spec).filter(({ e, at, side, half }) => !facing(spec).includes(side) && facing(spec).some(s => doorRun(spec, { ...e, ...at }, s, half) >= OPEN)).map(({ e }) => [e.code, 'its doors face away from the reader']),
   // the row and its wide gate at the end (place.js, approach)
   'nothing stands before the gates': ({ spec, cx }) => spec.rooms.filter(r => r.fare?.length).flatMap(r => {
     const out = [], lanes = approach(r, spec.types.fare_control || {}), hit = (k, what) => { if (lanes.some(q => overlap(q, k, -1))) out.push([r.id, `${what} stands before its gates`]); };

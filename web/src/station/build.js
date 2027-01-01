@@ -292,6 +292,8 @@ function buildWalls(part, rect, floor, top, finish, platH, rooms, self, cap = P.
     const on = dressed?.(sd.key); if (on) sd.runs = sd.runs.flatMap(([a, b]) => { const cuts = [a, ...on.filter(x => x > a + 1 && x < b - 1), b]; return cuts.slice(1).map((x, i) => Object.assign([cuts[i], x], { bare: (cuts[i] + x) / 2 < on[0] || (cuts[i] + x) / 2 > on[1] })); });
   }
   const side = Object.fromEntries(sides.map(sd => [sd.key, sd]));
+  // a passage on to another station is cut where it leaves the drawing: no wall shuts it there, as if it led nowhere
+  if (self?.transfer) for (const sd of sides) if (sd.runs.length && !side[`${sd.key[0]}${1 - sd.key[1]}`].runs.length) sd.runs = [];
   // where a side is open to a neighbour (`boxes` {rect, z0, z1}) whose own wall runs on past this corner, the wall stops at that one's outer face
   // (which may stand a little inside this room's edge): ft it gives up there
   const DEEP = 4, butts = (key, sd) => {
@@ -767,7 +769,7 @@ export function buildComplex(spec, nav, around = []) {
         const runs = r.poly ? walls.map(m => m.userData.wall.run).filter(Boolean) : walls.map(m => { const { width: w, depth: d } = m.geometry.parameters, [nu, nv] = m.userData.wall.n, L = Math.max(nu ? d : w, 0), u = m.position.x, v = -m.position.z; return nu ? { axis: 'v', n: -nu, at: nu < 0 ? r.rect[0] : r.rect[2], a: v - L / 2, b: v + L / 2 } : { axis: 'u', n: -nv, at: nv < 0 ? r.rect[1] : r.rect[3], a: u - L / 2, b: u + L / 2 }; });
         fill(spec, part, r, line, { keep, wells, top, walls: runs, panels, steps: doorsteps(r) });
       }
-      if (r.kind !== 'platform') {
+      if (r.kind !== 'platform' && !r.transfer) {
         const [u0, v0, u1, v1] = r.rect, rnd = randFrom(r.id);
         keep.push(...clearing(r)); // nobody loiters in front of the gates, on a landing or at an elevator's doors
         const feet = r.fare?.length ? feetOf(r, rooms) : [], pitch = spec.types.fare_control?.turnstile?.dims.pitch || 3;

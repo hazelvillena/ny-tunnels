@@ -628,26 +628,26 @@
   {
    "code": "EL615",
    "at": [
-    -22.5,
+    -6.5,
     304.0
    ],
    "z": [
     -13.78,
     0
    ],
-   "why": "moved 99 ft onto the floors it joins"
+   "why": "moved 114 ft onto the floors it joins"
   },
   {
    "code": "EL616",
    "at": [
     -23.0,
-    276.0
+    271.0
    ],
    "z": [
     -24.1,
     -13.78
    ],
-   "why": "moved 118 ft onto the floors it joins"
+   "why": "moved 119 ft onto the floors it joins"
   },
   {
    "code": "EL617",
