@@ -134,6 +134,7 @@ async function apart(w, dpr) {
       for (const part of cx.parts.trains) put(part, tier(part.train.t.rail + 4).id), all.at(-1).train = true;
       for (const part of cx.parts.tunnels) if (!part.id.startsWith('track-')) put(part, tier(part.z + 4).id); else if (floorOf.has(part)) put(part, floorOf.get(part), true); else hide(part.group);
     }
+    for (const { cx } of stations) for (const t of cx.parts.trains) t.group.traverse(o => { const u = o.userData; if (!u.car) return; if (u.lod) u.lod = 1e-3; else if (u.lodMax) u.lodMax = -1; }); // and a train its cars, however far off
     for (const t of tracks) t.group.traverse(o => { if (o.userData.lodMax) o.userData.lodMax = 1e9; else if (o.userData.lod >= 1.2) o.userData.lod = 1e9; }); // beyond the station a track is its line's colour, as on the map
     for (const o of __nyt.scene.children) if (o !== root && !o.isLight && !o.isCamera) hide(o); // the city is another drawing
     const rest = ms => new Promise(r => setTimeout(r, ms)), src = document.querySelector('#stage canvas');
