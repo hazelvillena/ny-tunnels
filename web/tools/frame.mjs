@@ -52,6 +52,7 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
       cut = 1; fx.root.traverse(o => { if (o.userData.piece && !o.userData.near) { o.userData.off = false; o.visible = true; } }); // the others go all the way up, each to its own piece of sidewalk
     }
     fx.root.traverse(o => { if (o.userData.staged) { o.visible = true; o.userData.stride = 1 + Math.round(Math.abs(o.position.x)) % 2 * 2; } }); // people caught mid-trip
+    const others = []; fx.root.traverse(o => { if (o.userData.spot === undefined && o.parent === fx.root && o.children.some(c => c.userData.part?.id === 'ghosts')) others.push(o); }); for (const o of others) o.removeFromParent(); // the app's other explorers are not the station's riders: they walk anywhere, through a doorway too
     const rings = []; fx.root.traverse(o => { if (o.geometry?.type === 'RingGeometry') rings.push(o); }); // markers under whoever is walking
     for (const o of rings) (o.parent.children.every(x => x.isMesh && !x.isSprite) ? o.parent : o).removeFromParent();
     fx.root.children.find(o => o.children.some(c => c.userData.person === 'you' || c.children.some(x => x.userData.person === 'you')))?.removeFromParent();

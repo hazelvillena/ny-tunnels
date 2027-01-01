@@ -1,7 +1,7 @@
 // What every drawing is measured against, on geometry alone. Each check is a rule somebody broke once: it takes a
 // built station and returns the places where the rule is broken, `[where, what]`. New lesson, new check, with a planted
 // fault beside it (plants.js) that proves the check sees it.
-import { railsOf, overlap, approach, stepFree, doorsOf, feetOf, unpaid, landsOf, beforeDoors, FOOT, LANDS, WAIT, BEFORE, STAND, WIDE, RUN, OPEN, APART, facing, doorRun } from '../src/station/place.js';
+import { railsOf, overlap, approach, stepFree, doorsOf, feetOf, unpaid, landsOf, beforeDoors, FOOT, LANDS, WAIT, BEFORE, STAND, WIDE, RUN, OPEN, BESIDE, APART, facing, doorRun } from '../src/station/place.js';
 import * as THREE from 'three';
 import { areaOf } from '../src/core/shape.js';
 import { planCutOf, planShows } from '../src/nav/levels.js';
@@ -111,7 +111,7 @@ export const checks = {
   'an elevator stands clear of the turnstiles': ({ spec, cx }) => drawnLifts(cx, spec).flatMap(({ e, box }) => spec.rooms.filter(r => r.fare?.length && (e.stops || [e.z0, e.z1]).some(z => Math.abs(z - r.z) < 1) && overlap(box, r.rect, -0.01))
     .filter(r => approach(r, spec.types.fare_control || {}, RUN - 0.1).some(q => overlap(box, q, -0.01))).map(r => [r.id, `${e.code} stands within ${RUN} ft of its gates`])),
   'nobody stands about at a stair or an elevator\'s doors': ({ spec, cx }) => {
-    const lifts = drawnLifts(cx, spec), ways = new Map(spec.rooms.filter(r => !r.ramp && r.kind !== 'street').map(r => [r.id, [...landsOf(spec.rooms, r.z, STAND), ...lifts.filter(l => (l.e.stops || []).some(z => Math.abs(z - r.z) < 1)).map(l => beforeDoors(l.at, l.side, l.half, STAND, WIDE))]]));
+    const lifts = drawnLifts(cx, spec), ways = new Map(spec.rooms.filter(r => !r.ramp && r.kind !== 'street').map(r => [r.id, [...landsOf(spec.rooms, r.z, STAND, BESIDE), ...lifts.filter(l => (l.e.stops || []).some(z => Math.abs(z - r.z) < 1)).map(l => beforeDoors(l.at, l.side, l.half, STAND, WIDE + BESIDE))]]));
     return cx.npcs.filter(n => !n.userData.paying).map(n => n.userData.spot).filter(s => s && !s.aboard && !s.run && ways.get(s.room)?.some(q => overlap([s.u, s.v, s.u, s.v], q, -0.01))).map(s => [s.room, `somebody at ${spot([s.u, s.v])}`]);
   },
   'riders in a hall do not stand in a clump': ({ spec, cx }) => spec.rooms.filter(r => r.kind !== 'platform').flatMap(r => {
@@ -150,6 +150,7 @@ export const checks = {
     return spec.shells.filter(s => !spec.lines[s.line].el).flatMap(s => between(spec, spec.tracks.filter(t => t.line === s.line && t.rail > s.floor && t.rail < s.ceil), w / 2 + wall_t))
       .filter(([t, , c0, c1, x0, x1]) => !fills.some(f => overlap(f, t.axis === 'v' ? [c0 + 0.1, x0 + 0.1, c1 - 0.1, x1 - 0.1] : [x0 + 0.1, c0 + 0.1, x1 - 0.1, c1 - 0.1]))).map(([t, , c0, , x0]) => [t.line, `a hole beside its tunnel at ${spot(t.axis === 'v' ? [c0, x0] : [x0, c0])}`]);
   },
+  'the ground between two tunnels is marked as earth': ({ cx }) => { const bare = []; cx.root.traverse(o => { if (o.userData.between && !o.children.some(l => l.isLineSegments2 && l.geometry.attributes.instanceStart?.count)) bare.push([o.userData.part.id, 'blank ground beside its tunnel']); }); return bare; },
   'no booth or machine stands at the foot of a street stair': ({ spec, cx }) => {
     const out = [], feet = new Map(spec.rooms.map(r => [r.id, doorsOf(r, spec.rooms)]));
     cx.root.traverse(o => { const { body, sells, part, info } = o.userData; if (body && feet.get(part?.id)?.some(([u, v]) => overlap(body, [u, v, u, v], LANDS))) out.push([part.id, `${info?.t} at ${spot(sells)}`]); });

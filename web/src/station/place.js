@@ -36,6 +36,7 @@ export function fareInBay(fc, grid) {
 
 // the floor in front of a room's turnstiles, both sides: what stands there would be in the way of everyone who pays
 const APPROACH = 6; export const FOOT = 9, LANDS = 4; // and round the foot of a stair, and on its very landing
+export const BESIDE = 3; // ft beside all of that: a body, and the bike or cart with it
 export const APART = 5; // ft between two who stand about in a hall
 export const RUN = 10; // and further, where riders come through: no column, and nobody stands about
 export const approach = (r, { turnstile, emergency_gate }, ft = APPROACH) => (r.fare || []).filter(f => !f.line).map(f => {
@@ -57,9 +58,9 @@ export function inBays(grid, mid, pitch, first, keep) {
 export const OPEN = 8; // ft of clear floor that is enough before an elevator's doors to turn them to the reader
 export const STEP_OFF = 4, WAIT = 10, BEFORE = 5, STAND = 12, WIDE = 5; // ft off a flight's end nothing stands in, and no elevator does (pipeline/machines.py keeps it 15 where it can); ft before elevator doors, where a wheelchair turns (ada-elevators); and ft off both where nobody stands about
 const at = (e, z) => (e.stops || [e.z0, e.z1]).some(s => Math.abs(s - z) < 1);
-export const landsOf = (rooms, z, ft) => rooms.filter(r => r.ramp).flatMap(r => [r.ramp.z0, r.ramp.z1].flatMap((end, n) => {
+export const landsOf = (rooms, z, ft, beside = 0) => rooms.filter(r => r.ramp).flatMap(r => [r.ramp.z0, r.ramp.z1].flatMap((end, n) => {
   if (Math.abs(end - z) >= 1) return [];
-  const k = r.ramp.axis === 'u' ? 0 : 1, f = [...r.rect]; f[k + 2 - 2 * n] = r.rect[k + 2 * n]; f[k + 2 * n] = r.rect[k + 2 * n] + (n ? ft : -ft);
+  const k = r.ramp.axis === 'u' ? 0 : 1, f = [...r.rect]; f[k + 2 - 2 * n] = r.rect[k + 2 * n]; f[k + 2 * n] = r.rect[k + 2 * n] + (n ? ft : -ft); f[1 - k] -= beside; f[3 - k] += beside;
   return [Object.assign(f, { floor: true, of: r.id })];
 }));
 // `ft` of floor before the doors on an elevator's `side`, `half` its half width

@@ -1,3 +1,15 @@
+// cut ground carries the draftsman's mark for earth: threes of short strokes, turned this way and that, never in rows.
+// Stroke ends [across, along] over that rectangle
+const MARK = { apart: 7, strokes: [1.8, 1.3, 0.8], gap: 0.55 }; // ft from one three to the next, how long its strokes are, and between them
+export const earthMarks = ([c0, c1, x0, x1], rnd) => {
+  const half = MARK.strokes[0] / 2, n = [c1 - c0, x1 - x0].map(l => Math.max(1, Math.round(l / MARK.apart))), out = [];
+  for (let i = 0; i < n[0]; i++) for (let k = 0; k < n[1]; k++) {
+    const mid = [[c0, c1, i, n[0]], [x0, x1, k, n[1]]].map(([a, b, j, m]) => { const p = a + (b - a) * (j + 0.5 + (rnd() - 0.5) * 0.6) / m; return Math.min(b - half, Math.max(a + half, p)); });
+    const turn = ((i + k) % 2 ? 1 : 0) * Math.PI / 2 + (rnd() - 0.5) * 0.5, [x, y] = [Math.cos(turn), Math.sin(turn)];
+    MARK.strokes.forEach((l, q) => { const o = (q - 1) * MARK.gap, [a, b] = [mid[0] - y * o, mid[1] + x * o]; out.push([[a - x * l / 2, b - y * l / 2], [a + x * l / 2, b + y * l / 2]]); });
+  }
+  return out;
+};
 // running tunnel beyond each end of a station box: [low end, high end] in ft along the track axis. A line's
 // `tunnel` in the layout overrides the default (0 = the track ends here, e.g. a terminal bumper). Trimmed where
 // it would run into another box at the same depth.

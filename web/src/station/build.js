@@ -13,12 +13,12 @@ import { consistOn } from '../trains.js';
 import { feedOf, runTrain } from './run.js';
 import { banks } from './bank.js';
 import { weigh } from './section.js';
-import { tunnelOf, TUNNEL, inBox, between } from './tunnels.js';
+import { tunnelOf, TUNNEL, inBox, between, earthMarks } from './tunnels.js';
 import { along } from './approach.js';
 import { bent, unbend, along as measure } from '../core/bend.js';
 import { middleOf, own, boundsOf, turnedOut, runOf, ringOf, inside, inRing, cornersOf, sidesOf, area, areaOf, rowAt } from '../core/shape.js';
 import { typeOf, typeInfo, typed } from './types.js';
-import { columnGrid, fareInBay, approach, stepFree, behindOf, queueOf, footOf, inBays, overlap, clearShift, clearOf, furnish, hang, roomColumns, doorsOf, feetOf, doorSide, beforeDoors, landsOf, STEP_OFF, WAIT, STAND, WIDE, RUN, APART } from './place.js';
+import { columnGrid, fareInBay, approach, stepFree, behindOf, queueOf, footOf, inBays, overlap, clearShift, clearOf, furnish, hang, roomColumns, doorsOf, feetOf, doorSide, beforeDoors, landsOf, STEP_OFF, WAIT, STAND, WIDE, RUN, BESIDE, APART } from './place.js';
 import { footZ, cutShort, stairPlan, railsOf } from './stairs.js';
 import { finishTexture, BAY } from './finishes.js';
 import { pixelPerson, redress, TRUE_FT } from '../people/sprites.js';
@@ -609,7 +609,7 @@ export function buildComplex(spec, nav, around = []) {
   const off = ({ rect: [a, b, c, d] }, { u, v }) => Math.hypot(Math.max(a - u, 0, u - c), Math.max(b - v, 0, v - d)); // ft outside a room
   const elT = spec.types.elevator?.elevator, lifts = (spec.equipment || []).filter(e => e.kind === 'elevator').map(e => ({ e, host: mine.filter(r => !r.ramp && r.kind !== 'street' && e.u >= r.rect[0] - 10 && e.u <= r.rect[2] + 10 && e.v >= r.rect[1] - 10 && e.v <= r.rect[3] + 10)
     .sort((a, b) => Math.abs(a.z - e.z0) - Math.abs(b.z - e.z0) || off(a, e) - off(b, e))[0], at: [e.u - elT.dims.w / 2 - 0.2, e.v - elT.dims.w / 2 - 0.2, e.u + elT.dims.w / 2 + 0.2, e.v + elT.dims.w / 2 + 0.2], side: doorSide(spec, e, elT.dims.w / 2) }));
-  const doorsteps = r => lifts.filter(l => (l.e.stops || []).some(z => Math.abs(z - r.z) < 1)).map(l => beforeDoors(l.e, l.side, elT.dims.w / 2, STAND, WIDE)).filter(q => overlap(q, r.rect)), kept = r => [...landsOf(rooms, r.z, STAND), ...doorsteps(r)];
+  const doorsteps = (r, w = 0) => lifts.filter(l => (l.e.stops || []).some(z => Math.abs(z - r.z) < 1)).map(l => beforeDoors(l.e, l.side, elT.dims.w / 2, STAND, WIDE + w)).filter(q => overlap(q, r.rect)), kept = r => [...landsOf(rooms, r.z, STAND, BESIDE), ...doorsteps(r, BESIDE)];
   const clearing = r => [...rooms.filter(q => Math.abs(q.z - r.z) < 1).flatMap(q => approach(q, spec.types.fare_control, RUN)), ...kept(r)];
   const shellOf = r => spec.shells.find(s => r.rect[0] >= s.rect[0] - 0.1 && r.rect[2] <= s.rect[2] + 0.1 && r.rect[1] >= s.rect[1] - 0.1 && r.rect[3] <= s.rect[3] + 0.1 && (r.z ?? 0) > s.floor && (r.z ?? 0) < s.ceil);
 
@@ -683,7 +683,10 @@ export function buildComplex(spec, nav, around = []) {
         slabs.push([t.rail - 0.9 - boxT.dims.floor_t, t.rail - 0.9]);
       }
     }
-    if (!el) for (const [t, o, c0, c1, x0, x1] of between(spec, own, half)) typed(tun.mesh(solid([[boxGeo(...(t.axis === 'v' ? [c0, c1, x0, x1] : [x0, x1, c0, c1]), t.rail - 0.9 - boxT.dims.floor_t, t.rail + boxT.dims.wall_h), P.soil]]), null), boxT, `The ground between this tunnel and the one ${Math.round(Math.abs(o.at - t.at))} ft beside it, cut at the same height.`).userData.between = true;
+    if (!el) for (const [t, o, c0, c1, x0, x1] of between(spec, own, half)) {
+      const top = t.rail + boxT.dims.wall_h + 0.03, at = ([c, x]) => (t.axis === 'v' ? V(c, x, top) : V(x, c, top)), m = typed(tun.mesh(solid([[boxGeo(...(t.axis === 'v' ? [c0, c1, x0, x1] : [x0, x1, c0, c1]), t.rail - 0.9 - boxT.dims.floor_t, t.rail + boxT.dims.wall_h), P.soil]]), null), boxT, `The ground between this tunnel and the one ${Math.round(Math.abs(o.at - t.at))} ft beside it, cut at the same height.`);
+      m.userData.between = true; m.add(new LineSegments2(new LineSegmentsGeometry().setPositions(earthMarks([c0, c1, x0, x1], randFrom(`${s.id}-earth-${t.at}`)).flat().flatMap(p => at(p).toArray())), tun.thin));
+    }
     if (el?.dims.wall_t) earthwork(tun, banks(spec, rooms).find(b => b.shell === s));
     else if (el?.id === 'steel_el') bents(tun, part, s, own.map(t => [t.range[0] - tunnelOf(spec, t)[0], t.range[1] + tunnelOf(spec, t)[1]]), el, rooms);
     tun.finish(); root.add(tun.group); tun.z = s.floor; parts.tunnels.push(tun);
@@ -804,7 +807,7 @@ export function buildComplex(spec, nav, around = []) {
     const side = d ? doorSide(spec, { ...e, u: e.u + (along === 'u' ? d : 0), v: e.v + (along === 'v' ? d : 0) }, elT.dims.w / 2) : faced, m = side === faced ? probe : shaft(side); m.userData.lod = 0.8; m.userData.lift = { e, side, top: shaftTop(e.z1) };
     m.position.copy(V(along === 'u' ? d : 0, along === 'v' ? d : 0, 0));
     if (d) { // nobody was told it would move here
-      const door = beforeDoors({ u: e.u + m.position.x, v: e.v - m.position.z }, side, elT.dims.w / 2, STAND, WIDE), inWay = ({ userData: { spot: s, staged } }) => !staged && s.room === host.id && overlap([s.u, s.v, s.u, s.v], door);
+      const door = beforeDoors({ u: e.u + m.position.x, v: e.v - m.position.z }, side, elT.dims.w / 2, STAND, WIDE + BESIDE), inWay = ({ userData: { spot: s, staged } }) => !staged && s.room === host.id && overlap([s.u, s.v, s.u, s.v], door);
       for (const n of npcs.filter(inWay)) { n.removeFromParent(); npcs.splice(npcs.indexOf(n), 1); }
     }
     typed(m, elT, `${e.note} (MTA record). Stops at ${levelList(e.stops || [e.z0, e.z1])}.${e.moved ? ` Position ${e.moved}.` : ' Position from MTA data (approximate).'}${d ? ` Moved ${Math.abs(d)} ft clear of a column, gate or stair.` : ''}`,
