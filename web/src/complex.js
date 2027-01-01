@@ -20,7 +20,7 @@ import { peopled } from './people/sprites.js';
 import { placeStations, passages } from './station/hub.js';
 import { tunnelOf } from './station/tunnels.js';
 import { forget, aura } from './people/sprites.js';
-import { cutFor } from './nav/cut.js';
+import { cutFor, mainLevel } from './nav/cut.js';
 import { levelsOf, openAt, clearOf, planCutOf, PLAN_DEEP, spotOn } from './nav/levels.js';
 import { createLive } from './live/feed.js';
 import { minutes, soonest } from './live/next.js';
@@ -741,7 +741,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     if (name !== 'plan' && planCut) { planCut = false; if (!manualCut) cutZ = null; }
     if (from === 'axon' && name !== 'axon' && autoCut) { cutZ = cutGoal; if (cutGoal === null) { autoCut = false; focusId = null; } } // a cut still on its way down is where it was going
     // a level is kept from one drawing to the next: Walk starts on the one you opened, and what you see after a walk is where you got to
-    const open = cutZ !== null && !planCut && levels.find(l => l.z <= cutZ - 2), up = l => l && !l.street && l.rooms.length;
+    let open = cutZ !== null && !planCut && levels.find(l => l.z <= cutZ - 2); const up = l => l && !l.street && l.rooms.length;
     if (name === 'walk' && from !== 'walk' && up(open) && Math.abs(me.state.z - open.z) > 6) { const [u, v] = spotOn(open.rooms, ...lookingAt()), r = open.rooms.find(q => u >= q.rect[0] && u <= q.rect[2] && v >= q.rect[1] && v <= q.rect[3]) || open.rooms[0]; land(onFloor(nav, { u, v, room: r.id })); }
     const back = PHONE.matches && !opt.reset && !opt.target && (from === 'section' || from === 'walk') && name !== 'walk' && name !== 'section'; // a phone comes back to a level as if you had pressed it
     if (back && from === 'section' && up(open)) here = closeUp(open, uv(root.worldToLocal(rig.target())));
@@ -752,6 +752,7 @@ export async function createComplex(url, { scene, camera, rig, renderer, input, 
     if (name === 'section') {
       if (opt.axis) sec.axis = opt.axis;
       if (opt.at !== undefined) sec.at = opt.at;
+      if (PHONE.matches && from !== 'section' && !up(open) && (open = mainLevel(levels, VIEW.sections[0], spec.frame.bend))) { cutZ = open.z + 6; manualCut = true; focusId = null; } // no level chosen: a phone starts on the platforms
       if (opt.at === undefined) { // pressed: the station's own cut; a level chosen in Section keeps the way you turned it
         const held = from === 'section' && !opt.reset, cut = cutFor(up(open) ? open : null, held ? sec : VIEW.sections[0], spec.frame.bend, held);
         sec.axis = cut.axis; sec.at = cut.at; opt.focus ??= cut.focus;

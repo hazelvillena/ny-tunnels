@@ -71,6 +71,7 @@ export const CHECKS = {
   'the cut is where its button says': (s, ask) => ask.line && s.line !== ask.line && `asked for ${ask.line}, ${s.line || 'none'} is pressed`,
 };
 export const PHONE_CHECKS = {
+  'a phone’s section is always on a level': s => s.view === 'section' && s.W < 600 && !s.tag && 'nothing in the cut is marked',
   'the section marks the level you are on': s => s.view === 'section' && s.row >= 0 && !s.levels[s.row].street && (!s.tag ? `${nameOf(s.levels[s.row])} is not marked in the cut` : !s.tag.startsWith(s.levels[s.row].name) && `the control has ${nameOf(s.levels[s.row])}, the cut marks ${s.tag}`),
   'the list has the platforms of every station joined to this one': s => s.missing.length && `not in the list: ${s.missing.join(', ')}`,
   'you change to a platform, not to a view from afar': (s, ask) => ask.change && (s.span > INSIDE || !s.levels[s.row]?.all) && `arrived ${Math.round(s.span)} ft across the screen, ${s.row < 0 ? 'no level' : nameOf(s.levels[s.row])} marked`,
