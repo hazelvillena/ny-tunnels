@@ -1,8 +1,8 @@
 {
  "topic": "people",
- "about": "New Yorkers you meet in the system. Composed portraits of ordinary riders and workers, drawn with affection: nobody is a real person, and nobody is a joke. Clothes and jobs belong to a persona; skin, hair colour and the colours of clothes are dealt at random, so no job belongs to one kind of person.",
+ "about": "New Yorkers you meet in the system. Composed portraits of ordinary riders and workers, drawn with affection: nobody is a real person (but for the one guest), and nobody is a joke. Clothes and jobs belong to a persona; skin, hair colour and the colours of clothes are dealt at random, so no job belongs to one kind of person.",
  "conf": "artistic",
- "draw": "web/src/people/pixel.js draws the words (wear, over, head, hair, carry, legs, arm). h is height in ft; share is how often a persona turns up; stays marks who works where they stand, so is never drawn on a stair or going through the gates; colours are lists to pick from; match lists garments that share one pick.",
+ "draw": "web/src/people/pixel.js draws the words (wear, over, head, hair, carry, legs, arm). h is height in ft; share is how often a persona turns up; stays marks who works where they stand, so is never drawn on a stair or going through the gates; colours are lists to pick from; a guest can bring a portrait: his head texel by texel (h hair, b brow and moustache as m, s skin, S its shade, g beard, w and e eye, t teeth). match lists garments that share one pick.",
  "skin": ["#f3d6bd", "#e8bf98", "#d3a074", "#b07b50", "#8a5a3a", "#744b33", "#5a3a29"],
  "hair": ["#1f1a1c", "#2e211d", "#4a3024", "#7a4f2e", "#a8763f", "#8c3f26"],
  "hair_old": ["#d9d6cf", "#a9a7a5", "#8b8889"],
@@ -42,4 +42,10 @@
   {"id": "creator", "stays": true, "name": "TikTok influencer", "note": "A ring light, a dance and one more take before the train comes in.", "h": 5.5, "share": 2, "wear": "tee", "head": "bucket", "hair": "long", "carry": ["ringlight"], "arm": "film", "legs": "wide", "color": {"top": ["#e88fb0", "#9fd0c4", "#f0d26a"], "pants": ["#6d86b0", "#e9e2d2", "#4a3f66"], "shoe": ["#f1ead9"], "accent": ["#23263a"], "hat": ["#f0d26a", "#c9a3dc", "#f1ead9"]}},
   {"id": "frutera", "stays": true, "name": "Fruit seller", "note": "Mango con chile, piña y coco, cut to order. The señora half the platform greets by name.", "h": 5.1, "share": 2, "wear": "tee", "over": "apron", "sleeves": "short", "hair": "bun", "carry": ["fruitcart"], "arm": "push", "farArm": "push", "legs": "slim", "color": {"top": ["#c23b6b", "#7b5d8e", "#e9dcc2"], "pants": ["#33405f", "#3a3440"], "shoe": ["#f1ead9"], "accent": ["#d8452e", "#2f8a76", "#e0a020"], "bag": ["#3f7fb0", "#b8443a"]}},
   {"id": "pizzarat", "name": "Pizza rat", "note": "A whole slice, one very small New Yorker, and a long way home.", "h": 0.6, "share": 0, "animal": true, "color": {"top": ["#8d8780"], "pants": ["#8d8780"]}}
+], "guests": [
+  {"id": "zohran", "name": "Zohran Mamdani", "note": "The mayor of New York, somewhere in the subway. There is only one of him, and once you find him he turns up at another station.", "h": 5.9, "share": 0, "wear": "suit", "tie": true, "arm": "wave", "farArm": "still", "legs": "slim", "halo": true, "skin": "#dba67e", "hairColor": "#1d1719",
+   "portrait": {
+    "front": ["......hhhhhh..", "...hhhhhhhhhh.", "..hhhhhhhhhhhh", ".hhhhhhhhhhhhh", ".hhhhhhhhhhhh.", ".hhhhssssssh..", ".hhssssssssh..", ".ghsbbbssbbb..", ".ghsssssssss..", ".Ssssewsssew..", ".Ssssewsssew..", ".gsssssssSSs..", ".ggssmmmmmmm..", ".gggmmtttttm..", "..gggmmtttmg..", "..gggggmmggg..", "....ggggggg..."],
+    "back": ["......hhhhhh..", "...hhhhhhhhhh.", ".hhhhhhhhhhhh.", ".hhhhhhhhhhhhh", ".hhhhhhhhhhhhh", ".hhhhhhhhhhhhh", ".hhhhhhhhhhhhh", ".hhhhhhhhhhhh.", ".hhhhhhhhhhhh.", ".hhhhhhhhhhhs.", ".hhhhhhhhhhhg.", "..hhhhhhhhhsg.", "..hhhhhhhhssg.", "...hhhhhhssg..", "...sssssssg...", "....ssssss....", "....ssssss...."]},
+   "color": {"top": ["#33343b"], "pants": ["#33343b"], "inner": ["#f7f4ec"], "accent": ["#4c74b4"], "shoe": ["#2b2830"], "halo": ["#ffc81f"]}}
 ]}

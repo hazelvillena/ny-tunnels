@@ -13,6 +13,8 @@ import { createOutline } from './render/outline.js';
 import { kindOf } from './render/wash.js';
 import { createItem } from './render/item.js';
 import { updatePeople } from './people/sprites.js';
+import { dress } from './people/cast.js';
+import { createHunt, near as nearGuest, randFrom } from './people/guest.js';
 import { createProvenance } from './ui/provenance.js';
 import { createStationUI } from './ui/station.js';
 import { createPeeks } from './ui/pins.js';
@@ -102,7 +104,7 @@ const label = c => { $('again').hidden = false; $('again').textContent = c.short
 function mount(c, next) {
   const old = fx; here = c; fx = next; pace.fresh();
   old?.dispose();
-  label(c);
+  label(c); met = false; if (hunt?.at === c.id) fx.host(dress('zohran'), randFrom(hunt.at, hunt.wins));
   fx.near = near.spot && [near.spot.x, near.spot.y];
   ui.bind(fx); lift.bind(fx); slice.bind(fx); place.bind(fx); monitor.bind(fx); hubBar(c);
   if (window.__nyt) window.__nyt.fx = fx;
@@ -160,7 +162,7 @@ function say(text, ms = 4200) { const t = $('toast'); t.textContent = text; t.hi
 
 // ---------- the map up close ----------
 // a look inside the busiest places on screen (ui/pins.js)
-const MAP_CLOSEST = 1200, DIVE = 3600, AHEAD = 9000; // ft of view height: the closest the map goes; where it turns into the station under it; where that station's drawing is made
+const MAP_CLOSEST = 1200, DIVE = 3600, AHEAD = 9000, HALO = 42000; // (HALO: where his ring shows) ft of view height: the closest the map goes; where it turns into the station under it; where that station's drawing is made
 const onMap = (s, cam, ex = city.exag.scale.y) => new THREE.Vector3(s.x, s.z * ex, -s.y).project(cam);
 const stationBoxes = (cam, ex) => data.stations.map(s => { const p = onMap(s, cam, ex); return [p.x, p.y, p.x, p.y]; });
 // (stations a passage joins into one drawing are one place)
@@ -389,14 +391,17 @@ renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.
 renderer.domElement.addEventListener('pointerup', e => { if (e.pointerType !== 'touch' && down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) <= 5) press(e); });
 rig.onTap = press;
 rig.eager = () => mode === 'station' && fx.view === 'walk';
-// the thing you pressed, cut out as a small cube (render/item.js); the next frame puts the drawing's own detail back
-const item = createItem({ renderer, scene, halftone, outline, detail: (cam, px) => { inkLOD(px, 'axon'); updatePeople(cam, px, 1); scene.updateMatrixWorld(); } });
-function portrait(h, spot) {
-  outline.select(null); outline.kind(null); glide?.drop(); stale = true;
-  try {
-    const o = h?.object, at = !o ? spot.at : fx.root.worldToLocal(o.isSprite ? o.getWorldPosition(new THREE.Vector3()) : h.point.clone());
-    return `<img class="item" alt="" src="${item(fx.root, at, fx.view === 'axon' || fx.view === 'walk' ? rig.dir() : fx.overview.dir, o, h?.instanceId)}">`;
-  } finally { layer.again(); }
+// the thing you pressed, live in its card (render/item.js); the next frame puts the drawing's own detail back
+const item = createItem({ renderer, scene, still: reduce, detail: (cam, px) => { inkLOD(px, 'axon'); updatePeople(cam, px, 1); scene.updateMatrixWorld(); } });
+const PIC = '<canvas class="item" role="img" tabindex="0" aria-label="What you pressed. Drag to turn it"></canvas>';
+function look(hit) {
+  glide?.drop(); stale = true;
+  item.show($('detail').querySelector('.item'), hit, fx.alongAt(hit.point, hit.object.userData.station)); preview(performance.now());
+}
+function preview(now) {
+  if (!item.live || glide?.drawing) return; // never in the middle of a picture drawn a pass at a time
+  if ($('detail').hidden || mode !== 'station') { item.drop(); return; }
+  item.draw(fx.view === 'axon' || fx.view === 'walk' ? rig.dir() : fx.overview.dir, now);
 }
 // what a click or a tap on the drawing does
 function press(e) {
@@ -409,13 +414,35 @@ function press(e) {
     if (mode === 'station') {
       const spot = fx.floorAt(ray);
       if (spot) fx.wave(spot);
-      if (h || spot) { const d = h ? fx.describe(h.object) : fx.describe({ userData: { room: spot.room } }); d.spot = spot; d.pic = portrait(h, spot); fx.select(d.part, h && { object: h.object, instance: h.instanceId }); ui.open(d, anchorOf(h, spot)); } else { ui.close(); layer.clear(); }
+      if (h?.object === fx.guest?.sprite) win();
+      if (h || spot) { const d = h ? fx.describe(h.object) : fx.describe({ userData: { room: spot.room } }); d.spot = spot; d.pic = PIC; if (hunt && h?.object === fx.guest?.sprite) d.text += ` You have found him ${hunt.wins === 1 ? 'once' : `${hunt.wins} times`}.`; fx.select(d.part, h && { object: h.object, instance: h.instanceId }); ui.open(d, anchorOf(h, spot)); look(h || spot.hit); } else { ui.close(); layer.clear(); }
       return;
     }
     if (h) { cards.infoCard(h.object.userData.info); return; }
   }
   const s = mode === 'map' && markerAt(e, TOUCH ? 24 : 12);
   if (s) cards.stationCard(s, lines.neighbours(s.id)); else cards.hide();
+}
+
+// ---------- the one guest: getting close to him is a win, and he moves on (people/guest.js) ----------
+// `?zohran=<station id>` puts him there; pictures taken for checks leave him out
+const WANT = new URLSearchParams(location.search).get('zohran'), chest = new THREE.Vector3();
+const hunt = PLATE || /debug/.test(location.search) && !WANT ? null : createHunt({ stations: drawnPlaces.flatMap(p => { const c = registry.complexes.find(x => x.id === p.id); return [{ id: p.id, name: p.name, x: p.at.x, y: p.at.y, z: p.at.z, boro: index.find(e => e.id === p.id).boro, riders: c.riders || 0 }]; }), store: localStorage, want: WANT });
+const halo = new CSS2DObject(Object.assign(document.createElement('div'), { className: 'halo' })); city.exag.add(halo);
+let met = false, seekAt = 0;
+function seek(now, sp) {
+  if (!hunt || now - seekAt < 250) return; seekAt = now;
+  const s = hunt.place; halo.position.set(s.x, s.z, -s.y); halo.visible = mode === 'map' && labelsOn && sp < HALO; // his trail: a glow of gold round his station
+  const him = fx?.guest; if (met || mode !== 'station' || !him?.sprite.visible || rig.flying) return;
+  const you = fx.playerAt(), p = him.g.localToWorld(chest.set(0, 4, 0)).project(camera);
+  if (!nearGuest({ walk: fx.view === 'walk' && fx.started, ft: Math.hypot(you[0] - him.u, you[1] - him.v), rise: Math.abs(fx.playerZ() - him.z), span: sp, x: p.x, y: p.y })) return;
+  if (fx.view !== 'walk') { ray.setFromCamera(new THREE.Vector2(p.x, p.y), camera); if (pick(ray)?.object !== him.sprite) return; } // behind a wall he is not found
+  win();
+}
+function win() {
+  if (met || !hunt) return; met = true;
+  bubble(fx.guest.g, '+1', 2600);
+  const next = hunt.found(); say(`You found Zohran! ${hunt.wins} win${hunt.wins === 1 ? '' : 's'}. Next he’s in ${next.boro === 'Bronx' ? 'the Bronx' : next.boro}.`, 6000);
 }
 
 // ---------- speech bubbles + emotes ----------
@@ -533,6 +560,7 @@ addEventListener('click', () => { stale = true; }, true); // a press may change 
 function slides(now, moving) {
   if (warm || !glide.fits(camera)) return false;
   let fresh = false;
+  if (item.held && !glide.drawing) { preview(now); return true; } // under your finger: the drawing waits
   if (!glide.drawing && (stale || now >= nextAt || bare(glide.fits(camera)) && now > begun + 50)) { stale = false; begun = now; compose(now); glide.begin(camera, passes); }
   if (glide.drawing && glide.step(moving ? 1 : 2)) { const end = performance.now(); fresh = true; nextAt = moving ? end + Math.max(50, end - begun) : mode === 'map' ? end + 400 : 0; }
   if (moving || fresh) { glide.show(camera, scaled()); overlay(); peekStep(now); }
@@ -573,7 +601,7 @@ function compose(now) {
   const map = !close && mode === 'map' && labelsOn;
   peekStep(now); names.step(now, sp, camera, (map || mode === 'ride' && labelsOn) && !rig.flying, ex, peeks, map);
   if (now - diveAt > 200) { diveAt = now; dive(sp); if (!rig.held) surface(sp); }
-  settle(now, sp);
+  settle(now, sp); seek(now, sp);
   if (now - lostAt > 250) { lostAt = now; $('lost').hidden = TOUCH || rig.flying || rig.held || !(mode === 'station' ? chunk.visible && fx.view !== 'walk' && !fx.anyOnScreen() : mode === 'map' && !stationBoxes(camera).some(([x, y]) => Math.abs(x) < 1 && Math.abs(y) < 1)); }
   if (chunk.visible) { inkLOD(stage.clientHeight / sp, fx.view); updatePeople(camera, stage.clientHeight / sp, renderer.getPixelRatio()); }
   stepBubbles(); ride.step(dt);
@@ -595,9 +623,10 @@ function* passes(cam, to = null) {
 function overlay() {
   labelRenderer.render(scene, camera);
   if (mode === 'station') ui.follow();
+  preview(performance.now());
   for (const b of bubbles) b.o.element.style.zIndex = BUBBLE_Z; // the label renderer depth-sorts; speech always on top
 }
-if (import.meta.env.DEV || location.search.includes('debug')) window.__nyt = { rig, ray, scene, camera, halftone, setSpan: sp => rig.cc.zoomTo(H0 / sp, false), open: openComplex };
+if (import.meta.env.DEV || location.search.includes('debug')) window.__nyt = { rig, ray, scene, camera, halftone, pick, item, setSpan: sp => rig.cc.zoomTo(H0 / sp, false), open: openComplex };
 if (landing(location.hash, DRAWN) === 'station') mount(here, await draw(here));
 $('loading').remove();
 sharpen(0); resize();

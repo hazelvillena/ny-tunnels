@@ -4,7 +4,7 @@ import { drawFrame, W, H, GROUND, PX_PER_FT, FACINGS, FRAMES } from '../src/peop
 import * as THREE from 'three';
 import { upright, overCut, pixelPerson, updatePeople } from '../src/people/sprites.js';
 import { CROWD } from '../src/station/build.js';
-import { PERSONAS, dress, lookFor } from '../src/people/cast.js';
+import { PERSONAS, GUESTS, dress, lookFor } from '../src/people/cast.js';
 
 const alpha = (px, x, y) => px[(y * W + x) * 4 + 3];
 
@@ -17,7 +17,7 @@ describe('people', () => {
       expect(d.dot(eye)).toBeCloseTo(1, 5); expect(d.length()).toBeCloseTo(1, 5);
     }
   });
-  it.each(PERSONAS.map(p => p.id))('%s: drawn whole, on the ground, at their height, in every view', id => {
+  it.each([...PERSONAS, ...GUESTS].map(p => p.id))('%s: drawn whole, on the ground, at their height, in every view', id => {
     const look = dress(id, 1);
     for (const f of FACINGS) for (const fr of FRAMES) {
       const px = drawFrame(look, f, fr); let top = H, bottom = 0, edge = false;

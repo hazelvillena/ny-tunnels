@@ -83,12 +83,11 @@ body[data-view=section] #where{max-width:calc(50vw - 230px)}
 #where .crumb{color:var(--quiet);overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}#where b{overflow:hidden;text-overflow:ellipsis}#where .depth{margin-left:var(--s1);font-weight:700}#where .disc{color:var(--quiet);font-size:var(--t-xs)}
 #hub{align-self:flex-start;display:flex;flex-wrap:wrap;max-width:100%;padding:0;pointer-events:auto}#hub button{display:flex;align-items:center;border:0;border-left:1px solid var(--rule,var(--quiet));background:none;padding:0 7px;min-height:28px;cursor:pointer}#hub button:first-child{border-left:0}
 #hub i{font-style:normal}#hub button:hover,#hub button:focus-visible{background:var(--surface-2)}#hub [aria-pressed=true]{box-shadow:inset 0 -3px var(--accent)}body.touch #hub button{min-height:36px}
-/* the live sign, last under the station's name: a small lit board that grows and shrinks with the window, with where its times come from (ui/monitor.js) */
-#monitor{display:block;position:relative;width:clamp(224px,min(19vw,31vh),300px);padding:3px 3px 0;border:var(--bw) solid var(--ink);background:var(--led-board);color:var(--surface);font:600 var(--t-xs)/18px var(--font-n);text-align:left;pointer-events:auto;cursor:pointer}
-#monitor canvas{display:block}#monitor > span{display:flex;align-items:center;gap:6px;padding:0 4px}#monitor em{margin-left:auto;font-style:normal;color:var(--rule)}#monitor:hover em{text-decoration:underline}
-#monitor i{width:6px;height:6px;border-radius:50%;background:var(--quiet)}#monitor.live i{background:var(--led);animation:live-pulse 2s ease-in-out infinite}
-body:not(.mode-station) #monitor,body:has(:is(#place,#coach):not([hidden])) #monitor{display:none}
-@keyframes live-pulse{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){#monitor.live i,#live.live i{animation:none}}
+/* the live sign, last under the station's name: a small lit board that grows and shrinks with the window, its lamp blinking while the times are live (ui/monitor.js) */
+#monitor{display:block;position:relative;width:clamp(196px,15vw,242px);padding:0;border:var(--bw) solid var(--ink);background:var(--led-board);pointer-events:auto;cursor:pointer}#monitor canvas{display:block}#monitor::after{content:'';position:absolute;inset:-4px 0 -8px}
+#monitor i{position:absolute;right:5px;top:5px;width:4px;height:4px;border-radius:50%;background:var(--led);animation:live-pulse 2s ease-in-out infinite}#monitor:hover{border-color:var(--led-dim)}
+#monitor:not(.live),body:not(.mode-station) #monitor,body:has(:is(#place,#coach):not([hidden])) #monitor{display:none}
+@keyframes live-pulse{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){#monitor i,#live.live i{animation:none}}
 #hint{position:fixed;left:50%;bottom:var(--s4);transform:translateX(-50%);font:var(--t-s) var(--font-n);color:var(--quiet);text-align:center;max-width:46vw;padding:3px 10px;background:var(--surface-a);transition:opacity .4s,visibility .4s;pointer-events:none}
 #hint.off,body:has(#intro:not([hidden])) #hint{opacity:0;visibility:hidden}
 
@@ -98,8 +97,8 @@ body:not(.mode-station) #monitor,body:has(:is(#place,#coach):not([hidden])) #mon
 #compass svg{display:block}
 #scaletxt{font:600 var(--t-xs) var(--font-n)}
 
-/* the thing you pressed, as a small cube of the station (render/item.js) */
-#detail .item{display:block;width:100%;height:132px;object-fit:contain;margin:0 0 var(--s2);background:var(--bg)}#detail .in:has(.item) .x{background:var(--surface)}
+/* the thing you pressed, live: drag to turn it (render/item.js) */
+#detail .item{display:block;width:100%;height:132px;object-fit:contain;margin:0 0 var(--s2);background:var(--bg);cursor:grab;touch-action:pan-y}#detail .item:active{cursor:grabbing}#detail .in:has(.item) .x{background:var(--surface)}
 @media (max-width:700px){#detail .item{float:left;width:112px;height:112px;margin:0 var(--s3) var(--s2) 0}}
 
 /* the core (ui/lift.js): the ground as a column of levels, and the knife that cuts through them */
@@ -152,6 +151,7 @@ body:not(.mode-station) #cut{display:none}
 /* you, for real */
 .here{position:relative}.here i{display:block;width:16px;height:16px;border-radius:50%;background:var(--yellow);border:2px solid var(--ink);box-shadow:0 0 0 2px var(--surface-2)}
 .here i::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--ink);animation:pin-pulse 2.4s ease-out infinite}
+.halo{width:20px;height:20px;border-radius:50%;border:4px solid #ffc81f;box-shadow:0 0 0 1px var(--ink),0 0 10px 4px #ffc81f;pointer-events:none}.hide-labels .halo{width:20px;height:20px;border-radius:50%;border:4px solid #ffc81f;box-shadow:0 0 0 1px var(--ink),0 0 10px 4px #ffc81f;pointer-events:none}
 .here b{position:absolute;left:24px;top:-1px;font:800 var(--t-s) var(--font);background:var(--yellow);border:var(--bw) solid var(--ink);padding:0 5px}
 /* next-stop signs at the ends of the tracks */
 .lab.next{padding:0;pointer-events:auto;background:var(--ink);display:flex;flex-direction:column}

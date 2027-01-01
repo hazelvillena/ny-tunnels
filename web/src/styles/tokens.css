@@ -27,7 +27,7 @@
   /* the live sign (ui/monitor.js): its board, a dot lit and one dark */
   --led-board:#0a0b0a;
   --led:#35f05a;
-  --led-off:#242826;
+  --led-dim:#2ab850;
   /* line */
   --bw:1.25px;
   --shadow-c:rgba(24,24,26,.14);
