@@ -16,11 +16,11 @@ export const direction = k => k.replace(/^Next (to )?/, (m, to) => to || '').rep
 export const board = (rows, colorFor) => `<div class="board">${rows.map(([k, v]) => `<span>${esc(direction(k))}</span>${times(v, colorFor)}`).join('')}</div>`;
 const list = l => (l.length ? `<dl>${l.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : '');
 
-export function sheet({ title, sub = '', routes = [], color, text = '', aside = '', facts = [], cls, refs = '', acts = '', pic = '' }, colorFor) {
+export function sheet({ title, sub = '', routes = [], color, text = '', aside = '', facts = [], cls, refs = '', acts = '', pic = '', cheer = '' }, colorFor) {
   const ok = facts.filter(([, v]) => known(v) && v !== title && !text.includes(v)) // what the name or the line already says is not said again
   const where = ok.find(([k]) => k === 'In'), trains = ok.filter(([k]) => /^Next /.test(k));
   const rest = ok.filter(f => f !== where && !trains.includes(f)), main = rest.filter(([k]) => !DEEP.has(k)).slice(0, 2), deep = rest.filter(f => !main.includes(f));
-  return `${pic}<header>${routes.length ? `<div class="bul">${routes.map(r => bullet(r, color || colorFor(r))).join('')}</div>` : ''}<h3>${esc(title)}</h3>${sub || where ? `<p class="sub">${esc(sub || where[1])}</p>` : ''}</header>
+  return `${pic}<header>${routes.length ? `<div class="bul">${routes.map(r => bullet(r, color || colorFor(r))).join('')}</div>` : ''}${cheer ? `<p class="cheer">${esc(cheer)}</p>` : ''}<h3>${esc(title)}</h3>${sub || where ? `<p class="sub">${esc(sub || where[1])}</p>` : ''}</header>
     ${text ? `<p>${esc(text)}</p>` : ''}${trains.length ? board(trains, colorFor) : ''}${list(main)}${acts}
     <details><summary>Details and sources</summary><span class="cls ${esc(cls)}">${classLabel(cls)}</span>${aside ? `<p>${esc(aside)}</p>` : ''}${list(deep)}${refs ? `<p class="refs">${refs}</p>` : ''}</details>`;
 }

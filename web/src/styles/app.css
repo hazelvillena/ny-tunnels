@@ -183,6 +183,7 @@ body.touch .lab.next button{min-height:36px}
 .due{display:flex;flex-wrap:wrap;gap:4px var(--s2);color:var(--ink);font-weight:600}.due span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.due .bu{width:17px;height:17px;font-size:10px}
 :is(#detail,#card) header{margin-right:30px}:is(#detail,#card) header .bul{margin-bottom:6px}
 :is(#detail,#card) h3{font:800 var(--t-xl)/1.15 var(--font);margin:0}
+:is(#detail,#card) .cheer{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-weight:600}.cheer::before{content:'';margin-left:7px;width:7px;height:7px;border-radius:50%;background:#ffc81f;box-shadow:0 0 5px 2px #ffc81f}
 :is(#detail,#card) .sub{margin:2px 0 0;color:var(--quiet);max-width:none}:is(#detail,#card) p{margin:var(--s2) 0 0}
 :is(#detail,#card) dl{display:grid;grid-template-columns:auto 1fr;gap:3px var(--s3);margin:var(--s2) 0 0}
 :is(#detail,#card) dt{color:var(--quiet)}:is(#detail,#card) dd{margin:0;font-weight:600}
