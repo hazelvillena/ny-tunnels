@@ -414,8 +414,8 @@ function press(e) {
     if (mode === 'station') {
       const spot = fx.floorAt(ray);
       if (spot) fx.wave(spot);
-      if (h?.object === fx.guest?.sprite) win();
-      if (h || spot) { const d = h ? fx.describe(h.object) : fx.describe({ userData: { room: spot.room } }); d.spot = spot; d.pic = PIC; if (hunt && h?.object === fx.guest?.sprite) d.text += ` You have found him ${hunt.wins === 1 ? 'once' : `${hunt.wins} times`}.`; fx.select(d.part, h && { object: h.object, instance: h.instanceId }); ui.open(d, anchorOf(h, spot)); look(h || spot.hit); } else { ui.close(); layer.clear(); }
+      const him = hunt && h?.object === fx.guest?.sprite; if (him) win(true);
+      if (h || spot) { const d = h ? fx.describe(h.object) : fx.describe({ userData: { room: spot.room } }); d.spot = spot; d.pic = PIC; if (him) { d.cheer = FOUND; d.text += ` You have found him ${hunt.wins === 1 ? 'once' : `${hunt.wins} times`}. ${nextUp()}`; } fx.select(d.part, h && { object: h.object, instance: h.instanceId }); ui.open(d, anchorOf(h, spot)); look(h || spot.hit); } else { ui.close(); layer.clear(); }
       return;
     }
     if (h) { cards.infoCard(h.object.userData.info); return; }
@@ -439,10 +439,11 @@ function seek(now, sp) {
   if (fx.view !== 'walk') { ray.setFromCamera(new THREE.Vector2(p.x, p.y), camera); if (pick(ray)?.object !== him.sprite) return; } // behind a wall he is not found
   win();
 }
-function win() {
+const FOUND = 'You’ve found Zohran!', nextUp = () => `Next he’s in ${hunt.place.boro === 'Bronx' ? 'the Bronx' : hunt.place.boro}.`;
+function win(pressed = false) { // pressed: his card says it
   if (met || !hunt) return; met = true;
   bubble(fx.guest.g, '+1', 2600);
-  const next = hunt.found(); say(`You found Zohran! ${hunt.wins} win${hunt.wins === 1 ? '' : 's'}. Next he’s in ${next.boro === 'Bronx' ? 'the Bronx' : next.boro}.`, 6000);
+  hunt.found(); if (!pressed) say(`${FOUND} ${hunt.wins} win${hunt.wins === 1 ? '' : 's'}. ${nextUp()}`, 6000);
 }
 
 // ---------- speech bubbles + emotes ----------
