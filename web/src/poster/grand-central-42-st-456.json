@@ -5,7 +5,7 @@
  "angles": {
   "crossing": {"at": [15, 42, -60], "ft": 700, "lift": {"street": 170, "hall": 170, "456": 0, "central": -105, "7": -185}},
   "cascade": {"at": [35, 20, -60], "ft": 640, "lift": {"street": 165, "hall": 165, "456": 0, "central": -90, "7": -170}},
-  "spine": {"at": [41, -2, -240], "ft": 790, "lift": {"street": 220, "hall": 220, "456": 0, "central": -135, "7": -240}}
+  "spine": {"wide": true, "at": [-38, -16, 10], "ft": 700, "lift": {"street": 200, "hall": 200, "456": 0, "central": -125, "7": -225}}
  },
  "bubbles": [
   {"id": "p-hall", "drop": true},

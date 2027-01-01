@@ -5,7 +5,7 @@
 //   npm run build && npx vite preview --port 4173 &
 //   node tools/poster.mjs <id> [--lay: only lay the sheet out again] [--angle crossing,cascade: only these; without it, two versions that pass] [--out dir] [--w 1600] [--dpr 1.5] [--pdf]
 import { createRequire } from 'module';
-import fs from 'fs';
+import fs from 'fs'; import { execFile } from 'child_process';
 import { GL, sheet, closeUp } from './frame.mjs';
 import { SHEET, ANGLES, VERSIONS, versions, settle, floorsOf, tierOf, footOf, headOf, guidesOf, arrange, layOut, dashes, faults, crowdOf, nextStop, nextStops, leaveBy, shaftsOf, framed } from '../src/poster/layout.js';
 import { buildNav } from '../src/nav/navmesh.js';
@@ -25,7 +25,10 @@ const colorOf = r => (routes.find(x => x.id === r) || routes.find(x => r !== 'S'
 // where a point of the plan really lies: a station on a curve is laid out as if it were straight
 const real = ([u, v, ...z]) => [...bent(spec.frame.bend, u, v).slice(0, 2), ...z];
 const linesOf = r => (r.line ? spec.lines[r.line].routes : r.name.split(' platform')[0].split(' ').filter(x => x.length === 1));
-const rooms = spec.rooms.map(r => (r.kind === 'platform' ? { ...r, on: linesOf(r).join('') } : r)), floors = floorsOf(rooms, hand.floors), asked = arg('--angle'), angles = ANGLES.filter(a => (!asked || asked.split(',').includes(a.id)) && (!process.argv.includes('--lay') || fs.existsSync(`${arg('--out', '/tmp/poster')}/${a.id}.json`))).map(a => ({ ...a, az: a.az + (spec.tracks[0].axis === 'u' ? 90 : 0) }));
+const rooms = spec.rooms.map(r => (r.kind === 'platform' ? { ...r, on: linesOf(r).join('') } : r)), floors = floorsOf(rooms, hand.floors), asked = arg('--angle'), angles = ANGLES.filter(a => (!asked || asked.split(',').includes(a.id)) && (!process.argv.includes('--lay') || fs.existsSync(`${arg('--out', '/tmp/poster')}/${a.id}.json`))).map(a => ({ ...a, az: a.az + (spec.tracks[0].axis === 'u' ? 90 : 0), wide: !!hand.angles?.[a.id]?.wide }));
+// a side marked `wide` in the station's file goes on a landscape sheet, in a run of its own
+const LAND = angles.length > 0 && angles.every(a => a.wide); if (LAND) [SHEET.w, SHEET.h] = [SHEET.h, SHEET.w];
+const PX = [W * SHEET.w / 1000, W * SHEET.h / 1000], INCH = [SHEET.w, SHEET.h].map(n => `${n * 24 / 1000}in`);
 for (const f of floors) f.routes = [...new Set(f.lines.join('').split(''))].map(bullet);
 const { cell } = SHEET, cols = SHEET.w / cell, rows = SHEET.h / cell, lifts = [...new Map(drawings.filter(c => c.id === id || (c.hub && c.hub.id === entry.hub?.id)).flatMap(c => { const d = c.id === id ? spec : read(`../public/data/complexes/${c.file}`); return (d.equipment || []).filter(e => e.kind === 'elevator').map(e => { const [u, v] = d === spec ? real([e.u, e.v]) : framed(bent(d.frame.bend, e.u, e.v), d.frame, spec.frame); return [e.code, { ...e, u, v }]; }); })).values()], guides = [...guidesOf(rooms, floors, spec.frame.bend), ...shaftsOf(lifts, floors)], RUN = 100, LOOSE = 1.9; // ft a tunnel is drawn past its platforms; the first look holds this many times the station's longest side
 fs.mkdirSync(OUT, { recursive: true });
@@ -112,7 +115,7 @@ const chrome = await chromium.launch(GL);
 const b = { newContext: async o => { const c = await chrome.newContext(o); await c.addInitScript(() => { const raf = window.requestAnimationFrame.bind(window); let was = 0, now = 0; window.requestAnimationFrame = f => raf(t => { if (t !== was) { was = t; now += 1000 / 60; } f(now); }); }); return c; }, close: () => chrome.close() };
 // ---------- one page takes the station apart ----------
 async function apart(w, dpr) {
-  const p = await sheet(b, BASE, w, dpr, w * 1.5); p.on('pageerror', e => console.log(e.message));
+  const p = await sheet(b, BASE, w * SHEET.w / 1000, dpr, w * SHEET.h / 1000); p.on('pageerror', e => console.log(e.message));
   await closeUp(p, id, { ft: 600, at: 'outside' }); await peopled(p);
   const lost = await p.evaluate(({ floors }) => {
     const { fx } = __nyt, root = fx.root, stations = new Set(), all = [], lost = [], v3 = fx.overview.target, tier = z => floors.find(f => z >= f.from && z < f.to), foot = r => (r.ramp ? Math.min(r.ramp.z0, r.ramp.z1) : r.z);
@@ -277,8 +280,8 @@ async function lay(a) {
       small: [`Every floor is lifted straight up from where it lies; a red dash joins a stair to the floor it reaches. Drawn from open data; depths and halls are partly estimated.`] } });
   const wrong = faults({ dashes: kept, cells: Object.fromEntries(floors.map(f => [f.id, new Set(layers.find(l => l.id === f.id)?.cells)])), put, bubbles: shown.map(b => b.id), busy }); for (const x of shown) if (x.id !== 'street' && put[x.id] && !x.alts.find(y => y.at === put[x.id].line[1])?.seen) wrong.push(`${x.id} points at something hidden`); for (const i of none) if (owed(i)) wrong.push(`${i} has no name on the sheet`); for (const w of wrong) console.log(`FAULT ${a.id}: ${w}`); if (wrong.length) process.exitCode = 1;
   fs.writeFileSync(`${OUT}/${a.id}.svg`, svg);
-  const p = await (await b.newContext({ viewport: { width: W, height: W * 1.5 }, deviceScaleFactor: DPR })).newPage(); await p.setContent(`<style>@page{size:24in 36in;margin:0}html,body{margin:0;height:100%}svg{display:block}</style>${svg}`); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300);
-  await p.screenshot({ path: `${OUT}/${a.id}.png` }); if (process.argv.includes('--pdf')) await p.pdf({ path: `${OUT}/${a.id}.pdf`, width: '24in', height: '36in', printBackground: true, pageRanges: '1' });
+  const p = await (await b.newContext({ viewport: { width: PX[0], height: PX[1] }, deviceScaleFactor: DPR })).newPage(); await p.setContent(`<style>@page{size:${INCH.join(' ')};margin:0}html,body{margin:0;height:100%}svg{display:block}</style>${svg}`); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300);
+  await p.screenshot({ path: `${OUT}/${a.id}.png` }); if (process.argv.includes('--pdf')) await p.pdf({ path: `${OUT}/${a.id}.pdf`, width: INCH[0], height: INCH[1], printBackground: true, pageRanges: '1' });
   console.log(a.id, JSON.stringify({ ft: Math.round(set.ft), lift: Object.fromEntries(Object.entries(set.lift).map(([k, v]) => [k, Math.round(v)])), k: +k.toFixed(2) })); await p.close(); return !wrong.length;
 }
 const face = (family, weight, file) => `@font-face{font-family:'${family}';font-weight:${weight};src:url(data:font/woff2;base64,${fs.readFileSync(at(`../node_modules/${file}`)).toString('base64')})}`;
@@ -341,6 +344,7 @@ if (!process.argv.includes('--lay')) {
     const az = a.az * Math.PI / 180, [x, y] = go ? [go.dx * per / go.s, go.dy * per / go.s] : [0, 0]; // to move the drawing one way, look the other
     await draw(a, small, big, shots, go && { ...set, ft: set.ft / go.s, ...(set.at ? { at: [set.at[0] - x * Math.sin(az), set.at[1] - x * Math.cos(az), set.at[2] + y / Math.cos(a.el * Math.PI / 180)] } : { dx: set.dx - x, dy: set.dy - y }) }); log(a.id); };
 }
-const good = await versions(angles, asked ? angles.length : VERSIONS, drawn, lay); log(`laid out: ${good.join(', ') || 'none'} pass`);
+const apartFrom = a => a.wide && !LAND, alone = a => new Promise(ok => execFile(process.execPath, [...process.argv.slice(1, 3), '--angle', a.id, ...process.argv.slice(3)], (e, out) => { console.log(out.trim()); ok(!e); }));
+const good = await versions(angles, asked ? angles.length : VERSIONS, a => (apartFrom(a) ? a : drawn(a)), a => (apartFrom(a) ? alone(a) : lay(a))); log(`laid out: ${good.join(', ') || 'none'} pass`);
 if (good.length < Math.min(VERSIONS, angles.length)) { console.log(`FAULT ${id}: ${good.length} of ${asked ? angles.length : VERSIONS} versions pass`); process.exitCode = 1; } else if (!asked) process.exitCode = 0;
 await b.close();
