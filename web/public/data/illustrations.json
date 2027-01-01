@@ -1,7 +1,7 @@
 [
  {"id":"delancey-st-essex-st-mjz","name":"Delancey St-Essex St","line":"Jamaica","routes":["M","J","Z"],"shows":"Terracotta tile framed in grey, maroon columns. Shows 1 of its 2 ways in from the street"},
  {"id":"canal-st-ace","name":"Canal St","line":"8th Av - Fulton St","routes":["A","C","E"],"shows":"Cream tile framed in dark grey, blue columns. Shows 1 of its 6 ways in from the street"},
- {"id":"34-st-herald-sq-bdfm","name":"34 St-Herald Sq","line":"6th Av - Culver","routes":["B","D","F","M"],"shows":"Terracotta tile framed in grey, maroon columns. Shows 2 of its 8 ways in from the street"},
+ {"id":"34-st-herald-sq-bdfm","name":"34 St-Herald Sq","line":"6th Av - Culver","routes":["B","D","F","M"],"shows":"Terracotta tile framed in grey, maroon columns. Shows 1 of its 8 ways in from the street"},
  {"id":"49-st-nrw","name":"49 St","line":"Broadway - Brighton","routes":["N","R","W"],"shows":"Grey terrazzo, vermilion walls. Shows 2 of its 7 ways in from the street"},
  {"id":"bergen-st-fg","name":"Bergen St","line":"6th Av - Culver","routes":["F","G"],"shows":"Grey tile, dark green columns. Shows 1 of its 6 ways in from the street"},
  {"id":"houston-st-1","name":"Houston St","line":"Broadway - 7Av","routes":["1"],"shows":"Rose tile, yellow columns. Shows 1 of its 8 ways in from the street"},

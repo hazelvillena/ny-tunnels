@@ -1,9 +1,10 @@
 // What a composed illustration (tools/frame.mjs `piece`) is measured against, once everybody is in place. Each check is a
 // rule a picture broke once; test/picture.test.js plants each fault. Runs inside the page, so it stands on its own.
-export function pictureFaults({ rooms, people, piece, cars = [], lifts = [], flights = [], reach = null, ink, shapes = [] }) {
+export function pictureFaults({ rooms, people, piece, cars = [], lifts = [], flights = [], reach = null, ink, shapes = [], pits = [] }) {
   const out = [], in4 = ([a, b, c, d], u, v, m = 0) => u > a + m && u < c - m && v > b + m && v < d - m, met = new Map();
-  for (const { id, u, v, z, seated, stays, moving, flight } of people) {
+  for (const { id, u, v, z, seated, stays, moving, flight, outside } of people) {
     const at = `${id} at ${Math.round(u)}, ${Math.round(v)}`, r = rooms.find(r => !r.ramp && Math.abs(r.z - z) < 0.5 && in4(r.rect, u, v));
+    if (outside) { if (pits.some(([x, y]) => Math.hypot(u - x, v - y) < 2.8)) out.push([at, "in a tree's pit"]); continue; } // the street is not cut
     if (!in4(piece, u, v, 1.4)) out.push([at, 'sliced by the cut']);
     if (!r) { if (!flight) out.push([at, 'off every floor']); continue; }
     const key = `${id} ${r.id}`; if (met.has(key)) out.push([at, 'on one floor twice']); met.set(key, 1);
@@ -13,6 +14,7 @@ export function pictureFaults({ rooms, people, piece, cars = [], lifts = [], fli
   }
   // somebody waits for the train: on the platform, not only in the hall over it
   if (people.length && !people.some(({ u, v, z }) => rooms.some(r => r.kind === 'platform' && Math.abs(r.z - z) < 0.5 && in4(r.rect, u, v)))) out.push(['the platform', 'with nobody on it']);
+  if (pits.length && !people.some(p => p.outside)) out.push(['the street', 'with nobody on it']);
   // `cars` [{ id, a, b, edge }]: the cut on the eye's side of each, which shows a car whole or not at all (give or take a joint)
   for (const { id, a, b, edge } of cars) if (edge - a >= 14 && b - edge >= 14) out.push([id, 'a train cut open']);
   // nor a slice of one, at that cut or at the back (`back`: the one on the far side)
@@ -21,7 +23,7 @@ export function pictureFaults({ rooms, people, piece, cars = [], lifts = [], fli
   for (const { id, side, cut } of cars) if (side && cut.some(c => c > side[0] - 0.2 && c < side[1] + 0.2)) out.push([id, 'a train shaved along its side']);
   // `lifts` [{ id, ground }]: an elevator that comes up to the street stands on a sidewalk
   for (const { id, ground } of lifts) if (!ground) out.push([id, 'an elevator with no sidewalk']);
-  // `reach` [z]: the floors an elevator in the picture stops at; a rider in a wheelchair is on no other
+  // `reach` [z]: the floors the picture's elevators reach from the street; a rider in a wheelchair is on no other
   if (reach) for (const { id, z, seated } of people) if (seated && !reach.some(x => Math.abs(x - z) < 1)) out.push([id, 'in a wheelchair where no elevator goes']);
   // `flights` [{ id, rail }]: a stair to the street has its handrails
   for (const { id, rail } of flights) if (!rail) out.push([id, 'a street stair with no handrail']);

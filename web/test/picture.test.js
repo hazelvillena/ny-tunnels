@@ -16,6 +16,7 @@ describe('a composed picture', () => {
     ['sliced by the cut', { ...ann, v: 149.5 }],
   ])('sees somebody %s', (say, ...people) => expect(see(...people)).toEqual([say]));
   it('sees a platform with nobody on it', () => expect(see(bo)).toEqual(['with nobody on it']));
+  it("sees a passer-by in a tree's pit, an empty street, and lets the street run past the cut", () => { const on = (...people) => pictureFaults({ rooms, piece, pits: [[20, 200]], people: [{ ...ann, v: 50 }, ...people] }).map(f => f[1]), cy = { ...ann, id: 'cy', z: 0, outside: true }; expect(on({ ...cy, u: 21, v: 199 })).toEqual(["in a tree's pit"]); expect(on()).toEqual(['with nobody on it']); expect(on({ ...cy, u: 30, v: 200 })).toEqual([]); });
   it('sees a train cut open, and lets one end at its joint', () => { const open = b => pictureFaults({ rooms, people: [], piece, cars: [{ id: 't1', a: 90, b, edge: 150 }] }).map(f => f[1]); expect(open(165)).toEqual(['a train cut open']); expect(open(146)).toEqual([]); });
   it.each([
     ['a slice of a car', { cars: [{ id: 't1', a: 144, b: 195, edge: 150, back: 5 }] }], ['a slice of a car', { cars: [{ id: 't1', a: -30, b: 12, edge: 150, back: 5 }] }], ['an elevator with no sidewalk', { lifts: [{ id: 'e1', ground: false }] }],
