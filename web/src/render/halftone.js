@@ -28,7 +28,8 @@ const FRAG = `uniform sampler2D tScene, tMask; uniform float useMask; uniform fl
     float earth = texture2D(tMask, vUv).r * useMask;
     if (earth > 0.0) { c.rgb = mix(c.rgb, ink, strength * earth * hatch((gl_FragCoord.xy - pin) / unit, c.b > c.r)); }
     // composite in display space, the way the browser did when the canvas was transparent
-    gl_FragColor = vec4(sRGBTransferOETF(vec4(c.rgb, 1.0)).rgb + paper * (1.0 - c.a), 1.0);
+    // what is see-through lets the paper in: its colour is encoded before it is thinned, or glass turns white
+    gl_FragColor = vec4(sRGBTransferOETF(vec4(c.rgb / max(c.a, 0.001), 1.0)).rgb * c.a + paper * (1.0 - c.a), 1.0);
     // the sheet's marks, where nothing is drawn; a picture on the move keeps in its alpha where that is (glide.js)
     float bare = marks * (1.0 - c.a);
     if (glides > 0.0) gl_FragColor.a = 1.0 - bare; else gl_FragColor.rgb = marked(gl_FragColor.rgb, (gl_FragCoord.xy - pin) / unit, unit, dpr, bare);
