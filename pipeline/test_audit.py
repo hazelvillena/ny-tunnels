@@ -32,6 +32,23 @@ class Faults(unittest.TestCase):
         self.assertIn("wrong_side", found(spec([hall(fare=[ROW]), up, flight("st", 36, 66, -15, -28, u=25)])))
         self.assertNotIn("wrong_side", found(spec([shut, up, flight("st", 36, 66, -15, -28, u=25)])))
 
+    def test_a_stair_to_the_street_side_of_the_next_hall_misses_no_turnstiles(self):
+        """Bowling Green: escalators from one ticket hall, before its turnstiles, to another, before its own."""
+        shut, up = hall(fare=[{**ROW, "rail": [[0, 1], [15.2, 40]]}]), {**flight("e0", -20, 0, 0, -15), "entrance": 0}
+        down = flight("st", -30, 0, -28, -15, u=25)
+        low = lambda at: hall(id="low", z=-28, rect=[0, -66, 40, -30], fare=[{**ROW, "at": at, "rail": [[0, 1], [15.2, 40]]}])
+        train = flight("pl", -96, -66, -45, -28)
+        self.assertNotIn("wrong_side", found(spec([shut, up, down, low(-48), train])))
+        self.assertIn("wrong_side", found(spec([shut, up, down, {**low(-48), "fare": []}, train])))
+        self.assertIn("wrong_side", found(spec([shut, up, down, low(-48), flight("pl", -30, 0, -28, -45, u=2)])))
+
+    def test_a_street_elevator_lands_before_the_turnstiles(self):
+        shut, up = hall(fare=[{**ROW, "rail": [[0, 1], [15.2, 40]]}]), {**flight("e0", -20, 0, 0, -15), "entrance": 0}
+        lift = lambda v: {"id": "el", "kind": "elevator", "u": 30, "v": v, "stops": [-15, 0], "code": "EL1"}
+        rooms = [shut, up, flight("st", 36, 66, -15, -28, u=25)]
+        self.assertIn("lift_side", found(spec(rooms, equipment=[lift(28)])))
+        self.assertNotIn("lift_side", found(spec(rooms, equipment=[lift(8)])))
+
     def test_a_station_without_turnstiles_is_missing_its_fare_line(self):
         self.assertIn("no_fare", found(spec([hall(entrance=0)])))
         self.assertNotIn("no_fare", found(spec([hall()])))

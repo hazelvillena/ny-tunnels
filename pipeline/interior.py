@@ -145,14 +145,15 @@ class Complex:
         from shapely.geometry import Polygon
         p, to = self.plan, {k: sheet(s) for k, s in self.plan["sheets"].items()}
         self.z, self.why = {s: l["z"] for s, l in p["levels"].items()}, {s: l["why"] for s, l in p["levels"].items()}
-        self.drawn = [{**h, "ring": Polygon([to[h["sheet"]](c) for c in h["ring"]]), "ceil": h.get("ceil", CEIL), "src": ["plan"]} for h in p["halls"]]
+        corners = lambda r: [(r[i], r[j]) for i, j in ((0, 1), (2, 1), (2, 3), (0, 3))]  # a hall is a `ring`, or a `box`: [x0, y0, x1, y1]
+        self.drawn = [{**h, "ring": Polygon([to[h["sheet"]](c) for c in h.get("ring") or corners(h["box"])]), "ceil": h.get("ceil", CEIL), "src": ["plan"]} for h in p["halls"]]
         self.hall_z = self.drawn[0]["z"]
         self.flights = []
         for f in p["flights"]:
             pts = {k: to[f["sheet"]](f[k]) for k in ("at", "toward", "low", "high") if k in f}
             self.flights.append({"door": None, "src": ["plan"], **f, **pts})
         self.flights = [{**f, "door": next(i for i, e in self.doors if i == f["door"])} if f["door"] is not None else f for f in self.flights]
-        self.rows = [{**g, "line": [to[g["sheet"]](p) for p in g["line"]]} for g in p["gates"]]
+        self.rows = [{**g, **{k: [to[g["sheet"]](p) for p in g[k]] for k in ("line", "ends") if k in g}} for g in p["gates"]]
         self.moved = {c: {**m, **({"at": to[m["sheet"]](m["at"])} if "sheet" in m else {})} for c, m in p.get("machines", {}).items()}
 
     def platforms(self):
@@ -162,9 +163,11 @@ class Complex:
         near = Polygon([p for outs, _ in self.shares.values() for q in outs for p in q["pts"]]).convex_hull.buffer(100)
         above = [(h["ring"], h["z"] - 1.5, h["z"] + h["ceil"]) for h in self.drawn] or [(near, self.hall_z - 1.5, 0)]
         for sid in sorted(self.stops, key=lambda s: -self.z[s]):
-            lid = f"{self.hub}-{re.sub('[^a-z0-9]+', '-', ''.join(self.stops[sid]['routes']).lower())}"
-            lay = template.draft(self.id, lid, sid, {"id": self.hub, "name": self.name}, None, above, inside=self.z)
-            lay["view"]["short"] = f"{lay['name']} {' '.join(self.stops[sid]['routes'])}"
+            lid = self.hub if len(self.stops) == 1 else f"{self.hub}-{re.sub('[^a-z0-9]+', '-', ''.join(self.stops[sid]['routes']).lower())}"
+            hub = {"id": self.hub, "name": self.name} if len(self.stops) > 1 else None
+            lay = template.draft(self.id, lid, sid, hub, None, above, inside=self.z)
+            if hub:
+                lay["view"]["short"] = f"{lay['name']} {' '.join(self.stops[sid]['routes'])}"
             here, back = template.frame((self.stops[sid]["x"], self.stops[sid]["y"]), lay["bearing_deg"]), template.unframe((self.stops[sid]["x"], self.stops[sid]["y"]), lay["bearing_deg"])
             sp = lay.get("bend")
             to_uv = (lambda sp, f: lambda p: bend.unbend(sp, *f(*p)) if sp else f(*p))(sp, here)
@@ -191,7 +194,7 @@ class Complex:
         from shapely.geometry import Point
         from shapely.ops import nearest_points
         got, heads = {f["door"] for f in self.flights if f["door"] is not None}, [f["high"] for f in self.flights if f["up"] == "hall" and "high" in f]
-        got |= {int(i) for i in (self.plan or {}).get("elsewhere", {})}
+        got |= {int(i) for i in (self.plan or {}).get("elsewhere", {})} | {i for h in (self.plan or {}).get("halls", []) for i in h.get("doors", [])}
         doorsteps = [h for h in self.drawn if h.get("street")]
         moving = [e["xy"] for e in self.cx["equipment"] if e["kind"] == "escalator" and e.get("street_access") is not False and "platform" not in (e.get("serving") or "").split(" to ")[0]]
         for i, e in self.doors:
@@ -381,6 +384,9 @@ class Complex:
         from shapely.geometry import Point
         out = []
         for h in self.drawn:
+            if "box" in h:  # as wide as it is given
+                out.append(h)
+                continue
             pads = [h["ring"]]
             for f in (f for f in self.flights if "low" in f):
                 for end, other, where in ((f["low"], f["high"], f["down"]), (f["high"], f["low"], f["up"])):
@@ -405,6 +411,10 @@ class Complex:
                 continue
             at, why = moved.get(e["code"], {}).get("at"), moved.get(e["code"], {}).get("why")
             if moved.get(e["code"], {}).get("skip") or not (at or e.get("xy")):
+                continue
+            if "floors" in moved.get(e["code"], {}):  # its landings, where a source names them
+                on = moved[e["code"]]["floors"]
+                out.append({"code": e["code"], "xy": at, "z": [self.height(f) for f in on], "sid": next((f for f in on if f in self.stops), None), "why": why})
                 continue
             named = set(rules.named_routes(e.get("serving", "")))
             sid = next((s for s, x in self.stops.items() if "platform" in lands and named & set(x["routes"])), None)
@@ -518,7 +528,7 @@ class Complex:
                 if not next(h["ring"] for h in self.halls if h["id"] == g["hall"]).buffer(1).contains(row):
                     self.lint.append(f"turnstiles {g['id']} run past the wall of their hall")
             line = [along(p, d, s), along(p, d, s + w)] if devices else [p, q]
-            out.append({"hall": g["hall"], "line": line, "span": [round(-s, 1), round(n - s, 1)] if devices else [0, round(n, 1)], "devices": devices, "src": ["plan"],
+            out.append({"hall": g["hall"], "line": line, "span": [round(-s, 1), round(n - s, 1)] if devices else [0, round(n, 1)], "devices": devices, "src": ["plan"], **({"ends": g["ends"]} if "ends" in g else {}),
                         "why": f"Fare area {g['id']} on the station plan" + (f"; {g['note']}" if "note" in g else "")})
         return out
 
@@ -575,7 +585,7 @@ def drafts(c, system):
     rows = [[e["type"], e["lat"], e["lon"]] for e in x.cx["entrances"] if e.get("xy") and e["type"] in template.ENTRY]
     src = {"osmin": {"id": "osm-interiors", "class": "derived", "note": "Where OpenStreetMap maps this stair; as long as its rise makes it"},
            "ene": {"id": "mta-equipment", "class": "sourced", "note": "MTA Subway Elevator and Escalator Asset Inventory"}}
-    out = []
+    out, joint = [], {"shared": True} if len(x.stops) > 1 else {}  # a station alone shares its halls with none
     for sid, lay in x.lays.items():
         (to_uv, _), key, fine = x.frames[sid], next(iter(lay["lines"])), "bend" in lay
         lay["src"].update(src)
@@ -584,13 +594,20 @@ def drafts(c, system):
         if x.plan and "plan" in x.plan:
             lay["src"]["plan2"] = read.source(x.plan["plan"])
         lay["entrances"]["rows"] = rows
-        rooms = lay["rooms"]
+        def row(g, h):  # square to a box of a hall, or along any line
+            p = [round(v, 1) for p in g["line"] for v in to_uv(p)]
+            k = 0 if abs(p[2] - p[0]) > abs(p[3] - p[1]) else 1
+            if "box" in h and not fine and g["devices"] and abs(p[1 - k] - p[3 - k]) < 0.5:
+                ends = {"span": sorted(round(to_uv(e)[k], 1) for e in g["ends"])} if g.get("ends") else {}  # its railing stops short of a wall
+                return {"axis": "uv"[k], "at": p[1 - k], "from": min(p[k], p[k + 2]), **ends}
+            return {"line": p, **({"span": g["span"]} if "span" in g else {})}
+        rooms, shape = lay["rooms"], lambda h: {"rect": poly(h["ring"], to_uv, fine)["rect"]} if "box" in h and not fine else poly(h["ring"], to_uv, fine)
         for h in x.halls:
-            rooms.append({"id": h["id"], "name": h["name"], "line": key, "kind": "mezzanine", **poly(h["ring"], to_uv, fine), "z": h["z"], "ceil": h["ceil"], "shell": True, "shared": True, "src": h["src"],
-                          **({"fare": [{"line": [round(v, 1) for p in g["line"] for v in to_uv(p)], **({"span": g["span"]} if "span" in g else {}), "devices": g["devices"], "why": g["why"], "cls": "derived" if "src" in g else "estimated", "src": g.get("src", ["amen"])} for g in x.gates if g["hall"] == h["id"]]} if any(g["hall"] == h["id"] for g in x.gates) else {})})
+            rooms.append({"id": h["id"], "name": h["name"], "line": key, "kind": h.get("kind", "mezzanine"), **shape(h), "z": h["z"], "ceil": h["ceil"], "shell": True, **joint, **({"doors": h["doors"]} if "doors" in h else {}), "src": h["src"],
+                          **({"fare": [{**row(g, h), "devices": g["devices"], "why": g["why"], "cls": "derived" if "src" in g else "estimated", "src": g.get("src", ["amen"])} for g in x.gates if g["hall"] == h["id"]]} if any(g["hall"] == h["id"] for g in x.gates) else {})})
         n = itertools.count(1)
         for f in x.flights:
-            whose = {"shared": True} if not f.get("sid") else {} if f["sid"] == sid else {"mate": True}
+            whose = joint if not f.get("sid") else {} if f["sid"] == sid else {"mate": True}
             base = {"line": key} if "mate" not in whose else {}
             if "passage" in f:
                 rooms.append({"id": f"s{f['id']}", "name": f["passage"], **base, "kind": "passage", **poly(f["ring"], to_uv, fine), "z": f["z"], "ceil": f["ceil"], "shell": True, **whose, "src": ["osmin", "est"]})
@@ -609,6 +626,8 @@ def drafts(c, system):
         if x.lint:
             lay["lint"] = x.lint
         out.append((lay["id"], lay))
+    if len(out) == 1:
+        return out, None
     return out, {"id": x.hub, "name": x.name, "complex": x.id, "stations": [lid for lid, _ in out], "links": []}
 
 

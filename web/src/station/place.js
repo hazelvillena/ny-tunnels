@@ -76,7 +76,7 @@ export function doorRun(spec, e, side, half, far = 30) {
     const flats = spec.rooms.filter(r => !r.ramp && r.kind !== 'street' && Math.abs(r.z - z) < 1), on = (u, v) => flats.some(r => clearOf(r, u, v, 0) && u > r.rect[0] + 2 * !!r.edge?.includes('u0') && u < r.rect[2] - 2 * !!r.edge?.includes('u1') && v > r.rect[1] && v < r.rect[3]);
     const stands = [...spec.rooms.filter(r => r.ramp && Math.min(r.ramp.z0, r.ramp.z1) < z + 7 && Math.max(r.ramp.z0, r.ramp.z1) > z - 1).map(r => r.rect),
       ...(spec.equipment || []).filter(q => q.code !== e.code && q.kind === 'elevator' && at(q, z)).map(q => [q.u - half, q.v - half, q.u + half, q.v + half]),
-      ...flats.flatMap(r => (r.fare || []).filter(f => !f.line).map(f => (f.axis === 'u' ? [r.rect[0], f.at - 2, r.rect[2], f.at + 2] : [f.at - 2, r.rect[1], f.at + 2, r.rect[3]])))];
+      ...flats.flatMap(r => (r.fare || []).filter(f => !f.line).map(f => { const k = f.axis === 'u' ? 0 : 1, [a, b] = f.span || [r.rect[k], r.rect[k + 2]]; return k ? [f.at - 2, a, f.at + 2, b] : [a, f.at - 2, b, f.at + 2]; }))];
     let d = 0;
     while (d < far && [-2, 2].every(w => (side[0] === 'u' ? on(e.u + o * (half + d + 0.5), e.v + w) : on(e.u + w, e.v + o * (half + d + 0.5)))) && !stands.some(k => overlap(beforeDoors(e, side, half, d + 1), k))) d++;
     return d;
@@ -190,15 +190,15 @@ export function furnish(r, types, { grid = null, walls = [], keep = [], wells = 
 // Which piece hangs where is estimated: no record says. A type's `share` is how often it is picked. A long one (`long`:
 // the least length worth hanging) takes the middle of a wall that has room for it, cut to the wall; the framed ones
 // fill what is left, mostly one kind to a wall, as they are sold and hung.
-const ART = { ends: 5, gap: 3.4, long_wall: 30, long_each: 2, one_kind: 0.8 }; // ft from a wall's ends and between frames; the least wall for a long piece; one such wall in `long_each` has one
+const ART = { ends: 5, gap: 3.4, clear: 1.5, long_wall: 30, long_each: 2, one_kind: 0.8 }; // ft from a wall's ends, between frames, and the least beside a long piece; the least wall for a long piece; one such wall in `long_each` has one
 export function hang(r, types, { walls = [], keep = [], behind = [], seed = 1 }) {
-  const out = [], mine = types.filter(t => t.place.on.includes(r.kind)); const picks = {}; let q = seed;
+  const out = [], hung = [], mine = types.filter(t => t.place.on.includes(r.kind)); const picks = {}; let q = seed;
   const rnd = () => (q = (q * 16807) % 2147483647) / 2147483647; // `picks` deals each set's pictures in turn: none comes back until its set has run out
   const pickOf = ts => { let x = rnd() * ts.reduce((n, t) => n + t.place.share, 0); return ts.find(t => (x -= t.place.share) < 0) || ts.at(-1); };
   const framed = mine.filter(t => !t.place.long); if (!framed.length) return out;
   for (const wall of walls) {
     const at = (s, w) => ({ ...(wall.axis === 'u' ? { u: s, v: wall.at } : { u: wall.at, v: s }), z: r.z, axis: wall.axis, n: wall.n, w });
-    const put = (t, s, w) => { const p = { ...at(s, w), pick: picks[t.set] ??= seed % 24 }; if (keep.some(k => overlap(footOf(t, p, 1), k)) || behind.some(k => overlap(footOf(t, p), k))) return false; keep.push(footOf(t, p, 0.01)); out.push({ t, at: p }); picks[t.set] += t.in_row || 1; return true; };
+    const put = (t, s, w) => { const p = { ...at(s, w), pick: picks[t.set] ??= seed % 24 }; if (keep.some(k => overlap(footOf(t, p, 1), k)) || hung.some(k => overlap(footOf(t, p, 1), k)) || behind.some(k => overlap(footOf(t, p), k))) return false; keep.push(footOf(t, p, 0.01)); hung.push(footOf(t, { ...p, w: (w ?? t.dims.w) + 2 * ART.clear }, 0.01)); out.push({ t, at: p }); picks[t.set] += t.in_row || 1; return true; };
     const L = wall.b - wall.a, long = mine.filter(t => t.place.long && L - 2 * ART.ends >= t.place.long);
     if (L >= ART.long_wall && long.length && rnd() * ART.long_each < 1) { const t = pickOf(long), w = Math.min(t.dims.w, L - 2 * ART.ends), c = (wall.a + wall.b) / 2; [0, 1, -1, 2, -2, 3, -3].some(k => Math.abs(k * 4) <= (L - w) / 2 - 1 && put(t, c + k * 4, w)); }
     const usual = pickOf(framed);

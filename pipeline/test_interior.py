@@ -37,6 +37,21 @@ class Interiors(unittest.TestCase):
             for f in (f for f in x.flights if "low" in f):
                 self.assertAlmostEqual(math.dist(f["low"], f["high"]), interior.run_of(f["z1"] - f["z0"], f["kind"], x.lib), delta=2.5, msg=f"{k} {f['id']}")
 
+    def test_a_station_alone_is_drawn_from_its_inside_as_itself(self):
+        """Bowling Green: one stop, so no complex over it; halls as wide as they are given, each elevator at the floors named."""
+        lays, hub = interior.drafts(INDEX["414"], SYSTEM)
+        self.assertIsNone(hub)
+        (_, lay), = lays
+        rooms = {r["id"]: r for r in lay["rooms"]}
+        self.assertEqual(lays[0][0], "bowling-green-45")
+        self.assertFalse(any(r.get("shared") or r.get("mate") for r in lay["rooms"]))
+        self.assertEqual(rooms["under"]["rect"], [4, -88, 94, -12])
+        self.assertLess(rooms["under"]["z"], rooms["45-p0"]["z"])  # the ticket hall is under the tracks
+        self.assertEqual(rooms["house"]["doors"], [0, 1])
+        self.assertEqual({e["code"]: e["z"] for e in lay["equipment"] if e["code"].startswith("EL")}, {"EL710": [0, -16.0, -40.0], "EL711": [-16.0, -40.0]})
+        north = next(f for f in rooms["under"]["fare"] if f.get("span"))
+        self.assertEqual(north["span"], [4, 78])  # short of the wall, so EL710 lands outside it
+
 
 if __name__ == "__main__":
     unittest.main()

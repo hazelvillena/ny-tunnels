@@ -35,5 +35,13 @@ export function footZ(r, u, v, flat = 0) {
   const f = Math.min(flat, len * 0.2);
   return low + rise * Math.min(1, Math.max(0, (s - f) / (len - 2 * f)));
 }
+// headroom kept over a tread: what stands higher than this over a stair is left whole
+export const STAIR_HEAD = 7.5;
+// the part of a stair's floor plan, from its high end, where it or the headroom over it comes up to z
+export function reaches(r, z) {
+  const { axis, z0, z1 } = r.ramp, k = axis === 'u' ? 0 : 1, high = Math.max(z0, z1), to = Math.min(1, (high + STAIR_HEAD - z) / (Math.abs(z1 - z0) || 1)), at = [...r.rect];
+  if (to <= 0) return null; if (r.turn || to === 1) return at;
+  const cut = (at[k + 2] - at[k]) * (1 - to); if (z1 > z0) at[k] += cut; else at[k + 2] -= cut; return at;
+}
 // the handrail types a stair type names, up its sides and down its middle
 export const railsOf = (spec, t) => Object.fromEntries(Object.entries(t.rails).map(([k, id]) => [k, typeOf(spec, 'handrail', id)]));

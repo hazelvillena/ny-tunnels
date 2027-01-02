@@ -20,6 +20,7 @@ CHECKS = {
     "no_fare": (25, "no fare line"),
     "open_fare": (15, "a turnstile row someone can walk round"),
     "wrong_side": (20, "a way from the street to the trains that passes no turnstile"),
+    "lift_side": (10, "a street elevator that lands past the turnstiles of a hall"),
     "clash": (15, "two rooms in one place"),
     "stairs_cross": (15, "a stair through another stair or a floor it does not serve"),
     "train_way": (20, "a room or stair in the way of the trains"),
@@ -55,18 +56,42 @@ def pieces(r, rooms, dims, shapes):
     return [p for p in getattr(cut, "geoms", [cut]) if p.area > 4 and p.intersects(shapes[r["id"]])]
 
 
-def leaks(r, rooms, doors, dims, shapes):
+def leaks(r, rooms, doors, dims, shapes, lifts=()):
     """Whether someone gets from the street to the trains through this room without passing its turnstiles."""
+    from shapely.geometry import Point
     street, paid = [], []
     for q in rooms:
         if q.get("ramp"):
             if min(abs(r["z"] - z) for z in (q["ramp"]["z0"], q["ramp"]["z1"])) < 1:
-                (street if q["id"] in doors or outside(q, r["z"], rooms, shapes) else paid).append(mouth(q, r["z"]))
+                if q["id"] in doors or outside(q, r["z"], rooms, shapes):
+                    street.append(mouth(q, r["z"]))
+                elif to_trains(q, r["z"], rooms, doors, dims, shapes, set()):
+                    paid.append(mouth(q, r["z"]))
         elif abs(q["z"] - r["z"]) < 1 and (q["kind"] == "platform" or q.get("transfer")):
             paid.append(shapes[q["id"]])
+    beside = any(q["kind"] == "platform" and abs(q["z"] - r["z"]) < 1 for q in rooms)  # (one straight to a platform has a gate of its own there)
+    for e in lifts:  # an elevator from the street lands outside the turnstiles of a hall
+        if not beside and any(abs(z) < 1 for z in e["stops"]) and any(abs(z - r["z"]) < 1 for z in e["stops"]):
+            street.append(Point(e["u"], e["v"]))
     cut = [(any(p.intersects(x) for x in street), any(p.intersects(x) for x in paid)) for p in pieces(r, rooms, dims, shapes)]
     # a house at street level has its door in the wall of a side no train is on
     return any(a and b for a, b in cut) or r["id"] in doors and all(b for _, b in cut)
+
+
+def to_trains(s, z, rooms, doors, dims, shapes, seen):
+    """Whether a stair from the floor at z leads to the trains with no more turnstiles on the way: not when it only lands
+    on the street side of another hall's row (Bowling Green's underpass). One that lands on no floor counts as if it did."""
+    far = max((s["ramp"]["z0"], s["ramp"]["z1"]), key=lambda q: abs(q - z))
+    land = [(q, p) for q in rooms if not q.get("ramp") and abs(q["z"] - far) < 1 for p in pieces(q, rooms, dims, shapes) if p.intersects(mouth(s, far))]
+    if not land or any(q["kind"] == "platform" or q.get("transfer") for q, _ in land):
+        return True
+    seen = seen | {s["id"]}
+    near = [q for q in rooms if not q.get("ramp") and abs(q["z"] - far) < 1 and (q["kind"] == "platform" or q.get("transfer"))]
+    if any(p.intersects(shapes[q["id"]]) for q in near for _, p in land):
+        return True
+    on = [q for q in rooms if q.get("ramp") and q["id"] not in seen | doors and min(abs(far - h) for h in (q["ramp"]["z0"], q["ramp"]["z1"])) < 1
+          and any(p.intersects(mouth(q, far)) for _, p in land) and not outside(q, far, rooms, shapes)]
+    return any(to_trains(q, far, rooms, doors, dims, shapes, seen) for q in on)
 
 
 def outside(s, z, rooms, shapes):
@@ -104,6 +129,8 @@ def faults(spec, listed=None, hub=None):
                 out.append(("open_fare", f"{r['id']}: {sum(b - a for a, b in left):.0f} ft open"))
         if r.get("fare") and leaks(r, rooms, doors, dims, shapes):
             out.append(("wrong_side", r["id"]))
+        elif r.get("fare") and leaks(r, rooms, doors, dims, shapes, [e for e in spec["equipment"] if e.get("stops")]):
+            out.append(("lift_side", r["id"]))
     if doors & {r["id"] for r in rooms} and not any(r.get("fare") for r in rooms):  # (a platform reached only by transfer has none)
         out.append(("no_fare", spec["id"]))
     for a, b in itertools.combinations(rooms, 2):

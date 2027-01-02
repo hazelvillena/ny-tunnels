@@ -1,0 +1,57 @@
+{
+ "complex": "414",
+ "name": "Bowling Green",
+ "src": "subwaynut-bowling-green",
+ "read": "Halls, turnstiles and ways between them as SubwayNut and the Wikipedia article describe them, set at the MTA's points for the entrances and machines; outlines estimated",
+ "_note": "No station plan is published. Points are feet across (x) and down the page (y, south) from the stop, square to its platforms. The ticket hall is an underpass: below the tracks, not over them.",
+ "sheets": {
+  "uv": {"px": [0, 0], "xy": [-1673, -1887], "x_bearing": 117.8, "ft_per_px": 1, "why": "the stop itself, turned with its platforms"}
+ },
+ "levels": {
+  "420": {"z": -16.0, "why": "the uptown hall is on the uptown platform's level (SubwayNut), 16 ft down by ES345 (MTA); ES340 to ES343 climb 23 to 24 ft to both platforms from the hall under them"}
+ },
+ "halls": [
+  {"id": "uptown", "name": "Uptown hall", "street": true, "z": -16.0, "why": "ES345 rises 16 ft to the street (MTA)", "sheet": "uv", "box": [69.5, -27, 147, 64]},
+  {"id": "under", "name": "Underpass", "z": -40.0, "why": "ES336 and ES337 descend 24 ft to it from the uptown hall (MTA)", "sheet": "uv", "box": [4, 12, 94, 88]},
+  {"id": "uptown-e", "name": "Landing by the elevator", "kind": "passage", "z": -16.0, "why": "on the uptown hall's level, beside its street escalators; estimated", "sheet": "uv", "box": [147, -27, 162, -14.5]},
+  {"id": "under-e", "name": "Passage to the street elevator", "kind": "passage", "z": -40.0, "why": "on the underpass's level, to EL710; estimated", "sheet": "uv", "box": [94, 18, 162, 34]},
+  {"id": "under-l", "name": "Landing by the elevator", "kind": "passage", "z": -40.0, "why": "on the underpass's level, at EL710; estimated", "sheet": "uv", "box": [145, -27, 162, 18]},
+  {"id": "under-n", "name": "Passage to the downtown escalator", "kind": "passage", "z": -40.0, "why": "on the underpass's level", "sheet": "uv", "box": [18, -40, 30, 12]},
+  {"id": "under-s", "name": "Passage to the downtown escalator", "kind": "passage", "z": -40.0, "why": "on the underpass's level", "sheet": "uv", "box": [18, 88, 30, 140]},
+  {"id": "battery", "name": "Battery Place hall", "street": true, "z": -20.0, "why": "ES338 and ES339 rise 20 ft to it (MTA)", "sheet": "uv", "box": [-52, 44, -38, 72]},
+  {"id": "battery-w", "name": "Passage to Battery Place", "kind": "passage", "z": -20.0, "why": "on the hall's level", "sheet": "uv", "box": [-99, 59, -52, 72]},
+  {"id": "house", "name": "Battery Park Control House", "street": true, "ceil": 12, "z": 0, "why": "at street level", "doors": [0, 1], "sheet": "uv", "box": [-4, 277, 28, 313]}
+ ],
+ "flights": [
+  {"id": "ES345", "kind": "escalator", "w": 6, "down": "uptown", "up": "street", "sheet": "uv", "low": [147, -9], "high": [178, -9], "fix": "low", "door": null},
+  {"id": "S2", "kind": "stair", "w": 6, "down": "uptown", "up": "street", "sheet": "uv", "low": [147, -1], "high": [178, -1], "fix": "low", "door": 2},
+  {"id": "S3", "kind": "stair", "w": 6, "down": "battery", "up": "street", "sheet": "uv", "low": [-52, 54], "high": [-92, 54], "fix": "high", "door": 3},
+  {"id": "S4", "kind": "stair", "w": 6, "down": "battery-w", "up": "street", "sheet": "uv", "low": [-99, 65], "high": [-139, 65], "fix": "high", "door": 4},
+  {"id": "ES338", "kind": "escalator", "w": 6, "down": "under", "up": "battery", "sheet": "uv", "low": [3, 51], "high": [-38, 51], "fix": "high", "door": null},
+  {"id": "B1", "kind": "stair", "w": 6, "down": "under", "up": "battery", "sheet": "uv", "low": [3, 58], "high": [-38, 58], "fix": "high", "door": null},
+  {"id": "ES339", "kind": "escalator", "w": 6, "down": "under", "up": "battery", "sheet": "uv", "low": [3, 65], "high": [-38, 65], "fix": "high", "door": null},
+  {"id": "ES336", "kind": "escalator", "w": 6, "down": "under", "up": "uptown", "sheet": "uv", "low": [94, 43], "high": [142, 43], "fix": "low", "door": null},
+  {"id": "U1", "kind": "stair", "w": 5, "down": "under", "up": "uptown", "sheet": "uv", "low": [94, 49.5], "high": [142, 49.5], "fix": "low", "door": null},
+  {"id": "ES337", "kind": "escalator", "w": 6, "down": "under", "up": "uptown", "sheet": "uv", "low": [94, 56], "high": [142, 56], "fix": "low", "door": null},
+  {"id": "ES340", "kind": "escalator", "w": 6, "down": "under", "up": "420", "sheet": "uv", "low": [53, 12], "high": [53, -35], "fix": "low", "door": null},
+  {"id": "P1", "kind": "stair", "w": 6, "down": "under", "up": "420", "sheet": "uv", "low": [60, 12], "high": [60, -35], "fix": "low", "door": null},
+  {"id": "ES341", "kind": "escalator", "w": 6, "down": "under", "up": "420", "sheet": "uv", "low": [53, 88], "high": [53, 135], "fix": "low", "door": null},
+  {"id": "P2", "kind": "stair", "w": 6, "down": "under", "up": "420", "sheet": "uv", "low": [60, 88], "high": [60, 135], "fix": "low", "door": null},
+  {"id": "P3", "kind": "stair", "w": 6, "down": "under", "up": "420", "sheet": "uv", "low": [10, 12], "high": [10, -35], "fix": "low", "door": null},
+  {"id": "ES342", "kind": "escalator", "w": 6, "down": "under-n", "up": "420", "sheet": "uv", "low": [23, -40], "high": [23, -87], "fix": "low", "door": null},
+  {"id": "P4", "kind": "stair", "w": 6, "down": "under", "up": "420", "sheet": "uv", "low": [10, 88], "high": [10, 135], "fix": "low", "door": null},
+  {"id": "ES343", "kind": "escalator", "w": 6, "down": "under-s", "up": "420", "sheet": "uv", "low": [23, 140], "high": [23, 187], "fix": "low", "door": null},
+  {"id": "H1", "kind": "stair", "w": 6, "down": "420", "up": "house", "sheet": "uv", "low": [12, 240], "high": [12, 277], "fix": "high", "door": null}
+ ],
+ "gates": [
+  {"id": "uptown", "hall": "uptown", "sheet": "uv", "line": [[76, 11], [76, -26]], "devices": [["turnstile", 8], ["emergency_gate", 1]]},
+  {"id": "north", "hall": "under", "sheet": "uv", "line": [[5, 40], [75, 40]], "ends": [[4, 40], [78, 40]], "devices": [["turnstile", 7], ["emergency_gate", 1]]},
+  {"id": "lift", "hall": "under", "sheet": "uv", "line": [[78, 40], [78, 12]], "note": "a railing that leaves EL710 outside the turnstiles; estimated"},
+  {"id": "south", "hall": "under", "sheet": "uv", "line": [[5, 70], [75, 70]], "devices": [["turnstile", 6], ["emergency_gate", 1]]},
+  {"id": "house", "hall": "house", "sheet": "uv", "line": [[-3, 291], [27, 291]], "devices": [["turnstile", 4], ["emergency_gate", 1]]}
+ ],
+ "machines": {
+  "EL710": {"sheet": "uv", "at": [157.5, -20.7], "floors": ["street", "uptown", "under"], "why": "up to the plaza south of Bowling Green Park (MTA), where the street escalators are; down to the uptown hall, then to the underpass, outside the turnstiles of both"},
+  "EL711": {"sheet": "uv", "at": [16.5, 22], "floors": ["420", "under"], "why": "from the underpass to the Brooklyn-bound platform"}
+ }
+}

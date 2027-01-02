@@ -273,7 +273,7 @@ def build(cid, system_path, out_path):
     spec["types"] = types
     for i, (kind, lat, lon) in enumerate(ent["rows"]):
         u, v = to_uv(*to_xy(lat, lon))
-        room = next((r["id"] for r in lay["rooms"] if r.get("entrance") == i), None)
+        room = next((r["id"] for r in lay["rooms"] if r.get("entrance") == i or i in r.get("doors", [])), None)
         if not room and math.hypot(u, v) > MISFILED:
             continue
         spec["entrances"].append({"id": f"e{i}", "type": kind, "u": round(u, 1), "v": round(v, 1),

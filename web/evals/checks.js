@@ -88,6 +88,12 @@ export const checks = {
     const on = spec.rooms.filter(r => r.kind === 'platform' && r.line === s.line && r.z > s.floor && r.z < s.ceil && r.rect[3] - r.rect[1] > r.rect[2] - r.rect[0]), by = on.filter(r => Math.abs(w.n[0] < 0 ? r.rect[0] - s.rect[0] : r.rect[2] - s.rect[2]) < 3), use = by.length ? by : on; if (!use.length || spec.frame?.bend) return [];
     const mid = -m.position.z, half = m.geometry.parameters.depth / 2, past = Math.max(Math.min(...use.map(r => r.rect[1])) - (mid - half), mid + half - Math.max(...use.map(r => r.rect[3]))); return past > 3 ? [[s.id, `runs ${Math.round(past)} ft past it`]] : [];
   }),
+  'a tunnel wall is whole where a stair only passes beneath it': ({ spec, cx }) => spec.shells.flatMap(s => [0, 2].flatMap(i => spec.rooms.filter(r => r.ramp?.axis === 'u' && !r.turn && !r.poly).flatMap(r => {
+    const u = s.rect[i] + (i ? 0.6 : -0.6), v = (r.rect[1] + r.rect[3]) / 2; if (u < r.rect[0] || u > r.rect[2] || v < s.rect[1] || v > s.rect[3]) return [];
+    const z = r.ramp.z0 + (r.ramp.z1 - r.ramp.z0) * (u - r.rect[0]) / (r.rect[2] - r.rect[0]); if (z > s.floor - 11) return []; // 7.5 ft of headroom, and the 2 ft a wall may reach below its bed
+    if (spec.rooms.some(q => q !== r && q.kind !== 'street' && q.rect[0] <= u && q.rect[2] >= u && q.rect[1] <= v && q.rect[3] >= v && Math.max(q.z ?? -Infinity, q.ramp?.z0 ?? -Infinity, q.ramp?.z1 ?? -Infinity) > s.floor - 2)) return []; // something else comes through there
+    return cx.walls.some(m => m.userData.part.id === s.id && Math.sign(m.userData.wall.n[0]) === (i ? 1 : -1) && Math.abs(-m.position.z - v) < m.geometry.parameters.depth / 2) ? [] : [[s.id, `open over ${r.id}, ${Math.round(s.floor - z)} ft beneath it`]];
+  }))),
   'room to step off a stair before the first turnstile': ({ spec }) => spec.rooms.flatMap(r => approach(r, spec.types.fare_control || {}).flatMap(([a, b, c, d], i) => {
     const f = r.fare[i]; if (f.axis !== 'u' || c - a > r.rect[2] - r.rect[0] - 22) return []; // a row nearly as wide as the hall has nowhere else to be
     return spec.rooms.filter(q => q.entrance !== undefined && q.ramp?.axis === 'u' && !q.turn && [q.ramp.z0, q.ramp.z1].includes(r.z) && q.rect[1] < d && q.rect[3] > b && Math.min(Math.abs(q.rect[2] - r.rect[0]), Math.abs(q.rect[0] - r.rect[2])) < 1)

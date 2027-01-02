@@ -25,6 +25,7 @@ const PLANTS = {
   'an elevator lands on its own side of the gates': ['21-st-queensbridge-m', (_, { cx, spec: s }) => { cx.root.traverse(o => { const e = o.userData.lift?.e; if (!e) return; const r = s.rooms.find(q => q.fare?.length && e.u > q.rect[0] && e.u < q.rect[2] && e.v > q.rect[1] && e.v < q.rect[3]), f = r?.fare[0]; if (f) e[f.axis === 'u' ? 'v' : 'u'] = 2 * f.at - e[f.axis === 'u' ? 'v' : 'u']; }); }],
   // the owner's: at the head of an escalator, 4 ft off it
   'an elevator leaves both ends of a stair or an escalator clear': ['21-st-queensbridge-m', (s, { cx }) => { const r = s.rooms.find(q => q.kind === 'escalator' && q.ramp.axis === 'v'); cx.root.traverse(o => { const l = o.userData.lift; if (l?.e?.code === 'EL407') { l.e.u = (r.rect[0] + r.rect[2]) / 2; l.e.v = r.rect[3] + 7.5; } }); }],
+  'a tunnel wall is whole where a stair only passes beneath it': ['bowling-green-45', (_, { cx }) => { cx.walls = cx.walls.filter(m => !(m.userData.part.id === '45-box' && m.userData.wall.n[0] < -0.9)); }],
   'nothing stands before an elevator\'s doors': ['59-st-columbus-circle-acbd', (_, { cx, spec: s }) => { let l; cx.root.traverse(o => { if (o.userData.lift?.e && !l) l = o.userData.lift; }); l.side = { u0: 'u1', u1: 'u0', v0: 'v1', v1: 'v0' }[l.side]; const { u, v } = l.e; s.rooms.push({ ...s.rooms.find(r => r.ramp), id: 'planted', rect: [u - 8, v - 8, u + 8, v + 8], ramp: { axis: 'u', z0: l.e.z0, z1: l.e.z1 } }); }],
   'an elevator stands clear of the turnstiles': ['crown-hts-utica-av-34', (s, { cx }) => { cx.root.traverse(o => { const l = o.userData.lift; if (!l?.e) return; const r = s.rooms.find(q => q.fare?.length && l.e.stops.some(z => Math.abs(z - q.z) < 1)), f = r?.fare[0]; if (f) { Object.assign(l.e, f.axis === 'u' ? { u: f.from + 8, v: f.at + 7 } : { u: f.at + 7, v: f.from + 8 }); o.position.set(0, 0, 0); } }); }],
   'nobody stands about at a stair or an elevator\'s doors': ['astor-pl-6', (s, { cx }) => { const n = cx.npcs.find(q => !q.userData.staged && !q.userData.spot.aboard), r = s.rooms.find(q => q.id === n.userData.spot.room), k = s.rooms.find(q => q.ramp && [q.ramp.z0, q.ramp.z1].some(z => Math.abs(z - r.z) < 1)), i = k.ramp.axis === 'u' ? 0 : 1, at = [(k.rect[0] + k.rect[2]) / 2, (k.rect[1] + k.rect[3]) / 2]; at[i] = Math.abs(k.ramp.z0 - r.z) < 1 ? k.rect[i] - 4 : k.rect[i + 2] + 4; Object.assign(n.userData.spot, { u: at[0], v: at[1] }); }],
@@ -71,7 +72,7 @@ describe('each check sees its fault', () => {
   });
   // a hall reached through the one above has its unpaid side too, and a machine past its gates is seen
   it('tells the unpaid side of a hall with no street stair', () => {
-    const raw = structuredClone(specOf('bowling-green-45')), ctx = station(raw), check = checks['you buy your fare before the gates'], r = raw.rooms.find(q => q.id === '45-low'), { at } = r.fare[0];
+    const raw = structuredClone(specOf('86-st-q')), ctx = station(raw), check = checks['you buy your fare before the gates'], r = raw.rooms.find(q => q.id === 'q-low'), { at } = r.fare[0];
     expect(check(ctx)).toEqual([]);
     ctx.cx.root.traverse(o => { if (o.userData.sells && o.userData.part?.id === r.id) o.userData.sells[1] = 2 * at - o.userData.sells[1]; });
     expect(check(ctx).length).toBeGreaterThan(0);

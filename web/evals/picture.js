@@ -1,6 +1,6 @@
 // What a composed illustration (tools/frame.mjs `piece`) is measured against, once everybody is in place. Each check is a
 // rule a picture broke once; test/picture.test.js plants each fault. Runs inside the page, so it stands on its own.
-export function pictureFaults({ rooms, people, piece, cars = [], lifts = [], flights = [], reach = null, left = [], bare = [], open = [], astray = [], sliced = [], ink, shapes = [], pits = [] }) {
+export function pictureFaults({ rooms, people, piece, cars = [], lifts = [], flights = [], reach = null, left = [], bare = [], open = [], astray = [], sliced = [], loose = [], cut = null, ink, shapes = [], pits = [] }) {
   const out = [], in4 = ([a, b, c, d], u, v, m = 0) => u > a + m && u < c - m && v > b + m && v < d - m, met = new Map();
   for (const { id, u, v, z, seated, stays, moving, flight, outside } of people) {
     const at = `${id} at ${Math.round(u)}, ${Math.round(v)}`, r = rooms.find(r => !r.ramp && Math.abs(r.z - z) < 0.5 && in4(r.rect, u, v));
@@ -26,6 +26,8 @@ export function pictureFaults({ rooms, people, piece, cars = [], lifts = [], fli
     if (!f.devices.some(([id, n]) => { const at = a + 1; a += n * 3; return !/turnstile/.test(id) && at > piece[k] && at + 2 < piece[k + 2]; })) out.push([r.id, 'a row of gates with no wide gate in sight']); }
   // `lifts` [{ id, ground }]: an elevator that comes up to the street stands on a sidewalk
   for (const { id, ground } of lifts) if (!ground) out.push([id, 'an elevator with no sidewalk']);
+  // (`step` [u0, v0, u1, v1]): and nobody on that sidewalk is before its doors
+  for (const { step } of lifts) for (const { id, u, v, outside } of people) if (step && outside && in4(step, u, v)) out.push([id, "before an elevator's doors on the street"]);
   // `reach` [z]: the floors the picture's elevators reach from the street; a rider in a wheelchair is on no other
   if (reach) for (const { id, z, seated } of people) if (seated && !reach.some(x => Math.abs(x - z) < 1)) out.push([id, 'in a wheelchair where no elevator goes']);
   // `flights` [{ id, rail }]: a stair to the street has its handrails
@@ -40,6 +42,10 @@ export function pictureFaults({ rooms, people, piece, cars = [], lifts = [], fli
   for (const id of sliced) out.push([id, 'a turnstile cut open']);
   // `astray` [id]: what holds up a roof over a way in stands on the sidewalk
   for (const id of astray) out.push([id, 'standing off the sidewalk']);
+  // `cut`: the height the drawing is cut at, where it shows the street: over the heads on the sidewalk, or they and the way in are gone
+  if (cut !== null && cut < 8) out.push(['the street', 'cut off at the sidewalk']);
+  // `loose` [id]: a floor's face with no floor in the picture is a stray line beside it
+  for (const id of loose) out.push([id, 'a face with no floor behind it']);
   // `bare` [id]: a floor's edge toward the eye has its face, wherever the cut falls
   for (const id of bare) out.push([id, 'a floor edge with no face']);
   // `open` [id]: the wall closes over a way in that is left out
