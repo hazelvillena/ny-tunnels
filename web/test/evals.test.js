@@ -69,4 +69,11 @@ describe('each check sees its fault', () => {
     const ctx = station(raw); if (plant.length === 2) plant(raw, ctx);
     expect(checks[name](ctx).length).toBeGreaterThan(0);
   });
+  // a hall reached through the one above has its unpaid side too, and a machine past its gates is seen
+  it('tells the unpaid side of a hall with no street stair', () => {
+    const raw = structuredClone(specOf('bowling-green-45')), ctx = station(raw), check = checks['you buy your fare before the gates'], r = raw.rooms.find(q => q.id === '45-low'), { at } = r.fare[0];
+    expect(check(ctx)).toEqual([]);
+    ctx.cx.root.traverse(o => { if (o.userData.sells && o.userData.part?.id === r.id) o.userData.sells[1] = 2 * at - o.userData.sells[1]; });
+    expect(check(ctx).length).toBeGreaterThan(0);
+  });
 });

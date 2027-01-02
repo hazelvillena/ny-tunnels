@@ -110,7 +110,13 @@ export const footOf = (t, { u, v, axis, n, w: width }, proud = 0) => {
   return axis === 'u' ? [u - w, v + a, u + w, v + b] : [u + a, v - w, u + b, v + w];
 };
 // where the street comes into a room: the end, on its floor, of each stair, escalator or ramp whose other end is the street
-export const doorsOf = (r, rooms) => feetOf(r, rooms.filter(q => q.ramp && Math.min(Math.abs(q.ramp.z0), Math.abs(q.ramp.z1)) < 1), q => Math.abs(q.ramp.z0) > Math.abs(q.ramp.z1));
+const fromStreet = (r, rooms) => feetOf(r, rooms.filter(q => q.ramp && Math.min(Math.abs(q.ramp.z0), Math.abs(q.ramp.z1)) < 1), q => Math.abs(q.ramp.z0) > Math.abs(q.ramp.z1));
+// a hall with no street stair of its own is come to through the next one, where that has no gates: its stairs are the way in
+export function doorsOf(r, rooms, seen = [r.id]) {
+  const own = fromStreet(r, rooms); if (own.length) return own;
+  const halls = rooms.filter(h => !h.ramp && !h.fare?.length && !/platform|street/.test(h.kind) && !seen.includes(h.id));
+  return rooms.filter(q => q.ramp).flatMap(q => { const foot = feetOf(r, [q]), on = foot.length && halls.find(h => feetOf(h, [q]).length); return on && doorsOf(on, rooms, [...seen, on.id]).length ? foot : []; });
+}
 // the end on a room's floor of every way up or down from it
 export const feetOf = (r, rooms, low = q => Math.abs(q.ramp.z0 - r.z) < Math.abs(q.ramp.z1 - r.z)) => rooms.filter(q => q.ramp).flatMap(q => {
   const [u0, v0, u1, v1] = runOf(q), { axis, z0, z1 } = q.ramp, first = low(q); if (Math.abs((first ? z0 : z1) - r.z) > 1) return [];
