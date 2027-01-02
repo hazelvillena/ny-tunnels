@@ -1,6 +1,6 @@
 // What a composed illustration (tools/frame.mjs `piece`) is measured against, once everybody is in place. Each check is a
 // rule a picture broke once; test/picture.test.js plants each fault. Runs inside the page, so it stands on its own.
-export function pictureFaults({ rooms, people, piece, cars = [], lifts = [], flights = [], reach = null, left = [], bare = [], open = [], ink, shapes = [], pits = [] }) {
+export function pictureFaults({ rooms, people, piece, cars = [], lifts = [], flights = [], reach = null, left = [], bare = [], open = [], astray = [], ink, shapes = [], pits = [] }) {
   const out = [], in4 = ([a, b, c, d], u, v, m = 0) => u > a + m && u < c - m && v > b + m && v < d - m, met = new Map();
   for (const { id, u, v, z, seated, stays, moving, flight, outside } of people) {
     const at = `${id} at ${Math.round(u)}, ${Math.round(v)}`, r = rooms.find(r => !r.ramp && Math.abs(r.z - z) < 0.5 && in4(r.rect, u, v));
@@ -33,6 +33,11 @@ export function pictureFaults({ rooms, people, piece, cars = [], lifts = [], fli
   // a stair down from the platform is shown whole or not at all
   const floors = rooms.filter(r => r.kind === 'platform' && [0, 1].every(k => r.rect[k] < piece[k + 2] && r.rect[k + 2] > piece[k]));
   for (const { id, rect, ramp } of rooms) if (ramp && floors.some(f => Math.abs(Math.max(ramp.z0, ramp.z1) - f.z) < 1)) for (const k of [0, 1]) if ([piece[k], piece[k + 2]].some(at => at > rect[k] + 1 && at < rect[k + 2] - 1) && rect[1 - k] < piece[3 - k] && rect[3 - k] > piece[1 - k]) out.push([id, 'a stair cut in half']);
+  // a street stair is shown to its top: the cut takes none of it (one left out, or beside the picture, is no matter)
+  for (const { id, rect, ramp } of rooms) if (ramp && Math.max(ramp.z0, ramp.z1) === 0) { const k = ramp.axis === 'u' ? 0 : 1, top = rect[ramp.z0 === 0 ? k : k + 2], mid = (rect[1 - k] + rect[3 - k]) / 2;
+    if (mid > piece[1 - k] && mid < piece[3 - k] && rect[k] < piece[k + 2] && rect[k + 2] > piece[k] && (top < piece[k] || top > piece[k + 2])) out.push([id, 'a street stair with its top cut off']); }
+  // `astray` [id]: what holds up a roof over a way in stands on the sidewalk
+  for (const id of astray) out.push([id, 'standing off the sidewalk']);
   // `bare` [id]: a floor's edge toward the eye has its face, wherever the cut falls
   for (const id of bare) out.push([id, 'a floor edge with no face']);
   // `open` [id]: the wall closes over a way in that is left out

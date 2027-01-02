@@ -26,7 +26,7 @@ import { lookFor, dress, YOU } from '../people/cast.js';
 import { columnSign, elevator, inclinedElevator, shaftCore, shaftTop, entranceMarker, lodge, fareArray, wallPanel, MARINE_GRILL } from '../kit/fittings.js';
 import { amenity } from '../kit/amenities.js';
 import { wallArt, picture } from '../kit/wallart.js';
-import { entrance, nameFace, openingOf } from '../kit/entrance.js';
+import { entrance, nameFace, openingOf, shellOver } from '../kit/entrance.js';
 const ART = { 'marine-grill': MARINE_GRILL };
 import { columns, columnDepth, track, invert, cars, bulletTex, platformEdge, tunnelBox, bench, bin, ramp, stair as kitStair, escalator as kitEscalator, guard, threeSides } from '../kit/parts.js';
 
@@ -391,7 +391,7 @@ function guardRound(spec, part, st, sides, z) {
 }
 // for a picture with the street lifted off, where a flight must still arrive somewhere: a cut block of the ground round the
 // stairs and elevators that come up together, sidewalk on soil
-const PIECE = { round: 3.5, apart: 6, lie: 10, walk: 0.8, soil: 1.4, lobby: 5, door: 10, sill: 6.5, low: 1.5, wall: 0.8, turn: 7, near: 45, walk_w: 11, out: 12, curb: 0.5, road: 7, band: [1, 2], lap: 2.5 }; // ft: ground kept round an opening; how near two blocks join, and how many degrees apart they may lie; thicknesses; in a building, the floor before its door, the door, its walls, and where they are cut toward the viewer; ground before an elevator's doors, for a wheelchair to turn; how near an elevator and a way in to one hall share a sidewalk, its width, how far it runs out past the door, its curb and the roadway beyond; the tile band on a shaft's wall, below the ground; how far that sidewalk laps the corner of the hall under it
+const PIECE = { round: 3.5, foot: 2, apart: 6, lie: 10, walk: 0.8, soil: 1.4, lobby: 5, door: 10, sill: 6.5, low: 1.5, wall: 0.8, turn: 7, near: 45, walk_w: 11, out: 12, curb: 0.5, road: 7, band: [1, 2], lap: 2.5 }; // ft: ground kept round an opening; how near two blocks join, and how many degrees apart they may lie; thicknesses; in a building, the floor before its door, the door, its walls, and where they are cut toward the viewer; ground before an elevator's doors, for a wheelchair to turn; how near an elevator and a way in to one hall share a sidewalk, its width, how far it runs out past the door, its curb and the roadway beyond; the tile band on a shaft's wall, below the ground; how far that sidewalk laps the corner of the hall under it
 const CLEAR = { foot: 12, beside: 5, gate: 3.2 }; // ft: off a flight's foot and either side of a fare line, to each side of the flight, and a gate's width, that a picture keeps clear of columns (artistic)
 const INDOORS = 'in_building'; // the type of what stands round a stair the MTA files as an easement
 function groundPieces(spec, rooms, lifts) {
@@ -406,6 +406,11 @@ function groundPieces(spec, rooms, lifts) {
     Object.assign(a, { holes, w, ways: [...a.ways, ...b.ways], rect: [Math.min(...holes.map(h => h[0])) - w, Math.min(...holes.map(h => h[1])) - w, Math.max(...holes.map(h => h[2])) + w, Math.max(...holes.map(h => h[3])) + w] });
     out.splice(j, 1); j = i;
   }
+  // what stands over an opening stands on its sidewalk: a glass shell's supports come down well outside the wall round it
+  for (const p of out) if (p.first.around && typeOf(spec, 'entrance', p.first.around).look === 'shell') {
+    const h = boundsOf(p.holes.flatMap(cornersOf)), end = highEnd(p.first), k = end[0] === 'u' ? 0 : 1, { feet } = shellOver(typeOf(spec, 'entrance', p.first.around).dims, h[3 - k] - h[1 - k], h[k + 2] - h[k]);
+    for (const [a, s] of feet) { const q = []; q[k] = end[1] === '1' ? h[k + 2] - s : h[k] + s; q[1 - k] = h[1 - k] + a; p.rect = p.rect.map((x, i) => (i < 2 ? Math.min(x, q[i] - PIECE.foot) : Math.max(x, q[i - 2] + PIECE.foot))); }
+  }
   return out;
 }
 const onlyInPicture = (part, m) => { m.traverse(o => { o.userData.part = part; }); Object.assign(m.userData, { off: true, piece: true, base: STREET_Z }); m.visible = false; };
@@ -417,7 +422,7 @@ const joined = holes => holes.reduce((got, h) => {
 function groundPiece(spec, part, { first, holes, rect, ring, curb }) {
   const { walk, soil } = PIECE, z = STREET_Z - walk, put = m => { turnWith(first, m); onlyInPicture(part, m); m.userData.lightless = true; }; // lifted off with the street, it throws no shade on the walls below
   const edge = ring || cornersOf(rect), open = joined(holes);
-  const top = part.mesh(slab(edge, open, STREET_Z, walk, TEX.sidewalk, P.concrete), 'ink', 30); top.userData.ground = 'walk'; put(top); put(part.mesh(slab(edge, open, z, soil, P.soil, P.soil), 'ink', 30));
+  const top = part.mesh(slab(edge, open, STREET_Z, walk, TEX.sidewalk, P.concrete), 'ink', 30); Object.assign(top.userData, { ground: 'walk', edge: edge.map(q => turnedOut(first, ...q)) }); put(top); put(part.mesh(slab(edge, open, z, soil, P.soil, P.soil), 'ink', 30));
   // an opening is lined in concrete down through the ground
   const lip = open.filter(h => !h.ring).flatMap(h => [[h[0], h[0] + 0.15, h[1], h[3]], [h[2] - 0.15, h[2], h[1], h[3]], [h[0], h[2], h[1], h[1] + 0.15], [h[0], h[2], h[3] - 0.15, h[3]]].map(b => [boxGeo(...b, z - soil, STREET_Z - 0.02), P.concrete]));
   if (lip.length) put(part.mesh(solid(lip), null));
@@ -565,7 +570,7 @@ function sidewalk(spec, part, r) {
     turnWith(r, m); for (const c of m.children) turnWith(r, c);
     const put = whole(typed(part.mesh(m, null), t, where, { refs: e?.src?.refs || [] }), k.h); Object.assign(put.userData, { lod, flight: true });
     for (const c of m.children) Object.assign(c.userData, { clipLift: k.h, base: STREET_Z, info: put.userData.info, flight: true });
-    Object.assign(put.userData, { railing: STREET_Z, base: STREET_Z }); // it goes with the street, not with the foot of its stair
+    Object.assign(put.userData, { railing: STREET_Z, base: STREET_Z, feet: m === k.solid && k.feet.length ? k.feet.map(q => turnedOut(r, ...q)) : undefined }); // it goes with the street, not with the foot of its stair
   }
 }
 

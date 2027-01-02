@@ -17,6 +17,14 @@ export function openingOf(run, ramp, { headroom }) {
   return along ? (up ? [u1 - L, v0, u1, v1] : [u0, v0, u0 + L, v1]) : (up ? [u0, v1 - L, u1, v1] : [u0, v0, u1, v0 + L]);
 }
 
+// a glass shell's plan over an opening `wid` across and `L` long: half its width and length, where its middle lies, and where
+// its three supports stand ([across, in from the open end]): two by the way in, one behind
+const SQUARE = 2.8, RIM = Array.from({ length: 64 }, (_, i) => { const g = i / 32 * Math.PI, f = v => Math.sign(v) * Math.abs(v) ** (2 / SQUARE); return [f(Math.cos(g)), f(Math.sin(g))]; }), PROPS = [40, 56, 16]; // how square its outline (a superellipse)
+export function shellOver(D, wid, L) {
+  const A = wid / 2 + D.over, B = Math.min(D.area / (3.6 * A), A * D.longest), m = L * 0.3; // 3.6: the share of its box it fills, four quarters of 0.9
+  return { A, B, m, feet: PROPS.map(i => [wid / 2 + RIM[i][0] * 0.9 * A, m + RIM[i][1] * 0.9 * B]) };
+}
+
 const cache = new Map();
 function face(key, w, h, draw) { const k = `${key}|${w.toFixed(1)}|${h.toFixed(1)}`; if (!cache.has(k)) cache.set(k, canvasTex(Math.round(w * 48), Math.round(h * 48), draw)); return cache.get(k); }
 const font = (g, px, weight = 700) => { g.font = `${weight} ${px}px Helvetica, Arial, sans-serif`; };
@@ -39,7 +47,7 @@ export function entrance(t, open, end, c) {
   const D = t.dims, C = t.colors, [u0, v0, u1, v1] = open, along = end[0] === 'u', wid = along ? v1 - v0 : u1 - u0, L = along ? u1 - u0 : v1 - v0;
   const s0 = { u0, u1, v0, v1 }[end], dir = end[1] === '1' ? -1 : 1;
   const at = (a, s, z) => (along ? [s0 + dir * s, v0 + a, z] : [u0 + a, s0 + dir * s, z]); // a across, s in from the open end
-  const p = [], rods = [], pics = [], panes = [];
+  const p = [], rods = [], pics = [], panes = []; let stood = []; // `stood`: where its supports meet the ground
   const box = (a0, a1, s, e, z0, z1, col) => { const [x, y] = at(a0, s, 0), [q, w] = at(a1, e, 0); p.push([boxGeo(Math.min(x, q), Math.max(x, q), Math.min(y, w), Math.max(y, w), z0, z1), col]); };
   // a picture on a face square to the stair's run, looking back to the open end (n -1) or out over the sidewalk (+1)
   const pic = (tex, a0, a1, s, z0, z1, n) => { const g = new THREE.PlaneGeometry(a1 - a0, z1 - z0), d = dir * n; g.rotateY(along ? (d > 0 ? Math.PI / 2 : -Math.PI / 2) : (d > 0 ? Math.PI : 0)); const [x, y] = at((a0 + a1) / 2, s, 0); g.translate(x, (z0 + z1) / 2, -y); pics.push([g, tex]); };
@@ -116,10 +124,9 @@ export function entrance(t, open, end, c) {
       for (const [a0, a1] of sides) box(a0, a1, 0, L + cw, ch, D.h, C.wall);
       box(0, wid, L, L + cw, ch, D.h, C.wall);
       const w = Math.min(wid * 0.8, D.sign_h * 9); pic(nameFace(w, D.sign_h, c), (wid - w) / 2, (wid + w) / 2, L + cw + 0.04, D.h - D.sign_h - 0.3, D.h - 0.3, 1);
-      const A = wid / 2 + D.over, round = 0.9, B = Math.min(D.area / (round * 4 * A), A * D.longest), m = L * 0.3, E = 2.8; // half its width and length; where its middle lies; how square its outline (a superellipse, `round` of its box)
+      const { A, B, m, feet } = shellOver(D, wid, L), E = SQUARE, ring = RIM; stood = feet.map(([a, s]) => at(a, s, 0).slice(0, 2));
       const [front, rear] = D.rim, mean = (front + rear) / 2, slope = (front - rear) / 2, up = D.top - mean, crown = (up + Math.sqrt(up * up - slope * slope)) / 2; // the crown that makes its highest point `top`
       const z = (x, y) => mean - slope * y + crown * Math.max(0, 1 - x ** E - Math.abs(y) ** E), pt = (x, y) => at(wid / 2 + x * A, m + y * B, z(Math.abs(x), y)), edge = q => (1 - Math.abs(q) ** E) ** (1 / E);
-      const ring = Array.from({ length: 64 }, (_, i) => { const g = i / 32 * Math.PI, f = v => Math.sign(v) * Math.abs(v) ** (2 / E); return [f(Math.cos(g)), f(Math.sin(g))]; });
       ring.forEach((q, i) => p.push([bar(pt(...q), pt(...ring[(i + 1) % 64]), D.beam_r, 6), C.steel]));
       for (const [half, place] of [[A, (k, j) => [k, j]], [B, (k, j) => [j, k]]]) { // the bars, one way then the other
         const n = Math.round(2 * half / D.cell); for (let i = 1; i < n; i++) { const k = -1 + 2 * i / n, e = edge(k); for (let j = 0; j < 14; j++) rods.push([bar(pt(...place(k, e * (j / 7 - 1))), pt(...place(k, e * ((j + 1) / 7 - 1))), D.rib_r, 4), C.steel]); }
@@ -127,7 +134,7 @@ export function entrance(t, open, end, c) {
       const v = [], R = 8, put = (i, j) => { const [x, y] = ring[j % 64], [u, w2, h] = pt(x * i / R, y * i / R); v.push(u, h, -w2); };
       for (let i = 0; i < R; i++) for (let j = 0; j < 64; j++) for (const [a, b] of [[i, j], [i + 1, j], [i + 1, j + 1], [i, j], [i + 1, j + 1], [i, j + 1]]) put(a, b);
       panes.push(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)));
-      for (const i of [40, 56, 16]) { const q = pt(...ring[i]), g = pt(...ring[i].map(x => x * 0.9)); p.push([bar([g[0], g[1], 0], q, D.prop_r, 8), C.steel]); } // two by the way in, one behind
+      PROPS.forEach((i, n) => p.push([bar([...stood[n], 0], pt(...ring[i]), D.prop_r, 8), C.steel]));
       return D.top;
     },
   };
@@ -139,5 +146,5 @@ export function entrance(t, open, end, c) {
   const h = DRAW[t.look](), m = solid(p);
   for (const [g, tex] of pics) m.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex, transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })));
   for (const g of panes) { const q = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: C.glass, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false })); q.raycast = () => {}; q.userData.alpha = 0.35; m.add(q); }
-  return { solid: m, fine: fine(rods), h: Math.max(h, c.globe && t.look === 'railing' && !D.pylon ? c.globe.dims.h + c.globe.dims.r : 0) };
+  return { feet: stood, solid: m, fine: fine(rods), h: Math.max(h, c.globe && t.look === 'railing' && !D.pylon ? c.globe.dims.h + c.globe.dims.r : 0) };
 }
