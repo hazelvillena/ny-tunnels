@@ -55,8 +55,9 @@
     },
     "726": {
       "z": -125,
-      "src": "estimated",
-      "note": "34 St-Hudson Yards (7): ~125 ft"
+      "src": "documented",
+      "note": "34 St-Hudson Yards (7): 125 ft below the street, its lower mezzanine 109 ft",
+      "url": "https://en.wikipedia.org/wiki/34th_Street–Hudson_Yards_station"
     },
     "Q03": {
       "z": -81.2,
