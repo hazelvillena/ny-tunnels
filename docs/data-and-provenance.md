@@ -44,7 +44,8 @@ returns its note, which the drawing shows.
 
 | Rule | Gives | Class |
 |---|---|---|
-| Rises | Platform depth, summed from MTA escalator and elevator rises out from the street; beats an estimate, never a documented depth | derived |
+| Rises | Platform depth, summed from MTA escalator and elevator rises out from the street; beats an estimate, never a documented depth. Halls between lie where the same rises put them, when most readings agree within 3 ft; where a landing between street and hall is on record, the flights are cut there | derived |
+| Inside | Platform depth at a stop drawn from its plan or its mapped stairs: the drawing's own level, so the map and the drawing agree | derived |
 | Survey | Platform height at stops in the open air: the rails, read off the USGS laser survey (`library/heights.json`, only its `clear` readings), plus a car floor; beats an estimate, never a record | derived |
 | Over or under | A stop is drawn over the street where the MTA files it so or its measured height says so: "Open Cut" is a label for a stretch of line, not a height. Raised but not filed as elevated: an embankment | derived |
 | In the open | A stop on or below the street that the MTA files Open Cut or At Grade has no roof and no tile: concrete walls up to the street in a cut, windscreens on the ground. An article that puts one underground wins (`library/tunnel.json`, `cover.underground`) | derived |
@@ -56,7 +57,7 @@ returns its note, which the drawing shows.
 | Station colours | Tile band, columns, canopy from the article (`library/colors.json`), then floor and the rest read by eye from one linked Commons photo (`library/seen.json`); a guess is marked | sourced / estimated |
 | Street plan | Roadway and curbs from the NYC planimetric sidewalks and curbs, opened at street stairs | sourced |
 
-Station depths read *documented*, *from MTA records*, *laser survey* or *estimated* everywhere they show (`web/src/data/depth.js`).
+Station depths read *documented*, *from MTA records*, *from its plan or mapped stairs*, *laser survey* or *estimated* everywhere they show (`web/src/data/depth.js`).
 
 ## Drafted stations
 

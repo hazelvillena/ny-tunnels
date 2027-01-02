@@ -15,7 +15,7 @@
  {"check": "nothing stands before an elevator's doors", "id": "fulton", "why": "Open: laid out by hand from its plan; four shafts stand beside the floors they join, and the way between is not drawn."},
   {"check": "an elevator stands clear of the turnstiles", "id": "34-st-herald-sq-bdfm", "why": "Open: another line runs past the end of this hall, so it cannot deepen."},
   {"check": "an elevator stands clear of the turnstiles", "id": "lexington-av-63-st-mq", "why": "Open: the stairs and escalators between its levels leave no hall room to deepen."},
-  {"check": "an elevator stands clear of the turnstiles", "id": "34-st-hudson-yards-7", "why": "Open: its escalators land in the hall below, which cannot deepen under them."},
+  {"check": "an elevator stands clear of the turnstiles", "id": "church-av-bq", "why": "Open: its station house is 18 ft deep behind the gates, half a foot too little for a shaft over the platform's end."},
   {"check": "nothing stands before the gates", "id": "pelham-bay-park-6", "why": "Open: its hall is too small for the booth beside two stairs, an escalator and an elevator: the booth stands 4 ft from the row."},
   {"check": "whoever buys a fare stands clear of the gates", "id": "pelham-bay-park-6", "why": "Open: its hall is too small for the booth beside two stairs, an escalator and an elevator."},
  {"check": "nothing stands before the gates", "id": "lexington-av-51-53-sts-6", "why": "Open: the stair of its passage under the tracks comes up by the turnstiles."},

@@ -51,7 +51,7 @@
   "ene": {
    "id": "mta-equipment",
    "class": "sourced",
-   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position; halls at the levels the rises of EL464, EL465, EL466, EL467 put them"
   }
  },
  "shells": [
@@ -64,8 +64,8 @@
     37.5,
     302.0
    ],
-   "floor": 24.49,
-   "ceil": 41.0,
+   "floor": 22.09,
+   "ceil": 38.6,
    "src": [
     "gtfs",
     "osm",
@@ -100,7 +100,7 @@
     -7.5,
     302.0
    ],
-   "z": 30.0,
+   "z": 27.6,
    "edge": [
     "u0",
     "u1"
@@ -122,7 +122,7 @@
     24.5,
     300.0
    ],
-   "z": 30.0,
+   "z": 27.6,
    "edge": [
     "u0",
     "u1"
@@ -142,9 +142,9 @@
     -40.0,
     -22.5,
     37.5,
-    13.5
+    32.5
    ],
-   "z": 14.0,
+   "z": 15.5,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -180,14 +180,14 @@
    "kind": "stair",
    "rect": [
     -20.0,
-    13.5,
+    32.5,
     -14.0,
-    44.5
+    57.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": 14.0,
-    "z1": 30.0
+    "z0": 15.5,
+    "z1": 27.6
    },
    "src": [
     "est"
@@ -200,14 +200,14 @@
    "kind": "stair",
    "rect": [
     12.0,
-    13.5,
+    32.5,
     18.0,
-    44.5
+    57.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": 14.0,
-    "z1": 30.0
+    "z0": 15.5,
+    "z1": 27.6
    },
    "src": [
     "est"
@@ -221,12 +221,12 @@
    "rect": [
     37.5,
     -14.5,
-    65.5,
+    68.5,
     -8.5
    ],
    "ramp": {
     "axis": "u",
-    "z0": 14.0,
+    "z0": 15.5,
     "z1": 0
    },
    "src": [
@@ -241,7 +241,7 @@
    "line": "nw",
    "kind": "stair",
    "rect": [
-    -68.0,
+    -71.0,
     -14.5,
     -40.0,
     -8.5
@@ -249,7 +249,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": 14.0
+    "z1": 15.5
    },
    "src": [
     "ent",
@@ -268,7 +268,7 @@
     37.5,
     302.0
    ],
-   "z": 14.0,
+   "z": 15.5,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -304,14 +304,14 @@
    "kind": "stair",
    "rect": [
     -20.0,
-    235.0,
+    241.0,
     -14.0,
     266.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": 30.0,
-    "z1": 14.0
+    "z0": 27.6,
+    "z1": 15.5
    },
    "src": [
     "est"
@@ -324,14 +324,14 @@
    "kind": "stair",
    "rect": [
     12.0,
-    235.0,
+    241.0,
     18.0,
     266.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": 30.0,
-    "z1": 14.0
+    "z0": 27.6,
+    "z1": 15.5
    },
    "src": [
     "est"
@@ -343,7 +343,7 @@
    "line": "nw",
    "kind": "stair",
    "rect": [
-    -68.0,
+    -71.0,
     296.0,
     -40.0,
     302.0
@@ -351,7 +351,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": 14.0
+    "z1": 15.5
    },
    "src": [
     "ent",
@@ -367,12 +367,12 @@
    "rect": [
     37.5,
     296.0,
-    65.5,
+    68.5,
     302.0
    ],
    "ramp": {
     "axis": "u",
-    "z0": 14.0,
+    "z0": 15.5,
     "z1": 0
    },
    "src": [
@@ -392,7 +392,7 @@
     -309.0,
     302.0
    ],
-   "rail": 26.24,
+   "rail": 23.84,
    "dir": -1
   },
   {
@@ -404,7 +404,7 @@
     -309.0,
     302.0
    ],
-   "rail": 26.24,
+   "rail": 23.84,
    "dir": -1
   },
   {
@@ -416,11 +416,60 @@
     -309.0,
     300.0
    ],
-   "rail": 26.24,
+   "rail": 23.84,
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL464",
+   "at": [
+    -34.5,
+    292.5
+   ],
+   "z": [
+    0,
+    15.5
+   ],
+   "why": "moved 25 ft onto the floors it joins"
+  },
+  {
+   "code": "EL465",
+   "at": [
+    32.5,
+    -18.0
+   ],
+   "z": [
+    0,
+    15.5
+   ],
+   "why": "moved 52 ft onto the floors it joins"
+  },
+  {
+   "code": "EL466",
+   "at": [
+    12.0,
+    14.0
+   ],
+   "z": [
+    15.5,
+    27.6
+   ],
+   "why": "moved 4 ft onto the floors it joins"
+  },
+  {
+   "code": "EL467",
+   "at": [
+    -14.0,
+    14.0
+   ],
+   "z": [
+    15.5,
+    27.6
+   ],
+   "why": "moved 86 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",

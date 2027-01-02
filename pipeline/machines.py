@@ -101,6 +101,46 @@ def escalators(rooms, recs, to_uv, clear, box, lint, named):
             lint.append(f"{said}: no room for it between its floors; not drawn")
 
 
+def two_climbs(rooms, recs, at, stair_run, clear=lambda rect, ramp: True):
+    """Cuts the street's flights to a hall at a landing the records name between the two (`at`: rules.levels): the escalators that end there run to it, those that go on from it run on beside them. The hall's
+    end stays, the street's moves out. Returns the codes drawn on from the landing."""
+    drawn = set()
+    for name, (z, zs, _) in at.items():
+        banks = {}
+        for r in rooms:
+            if r.get("ramp") and r.get("entrance") is not None and 0 in (r["ramp"]["z0"], r["ramp"]["z1"]):
+                out = 1 if r["ramp"]["z1"] == 0 else -1  # which way along the axis the street lies
+                k = 0 if r["ramp"]["axis"] == "u" else 1
+                banks.setdefault((r["ramp"]["axis"], out, r["ramp"]["z0"] + r["ramp"]["z1"], r["rect"][k if out > 0 else k + 2]), []).append(r)
+        for (axis, out, top, edge), bank in banks.items():
+            joins = lambda others: [e["code"] for e in recs if e["kind"] == "escalator" and name in rules.landings(e) and set(rules.landings(e)) - {name} and set(rules.landings(e)) <= {name} | others]
+            hall = {n for n, (h, *_) in at.items() if abs(abs(h) - abs(top)) <= rules.SPREAD and "mezzanine" in n}
+            low, on, mine = joins({"street"}), [c for c in joins(hall) if c not in drawn], [r["code"] for r in bank if r["kind"] == "escalator"]
+            level = math.copysign(z, top)
+            if not mine or not set(mine) <= set(low) or len(on) < len(mine) or not rules.agree(zs) or not rules.HALL_ROOM <= abs(level) <= abs(top) - rules.HALL_ROOM:
+                continue
+            k, run = 0 if axis == "u" else 1, lambda r, rise: stair_run(rise) if r["kind"] == "stair" else math.ceil(rise * INCLINE + ESC_FLAT)
+            runs = [run(r, abs(top - level)) for r in bank]
+            near, far = edge + out * min(runs), edge + out * (max(runs) + QUEUE)
+            lie = lambda r, a, b: [x if i % 2 != k else q((min if i < 2 else max)(a, b)) for i, x in enumerate(r["rect"])]
+            ramp = lambda a, b: {"axis": axis, "z0": a, "z1": b} if out > 0 else {"axis": axis, "z0": b, "z1": a}
+            floor = {"id": f"{bank[0]['id']}-landing", "name": name.capitalize(), "line": bank[0]["line"], "kind": "mezzanine", "z": level, "ceil": 9, "shell": True, "src": ["ene", "est"]}
+            floor["rect"] = lie({"rect": [f([r["rect"][i] for r in bank]) + d * SIDE for i, (f, d) in enumerate(((min, -1), (min, -1), (max, 1), (max, 1)))]}, near, far)
+            cut, codes = [], iter(on)
+            for r, ft in zip(bank, runs):
+                upper = {x: y for x, y in r.items() if x != "entrance"} | {"id": f"{r['id']}-on", "rect": lie(r, edge, edge + out * ft), "ramp": ramp(top, level), "name": r["name"].replace("Street", "Upper")}
+                if r["kind"] == "escalator":
+                    upper["code"] = next(codes)
+                cut += [upper, {**r, "rect": lie(r, far, far + out * run(r, abs(level))), "ramp": ramp(level, 0)}]
+            others = [r for r in rooms if r not in bank and r["kind"] != "street"]
+            spans = lambda r: sorted((r["ramp"]["z0"], r["ramp"]["z1"])) if r.get("ramp") else (r["z"], r["z"] + 9)
+            if any(overlap(a["rect"], b["rect"]) and spans(a)[0] < spans(b)[1] and spans(b)[0] < spans(a)[1] for a in [floor, *cut] for b in others) or not all(clear(r["rect"], r["ramp"]) for r in cut):
+                continue
+            rooms[:] = [r for r in rooms if r not in bank] + [floor, *cut]
+            drawn |= {r["code"] for r in cut if r["id"].endswith("-on") and r.get("code")}
+    return drawn
+
+
 def tight(rooms, lifts, dims=None):
     """Where a shaft stands in the floor off a flight's end, or by the turnstiles: [(room id of the hall it stands in, which end of the hall, ft of clear floor)]."""
     out = []
@@ -119,6 +159,40 @@ def tight(rooms, lifts, dims=None):
                 if any(abs(r["z"] - s) < 1 for s in e["z"]) and all(r["rect"][i] <= e["at"][i] <= r["rect"][i + 2] for i in (0, 1)) and a < e["at"][1 - k] + HALF and e["at"][1 - k] - HALF < b and gap < GATES - 0.05:
                     out.append((r["id"], int(e["at"][k] > f["at"]) if k else None, round(gap, 1)))
     return out
+
+
+def inclined(rooms, recs, named, lint):
+    """Elevators a source says climb on a slope (`incline`, degrees: library/stations): each beside the escalators between
+    its two halls, as a sloping room of its own. Where the bank leaves no room, it closes up."""
+    joins = [(r, *ends(r, rooms)) for r in rooms if r.get("ramp")]
+    for want in dict.fromkeys(frozenset(level(l, named) for l in rules.landings(e)) for e in recs if e.get("incline")):
+        mine = [e for e in recs if e.get("incline") and {level(l, named) for l in rules.landings(e)} == want]
+        bank, on = [r for r, kinds, _ in joins if kinds == want], [o for _, kinds, on in joins if kinds == want for o in on]
+        if len(want) < 2 or not bank:
+            lint += [f"elevator {e['code']} ({e.get('serving')}): no flight between those floors to run beside; not drawn" for e in mine]
+            continue
+        ramp = bank[0]["ramp"]
+        k = 1 if ramp["axis"] == "u" else 0  # which way across the flights lies
+        lo, hi = max(f["rect"][k] for f in on), min(f["rect"][k + 2] for f in on)
+        bank = sorted((r for r in bank if r["ramp"] == ramp), key=lambda r: r["rect"][k])
+        need = 2 * HALF * len(mine) + sum(r["rect"][k + 2] - r["rect"][k] for r in bank) + 2 * SIDE
+        if need > hi - lo:
+            lint += [f"elevator {e['code']} ({e.get('serving')}): no room for it beside the escalators; not drawn" for e in mine]
+            continue
+        # which side of the escalators they run, no record says; the whole bank stands in the middle
+        at, top = (lo + hi - need) / 2 + SIDE, max(ramp["z0"], ramp["z1"])
+        end = next(i for i, z in ((0, ramp["z0"]), (1, ramp["z1"])) if z == top)
+        edge = bank[0]["rect"][1 - k + 2 * end]  # the upper hall's, which every flight leaves from
+        for e in mine:
+            run, rect = math.ceil(abs(ramp["z1"] - ramp["z0"]) / math.tan(math.radians(e["incline"]))), [0] * 4
+            rect[k], rect[k + 2], rect[1 - k], rect[3 - k] = q(at), q(at + 2 * HALF), *((edge, edge + run) if end == 0 else (edge - run, edge))
+            rooms.append({"id": f"{bank[0]['id']}-{e['code'].lower()}", "name": "Inclined elevator", "line": bank[0]["line"], "kind": "ramp", "type": "inclined_elevator", "rect": rect, "ramp": dict(ramp), "code": e["code"], "src": ["ene", "est"]})
+            at += 2 * HALF
+        for r in bank:
+            w = r["rect"][k + 2] - r["rect"][k]
+            r["rect"] = [*r["rect"]]
+            r["rect"][k], r["rect"][k + 2] = q(at), q(at + w)
+            at += w
 
 
 def elevators(rooms, recs, to_uv, paid, lint, named, dims):
@@ -198,6 +272,8 @@ def draw(rooms, recs, to_uv, paid, clear=lambda rect, ramp, stay: True, box=None
     lint = []
     escalators(rooms, [e for e in recs if e["kind"] == "escalator"], to_uv, clear, box, lint, named)
     recs, tries = [e for e in recs if e["kind"] == "elevator"], []
+    inclined(rooms, recs, named, lint)
+    recs = [e for e in recs if not e.get("incline")]
     for d in (dims, None):  # clear of the turnstiles, unless that leaves one of the station's own elevators no place, or only a flight's landing
         said = []
         tries.append((elevators(rooms, recs, to_uv, paid, said, named, d), said))

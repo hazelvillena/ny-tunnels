@@ -51,7 +51,7 @@
   "ene": {
    "id": "mta-equipment",
    "class": "sourced",
-   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position; halls at the levels the rises of EL341, EL342 put them"
   }
  },
  "shells": [
@@ -144,7 +144,7 @@
     45.0,
     -29.0
    ],
-   "z": -14.95,
+   "z": -14.9,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -187,7 +187,7 @@
    "ramp": {
     "axis": "v",
     "z0": -25.1,
-    "z1": -14.95
+    "z1": -14.9
    },
    "src": [
     "est"
@@ -207,7 +207,7 @@
    "ramp": {
     "axis": "v",
     "z0": -25.1,
-    "z1": -14.95
+    "z1": -14.9
    },
    "src": [
     "est"
@@ -226,7 +226,7 @@
    ],
    "ramp": {
     "axis": "u",
-    "z0": -14.95,
+    "z0": -14.9,
     "z1": 0
    },
    "src": [
@@ -249,7 +249,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -14.95
+    "z1": -14.9
    },
    "src": [
     "ent",
@@ -270,7 +270,7 @@
    ],
    "ramp": {
     "axis": "u",
-    "z0": -14.95,
+    "z0": -14.9,
     "z1": 0
    },
    "src": [
@@ -293,7 +293,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -14.95
+    "z1": -14.9
    },
    "src": [
     "ent",
@@ -360,7 +360,7 @@
     -41.8
    ],
    "z": [
-    -14.95,
+    -14.9,
     0
    ],
    "why": "moved 65 ft onto the floors it joins"
@@ -373,7 +373,7 @@
    ],
    "z": [
     -25.1,
-    -14.95
+    -14.9
    ],
    "why": "moved 12 ft onto the floors it joins"
   },
@@ -385,7 +385,7 @@
    ],
    "z": [
     -25.1,
-    -14.95
+    -14.9
    ],
    "why": "moved 29 ft onto the floors it joins"
   }

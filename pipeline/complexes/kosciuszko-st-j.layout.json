@@ -5,8 +5,8 @@
  "name": "Kosciuszko St",
  "blurb": "J · Jamaica line, elevated. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
  "anchor_stop": "J31",
- "bearing_deg": 126.6,
- "frame_note": "v runs along the track (bearing 126.6). Origin: GTFS stop J31. Feet.",
+ "bearing_deg": 126.7,
+ "frame_note": "v runs along the track (bearing 126.7). Origin: GTFS stop J31. Feet.",
  "streets": [],
  "lines": {
   "j": {

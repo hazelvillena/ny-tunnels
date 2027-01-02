@@ -57,7 +57,7 @@
   "ene": {
    "id": "mta-equipment",
    "class": "sourced",
-   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position; halls at the levels the rises of EL622 put them"
   }
  },
  "shells": [
@@ -150,7 +150,7 @@
     54.5,
     -247.5
    ],
-   "z": -18.0,
+   "z": -27.78,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -188,11 +188,11 @@
     -33.5,
     -247.5,
     -27.5,
-    -189.5
+    -209.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": -18.0,
+    "z0": -27.78,
     "z1": -45.0
    },
    "src": [
@@ -208,11 +208,11 @@
     27.5,
     -247.5,
     33.5,
-    -189.5
+    -209.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": -18.0,
+    "z0": -27.78,
     "z1": -45.0
    },
    "src": [
@@ -226,14 +226,14 @@
    "kind": "stair",
    "rect": [
     48.5,
-    -347.5,
+    -368.5,
     54.5,
     -308.5
    ],
    "ramp": {
     "axis": "v",
     "z0": 0,
-    "z1": -18.0
+    "z1": -27.78
    },
    "src": [
     "ent",
@@ -247,7 +247,7 @@
    "line": "acbd",
    "kind": "escalator",
    "rect": [
-    -93.5,
+    -110.5,
     -302.5,
     -55.5,
     -296.5
@@ -255,7 +255,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -18.0
+    "z1": -27.78
    },
    "src": [
     "ent",
@@ -270,7 +270,7 @@
    "line": "acbd",
    "kind": "stair",
    "rect": [
-    -94.5,
+    -115.5,
     -294.5,
     -55.5,
     -288.5
@@ -278,7 +278,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -18.0
+    "z1": -27.78
    },
    "src": [
     "ent",
@@ -297,7 +297,7 @@
     54.5,
     214.5
    ],
-   "z": -18.0,
+   "z": -27.78,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -333,14 +333,14 @@
    "kind": "stair",
    "rect": [
     -33.5,
-    114.5,
+    134.5,
     -27.5,
     172.5
    ],
    "ramp": {
     "axis": "v",
     "z0": -45.0,
-    "z1": -18.0
+    "z1": -27.78
    },
    "src": [
     "est"
@@ -353,14 +353,14 @@
    "kind": "stair",
    "rect": [
     27.5,
-    114.5,
+    134.5,
     33.5,
     172.5
    ],
    "ramp": {
     "axis": "v",
     "z0": -45.0,
-    "z1": -18.0
+    "z1": -27.78
    },
    "src": [
     "est"
@@ -374,12 +374,12 @@
    "rect": [
     54.5,
     200.5,
-    93.5,
+    114.5,
     206.5
    ],
    "ramp": {
     "axis": "u",
-    "z0": -18.0,
+    "z0": -27.78,
     "z1": 0
    },
    "src": [
@@ -393,7 +393,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -18.0
+    "z1": -27.78
    },
    "src": [
     "ent",
@@ -405,7 +405,7 @@
    "code": "ES251X",
    "name": "Street escalator 8",
    "rect": [
-    -93.5,
+    -110.5,
     -308.5,
     -55.5,
     -302.5
@@ -422,7 +422,7 @@
     -55.5,
     192.5
    ],
-   "z": -18.0,
+   "z": -27.78,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -489,7 +489,7 @@
     -305.0
    ],
    "z": [
-    -18.0,
+    -27.78,
     0
    ],
    "why": "moved 30 ft onto the floors it joins"
@@ -502,7 +502,7 @@
    ],
    "z": [
     -45.0,
-    -18.0
+    -27.78
    ],
    "why": "moved 56 ft onto the floors it joins"
   },
@@ -514,7 +514,7 @@
    ],
    "z": [
     -45.0,
-    -18.0
+    -27.78
    ],
    "why": "moved 100 ft onto the floors it joins"
   },
@@ -526,7 +526,7 @@
    ],
    "z": [
     -45.0,
-    -18.0
+    -27.78
    ],
    "why": "moved 141 ft onto the floors it joins"
   },
@@ -538,7 +538,7 @@
    ],
    "z": [
     -45.0,
-    -18.0
+    -27.78
    ],
    "why": "moved 2113 ft onto the floors it joins"
   }

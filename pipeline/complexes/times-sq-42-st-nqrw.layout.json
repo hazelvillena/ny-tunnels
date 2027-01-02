@@ -57,7 +57,7 @@
   "ene": {
    "id": "mta-equipment",
    "class": "sourced",
-   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position; halls at the levels the rises of EL229, EL230 put them"
   }
  },
  "shells": [
@@ -150,7 +150,7 @@
     49.0,
     -90.5
    ],
-   "z": -17.0,
+   "z": -13.75,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -188,11 +188,11 @@
     -24.5,
     -90.5,
     -18.5,
-    -64.5
+    -58.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": -17.0,
+    "z0": -13.75,
     "z1": -30.0
    },
    "src": [
@@ -208,11 +208,11 @@
     22.5,
     -90.5,
     28.5,
-    -64.5
+    -58.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": -17.0,
+    "z0": -13.75,
     "z1": -30.0
    },
    "src": [
@@ -227,12 +227,12 @@
    "rect": [
     49.0,
     -145.5,
-    87.0,
+    77.0,
     -139.5
    ],
    "ramp": {
     "axis": "u",
-    "z0": -17.0,
+    "z0": -13.75,
     "z1": 0
    },
    "src": [
@@ -247,7 +247,7 @@
    "line": "nqrw",
    "kind": "stair",
    "rect": [
-    -83.0,
+    -73.0,
     -145.0,
     -45.0,
     -139.0
@@ -255,7 +255,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -17.0
+    "z1": -13.75
    },
    "src": [
     "ent",
@@ -271,12 +271,12 @@
    "rect": [
     49.0,
     -137.5,
-    87.0,
+    77.0,
     -131.5
    ],
    "ramp": {
     "axis": "u",
-    "z0": -17.0,
+    "z0": -13.75,
     "z1": 0
    },
    "src": [
@@ -291,7 +291,7 @@
    "line": "nqrw",
    "kind": "stair",
    "rect": [
-    -83.0,
+    -73.0,
     -137.5,
     -45.0,
     -131.5
@@ -299,7 +299,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -17.0
+    "z1": -13.75
    },
    "src": [
     "ent",
@@ -318,7 +318,7 @@
     49.0,
     365.5
    ],
-   "z": -17.0,
+   "z": -13.75,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -354,14 +354,14 @@
    "kind": "stair",
    "rect": [
     -24.5,
-    297.5,
+    291.5,
     -18.5,
     323.5
    ],
    "ramp": {
     "axis": "v",
     "z0": -30.0,
-    "z1": -17.0
+    "z1": -13.75
    },
    "src": [
     "est"
@@ -374,14 +374,14 @@
    "kind": "stair",
    "rect": [
     22.5,
-    297.5,
+    291.5,
     28.5,
     323.5
    ],
    "ramp": {
     "axis": "v",
     "z0": -30.0,
-    "z1": -17.0
+    "z1": -13.75
    },
    "src": [
     "est"
@@ -396,11 +396,11 @@
     31.5,
     365.5,
     37.5,
-    403.5
+    393.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": -17.0,
+    "z0": -13.75,
     "z1": 0
    },
    "src": [
@@ -418,11 +418,11 @@
     -29.5,
     365.5,
     -23.5,
-    403.5
+    393.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": -17.0,
+    "z0": -13.75,
     "z1": 0
    },
    "src": [
@@ -435,7 +435,7 @@
    "line": "nqrw",
    "ramp": {
     "axis": "v",
-    "z0": -17.0,
+    "z0": -13.75,
     "z1": 0
    },
    "src": [
@@ -451,7 +451,7 @@
     -22.5,
     365.5,
     -16.5,
-    401.5
+    395.5
    ]
   },
   {
@@ -465,7 +465,7 @@
     57.0,
     343.5
    ],
-   "z": -17.0,
+   "z": -13.75,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -484,7 +484,7 @@
     -45.0,
     343.5
    ],
-   "z": -17.0,
+   "z": -13.75,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -552,7 +552,7 @@
    ],
    "z": [
     -30.0,
-    -17.0
+    -13.75
    ],
    "why": "moved 110 ft onto the floors it joins"
   },
@@ -564,7 +564,7 @@
    ],
    "z": [
     -30.0,
-    -17.0
+    -13.75
    ],
    "why": "moved 167 ft onto the floors it joins"
   }
@@ -607,5 +607,8 @@
  },
  "view": {
   "short": "Times Sq-42 St N Q R W"
- }
+ },
+ "lint": [
+  "elevator EL619 (43 St & Broadway (NW corner) to mezzanine for service in both directions for all lines.): the drawing has no two floors it joins; not drawn"
+ ]
 }

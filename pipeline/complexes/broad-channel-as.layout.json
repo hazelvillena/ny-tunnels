@@ -5,8 +5,8 @@
  "name": "Broad Channel",
  "blurb": "A S · Rockaway line, at grade. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
  "anchor_stop": "H04",
- "bearing_deg": 343.5,
- "frame_note": "v runs along the track (bearing 343.5). Origin: GTFS stop H04. Feet.",
+ "bearing_deg": 344.6,
+ "frame_note": "v runs along the track (bearing 344.6). Origin: GTFS stop H04. Feet.",
  "streets": [],
  "lines": {
   "as": {
@@ -62,7 +62,7 @@
     -30.0,
     -350.0,
     40.5,
-    340.5
+    341.0
    ],
    "floor": 1.79,
    "ceil": 19.3,
@@ -82,7 +82,7 @@
     -230.0,
     -550.0,
     240.5,
-    540.5
+    541.0
    ],
    "z": 0,
    "src": [
@@ -117,9 +117,9 @@
    "kind": "platform",
    "rect": [
     17.5,
-    -348.0,
+    -347.5,
     40.5,
-    340.0
+    341.0
    ],
    "z": 7.3,
    "edge": [
@@ -138,9 +138,9 @@
    "kind": "mezzanine",
    "rect": [
     -46.0,
-    -125.0,
+    -125.5,
     -30.0,
-    -89.0
+    -89.5
    ],
    "z": 7.3,
    "ceil": 9,
@@ -152,7 +152,7 @@
     {
      "axis": "v",
      "at": -31.0,
-     "from": -124.0,
+     "from": -124.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -178,9 +178,9 @@
    "kind": "stair",
    "rect": [
     -59.0,
-    -110.0,
+    -110.5,
     -46.0,
-    -104.0
+    -104.5
    ],
    "ramp": {
     "axis": "u",
@@ -200,9 +200,9 @@
    "kind": "passage",
    "rect": [
     -30.0,
-    -12.0,
+    -11.5,
     40.5,
-    2.0
+    2.5
    ],
    "z": -8.71,
    "ceil": 8,
@@ -218,9 +218,9 @@
    "kind": "stair",
    "rect": [
     -22.5,
-    2.0,
+    2.5,
     -16.5,
-    33.0
+    33.5
    ],
    "ramp": {
     "axis": "v",
@@ -238,9 +238,9 @@
    "kind": "stair",
    "rect": [
     26.0,
-    2.0,
+    2.5,
     32.0,
-    33.0
+    33.5
    ],
    "ramp": {
     "axis": "v",
@@ -271,8 +271,8 @@
    "axis": "v",
    "at": 11.0,
    "range": [
-    -348.0,
-    340.0
+    -347.5,
+    341.0
    ],
    "rail": 3.54,
    "dir": -1

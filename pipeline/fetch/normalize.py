@@ -36,18 +36,19 @@ def num(v, cast=float):
 
 
 def rise_ft(text):
-    """MTA rise strings -> feet: "27'", "78' 6 1/4in", "10'-3in", "21' 6-1/8in", "12' 3/4in"."""
-    if not text:
-        return None
-    m = re.match(r"\s*(\d+(?:\.\d+)?)\s*'(.*)", text)
+    """MTA rise strings -> feet: "27'", "78' 6 1/4in", "10'-3in", "21' 6-1/8in", "172’9”", "24,892 mm (81' 8in)" (the
+    millimetres count), "29.35 ft", "83.3". None for a whole number with no unit, and for inches where the feet should be."""
+    t = re.sub(r"[’′]", "'", re.sub(r"[”″]|inch(?:es)?\b", "in", text or "")).replace("\xa0", " ").strip()
+    if m := re.match(r"([\d,]+)\s*mm\b", t):
+        return round(int(m[1].replace(",", "")) / 304.8, 2)
+    if m := re.fullmatch(r"(\d+\.\d+)|(\d+(?:\.\d+)?)\s*(?:ft|feet)", t):
+        return float(m[1] or m[2])
+    m = re.match(r"(\d+(?:\.\d+)?)\s*(?:'|feet|ft|-(?=\d+ \d+/\d+\s*in))(.*)", t)
     if not m:
         return None
-    ft, rest = float(m.group(1)), m.group(2)
-    inch = 0.0
-    m2 = re.search(r"(\d+)?[\s-]*(?:(\d+)/(\d+))?\s*in", rest)
-    if m2:
-        inch = float(m2.group(1) or 0) + (float(m2.group(2)) / float(m2.group(3)) if m2.group(2) else 0)
-    return round(ft + inch / 12, 2)
+    part = r"(\d+)?[\s-]*(?:(\d+)/(\d+))?\s*"
+    i = re.search(part + "in", m[2]) or re.fullmatch(r"[\s-]*" + part, m[2])  # "25'11 3/4": the unit left out
+    return round(float(m[1]) + ((int(i[1] or 0) + (int(i[2]) / int(i[3]) if i[2] else 0)) / 12 if i else 0), 2)
 
 
 def mrn(v):
@@ -193,7 +194,7 @@ def main():
         a24 = [num(h.get("_24_hour_availability")) for h in hist if num(h.get("_24_hour_availability")) is not None]
         lat, lon = num(q.get("x_coordinate")), num(q.get("y_coordinate"))  # the dataset stores lat in x and lon in y
         r["equipment"].append({
-            "code": q["equipment_code"], "kind": "elevator" if elev else "escalator", "station_mrn": q.get("station_mrn"),
+            "code": q["equipment_code"], "kind": "elevator" if elev else "escalator", "station_mrn": mrn(q.get("station_mrn")),
             "rise_ft": rise_ft(q.get("elevator_rise") if elev else q.get("escalator_rise")), "rise_text": q.get("elevator_rise") if elev else q.get("escalator_rise"),
             "steps": num(q.get("escalator_number_of_steps"), int), "step_width_in": num(q.get("escalator_step_width"), int),
             "landings": num(q.get("elevator_number_of_landings"), int), "capacity_lb": num(q.get("elevator_capacity"), int),

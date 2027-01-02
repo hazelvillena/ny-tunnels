@@ -57,7 +57,7 @@
   "ene": {
    "id": "mta-equipment",
    "class": "sourced",
-   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position; halls at the levels the rises of EL209, EL210, ES229, ES230, ES231, ES232, ES233, ES234, ES235, ES236 put them"
   }
  },
  "shells": [
@@ -271,9 +271,9 @@
    "kind": "stair",
    "rect": [
     47.5,
-    -413.0,
+    -409.5,
     86.5,
-    -407.0
+    -403.5
    ],
    "ramp": {
     "axis": "u",
@@ -578,9 +578,9 @@
    "name": "Street escalator 3",
    "rect": [
     47.5,
-    -406.0,
+    -416.5,
     85.5,
-    -400.0
+    -410.5
    ]
   },
   {

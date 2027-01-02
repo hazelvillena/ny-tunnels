@@ -153,6 +153,29 @@ const SIGN = { joint: 4.6, at: 4.4, size: 2.7 }; // ft: between a shaft's panel 
 const ACCESS = ['.....##.......', '....####......', '....####......', '.....##.......', '.....##.......', '.....######...', '...#.######...', '..##.##.......', '.##..#######..', '.#...########.',
   '.#........###.', '.##...#...###.', '..##.##....###', '...####....##.']; // a rider in a wheelchair, fourteen by fourteen
 
+// an elevator on a slope (library/typology.json, ramp.inclined_elevator): a bed with two rails, the frame of a glass wall
+// down each side, a doorway at both ends, and a cab with a level floor waiting at the foot, or (`up`) at the head
+export function inclinedElevator(r, D, C, up = false) {
+  const { axis, z0, z1 } = r.ramp, u = axis === 'u', [a, b, c0, c1] = u ? [r.rect[0], r.rect[2], r.rect[1], r.rect[3]] : [r.rect[1], r.rect[3], r.rect[0], r.rect[2]];
+  const rise = z1 > z0, len = b - a, lo = Math.min(z0, z1), k = Math.abs(z1 - z0) / len, S = s => (rise ? a + s : b - s), Z = s => lo + k * s, mid = (c0 + c1) / 2, p = []; // s: ft from the foot
+  const box = (s0, s1, e0, e1, h0, h1, col) => { const [q, w] = [S(s0), S(s1)].sort((x, y) => x - y); p.push([u ? boxGeo(q, w, e0, e1, h0, h1) : boxGeo(e0, e1, q, w, h0, h1), col]); };
+  const strip = (s0, s1, e0, e1, h0, h1, col) => { // a bar lying on the slope, h0 to h1 over it
+    const sh = new THREE.Shape([[S(s0), Z(s0) + h0], [S(s1), Z(s1) + h0], [S(s1), Z(s1) + h1], [S(s0), Z(s0) + h1]].map(([x, z]) => new THREE.Vector2(x, z))), g = new THREE.ExtrudeGeometry(sh, { depth: e1 - e0, bevelEnabled: false });
+    if (u) g.translate(0, 0, -e1); else { g.rotateY(Math.PI / 2); g.translate(e0, 0, 0); } p.push([g, col]); };
+  strip(0, len, c0, c1, -D.waist, 0, C.bed);
+  for (const e of [-1, 1]) strip(0, len, mid + e * D.gauge / 2 - 0.15, mid + e * D.gauge / 2 + 0.15, 0, 0.35, C.rail);
+  const n = Math.max(1, Math.round(len / D.post)), t = D.wall_t;
+  for (const e of [c0, c1 - t]) { strip(0, len, e, e + t, 0, 0.8, C.frame); strip(0, len, e + 0.05, e + t - 0.05, D.wall_h - 0.3, D.wall_h, C.frame); for (let i = 0; i <= n; i++) { const s = Math.min(len - t, i * len / n); box(s, s + t, e + 0.05, e + t - 0.05, Z(s), Z(s) + D.wall_h, C.frame); } }
+  const doors = (s, out, z) => { const h = D.door_w / 2; box(s, s + out * 0.5, mid - h - 0.4, mid - h, z, z + D.door_h + 0.4, C.frame); box(s, s + out * 0.5, mid + h, mid + h + 0.4, z, z + D.door_h + 0.4, C.frame); box(s, s + out * 0.5, mid - h, mid + h, z + D.door_h, z + D.door_h + 0.4, C.frame);
+    for (const [x, y] of [[-h, -0.05], [0.05, h]]) box(s + out * 0.15, s + out * 0.35, mid + x, mid + y, z + 0.05, z + D.door_h, C.steel); };
+  doors(0, 1, lo); doors(len, -1, Z(len));
+  const s0 = up ? len - D.cab_l - 1 : 1, s1 = s0 + D.cab_l, f = Z(s1) + 0.5, [e0, e1] = [c0 + 0.7, c1 - 0.7]; // its floor clears the bed at the uphill end
+  box(s0, s1, e0, e1, f, f + D.cab_h, C.steel); box(s0 - 0.1, s1 + 0.1, e0 - 0.1, e1 + 0.1, f + D.cab_h, f + D.cab_h + 0.4, C.frame);
+  for (const s of [s0 + 0.4, s1 - 1]) box(s, s + 0.6, e0 + 0.4, e1 - 0.4, Z(s), f, C.frame); // the frame that holds it level
+  for (const [s, d] of [[s0, -1], [s1, 1]]) box(s, s + d * 0.08, mid - D.door_w / 2, mid + D.door_w / 2, f + 0.1, f + D.door_h, C.glass);
+  return { mesh: solid(p), body: p[0][0] };
+}
+
 // a stone elevator house over the hall `rect` at street level: rough walls, arched openings between piers on its long
 // sides, a door on the short ones, and a hipped slate roof
 export function lodge([u0, v0, u1, v1], { dims: D, colors: C }) {

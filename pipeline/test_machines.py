@@ -35,6 +35,62 @@ class Escalators(unittest.TestCase):
         self.assertIn("ES1", drawn([esc("ES1", "upper mezzanine to lower mezzanine")])[2][0])
 
 
+class Inclined(unittest.TestCase):
+    """34 St-Hudson Yards: two elevators run down the slope beside the escalators."""
+    hi = {"id": "mz", "kind": "mezzanine", "line": "a", "rect": [0, 0, 40, 36], "z": -30, "hall": 0}
+    lo = {"id": "low", "kind": "mezzanine", "line": "a", "rect": [0, -250, 40, 0], "z": -110, "hall": 1}
+    bank = [{"id": f"es{i}", "kind": "escalator", "line": "a", "rect": [9 + 7 * i, -145, 15 + 7 * i, 0], "ramp": {"axis": "v", "z0": -110, "z1": -30}} for i in range(3)]
+    recs = [{**lift(c, "upper mezzanine", "lower mezzanine"), "incline": 27} for c in ("EL1", "EL2")]
+
+    def run_(self, width=40):
+        rooms, lint = [dict(r) for r in ({**self.hi, "rect": [0, 0, width, 36]}, self.lo, *self.bank)], []
+        machines.inclined(rooms, self.recs, [{"upper mezzanine"}, {"lower mezzanine"}], lint)
+        return rooms, lint
+
+    def test_each_stands_beside_the_escalators_at_its_own_angle(self):
+        rooms, lint = self.run_()
+        ramps = [r for r in rooms if r.get("ramp")]
+        got = [r for r in ramps if r["kind"] == "ramp"]
+        self.assertEqual((lint, [r["code"] for r in got]), ([], ["EL1", "EL2"]))
+        for r in got:
+            self.assertEqual(r["rect"][3], 0)  # from the upper hall's edge
+            self.assertAlmostEqual(80 / (r["rect"][3] - r["rect"][1]), 0.5095, places=2)  # tan 27
+        self.assertFalse(any(machines.overlap(a["rect"], b["rect"]) for i, a in enumerate(ramps) for b in ramps[:i]))
+        self.assertTrue(all(0 <= r["rect"][0] and r["rect"][2] <= 40 for r in ramps))
+
+    def test_no_room_is_said(self):
+        rooms, lint = self.run_(30)
+        self.assertEqual((len(lint), len(rooms)), (2, 5))
+
+
+class TwoClimbs(unittest.TestCase):
+    """Smith-9 Sts: the street's escalators end on a landing, and as many more go on from it to the hall."""
+    hall = {"id": "mz", "kind": "mezzanine", "line": "a", "rect": [0, 0, 60, 36], "z": 60}
+    up = {"id": "e0", "kind": "stair", "line": "a", "name": "Street stair 1", "entrance": 0, "rect": [30, 36, 36, 160], "ramp": {"axis": "v", "z0": 60, "z1": 0}, "src": ["est"]}
+    beside = {**up, "id": "e0-es1", "kind": "escalator", "code": "ES1", "name": "Street escalator 1", "rect": [37, 36, 43, 146]}
+    recs = [esc("ES1", "street to intermediate mezzanine"), esc("ES2", "upper mezzanine to intermediate mezzanine")]
+
+    def split(self, recs, at=29):
+        rooms = [dict(r) for r in (self.hall, self.up, self.beside)]
+        return rooms, machines.two_climbs(rooms, recs, {"intermediate mezzanine": (at, [at], []), "upper mezzanine": (60, [60], [])}, lambda ft: ft * 2)
+
+    def test_each_flight_is_cut_at_the_landing_the_records_name(self):
+        rooms, codes = self.split(self.recs)
+        self.assertEqual(codes, {"ES2"})
+        self.assertEqual(sorted((r["kind"], r.get("code"), r["ramp"]["z0"], r["ramp"]["z1"]) for r in rooms if r.get("ramp") and r["kind"] == "escalator"),
+                         [("escalator", "ES1", 29, 0), ("escalator", "ES2", 60, 29)])
+        floor = next(r for r in rooms if r["kind"] == "mezzanine" and r["id"] != "mz")
+        for r in rooms:
+            if r.get("ramp"):
+                end = r["rect"][1 if r["ramp"]["z0"] == 29 else 3]
+                self.assertTrue(floor["rect"][1] <= end <= floor["rect"][3], r["id"])
+        self.assertEqual([r["id"] for r in rooms if "entrance" in r], ["e0", "e0-es1"])
+
+    def test_one_climb_stays_one(self):
+        self.assertEqual(len(self.split(self.recs[:1])[0]), 3)
+        self.assertEqual(len(self.split(self.recs, at=55)[0]), 3)
+
+
 class Elevators(unittest.TestCase):
     def test_it_stands_on_every_floor_it_stops_at_clear_of_stairs_and_the_fare_line(self):
         _, lifts, lint = drawn([lift("EL1", "mezzanine_1", "platform")])

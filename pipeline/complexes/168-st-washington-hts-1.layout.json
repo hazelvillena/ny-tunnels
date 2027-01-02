@@ -41,7 +41,7 @@
   "est": {
    "id": "estimate",
    "class": "estimated",
-   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing; its halls' levels are its station plan's"
   },
   "ent": {
    "id": "mta-entrances",
@@ -145,7 +145,7 @@
     8.0,
     141.5
    ],
-   "z": -18.0,
+   "z": -15.4,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -180,12 +180,12 @@
    "line": "1",
    "kind": "mezzanine",
    "rect": [
-    -39.0,
+    -38.5,
     105.5,
-    8.0,
+    7.5,
     141.5
    ],
-   "z": -84.7,
+   "z": -87.7,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -199,14 +199,14 @@
    "kind": "stair",
    "rect": [
     -36.5,
-    79.5,
+    83.5,
     -30.5,
     105.5
    ],
    "ramp": {
     "axis": "v",
     "z0": -97.7,
-    "z1": -84.7
+    "z1": -87.7
    },
    "src": [
     "est"
@@ -219,14 +219,14 @@
    "kind": "stair",
    "rect": [
     0.0,
-    79.5,
+    83.5,
     6.0,
     105.5
    ],
    "ramp": {
     "axis": "v",
     "z0": -97.7,
-    "z1": -84.7
+    "z1": -87.7
    },
    "src": [
     "est"
@@ -238,7 +238,7 @@
    "line": "1",
    "kind": "stair",
    "rect": [
-    -78.0,
+    -69.0,
     127.5,
     -39.0,
     133.5
@@ -246,7 +246,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -18.0
+    "z1": -15.4
    },
    "src": [
     "ent",
@@ -260,7 +260,7 @@
    "line": "1",
    "kind": "stair",
    "rect": [
-    -78.0,
+    -69.0,
     135.5,
     -39.0,
     141.5
@@ -268,7 +268,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -18.0
+    "z1": -15.4
    },
    "src": [
     "ent",
@@ -287,7 +287,7 @@
     16.0,
     119.5
    ],
-   "z": -18.0,
+   "z": -15.4,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -326,48 +326,48 @@
   {
    "code": "EL111",
    "at": [
-    -12.5,
+    -13.0,
     118.2
    ],
    "z": [
-    -84.7,
-    -18.0
+    -87.7,
+    -15.4
    ],
-   "why": "moved 57 ft onto the floors it joins"
+   "why": "moved 56 ft onto the floors it joins"
   },
   {
    "code": "EL112",
    "at": [
-    -12.5,
+    -13.0,
     110.8
    ],
    "z": [
-    -84.7,
-    -18.0
+    -87.7,
+    -15.4
    ],
    "why": "moved 62 ft onto the floors it joins"
   },
   {
    "code": "EL113",
    "at": [
-    -4.5,
+    -5.0,
     118.2
    ],
    "z": [
-    -84.7,
-    -18.0
+    -87.7,
+    -15.4
    ],
-   "why": "moved 68 ft onto the floors it joins"
+   "why": "moved 67 ft onto the floors it joins"
   },
   {
    "code": "EL114",
    "at": [
-    -4.5,
+    -5.0,
     110.8
    ],
    "z": [
-    -84.7,
-    -18.0
+    -87.7,
+    -15.4
    ],
    "why": "moved 58 ft onto the floors it joins"
   }

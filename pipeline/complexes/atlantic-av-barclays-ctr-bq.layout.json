@@ -55,7 +55,7 @@
   "ene": {
    "id": "mta-equipment",
    "class": "sourced",
-   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position; halls at the levels the rises of EL307 put them"
   }
  },
  "shells": [
@@ -142,9 +142,9 @@
     -29.5,
     -333.0,
     15.0,
-    -199.0
+    -202.0
    ],
-   "z": -47.0,
+   "z": -45.33,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -153,7 +153,7 @@
    "fare": [
     {
      "axis": "u",
-     "at": -217.0,
+     "at": -220.0,
      "from": -28.5,
      "cls": "derived",
      "src": [
@@ -182,12 +182,12 @@
     -10.0,
     -297.0,
     -4.0,
-    -235.0
+    -238.0
    ],
    "ramp": {
     "axis": "v",
     "z0": -18.0,
-    "z1": -47.0
+    "z1": -45.33
    },
    "src": [
     "est"
@@ -200,13 +200,13 @@
    "kind": "stair",
    "rect": [
     -10.0,
-    -199.0,
+    -202.0,
     -4.0,
     -173.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -47.0,
+    "z0": -45.33,
     "z1": -60.0
    },
    "src": [
@@ -260,11 +260,11 @@
    "kind": "mezzanine",
    "rect": [
     -29.5,
-    125.0,
+    128.0,
     15.0,
     278.0
    ],
-   "z": -47.0,
+   "z": -45.33,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -273,7 +273,7 @@
    "fare": [
     {
      "axis": "u",
-     "at": 162.0,
+     "at": 165.0,
      "from": -18.5,
      "cls": "derived",
      "src": [
@@ -300,13 +300,13 @@
    "kind": "stair",
    "rect": [
     -10.0,
-    180.0,
+    183.0,
     -4.0,
     242.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -47.0,
+    "z0": -45.33,
     "z1": -18.0
    },
    "src": [
@@ -322,12 +322,12 @@
     -10.0,
     99.0,
     -4.0,
-    125.0
+    128.0
    ],
    "ramp": {
     "axis": "v",
     "z0": -60.0,
-    "z1": -47.0
+    "z1": -45.33
    },
    "src": [
     "est"
@@ -381,7 +381,7 @@
    "line": "bq",
    "ramp": {
     "axis": "v",
-    "z0": -47.0,
+    "z0": -45.33,
     "z1": -18.0
    },
    "src": [
@@ -393,7 +393,7 @@
    "name": "Escalator down to the lower mezzanine",
    "rect": [
     -3.0,
-    185.0,
+    188.0,
     3.0,
     242.0
    ]
@@ -449,13 +449,13 @@
    "code": "EL307",
    "at": [
     -10.5,
-    143.5
+    146.5
    ],
    "z": [
     -60.0,
-    -47.0
+    -45.33
    ],
-   "why": "moved 160 ft onto the floors it joins"
+   "why": "moved 163 ft onto the floors it joins"
   }
  ],
  "entrances": {
@@ -483,6 +483,8 @@
   "short": "Atlantic Av-Barclays Ctr B Q"
  },
  "lint": [
-  "escalator ES359X (B/Q mezzanine to Barclays Center plaza (SE corner of Atlantic Ave & Flatbush Ave)): no flight between those floors is drawn; not drawn"
+  "escalator ES359X (B/Q mezzanine to Barclays Center plaza (SE corner of Atlantic Ave & Flatbush Ave)): no flight between those floors is drawn; not drawn",
+  "elevator EL300X (Hanson Pl to LIRR concourse for access to Manhattan-bound 2/3 platform rest of complex): the drawing has no two floors it joins; not drawn",
+  "elevator EL737X (Hanson Pl to LIRR concourse for access to Manhattan-bound 2/3 platform rest of complex): the drawing has no two floors it joins; not drawn"
  ]
 }

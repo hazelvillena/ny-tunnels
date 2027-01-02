@@ -70,8 +70,9 @@ them. Every stop in the city is now drawn; the odd-shaped ones took a rule or a 
 - **Mapped stairs give places, not depths.** Tried on Columbus Circle, Times Sq, Atlantic Av, Delancey St, Metropolitan Av
   and Jackson Hts: heights read from the length of OpenStreetMap's stairs put the J M Z under the F and the 1 beside the A,
   under one flat hall. Those complexes keep their template until a plan or record gives each level its height.
-- **A published depth can be wrong.** Check it against the ground at every entrance: 190 St's usual 140 ft puts its
-  platform above Bennett Avenue; its station plan gives 205.
+- **A published depth can be wrong.** Check it against the ground at every entrance: 190 St's station
+  plan reads 205 ft by its elevations, but the same sheet has the passage climb from Bennett Avenue to the hall, which
+  only the published 140 ft allows.
 - **One check per lesson.** When a bug is found by eye, add the lint that would have caught it, so it holds for every
   station after.
 - **Keep it fresh.** The weekly refresh ([data refresh](data-refresh.md)) re-runs the pipeline tests, so a changed OSM

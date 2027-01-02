@@ -347,7 +347,32 @@
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL760",
+   "at": [
+    20.0,
+    350.0
+   ],
+   "z": [
+    0,
+    18.6
+   ],
+   "why": "moved 27309 ft onto the floors it joins"
+  },
+  {
+   "code": "EL761",
+   "at": [
+    -25.0,
+    265.0
+   ],
+   "z": [
+    0,
+    18.6
+   ],
+   "why": "moved 27392 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",

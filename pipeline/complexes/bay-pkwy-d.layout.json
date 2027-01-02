@@ -139,7 +139,7 @@
    "kind": "mezzanine",
    "rect": [
     -35.0,
-    22.0,
+    3.0,
     41.0,
     58.0
    ],
@@ -179,9 +179,9 @@
    "kind": "stair",
    "rect": [
     -16.0,
-    -9.0,
+    -28.0,
     -10.0,
-    22.0
+    3.0
    ],
    "ramp": {
     "axis": "v",
@@ -199,9 +199,9 @@
    "kind": "stair",
    "rect": [
     16.0,
-    -9.0,
+    -28.0,
     22.0,
-    22.0
+    3.0
    ],
    "ramp": {
     "axis": "v",
@@ -339,7 +339,44 @@
    "dir": 1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL376",
+   "at": [
+    22.5,
+    45.2
+   ],
+   "z": [
+    0,
+    14.0
+   ],
+   "why": "moved 42 ft onto the floors it joins"
+  },
+  {
+   "code": "EL377",
+   "at": [
+    15.5,
+    21.5
+   ],
+   "z": [
+    14.0,
+    29.7
+   ],
+   "why": "moved 59 ft onto the floors it joins"
+  },
+  {
+   "code": "EL378",
+   "at": [
+    -10.0,
+    21.5
+   ],
+   "z": [
+    14.0,
+    29.7
+   ],
+   "why": "moved 37 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",

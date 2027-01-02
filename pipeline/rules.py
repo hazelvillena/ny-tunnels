@@ -14,6 +14,7 @@ WINDSCREEN = 7.0  # ft: how high a windscreen stands over its platform (library/
 DECK = 1.5  # ft: a floor laid across an open cut, over the canopies under it; estimated
 RAISED = 9.0  # ft: a platform this far over the street has its rails 5 ft up, past what a sloping street can account for (library/heights.json)  # platforms above the street; everything else goes down
 SPREAD = 3.0   # ft: landings reached two ways that disagree by more are reported, not hidden
+HALL_ROOM = 10.0  # ft from a hall's floor to the one over or under it: 9 ft of headroom (the 9 ft the builder gives it) and a slab
 DEPTH = (3.0, 200.0)  # ft: a summed level outside this is a misread record, not a station
 
 
@@ -44,6 +45,8 @@ def landings(e):
         m = re.search(r"(?:(upper|lower|intermediate|central|western|eastern|transfer)\s+)?(mezzanine|platform|overpass)", text, re.I)
         if m and m[2].lower() == "overpass":
             return "mezzanine_1"
+        if m and re.search(r"\bPATH\s+$", text[:m.start()]):
+            return None  # the other railroad's hall, not one of the station's own
         if not m:
             return "street" if re.search(r"\b(street|St|Ave?|Blvd|Sq|entrance|corner)\b", text) else None
         return "platform" if m[2].lower() == "platform" else f"{m[1].lower()} mezzanine" if m[1] else "mezzanine_1"
@@ -77,12 +80,12 @@ def machines(cx):
     return out
 
 
-def depth_from_rises(cx):
-    """Platform level per GTFS stop from one complex's elevator and escalator records.
+def levels(cx):
+    """{gtfs_stop_id: {landing: (z, [each way's z], [codes])}} from one complex's elevator and escalator records.
 
     Every record with a rise and its landings (street, mezzanines, platform; first to last) is an
     edge of that rise. Levels are walked out from the street (0), summing rises: down for a subway, up for an
-    elevated line. A level reached more than one way takes the median. Returns {gtfs_stop_id: (z, note)}."""
+    elevated line. A level reached more than one way takes the median."""
     stops = {s["station_mrn"]: s for s in cx.get("stops", [])}
     edges = {}
     for e in cx.get("equipment", []):
@@ -110,20 +113,46 @@ def depth_from_rises(cx):
             seen.setdefault(b, []).append(z)
             via.setdefault(b, []).append(code)
     out = {}
-    for mrn, s in stops.items():
-        zs = seen.get((mrn, "platform"))
-        if not zs:
-            continue
-        z = round(statistics.median(zs), 1)
-        if not DEPTH[0] <= abs(z) <= DEPTH[1]:
-            continue
-        codes = sorted(set(via[(mrn, "platform")]))
-        note = f"Summed from MTA elevator and escalator rises ({', '.join(codes)})"
-        if max(zs) - min(zs) > SPREAD:
-            note += f"; records disagree by {max(zs) - min(zs):.0f} ft"
-        for sid in s["gtfs_stop_id"].split("/"):
-            out[sid] = (z, note)
+    for (mrn, landing), zs in ((k, v) for k, v in seen.items() if k != "street"):
+        for sid in stops[mrn]["gtfs_stop_id"].split("/"):
+            out.setdefault(sid, {})[landing] = (round(statistics.median(zs), 1), zs, sorted(set(via[(mrn, landing)])))
     return out
+
+
+def depth_from_rises(cx):
+    """Platform level per GTFS stop, summed from the machines' rises (levels): {gtfs_stop_id: (z, note)}."""
+    out = {}
+    for sid, at in levels(cx).items():
+        z, zs, codes = at.get("platform", (0, [0], []))
+        spread = max(zs) - min(zs)
+        if DEPTH[0] <= abs(z) <= DEPTH[1]:
+            out[sid] = (z, f"Summed from MTA elevator and escalator rises ({', '.join(codes)})" + (f"; records disagree by {spread:.0f} ft" if spread > SPREAD else ""))
+    return out
+
+
+def agree(zs):
+    """Whether most of these readings of one height lie within SPREAD of their median: a misread record is outvoted, two
+    halls under one name are not."""
+    mid = statistics.median(zs)
+    return sum(abs(z - mid) <= SPREAD for z in zs) * 2 > len(zs)
+
+
+def hall_level(cx, sid, names, top):
+    """(z, codes) of the hall whose landings are `names`, by the machines' rises: below (an el: above) the street, else
+    off the platform at `top`. A name of its own beats "the mezzanine", which a record may say of any. None where no
+    record says, where they disagree, or where the hall would not fit between the two."""
+    at, up = levels(cx).get(sid, {}), 1 if top > 0 else -1
+    for n in sorted(names, key=lambda n: (n == "mezzanine_1", DOWN.index(n))):
+        if n in at and agree(at[n][1]):
+            z, codes = up * abs(at[n][0]), at[n][2]
+        else:
+            mine = [e for e in machines(cx).get(sid, []) if e.get("rise_ft") and set(landings(e)) == {n, "platform"}]
+            if not mine or not agree([e["rise_ft"] for e in mine]):
+                continue
+            z, codes = top - up * statistics.median(e["rise_ft"] for e in mine), sorted(e["code"] for e in mine)
+        if HALL_ROOM <= abs(z) and abs(top) - abs(z) >= HALL_ROOM:
+            return round(z, 2), codes
+    return None
 
 
 def passing_routes(stop, system, near):

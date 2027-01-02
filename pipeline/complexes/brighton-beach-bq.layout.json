@@ -51,7 +51,7 @@
   "ene": {
    "id": "mta-equipment",
    "class": "sourced",
-   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position; halls at the levels the rises of ES346 put them"
   }
  },
  "shells": [
@@ -144,7 +144,7 @@
     38.5,
     -156.5
    ],
-   "z": 14.4,
+   "z": 14.0,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -182,11 +182,11 @@
     -27.0,
     -156.5,
     -21.0,
-    -125.5
+    -124.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": 14.4,
+    "z0": 14.0,
     "z1": 30.4
    },
    "src": [
@@ -202,11 +202,11 @@
     15.0,
     -156.5,
     21.0,
-    -125.5
+    -124.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": 14.4,
+    "z0": 14.0,
     "z1": 30.4
    },
    "src": [
@@ -221,12 +221,12 @@
    "rect": [
     38.5,
     -192.5,
-    67.5,
+    66.5,
     -186.5
    ],
    "ramp": {
     "axis": "u",
-    "z0": 14.4,
+    "z0": 14.0,
     "z1": 0
    },
    "src": [
@@ -241,7 +241,7 @@
    "line": "bq",
    "kind": "stair",
    "rect": [
-    -74.0,
+    -73.0,
     -192.5,
     -45.0,
     -186.5
@@ -249,7 +249,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": 14.4
+    "z1": 14.0
    },
    "src": [
     "ent",
@@ -265,12 +265,12 @@
    "rect": [
     38.5,
     -184.5,
-    67.5,
+    66.5,
     -178.5
    ],
    "ramp": {
     "axis": "u",
-    "z0": 14.4,
+    "z0": 14.0,
     "z1": 0
    },
    "src": [
@@ -285,7 +285,7 @@
    "line": "bq",
    "kind": "stair",
    "rect": [
-    -74.0,
+    -73.0,
     -184.5,
     -45.0,
     -178.5
@@ -293,7 +293,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": 14.4
+    "z1": 14.0
    },
    "src": [
     "ent",
@@ -312,7 +312,7 @@
     38.5,
     293.0
    ],
-   "z": 14.4,
+   "z": 14.0,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -348,14 +348,14 @@
    "kind": "stair",
    "rect": [
     -27.0,
-    226.0,
+    225.0,
     -21.0,
     257.0
    ],
    "ramp": {
     "axis": "v",
     "z0": 30.4,
-    "z1": 14.4
+    "z1": 14.0
    },
    "src": [
     "est"
@@ -368,14 +368,14 @@
    "kind": "stair",
    "rect": [
     15.0,
-    226.0,
+    225.0,
     21.0,
     257.0
    ],
    "ramp": {
     "axis": "v",
     "z0": 30.4,
-    "z1": 14.4
+    "z1": 14.0
    },
    "src": [
     "est"
@@ -389,12 +389,12 @@
    "rect": [
     38.5,
     279.0,
-    67.5,
+    66.5,
     285.0
    ],
    "ramp": {
     "axis": "u",
-    "z0": 14.4,
+    "z0": 14.0,
     "z1": 0
    },
    "src": [
@@ -412,11 +412,11 @@
     -45.0,
     293.0,
     -39.0,
-    322.0
+    321.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": 14.4,
+    "z0": 14.0,
     "z1": 0
    },
    "src": [
@@ -433,12 +433,12 @@
    "rect": [
     38.5,
     287.0,
-    67.5,
+    66.5,
     293.0
    ],
    "ramp": {
     "axis": "u",
-    "z0": 14.4,
+    "z0": 14.0,
     "z1": 0
    },
    "src": [
@@ -446,6 +446,29 @@
     "est"
    ],
    "entrance": 5
+  },
+  {
+   "line": "bq",
+   "ramp": {
+    "axis": "v",
+    "z0": 14.0,
+    "z1": 0
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "entrance": 6,
+   "id": "e6-es346",
+   "kind": "escalator",
+   "code": "ES346",
+   "name": "Street escalator 7",
+   "rect": [
+    -38.0,
+    293.0,
+    -32.0,
+    324.0
+   ]
   }
  ],
  "tracks": [

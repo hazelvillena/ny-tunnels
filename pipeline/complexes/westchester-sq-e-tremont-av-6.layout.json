@@ -50,7 +50,7 @@
   "ene": {
    "id": "mta-equipment",
    "class": "sourced",
-   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position; halls at the levels the rises of EL514 put them"
   }
  },
  "shells": [
@@ -141,7 +141,7 @@
     31.0,
     95.5
    ],
-   "z": 14.0,
+   "z": 13.8,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -184,7 +184,7 @@
    "ramp": {
     "axis": "v",
     "z0": 28.6,
-    "z1": 14.0
+    "z1": 13.8
    },
    "src": [
     "est"
@@ -204,7 +204,7 @@
    "ramp": {
     "axis": "v",
     "z0": 28.6,
-    "z1": 14.0
+    "z1": 13.8
    },
    "src": [
     "est"
@@ -224,7 +224,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": 14.0
+    "z1": 13.8
    },
    "src": [
     "ent",
@@ -282,7 +282,7 @@
    ],
    "z": [
     0,
-    14.0
+    13.8
    ],
    "why": "moved 136 ft onto the floors it joins"
   },
@@ -293,7 +293,7 @@
     72.0
    ],
    "z": [
-    14.0,
+    13.8,
     28.6
    ],
    "why": "moved 47 ft onto the floors it joins"
@@ -305,7 +305,7 @@
     72.2
    ],
    "z": [
-    14.0,
+    13.8,
     28.6
    ],
    "why": "moved 127 ft onto the floors it joins"

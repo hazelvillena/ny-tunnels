@@ -200,14 +200,14 @@
   },
   {
    "id": "acf-mz1-st1",
-   "name": "Escalator down to A C F platform 2",
+   "name": "Stair down to A C F platform 2",
    "line": "acf",
-   "kind": "escalator",
+   "kind": "stair",
    "rect": [
     32.0,
     -203.5,
     38.0,
-    -141.5
+    -137.5
    ],
    "ramp": {
     "axis": "v",
@@ -216,8 +216,7 @@
    },
    "src": [
     "est"
-   ],
-   "code": "ES356"
+   ]
   },
   {
    "id": "e0",

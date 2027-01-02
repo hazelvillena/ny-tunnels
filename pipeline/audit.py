@@ -87,7 +87,7 @@ def mouth(s, z):
 
 def drawn(spec):
     """{kind: the codes of the machines a drawing has}; one without a code goes by its room."""
-    return {"elevator": {e.get("code") or e["id"] for e in spec["equipment"] if e["kind"] == "elevator"},
+    return {"elevator": {e.get("code") or e["id"] for e in spec["equipment"] if e["kind"] == "elevator"} | {r["code"] for r in spec["rooms"] if r["kind"] == "ramp" and r.get("code")},  # (one on a slope is a room)
             "escalator": {r.get("code") or r["id"] for r in spec["rooms"] if r["kind"] == "escalator" and not r.get("mate")}}
 
 

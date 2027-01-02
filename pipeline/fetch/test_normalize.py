@@ -10,10 +10,20 @@ class Rise(unittest.TestCase):
     def test_formats_in_the_mta_inventory(self):
         self.assertEqual(n.rise_ft("27'"), 27)
         self.assertAlmostEqual(n.rise_ft("78' 6 1/4in"), 78 + 6.25 / 12, places=2)
+        self.assertAlmostEqual(n.rise_ft("25'11 3/4"), 25.98, places=2)  # the unit left out
         self.assertAlmostEqual(n.rise_ft("10'-3in"), 10.25, places=2)
         self.assertAlmostEqual(n.rise_ft("15' - 8in"), 15 + 8 / 12, places=2)
         self.assertAlmostEqual(n.rise_ft("21' 6-1/8in"), 21 + 6.125 / 12, places=2)
         self.assertAlmostEqual(n.rise_ft("12' 3/4in"), 12 + 0.75 / 12, places=2)
+        # millimetres first: the feet beside them are typed by hand, and at 96 St two of them differ for one length
+        self.assertAlmostEqual(n.rise_ft("24,892 mm (81' 8in)"), 81.67, places=2)
+        self.assertAlmostEqual(n.rise_ft("5137mm (16'  6 1/2in)"), 16.85, places=2)
+        self.assertAlmostEqual(n.rise_ft("172\u20199\u201d"), 172.75, places=2)
+        self.assertAlmostEqual(n.rise_ft("20\u2019 \xa06 13/16\u201d"), 20.57, places=2)
+        self.assertAlmostEqual(n.rise_ft("20 feet 8 1/4 inch"), 20.69, places=2)
+        self.assertAlmostEqual(n.rise_ft("38-11 5/8in"), 38.97, places=2)
+        self.assertEqual([n.rise_ft(t) for t in ("83.3", "29.35 ft", "30ft")], [83.3, 29.35, 30])
+        self.assertEqual([n.rise_ft(t) for t in ("100", "10in - 2 3/8in", "10in- 2in")], [None] * 3)  # no unit, or the wrong one: not guessed at
         self.assertIsNone(n.rise_ft(""))
         self.assertIsNone(n.rise_ft("unknown"))
 

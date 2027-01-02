@@ -51,7 +51,7 @@
   "ene": {
    "id": "mta-equipment",
    "class": "sourced",
-   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position; halls at the levels the rises of EL393, EL394, EL395 put them"
   }
  },
  "shells": [
@@ -64,8 +64,8 @@
     34.5,
     286.5
    ],
-   "floor": 30.79,
-   "ceil": 47.3,
+   "floor": 32.79,
+   "ceil": 49.3,
    "src": [
     "gtfs",
     "osm",
@@ -100,7 +100,7 @@
     -14.0,
     286.5
    ],
-   "z": 36.3,
+   "z": 38.3,
    "edge": [
     "u1"
    ],
@@ -121,7 +121,7 @@
     34.5,
     286.0
    ],
-   "z": 36.3,
+   "z": 38.3,
    "edge": [
     "u0"
    ],
@@ -142,7 +142,7 @@
     34.5,
     -235.0
    ],
-   "z": 20.3,
+   "z": 22.4,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -184,8 +184,8 @@
    ],
    "ramp": {
     "axis": "v",
-    "z0": 20.3,
-    "z1": 36.3
+    "z0": 22.4,
+    "z1": 38.3
    },
    "src": [
     "est"
@@ -204,8 +204,8 @@
    ],
    "ramp": {
     "axis": "v",
-    "z0": 20.3,
-    "z1": 36.3
+    "z0": 22.4,
+    "z1": 38.3
    },
    "src": [
     "est"
@@ -218,14 +218,14 @@
    "kind": "stair",
    "rect": [
     -12.5,
-    -314.0,
+    -317.0,
     -6.5,
     -271.0
    ],
    "ramp": {
     "axis": "v",
     "z0": 0,
-    "z1": 20.3
+    "z1": 22.4
    },
    "src": [
     "ent",
@@ -241,12 +241,12 @@
    "rect": [
     34.5,
     -271.0,
-    77.5,
+    80.5,
     -265.0
    ],
    "ramp": {
     "axis": "u",
-    "z0": 20.3,
+    "z0": 22.4,
     "z1": 0
    },
    "src": [
@@ -262,11 +262,11 @@
    "kind": "mezzanine",
    "rect": [
     -24.0,
-    250.5,
+    244.5,
     34.5,
     286.5
    ],
-   "z": 20.3,
+   "z": 22.4,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -302,14 +302,14 @@
    "kind": "stair",
    "rect": [
     -22.0,
-    219.5,
+    213.5,
     -16.0,
-    250.5
+    244.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": 36.3,
-    "z1": 20.3
+    "z0": 38.3,
+    "z1": 22.4
    },
    "src": [
     "est"
@@ -322,14 +322,14 @@
    "kind": "stair",
    "rect": [
     26.5,
-    219.5,
+    213.5,
     32.5,
-    250.5
+    244.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": 36.3,
-    "z1": 20.3
+    "z0": 38.3,
+    "z1": 22.4
    },
    "src": [
     "est"
@@ -343,12 +343,12 @@
    "rect": [
     34.5,
     272.5,
-    77.5,
+    80.5,
     278.5
    ],
    "ramp": {
     "axis": "u",
-    "z0": 20.3,
+    "z0": 22.4,
     "z1": 0
    },
    "src": [
@@ -363,7 +363,7 @@
    "line": "mj",
    "kind": "stair",
    "rect": [
-    -67.0,
+    -70.0,
     280.5,
     -24.0,
     286.5
@@ -371,7 +371,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": 20.3
+    "z1": 22.4
    },
    "src": [
     "ent",
@@ -390,7 +390,7 @@
     -271.0,
     286.5
    ],
-   "rail": 32.54,
+   "rail": 34.54,
    "dir": 1
   },
   {
@@ -402,7 +402,7 @@
     -271.0,
     286.5
    ],
-   "rail": 32.54,
+   "rail": 34.54,
    "dir": 0,
    "express": [],
    "through": true
@@ -416,11 +416,48 @@
     -268.0,
     286.0
    ],
-   "rail": 32.54,
+   "rail": 34.54,
    "dir": -1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL393",
+   "at": [
+    -20.5,
+    275.5
+   ],
+   "z": [
+    0,
+    22.4
+   ],
+   "why": "moved 74 ft onto the floors it joins"
+  },
+  {
+   "code": "EL394",
+   "at": [
+    -20.5,
+    263.0
+   ],
+   "z": [
+    22.4,
+    38.3
+   ],
+   "why": "moved 6 ft onto the floors it joins"
+  },
+  {
+   "code": "EL395",
+   "at": [
+    30.5,
+    263.0
+   ],
+   "z": [
+    22.4,
+    38.3
+   ],
+   "why": "moved 15 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",

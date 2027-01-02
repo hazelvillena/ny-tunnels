@@ -538,7 +538,6 @@
  },
  "lint": [
   "escalator ES211 (uptown 4/5 platform to uptown 6 platform): no flight between those floors is drawn; not drawn",
-  "escalator ES212 (downtown 4/5 platform to downtown 6 platform): no flight between those floors is drawn; not drawn",
-  "escalator ES215 (N/R/W platform to downtown 6 platform and access to street): no flight between those floors is drawn; not drawn"
+  "escalator ES212 (downtown 4/5 platform to downtown 6 platform): no flight between those floors is drawn; not drawn"
  ]
 }

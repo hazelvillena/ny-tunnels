@@ -5,8 +5,8 @@
  "name": "Spring St",
  "blurb": "C E · 8th Av - Fulton St line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
  "anchor_stop": "A33",
- "bearing_deg": 17.6,
- "frame_note": "v runs along the track (bearing 17.6). Origin: GTFS stop A33. Feet.",
+ "bearing_deg": 18.2,
+ "frame_note": "v runs along the track (bearing 18.2). Origin: GTFS stop A33. Feet.",
  "streets": [],
  "lines": {
   "ce": {
@@ -59,13 +59,13 @@
    "id": "ce-box",
    "line": "ce",
    "rect": [
-    -37.5,
+    -35.0,
     -576.5,
-    43.5,
-    53.0
+    47.0,
+    53.5
    ],
-   "floor": -45.51,
-   "ceil": -28.0,
+   "floor": -26.11,
+   "ceil": -8.6,
    "src": [
     "gtfs",
     "osm",
@@ -79,10 +79,10 @@
    "name": "Street level",
    "kind": "street",
    "rect": [
-    -237.5,
+    -235.0,
     -776.5,
-    243.5,
-    253.0
+    247.0,
+    253.5
    ],
    "z": 0,
    "src": [
@@ -95,12 +95,12 @@
    "line": "ce",
    "kind": "platform",
    "rect": [
-    -37.5,
+    -35.0,
     -576.5,
-    -23.0,
+    -20.5,
     52.5
    ],
-   "z": -40.0,
+   "z": -20.6,
    "edge": [
     "u1"
    ],
@@ -116,12 +116,12 @@
    "line": "ce",
    "kind": "platform",
    "rect": [
-    29.0,
-    -576.0,
-    43.5,
-    53.0
+    32.0,
+    -575.5,
+    47.0,
+    53.5
    ],
-   "z": -40.0,
+   "z": -20.6,
    "edge": [
     "u0"
    ],
@@ -137,12 +137,12 @@
    "line": "ce",
    "kind": "mezzanine",
    "rect": [
-    -53.5,
-    -278.5,
-    -37.5,
-    -242.5
+    -51.0,
+    -279.5,
+    -35.0,
+    -243.5
    ],
-   "z": -40.0,
+   "z": -20.6,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -151,8 +151,8 @@
    "fare": [
     {
      "axis": "v",
-     "at": -38.5,
-     "from": -277.5,
+     "at": -36.0,
+     "from": -278.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -177,15 +177,15 @@
    "line": "ce",
    "kind": "stair",
    "rect": [
-    -137.5,
-    -263.5,
-    -53.5,
-    -257.5
+    -94.0,
+    -264.5,
+    -51.0,
+    -258.5
    ],
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -40.0
+    "z1": -20.6
    },
    "src": [
     "ent",
@@ -199,12 +199,12 @@
    "line": "ce",
    "kind": "mezzanine",
    "rect": [
-    -53.5,
-    -49.5,
-    -37.5,
-    -13.5
+    -51.0,
+    -50.5,
+    -35.0,
+    -14.5
    ],
-   "z": -40.0,
+   "z": -20.6,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -213,8 +213,8 @@
    "fare": [
     {
      "axis": "v",
-     "at": -38.5,
-     "from": -48.5,
+     "at": -36.0,
+     "from": -49.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -239,15 +239,15 @@
    "line": "ce",
    "kind": "stair",
    "rect": [
-    -137.5,
-    -34.5,
-    -53.5,
-    -28.5
+    -94.0,
+    -35.5,
+    -51.0,
+    -29.5
    ],
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -40.0
+    "z1": -20.6
    },
    "src": [
     "ent",
@@ -261,12 +261,12 @@
    "line": "ce",
    "kind": "mezzanine",
    "rect": [
-    43.5,
-    -257.0,
-    59.5,
-    -221.0
+    47.0,
+    -256.0,
+    63.0,
+    -220.0
    ],
-   "z": -40.0,
+   "z": -20.6,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -275,8 +275,8 @@
    "fare": [
     {
      "axis": "v",
-     "at": 44.5,
-     "from": -256.0,
+     "at": 48.0,
+     "from": -255.0,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -301,14 +301,14 @@
    "line": "ce",
    "kind": "stair",
    "rect": [
-    59.5,
-    -242.0,
-    143.5,
-    -236.0
+    63.0,
+    -241.0,
+    106.0,
+    -235.0
    ],
    "ramp": {
     "axis": "u",
-    "z0": -40.0,
+    "z0": -20.6,
     "z1": 0
    },
    "src": [
@@ -323,24 +323,24 @@
    "id": "ce-t0",
    "line": "ce",
    "axis": "v",
-   "at": -16.5,
+   "at": -14.0,
    "range": [
     -576.5,
     52.5
    ],
-   "rail": -43.76,
+   "rail": -24.36,
    "dir": 1
   },
   {
    "id": "ce-t1",
    "line": "ce",
    "axis": "v",
-   "at": -3.5,
+   "at": -1.0,
    "range": [
     -576.5,
     52.5
    ],
-   "rail": -43.76,
+   "rail": -24.36,
    "dir": 0,
    "express": [
     "A"
@@ -351,12 +351,12 @@
    "id": "ce-t2",
    "line": "ce",
    "axis": "v",
-   "at": 9.5,
+   "at": 12.5,
    "range": [
-    -576.0,
-    53.0
+    -575.5,
+    53.5
    ],
-   "rail": -43.76,
+   "rail": -24.36,
    "dir": 0,
    "express": [
     "A"
@@ -367,12 +367,12 @@
    "id": "ce-t3",
    "line": "ce",
    "axis": "v",
-   "at": 22.5,
+   "at": 25.5,
    "range": [
-    -576.0,
-    53.0
+    -575.5,
+    53.5
    ],
-   "rail": -43.76,
+   "rail": -24.36,
    "dir": -1
   }
  ],
@@ -380,11 +380,11 @@
   {
    "code": "EL1106",
    "at": [
-    35.0,
-    -266.0
+    38.0,
+    -265.8
    ],
    "z": [
-    -40.0,
+    -20.6,
     0
    ],
    "why": "moved 18 ft onto the floors it joins"

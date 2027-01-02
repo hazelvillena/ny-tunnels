@@ -28,7 +28,7 @@ export function normalizeSpec(spec) {
   // a hall or a box ends under the floor of what is built over it
   const meets = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3], floors = [...s.shells.map(x => [x.rect, x.floor]), ...s.rooms.filter(r => !r.ramp && r.kind !== 'street' && !r.poly).map(r => [r.rect, r.z])];
   const under = (rect, z, top) => floors.reduce((t, [over, f]) => (f > z + LOW && meets(rect, over) ? Math.min(t, f - FLOOR) : t), top);
-  s.shells = s.shells.map(x => ({ ...x, ceil: under(x.rect, x.floor, x.ceil) }));
+  s.shells = s.shells.map(x => (x.roof?.kind === 'vault' ? x : { ...x, ceil: under(x.rect, x.floor, x.ceil) })); // (a vault goes over the bridges inside it)
   s.rooms = s.rooms.map(r => (r.ramp || r.kind === 'street' || r.kind === 'platform' ? r : { ...r, ceil: under(r.rect, r.z, r.z + (r.ceil || HALL)) - r.z }));
   const ext = [Infinity, Infinity, -Infinity, -Infinity], grow = ([a, b, c, d]) => { ext[0] = Math.min(ext[0], a); ext[1] = Math.min(ext[1], b); ext[2] = Math.max(ext[2], c); ext[3] = Math.max(ext[3], d); };
   for (const r of s.rooms) if (r.kind !== 'street' && !r.mate) grow(r.rect);

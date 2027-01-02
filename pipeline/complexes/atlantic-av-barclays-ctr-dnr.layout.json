@@ -56,7 +56,7 @@
   "ene": {
    "id": "mta-equipment",
    "class": "sourced",
-   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position; halls at the levels the rises of EL303 put them"
   }
  },
  "shells": [
@@ -149,7 +149,7 @@
     49.5,
     120.5
    ],
-   "z": -27.0,
+   "z": -20.12,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -185,14 +185,14 @@
    "kind": "stair",
    "rect": [
     -23.0,
-    52.5,
+    36.5,
     -17.0,
     78.5
    ],
    "ramp": {
     "axis": "v",
     "z0": -40.0,
-    "z1": -27.0
+    "z1": -20.12
    },
    "src": [
     "est"
@@ -205,14 +205,14 @@
    "kind": "stair",
    "rect": [
     23.0,
-    52.5,
+    36.5,
     29.0,
     78.5
    ],
    "ramp": {
     "axis": "v",
     "z0": -40.0,
-    "z1": -27.0
+    "z1": -20.12
    },
    "src": [
     "est"
@@ -224,7 +224,7 @@
    "line": "dnr",
    "kind": "stair",
    "rect": [
-    -100.5,
+    -84.5,
     106.5,
     -42.5,
     112.5
@@ -232,7 +232,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -27.0
+    "z1": -20.12
    },
    "src": [
     "ent",
@@ -248,12 +248,12 @@
    "rect": [
     49.5,
     114.5,
-    107.5,
+    91.5,
     120.5
    ],
    "ramp": {
     "axis": "u",
-    "z0": -27.0,
+    "z0": -20.12,
     "z1": 0
    },
    "src": [
@@ -273,7 +273,7 @@
     57.5,
     98.5
    ],
-   "z": -27.0,
+   "z": -20.12,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -334,6 +334,18 @@
  ],
  "equipment": [
   {
+   "code": "EL301",
+   "at": [
+    30.0,
+    117.0
+   ],
+   "z": [
+    -20.12,
+    0
+   ],
+   "why": "moved 90 ft onto the floors it joins"
+  },
+  {
    "code": "EL302",
    "at": [
     25.0,
@@ -341,7 +353,7 @@
    ],
    "z": [
     -40.0,
-    -27.0
+    -20.12
    ],
    "why": "moved 127 ft onto the floors it joins"
   },
@@ -353,7 +365,7 @@
    ],
    "z": [
     -40.0,
-    -27.0
+    -20.12
    ],
    "why": "moved 138 ft onto the floors it joins"
   }

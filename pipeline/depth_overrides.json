@@ -10,20 +10,22 @@
     "111": {
       "z": -120.3,
       "src": "documented",
-      "note": "181 St (1): street El. 181.8, platforms El. 61.1 and 61.9 on NYC Transit's station plan (1998, surveyed 2003)",
+      "note": "181 St (1): street El. 181.8, platforms El. 61.1 and 61.9 on NYC Transit's station plan (1998, surveyed 2003); at the north tower, whose elevators run, street El. 181.85, mezzanine El. 166.12 and bridge El. 71.37",
+      "halls": [-15.7, -110.5],
       "url": "https://catalog.archives.gov/medialz/electronic-records/rg-079/NPS_NY/05000224.pdf"
     },
     "112": {
       "z": -97.7,
       "src": "documented",
-      "note": "168 St (1): street El. 171.67, platform El. 73.93 on NYC Transit's station plan (1998, checked 2003)",
+      "note": "168 St (1): street El. 171.67, platform El. 73.93 on NYC Transit's station plan (1998, checked 2003); mezzanine El. 156.23 at the west tower, whose elevators run; bridge over the tracks El. 84.01",
+      "halls": [-15.4, -87.7],
       "url": "https://catalog.archives.gov/medialz/electronic-records/rg-079/NPS_NY/05000232.pdf"
     },
     "A05": {
-      "z": -205,
+      "z": -140,
       "src": "documented",
-      "note": "190 St (A): entrance floor El. 322, base of rail El. 113 on NYC Transit's station plan (1996, revised 2002), the platform about 4 ft above the rail; the street is a few steps higher still. The 140 ft usually published would put the platform above Bennett Avenue, which a passage reaches",
-      "url": "https://catalog.archives.gov/medialz/electronic-records/rg-079/NPS_NY/05000225.pdf"
+      "note": "190 St (A): about 140 ft deep by its National Register form. NYC Transit's station plan labels the passage a ramp up from Bennett Avenue to the mezzanine, which needs that; its elevations (entrance El. 322, rail El. 113) say 209 ft and would put the mezzanine below Bennett Avenue",
+      "url": "https://npgallery.nps.gov/AssetDetail/NRIS/05000225"
     },
     "A06": {
       "z": -100,
@@ -37,13 +39,13 @@
       "url": "https://untappedcities.com/2013/06/26/deepest-highest-subway-stations-nyc/"
     },
     "B08": {
-      "z": -97,
+      "z": -98.9,
       "src": "documented",
-      "note": "Lexington Av/63 St: 97 and 117.5 ft down, summed from the MTA's escalator rises (ES401 to ES410)",
+      "note": "Lexington Av/63 St: 98.9 and 118.5 ft down, summed from the MTA's escalator rises (ES401 to ES410)",
       "url": "https://data.ny.gov/d/94fv-bak7",
       "levels": [
-        -97,
-        -117.5
+        -98.9,
+        -118.5
       ]
     },
     "B04": {
@@ -132,12 +134,6 @@
       "src": "estimated",
       "note": "WTC Cortlandt (1), rebuilt 2018"
     },
-    "F22": {
-      "z": 88,
-      "src": "documented",
-      "note": "Smith-9 Sts (F/G): 88 ft above street, highest in the system",
-      "url": "https://untappedcities.com/2013/06/26/deepest-highest-subway-stations-nyc/"
-    },
     "228": {
       "z": -40,
       "src": "estimated",
@@ -171,24 +167,6 @@
       "src": "documented",
       "note": "42 St-Port Authority: up to 50 ft below the street",
       "url": "https://en.wikipedia.org/wiki/42nd_Street–Port_Authority_Bus_Terminal_station"
-    },
-    "901": {
-      "z": -20,
-      "src": "documented",
-      "note": "42 St Shuttle at Grand Central: 20 ft below street",
-      "url": "https://en.wikipedia.org/wiki/Grand_Central–42nd_Street_station"
-    },
-    "631": {
-      "z": -50,
-      "src": "documented",
-      "note": "Grand Central (4 5 6): 50 ft below street",
-      "url": "https://en.wikipedia.org/wiki/Grand_Central–42nd_Street_station"
-    },
-    "723": {
-      "z": -80,
-      "src": "documented",
-      "note": "Grand Central (7): 80 ft below street",
-      "url": "https://en.wikipedia.org/wiki/Grand_Central–42nd_Street_station"
     },
     "235": {
       "z": -20,
@@ -248,7 +226,16 @@
       "note": "Lexington Av/59 St (N R W): about 47 ft below street",
       "url": "https://en.wikipedia.org/wiki/Lexington_Avenue/59th_Street_station"
     },
-    "626": {"z": -21, "src": "estimated", "note": "86 St (4 5 6): NYC Transit's station plan (1998, revised 2003) draws about 36 risers from the street to the local platforms and 29 more to the express ones, at 7 in each. Wikipedia puts the express level about 48 ft down, more than those stairs climb", "url": "https://catalog.archives.gov/medialz/electronic-records/rg-079/NPS_NY/05000236.pdf", "levels": [-21, -37.9]}
+    "626": {
+      "z": -21,
+      "src": "estimated",
+      "note": "86 St (4 5 6): NYC Transit's station plan (1998, revised 2003) draws about 36 risers from the street to the local platforms and 29 more to the express ones, at 7 in each. Wikipedia puts the express level about 48 ft down, more than those stairs climb",
+      "url": "https://catalog.archives.gov/medialz/electronic-records/rg-079/NPS_NY/05000236.pdf",
+      "levels": [
+        -21,
+        -37.9
+      ]
+    }
   },
   "defaults": {
     "Subway": {

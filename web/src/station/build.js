@@ -23,7 +23,7 @@ import { footZ, cutShort, stairPlan, railsOf } from './stairs.js';
 import { finishTexture, BAY } from './finishes.js';
 import { pixelPerson, redress, TRUE_FT } from '../people/sprites.js';
 import { lookFor, dress, YOU } from '../people/cast.js';
-import { columnSign, elevator, shaftCore, shaftTop, entranceMarker, lodge, fareArray, wallPanel, MARINE_GRILL } from '../kit/fittings.js';
+import { columnSign, elevator, inclinedElevator, shaftCore, shaftTop, entranceMarker, lodge, fareArray, wallPanel, MARINE_GRILL } from '../kit/fittings.js';
 import { amenity } from '../kit/amenities.js';
 import { wallArt, picture } from '../kit/wallart.js';
 import { entrance, nameFace, openingOf } from '../kit/entrance.js';
@@ -208,17 +208,19 @@ function slab(ring, holes, z, depth, topTex, sideColor) {
 
 // a wall's solid `runs` (along `at(s)`, s up to `end`), less where a track goes through it: `half` ft to each side of one
 // that comes nearer than a car's half width, at a height a train fills
-const CAR = 5, FILLS = [1, 11];
+const CAR = 5, FILLS = [0.5, 11];
 function letThrough(ways, runs, at, end, z0, z1) {
   const a = at(0), d = at(1).map((x, i) => x - a[i]);
   for (const { pts, half } of ways) for (let i = 1; i < pts.length; i++) {
-    const p = pts[i - 1], q = pts[i], z = (p[2] + q[2]) / 2; if (z0 > z + FILLS[1] || z1 < z + FILLS[0]) continue;
+    const p = pts[i - 1], q = pts[i]; if (z0 > Math.max(p[2], q[2]) + FILLS[1] || z1 < Math.min(p[2], q[2]) + FILLS[0]) continue;
     const e = [q[0] - p[0], q[1] - p[1]], l2 = e[0] * e[0] + e[1] * e[1]; if (!l2) continue;
-    const off = s => { const w = [a[0] + d[0] * s - p[0], a[1] + d[1] * s - p[1]], k = Math.min(1, Math.max(0, (w[0] * e[0] + w[1] * e[1]) / l2)); return Math.hypot(w[0] - e[0] * k, w[1] - e[1] * k); };
+    const along = s => Math.min(1, Math.max(0, ((a[0] + d[0] * s - p[0]) * e[0] + (a[1] + d[1] * s - p[1]) * e[1]) / l2));
+    const off = s => { const w = [a[0] + d[0] * s - p[0], a[1] + d[1] * s - p[1]], k = along(s); return Math.hypot(w[0] - e[0] * k, w[1] - e[1] * k); };
     // how far a point of the wall lies from the track falls, then rises: find its least, then where it passes `half` on each side
     let lo = runs[0]?.[0] ?? 0, hi = end; const from = lo;
     while (hi - lo > 0.01) { const m = (hi - lo) / 3; if (off(lo + m) < off(hi - m)) hi -= m; else lo += m; }
-    if (off(lo) > CAR) continue;
+    const z = p[2] + (q[2] - p[2]) * along(lo); // its height where it crosses, not its segment's middle
+    if (off(lo) > CAR || z0 > z + FILLS[1] || z1 < z + FILLS[0]) continue;
     const edge = (far) => { if (off(far) < half) return far; let x = lo, y = far; while (Math.abs(y - x) > 0.001) { const m = (x + y) / 2; if (off(m) < half) x = m; else y = m; } return x; };
     const [g0, g1] = [edge(from), edge(end)];
     runs = runs.flatMap(([x, y]) => (y <= g0 || x >= g1 ? [[x, y]] : [[x, g0], [g1, y]]));
@@ -358,7 +360,10 @@ const turnedSides = (r, sides) => sides.map(e => e.map(p => turnedOut(r, ...p)))
 function stairs(spec, part, room) {
   const r = { ...room, rect: runOf(room) }; // drawn square, then turned
   const isEsc = r.kind === 'escalator', st = typeOf(spec, ...r.type);
-  if (r.kind === 'ramp') { typed(part.mesh(ramp(r, st.dims, st.color).mesh, null), st); return; }
+  if (r.kind === 'ramp') {
+    const lift = st.dims.cab_l, k = lift ? inclinedElevator(r, st.dims, { ...st.colors, bed: st.color }, spec.rooms.filter(x => x.type?.[1] === r.type[1]).findIndex(x => x.id === r.id) % 2 === 1) : ramp(r, st.dims, st.color); // two side by side wait at opposite ends
+    typed(part.mesh(k.mesh, lift ? 'ink' : null, 30), st, lift ? `${r.record?.code || ''} ${r.record?.note || ''} (MTA record).` : ''); return;
+  }
   const k = isEsc ? kitEscalator(r, st.dims, st.color, st.line_color) : kitStair(r, st, railsOf(spec, st));
   Object.assign(part.mesh(turnWith(r, k.mesh), null).userData, { lod: 0.5, flight: true, base: Math.min(r.ramp.z0, r.ramp.z1), under: TRUSS, stub: !isEsc && !r.turn && (h => stubOf(r, st, k.plan, h)) }); part.outline(k.body === k.mesh.geometry ? k.body : turnWith(r, k.body));
   // a rail stands rail_h over its tread: shown wherever its tread is, cut where its tread is cut
@@ -541,10 +546,19 @@ function passersBy(spec, part, { first, strip: { k, from, to, at, s } }) {
 }
 // what an entrance's sign says: the station, and every train it is a way to, its own line's first
 const signOf = (spec, line) => ({ station: line.station || spec.name, routes: [...new Set([...(line.routes || []), ...Object.keys(spec.served || {})])], color: line.color, colors: { ...spec.served, ...line.colors } });
+// the street flights side by side with this one, going the same way, in the order of the drawing
+function bankOf(spec, r) {
+  const k = r.ramp.axis === 'u' ? 1 : 0, near = (a, b) => a.around === b.around && highEnd(a) === highEnd(b) && Math.abs(a.rect[1 - k] - b.rect[1 - k]) < 1 && a.rect[k] - b.rect[k + 2] < BESIDE_FT && b.rect[k] - a.rect[k + 2] < BESIDE_FT, got = [r];
+  for (const a of got) got.push(...spec.rooms.filter(b => b.around && !b.turn && !got.some(g => g.id === b.id) && near(a, b)));
+  return spec.rooms.filter(x => got.some(g => g.id === x.id));
+}
+const BESIDE_FT = 3; // ft between two flights of one bank, at most
 // what stands on the sidewalk round a street stair, from its type, with the MTA's own point for it on its card
 function sidewalk(spec, part, r) {
-  const t = typeOf(spec, 'entrance', r.around), line = spec.lines[r.line] || {}, e = spec.entrances.find(x => x.room === r.id);
-  const ad = typeOf(spec, 'wall_art', 'wall_wrap'), k = entrance(t, openingOf(r.rect, r.ramp, t.dims), highEnd(r), {
+  const t = typeOf(spec, 'entrance', r.around), line = spec.lines[r.line] || {}, e = spec.entrances.find(x => x.room === r.id), bank = t.look === 'shell' ? bankOf(spec, r) : [r];
+  if (bank[0].id !== r.id) return; // one roof over them all
+  const open = bank.map(x => openingOf(runOf(x), x.ramp, t.dims)).reduce((a, b) => a.map((x, i) => Math[i < 2 ? 'min' : 'max'](x, b[i])));
+  const ad = typeOf(spec, 'wall_art', 'wall_wrap'), k = entrance(t, open, highEnd(r), {
     ...signOf(spec, line), globe: t.globe && typeOf(spec, 'entrance_globe', t.globe), print: picture(ad, spec.rooms.filter(x => x.around).findIndex(x => x.id === r.id) + seedOf(spec.id), 6, 2.4) });
   const where = `${e ? `MTA entrance point at ${e.lat.toFixed(5)}, ${e.lon.toFixed(5)}. ` : ''}${t.globe ? 'Globe colour estimated: the MTA record has no booth hours.' : ''}`;
   for (const [m, lod] of [[k.solid, 0.8], [k.fine, RAIL_PX]]) {
@@ -908,7 +922,7 @@ export function buildComplex(spec, nav, around = []) {
       }
     }
     part.finish(); root.add(part.group); parts.rooms.set(r.id, part);
-    const o = lab(`${esc(r.name)}<small>${r.ramp ? r.kind === 'escalator' ? 'escalators' : r.kind === 'ramp' ? 'ramp' : 'stairs' : levelShort(r.z)}</small>`, 'room');
+    const o = lab(`${esc(r.name)}<small>${r.ramp ? r.kind === 'escalator' ? 'escalators' : r.kind === 'ramp' ? typeOf(spec, ...r.type).dims.cab_l ? 'elevator' : 'ramp' : 'stairs' : levelShort(r.z)}</small>`, 'room');
     const cz = r.z ?? (r.ramp.z0 + r.ramp.z1) / 2;
     o.position.copy(V(...middleOf(r), cz + 7)); o.userData.scale = 'room'; o.userData.part = part;
     if (r.kind !== 'stair' && r.kind !== 'escalator' || r.entrance !== undefined) { root.add(o); labels.push(o); }

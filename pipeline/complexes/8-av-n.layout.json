@@ -333,7 +333,32 @@
    "dir": -1
   }
  ],
- "equipment": [],
+ "equipment": [
+  {
+   "code": "EL752",
+   "at": [
+    16.0,
+    -213.8
+   ],
+   "z": [
+    -20.0,
+    0
+   ],
+   "why": "moved 47 ft onto the floors it joins"
+  },
+  {
+   "code": "EL753",
+   "at": [
+    -35.0,
+    -205.5
+   ],
+   "z": [
+    -20.0,
+    0
+   ],
+   "why": "moved 94 ft onto the floors it joins"
+  }
+ ],
  "entrances": {
   "url": "https://data.ny.gov/d/i9wp-a4ja",
   "retrieved": "",

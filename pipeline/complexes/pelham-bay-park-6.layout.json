@@ -54,7 +54,7 @@
   "ene": {
    "id": "mta-equipment",
    "class": "sourced",
-   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position; halls at the levels the rises of EL121, EL122, ES120, ES121 put them"
   }
  },
  "shells": [
@@ -67,8 +67,8 @@
     18.5,
     313.0
    ],
-   "floor": 24.1,
-   "ceil": 40.5,
+   "floor": 22.9,
+   "ceil": 39.3,
    "src": [
     "gtfs",
     "osm",
@@ -103,7 +103,7 @@
     6.5,
     313.0
    ],
-   "z": 29.5,
+   "z": 28.3,
    "edge": [
     "u0",
     "u1"
@@ -125,7 +125,7 @@
     18.5,
     319.0
    ],
-   "z": 14.0,
+   "z": 13.8,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -161,14 +161,14 @@
    "kind": "escalator",
    "rect": [
     -4.0,
-    225.0,
+    226.0,
     2.0,
     258.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": 29.5,
-    "z1": 14.0
+    "z0": 28.3,
+    "z1": 13.8
    },
    "src": [
     "est"
@@ -188,7 +188,7 @@
    ],
    "ramp": {
     "axis": "u",
-    "z0": 14.0,
+    "z0": 13.8,
     "z1": 0
    },
    "src": [
@@ -211,7 +211,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": 14.0
+    "z1": 13.8
    },
    "src": [
     "ent",
@@ -223,7 +223,7 @@
    "line": "6",
    "ramp": {
     "axis": "u",
-    "z0": 14.0,
+    "z0": 13.8,
     "z1": 0
    },
    "src": [
@@ -238,7 +238,7 @@
    "rect": [
     18.5,
     300.0,
-    49.5,
+    48.5,
     306.0
    ]
   }
@@ -253,7 +253,7 @@
     -231.5,
     313.0
    ],
-   "rail": 25.85,
+   "rail": 24.65,
    "dir": -1
   },
   {
@@ -265,7 +265,7 @@
     -231.5,
     313.0
    ],
-   "rail": 25.85,
+   "rail": 24.65,
    "dir": 1
   }
  ],
@@ -278,7 +278,7 @@
    ],
    "z": [
     0,
-    14.0
+    13.8
    ],
    "why": "moved 19 ft onto the floors it joins"
   },
@@ -289,8 +289,8 @@
     276.5
    ],
    "z": [
-    14.0,
-    29.5
+    13.8,
+    28.3
    ],
    "why": "moved 71 ft onto the floors it joins"
   }

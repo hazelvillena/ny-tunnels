@@ -49,7 +49,7 @@ def on_land(lat, lon):
 
 
 from build_land import land_lines as _land_lines  # one coast for every build
-import rules
+import interior, rules
 from template import share
 land_lines = _land_lines(boro)
 
@@ -80,6 +80,7 @@ for s in rules.station_rows(RAW):
     ov = CFG["stations"].get(sid)
     if sid in RISES and (not ov or ov["src"] != "documented"):  # MTA records beat a guess, not a published figure
         z, note = RISES[sid]
+        z = -z if sid in SURVEY and z * SURVEY[sid][0] < 0 else z  # a bank filed as a cut: the survey says which way its records climb
         ov, src = {"note": note}, "rises"
     elif sid in SURVEY and (not ov or ov["src"] != "documented"):
         z, levels, note = SURVEY[sid]
@@ -96,7 +97,7 @@ for s in rules.station_rows(RAW):
         "routes": s["daytime_routes"].split(), "structure": struct, "division": div,
         "boro": s["borough"], "lat": lat, "lon": lon, "x": round(x), "y": round(y), "z": z,
         "depth_src": src, "depth_note": (ov or {}).get("note", ""), "depth_url": (ov or {}).get("url", ""), "ada": s["ada"] != "0",
-        **({"levels": ov["levels"]} if ov and "levels" in ov else {}),
+        **{k: ov[k] for k in ("levels", "halls") if ov and k in ov},  # its platforms' levels, and its halls' as its plan has them, upper first
     })
 st_by_route = defaultdict(list)
 for s in stations:
@@ -282,6 +283,7 @@ def bearing(s, out_routes):
 out_routes = trace()
 for s in stations:
     s["bearing"] = bearing(s, out_routes)
+interior.depths(stations)  # platforms drawn from a plan or mapped stairs lie where those put them
 rules.settle(stations, rules.open_complexes(), share)  # which platforms cross is known once each has its bearing
 rules.halls_over(stations, rules.station_facts(rules.open_complexes()))
 out_routes = trace()

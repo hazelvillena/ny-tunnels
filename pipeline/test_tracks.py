@@ -66,9 +66,9 @@ class TracksTest(unittest.TestCase):
 
     def test_no_two_lines_run_through_each_other(self):
         # every crossing below ground on the map. Tracks within 2.5 ft are one junction, meeting at grade. The rest here
-        # have less than a tunnel's height because a known station depth (Canal St, Delancey St, Bowling Green) or a
+        # have less than a tunnel's height because a known station depth (Canal St, Delancey St, Bowling Green, Union Sq) or a
         # junction's own ramps (DeKalb Av, 36 St, Nevins St, Chambers St, Pitkin Yard) hold both lines.
-        held = {"BMT-H x BMT-J", "BMT-J x IND-B", "IRT-MV x IRT-V", "BMT-B x BMT-F", "BMT-A x BMT-F", "BMT-D x BMT-F", "BMT-F x IRT-E", "IRT-K x IRT-V", "IND-A x IND-K"}
+        held = {"BMT-H x BMT-J", "BMT-J x IND-B", "IRT-MV x IRT-V", "BMT-B x BMT-F", "BMT-A x BMT-F", "BMT-D x BMT-F", "BMT-F x IRT-E", "IRT-K x IRT-V", "IND-A x IND-K", "BMT-Q x IRT-MM"}
         tracks = json.load(open(os.path.join(B.DATA, "tracks.json")))["tracks"]
         done = [(t["id"], np.array(t["pts"])[:, :2], np.array(t["pts"])[:, 2], t.get("color")) for t in tracks]
         name = lambda k: "-".join(done[k][0].split("-")[:2])

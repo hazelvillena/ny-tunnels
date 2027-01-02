@@ -34,9 +34,9 @@ class Drafts(unittest.TestCase):
         self.assertEqual({r["ramp"]["z0"] == 0 or r["ramp"]["z1"] == 0 for r in lay["rooms"] if r.get("ramp")}, {True})
 
     def test_a_shallow_stop_has_the_mezzanine_its_records_give(self):
-        lay = template.draft("601", "t", "132")  # 14 St (1 2 3): EL616 climbs 10.3 ft from platform to mezzanine
+        lay = template.draft("601", "t", "132")  # 14 St (1 2 3): EL616 climbs 10 ft 5 in from platform to mezzanine
         z = max(r["z"] for r in lay["rooms"] if r["kind"] == "platform")
-        self.assertEqual({round(r["z"] - z, 1) for r in lay["rooms"] if r["kind"] == "mezzanine"}, {10.3})
+        self.assertEqual({round(r["z"] - z, 1) for r in lay["rooms"] if r["kind"] == "mezzanine"}, {10.4})
 
     def test_elevators_from_a_deep_house_land_in_a_hall_over_the_platforms(self):
         for oid in ("145", "300"):  # 190 St, 191 St: elevators and no stair for riders between the street and the hall below
@@ -94,6 +94,25 @@ class Drafts(unittest.TestCase):
     def test_the_station_file_wins(self):
         lay = template.draft("231", "grand-st-bd")  # Grand St: D skips DeKalb, yet two side platforms and two tracks
         self.assertEqual((lay["template"], len(lay["tracks"])), ("side", 2))
+
+    def test_platforms_lie_at_the_depth_the_map_gives(self):
+        system, off = {s["id"]: s for s in json.load(open(os.path.join(template.OPEN, "..", "system.json")))["stations"]}, []
+        for p in glob.glob(os.path.join(template.HERE, "complexes", "*.layout.json")):
+            lay = json.load(open(p))
+            for line, l in lay["lines"].items():
+                st, at = system.get(l.get("stop")), [r["z"] for r in lay["rooms"] if r["kind"] == "platform" and r.get("line") == line]
+                if st and at and min(abs(z - st["z"]) for z in at) >= 1:  # (a second level lies where the template puts it)
+                    off.append((os.path.basename(p), line, at, st["z"]))
+        self.assertEqual(off, [])
+
+    def test_escalators_climb_what_their_records_say(self):
+        """Stations whose every hall is on record: Bowling Green, Smith-9 Sts and 34 St-Hudson Yards."""
+        rise = {e["code"]: e.get("rise_ft") for c in ("414", "238", "471") for e in json.load(open(os.path.join(template.OPEN, "complexes", f"{c}.json")))["equipment"]}
+        for lid, n in (("bowling-green-45", 1), ("smith-9-sts-fg", 6), ("34-st-hudson-yards-7", 12)):
+            rooms = [r for r in json.load(open(os.path.join(template.HERE, "complexes", f"{lid}.layout.json")))["rooms"] if r["kind"] == "escalator"]
+            self.assertGreaterEqual(len(rooms), n)
+            short = {r["code"] for r in rooms if rise[r["code"]] and abs(abs(r["ramp"]["z1"] - r["ramp"]["z0"]) - rise[r["code"]]) > 3}
+            self.assertLessEqual(short, {"ES626", "ES633", "ES634"}, lid)  # filed at 12 and 28 ft, beside others of 30 and 82 between the same floors
 
     def test_every_layout_matches_its_station_file(self):
         lib, bad = library.load(), []

@@ -110,7 +110,7 @@ def run_of(rise, kind, lib):
 
 
 class Complex:
-    def __init__(self, c, system):
+    def __init__(self, c, system, drawn=True):
         self.id, self.lib, self.lint = str(c["id"]), library.load(), []
         self.cx = json.load(open(os.path.join(template.OPEN, "complexes", f"{self.id}.json")))
         self.stations = {s["id"]: s for s in system["stations"]}
@@ -128,6 +128,8 @@ class Complex:
             self.flights = mapped(self.cx, self.stations, self.shares, self.doors)
             self.moving()
             self.z, self.hall_z, self.why = levels(self.cx, self.stops, self.flights, self.stations)
+        if not drawn:
+            return
         self.platforms()
         self.added()
         self.street_flights()
@@ -547,6 +549,24 @@ def poly(ring, to_uv, fine):
     uv = [[round(c, 1) for c in to_uv(p)] for p in pts]
     us, vs = [p[0] for p in uv], [p[1] for p in uv]
     return {"rect": [min(us), min(vs), max(us), max(vs)], "poly": uv}
+
+
+def depths(stations):
+    """The depth of every platform whose inside is known, put in `stations` in place, so the map and the drawing agree:
+    from its machines' rises where they say, else from its plan or its mapped stairs."""
+    by = {s["id"]: s for s in stations}
+    for c in json.load(open(os.path.join(template.OPEN, "index.json")))["complexes"]:
+        plan = file(c["id"])
+        if not plan:
+            continue
+        if "levels" in plan:
+            got, title = {s: (l["z"], l["why"]) for s, l in plan["levels"].items()}, library.load()["sources"][plan["src"]]
+        else:
+            x, title = Complex(c, {"stations": stations}, drawn=False), library.load()["sources"]["osm-interiors"]
+            got = {s: (z, x.why[s]) for s, z in x.z.items() if x.why[s] != "an estimate"}
+        for s, (z, why) in got.items():
+            mta = "MTA" in why
+            by[s].update(z=z, depth_src="rises" if mta else "inside", depth_note=why[0].upper() + why[1:], depth_url="" if mta else title["url"])
 
 
 def drafts(c, system):

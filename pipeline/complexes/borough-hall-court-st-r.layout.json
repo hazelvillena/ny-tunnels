@@ -310,5 +310,10 @@
  },
  "view": {
   "short": "Court St R"
- }
+ },
+ "lint": [
+  "escalator ES305 (R lower mezzanine to mezzanine for Court St & Montague St exit and 2/3/4/5 service): no flight between those floors is drawn; not drawn",
+  "elevator EL308 (mezzanine (Clinton St & Montague St) to intermediate mezzanine for R service in both directions): the drawing has no two floors it joins; not drawn",
+  "elevator EL309 (mezzanine (Clinton St & Montague St) to intermediate mezzanine for R service in both directions): the drawing has no two floors it joins; not drawn"
+ ]
 }

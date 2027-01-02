@@ -50,7 +50,7 @@
   "ene": {
    "id": "mta-equipment",
    "class": "sourced",
-   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position; halls at the levels the rises of ES411, ES414, ES415, ES416, ES417, ES418, ES419, ES420 put them"
   }
  },
  "shells": [
@@ -141,7 +141,7 @@
     31.5,
     -6.0
    ],
-   "z": -18.0,
+   "z": -38.0,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -179,9 +179,9 @@
     -23.5,
     -42.0,
     31.5,
-    179.0
+    108.0
    ],
-   "z": -87.0,
+   "z": -74.0,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -190,19 +190,19 @@
   },
   {
    "id": "m-mz-low",
-   "name": "Emergency stair down to the lower mezzanine",
+   "name": "Stair down to the lower mezzanine",
    "line": "m",
    "kind": "stair",
    "rect": [
     1.0,
     -6.0,
     7.0,
-    143.0
+    72.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -18.0,
-    "z1": -87.0
+    "z0": -38.0,
+    "z1": -74.0
    },
    "src": [
     "est"
@@ -215,13 +215,13 @@
    "kind": "escalator",
    "rect": [
     -19.0,
-    179.0,
+    108.0,
     -13.0,
-    208.0
+    160.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -87.0,
+    "z0": -74.0,
     "z1": -100.0
    },
    "src": [
@@ -236,13 +236,13 @@
    "kind": "escalator",
    "rect": [
     21.0,
-    179.0,
+    108.0,
     27.0,
-    208.0
+    160.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -87.0,
+    "z0": -74.0,
     "z1": -100.0
    },
    "src": [
@@ -258,12 +258,12 @@
    "rect": [
     31.5,
     -34.0,
-    70.5,
+    112.5,
     -28.0
    ],
    "ramp": {
     "axis": "u",
-    "z0": -18.0,
+    "z0": -38.0,
     "z1": 0
    },
    "src": [
@@ -276,7 +276,7 @@
    "line": "m",
    "ramp": {
     "axis": "u",
-    "z0": -18.0,
+    "z0": -38.0,
     "z1": 0
    },
    "src": [
@@ -291,7 +291,7 @@
    "rect": [
     31.5,
     -41.0,
-    69.5,
+    103.5,
     -35.0
    ]
   },
@@ -299,8 +299,8 @@
    "line": "m",
    "ramp": {
     "axis": "v",
-    "z0": -18.0,
-    "z1": -87.0
+    "z0": -38.0,
+    "z1": -74.0
    },
    "src": [
     "est"
@@ -313,15 +313,15 @@
     8.0,
     -6.0,
     14.0,
-    120.0
+    63.0
    ]
   },
   {
    "line": "m",
    "ramp": {
     "axis": "v",
-    "z0": -18.0,
-    "z1": -87.0
+    "z0": -38.0,
+    "z1": -74.0
    },
    "src": [
     "est"
@@ -334,15 +334,15 @@
     -6.0,
     -6.0,
     0.0,
-    120.0
+    63.0
    ]
   },
   {
    "line": "m",
    "ramp": {
     "axis": "v",
-    "z0": -18.0,
-    "z1": -87.0
+    "z0": -38.0,
+    "z1": -74.0
    },
    "src": [
     "est"
@@ -355,7 +355,7 @@
     15.0,
     -6.0,
     21.0,
-    120.0
+    63.0
    ]
   }
  ],

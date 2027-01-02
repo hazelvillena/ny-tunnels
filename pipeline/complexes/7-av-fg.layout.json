@@ -51,7 +51,7 @@
   "ene": {
    "id": "mta-equipment",
    "class": "sourced",
-   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position; halls at the levels the rises of EL782, EL783, EL784 put them"
   }
  },
  "shells": [
@@ -144,7 +144,7 @@
     45.5,
     -333.5
    ],
-   "z": -12.87,
+   "z": -12.9,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -186,7 +186,7 @@
    ],
    "ramp": {
     "axis": "v",
-    "z0": -12.87,
+    "z0": -12.9,
     "z1": -23.3
    },
    "src": [
@@ -206,7 +206,7 @@
    ],
    "ramp": {
     "axis": "v",
-    "z0": -12.87,
+    "z0": -12.9,
     "z1": -23.3
    },
    "src": [
@@ -226,7 +226,7 @@
    ],
    "ramp": {
     "axis": "u",
-    "z0": -12.87,
+    "z0": -12.9,
     "z1": 0
    },
    "src": [
@@ -249,7 +249,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -12.87
+    "z1": -12.9
    },
    "src": [
     "ent",
@@ -271,7 +271,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -12.87
+    "z1": -12.9
    },
    "src": [
     "ent",
@@ -292,7 +292,7 @@
    ],
    "ramp": {
     "axis": "u",
-    "z0": -12.87,
+    "z0": -12.9,
     "z1": 0
    },
    "src": [
@@ -312,7 +312,7 @@
     45.5,
     212.0
    ],
-   "z": -12.87,
+   "z": -12.9,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -355,7 +355,7 @@
    "ramp": {
     "axis": "v",
     "z0": -23.3,
-    "z1": -12.87
+    "z1": -12.9
    },
    "src": [
     "est"
@@ -375,7 +375,7 @@
    "ramp": {
     "axis": "v",
     "z0": -23.3,
-    "z1": -12.87
+    "z1": -12.9
    },
    "src": [
     "est"
@@ -395,7 +395,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -12.87
+    "z1": -12.9
    },
    "src": [
     "ent",
@@ -416,7 +416,7 @@
    ],
    "ramp": {
     "axis": "u",
-    "z0": -12.87,
+    "z0": -12.9,
     "z1": 0
    },
    "src": [
@@ -484,7 +484,7 @@
     201.0
    ],
    "z": [
-    -12.87,
+    -12.9,
     0
    ],
    "why": "moved 6192 ft onto the floors it joins"
@@ -497,7 +497,7 @@
    ],
    "z": [
     -23.3,
-    -12.87
+    -12.9
    ],
    "why": "moved 6211 ft onto the floors it joins"
   },
@@ -509,7 +509,7 @@
    ],
    "z": [
     -23.3,
-    -12.87
+    -12.9
    ],
    "why": "moved 6258 ft onto the floors it joins"
   }

@@ -2,6 +2,8 @@
 import './canvas-stub.js';
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
+import typology from '../../library/typology.json';
+import { inclinedElevator } from '../src/kit/fittings.js';
 import { stair, escalator, guard, threeSides } from '../src/kit/parts.js';
 import { railLines } from '../src/kit/handrails.js';
 import { entrance, openingOf } from '../src/kit/entrance.js';
@@ -39,6 +41,26 @@ describe('a stair cut by a level', () => {
   });
 });
 
+describe('an inclined elevator', () => {
+  const t = typology.families.ramp.types.find(x => x.id === 'inclined_elevator');
+  it('runs the slope from floor to floor, its cab level and inside its own width', () => {
+    for (const ramp of [{ axis: 'u', z0: 0, z1: 40 }, { axis: 'u', z0: 40, z1: 0 }, { axis: 'v', z0: 0, z1: 40 }, { axis: 'v', z0: 40, z1: 0 }]) for (const up of [false, true]) {
+      const rect = ramp.axis === 'u' ? [0, 0, 78, 7] : [0, 0, 7, 78], g = inclinedElevator({ rect, ramp }, t.dims, { ...t.colors, bed: t.color }, up).mesh.geometry; g.computeBoundingBox();
+      const { min, max } = g.boundingBox;
+      expect([min.x, max.x, -max.z, -min.z].map(x => Math.round(x) + 0)).toEqual([rect[0], rect[2], rect[1], rect[3]]);
+      expect(min.y).toBeCloseTo(-t.dims.waist, 1); expect(max.y).toBeLessThan(40 + 14);
+    }
+  });
+});
+describe('a glass canopy', () => {
+  const t = typology.families.entrance.types.find(x => x.id === 'glass_canopy');
+  it('covers the whole bank at its published height and area', () => {
+    const k = entrance(t, [0, 0, 20, 34], 'u0', { station: 'X', routes: ['7'], color: '#a0a', colors: {} }), box = new THREE.Box3().setFromObject(k.fine), { min, max } = box;
+    expect(max.y).toBeCloseTo(t.dims.top, 0);
+    expect(min.x).toBeLessThan(0); expect(max.x).toBeGreaterThan(20); expect(-max.z).toBeLessThan(0); expect(-min.z).toBeGreaterThan(34);
+    expect(Math.abs((max.x - min.x) * (max.z - min.z) * 0.9 / t.dims.area - 1)).toBeLessThan(0.1);
+  });
+});
 describe('escalators', () => {
   const t = types.escalator.escalator;
   it.each([5, 7, 13, 22])('%s ft wide: solid from side to side, and level with both floors', w => {

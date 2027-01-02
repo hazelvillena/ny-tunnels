@@ -5,8 +5,8 @@
  "name": "Smith-9 Sts",
  "blurb": "F G · 6th Av - Culver line, viaduct. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
  "anchor_stop": "F22",
- "bearing_deg": 312.4,
- "frame_note": "v runs along the track (bearing 312.4). Origin: GTFS stop F22. Feet.",
+ "bearing_deg": 312.1,
+ "frame_note": "v runs along the track (bearing 312.1). Origin: GTFS stop F22. Feet.",
  "streets": [],
  "lines": {
   "fg": {
@@ -51,7 +51,7 @@
   "ene": {
    "id": "mta-equipment",
    "class": "sourced",
-   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position; halls at the levels the rises of ES315, ES316, ES349 put them"
   }
  },
  "shells": [
@@ -61,11 +61,11 @@
    "rect": [
     -42.5,
     -356.0,
-    62.0,
-    368.5
+    62.5,
+    368.0
    ],
-   "floor": 82.49,
-   "ceil": 99.0,
+   "floor": 87.89,
+   "ceil": 104.4,
    "src": [
     "gtfs",
     "osm",
@@ -81,8 +81,8 @@
    "rect": [
     -242.5,
     -556.0,
-    262.0,
-    568.5
+    262.5,
+    568.0
    ],
    "z": 0,
    "src": [
@@ -100,7 +100,7 @@
     -27.5,
     354.0
    ],
-   "z": 88.0,
+   "z": 93.4,
    "edge": [
     "u1"
    ],
@@ -116,12 +116,12 @@
    "line": "fg",
    "kind": "platform",
    "rect": [
-    47.5,
+    48.0,
     -339.0,
-    62.0,
-    368.5
+    62.5,
+    368.0
    ],
-   "z": 88.0,
+   "z": 93.4,
    "edge": [
     "u0"
    ],
@@ -138,11 +138,11 @@
    "kind": "mezzanine",
    "rect": [
     -42.5,
-    332.5,
-    62.0,
-    368.5
+    332.0,
+    62.5,
+    368.0
    ],
-   "z": 72.0,
+   "z": 59.7,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -151,7 +151,7 @@
    "fare": [
     {
      "axis": "u",
-     "at": 350.5,
+     "at": 350.0,
      "from": -41.5,
      "cls": "derived",
      "src": [
@@ -178,14 +178,14 @@
    "kind": "stair",
    "rect": [
     -38.0,
-    301.5,
+    258.0,
     -32.0,
-    332.5
+    332.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": 88.0,
-    "z1": 72.0
+    "z0": 93.4,
+    "z1": 59.7
    },
    "src": [
     "est"
@@ -198,33 +198,73 @@
    "kind": "stair",
    "rect": [
     52.0,
-    301.5,
+    258.0,
     58.0,
-    332.5
+    332.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": 88.0,
-    "z1": 72.0
+    "z0": 93.4,
+    "z1": 59.7
    },
    "src": [
     "est"
    ]
   },
   {
-   "id": "e0",
-   "name": "Emergency stair 1",
+   "id": "e0-landing",
+   "name": "Intermediate mezzanine",
+   "line": "fg",
+   "kind": "mezzanine",
+   "z": 28.6,
+   "ceil": 9,
+   "shell": true,
+   "src": [
+    "ene",
+    "est"
+   ],
+   "rect": [
+    23.0,
+    428.0,
+    52.0,
+    448.0
+   ]
+  },
+  {
+   "id": "e0-on",
+   "name": "Upper stair 1",
    "line": "fg",
    "kind": "stair",
    "rect": [
-    28.0,
-    368.5,
-    34.0,
-    522.5
+    31.0,
+    368.0,
+    37.0,
+    433.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": 72.0,
+    "z0": 59.7,
+    "z1": 28.6
+   },
+   "src": [
+    "ent",
+    "est"
+   ]
+  },
+  {
+   "id": "e0",
+   "name": "Street stair 1",
+   "line": "fg",
+   "kind": "stair",
+   "rect": [
+    31.0,
+    448.0,
+    37.0,
+    509.0
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": 28.6,
     "z1": 0
    },
    "src": [
@@ -237,7 +277,29 @@
    "line": "fg",
    "ramp": {
     "axis": "v",
-    "z0": 72.0,
+    "z0": 59.7,
+    "z1": 28.6
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "id": "e0-es313-on",
+   "kind": "escalator",
+   "code": "ES315",
+   "name": "Upper escalator 1",
+   "rect": [
+    38.0,
+    368.0,
+    44.0,
+    428.0
+   ]
+  },
+  {
+   "line": "fg",
+   "ramp": {
+    "axis": "v",
+    "z0": 28.6,
     "z1": 0
    },
    "src": [
@@ -248,19 +310,41 @@
    "id": "e0-es313",
    "kind": "escalator",
    "code": "ES313",
-   "name": "Escalator 1",
+   "name": "Street escalator 1",
    "rect": [
-    35.0,
-    368.5,
-    41.0,
-    499.5
+    38.0,
+    448.0,
+    44.0,
+    504.0
    ]
   },
   {
    "line": "fg",
    "ramp": {
     "axis": "v",
-    "z0": 72.0,
+    "z0": 59.7,
+    "z1": 28.6
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "id": "e0-es314-on",
+   "kind": "escalator",
+   "code": "ES316",
+   "name": "Upper escalator 1",
+   "rect": [
+    24.0,
+    368.0,
+    30.0,
+    428.0
+   ]
+  },
+  {
+   "line": "fg",
+   "ramp": {
+    "axis": "v",
+    "z0": 28.6,
     "z1": 0
    },
    "src": [
@@ -271,19 +355,41 @@
    "id": "e0-es314",
    "kind": "escalator",
    "code": "ES314",
-   "name": "Escalator 1",
+   "name": "Street escalator 1",
    "rect": [
-    21.0,
-    368.5,
-    27.0,
-    499.5
+    24.0,
+    448.0,
+    30.0,
+    504.0
    ]
   },
   {
    "line": "fg",
    "ramp": {
     "axis": "v",
-    "z0": 72.0,
+    "z0": 59.7,
+    "z1": 28.6
+   },
+   "src": [
+    "ent",
+    "est"
+   ],
+   "id": "e0-es348-on",
+   "kind": "escalator",
+   "code": "ES349",
+   "name": "Upper escalator 1",
+   "rect": [
+    45.0,
+    368.0,
+    51.0,
+    428.0
+   ]
+  },
+  {
+   "line": "fg",
+   "ramp": {
+    "axis": "v",
+    "z0": 28.6,
     "z1": 0
    },
    "src": [
@@ -294,12 +400,12 @@
    "id": "e0-es348",
    "kind": "escalator",
    "code": "ES348",
-   "name": "Escalator 1",
+   "name": "Street escalator 1",
    "rect": [
-    42.0,
-    368.5,
-    48.0,
-    499.5
+    45.0,
+    448.0,
+    51.0,
+    504.0
    ]
   }
  ],
@@ -313,19 +419,19 @@
     -356.0,
     354.0
    ],
-   "rail": 84.24,
+   "rail": 89.64,
    "dir": 1
   },
   {
    "id": "fg-t1",
    "line": "fg",
    "axis": "v",
-   "at": -0.5,
+   "at": 0.0,
    "range": [
     -356.0,
     354.0
    ],
-   "rail": 84.24,
+   "rail": 89.64,
    "dir": 0,
    "express": [],
    "through": true
@@ -337,9 +443,9 @@
    "at": 20.5,
    "range": [
     -339.0,
-    368.5
+    368.0
    ],
-   "rail": 84.24,
+   "rail": 89.64,
    "dir": 0,
    "express": [],
    "through": true
@@ -348,12 +454,12 @@
    "id": "fg-t3",
    "line": "fg",
    "axis": "v",
-   "at": 41.0,
+   "at": 41.5,
    "range": [
     -339.0,
-    368.5
+    368.0
    ],
-   "rail": 84.24,
+   "rail": 89.64,
    "dir": -1
   }
  ],
@@ -371,10 +477,5 @@
  },
  "view": {
   "short": "Smith-9 Sts"
- },
- "lint": [
-  "escalator ES315 (upper mezzanine to intermediate mezzanine): no flight between those floors is drawn; not drawn",
-  "escalator ES316 (intermediate mezzanine to upper mezzanine): no flight between those floors is drawn; not drawn",
-  "escalator ES349 (intermediate mezzanine to upper mezzanine): no flight between those floors is drawn; not drawn"
- ]
+ }
 }

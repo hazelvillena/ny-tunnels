@@ -160,9 +160,9 @@
    "line": "r",
    "kind": "stair",
    "rect": [
-    1.0,
+    -2.0,
     -175.0,
-    7.0,
+    4.0,
     -149.0
    ],
    "ramp": {
@@ -398,15 +398,36 @@
    "src": [
     "est"
    ],
-   "id": "r-mzn-st0-es357",
+   "id": "r-mzn-st0-es356",
    "kind": "escalator",
-   "code": "ES357",
+   "code": "ES356",
    "name": "Escalator down to R platform",
    "rect": [
     5.0,
     -2.5,
     11.0,
     26.5
+   ]
+  },
+  {
+   "line": "r",
+   "ramp": {
+    "axis": "v",
+    "z0": -17.0,
+    "z1": -30.0
+   },
+   "src": [
+    "est"
+   ],
+   "id": "r-mzs-st0-es357",
+   "kind": "escalator",
+   "code": "ES357",
+   "name": "Escalator down to R platform",
+   "rect": [
+    5.0,
+    -175.0,
+    11.0,
+    -146.0
    ]
   },
   {
@@ -456,6 +477,18 @@
   }
  ],
  "equipment": [
+  {
+   "code": "EL327X",
+   "at": [
+    7.0,
+    -198.2
+   ],
+   "z": [
+    -17.0,
+    0
+   ],
+   "why": "moved 64 ft onto the floors it joins"
+  },
   {
    "code": "EL709",
    "at": [

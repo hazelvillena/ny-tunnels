@@ -37,7 +37,7 @@
   "est": {
    "id": "estimate",
    "class": "estimated",
-   "note": "Drafted by template (pipeline/template.py); not checked against a drawing"
+   "note": "Drafted by template (pipeline/template.py); not checked against a drawing; its halls' levels are its station plan's"
   },
   "ent": {
    "id": "mta-entrances",
@@ -141,7 +141,7 @@
     23.0,
     -29.0
    ],
-   "z": -18.0,
+   "z": -15.7,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -176,12 +176,12 @@
    "line": "1",
    "kind": "mezzanine",
    "rect": [
-    -27.0,
+    -26.5,
     -65.0,
-    23.0,
+    22.5,
     -29.0
    ],
-   "z": -107.3,
+   "z": -110.5,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -197,11 +197,11 @@
     -24.0,
     -29.0,
     -18.0,
-    -3.0
+    -7.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -107.3,
+    "z0": -110.5,
     "z1": -120.3
    },
    "src": [
@@ -217,11 +217,11 @@
     13.5,
     -29.0,
     19.5,
-    -3.0
+    -7.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -107.3,
+    "z0": -110.5,
     "z1": -120.3
    },
    "src": [
@@ -236,12 +236,12 @@
    "rect": [
     23.0,
     -65.0,
-    62.0,
+    54.0,
     -59.0
    ],
    "ramp": {
     "axis": "u",
-    "z0": -18.0,
+    "z0": -15.7,
     "z1": 0
    },
    "src": [
@@ -258,12 +258,12 @@
    "rect": [
     23.0,
     -57.0,
-    62.0,
+    54.0,
     -51.0
    ],
    "ramp": {
     "axis": "u",
-    "z0": -18.0,
+    "z0": -15.7,
     "z1": 0
    },
    "src": [
@@ -303,50 +303,50 @@
   {
    "code": "EL107",
    "at": [
-    8.5,
+    8.0,
     -32.5
    ],
    "z": [
-    -107.3,
-    -18.0
+    -110.5,
+    -15.7
    ],
-   "why": "moved 29 ft onto the floors it joins"
+   "why": "moved 30 ft onto the floors it joins"
   },
   {
    "code": "EL108",
    "at": [
-    8.5,
+    8.0,
     -40.0
    ],
    "z": [
-    -107.3,
-    -18.0
+    -110.5,
+    -15.7
    ],
    "why": "moved 41 ft onto the floors it joins"
   },
   {
    "code": "EL109",
    "at": [
-    0.5,
+    0.0,
     -32.5
    ],
    "z": [
-    -107.3,
-    -18.0
+    -110.5,
+    -15.7
    ],
    "why": "moved 50 ft onto the floors it joins"
   },
   {
    "code": "EL110",
    "at": [
-    0.5,
+    0.0,
     -40.0
    ],
    "z": [
-    -107.3,
-    -18.0
+    -110.5,
+    -15.7
    ],
-   "why": "moved 54 ft onto the floors it joins"
+   "why": "moved 55 ft onto the floors it joins"
   }
  ],
  "entrances": {

@@ -50,7 +50,7 @@
   "ene": {
    "id": "mta-equipment",
    "class": "sourced",
-   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position; halls at the levels the rises of EL763 put them"
   }
  },
  "shells": [
@@ -141,7 +141,7 @@
     24.5,
     -305.0
    ],
-   "z": -27.0,
+   "z": -16.9,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -179,11 +179,11 @@
     -25.0,
     -305.0,
     -19.0,
-    -279.0
+    -257.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -27.0,
+    "z0": -16.9,
     "z1": -40.0
    },
    "src": [
@@ -199,11 +199,11 @@
     14.5,
     -305.0,
     20.5,
-    -279.0
+    -257.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -27.0,
+    "z0": -16.9,
     "z1": -40.0
    },
    "src": [
@@ -216,7 +216,7 @@
    "line": "g",
    "kind": "stair",
    "rect": [
-    -86.5,
+    -66.5,
     -347.0,
     -28.5,
     -341.0
@@ -224,7 +224,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -27.0
+    "z1": -16.9
    },
    "src": [
     "ent",
@@ -240,12 +240,12 @@
    "rect": [
     24.5,
     -347.0,
-    82.5,
+    62.5,
     -341.0
    ],
    "ramp": {
     "axis": "u",
-    "z0": -27.0,
+    "z0": -16.9,
     "z1": 0
    },
    "src": [
@@ -260,7 +260,7 @@
    "line": "g",
    "kind": "stair",
    "rect": [
-    -86.5,
+    -66.5,
     -340.0,
     -28.5,
     -334.0
@@ -268,7 +268,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -27.0
+    "z1": -16.9
    },
    "src": [
     "ent",
@@ -287,7 +287,7 @@
     24.5,
     312.0
    ],
-   "z": -27.0,
+   "z": -16.9,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -323,14 +323,14 @@
    "kind": "stair",
    "rect": [
     -25.0,
-    250.0,
+    228.0,
     -19.0,
     276.0
    ],
    "ramp": {
     "axis": "v",
     "z0": -40.0,
-    "z1": -27.0
+    "z1": -16.9
    },
    "src": [
     "est"
@@ -343,14 +343,14 @@
    "kind": "stair",
    "rect": [
     14.5,
-    250.0,
+    228.0,
     20.5,
     276.0
    ],
    "ramp": {
     "axis": "v",
     "z0": -40.0,
-    "z1": -27.0
+    "z1": -16.9
    },
    "src": [
     "est"
@@ -364,12 +364,12 @@
    "rect": [
     24.5,
     306.0,
-    82.5,
+    62.5,
     312.0
    ],
    "ramp": {
     "axis": "u",
-    "z0": -27.0,
+    "z0": -16.9,
     "z1": 0
    },
    "src": [
@@ -384,7 +384,7 @@
    "line": "g",
    "kind": "stair",
    "rect": [
-    -86.5,
+    -66.5,
     306.0,
     -28.5,
     312.0
@@ -392,7 +392,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -27.0
+    "z1": -16.9
    },
    "src": [
     "ent",
@@ -435,7 +435,7 @@
     -334.2
    ],
    "z": [
-    -27.0,
+    -16.9,
     0
    ],
    "why": "moved 94 ft onto the floors it joins"
@@ -448,7 +448,7 @@
    ],
    "z": [
     -40.0,
-    -27.0
+    -16.9
    ],
    "why": "moved 57 ft onto the floors it joins"
   },
@@ -460,7 +460,7 @@
    ],
    "z": [
     -40.0,
-    -27.0
+    -16.9
    ],
    "why": "moved 69 ft onto the floors it joins"
   }

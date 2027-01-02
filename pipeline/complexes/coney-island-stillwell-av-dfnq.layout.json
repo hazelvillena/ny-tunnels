@@ -493,6 +493,7 @@
   "short": "Coney Island-Stillwell Av"
  },
  "lint": [
-  "entrance 1: the MTA point lies 254 ft from the platforms (a passage, or a misfiled record); not drawn"
+  "entrance 1: the MTA point lies 254 ft from the platforms (a passage, or a misfiled record); not drawn",
+  "elevator EL399 (3 Landings): the drawing has no two floors it joins; not drawn"
  ]
 }

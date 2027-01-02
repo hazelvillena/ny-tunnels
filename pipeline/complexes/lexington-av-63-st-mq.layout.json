@@ -51,7 +51,7 @@
   "ene": {
    "id": "mta-equipment",
    "class": "sourced",
-   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position; halls at the levels the rises of ES401, ES402, ES403, ES404, ES405, ES406 put them"
   }
  },
  "shells": [
@@ -64,8 +64,8 @@
     20.5,
     386.5
    ],
-   "floor": -102.51,
-   "ceil": -85.0,
+   "floor": -104.41,
+   "ceil": -86.9,
    "src": [
     "gtfs",
     "osm",
@@ -81,8 +81,8 @@
     20.0,
     385.5
    ],
-   "floor": -123.01,
-   "ceil": -105.5,
+   "floor": -124.01,
+   "ceil": -106.5,
    "src": [
     "gtfs",
     "osm",
@@ -117,7 +117,7 @@
     7.5,
     386.5
    ],
-   "z": -97,
+   "z": -98.9,
    "edge": [
     "u0",
     "u1"
@@ -139,7 +139,7 @@
     7.0,
     385.5
    ],
-   "z": -117.5,
+   "z": -118.5,
    "edge": [
     "u0",
     "u1"
@@ -161,7 +161,7 @@
     20.5,
     -130.0
    ],
-   "z": -18.0,
+   "z": -26.0,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -177,9 +177,9 @@
     -24.5,
     -166.0,
     20.5,
-    57.0
+    -11.0
    ],
-   "z": -84.0,
+   "z": -54.0,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -188,7 +188,7 @@
    "fare": [
     {
      "axis": "u",
-     "at": 33.0,
+     "at": -52.0,
      "from": -23.5,
      "cls": "derived",
      "src": [
@@ -210,19 +210,19 @@
   },
   {
    "id": "mq-mzs-low",
-   "name": "Emergency stair down to the lower mezzanine",
+   "name": "Stair down to the lower mezzanine",
    "line": "mq",
    "kind": "stair",
    "rect": [
     -5.0,
     -130.0,
     1.0,
-    15.0
+    -70.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -18.0,
-    "z1": -84.0
+    "z0": -26.0,
+    "z1": -54.0
    },
    "src": [
     "est"
@@ -235,14 +235,14 @@
    "kind": "escalator",
    "rect": [
     -8.0,
-    57.0,
+    -11.0,
     -2.0,
-    86.0
+    73.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -84.0,
-    "z1": -97
+    "z0": -54.0,
+    "z1": -98.9
    },
    "src": [
     "est"
@@ -255,7 +255,7 @@
    "line": "mq",
    "kind": "stair",
    "rect": [
-    -63.5,
+    -81.5,
     -166.0,
     -24.5,
     -160.0
@@ -263,7 +263,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -18.0
+    "z1": -26.0
    },
    "src": [
     "ent",
@@ -279,12 +279,12 @@
    "rect": [
     20.5,
     -158.0,
-    59.5,
+    77.5,
     -152.0
    ],
    "ramp": {
     "axis": "u",
-    "z0": -18.0,
+    "z0": -26.0,
     "z1": 0
    },
    "src": [
@@ -299,7 +299,7 @@
    "line": "mq",
    "kind": "stair",
    "rect": [
-    -63.5,
+    -81.5,
     -158.0,
     -24.5,
     -152.0
@@ -307,7 +307,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -18.0
+    "z1": -26.0
    },
    "src": [
     "ent",
@@ -326,7 +326,7 @@
     20.5,
     386.5
    ],
-   "z": -18.0,
+   "z": -26.0,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -340,11 +340,11 @@
    "kind": "mezzanine",
    "rect": [
     -24.5,
-    163.5,
+    243.5,
     20.5,
     386.5
    ],
-   "z": -84.0,
+   "z": -54.0,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -353,7 +353,7 @@
    "fare": [
     {
      "axis": "u",
-     "at": 187.5,
+     "at": 272.5,
      "from": -23.5,
      "cls": "derived",
      "src": [
@@ -375,19 +375,19 @@
   },
   {
    "id": "mq-mzn-low",
-   "name": "Emergency stair down to the lower mezzanine",
+   "name": "Stair down to the lower mezzanine",
    "line": "mq",
    "kind": "stair",
    "rect": [
     -5.0,
-    205.5,
+    290.5,
     1.0,
     350.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": -84.0,
-    "z1": -18.0
+    "z0": -54.0,
+    "z1": -26.0
    },
    "src": [
     "est"
@@ -400,14 +400,14 @@
    "kind": "escalator",
    "rect": [
     -8.0,
-    134.5,
+    159.5,
     -2.0,
-    163.5
+    243.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": -97,
-    "z1": -84.0
+    "z0": -98.9,
+    "z1": -54.0
    },
    "src": [
     "est"
@@ -422,12 +422,12 @@
    "rect": [
     20.5,
     372.5,
-    59.5,
+    77.5,
     378.5
    ],
    "ramp": {
     "axis": "u",
-    "z0": -18.0,
+    "z0": -26.0,
     "z1": 0
    },
    "src": [
@@ -442,7 +442,7 @@
    "line": "mq",
    "kind": "stair",
    "rect": [
-    -63.5,
+    -81.5,
     380.5,
     -24.5,
     386.5
@@ -450,7 +450,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -18.0
+    "z1": -26.0
    },
    "src": [
     "ent",
@@ -466,12 +466,12 @@
    "rect": [
     20.5,
     380.5,
-    59.5,
+    77.5,
     386.5
    ],
    "ramp": {
     "axis": "u",
-    "z0": -18.0,
+    "z0": -26.0,
     "z1": 0
    },
    "src": [
@@ -487,14 +487,14 @@
    "kind": "stair",
    "rect": [
     -5.0,
-    90.0,
+    92.0,
     1.0,
-    133.0
+    134.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -97,
-    "z1": -117.5
+    "z0": -98.9,
+    "z1": -118.5
    },
    "src": [
     "est"
@@ -505,7 +505,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -18.0
+    "z1": -26.0
    },
    "src": [
     "ent",
@@ -517,7 +517,7 @@
    "code": "ES401",
    "name": "Street escalator 5",
    "rect": [
-    -62.5,
+    -76.5,
     -151.0,
     -24.5,
     -145.0
@@ -527,7 +527,7 @@
    "line": "mq",
    "ramp": {
     "axis": "u",
-    "z0": -18.0,
+    "z0": -26.0,
     "z1": 0
    },
    "src": [
@@ -542,7 +542,7 @@
    "rect": [
     20.5,
     -151.0,
-    58.5,
+    72.5,
     -145.0
    ]
   },
@@ -550,8 +550,8 @@
    "line": "mq",
    "ramp": {
     "axis": "v",
-    "z0": -84.0,
-    "z1": -18.0
+    "z0": -54.0,
+    "z1": -26.0
    },
    "src": [
     "est"
@@ -562,7 +562,7 @@
    "name": "Escalator down to the lower mezzanine",
    "rect": [
     2.0,
-    229.5,
+    295.5,
     8.0,
     350.5
    ]
@@ -571,8 +571,8 @@
    "line": "mq",
    "ramp": {
     "axis": "v",
-    "z0": -18.0,
-    "z1": -84.0
+    "z0": -26.0,
+    "z1": -54.0
    },
    "src": [
     "est"
@@ -585,15 +585,15 @@
     2.0,
     -130.0,
     8.0,
-    -9.0
+    -75.0
    ]
   },
   {
    "line": "mq",
    "ramp": {
     "axis": "v",
-    "z0": -84.0,
-    "z1": -97
+    "z0": -54.0,
+    "z1": -98.9
    },
    "src": [
     "est"
@@ -604,17 +604,17 @@
    "name": "Escalator down to M Q platform 1",
    "rect": [
     -1.0,
-    57.0,
+    -11.0,
     5.0,
-    86.0
+    73.0
    ]
   },
   {
    "line": "mq",
    "ramp": {
     "axis": "v",
-    "z0": -97,
-    "z1": -84.0
+    "z0": -98.9,
+    "z1": -54.0
    },
    "src": [
     "est"
@@ -625,9 +625,9 @@
    "name": "Escalator down to M Q platform 1",
    "rect": [
     -1.0,
-    134.5,
+    159.5,
     5.0,
-    163.5
+    243.5
    ]
   }
  ],
@@ -641,7 +641,7 @@
     -225.5,
     386.5
    ],
-   "rail": -100.76,
+   "rail": -102.66,
    "dir": 1
   },
   {
@@ -653,7 +653,7 @@
     -225.5,
     386.5
    ],
-   "rail": -100.76,
+   "rail": -102.66,
    "dir": 1
   },
   {
@@ -665,7 +665,7 @@
     -225.5,
     385.5
    ],
-   "rail": -121.26,
+   "rail": -122.26,
    "dir": -1
   },
   {
@@ -677,7 +677,7 @@
     -225.5,
     385.5
    ],
-   "rail": -121.26,
+   "rail": -122.26,
    "dir": -1
   }
  ],
@@ -686,73 +686,85 @@
    "code": "EL401",
    "at": [
     -18.0,
-    260.0
+    291.0
    ],
    "z": [
-    -84.0,
+    -54.0,
     0
    ],
-   "why": "moved 0 ft onto the floors it joins"
+   "why": "moved 31 ft onto the floors it joins"
   },
   {
    "code": "EL402",
    "at": [
     1.0,
-    38.2
+    -33.5
    ],
    "z": [
-    -97,
-    -84.0
+    -98.9,
+    -54.0
    ],
-   "why": "moved 167 ft onto the floors it joins"
+   "why": "moved 96 ft onto the floors it joins"
   },
   {
    "code": "EL440",
    "at": [
     0.5,
-    182.2
+    259.0
    ],
    "z": [
-    -117.5,
-    -84.0
+    -118.5,
+    -54.0
    ],
-   "why": "moved 263 ft onto the floors it joins"
+   "why": "moved 188 ft onto the floors it joins"
   },
   {
    "code": "EL441",
    "at": [
     1.0,
-    174.8
+    267.2
    ],
    "z": [
-    -97,
-    -84.0
+    -98.9,
+    -54.0
    ],
-   "why": "moved 270 ft onto the floors it joins"
+   "why": "moved 180 ft onto the floors it joins"
   },
   {
    "code": "EL442",
    "at": [
     0.5,
-    49.5
+    251.5
    ],
    "z": [
-    -117.5,
-    -84.0
+    -118.5,
+    -54.0
    ],
-   "why": "moved 394 ft onto the floors it joins"
+   "why": "moved 196 ft onto the floors it joins"
+  },
+  {
+   "code": "EL443",
+   "at": [
+    1.0,
+    -24.5
+   ],
+   "z": [
+    -98.9,
+    -54.0
+   ],
+   "why": "moved 467 ft onto the floors it joins"
   },
   {
    "code": "EL444",
    "at": [
-    17.0,
-    27.8
+    15.0,
+    383.0
    ],
    "z": [
-    -84.0,
+    -54.0,
     0
    ],
-   "why": "moved 361 ft onto the floors it joins"
+   "why": "moved 15 ft onto the floors it joins"
   }
  ],
  "entrances": {
@@ -798,7 +810,6 @@
   "escalator ES405 (intermediate mezzanine (Lexington Ave & 63 St) to lower mezzanine): no flight between those floors is drawn; not drawn",
   "escalator ES406 (lower mezzanine to intermediate mezzanine for Lexington Ave & 63 St exit): no flight between those floors is drawn; not drawn",
   "escalator ES458 (3rd Ave & 63 St (SE corner) to mezzanine): no flight between those floors is drawn; not drawn",
-  "escalator ES459 (mezzanine to 3rd Ave & 63 St (SE corner)): no flight between those floors is drawn; not drawn",
-  "elevator EL443: no clear place on the floors it joins; not drawn"
+  "escalator ES459 (mezzanine to 3rd Ave & 63 St (SE corner)): no flight between those floors is drawn; not drawn"
  ]
 }

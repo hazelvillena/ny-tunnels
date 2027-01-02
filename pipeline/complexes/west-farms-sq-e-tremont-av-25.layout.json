@@ -51,7 +51,7 @@
   "ene": {
    "id": "mta-equipment",
    "class": "sourced",
-   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position; halls at the levels the rises of ES106 put them"
   }
  },
  "shells": [
@@ -142,7 +142,7 @@
     5.5,
     179.0
    ],
-   "z": 30.3,
+   "z": 20.0,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -178,14 +178,14 @@
    "kind": "stair",
    "rect": [
     -56.0,
-    112.0,
+    86.0,
     -50.0,
     143.0
    ],
    "ramp": {
     "axis": "v",
     "z0": 46.3,
-    "z1": 30.3
+    "z1": 20.0
    },
    "src": [
     "est"
@@ -198,14 +198,14 @@
    "kind": "stair",
    "rect": [
     -3.5,
-    112.0,
+    86.0,
     2.5,
     143.0
    ],
    "ramp": {
     "axis": "v",
     "z0": 46.3,
-    "z1": 30.3
+    "z1": 20.0
    },
    "src": [
     "est"
@@ -217,7 +217,7 @@
    "line": "25",
    "kind": "escalator",
    "rect": [
-    -118.0,
+    -100.0,
     165.0,
     -59.0,
     171.0
@@ -225,7 +225,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": 30.3
+    "z1": 20.0
    },
    "src": [
     "ent",
@@ -242,12 +242,12 @@
    "rect": [
     5.5,
     165.0,
-    69.5,
+    47.5,
     171.0
    ],
    "ramp": {
     "axis": "u",
-    "z0": 30.3,
+    "z0": 20.0,
     "z1": 0
    },
    "src": [
@@ -264,12 +264,12 @@
    "rect": [
     5.5,
     173.0,
-    69.5,
+    47.5,
     179.0
    ],
    "ramp": {
     "axis": "u",
-    "z0": 30.3,
+    "z0": 20.0,
     "z1": 0
    },
    "src": [
@@ -284,7 +284,7 @@
    "line": "25",
    "kind": "stair",
    "rect": [
-    -123.0,
+    -101.0,
     173.0,
     -59.0,
     179.0
@@ -292,7 +292,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": 30.3
+    "z1": 20.0
    },
    "src": [
     "ent",

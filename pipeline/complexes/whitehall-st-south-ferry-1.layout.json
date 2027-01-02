@@ -58,7 +58,7 @@
   "ene": {
    "id": "mta-equipment",
    "class": "sourced",
-   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position; halls at the levels the rises of ES374, ES375 put them"
   }
  },
  "shells": [
@@ -129,7 +129,7 @@
     18.5,
     -175.5
    ],
-   "z": -18.0,
+   "z": -24.3,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -167,11 +167,11 @@
     -14.0,
     -175.5,
     -8.0,
-    -109.5
+    -119.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": -18.0,
+    "z0": -24.3,
     "z1": -50.0
    },
    "src": [
@@ -186,12 +186,12 @@
    "rect": [
     18.5,
     -217.5,
-    57.5,
+    67.5,
     -211.5
    ],
    "ramp": {
     "axis": "u",
-    "z0": -18.0,
+    "z0": -24.3,
     "z1": 0
    },
    "src": [
@@ -208,12 +208,12 @@
    "rect": [
     18.5,
     -210.5,
-    57.5,
+    67.5,
     -204.5
    ],
    "ramp": {
     "axis": "u",
-    "z0": -18.0,
+    "z0": -24.3,
     "z1": 0
    },
    "src": [
@@ -233,7 +233,7 @@
     18.5,
     320.0
    ],
-   "z": -18.0,
+   "z": -24.3,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -269,14 +269,14 @@
    "kind": "escalator",
    "rect": [
     -14.0,
-    222.0,
+    233.0,
     -8.0,
     284.0
    ],
    "ramp": {
     "axis": "v",
     "z0": -50.0,
-    "z1": -18.0
+    "z1": -24.3
    },
    "src": [
     "est"
@@ -291,12 +291,12 @@
    "rect": [
     18.5,
     314.0,
-    57.5,
+    67.5,
     320.0
    ],
    "ramp": {
     "axis": "u",
-    "z0": -18.0,
+    "z0": -24.3,
     "z1": 0
    },
    "src": [
@@ -309,7 +309,7 @@
    "line": "1",
    "ramp": {
     "axis": "v",
-    "z0": -18.0,
+    "z0": -24.3,
     "z1": -50.0
    },
    "src": [
@@ -323,7 +323,7 @@
     -7.0,
     -175.5,
     -1.0,
-    -113.5
+    -124.5
    ]
   },
   {
@@ -331,7 +331,7 @@
    "ramp": {
     "axis": "v",
     "z0": -50.0,
-    "z1": -18.0
+    "z1": -24.3
    },
    "src": [
     "est"
@@ -342,7 +342,7 @@
    "name": "Escalator down to 1 platform",
    "rect": [
     -7.0,
-    222.0,
+    233.0,
     -1.0,
     284.0
    ]
@@ -351,7 +351,7 @@
    "line": "1",
    "ramp": {
     "axis": "u",
-    "z0": -18.0,
+    "z0": -24.3,
     "z1": 0
    },
    "src": [
@@ -366,7 +366,7 @@
    "rect": [
     18.5,
     307.0,
-    56.5,
+    67.5,
     313.0
    ]
   },
@@ -381,7 +381,7 @@
     26.5,
     -185.5
    ],
-   "z": -18.0,
+   "z": -24.3,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -424,7 +424,7 @@
     -214.0
    ],
    "z": [
-    -18.0,
+    -24.3,
     0
    ],
    "why": "moved 80 ft onto the floors it joins"
@@ -437,7 +437,7 @@
    ],
    "z": [
     -50.0,
-    -18.0
+    -24.3
    ],
    "why": "moved 91 ft onto the floors it joins"
   }

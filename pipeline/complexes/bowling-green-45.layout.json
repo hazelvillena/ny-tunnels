@@ -51,7 +51,7 @@
   "ene": {
    "id": "mta-equipment",
    "class": "sourced",
-   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position; halls at the levels the rises of ES336, ES337, ES338, ES339, ES340, ES341, ES342, ES343 put them"
   }
  },
  "shells": [
@@ -143,7 +143,7 @@
     69.5,
     -117.0
    ],
-   "z": -18.0,
+   "z": -20.0,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -159,9 +159,9 @@
     -10.5,
     -153.0,
     69.5,
-    4.0
+    -20.0
    ],
-   "z": -50.0,
+   "z": -40.0,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -170,7 +170,7 @@
    "fare": [
     {
      "axis": "u",
-     "at": -33.0,
+     "at": -57.0,
      "from": -9.5,
      "cls": "derived",
      "src": [
@@ -199,12 +199,12 @@
     26.5,
     -117.0,
     32.5,
-    -51.0
+    -75.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -18.0,
-    "z1": -50.0
+    "z0": -20.0,
+    "z1": -40.0
    },
    "src": [
     "est"
@@ -217,13 +217,13 @@
    "kind": "escalator",
    "rect": [
     10.0,
-    4.0,
+    -20.0,
     16.0,
-    33.0
+    26.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -50.0,
+    "z0": -40.0,
     "z1": -63.0
    },
    "src": [
@@ -238,13 +238,13 @@
    "kind": "escalator",
    "rect": [
     50.0,
-    4.0,
+    -20.0,
     56.0,
-    33.0
+    26.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -50.0,
+    "z0": -40.0,
     "z1": -63.0
    },
    "src": [
@@ -258,7 +258,7 @@
    "line": "45",
    "kind": "stair",
    "rect": [
-    -49.5,
+    -52.5,
     -160.0,
     -10.5,
     -154.0
@@ -266,7 +266,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -18.0
+    "z1": -20.0
    },
    "src": [
     "ent",
@@ -280,7 +280,7 @@
    "line": "45",
    "kind": "stair",
    "rect": [
-    -49.5,
+    -52.5,
     -153.0,
     -10.5,
     -147.0
@@ -288,7 +288,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -18.0
+    "z1": -20.0
    },
    "src": [
     "ent",
@@ -302,7 +302,7 @@
    "line": "45",
    "kind": "stair",
    "rect": [
-    -49.5,
+    -52.5,
     -145.0,
     -10.5,
     -139.0
@@ -310,7 +310,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -18.0
+    "z1": -20.0
    },
    "src": [
     "ent",
@@ -326,12 +326,12 @@
    "rect": [
     69.5,
     -145.0,
-    108.5,
+    111.5,
     -139.0
    ],
    "ramp": {
     "axis": "u",
-    "z0": -18.0,
+    "z0": -20.0,
     "z1": 0
    },
    "src": [
@@ -348,12 +348,12 @@
    "rect": [
     69.5,
     -152.0,
-    108.5,
+    111.5,
     -146.0
    ],
    "ramp": {
     "axis": "u",
-    "z0": -18.0,
+    "z0": -20.0,
     "z1": 0
    },
    "src": [
@@ -366,8 +366,8 @@
    "line": "45",
    "ramp": {
     "axis": "v",
-    "z0": -18.0,
-    "z1": -50.0
+    "z0": -20.0,
+    "z1": -40.0
    },
    "src": [
     "est"
@@ -380,15 +380,15 @@
     33.5,
     -117.0,
     39.5,
-    -55.0
+    -76.0
    ]
   },
   {
    "line": "45",
    "ramp": {
     "axis": "v",
-    "z0": -18.0,
-    "z1": -50.0
+    "z0": -20.0,
+    "z1": -40.0
    },
    "src": [
     "est"
@@ -401,14 +401,14 @@
     19.5,
     -117.0,
     25.5,
-    -55.0
+    -76.0
    ]
   },
   {
    "line": "45",
    "ramp": {
     "axis": "v",
-    "z0": -50.0,
+    "z0": -40.0,
     "z1": -63.0
    },
    "src": [
@@ -420,16 +420,16 @@
    "name": "Escalator down to 4 5 platform 2",
    "rect": [
     57.0,
-    4.0,
+    -20.0,
     63.0,
-    33.0
+    26.0
    ]
   },
   {
    "line": "45",
    "ramp": {
     "axis": "v",
-    "z0": -50.0,
+    "z0": -40.0,
     "z1": -63.0
    },
    "src": [
@@ -441,9 +441,9 @@
    "name": "Escalator down to 4 5 platform 1",
    "rect": [
     17.0,
-    4.0,
+    -20.0,
     23.0,
-    33.0
+    26.0
    ]
   }
  ],
@@ -478,25 +478,25 @@
    "code": "EL710",
    "at": [
     5.0,
-    -51.5
+    -75.5
    ],
    "z": [
-    -50.0,
+    -40.0,
     0
    ],
-   "why": "moved 8 ft onto the floors it joins"
+   "why": "moved 32 ft onto the floors it joins"
   },
   {
    "code": "EL711",
    "at": [
     49.0,
-    -14.5
+    -38.5
    ],
    "z": [
     -63.0,
-    -50.0
+    -40.0
    ],
-   "why": "moved 186 ft onto the floors it joins"
+   "why": "moved 162 ft onto the floors it joins"
   }
  ],
  "entrances": {

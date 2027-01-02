@@ -119,5 +119,20 @@ class Rules(unittest.TestCase):
         self.assertEqual((stops[0]["z"], stops[0]["depth_src"]), (-rules.MEZZ, "estimated"))
 
 
+class Halls(unittest.TestCase):
+    """What the machines' records say of the halls between the street and the platforms."""
+    here = cx("Subway", [{"kind": "escalator", "rise_ft": 20.0, "serving": "street to upper mezzanine"}, {"kind": "escalator", "rise_ft": 20.5, "serving": "upper mezzanine to lower mezzanine"},
+                         {"kind": "escalator", "rise_ft": 22.0, "serving": "lower mezzanine to platform"}])
+
+    def test_halls_lie_where_the_rises_put_them(self):
+        at = lambda name, top: (rules.hall_level(self.here, "X01", {name}, top) or [None])[0]
+        self.assertEqual([at("upper mezzanine", -62.5), at("lower mezzanine", -62.5), at("central mezzanine", -62.5)], [-20, -40.5, None])
+        self.assertIsNone(at("lower mezzanine", -45))  # no room over the platform
+
+    def test_most_of_the_readings_decide(self):
+        self.assertTrue(rules.agree([20, 20.5, 60]))
+        self.assertFalse(rules.agree([10, 30, 50, 70]))
+
+
 if __name__ == "__main__":
     unittest.main()

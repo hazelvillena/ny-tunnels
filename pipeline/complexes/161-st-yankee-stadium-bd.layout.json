@@ -55,7 +55,7 @@
   "ene": {
    "id": "mta-equipment",
    "class": "sourced",
-   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position; halls at the levels the rises of EL134, EL135 put them"
   }
  },
  "shells": [
@@ -142,11 +142,11 @@
    "kind": "mezzanine",
    "rect": [
     5.5,
-    -75.0,
+    -89.0,
     110.5,
     -39.0
    ],
-   "z": -27.0,
+   "z": -29.79,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -156,7 +156,7 @@
     {
      "axis": "u",
      "at": -57.0,
-     "from": 16.5,
+     "from": 6.5,
      "cls": "derived",
      "src": [
       "mta-amenities"
@@ -184,11 +184,11 @@
     19.0,
     -39.0,
     25.0,
-    -13.0
+    -17.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -27.0,
+    "z0": -29.79,
     "z1": -40.0
    },
    "src": [
@@ -204,11 +204,11 @@
     91.0,
     -39.0,
     97.0,
-    -13.0
+    -17.0
    ],
    "ramp": {
     "axis": "v",
-    "z0": -27.0,
+    "z0": -29.79,
     "z1": -40.0
    },
    "src": [
@@ -222,13 +222,13 @@
    "kind": "stair",
    "rect": [
     110.5,
-    -75.0,
-    168.5,
-    -69.0
+    -89.0,
+    173.5,
+    -83.0
    ],
    "ramp": {
     "axis": "u",
-    "z0": -27.0,
+    "z0": -29.79,
     "z1": 0
    },
    "src": [
@@ -243,15 +243,15 @@
    "line": "bd",
    "kind": "stair",
    "rect": [
-    -52.5,
-    -75.0,
-    5.5,
-    -69.0
+    110.5,
+    -82.0,
+    173.5,
+    -76.0
    ],
    "ramp": {
     "axis": "u",
-    "z0": 0,
-    "z1": -27.0
+    "z0": -29.79,
+    "z1": 0
    },
    "src": [
     "ent",
@@ -267,12 +267,12 @@
    "rect": [
     110.5,
     -67.0,
-    168.5,
+    173.5,
     -61.0
    ],
    "ramp": {
     "axis": "u",
-    "z0": -27.0,
+    "z0": -29.79,
     "z1": 0
    },
    "src": [
@@ -287,15 +287,15 @@
    "line": "bd",
    "kind": "stair",
    "rect": [
-    -52.5,
-    -67.0,
-    5.5,
-    -61.0
+    110.5,
+    -74.0,
+    173.5,
+    -68.0
    ],
    "ramp": {
     "axis": "u",
-    "z0": 0,
-    "z1": -27.0
+    "z0": -29.79,
+    "z1": 0
    },
    "src": [
     "ent",
@@ -314,7 +314,7 @@
     110.5,
     384.5
    ],
-   "z": -27.0,
+   "z": -29.79,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -350,14 +350,14 @@
    "kind": "stair",
    "rect": [
     19.0,
-    322.5,
+    326.5,
     25.0,
     348.5
    ],
    "ramp": {
     "axis": "v",
     "z0": -40.0,
-    "z1": -27.0
+    "z1": -29.79
    },
    "src": [
     "est"
@@ -370,14 +370,14 @@
    "kind": "stair",
    "rect": [
     91.0,
-    322.5,
+    326.5,
     97.0,
     348.5
    ],
    "ramp": {
     "axis": "v",
     "z0": -40.0,
-    "z1": -27.0
+    "z1": -29.79
    },
    "src": [
     "est"
@@ -389,7 +389,7 @@
    "line": "bd",
    "kind": "stair",
    "rect": [
-    -52.5,
+    -57.5,
     378.5,
     5.5,
     384.5
@@ -397,7 +397,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -27.0
+    "z1": -29.79
    },
    "src": [
     "ent",
@@ -411,7 +411,7 @@
    "line": "bd",
    "kind": "stair",
    "rect": [
-    -52.5,
+    -57.5,
     371.5,
     5.5,
     377.5
@@ -419,7 +419,7 @@
    "ramp": {
     "axis": "u",
     "z0": 0,
-    "z1": -27.0
+    "z1": -29.79
    },
    "src": [
     "ent",
@@ -438,7 +438,7 @@
     5.5,
     -43.0
    ],
-   "z": -27.0,
+   "z": -29.79,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -493,14 +493,14 @@
   {
    "code": "EL131",
    "at": [
-    49.0,
+    39.0,
     -62.2
    ],
    "z": [
-    -27.0,
+    -29.79,
     0
    ],
-   "why": "moved 73 ft onto the floors it joins"
+   "why": "moved 67 ft onto the floors it joins"
   },
   {
    "code": "EL132",
@@ -510,33 +510,33 @@
    ],
    "z": [
     -40.0,
-    -27.0
+    -29.79
    ],
    "why": "moved 56 ft onto the floors it joins"
   },
   {
    "code": "EL134",
    "at": [
-    13.0,
+    31.0,
     -42.5
    ],
    "z": [
     -40.0,
-    -27.0
+    -29.79
    ],
-   "why": "moved 50 ft onto the floors it joins"
+   "why": "moved 46 ft onto the floors it joins"
   },
   {
    "code": "EL135",
    "at": [
-    13.0,
-    -50.0
+    9.0,
+    -42.5
    ],
    "z": [
     -40.0,
-    -27.0
+    -29.79
    ],
-   "why": "moved 80 ft onto the floors it joins"
+   "why": "moved 72 ft onto the floors it joins"
   }
  ],
  "entrances": {

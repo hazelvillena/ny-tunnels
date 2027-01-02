@@ -50,7 +50,7 @@
   "ene": {
    "id": "mta-equipment",
    "class": "sourced",
-   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position"
+   "note": "MTA Subway Elevator and Escalator Asset Inventory: code, what it links, rise, approximate position; halls at the levels the rises of ES621, ES622, ES623, ES624, ES625, ES626, ES627, ES628, ES629, ES630, ES631, ES632, ES633, ES634, ES635, ES636 put them"
   }
  },
  "shells": [
@@ -121,7 +121,7 @@
     27.0,
     54.5
    ],
-   "z": -18.0,
+   "z": -30.0,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -157,11 +157,11 @@
    "kind": "mezzanine",
    "rect": [
     -32.0,
-    -244.5,
+    -214.5,
     27.0,
     31.5
    ],
-   "z": -112.0,
+   "z": -111.7,
    "ceil": 9,
    "shell": true,
    "src": [
@@ -174,15 +174,15 @@
    "line": "7",
    "kind": "escalator",
    "rect": [
-    -5.5,
-    -173.5,
-    0.5,
+    1.5,
+    -152.5,
+    7.5,
     -4.5
    ],
    "ramp": {
     "axis": "v",
-    "z0": -112.0,
-    "z1": -18.0
+    "z0": -111.7,
+    "z1": -30.0
    },
    "src": [
     "est"
@@ -196,14 +196,14 @@
    "kind": "stair",
    "rect": [
     -5.5,
-    -270.5,
+    -241.5,
     0.5,
-    -244.5
+    -214.5
    ],
    "ramp": {
     "axis": "v",
     "z0": -125.0,
-    "z1": -112.0
+    "z1": -111.7
    },
    "src": [
     "est"
@@ -217,12 +217,12 @@
    "rect": [
     27.0,
     17.5,
-    65.0,
+    85.0,
     23.5
    ],
    "ramp": {
     "axis": "u",
-    "z0": -18.0,
+    "z0": -30.0,
     "z1": 0
    },
    "src": [
@@ -240,12 +240,12 @@
    "rect": [
     27.0,
     25.5,
-    65.0,
+    85.0,
     31.5
    ],
    "ramp": {
     "axis": "u",
-    "z0": -18.0,
+    "z0": -30.0,
     "z1": 0
    },
    "src": [
@@ -259,8 +259,8 @@
    "line": "7",
    "ramp": {
     "axis": "v",
-    "z0": -112.0,
-    "z1": -18.0
+    "z0": -111.7,
+    "z1": -30.0
    },
    "src": [
     "est"
@@ -270,9 +270,9 @@
    "code": "ES621",
    "name": "Escalator down to the lower mezzanine",
    "rect": [
-    1.5,
-    -173.5,
     7.5,
+    -152.5,
+    13.5,
     -4.5
    ]
   },
@@ -280,8 +280,8 @@
    "line": "7",
    "ramp": {
     "axis": "v",
-    "z0": -112.0,
-    "z1": -18.0
+    "z0": -111.7,
+    "z1": -30.0
    },
    "src": [
     "est"
@@ -291,9 +291,9 @@
    "code": "ES622",
    "name": "Escalator down to the lower mezzanine",
    "rect": [
-    -12.5,
-    -173.5,
-    -6.5,
+    -4.5,
+    -152.5,
+    1.5,
     -4.5
    ]
   },
@@ -301,8 +301,8 @@
    "line": "7",
    "ramp": {
     "axis": "v",
-    "z0": -112.0,
-    "z1": -18.0
+    "z0": -111.7,
+    "z1": -30.0
    },
    "src": [
     "est"
@@ -312,9 +312,9 @@
    "code": "ES623",
    "name": "Escalator down to the lower mezzanine",
    "rect": [
-    8.5,
-    -173.5,
-    14.5,
+    13.5,
+    -152.5,
+    19.5,
     -4.5
    ]
   },
@@ -322,8 +322,8 @@
    "line": "7",
    "ramp": {
     "axis": "v",
-    "z0": -112.0,
-    "z1": -18.0
+    "z0": -111.7,
+    "z1": -30.0
    },
    "src": [
     "est"
@@ -333,9 +333,9 @@
    "code": "ES624",
    "name": "Escalator down to the lower mezzanine",
    "rect": [
-    -19.5,
-    -173.5,
-    -13.5,
+    -10.5,
+    -152.5,
+    -4.5,
     -4.5
    ]
   },
@@ -343,8 +343,8 @@
    "line": "7",
    "ramp": {
     "axis": "v",
-    "z0": -112.0,
-    "z1": -18.0
+    "z0": -111.7,
+    "z1": -30.0
    },
    "src": [
     "est"
@@ -354,9 +354,9 @@
    "code": "ES625",
    "name": "Escalator down to the lower mezzanine",
    "rect": [
-    15.5,
-    -173.5,
-    21.5,
+    19.5,
+    -152.5,
+    25.5,
     -4.5
    ]
   },
@@ -364,7 +364,7 @@
    "line": "7",
    "ramp": {
     "axis": "u",
-    "z0": -18.0,
+    "z0": -30.0,
     "z1": 0
    },
    "src": [
@@ -379,7 +379,7 @@
    "rect": [
     27.0,
     31.5,
-    65.0,
+    85.0,
     37.5
    ]
   },
@@ -387,7 +387,7 @@
    "line": "7",
    "ramp": {
     "axis": "u",
-    "z0": -18.0,
+    "z0": -30.0,
     "z1": 0
    },
    "src": [
@@ -402,7 +402,7 @@
    "rect": [
     27.0,
     39.5,
-    65.0,
+    85.0,
     45.5
    ]
   },
@@ -410,7 +410,7 @@
    "line": "7",
    "ramp": {
     "axis": "u",
-    "z0": -18.0,
+    "z0": -30.0,
     "z1": 0
    },
    "src": [
@@ -425,7 +425,7 @@
    "rect": [
     27.0,
     45.5,
-    65.0,
+    85.0,
     51.5
    ]
   },
@@ -433,8 +433,8 @@
    "line": "7",
    "ramp": {
     "axis": "v",
-    "z0": -112.0,
-    "z1": -18.0
+    "z0": -111.7,
+    "z1": -30.0
    },
    "src": [
     "est"
@@ -444,10 +444,56 @@
    "code": "ES633",
    "name": "Escalator down to the lower mezzanine",
    "rect": [
-    -26.5,
-    -173.5,
-    -20.5,
+    -16.5,
+    -152.5,
+    -10.5,
     -4.5
+   ]
+  },
+  {
+   "id": "7-mz-low-es633-el601",
+   "name": "Inclined elevator",
+   "line": "7",
+   "kind": "ramp",
+   "type": "inclined_elevator",
+   "rect": [
+    -30.5,
+    -165.5,
+    -23.5,
+    -4.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -111.7,
+    "z1": -30.0
+   },
+   "code": "EL601",
+   "src": [
+    "ene",
+    "est"
+   ]
+  },
+  {
+   "id": "7-mz-low-es633-el602",
+   "name": "Inclined elevator",
+   "line": "7",
+   "kind": "ramp",
+   "type": "inclined_elevator",
+   "rect": [
+    -23.5,
+    -165.5,
+    -16.5,
+    -4.5
+   ],
+   "ramp": {
+    "axis": "v",
+    "z0": -111.7,
+    "z1": -30.0
+   },
+   "code": "EL602",
+   "src": [
+    "ene",
+    "est"
    ]
   }
  ],
@@ -479,37 +525,13 @@
  ],
  "equipment": [
   {
-   "code": "EL601",
-   "at": [
-    23.5,
-    3.0
-   ],
-   "z": [
-    -112.0,
-    -18.0
-   ],
-   "why": "moved 410 ft onto the floors it joins"
-  },
-  {
-   "code": "EL602",
-   "at": [
-    15.5,
-    3.0
-   ],
-   "z": [
-    -112.0,
-    -18.0
-   ],
-   "why": "moved 420 ft onto the floors it joins"
-  },
-  {
    "code": "EL603",
    "at": [
     8.5,
     32.0
    ],
    "z": [
-    -18.0,
+    -30.0,
     0
    ],
    "why": "moved 438 ft onto the floors it joins"

@@ -5,8 +5,8 @@
  "name": "33 St",
  "blurb": "6 · Lexington Av line, subway. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
  "anchor_stop": "632",
- "bearing_deg": 29.0,
- "frame_note": "v runs along the track (bearing 29.0). Origin: GTFS stop 632. Feet.",
+ "bearing_deg": 28.9,
+ "frame_note": "v runs along the track (bearing 28.9). Origin: GTFS stop 632. Feet.",
  "streets": [],
  "lines": {
   "6": {
@@ -176,9 +176,9 @@
    "line": "6",
    "kind": "stair",
    "rect": [
-    -50.5,
+    -51.0,
     -234.0,
-    -44.5,
+    -45.0,
     -179.0
    ],
    "ramp": {

@@ -5,8 +5,8 @@
  "name": "Gates Av",
  "blurb": "J Z · Jamaica line, elevated. Drafted from open data: OpenStreetMap platforms, MTA entrances and fare counts.",
  "anchor_stop": "J30",
- "bearing_deg": 127.0,
- "frame_note": "v runs along the track (bearing 127.0). Origin: GTFS stop J30. Feet.",
+ "bearing_deg": 126.7,
+ "frame_note": "v runs along the track (bearing 126.7). Origin: GTFS stop J30. Feet.",
  "streets": [],
  "lines": {
   "jz": {
@@ -60,9 +60,9 @@
    "line": "jz",
    "rect": [
     -25.0,
-    -259.5,
+    -259.0,
     34.0,
-    276.0
+    275.5
    ],
    "floor": 24.99,
    "ceil": 41.5,
@@ -80,9 +80,9 @@
    "kind": "street",
    "rect": [
     -225.0,
-    -459.5,
+    -459.0,
     234.0,
-    476.0
+    475.5
    ],
    "z": 0,
    "src": [
@@ -96,7 +96,7 @@
    "kind": "platform",
    "rect": [
     -25.0,
-    -259.5,
+    -259.0,
     -15.0,
     275.0
    ],
@@ -117,9 +117,9 @@
    "kind": "platform",
    "rect": [
     24.0,
-    -258.0,
+    -258.5,
     34.0,
-    276.0
+    275.5
    ],
    "z": 30.5,
    "edge": [
@@ -138,9 +138,9 @@
    "kind": "mezzanine",
    "rect": [
     -25.0,
-    -259.5,
+    -259.0,
     34.0,
-    -223.5
+    -223.0
    ],
    "z": 14.5,
    "ceil": 9,
@@ -151,7 +151,7 @@
    "fare": [
     {
      "axis": "u",
-     "at": -241.5,
+     "at": -241.0,
      "from": -24.0,
      "cls": "derived",
      "src": [
@@ -178,9 +178,9 @@
    "kind": "stair",
    "rect": [
     -23.0,
-    -223.5,
+    -223.0,
     -17.0,
-    -192.5
+    -192.0
    ],
    "ramp": {
     "axis": "v",
@@ -198,9 +198,9 @@
    "kind": "stair",
    "rect": [
     26.0,
-    -223.5,
+    -223.0,
     32.0,
-    -192.5
+    -192.0
    ],
    "ramp": {
     "axis": "v",
@@ -218,9 +218,9 @@
    "kind": "stair",
    "rect": [
     -25.0,
-    -288.5,
+    -288.0,
     -19.0,
-    -259.5
+    -259.0
    ],
    "ramp": {
     "axis": "v",
@@ -239,10 +239,10 @@
    "line": "jz",
    "kind": "stair",
    "rect": [
-    26.5,
-    -288.5,
-    32.5,
-    -259.5
+    25.0,
+    -288.0,
+    31.0,
+    -259.0
    ],
    "ramp": {
     "axis": "v",
@@ -263,7 +263,7 @@
    "axis": "v",
    "at": -8.5,
    "range": [
-    -259.5,
+    -259.0,
     275.0
    ],
    "rail": 26.74,
@@ -275,7 +275,7 @@
    "axis": "v",
    "at": 4.5,
    "range": [
-    -259.5,
+    -259.0,
     275.0
    ],
    "rail": 26.74,
@@ -289,8 +289,8 @@
    "axis": "v",
    "at": 17.5,
    "range": [
-    -258.0,
-    276.0
+    -258.5,
+    275.5
    ],
    "rail": 26.74,
    "dir": -1

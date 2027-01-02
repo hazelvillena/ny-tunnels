@@ -593,10 +593,26 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
     top_z = (max if not up else min)(p["z"] for p in plats)
     tops = [r for r in rooms if r["kind"] == "platform" and r["line"] == key and r["z"] == top_z]
     lows = [r for r in rooms if r["kind"] == "platform" and r["line"] == key and r["z"] != top_z]
-    mz_z = round(max(top_z - MEZZ_UNDER, min(MEZZ_MIN, top_z - MEZZ_SNUG)) if up else top_z + over, 2) if up or -top_z < DEEP else -SHALLOW
+    import machines  # (it takes its stair sizes from here)
+    machine = [e for s in shared or [st["id"]] for e in rules.machines(cx_all).get(s, [])]
+    told = (fact or {}).get("elevators", {})  # where a source says an elevator stops, which the MTA's list of its landings leaves unclear
+    machine = [{**e, **{k: v for k, v in told[e["code"]].items() if k in ("links", "incline")}} if e["code"] in told else e for e in machine]
+    # halls at the levels their machines climb to, where those are on record; else the usual way over or under the platforms
+    deep = not up and -top_z >= DEEP
+    named = machines.halls(machine, deep)
+    on_record = [(z, []) for z in st["halls"]] if "halls" in st else [rules.hall_level(cx_all, st["id"], n, top_z) if n else None for n in named]
+    if "halls" in st:
+        src["est"]["note"] += "; its halls' levels are its station plan's"
+    low_z = on_record[1][0] if len(named) > 1 and on_record[1] else round(top_z + MEZZ_OVER, 2)
+    rec, low_rec = on_record[0], len(named) > 1 and on_record[1]
+    if rec and len(named) > 1 and rec[0] - low_z < rules.HALL_ROOM:
+        rec = None
+    mz_z = rec[0] if rec else round(max(top_z - MEZZ_UNDER, min(MEZZ_MIN, top_z - MEZZ_SNUG)) if up else top_z + over, 2) if up or -top_z < DEEP else -SHALLOW
+    if any(x and x[1] for x in (rec, low_rec)):
+        src["ene"]["note"] += f"; halls at the levels the rises of {', '.join(sorted({*(rec or (0, []))[1], *(low_rec or (0, []))[1]}))} put them"
     level_fare = fact and fact.get("fare") == "platform level"  # its article's word beats what its depth has room for
     island = all(len(p["edge"]) == 2 for p in tops)
-    has_mz = not level_fare and (mz_z >= (MEZZ_LOW if island and el != "embankment" else MEZZ_MIN) if up else mz_z <= -MEZZ_MIN or over < MEZZ_OVER)
+    has_mz = not level_fare and (bool(rec) or (mz_z >= (MEZZ_LOW if island and el != "embankment" else MEZZ_MIN) if up else mz_z <= -MEZZ_MIN or over < MEZZ_OVER))
     under = top_z - height - 1.75 - 1.5  # the underside of the deck: what a station house in an embankment has over its floor
     box = [min(s["rect"][0] for s in shells), min(s["rect"][1] for s in shells), max(s["rect"][2] for s in shells), max(s["rect"][3] for s in shells)]
     off = lambda u, v: math.hypot(max(box[0] - u, 0, u - box[2]), max(box[1] - v, 0, v - box[3]))
@@ -624,14 +640,11 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
         return split(g[:k], reach) + split(g[k:], reach)
     for t in tops if apart else []:
         groups += split(sorted((x for x in ents if near(x) is t), key=lambda x: x[3]), (MEZZ_DEPTH + 2 * stair_run(abs(top_z))) * group / GROUP)
-    import machines  # (it takes its stair sizes from here)
     # two landings that would run into each other are one; a deep station's halls and stairs reach further
-    machine = [e for s in shared or [st["id"]] for e in rules.machines(cx_all).get(s, [])]
-    told = (fact or {}).get("elevators", {})  # where a source says an elevator stops, which the MTA's list of its landings leaves unclear
-    machine = [{**e, "links": told[e["code"]]["links"]} if e["code"] in told else e for e in machine]
-    named = machines.halls(machine, not up and has_mz and -top_z >= DEEP and mz_z - top_z - MEZZ_OVER > HALLS)
-    drop = abs(mz_z - top_z) - (MEZZ_OVER if len(named) > 1 else 0)
-    reach = 2 * (stair_run(drop) + stair_run(MEZZ_OVER) + MEZZ_DEPTH) if len(named) > 1 else stair_run(drop) if has_mz else 0
+    two = len(named) > 1 and has_mz and mz_z - low_z > (rules.HALL_ROOM if rec and low_rec else HALLS)
+    named = named if two else machines.halls(machine, False)
+    drop = abs(mz_z - top_z) - (low_z - top_z if two else 0)
+    reach = 2 * (stair_run(drop) + stair_run(low_z - top_z) + MEZZ_DEPTH) if len(named) > 1 else stair_run(drop) if has_mz else 0
     middle = lambda g: min(max(sum(v for *_, v in g) / len(g), box[1] + MEZZ_DEPTH / 2), box[3] - MEZZ_DEPTH / 2)
     k = 1
     while k < len(groups):
@@ -749,7 +762,7 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
         # a mezzanine moves along the platforms until neither it nor its stairs run into another line of the hub
         if has_mz and not house and feet:
             spots = []
-            for mz_z, k in ((z, k) for z in dict.fromkeys((mz_z, round(top_z + MEZZ_OVER, 2))) for k in range(int(box[3] - box[1]) // 10)):
+            for mz_z, k in ((z, k) for z in dict.fromkeys((mz_z, *([low_z] if two else []), round(top_z + MEZZ_OVER, 2))) for k in range(int(box[3] - box[1]) // 10)):
                 run = stair_run(abs(mz_z - top_z))
                 for sg in (1, -1):
                     for dd in (d, -d):
@@ -793,7 +806,7 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
                 if t := rules.house_type(lib, st["id"]):
                     land["house"] = t
                 last = {"id": f"{key}-low{tag}", "name": " ".join(filter(None, (side, "lower mezzanine"))).capitalize(), "line": key, "kind": "mezzanine",
-                        "rect": [q(box[0]), rect[1], q(box[2]), rect[3]], "z": round(top_z + MEZZ_OVER, 2), "ceil": 9, "shell": True, "src": ["est"], "hall": len(named) - 1}
+                        "rect": [q(box[0]), rect[1], q(box[2]), rect[3]], "z": low_z, "ceil": 9, "shell": True, "src": ["est"], "hall": len(named) - 1}
                 rooms.append(last)
                 for i, _, u, v in away:
                     b, c = last["rect"], v_c - d * MEZZ_DEPTH / 4  # off the hall's unpaid half
@@ -812,17 +825,18 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
                                   "rect": [b[2], q(c - UNDERPASS / 2), q(u), q(c + UNDERPASS / 2)] if u > b[2] else [q(u), q(c - UNDERPASS / 2), b[0], q(c + UNDERPASS / 2)]})
             if vault and len(named) > 1 and not house and machine and all(e["kind"] == "elevator" for e in machine):
                 # riders come down by elevator alone, to a bridge across the open vault; its emergency stair is not drawn
+                gap = 0.5 * (low_z < top_z + BOX_HEAD)  # ft: one below the vault's springing stands clear of its walls
                 last = {"id": f"{key}-low{tag}", "name": " ".join(filter(None, (side, "footbridge"))).capitalize(), "line": key, "kind": "mezzanine",
-                        "rect": rect, "z": round(top_z + MEZZ_OVER, 2), "ceil": 9, "shell": True, "src": ["est"], "hall": 1}
+                        "rect": [rect[0] + gap, rect[1], rect[2] - gap, rect[3]], "z": low_z, "ceil": 9, "shell": True, "src": ["est"], "hall": 1}
                 rooms.append(last)
-            elif len(named) > 1 and not house and z - top_z - MEZZ_OVER > HALLS:
+            elif two and not house and z > low_z:
                 # a second hall, from under the first to beyond the foot of the flight between them, whichever way has room
-                low, run = round(top_z + MEZZ_OVER, 2), stair_run(z - top_z - MEZZ_OVER)
+                low, run = low_z, stair_run(z - low_z)
                 for dd in (d, -d):
                     start, head = (rect[1], rect[3])[::dd]
                     tip = head + dd * (run + MEZZ_DEPTH)
                     span = [rect[0], q(min(start, tip)), rect[2], q(max(start, tip))]
-                    if min(span[1], tip - stair_run(MEZZ_OVER)) < box[1] or max(span[3], tip + stair_run(MEZZ_OVER)) > box[3] or blocked(span, low - 1, low + 10, d=None) or \
+                    if min(span[1], tip - stair_run(low - top_z)) < box[1] or max(span[3], tip + stair_run(low - top_z)) > box[3] or blocked(span, low - 1, low + 10, d=None) or \
                             any(overlap(span, r["rect"]) for r in rooms if r["kind"] != "platform" and r is not land):
                         continue
                     d, last = dd, {"id": f"{key}-low{tag}", "name": " ".join(filter(None, (side, "lower mezzanine"))).capitalize(), "line": key, "kind": "mezzanine",
@@ -1004,6 +1018,9 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
         if got and got[0][0] < best[0]:
             best, rooms[:] = got[0], got[2]
     rooms[:], lifts, missing = best[1:4]
+    on = machines.two_climbs(rooms, machine, rules.levels(cx_all).get(st["id"], {}), stair_run,
+                             lambda rect, ramp: not blocked(rect, *sorted((ramp["z0"], ramp["z1"])), d=None))
+    missing = [m for m in missing if m.split()[1] not in on]
     for r in rooms:
         r.pop("hall", None)
     lint += missing
