@@ -27,6 +27,10 @@ describe('people', () => {
       if (!look.seated) expect((bottom - top) / PX_PER_FT, `${f} ${fr} height`).toBeGreaterThan(look.h - 0.3);
     }
   });
+  it('fade out as the view zooms away, but a still picture holds nobody half faded', () => {
+    const cam = new THREE.OrthographicCamera(), g = new THREE.Group(), s = pixelPerson(dress(PERSONAS[0].id, 1)), at = (px, still) => { updatePeople(cam, px, 1, still); return s.userData.fade.value; }; g.add(s);
+    expect(at(3.6)).toBeGreaterThan(0); expect(at(3.6)).toBeLessThan(1); expect(at(3.6, true)).toBe(1); expect(at(2, true)).toBe(0);
+  });
   it('a crowd is mixed: neighbours differ, and no job goes with one skin tone', () => {
     const crowd = Array.from({ length: 60 }, (_, i) => lookFor(i));
     expect(new Set(crowd.map(l => l.id)).size).toBeGreaterThan(20);

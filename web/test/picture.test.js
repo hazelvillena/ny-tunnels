@@ -1,7 +1,7 @@
 // The checks of evals/picture.js: a sound picture passes, and each fault planted in it is seen.
 import { describe, it, expect } from 'vitest';
 import { pictureFaults } from '../evals/picture.js';
-import { wideGate, cabinets } from '../tools/frame.mjs';
+import { wideGate, cabinets, fullest } from '../tools/frame.mjs';
 import './canvas-stub.js';
 import { fareArray } from '../src/kit/fittings.js';
 import { buildNav } from '../src/nav/navmesh.js';
@@ -57,4 +57,10 @@ it('a street elevator beside a stair shares its sidewalk, with people on it and 
   buildComplex({ ...spec, picture: { eye: [-1, 1], piece: [-12, -82.5, 186, 39.5], ways: ['sS2', 'sES345'] } }, buildNav(spec)).root.traverse(o => { if (o.userData.ground === 'walk') walks.add(o); if (o.userData.outside) out.push([o.position.x, -o.position.z]); if (o.userData.lift?.step) steps.push(o.userData.lift.step); });
   expect(walks.size).toBe(1); expect(steps).toHaveLength(1); expect(out.length).toBeGreaterThan(1);
   for (const [u, v] of out) for (const [a, b, c, d] of steps) expect(u > a && u < c && v > b && v < d).toBe(false);
+});
+it('moves a picture to where the station fills it, keeping what it was aimed at in sight', () => {
+  const H = 40, W = 56, ink = f => Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => +f(x, y)));
+  expect(fullest(ink(() => false))).toEqual([0, 0]); expect(fullest(ink(() => true))).toEqual([0, 0]); // nothing to gain: it stays
+  const [dx, dy] = fullest(ink((x, y) => x > 30 && y < 18)); expect(dx).toBeGreaterThan(5); expect(dy).toBeLessThan(-4); // all of it up and to the right
+  expect(Math.abs(dx)).toBeLessThan(W / 4); expect(Math.abs(dy)).toBeLessThan(H / 4);
 });

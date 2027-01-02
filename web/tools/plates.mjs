@@ -4,7 +4,7 @@
 //   node tools/plates.mjs --all      every station;  --complex 77-st-r,fulton  these;  --ft 125  --out dir
 import { createRequire } from 'module';
 import fs from 'fs';
-import { GL, sheet, closeUp, webp } from './frame.mjs';
+import { GL, sheet, closeUp, fill, webp } from './frame.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
@@ -20,7 +20,7 @@ await Promise.all([1, 2, 3].map(async () => {
   await p.evaluate(() => { __nyt.halftone.mat.uniforms.strength.value = 0; }); // the sheet's own paper shows round it
   await closeUp(p, reg[0].id, { ft: FT }); // the first one a page opens comes with the map leaving; it is not kept
   for (let id; (id = todo.shift());) {
-    try { await closeUp(p, id, { ft: FT, at: 'landing' }); } catch (e) { console.log(id, e.message.split('\n')[0]); continue; }
+    try { await closeUp(p, id, { ft: FT, at: 'landing' }); await fill(p, FT); } catch (e) { console.log(id, e.message.split('\n')[0]); continue; }
     fs.writeFileSync(`${OUT}${id}.webp`, await webp(p, 0.84, W, H)); console.log(id);
   }
 }));

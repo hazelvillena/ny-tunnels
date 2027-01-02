@@ -87,8 +87,8 @@ export const upright = dirY => Math.max(PLAN, Math.sqrt(Math.max(0, 1 - dirY * d
 // per frame: fade, facing, stride frame, visibility
 // a cut never leaves half a person: whoever's feet are above it is gone (the clip lets heads through, `lift` ft over the cut)
 export const overCut = (feet, planes, lift) => (planes || []).some(p => p.normal.y < -0.9 && feet > p.constant - lift + 0.1);
-export function updatePeople(camera, pxPerFt, dpr) {
-  const zoomFade = smooth(...FADE_PX, pxPerFt * dpr);
+export function updatePeople(camera, pxPerFt, dpr, still) { // (`still`: a picture catches nobody half faded)
+  const zoomFade = still ? +peopled(pxPerFt, dpr) : smooth(...FADE_PX, pxPerFt * dpr);
   camera.getWorldDirection(cam); fore.copy(cam).multiplyScalar(-FORE); const k = upright(cam.y); cam.y = 0; cam.normalize(); right.set(-cam.z, 0, cam.x);
   for (const s of people) { // (a guest shows from any height: a glint of gold in the whole station)
     const g = s.parent, part = s.userData.part;

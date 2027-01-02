@@ -85,12 +85,12 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
     const rings = []; fx.root.traverse(o => { if (o.geometry?.type === 'RingGeometry') rings.push(o); }); // markers under whoever is walking
     for (const o of rings) (o.parent.children.every(x => x.isMesh && !x.isSprite) ? o.parent : o).removeFromParent();
     fx.root.children.find(o => o.children.some(c => c.userData.person === 'you' || c.children.some(x => x.userData.person === 'you')))?.removeFromParent();
-    if (at === 'outside') { fx.setLevel(null); t.y = r.z / 2; } else if (at === 'landing') fx.setLevel(null); else fx.setCut(!hall && fx.openFor(r) < r.z + 11 ? fx.openFor(r) : r.z + (r.z > 0 ? 9 : 13)); // under a floor close above; else under the canopy of an elevated platform, or over the walls
+    if (at === 'outside') { fx.setLevel(null); t.y = r.z / 2; } else if (at === 'landing') { if (r.z > 0) fx.setCut(Math.max(...on.map(q => q.z)) + 10); else fx.setLevel(null); for (const q of [fx.parts.lid, fx.parts.entrances]) q?.group.removeFromParent(); } else fx.setCut(!hall && fx.openFor(r) < r.z + 11 ? fx.openFor(r) : r.z + (r.z > 0 ? 9 : 13)); // under a floor close above; else under the canopy of an elevated platform, or over the walls
     const dir = fx.overview.dir.clone().applyAxisAngle(fx.overview.dir.clone().set(0, 1, 0), turn * Math.PI / 180); dir.y *= low;
     if (look) { t.set(look[0], look[2], -look[1]); if (cut === null) fx.setLevel(null); else fx.setCut(cut ?? look[2] + 9); }
     // a station's wall that stands before a way down or the turnstiles is cut at the sill along them: out of what lies in that box, nothing is drawn
     // so is a platform's end wall where a hall hides all but a few feet of it: a post that holds up nothing
-    { const e = dir.clone().applyQuaternion(fx.root.quaternion.clone().invert()), shells = new Set(fx.nav.rooms.map(r => r.id)); fx.root.traverse(o => { const w = o.userData.wall; if (w && !shells.has(o.userData.part?.id) && Math.max(o.geometry.parameters.width, o.geometry.parameters.depth) < 9) o.userData.wall = { ...w, n: [e.x, -e.z] }; }); }
+    { const e = dir.clone().applyQuaternion(fx.root.quaternion.clone().invert()), shells = new Set(fx.nav.rooms.map(r => r.id)); fx.root.traverse(o => { const w = o.userData.wall; if (w && o.geometry.parameters?.width && !shells.has(o.userData.part?.id) && Math.max(o.geometry.parameters.width, o.geometry.parameters.depth) < 9) o.userData.wall = { ...w, n: [e.x, -e.z] }; }); }
     if (bare.length) {
       // so is a stub of a hall's own wall, too short to be more than a post before the foot of the stair
       // (nor the piece beside a way in that hides its foot from the eye)
@@ -353,7 +353,7 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
     for (const [o, a, b, c, d] of hung) if (maps.some(([, p, q, r, s]) => a < r && c > p && b < s && d > q)) sliced.push(o); // nor does a sign hang across a map
     for (const o of sliced) o.userData.off = true, o.visible = false;
     fx.root.traverse(o => { if (o.visible && o.userData.wallN && o.children.some(c => !c.visible && !c.userData.cutOut)) throw new Error(`${o.userData.info?.t}: a frame with nothing in it`); });
-    rig.view(fx.root.localToWorld(t.clone()), dir.normalize(), ft, false);
+    __nyt.shot = [fx.root.localToWorld(t.clone()), dir.normalize()]; rig.view(...__nyt.shot, ft, false);
     for (let i = 0; i < 80 && !fx.root.visible; i++) await new Promise(done => setTimeout(done, 100));
     await new Promise(done => setTimeout(done, 900));
     if (piece) { const walls = []; fx.root.traverse(o => { if (o.userData.wall && o.isMesh && o.visible && o.scale.y < 1) walls.push(o); });
@@ -374,6 +374,31 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
   }, { ft, at, look, turn, low, cut, clear, whole, piece, out, street, ways });
   // while a page is still opening, its map can take the screen back: ask again, and never take the map for the station. A composed piece is asked for on a fresh page: composed twice, it would hold two sets of people
   if (!there) { if (!again) throw new Error('never came on screen'); if (piece) { await p.reload(); await ready(p, bolds.get(p) || 1); } await closeUp(p, id, { ft, at, look, turn, low, cut, clear, whole, piece, out, street, ways }, again - 1); }
+}
+
+// where a frame `w` x `h` cells holds the most of a drawing seen twice as wide (`ink` [rows][cols], 0 or 1), with what it was
+// aimed at (the middle) still well inside: [cols, rows] to move by. Runs inside the page too, so it stands on its own
+export function fullest(ink) {
+  const H = ink.length, W = ink[0].length, h = H >> 1, w = W >> 1, KEEP = 0.45, PULL = 0.3; // the aim stays within KEEP of a frame from its middle, and draws the frame back to it
+  const sum = [new Array(W + 1).fill(0)]; for (let y = 0; y < H; y++) { const row = [0]; for (let x = 0; x < W; x++) row.push(row[x] + ink[y][x] + sum[y][x + 1] - sum[y][x]); sum.push(row); }
+  let best = [-Infinity, 0, 0];
+  for (let dy = -Math.floor(h * KEEP); dy <= h * KEEP; dy++) for (let dx = -Math.floor(w * KEEP); dx <= w * KEEP; dx++) {
+    const x = (W - w >> 1) + dx, y = (H - h >> 1) + dy, full = (sum[y + h][x + w] - sum[y][x + w] - sum[y + h][x] + sum[y][x]) / (w * h), score = full - PULL * ((dx / w) ** 2 + (dy / h) ** 2);
+    if (score > best[0] + 1e-9) best = [score, dx, dy];
+  }
+  return best.slice(1);
+}
+// the station just drawn, moved so that it fills its frame of `ft`
+export async function fill(p, ft) {
+  await p.evaluate(async ([ft, fullest]) => {
+    const { rig, shot: [t, dir] } = __nyt, two = async () => { for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame); }, W = 160;
+    rig.view(t, dir, ft * 2, false); await two();
+    const c = document.querySelector('#stage canvas'), k = document.createElement('canvas'), H = Math.round(W * c.height / c.width), g = k.getContext('2d'); k.width = W; k.height = H;
+    g.fillStyle = getComputedStyle(document.body).backgroundColor; g.fillRect(0, 0, W, H); const paper = [...g.getImageData(0, 0, 1, 1).data]; g.drawImage(c, 0, 0, W, H);
+    const d = g.getImageData(0, 0, W, H).data, ink = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => +[0, 1, 2].some(i => Math.abs(d[(y * W + x) * 4 + i] - paper[i]) > 14)));
+    const [dx, dy] = (0, eval)(`(${fullest})`)(ink), px = ft * 2 / H, right = dir.clone().set(0, 1, 0).cross(dir).normalize(), up = dir.clone().cross(right).normalize();
+    __nyt.shot = [t.clone().addScaledVector(right, dx * px).addScaledVector(up, -dy * px), dir]; rig.view(...__nyt.shot, ft, false); await two();
+  }, [ft, fullest.toString()]);
 }
 
 // read off the canvas itself: a browser's screenshot waits for a drawing that never stops moving
