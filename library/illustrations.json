@@ -1,4 +1,9 @@
 {"about": "The stations drawn as illustrations for the Library, in the order they hang. An artistic choice: `at` is where the picture looks (hall: the fare control, platform: its busiest spot), `ft` how much of the station it holds; a composed one says where itself (`look` [u, v, z], `cut`, `turn`: web/tools/piece.mjs finds them; `piece` [u0, v0, u1, v1]: lifted out whole, cut clean on those four sides, found by web/tools/piece.mjs; `ways`: the ways in from the street that it shows; `clear`: rooms left out; `out`: a train pulling away, and where its near end is, or `in`, one car coming in; `street`: the name lettered on its roadway, from the MTA's own note on the elevator there, and the lane line it replaces). Drawn by web/tools/illustrate.mjs.",
+ "welcome": {
+  "bubble": {"id": "delancey-st-essex-st-mjz", "look": [0, 20, -11], "ft": 108, "lens": [0.5, 0.52, 0.34]},
+  "knife": {"id": "astor-pl-6", "look": [-76, -98, -12], "ft": 128, "blade": {"z": -5, "out": 5, "ink": 0.5}},
+  "train": {"id": "prince-st-rw", "ft": 58, "train": "rw-t0", "back": 25}
+ },
  "pictures": [
   {"id": "delancey-st-essex-st-mjz", "ft": 123, "look": [5.8, 19.1, -8.7], "cut": "street", "turn": 0, "piece": [-21.5, -50, 25, 80], "ways": ["e1"], "out": [["mjz-t0", 25.4]], "clear": ["mjz-box-tunnel", "mjz-under", "mjz-to-f"]},
   {"id": "canal-st-ace", "ft": 152, "look": [-46.0, 335.0, -21.2], "cut": "street", "turn": 0, "piece": [-116.5, 255, -5.5, 385], "ways": ["e4"], "out": [["ace-t1", 330.4]], "clear": ["ace-box-tunnel", "e5"]},

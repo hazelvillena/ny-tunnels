@@ -18,7 +18,7 @@ A place to wander: the page opens on the city map. Only a drawn station's own li
 
 The map (`#map`) shows borough names, full-colour lines and every station: a white dot is drawn inside, a grey one is not yet. Zoom in and stations get their names, the biggest interchanges first. Round lenses open over the busiest drawn stations on screen, each a look inside (`tools/peek.mjs`); press one to go in. More open as you zoom, pointing at a drawn station opens its own, and zooming right in on a drawn station takes you inside. A press on a dot opens its card. The flat 2D network stays at `#network`.
 
-**You land** on the whole city and close in on its five busiest stations (MTA riders, last 12 months), each with a lens open, framed in whatever the controls leave free (`core/landing.js`). The first time, one card says what you can do in three drawings; any first move closes it for good (local storage `nyt-welcome`), and nothing else introduces itself after it.
+**You land** on the whole city and close in on its five busiest stations (MTA riders, last 12 months), each with a lens open, framed in whatever the controls leave free (`core/landing.js`). The first time, one card says what you can do in three of the app's own drawings (`tools/welcome.mjs`); any first move closes it for good (local storage `nyt-welcome`), and nothing else introduces itself after it.
 
 **The whole network** (`#network`) is a survey sheet of what is on record. Three layers (layout, colors, depth) switch on and off; a stop's mark grows with how many of them it has, from an open dot to red crosshairs. The counts come from `data/record.json` (`pipeline/build_record.py`).
 

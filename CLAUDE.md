@@ -40,6 +40,7 @@ cd web && node tools/plates.mjs                    # a picture of each new stati
 cd web && node tools/peek.mjs                      # the look inside each station the map's lenses show; --all to redraw
 cd web && node tools/piece.mjs 49-st-nrw           # where to cut a station's illustration out: an entry for library/illustrations.json
 cd web && node tools/illustrate.mjs                # the Library's illustrations: add a station there first; --check measures them all
+cd web && node tools/welcome.mjs                 # the welcome card's three drawings, from `welcome` in library/illustrations.json
 cd web && node tools/zoom.mjs                      # zooming in never ends on blank paper
 cd web && node tools/levels.mjs                    # the levels column never leads to nothing, every station; --part 1/3
 cd web && node tools/layout.mjs                    # no control overlaps another, every drawing and screen size
