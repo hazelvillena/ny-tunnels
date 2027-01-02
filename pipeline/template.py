@@ -627,6 +627,8 @@ def draft(open_id, lid, stop=None, hub=None, meet=None, others=(), shared=None, 
     import machines  # (it takes its stair sizes from here)
     # two landings that would run into each other are one; a deep station's halls and stairs reach further
     machine = [e for s in shared or [st["id"]] for e in rules.machines(cx_all).get(s, [])]
+    told = (fact or {}).get("elevators", {})  # where a source says an elevator stops, which the MTA's list of its landings leaves unclear
+    machine = [{**e, "links": told[e["code"]]["links"]} if e["code"] in told else e for e in machine]
     named = machines.halls(machine, not up and has_mz and -top_z >= DEEP and mz_z - top_z - MEZZ_OVER > HALLS)
     drop = abs(mz_z - top_z) - (MEZZ_OVER if len(named) > 1 else 0)
     reach = 2 * (stair_run(drop) + stair_run(MEZZ_OVER) + MEZZ_DEPTH) if len(named) > 1 else stair_run(drop) if has_mz else 0

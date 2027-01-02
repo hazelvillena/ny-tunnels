@@ -10,6 +10,9 @@
    ],
    "platform": "1 island, 1 side",
    "tracks": 2,
+   "elevators": {
+    "EL710": {"links": ["street", "lower mezzanine"], "why": "the street elevator comes down outside the turnstiles, as its entrance stairs do", "src": "subwaynut-bowling-green"}
+   },
    "facts": [
     "One island and one side platform in use on two tracks; a second island, abandoned, is not drawn"
    ]

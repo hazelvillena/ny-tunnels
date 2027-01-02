@@ -24,9 +24,17 @@ export async function sheet(b, base, size, dpr = 1, h = size, bold = 1) {
 // from which side (`turn`, degrees round from the usual one), `cut` ft (null: nothing), how low the eye is (`low`, 1 the usual), which tracks are between trains and which rooms are left out (`clear`),
 // and whether stairs that climb towards the eye go all the way up too (`whole`)
 const EYE = { 0: [1, -1], 90: [1, 1], 180: [-1, 1], 270: [-1, -1] }; // which way the eye stands, [u, v], at each turn
+// Where in its row a wide gate stands is estimated. A picture whose cut would leave it out, or a shaft hide it, shows it last before the cut, else first in the row
+export function wideGate(rooms, equipment, { turnstile, emergency_gate }, piece, eye) {
+  const T = turnstile.dims, G = emergency_gate.dims.w + 0.6, seen = (r, f, at) => { const k = f.axis === 'u' ? 0 : 1, p = k ? [f.at, at] : [at, f.at];
+    return at - G / 2 > piece[k] && at + G / 2 < piece[k + 2] && !equipment.some(e => e.kind === 'elevator' && e.stops.some(z => Math.abs(z - r.z) < 1) && ((x, y) => { const near = x * eye[0] + y * eye[1]; return near > 0 && near < 24 && Math.abs(x * eye[1] - y * eye[0]) < 7; })(e.u - p[0], e.v - p[1])); };
+  return rooms.map(r => (r.fare ? { ...r, fare: r.fare.map(f => { const k = f.axis === 'u' ? 0 : 1, [t, g] = f.devices, n = t?.[1], row = m => f.from + (m ? m * T.pitch + T.w : 0) + G / 2;
+    if (f.line || t?.[0] !== 'turnstile' || g?.[0] !== 'emergency_gate' || f.at < piece[1 - k] || f.at > piece[3 - k] || seen(r, f, row(n))) return f;
+    const m = [Math.floor((piece[k + 2] - 0.5 - G - T.w - f.from) / T.pitch), 0].find(m => m >= 0 && m < n && seen(r, f, row(m))); return m === undefined ? f : { ...f, devices: [['turnstile', m], g, ['turnstile', n - m]].filter(d => d[1]) }; }) } : r));
+}
 export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low = 1, cut, clear = [], whole = false, piece = null, out = [], street = null, ways = null }, again = 2) {
   // the builder is told which ways in a composed picture shows (station/build.js `picture`); the stub of a passage to another line's station, which the picture does not show, is left out and the wall runs on
-  const tell = async r => { const q = await r.fetch(), c = await q.json(); await r.fulfill({ response: q, json: { ...c, rooms: c.rooms.filter(x => !/-to-/.test(x.id) || x.kind !== 'passage'), picture: { ways, piece, eye: EYE[turn] } } }); }, at4 = new RegExp(`/complexes/${id}\\.json`); if (ways) await p.route(at4, tell);
+  const tell = async r => { const q = await r.fetch(), c = await q.json(); await r.fulfill({ response: q, json: { ...c, rooms: wideGate(c.rooms.filter(x => !/-to-/.test(x.id) || x.kind !== 'passage'), c.equipment || [], c.types.fare_control, piece, EYE[turn]), picture: { ways, piece, eye: EYE[turn] } } }); }, at4 = new RegExp(`/complexes/${id}\\.json`); if (ways) await p.route(at4, tell);
   await p.evaluate(id => __nyt.open(id, { quiet: true, there: true }), id); if (ways) await p.unroute(at4, tell);
   const there = await p.evaluate(async ({ ft, at, look, turn, low, cut, clear, whole, piece, out, street, ways }) => {
     { let top = __nyt.fx.root; while (top.parent) top = top.parent; top.userData.join = false; } // a picture cuts and lowers pieces one by one: none drawn as joined (render/still.js)
@@ -128,7 +136,9 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
       fx.root.updateMatrixWorld(true); const inv = fx.root.matrixWorld.clone().invert();
       const walls = []; fx.root.traverse(o => { if (!o.userData.wall || !polys.has(o.userData.part?.id) || !o.geometry) return; o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox.clone().applyMatrix4(inv.clone().multiply(o.matrixWorld)), q = [b.min.x, -b.max.z, b.max.x, -b.min.z], s = [0, 1, 2, 3].map(i => Math[i < 2 ? 'max' : 'min'](q[i], piece[i])); if (s[0] < s[2] && s[1] < s[3]) walls.push({ o, q, long: Math.max(s[2] - s[0], s[3] - s[1]) }); });
       const posts = walls.filter(({ q, long }) => long < 5 && near.some(i => (i < 2 ? q[i] < piece[i] : q[i] > piece[i]))); for (const { o } of posts) o.userData.off = true, o.visible = false;
-      for (const w of walls) if (w.long < 25 && posts.some(p => p !== w && [0, 1].every(k => p.q[k] < w.q[k + 2] + 5 && p.q[k + 2] > w.q[k] - 5))) { const k = w.o.userData.wall, like = walls.find(x => x.o.scale.y < 1); w.o.userData.wall = { ...k, n: [e.x, -e.z] }; w.o.scale.y = Math.min(1, 3.5 / k.H); if (like) w.o.material[2].color.copy(like.o.material[2].color); } }
+      const like = walls.find(x => x.o.scale.y < 1), set = new Set(posts), by = (p, w) => p !== w && [0, 1].every(k => p.q[k] < w.q[k + 2] + 5 && p.q[k + 2] > w.q[k] - 5), lower = w => { const k = w.o.userData.wall; w.o.userData.wall = { ...k, n: [e.x, -e.z] }; w.o.scale.y = Math.min(1, 3.5 / k.H); if (like) w.o.material[2].color.copy(like.o.material[2].color); set.add(w); };
+      for (const w of walls) { const { n } = w.o.userData.wall; if (n[0] * e.x - n[1] * e.z > 0) set.add(w); } // and so is any short one next to a low one: a jagged edge stands low all along
+      for (let more = true; more;) { more = false; for (const w of walls) if (!set.has(w) && Math.max(w.q[2] - w.q[0], w.q[3] - w.q[1]) < 25 && [...set].some(p => by(p, w))) { lower(w); more = true; } } }
     // nobody is sliced by a piece of sidewalk that floats before them
     const eye = dir.clone().normalize().applyQuaternion(fx.root.quaternion.clone().invert()), slabs = []; fx.root.traverse(o => { if (o.userData.piece && o.isMesh && !o.isSprite && o.visible && o.geometry && !o.isLineSegments2) slabs.push(o); });
     fx.root.updateMatrixWorld(true); const sight = __nyt.ray, toEye3 = eye.clone().transformDirection(fx.root.matrixWorld), behind = p => { sight.set(fx.root.localToWorld(p.clone()).addScaledVector(toEye3, 0.5), toEye3); return sight.intersectObjects(slabs, false).length > 0; };
@@ -287,9 +297,11 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
       fx.root.traverse(o => { if (/^Hanging|overhead/i.test(o.userData.info?.t || '')) o.userData.off = true, o.visible = false; });
       // a floor the cut goes through shows it: a platform solid to the floor of the box, a hall's slab
       const wallGeo = []; fx.root.traverse(o => { if (o.userData.wall && o.isMesh) wallGeo.push(o); });
+      const faces = fx.root.userData.faces = new Set(); // `id side` of each floor edge that has its face, for evals/picture.js
       if (wallGeo[0]) for (const r of [...fx.nav.rooms.filter(r => !r.ramp && r.kind !== 'street' && !clear.includes(r.id)), ...fx.spec.shells.map(s => ({ rect: s.rect, z: s.floor }))]) { const s = r.kind === 'platform' ? fx.spec.shells.find(s => s.line === r.line && r.z > s.floor && r.z < s.ceil) : { floor: r.z - 1.5 }; if (!s) continue;
-        for (const [k, at] of [[0, pu0], [1, pv0], [0, pu1], [1, pv1]]) if (at > r.rect[k] + 0.5 && at < r.rect[k + 2] - 0.5) {
-          const past = r.fare?.length ? 1.22 : 0, a0 = Math.max(r.rect[1 - k] - past, piece[1 - k]), c0 = Math.min(r.rect[3 - k] + past, piece[3 - k]), way = at === piece[k] ? 1 : -1; if (c0 - a0 < 0.5) continue;
+        for (const [k, at] of [[0, pu0], [1, pv0], [0, pu1], [1, pv1]]) {
+          const past = r.fare?.length ? 1.22 : 0; if (at <= r.rect[k] - past || at >= r.rect[k + 2] + past) continue; // its rim too: a cut just inside an edge takes the edge's own face
+          const a0 = Math.max(r.rect[1 - k] - past, piece[1 - k]), c0 = Math.min(r.rect[3 - k] + past, piece[3 - k]), way = at === piece[k] ? 1 : -1; if (c0 - a0 < 0.5) continue; faces.add(`${r.id} ${way > 0 ? k : k + 2}`);
           // a floor of another shape shows only where the cut crosses it
           const runs = []; if (!r.poly) runs.push([a0, c0]); else for (let q = a0; q < c0; q++) { const [u, v] = k ? [q + 0.5, at] : [at, q + 0.5], on = r.poly.reduce((n, [x, y], i, l) => { const [c, d] = l[(i + 1) % l.length]; return (y > v) !== (d > v) && u < (c - x) * (v - y) / (d - y) + x ? !n : n; }, false); if (on) { if (runs.at(-1)?.[1] === q) runs.at(-1)[1] = q + 1; else runs.push([q, q + 1]); } }
           for (const [a, c] of runs) {
@@ -297,7 +309,7 @@ export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low 
           x.position.set(k ? (a + c) / 2 : at + way * 0.15, s.floor + h / 2 - 0.02, k ? -(at + way * 0.15) : -(a + c) / 2); x.layers.enable(1); fx.root.add(x); }
         } }
       // and a hall's floor shows that slab along its edges toward the eye, where its low walls stand
-      if (wallGeo[0]) for (const r of fx.nav.rooms.filter(r => !r.ramp && !r.poly && r.fare?.length)) for (const k of [0, 1]) { const to = [eye.x, -eye.z][k] > 0, at = r.rect[to ? k + 2 : k] + (to ? 1.22 : -1.22); if (at < piece[k] || at > piece[k + 2] || fx.nav.rooms.some(q => q !== r && !q.ramp && !q.poly && q.kind !== 'street' && Math.abs(q.z - r.z) < 0.1 && Math.abs(q.rect[to ? k : k + 2] - r.rect[to ? k + 2 : k]) < 0.2 && q.rect[1 - k] < r.rect[3 - k] && q.rect[3 - k] > r.rect[1 - k])) continue; // not where it runs on into a platform
+      if (wallGeo[0]) for (const r of fx.nav.rooms.filter(r => !r.ramp && !r.poly && r.fare?.length)) for (const k of [0, 1]) { const to = [eye.x, -eye.z][k] > 0, at = r.rect[to ? k + 2 : k] + (to ? 1.22 : -1.22); if (at < piece[k] || at > piece[k + 2]) continue; faces.add(`${r.id} ${to ? k + 2 : k}`); if (fx.nav.rooms.some(q => q !== r && !q.ramp && !q.poly && q.kind !== 'street' && Math.abs(q.z - r.z) < 0.1 && Math.abs(q.rect[to ? k : k + 2] - r.rect[to ? k + 2 : k]) < 0.2 && q.rect[1 - k] < r.rect[3 - k] && q.rect[3 - k] > r.rect[1 - k])) continue; // not where it runs on into a platform
         const a = Math.max(r.rect[1 - k] - 1.2, piece[1 - k]), c = Math.min(r.rect[3 - k] + 1.2, piece[3 - k]), G = wallGeo[0].geometry.constructor, m = wallGeo[0].children.find(x => x.userData.poche).material.clone(); m.side = 0; m.clippingPlanes = [];
         const x = new wallGeo[0].constructor(k ? new G(c - a, 1.5, 0.1) : new G(0.1, 1.5, c - a), m); x.position.set(k ? (a + c) / 2 : at, r.z - 0.75, k ? -at : -(a + c) / 2); x.layers.enable(1); fx.root.add(x); }
       // its tracks end 2 ft inside the station's box: no scraps of rail past the end wall

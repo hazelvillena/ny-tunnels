@@ -1031,7 +1031,7 @@ function climbers(spec, part, r) {
   return TRIP.stair.map((k, i) => { const s = (r.ramp.z1 > r.ramp.z0 ? k : 1 - k) + (rnd() - 0.5) * 0.1, a = E ? 0.5 : i ? 0.3 : 0.7, at = turnedOut(r, ...(u ? [u0 + (u1 - u0) * s, v0 + (v1 - v0) * a] : [u0 + (u1 - u0) * a, v0 + (v1 - v0) * s])); return staged(part, ...at, E ? onStep(r.ramp.z1 > r.ramp.z0 ? s : 1 - s) : footZ(r, ...at), FACE[`${r.ramp.axis}${rnd() < 0.5 ? 0 : 1}`], another(Math.floor(rnd() * CROWD.looks), true)); });
 }
 function payers(part, r, fc, types, keep, walks, ways) {
-  const t = types.turnstile, n = fc.devices.find(([id]) => id === 'turnstile')?.[1] || 0, rnd = randFrom(`${r.id}-gates`), out = [], from = fc.line ? 0 : fc.from, across = fc.axis === 'u' || fc.line ? 'v' : 'u';
+  const t = types.turnstile, n = fc.devices.find(([id]) => id === 'turnstile')?.[1] || 0, rnd = randFrom(`${r.id}-gates`), out = [], from = (fc.line ? 0 : fc.from) + (fc.devices[0]?.[0] === 'emergency_gate' ? types.emergency_gate.dims.w + 0.6 : 0), across = fc.axis === 'u' || fc.line ? 'v' : 'u';
   for (let i = 0; i < n - 1; i += TRIP.lanes) {
     const a = from + (i + Math.floor(rnd() * Math.min(TRIP.lanes, n - 1 - i))) * t.dims.pitch + (t.dims.w + t.dims.pitch) / 2, way = rnd() < 0.6 ? 1 : -1;
     for (const off of [way * (rnd() - 0.5), -way * (TRIP.behind[0] + rnd() * (TRIP.behind[1] - TRIP.behind[0]))]) {

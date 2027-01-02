@@ -477,15 +477,14 @@
   {
    "code": "EL710",
    "at": [
-    7.5,
-    -14.5
+    5.0,
+    -51.5
    ],
    "z": [
-    -63.0,
     -50.0,
     0
    ],
-   "why": "moved 29 ft onto the floors it joins"
+   "why": "moved 8 ft onto the floors it joins"
   },
   {
    "code": "EL711",
