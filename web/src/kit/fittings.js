@@ -154,8 +154,8 @@ const ACCESS = ['.....##.......', '....####......', '....####......', '.....##..
   '.#........###.', '.##...#...###.', '..##.##....###', '...####....##.']; // a rider in a wheelchair, fourteen by fourteen
 
 // an elevator on a slope (library/typology.json, ramp.inclined_elevator): a bed with two rails, the frame of a glass wall
-// down each side, a doorway at both ends, and a cab with a level floor waiting at the foot, or (`up`) at the head
-export function inclinedElevator(r, D, C, up = false) {
+// down each side (`cut` [ft | null, ft | null]: how low a picture cuts each, where it would stand before a cab), a doorway at both ends, and a cab with a level floor waiting at the foot, or (`up`) at the head
+export function inclinedElevator(r, D, C, up = false, cut = null) {
   const { axis, z0, z1 } = r.ramp, u = axis === 'u', [a, b, c0, c1] = u ? [r.rect[0], r.rect[2], r.rect[1], r.rect[3]] : [r.rect[1], r.rect[3], r.rect[0], r.rect[2]];
   const rise = z1 > z0, len = b - a, lo = Math.min(z0, z1), k = Math.abs(z1 - z0) / len, S = s => (rise ? a + s : b - s), Z = s => lo + k * s, mid = (c0 + c1) / 2, p = []; // s: ft from the foot
   const box = (s0, s1, e0, e1, h0, h1, col) => { const [q, w] = [S(s0), S(s1)].sort((x, y) => x - y); p.push([u ? boxGeo(q, w, e0, e1, h0, h1) : boxGeo(e0, e1, q, w, h0, h1), col]); };
@@ -165,7 +165,7 @@ export function inclinedElevator(r, D, C, up = false) {
   strip(0, len, c0, c1, -D.waist, 0, C.bed);
   for (const e of [-1, 1]) strip(0, len, mid + e * D.gauge / 2 - 0.15, mid + e * D.gauge / 2 + 0.15, 0, 0.35, C.rail);
   const n = Math.max(1, Math.round(len / D.post)), t = D.wall_t;
-  for (const e of [c0, c1 - t]) { strip(0, len, e, e + t, 0, 0.8, C.frame); strip(0, len, e + 0.05, e + t - 0.05, D.wall_h - 0.3, D.wall_h, C.frame); for (let i = 0; i <= n; i++) { const s = Math.min(len - t, i * len / n); box(s, s + t, e + 0.05, e + t - 0.05, Z(s), Z(s) + D.wall_h, C.frame); } }
+  for (const [side, e] of [c0, c1 - t].entries()) { strip(0, len, e, e + t, 0, 0.8, C.frame); const H = cut?.[side] ?? D.wall_h; strip(0, len, e + 0.05, e + t - 0.05, H - 0.3, H, C.frame); for (let i = 0; i <= n; i++) { const s = Math.min(len - t, i * len / n); box(s, s + t, e + 0.05, e + t - 0.05, Z(s), Z(s) + H, C.frame); } }
   const doors = (s, out, z) => { const h = D.door_w / 2; box(s, s + out * 0.5, mid - h - 0.4, mid - h, z, z + D.door_h + 0.4, C.frame); box(s, s + out * 0.5, mid + h, mid + h + 0.4, z, z + D.door_h + 0.4, C.frame); box(s, s + out * 0.5, mid - h, mid + h, z + D.door_h, z + D.door_h + 0.4, C.frame);
     for (const [x, y] of [[-h, -0.05], [0.05, h]]) box(s + out * 0.15, s + out * 0.35, mid + x, mid + y, z + 0.05, z + D.door_h, C.steel); };
   doors(0, 1, lo); doors(len, -1, Z(len));

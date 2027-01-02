@@ -361,8 +361,8 @@ function stairs(spec, part, room) {
   const r = { ...room, rect: runOf(room) }; // drawn square, then turned
   const isEsc = r.kind === 'escalator', st = typeOf(spec, ...r.type);
   if (r.kind === 'ramp') {
-    const lift = st.dims.cab_l, k = lift ? inclinedElevator(r, st.dims, { ...st.colors, bed: st.color }, spec.rooms.filter(x => x.type?.[1] === r.type[1]).findIndex(x => x.id === r.id) % 2 === 1) : ramp(r, st.dims, st.color); // two side by side wait at opposite ends
-    typed(part.mesh(k.mesh, lift ? 'ink' : null, 30), st, lift ? `${r.record?.code || ''} ${r.record?.note || ''} (MTA record).` : ''); return;
+    const lift = st.dims.cab_l, k = lift ? inclinedElevator(r, st.dims, { ...st.colors, bed: st.color }, spec.rooms.filter(x => x.type?.[1] === r.type[1]).findIndex(x => x.id === r.id) % 2 === 1, spec.picture?.eye && lowSides(spec, r)) : ramp(r, st.dims, st.color); // two side by side wait at opposite ends
+    typed(part.mesh(k.mesh, lift ? 'ink' : null, 30), st, lift ? `${r.record?.code || ''} ${r.record?.note || ''} (MTA record).` : '').userData.lightless = !!(lift && spec.picture); return; // a picture's sun would lay its frame across the landing like a loose rail
   }
   const k = isEsc ? kitEscalator(r, st.dims, st.color, st.line_color) : kitStair(r, st, railsOf(spec, st));
   Object.assign(part.mesh(turnWith(r, k.mesh), null).userData, { lod: 0.5, flight: true, base: Math.min(r.ramp.z0, r.ramp.z1), under: TRUSS, stub: !isEsc && !r.turn && (h => stubOf(r, st, k.plan, h)) }); part.outline(k.body === k.mesh.geometry ? k.body : turnWith(r, k.body));
@@ -393,6 +393,10 @@ function guardRound(spec, part, st, sides, z) {
 // stairs and elevators that come up together, sidewalk on soil
 const PIECE = { round: 3.5, foot: 2, apart: 6, lie: 10, walk: 0.8, soil: 1.4, lobby: 5, door: 10, sill: 6.5, low: 1.5, wall: 0.8, turn: 7, near: 45, walk_w: 11, out: 12, curb: 0.5, road: 7, band: [1, 2], lap: 2.5 }; // ft: ground kept round an opening; how near two blocks join, and how many degrees apart they may lie; thicknesses; in a building, the floor before its door, the door, its walls, and where they are cut toward the viewer; ground before an elevator's doors, for a wheelchair to turn; how near an elevator and a way in to one hall share a sidewalk, its width, how far it runs out past the door, its curb and the roadway beyond; the tile band on a shaft's wall, below the ground; how far that sidewalk laps the corner of the hall under it
 const CLEAR = { foot: 12, beside: 5, gate: 3.2 }; // ft: off a flight's foot and either side of a fare line, to each side of the flight, and a gate's width, that a picture keeps clear of columns (artistic)
+// of an elevator on a slope, the walls a picture cuts low: the one toward the eye, and the other where the next elevator runs behind it
+const lowSides = (spec, r) => { const c = r.ramp.axis === 'u' ? 1 : 0, near = +(spec.picture.eye[c] > 0), next = spec.rooms.some(x => x !== r && x.type?.[1] === r.type[1] && Math.abs(near ? x.rect[c + 2] - r.rect[c] : x.rect[c] - r.rect[c + 2]) < BESIDE_FT); return [0, 1].map(i => (i === near || next ? PIECE.low : null)); };
+// the columns a picture shows of a floor: none off the foot of a flight or before a row of gates
+const offWay = (spec, rooms, r, pts) => { if (!spec.picture) return pts; const over = [...landsOf(rooms, r.z, CLEAR.foot, CLEAR.beside), ...rooms.filter(q => Math.abs(q.z - r.z) < 0.1).flatMap(q => (q.fare || []).filter(f => !f.line).map(f => { const to = f.from + f.devices.reduce((n, [, k]) => n + k, 0) * CLEAR.gate; return f.axis === 'u' ? [f.from, f.at - CLEAR.foot, to, f.at + CLEAR.foot] : [f.at - CLEAR.foot, f.from, f.at + CLEAR.foot, to]; }))]; return pts.filter(([u, v]) => !over.some(q => overlap([u, v, u, v], q, 0))); };
 const INDOORS = 'in_building'; // the type of what stands round a stair the MTA files as an easement
 function groundPieces(spec, rooms, lifts) {
   // an escalator has no railing on record: its opening ends at the headroom the station's street stairs keep
@@ -467,6 +471,14 @@ function wells(spec, part, { first, holes, ring, wall }, rooms) {
     const sh = new THREE.Shape([[a, -H], [b, -H], [m, -Math.abs(m - a) / (r.rect[k + 2] - r.rect[k]) * Math.abs(r.ramp.z1 - r.ramp.z0) - 1.5]].map(p => new THREE.Vector2(...p))), g = new THREE.ExtrudeGeometry(sh, { depth: 0.2, bevelEnabled: false }), at = e + (c ? 0.1 : -0.3);
     if (k) { g.rotateY(Math.PI / 2); g.translate(at, 0, 0); } else g.translate(0, 0, -at - 0.2);
     const w = part.mesh(new THREE.Mesh(g, flat(P.concrete, 1)), null); onlyInPicture(part, w); Object.assign(w.userData, { lobby: { n }, lightless: true });
+  }
+  // the slot between two stairs side by side is solid, a hair under the lower of their treads, or the page shows through it
+  for (const r of down) for (const q of down) {
+    const k = r.ramp.axis === 'u' ? 0 : 1, a = r.rect[3 - k], b = q.rect[1 - k], lo = Math.max(r.rect[k], q.rect[k]), hi = Math.min(r.rect[k + 2], q.rect[k + 2]); if (r.kind !== 'stair' || q.kind !== 'stair' || b - a < 0.1 || b - a > BESIDE_FT || hi - lo < 4) continue;
+    const n = Math.ceil((hi - lo) * 2), top = Array.from({ length: n + 1 }, (_, i) => { const x = lo + 0.05 + (hi - lo - 0.1) * i / n; return [x, Math.min(-H - 0.05, ...[r, q].map(f => footZ(f, ...(k ? [f.rect[0] + 1, x] : [x, f.rect[1] + 1])) - 0.1))]; });
+    const sh = new THREE.Shape([...top, ...[...top].reverse().map(([x, z]) => [x, z - 1.2])].map(p => new THREE.Vector2(...p))), g = new THREE.ExtrudeGeometry(sh, { depth: b - a, bevelEnabled: false });
+    if (k) { g.rotateY(Math.PI / 2); g.translate(a, 0, 0); } else g.translate(0, 0, -b);
+    const m = part.mesh(new THREE.Mesh(g, flat(P.concrete, 1)), null); onlyInPicture(part, m); m.userData.lightless = true;
   }
   // its handrails: the plain steel of a stair indoors, or where the station has none the pickets of its own platform stairs
   const own = spec.types.handrail?.picket_black, hand = rail ? { t: rail, h: D.h, picket: D.picket, color: rail.colors.steel } : own && { t: own, h: own.dims.screen_h, picket: own.dims.picket, color: own.color_grip };
@@ -861,7 +873,7 @@ export function buildComplex(spec, nav, around = []) {
       const colT = typeOf(spec, 'column', line.column), shafts = lifts.filter(l => l.host === r || l.host && r.z > l.e.z0 - 1 && r.z < l.e.z1 + 1 && overlap(l.at, r.rect, 0)).map(l => l.at), lobbies = lifts.filter(l => shafts.includes(l.at)).map(l => beforeDoors(l.e, l.side, elT.dims.w / 2)), keep = [...r.holes, ...shafts], wells = [...keep], grid = r.kind === 'platform' && columnGrid({ ...r, holes: [...keep, ...lobbies, ...landsOf(rooms, r.z, STEP_OFF)] }, colT.dims.spacing); keep.push(...lobbies, ...landsOf(rooms, r.z, STEP_OFF));
       if (grid && r.columns === false) grid.pts = []; // the bays still space what stands there
       // a picture leaves out the columns that would stand over the foot of a flight or a row of gates
-      if (grid && spec.picture) { const over = [...landsOf(rooms, r.z, CLEAR.foot, CLEAR.beside), ...rooms.filter(q => Math.abs(q.z - r.z) < 0.1).flatMap(q => (q.fare || []).filter(f => !f.line).map(f => { const to = f.from + f.devices.reduce((n, [, k]) => n + k, 0) * CLEAR.gate; return f.axis === 'u' ? [f.from, f.at - CLEAR.foot, to, f.at + CLEAR.foot] : [f.at - CLEAR.foot, f.from, f.at + CLEAR.foot, to]; }))]; grid.pts = grid.pts.filter(([u, v]) => !over.some(q => overlap([u, v, u, v], q, 0))); }
+      if (grid) grid.pts = offWay(spec, rooms, r, grid.pts);
       for (const fc0 of r.fare || []) {
         const fc = fareInBay(fc0, grid);
         // the array from its typed devices (library/typology.json), never a generic one
@@ -905,8 +917,9 @@ export function buildComplex(spec, nav, around = []) {
         for (const m of walls) typed(m, fin.type, fin.extra, fin.over);
         wallMeshes.push(...walls);
         // furnished from the walls in: columns, then what stands or hangs there, then people in what is left
-        const pts = roomColumns(r, colT.dims.spacing, [...keep, ...approach(r, spec.types.fare_control, RUN), ...doorsteps(r)], feetOf(r, rooms)), top = r.z + r.ceil, cw = colT.dims.w / 2;
-        if (pts.length) { typed(part.mesh(columns(pts, r.z, top, colT.look, colT.dims.w, line.paint?.columns || P.steelDark, 'u'), null), colT, 'Placed by rule in a wide room; positions estimated.').userData.lod = 1.6; keep.push(...pts.map(([u, v]) => [u - cw, v - cw, u + cw, v + cw])); }
+        const all = roomColumns(r, colT.dims.spacing, [...keep, ...approach(r, spec.types.fare_control, RUN), ...doorsteps(r)], feetOf(r, rooms)), pts = offWay(spec, rooms, r, all), top = r.z + r.ceil, cw = colT.dims.w / 2;
+        if (pts.length) { typed(part.mesh(columns(pts, r.z, top, colT.look, colT.dims.w, line.paint?.columns || P.steelDark, 'u'), null), colT, 'Placed by rule in a wide room; positions estimated.').userData.lod = 1.6; }
+        keep.push(...all.map(([u, v]) => [u - cw, v - cw, u + cw, v + cw])); // the floor of a column left out stays taken, or a booth moves into it
         const runs = r.poly ? walls.map(m => m.userData.wall.run).filter(Boolean) : walls.map(m => { const { width: w, depth: d } = m.geometry.parameters, [nu, nv] = m.userData.wall.n, L = Math.max(nu ? d : w, 0), u = m.position.x, v = -m.position.z; return nu ? { axis: 'v', n: -nu, at: nu < 0 ? r.rect[0] : r.rect[2], a: v - L / 2, b: v + L / 2 } : { axis: 'u', n: -nv, at: nv < 0 ? r.rect[1] : r.rect[3], a: u - L / 2, b: u + L / 2 }; });
         fill(spec, part, r, line, { keep, wells, top, walls: runs, panels, steps: doorsteps(r) });
       }

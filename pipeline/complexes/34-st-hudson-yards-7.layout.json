@@ -525,6 +525,18 @@
  ],
  "equipment": [
   {
+   "code": "EL600",
+   "at": [
+    9.0,
+    28.0
+   ],
+   "z": [
+    -125.0,
+    -111.7
+   ],
+   "why": "moved 498 ft onto the floors it joins"
+  },
+  {
    "code": "EL603",
    "at": [
     8.5,
@@ -560,7 +572,6 @@
   "escalator ES631 (Hudson Blvd E & 35 St (SW corner) to upper mezzanine): no room for it between its floors; not drawn",
   "escalator ES632 (upper mezzanine to Hudson Blvd E & 35 St (SW corner)): no room for it between its floors; not drawn",
   "escalator ES635 (lower mezzanine to upper mezzanine for Hudson Blvd E & 35 St exit): no room for it between its floors; not drawn",
-  "escalator ES636 (lower mezzanine to upper mezzanine for Hudson Blvd E & 35 St exit): no room for it between its floors; not drawn",
-  "elevator EL600: no clear place on the floors it joins; not drawn"
+  "escalator ES636 (lower mezzanine to upper mezzanine for Hudson Blvd E & 35 St exit): no room for it between its floors; not drawn"
  ]
 }

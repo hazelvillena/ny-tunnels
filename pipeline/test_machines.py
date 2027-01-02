@@ -98,6 +98,16 @@ class Elevators(unittest.TestCase):
         self.assertEqual((z, lint), ([-28, -15], []))
         self.assertTrue(20 < u - 3.5 and u + 3.5 < 40 and 18 < v - 3.5 and v + 3.5 < 36)
 
+    def test_one_far_below_another_does_not_push_it_aside(self):
+        under = {**pl, "id": "low", "z": -60, "kind": "platform"}
+        alone = drawn([lift("EL1", "street", "mezzanine_1")])[1][0]["at"]
+        both = {e["code"]: e for e in drawn([lift("EL2", "mezzanine_1", "platform"), lift("EL1", "street", "mezzanine_1")])[1]}
+        self.assertNotEqual(both["EL1"]["at"], both["EL2"]["at"])  # they share the hall between: side by side
+        shafts = [{"id": "deep", "line": "x", "kind": "mezzanine", "rect": mz["rect"], "z": -45, "hall": 1}, {**under}, {**mz, "hall": 0}]
+        named = [{"upper mezzanine"}, {"lower mezzanine"}]
+        got = {e["code"]: e["at"] for e in machines.draw([dict(r) for r in shafts], [lift("EL2", "lower mezzanine", "platform"), lift("EL1", "street", "upper mezzanine")], here, {"mz": 1}, named=named)[0]}
+        self.assertEqual(got["EL1"], alone)
+
     def test_it_leaves_the_floor_at_the_turnstiles_to_the_riders(self):
         rooms = [{**mz, "rect": [0, 0, 60, 60], "fare": [{**mz["fare"][0], "devices": [["turnstile", 10]]}]}, {**pl, "rect": [0, -200, 60, 300]}]
         at = lambda dims: machines.draw(rooms, [{**lift("EL1", "mezzanine_1", "platform"), "xy": [15, 20]}], here, {"mz": 1}, dims=dims)[0][0]["at"]

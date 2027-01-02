@@ -10,6 +10,7 @@
    "platform": "1 island",
    "tracks": 2,
    "elevators": {
+    "EL600": {"links": ["lower mezzanine", "platform"], "why": "the record says only mezzanine; it climbs from the middle of the platform to the lower one", "src": "subwaynut-hudson-yards"},
     "EL601": {"incline": 27, "why": "one of the two between the mezzanines that run on a slope beside the escalators, 80 ft up at 27 degrees"},
     "EL602": {"incline": 27, "why": "the other"}
    },

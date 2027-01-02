@@ -25,12 +25,20 @@ export async function sheet(b, base, size, dpr = 1, h = size, bold = 1) {
 // and whether stairs that climb towards the eye go all the way up too (`whole`)
 const EYE = { 0: [1, -1], 90: [1, 1], 180: [-1, 1], 270: [-1, -1] }; // which way the eye stands, [u, v], at each turn
 // Where in its row a wide gate stands is estimated. A picture whose cut would leave it out, or a shaft hide it, shows it last before the cut, else first in the row
+// where the cabinets of a row stand along it ([from, to]), as kit/fittings.js `fareArray` sets them: a gate has a post each side
+export function cabinets(f, { turnstile: { dims: T }, emergency_gate: { dims: G } }) {
+  const out = []; let x = f.from; if (f.line) return out;
+  for (const [id, n] of f.devices) { if (id === 'emergency_gate') { x += G.w + 0.6; continue; } if (id !== 'turnstile') return out; for (let i = 0; i <= n; i++) out.push([x + i * T.pitch, x + i * T.pitch + T.w]); x += n * T.pitch + T.w; }
+  return out;
+}
+// a row the cut goes through slides along, a foot at most, until the cut passes between two cabinets
+const slid = (f, types, piece) => { const k = f.axis === 'u' ? 0 : 1; if (f.at < piece[1 - k] || f.at > piece[3 - k]) return f; for (const [a, b] of cabinets(f, types)) for (const [at, to] of [[piece[k + 2], -1], [piece[k], 1]]) if (a < at + 0.1 && b > at - 0.1) { const d = to < 0 ? at - 0.1 - b : at + 0.1 - a; return Math.abs(d) <= 1 ? { ...f, from: f.from + d } : f; } return f; };
 export function wideGate(rooms, equipment, { turnstile, emergency_gate }, piece, eye) {
   const T = turnstile.dims, G = emergency_gate.dims.w + 0.6, seen = (r, f, at) => { const k = f.axis === 'u' ? 0 : 1, p = k ? [f.at, at] : [at, f.at];
     return at - G / 2 > piece[k] && at + G / 2 < piece[k + 2] && !equipment.some(e => e.kind === 'elevator' && e.stops.some(z => Math.abs(z - r.z) < 1) && ((x, y) => { const near = x * eye[0] + y * eye[1]; return near > 0 && near < 24 && Math.abs(x * eye[1] - y * eye[0]) < 7; })(e.u - p[0], e.v - p[1])); };
-  return rooms.map(r => (r.fare ? { ...r, fare: r.fare.map(f => { const k = f.axis === 'u' ? 0 : 1, [t, g] = f.devices, n = t?.[1], row = m => f.from + (m ? m * T.pitch + T.w : 0) + G / 2;
+  return rooms.map(r => (r.fare ? { ...r, fare: r.fare.map(f => slid((f => { const k = f.axis === 'u' ? 0 : 1, [t, g] = f.devices, n = t?.[1], row = m => f.from + (m ? m * T.pitch + T.w : 0) + G / 2;
     if (f.line || t?.[0] !== 'turnstile' || g?.[0] !== 'emergency_gate' || f.at < piece[1 - k] || f.at > piece[3 - k] || seen(r, f, row(n))) return f;
-    const m = [Math.floor((piece[k + 2] - 0.5 - G - T.w - f.from) / T.pitch), 0].find(m => m >= 0 && m < n && seen(r, f, row(m))); return m === undefined ? f : { ...f, devices: [['turnstile', m], g, ['turnstile', n - m]].filter(d => d[1]) }; }) } : r));
+    const m = [Math.floor((piece[k + 2] - 0.5 - G - T.w - f.from) / T.pitch), 0].find(m => m >= 0 && m < n && seen(r, f, row(m))); return m === undefined ? f : { ...f, devices: [['turnstile', m], g, ['turnstile', n - m]].filter(d => d[1]) }; })(f), { turnstile, emergency_gate }, piece)) } : r));
 }
 export async function closeUp(p, id, { ft, at = 'platform', look, turn = 0, low = 1, cut, clear = [], whole = false, piece = null, out = [], street = null, ways = null }, again = 2) {
   // the builder is told which ways in a composed picture shows (station/build.js `picture`); the stub of a passage to another line's station, which the picture does not show, is left out and the wall runs on

@@ -6,7 +6,7 @@
 // Also writes public/data/illustrations.json: each picture's name, routes and what it shows, in the record's own words.
 import { createRequire } from 'module';
 import fs from 'fs';
-import { GL, sheet, closeUp, webp } from './frame.mjs';
+import { GL, sheet, closeUp, webp, cabinets } from './frame.mjs';
 import { pictureFaults } from '../evals/picture.js';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
@@ -53,7 +53,8 @@ const sound = async (p, { id, piece, turn = 0, clear = [], ways = [] }) => {
     const halls = fx.nav.rooms.filter(r => !r.ramp && !r.poly && /mezzanine|platform/.test(r.kind) && !clear.includes(r.id)), open = fx.nav.rooms.filter(r => r.ramp && !r.turn && Math.max(r.ramp.z0, r.ramp.z1) === 0 && ways.length && !ways.includes(r.id)).filter(r => { const k = r.ramp.axis === 'u' ? 0 : 1, z = Math.min(r.ramp.z0, r.ramp.z1), mid = (r.rect[1 - k] + r.rect[3 - k]) / 2;
       return halls.some(h => Math.abs(h.z - z) < 1 && mid > h.rect[1 - k] && mid < h.rect[3 - k] && [[r.rect[k], h.rect[k + 2]], [r.rect[k + 2], h.rect[k]]].some(([a, b]) => Math.abs(a - b) < 1 && b > piece[k] && b < piece[k + 2] && mid > piece[1 - k] && mid < piece[3 - k] && !walls.some(w => w[k] < b + 1.5 && w[k + 2] > b - 1.5 && w[1 - k] < mid && w[3 - k] > mid && w[4] < z + 3 && w[5] > z + 1))); }).map(r => r.id);
     return { bare, open, astray, people, pits, cars, lifts, reach, flights, shapes: apart, ink: [x0, y0, x1, y1], left: fx.nav.rooms.filter(r => r.ramp && clear.includes(r.id)).map(({ id, rect, ramp }) => ({ id, rect, ramp })), rooms: fx.nav.rooms.filter(r => !clear.includes(r.id) && !(ways.length && r.ramp && Math.max(r.ramp.z0, r.ramp.z1) === 0 && !ways.includes(r.id))).map(({ id, kind, z, rect, edge, fare, ramp }) => ({ id, kind, z, rect, edge, fare, ramp })) }; }, [piece, turn, clear, ways]);
-  const faults = pictureFaults({ ...seen, piece }); if (faults.length) throw new Error(`${id}: ${faults.map(f => f.join(': ')).join('; ')} (drawn over ${seen.ink.map(x => x.toFixed(2))} of the frame)`); console.log(`${id}: ${seen.people.length} people, all sound; fills ${seen.ink.map(x => x.toFixed(2))}, ${seen.lifts.length} elevators to the street`);
+  const types = read(`public/data/complexes/${id}.json`).types.fare_control, sliced = seen.rooms.flatMap(r => (r.fare || []).filter(f => { const k = f.axis === 'u' ? 0 : 1; return f.at > piece[1 - k] && f.at < piece[3 - k] && types?.turnstile && types.emergency_gate && cabinets(f, types).some(([a, b]) => [piece[k], piece[k + 2]].some(x => x > a && x < b)); }).map(() => r.id));
+  const faults = pictureFaults({ ...seen, sliced, piece }); if (faults.length) throw new Error(`${id}: ${faults.map(f => f.join(': ')).join('; ')} (drawn over ${seen.ink.map(x => x.toFixed(2))} of the frame)`); console.log(`${id}: ${seen.people.length} people, all sound; fills ${seen.ink.map(x => x.toFixed(2))}, ${seen.lifts.length} elevators to the street`);
 };
 const todo = pictures.filter(({ id }) => (only ? only.includes(id) : CHECK || process.argv.includes('--all') || !fs.existsSync(`${OUT}${id}.webp`)));
 fs.mkdirSync(`${OUT}small`, { recursive: true });

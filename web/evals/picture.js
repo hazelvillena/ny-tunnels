@@ -1,6 +1,6 @@
 // What a composed illustration (tools/frame.mjs `piece`) is measured against, once everybody is in place. Each check is a
 // rule a picture broke once; test/picture.test.js plants each fault. Runs inside the page, so it stands on its own.
-export function pictureFaults({ rooms, people, piece, cars = [], lifts = [], flights = [], reach = null, left = [], bare = [], open = [], astray = [], ink, shapes = [], pits = [] }) {
+export function pictureFaults({ rooms, people, piece, cars = [], lifts = [], flights = [], reach = null, left = [], bare = [], open = [], astray = [], sliced = [], ink, shapes = [], pits = [] }) {
   const out = [], in4 = ([a, b, c, d], u, v, m = 0) => u > a + m && u < c - m && v > b + m && v < d - m, met = new Map();
   for (const { id, u, v, z, seated, stays, moving, flight, outside } of people) {
     const at = `${id} at ${Math.round(u)}, ${Math.round(v)}`, r = rooms.find(r => !r.ramp && Math.abs(r.z - z) < 0.5 && in4(r.rect, u, v));
@@ -36,6 +36,8 @@ export function pictureFaults({ rooms, people, piece, cars = [], lifts = [], fli
   // a street stair is shown to its top: the cut takes none of it (one left out, or beside the picture, is no matter)
   for (const { id, rect, ramp } of rooms) if (ramp && Math.max(ramp.z0, ramp.z1) === 0) { const k = ramp.axis === 'u' ? 0 : 1, top = rect[ramp.z0 === 0 ? k : k + 2], mid = (rect[1 - k] + rect[3 - k]) / 2;
     if (mid > piece[1 - k] && mid < piece[3 - k] && rect[k] < piece[k + 2] && rect[k + 2] > piece[k] && (top < piece[k] || top > piece[k + 2])) out.push([id, 'a street stair with its top cut off']); }
+  // `sliced` [id]: the cut passes between two turnstiles, not through one
+  for (const id of sliced) out.push([id, 'a turnstile cut open']);
   // `astray` [id]: what holds up a roof over a way in stands on the sidewalk
   for (const id of astray) out.push([id, 'standing off the sidewalk']);
   // `bare` [id]: a floor's edge toward the eye has its face, wherever the cut falls

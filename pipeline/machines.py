@@ -239,6 +239,7 @@ def elevators(rooms, recs, to_uv, paid, lint, named, dims):
             crowd = 400 * sum(o["on"] == s[-1]["id"] for o in out)
             if set(want) == {"street", "platform"}:  # straight from the street: the first platform it comes to
                 crowd += 400 * (s[-1]["kind"] == "platform" and s[-1]["z"] < max(r["z"] for r in plats))
+            beside = [t for t, z0, z1 in shafts if low < z1 and z0 < top]  # a shaft that ends under this one's foot, or starts over its head, is not in its way
             u = a + HALF
             while u <= c - HALF + 1e-6:
                 v = b + HALF
@@ -247,8 +248,8 @@ def elevators(rooms, recs, to_uv, paid, lint, named, dims):
                     cost = crowd + (math.dist(at, (u, v)) if at else abs(v))
                     if best is None or cost < best[0]:
                         cost += max((c for f, c in off if overlap([u - HALF, v - HALF, u + HALF, v + HALF], f)), default=0)
-                        cost += 2 * AWAY * any(0.6 < min(du, dv) < HALF + 2 and max(du, dv) < 2 * HALF + DOORS for t in shafts for du, dv in [(abs(u - (t[0] + t[2]) / 2), abs(v - (t[1] + t[3]) / 2))])
-                    if (best is None or cost < best[0]) and not any(overlap(pad, t) for t in busy) and not any(overlap([u - HALF, v - HALF, u + HALF, v + HALF], t) for t in shafts):
+                        cost += 2 * AWAY * any(0.6 < min(du, dv) < HALF + 2 and max(du, dv) < 2 * HALF + DOORS for t in beside for du, dv in [(abs(u - (t[0] + t[2]) / 2), abs(v - (t[1] + t[3]) / 2))])
+                    if (best is None or cost < best[0]) and not any(overlap(pad, t) for t in busy) and not any(overlap([u - HALF, v - HALF, u + HALF, v + HALF], t) for t in beside):
                         best = (cost, u, v, s)
                     v += 0.25
                 u += 1
@@ -259,7 +260,7 @@ def elevators(rooms, recs, to_uv, paid, lint, named, dims):
         far = math.dist(at, (u, v)) if at else None
         out.append({"code": e["code"], "at": [round(u, 1), round(v, 1)], "z": sorted({r["z"] for r in s} | ({0} if "street" in want else set())),
                     "why": f"moved {far:.0f} ft onto the floors it joins" if far is not None else "placed on the floors it joins; the record has no point", "on": s[-1]["id"], "cost": cost})
-        shafts.append([u - HALF - 0.5, v - HALF - 0.5, u + HALF + 0.5, v + HALF + 0.5])  # half a foot between two side by side
+        shafts.append(([u - HALF - 0.5, v - HALF - 0.5, u + HALF + 0.5, v + HALF + 0.5], out[-1]["z"][0], out[-1]["z"][-1]))  # half a foot between two side by side
     on_landing = sum(o.pop("cost") >= 1000 for o in out)
     for o in out:
         del o["on"]
